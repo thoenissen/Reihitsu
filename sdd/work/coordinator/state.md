@@ -43,8 +43,15 @@ After-merge list:
 
 Premise notes for the runs (from the inventories): Before blocks of #1639 #1646 #1863 #1905 #1927 are stale since FMT-INDENT-034 (today = their option B); #1648, #1876, #955 partly shipped; #1829's option A is today's output (spec statement only); #1300 drop the fix clause (RH2002 has no fix); #1298 `const string E = ""` already reported; #1867 option A is cheap (`Utf8JsonReader` sees duplicate keys); #1291 struct-equality part done. Posted as comments (3A).
 
+## Coordinator command changes (collected; applied in one pull request to `main` at `finish`)
+
+- Section 4 step 5 and section 2 step 4: the answer shows only the start-now set; drop the after-merge list from the answer (it stays in `Plan`).
+- Section 4 step 3 and section 3 step 2: the coordinator does no premise or reachability checks of its own and decides no closes; it plans order and file conflicts only. Premise checks, pinning tests, and closes belong to the squad runs.
+- Delegation (section 1): planning agents report file sets and dependencies, not verdicts on issues.
+
 ## Status
 
+Status 2026-11-28 (d): coordinator command changes collected for `finish`.
 Status 2026-11-28 (c): answers applied (1: squads check, 2A, 3A); #1602 comment and 16 premise comments posted; `/squad #1602` added to the start-now set.
 Status 2026-11-28 (b): planning done; start-now set given; asked 1 (close #1645 as shipped, #1652/#1653 as already giving option A: 1A close all three, 1B close #1645, pin #1652/#1653 in runs J/AC with `Refs`) and 2 (RH3106 #1602: 2A not reported, own run; 2B as today, close), and 3 (post the premise notes as comments: 3A yes, 3B no).
 Status 2026-11-28 (a): start 1.7.0 — merged origin/main (6bb4a8ada) into coordinator; planning delegated (formatter runs, analyzer/playground runs).
@@ -52,4 +59,4 @@ Status 2026-11-28 (k, 1.6.0): finished 1.6.0, notes given.
 
 ## Next
 
-Wait for merges; the maintainer runs `/coordinator batch` when new runs are needed.
+Wait for merges (at `finish`: open the pull request with the collected coordinator command changes); the maintainer runs `/coordinator batch` when new runs are needed.
