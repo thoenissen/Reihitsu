@@ -50,4 +50,5 @@ Roles: skeptic (premise and reachability, which fixes and input classes the audi
 - Implementer done (8dc1854, badf5d7): 38/41 pass; 3 disputed (decision 11); architecture finding (decision 10).
 - Spec author follow-up done (cd43f0b, 05-spec-author.md); its internal choices accepted (SHARED-FIX-003 unchanged; no #line example).
 - Test implementer follow-up done (6b89375); spec Uses-row repair (bb0e790); implementer follow-up done (e4f2707, 07f0c54): all tests pass; production +135/-10 in 7 files, no new type.
-- Next: cleaner → spec checker → (main merge, build) → auditor → validator.
+- Cleaner clean (2a00b3c); spec checker consistent, no findings (37cc845); merged origin/main 76f7166 (no conflict), Release build green.
+- Next: auditor → validator.
