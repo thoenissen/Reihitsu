@@ -25,5 +25,5 @@ None yet.
 
 ## State
 
-- Last step finished: spec checker (9a71f1c), no findings.
-- Next: auditor.
+- Last step finished: auditor pass; audited SHA 18bc3d18f3793057822a83c35f6c16b3a4ea531b (base 6bb4a8a). Two non-blocking hints, not taken (pre-existing JSON behavior; unreachable "-" branch).
+- Next: validator, then publish.
