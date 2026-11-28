@@ -7,6 +7,11 @@ Milestone numbers: 1.7.0 = 15, 1.8.0 = 16, 1.9.0 = 17, 1.10.0 = 18, 1.11.0 = 19,
 
 ## Decisions
 
+- 2026-11-28 · #1645 #1652 #1653: no close by the coordinator; they go into their runs (#1645 #1652 → joins run, #1653 → accessor run), and the squad verifies, pins with a test, or closes.
+- 2026-11-28 · #1602: narrowed to "never reported" for an anonymous method in an implicitly typed array whose other elements give no delegate type; own run.
+- 2026-11-28 · premise notes posted as comments on #955 #1291 #1298 #1300 #1639 #1645 #1646 #1648 #1652 #1653 #1829 #1863 #1867 #1876 #1905 #1927.
+- 2026-11-28 · answers show only the start-now set, no after-merge list; the coordinator keeps its analysis light and leaves premise checks to the squad runs.
+
 ## Plan
 
 Open issues (52): #862 #877 #955 #956 #968 #973 #976 #1278 #1290 #1291 #1295 #1296 #1297 #1298 #1299 #1300 #1338 #1350 #1442 #1446 #1452 #1517 #1519 #1602 #1603 #1636 #1639 #1645 #1646 #1648 #1652 #1653 #1654 #1723 #1785 #1816 #1829 #1830 #1845 #1863 #1867 #1875 #1876 #1889 #1905 #1916 #1927 #1937 #1950 #1959 #1960 #1989.
@@ -25,25 +30,26 @@ Start-now set (given 2026-11-28):
 - P1 formatter query: `/squad #1816 #1723`
 - A8 RH0001: `/squad #1867`
 - A9 RH2009: `/squad #1916`
+- A7 RH3106: `/squad #1602`
 
 After-merge list:
 - after P1 → `/squad #976`; after #976 → `/squad #1950` (Home.razor, PlaygroundFormatter.cs)
 - after F0 → E `/squad #1636 #1785 #1446 #1959 #1960`
 - after E and A2a → `/squad #1845`
-- after E → J `/squad #1639 #1646 #1648 #1927 #1875 #1876 #1905 #955` (#955 part 1 only)
-- after J → AC `/squad #1829 #1830 #1863`
+- after E → J `/squad #1639 #1645 #1646 #1648 #1652 #1927 #1875 #1876 #1905 #955` (#955 part 1 only)
+- after J → AC `/squad #1829 #1830 #1863 #1653`
 - after AC → L `/squad #956 #1889 #1442` (#1442 whole, item 15 included)
 - after L → `/squad #1291` (only FMT-BREAK-018/-021 left)
-- pending question 1: #1645 #1652 #1653 (close); pending question 2: #1602 (A → own run `/squad #1602`, shares nothing)
 
-Premise notes for the runs (from the inventories): Before blocks of #1639 #1646 #1863 #1905 #1927 are stale since FMT-INDENT-034 (today = their option B); #1648, #1876, #955 partly shipped; #1829's option A is today's output (spec statement only); #1300 drop the fix clause (RH2002 has no fix); #1298 `const string E = ""` already reported; #1867 option A is cheap (`Utf8JsonReader` sees duplicate keys); #1291 struct-equality part done. These go on the issues as comments once the maintainer confirms.
+Premise notes for the runs (from the inventories): Before blocks of #1639 #1646 #1863 #1905 #1927 are stale since FMT-INDENT-034 (today = their option B); #1648, #1876, #955 partly shipped; #1829's option A is today's output (spec statement only); #1300 drop the fix clause (RH2002 has no fix); #1298 `const string E = ""` already reported; #1867 option A is cheap (`Utf8JsonReader` sees duplicate keys); #1291 struct-equality part done. Posted as comments (3A).
 
 ## Status
 
+Status 2026-11-28 (c): answers applied (1: squads check, 2A, 3A); #1602 comment and 16 premise comments posted; `/squad #1602` added to the start-now set.
 Status 2026-11-28 (b): planning done; start-now set given; asked 1 (close #1645 as shipped, #1652/#1653 as already giving option A: 1A close all three, 1B close #1645, pin #1652/#1653 in runs J/AC with `Refs`) and 2 (RH3106 #1602: 2A not reported, own run; 2B as today, close), and 3 (post the premise notes as comments: 3A yes, 3B no).
 Status 2026-11-28 (a): start 1.7.0 — merged origin/main (6bb4a8ada) into coordinator; planning delegated (formatter runs, analyzer/playground runs).
 Status 2026-11-28 (k, 1.6.0): finished 1.6.0, notes given.
 
 ## Next
 
-Apply the maintainer's answer to questions 1–3 (Status b); then wait for merges and run `/coordinator batch`.
+Wait for merges; the maintainer runs `/coordinator batch` when new runs are needed.
