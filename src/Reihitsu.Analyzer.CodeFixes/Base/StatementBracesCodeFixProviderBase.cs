@@ -115,6 +115,13 @@ public abstract class StatementBracesCodeFixProviderBase : ReihitsuCodeFixProvid
             return false;
         }
 
+        // A directive inside the body whose partner, or a directive of its kind, stands outside it, so that a new brace
+        // would stand between them (SHARED-BRACE-003)
+        if (SyntaxTriviaUtilities.ContainsDirectiveWithPartnerOutside(root, TextSpan.FromBounds(firstToken.SpanStart, lastToken.Span.End)))
+        {
+            return false;
+        }
+
         var trailingTrivia = lastToken.TrailingTrivia;
         var trailingLineBreakIndex = trailingTrivia.IndexOf(SyntaxKind.EndOfLineTrivia);
         var bodyLineEnd = trailingTrivia.Take(trailingLineBreakIndex < 0 ? trailingTrivia.Count : trailingLineBreakIndex)

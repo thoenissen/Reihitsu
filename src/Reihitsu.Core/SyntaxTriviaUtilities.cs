@@ -516,6 +516,51 @@ public static class SyntaxTriviaUtilities
     }
 
     /// <summary>
+    /// Determines whether new braces around the specified span would stand between a directive inside the span and its
+    /// partner outside it (SHARED-BRACE-003, SHARED-BODY-005). A conditional directive whose group does not lie wholly
+    /// inside the span, and a region directive whose partner does not stand inside it, count. A <c>#pragma warning</c>,
+    /// <c>#nullable</c>, or <c>#line</c> directive (<c>#line</c> in any of its forms) inside the span counts whenever a
+    /// directive of the same kind stands outside it anywhere in the document: the directives are compared by kind, not
+    /// paired, because which <c>#pragma warning</c> ends the effect of which follows from the warnings each one names.
+    /// <see cref="SplitsDirectivePair"/> pairs the directives instead
+    /// </summary>
+    /// <param name="root">Syntax root of the document</param>
+    /// <param name="span">The span the new braces enclose; a directive counts as inside when it starts inside it</param>
+    /// <returns><see langword="true"/> if a directive inside the span has a partner or a same-kind directive outside it</returns>
+    public static bool ContainsDirectiveWithPartnerOutside(SyntaxNode root, TextSpan span)
+    {
+        if (ContainsUnbalancedConditionalDirectives(root, span)
+            || ContainsUnbalancedRegionDirectives(root, span))
+        {
+            return true;
+        }
+
+        var insideKinds = new HashSet<SyntaxKind>();
+        var outsideKinds = new HashSet<SyntaxKind>();
+
+        foreach (var trivia in root.DescendantTrivia(descendIntoTrivia: true))
+        {
+            var kind = GetPositionSensitiveDirectiveKind(trivia);
+
+            if (kind == SyntaxKind.None)
+            {
+                continue;
+            }
+
+            if (span.Contains(trivia.SpanStart))
+            {
+                insideKinds.Add(kind);
+            }
+            else
+            {
+                outsideKinds.Add(kind);
+            }
+        }
+
+        return insideKinds.Overlaps(outsideKinds);
+    }
+
+    /// <summary>
     /// Sets the trailing whitespace of a token to the specified number of spaces while preserving non-whitespace trivia
     /// </summary>
     /// <param name="token">Token whose trailing whitespace to normalize</param>
@@ -621,6 +666,23 @@ public static class SyntaxTriviaUtilities
         }
 
         return SyntaxFactory.TriviaList(indentation);
+    }
+
+    /// <summary>
+    /// Gets the kind under which <see cref="ContainsDirectiveWithPartnerOutside"/> compares a <c>#pragma warning</c>,
+    /// <c>#nullable</c>, or <c>#line</c> directive; both forms of <c>#line</c> share one kind
+    /// </summary>
+    /// <param name="trivia">The trivia to classify</param>
+    /// <returns>The kind of the directive, or <see cref="SyntaxKind.None"/> for any other trivia</returns>
+    private static SyntaxKind GetPositionSensitiveDirectiveKind(SyntaxTrivia trivia)
+    {
+        return trivia.Kind() switch
+               {
+                   SyntaxKind.PragmaWarningDirectiveTrivia => SyntaxKind.PragmaWarningDirectiveTrivia,
+                   SyntaxKind.NullableDirectiveTrivia => SyntaxKind.NullableDirectiveTrivia,
+                   SyntaxKind.LineDirectiveTrivia or SyntaxKind.LineSpanDirectiveTrivia => SyntaxKind.LineDirectiveTrivia,
+                   _ => SyntaxKind.None,
+               };
     }
 
     /// <summary>

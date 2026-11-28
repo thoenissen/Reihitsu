@@ -6,6 +6,9 @@ using System.Threading.Tasks;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.CodeAnalysis.Text;
+
+using Reihitsu.Core;
 
 namespace Reihitsu.Analyzer.CodeFixes.Core;
 
@@ -61,6 +64,35 @@ internal static class ExpressionBodyCodeFixUtilities
                                                                     : null,
                                 formatAsync,
                                 cancellationToken);
+    }
+
+    /// <summary>
+    /// Determines whether the braces of the block body would split a directive pair (SHARED-BODY-005): a directive inside
+    /// the span from the expression's first token through the semicolon whose partner, or a directive of its kind, stands
+    /// outside that span. The formatter converts such a member regardless (FMT-STRUCT-007), so the fix checks it itself
+    /// </summary>
+    /// <param name="root">Syntax root of the document that contains <paramref name="member"/></param>
+    /// <param name="member">Member or local function that owns the expression body</param>
+    /// <returns><see langword="true"/> if the conversion would split a directive pair; otherwise, <see langword="false"/></returns>
+    public static bool BracesWouldSplitDirectivePair(SyntaxNode root, SyntaxNode member)
+    {
+        var (expressionBody, semicolonToken) = member switch
+                                               {
+                                                   BaseMethodDeclarationSyntax method => (method.ExpressionBody, method.SemicolonToken),
+                                                   LocalFunctionStatementSyntax localFunction => (localFunction.ExpressionBody, localFunction.SemicolonToken),
+                                                   _ => (null, default)
+                                               };
+
+        if (expressionBody?.Expression == null)
+        {
+            return false;
+        }
+
+        var end = semicolonToken.IsKind(SyntaxKind.None) || semicolonToken.IsMissing
+                      ? expressionBody.Span.End
+                      : semicolonToken.Span.End;
+
+        return SyntaxTriviaUtilities.ContainsDirectiveWithPartnerOutside(root, TextSpan.FromBounds(expressionBody.Expression.SpanStart, end));
     }
 
     /// <summary>

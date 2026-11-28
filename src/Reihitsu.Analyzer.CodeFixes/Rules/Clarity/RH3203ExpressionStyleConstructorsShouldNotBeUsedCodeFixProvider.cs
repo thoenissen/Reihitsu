@@ -76,8 +76,10 @@ public class RH3203ExpressionStyleConstructorsShouldNotBeUsedCodeFixProvider : R
             var constructorDeclaration = root.FindNode(diagnostic.Location.SourceSpan)
                                              .FirstAncestorOrSelf<ConstructorDeclarationSyntax>();
 
+            // The new braces must not split a directive pair (SHARED-BODY-005)
             if (constructorDeclaration != null
-                && ReihitsuFormatter.FindUnsupportedSyntax(constructorDeclaration) == null)
+                && ReihitsuFormatter.FindUnsupportedSyntax(constructorDeclaration) == null
+                && ExpressionBodyCodeFixUtilities.BracesWouldSplitDirectivePair(root, constructorDeclaration) == false)
             {
                 context.RegisterCodeFix(CodeAction.Create(CodeFixResources.RH3203Title,
                                                           token => ApplyCodeFixAsync(context.Document, constructorDeclaration, token),

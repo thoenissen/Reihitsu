@@ -95,7 +95,9 @@ internal sealed class ControlFlowBraceTransform : CSharpSyntaxRewriter
     /// Determines whether a statement gets braces. A block needs none. A preprocessor directive or disabled text in the
     /// statement's trivia would be discarded or end up on a line the directive does not own (what the wrap carries is
     /// owned by <c>BlockWrapTriviaUtilities</c>), silently changing which code compiles under which configuration, so
-    /// such a statement stays unbraced
+    /// such a statement stays unbraced. A conditional directive between two of the statement's tokens whose group does not
+    /// lie wholly inside the statement would leave the closing brace in one branch only, so such a statement stays
+    /// unbraced as well (FMT-STRUCT-003)
     /// </summary>
     /// <param name="statement">The statement</param>
     /// <returns><see langword="true"/> if the statement is wrapped in braces; otherwise, <see langword="false"/></returns>
@@ -103,7 +105,8 @@ internal sealed class ControlFlowBraceTransform : CSharpSyntaxRewriter
     {
         return statement is not null and not BlockSyntax
                && statement.GetLeadingTrivia().Any(SyntaxTriviaUtilities.IsDirectiveOrDisabledTextTrivia) == false
-               && statement.GetTrailingTrivia().Any(SyntaxTriviaUtilities.IsDirectiveOrDisabledTextTrivia) == false;
+               && statement.GetTrailingTrivia().Any(SyntaxTriviaUtilities.IsDirectiveOrDisabledTextTrivia) == false
+               && SyntaxTriviaUtilities.ContainsUnbalancedConditionalDirectives(statement, statement.Span) == false;
     }
 
     /// <summary>

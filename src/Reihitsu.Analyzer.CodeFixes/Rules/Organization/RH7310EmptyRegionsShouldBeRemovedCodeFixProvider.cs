@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Composition;
 using System.Threading;
@@ -58,6 +58,81 @@ public class RH7310EmptyRegionsShouldBeRemovedCodeFixProvider : ReihitsuCodeFixP
         return document.WithText(updatedText);
     }
 
+    /// <summary>
+    /// Determines whether removing the region would leave a comment directly above other code (RH7310-005): a comment starts
+    /// the line directly above the <c>#region</c>, with no blank line between them, and the line directly below the
+    /// <c>#endregion</c> holds more than whitespace
+    /// </summary>
+    /// <param name="sourceText">Source text</param>
+    /// <param name="regionTrivia">Region directive trivia</param>
+    /// <param name="endRegionTrivia">The matching end-region directive trivia</param>
+    /// <returns><see langword="true"/> if the removal would move a comment onto other code; otherwise, <see langword="false"/></returns>
+    private static bool WouldLeaveCommentAboveCode(SourceText sourceText, SyntaxTrivia regionTrivia, SyntaxTrivia endRegionTrivia)
+    {
+        var endRegionLineNumber = sourceText.Lines.GetLineFromPosition(endRegionTrivia.SpanStart).LineNumber;
+
+        if (endRegionLineNumber + 1 >= sourceText.Lines.Count
+            || string.IsNullOrWhiteSpace(sourceText.ToString(sourceText.Lines[endRegionLineNumber + 1].Span)))
+        {
+            return false;
+        }
+
+        return StartsLineDirectlyBelowComment(regionTrivia);
+    }
+
+    /// <summary>
+    /// Determines whether a comment starts the line directly above a directive, read from the leading trivia that holds the
+    /// directive: only whitespace stands in front of the directive on its line, and the line above holds nothing but a
+    /// comment behind its indentation, with no blank line between them. A comment behind code on the line above belongs to
+    /// the trailing trivia of the code's token, so it does not count
+    /// </summary>
+    /// <param name="directiveTrivia">The directive trivia</param>
+    /// <returns><see langword="true"/> if a comment starts the line directly above the directive; otherwise, <see langword="false"/></returns>
+    private static bool StartsLineDirectlyBelowComment(SyntaxTrivia directiveTrivia)
+    {
+        var leadingTrivia = directiveTrivia.Token.LeadingTrivia;
+        var triviaIndex = SkipWhitespaceBackward(leadingTrivia, leadingTrivia.IndexOf(directiveTrivia) - 1);
+        var lineBreakIndex = -1;
+
+        // A comment ends its line with a separate line break, except a single-line documentation comment, which carries
+        // that line break in its own text
+        if (triviaIndex >= 0
+            && leadingTrivia[triviaIndex].IsKind(SyntaxKind.EndOfLineTrivia))
+        {
+            lineBreakIndex = triviaIndex;
+            triviaIndex = SkipWhitespaceBackward(leadingTrivia, triviaIndex - 1);
+        }
+
+        if (triviaIndex < 0
+            || SyntaxTriviaUtilities.IsCommentTrivia(leadingTrivia[triviaIndex]) == false
+            || SyntaxTriviaUtilities.EndsWithLineBreak(leadingTrivia[triviaIndex]) == (lineBreakIndex >= 0))
+        {
+            return false;
+        }
+
+        triviaIndex = SkipWhitespaceBackward(leadingTrivia, triviaIndex - 1);
+
+        return triviaIndex < 0
+               || SyntaxTriviaUtilities.EndsLine(leadingTrivia[triviaIndex]);
+    }
+
+    /// <summary>
+    /// Moves backward over whitespace trivia
+    /// </summary>
+    /// <param name="triviaList">The trivia list</param>
+    /// <param name="triviaIndex">The index to start at</param>
+    /// <returns>The index of the nearest trivia at or in front of <paramref name="triviaIndex"/> that is not whitespace, or a negative value</returns>
+    private static int SkipWhitespaceBackward(SyntaxTriviaList triviaList, int triviaIndex)
+    {
+        while (triviaIndex >= 0
+               && triviaList[triviaIndex].IsKind(SyntaxKind.WhitespaceTrivia))
+        {
+            triviaIndex--;
+        }
+
+        return triviaIndex;
+    }
+
     #endregion // Methods
 
     #region CodeFixProvider
@@ -85,12 +160,15 @@ public class RH7310EmptyRegionsShouldBeRemovedCodeFixProvider : ReihitsuCodeFixP
             return;
         }
 
+        var sourceText = await context.Document.GetTextAsync(context.CancellationToken).ConfigureAwait(false);
+
         foreach (var diagnostic in context.Diagnostics)
         {
             var regionTrivia = root.FindTrivia(diagnostic.Location.SourceSpan.Start);
 
             if (regionTrivia.IsKind(SyntaxKind.RegionDirectiveTrivia)
-                && RegionDirectiveUtilities.TryFindMatchingDirective(root, regionTrivia, out _))
+                && RegionDirectiveUtilities.TryFindMatchingDirective(root, regionTrivia, out var endRegionTrivia)
+                && WouldLeaveCommentAboveCode(sourceText, regionTrivia, endRegionTrivia) == false)
             {
                 context.RegisterCodeFix(CodeAction.Create(CodeFixResources.RH7310Title,
                                                           token => ApplyCodeFixAsync(context.Document, regionTrivia, token),
