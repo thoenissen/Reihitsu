@@ -1,15 +1,10 @@
 # Formatter architecture
 
-How the assemblies fit together, which formatter phase owns which decision, and how code fixes and the CLI reach the formatter. [`AGENTS.md`](../AGENTS.md) names when to read it.
+How the formatting pipeline runs, which formatter phase owns which decision, and how code fixes and the CLI reach the formatter. [`AGENTS.md`](../AGENTS.md) names when to read it, and its *High-level architecture* describes the other assemblies.
 
-## Assemblies
+## The formatting pipeline
 
 - `Reihitsu.Formatter` is the shared formatting engine. `ReihitsuFormatter` is the public entry point, and `Pipeline/FormattingPipeline` applies phases in this order: precheck (refuses an input that holds a shape the formatter does not support, which every entry point then returns unchanged and reports as unsupported), preparation (tab replacement, then line-ending normalization), structural transforms, region formatting, documentation comments, using directives, line breaks, switch-case braces, blank lines, horizontal spacing, indentation/alignment (including raw-string alignment), cleanup. After the preparation phase, no phase sees or writes a tab in whitespace or a line ending other than the detected one (FMT-PIPE-019). No phase computes a column, a line break, or a blank line from a move, replacement, line break, or blank line that a later phase applies (FMT-PIPE-001, FMT-PIPE-025), and no step after the last phase changes a line's column, also in the node-level entry points: the indentation phase owns every line's final column. `FormatNodeInDocumentWithContextAsync` writes back its target's leading trivia as in the document, which keeps the target's first token in its document column, and the indentation phase lays out the target's other lines from that column, which the entry point passes as a fact, so the write-back moves no line the indentation phase laid out (FMT-PIPE-017, FMT-PIPE-018).
-- `Reihitsu.Cli` packages the `reihitsu-format` .NET tool. `Program` parses arguments and hands execution to `FormatCommandHandler`, which walks files/directories, skips `bin/`, `obj/`, and generated files, then formats through the shared formatter. `--check` and `--dry-run` are first-class modes, not wrappers around shell diff tools.
-- `Reihitsu.Core` contains shared Roslyn syntax and ordering utilities that are reused by analyzers, code fixes, and the formatter.
-- `Reihitsu.Analyzer` contains Roslyn analyzers grouped by RH rule IDs and categories. `Reihitsu.Analyzer.CodeFixes` contains the matching code fixes and depends on both the analyzer project and the formatter project.
-- `Reihitsu.Analyzer.Package` is the shipping NuGet package. It packs `Reihitsu.Analyzer.dll`, `Reihitsu.Analyzer.CodeFixes.dll`, and `Reihitsu.Formatter.dll` together under `analyzers/dotnet/cs`, so analyzer fixes can reuse formatter behavior inside the package.
-- Test projects mirror the runtime surfaces: analyzer tests use Roslyn verifier helpers, formatter tests cover unit/regression/idempotency/full-pipeline behavior, Core tests cover the shared utility assembly directly, CLI tests cover unit, integration, and end-to-end flows, tooling tests cover the fixture runner, and architecture tests enforce repository-wide conventions.
 
 <!-- formatter-phase-ownership:start -->
 ## Formatter phase ownership

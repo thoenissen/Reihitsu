@@ -2,7 +2,7 @@
 
 # Reihitsu — Claude-specific notes
 
-Everything above is imported from `AGENTS.md`, the single source of repository instructions. This file adds only what applies to Claude Code.
+Everything above is imported from `AGENTS.md`, which holds the repository instructions for every agent and names the files that hold the rest. This file adds only what applies to Claude Code.
 
 ## Environment
 

@@ -46,7 +46,7 @@ The rules below live in their own files. They apply whether or not you read them
 - Before you work on an issue — check its premise, judge its goals, or decide whether to implement it — read *Issue intake* and *Supported inputs* in [`sdd/policy.md`](sdd/policy.md).
 - Before you write or change a code fix, a formatter phase, or a spec requirement or test about either, and before you decide to withhold a fix, leave a construct as written, or declare a shape unsupported, read *Code-fix coverage* in [`sdd/policy.md`](sdd/policy.md).
 - Before you ask the maintainer anything, read [`sdd/asking-the-maintainer.md`](sdd/asking-the-maintainer.md).
-- Before you change `Reihitsu.Formatter`, a code fix that calls it, or the CLI's formatting flow, read [`sdd/formatter-architecture.md`](sdd/formatter-architecture.md).
+- Before you write or change a code fix, change `Reihitsu.Formatter`, or change the CLI's formatting flow, read [`sdd/formatter-architecture.md`](sdd/formatter-architecture.md).
 - Before you add, rename, or remove an analyzer rule, or write or change a rule page under `documentation/rules/`, read [`create-rule-doc`](.claude/commands/create-rule-doc.md).
 - Before you change behavior a spec covers, read [`sdd/README.md`](sdd/README.md).
 - Before you run or change a repository script, read [`scripts/README.md`](scripts/README.md).

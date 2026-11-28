@@ -93,7 +93,7 @@ A matrix spans the neighboring shapes of a known class along its axes; every com
 
 The matrices below are not learned from one defect: each spans an axis that audits of squad runs kept finding one member at a time, after the skeptic had enumerated the class only partly. Each one states the change it applies to. When that holds, the skeptic lists every cell as a candidate input under `Breaking inputs` (question 5 of [`roles/skeptic.md`](roles/skeptic.md)), the test implementer covers every cell that no existing test pins ([`coverage-first.md`](coverage-first.md)), and the auditor checks every cell. A cell is checked against the requirements of the change under the rule of [Class matrices](#class-matrices), and where the change is a code fix, also against SHARED-FIX-003: no comment, directive, disabled text, or literal is dropped, reordered, or relocated, or the fix is withheld for the input.
 
-**A rare class that comes back is refused.** When a rare input class (`sdd/policy.md`, *Code-fix coverage*) comes back in the same run in a cell that an earlier enumeration of its class did not name, it is refused as a whole at that repeat — the fix is withheld for it, or the formatter leaves the construct as written — instead of getting another guard, as *Special cases do not grow the source* in `sdd/policy.md` allows. The lead decides it under *Architecture findings* in [`findings.md`](findings.md#architecture-findings), which also states when a repeat is an architecture finding and when declaring the shape unsupported is asked.
+**A class that comes back is decided in `findings.md`.** A class whose next cell turns up in the same run, in a cell an earlier enumeration did not name, is decided under *Refuse the class first* and *A repeated class* in [`findings.md`](findings.md#architecture-findings); this catalog states no trigger of its own.
 
 #### Both sides of a removed token
 
@@ -156,7 +156,7 @@ Classes: FC-003, FC-026. Applies when a rule or a code fix picks one element of 
 | Elements | one; two; three or more, so that first, middle, and last are three different elements |
 | Picked element | the one the rule picks; the same element written twice in the list (FC-026) |
 
-Every fixture of such a rule has at least three elements, so the middle element can never be mistaken for the picked one; one and two elements are the boundaries next to it.
+Every fixture of such a rule except the one- and two-element boundary cells has at least three elements, so the middle element can never be mistaken for the picked one; one and two elements are the boundaries next to it.
 
 ### Tab width across formatter phases
 

@@ -7,7 +7,7 @@ Read [`../README.md`](../README.md) first. Issues here are often generated from 
 ## Required reads
 
 - **At the start, before the first question below:** [`sdd/policy.md`](../../sdd/policy.md) in full. *Issue intake*, *Supported inputs*, and *Code-fix coverage* decide questions 1, 7, 8, and 9.
-- **When the change touches a formatter phase, a node-level entry point of `ReihitsuFormatter`, or a code fix that calls one:** [`sdd/formatter-architecture.md`](../../sdd/formatter-architecture.md), before question 5.
+- **When the change touches a formatter phase, a node-level entry point of `ReihitsuFormatter`, or a code fix:** [`sdd/formatter-architecture.md`](../../sdd/formatter-architecture.md), before question 5.
 - **Before you write an output question, or a follow-up candidate that carries one:** *Output questions* in [`sdd/asking-the-maintainer.md`](../../sdd/asking-the-maintainer.md#output-questions).
 - **At the start:** [`../maintainer.md`](../maintainer.md). It decides which of your findings are output questions, which goals the lead may drop, and what escalation 3 and escalation 10 mean.
 - **Before question 5:** [`../findings.md`](../findings.md). Its *Architecture findings* section says how to enumerate a defect's class, and questions 7 and 11 apply it too.

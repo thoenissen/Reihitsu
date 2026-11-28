@@ -7,7 +7,7 @@ Read [`../README.md`](../README.md) and [`../failure-classes.md`](../failure-cla
 ## Required reads
 
 - **At the start:** [`sdd/policy.md`](../../sdd/policy.md) in full. *Issue intake* decides what confirms a bug, *Supported inputs* which inputs need a test, and *Code-fix coverage* that a diagnostic without a fix is a supported end state.
-- **When the tests cover a formatter phase, a node-level entry point of `ReihitsuFormatter`, or a code fix that calls one:** [`sdd/formatter-architecture.md`](../../sdd/formatter-architecture.md), before you write the matrix.
+- **When the tests cover a formatter phase, a node-level entry point of `ReihitsuFormatter`, or a code fix:** [`sdd/formatter-architecture.md`](../../sdd/formatter-architecture.md), before you write the matrix.
 - **Before you build the test matrix:** [`../coverage-first.md`](../coverage-first.md).
 - **When an expected value of a visible surface is not decided by a requirement or a maintainer answer, or a test you change asserts a visible output you believe is wrong:** [`../maintainer.md`](../maintainer.md), before you write the test.
 - **In a repair round:** [`../repairs.md`](../repairs.md).
@@ -42,7 +42,7 @@ Then, before the implementer starts, cover the following, after checking each va
 - a test on **each** side of every condition the change adds, removes, or moves (FC-003);
 - stable valid code that must not change, next to invalid code that must;
 - the failure classes that can reach the changed code — walk the catalog, keep what applies, and say why the rest cannot;
-- every cell of each matrix in the catalog's *Matrices for every change* whose condition the change meets, also where the skeptic did not list it; a fixture of a rule that picks an element by its position has at least three elements;
+- every cell of each matrix in the catalog's *Matrices for every change* whose condition the change meets, also where the skeptic did not list it; a fixture of a rule that picks an element by its position has at least three elements, except the one- and two-element boundary cells;
 - for a formatter change: second-pass idempotency and a CRLF variant; a combined-pipeline test when a neighbor phase interacts;
 - for a code fix: one-pass convergence, and Fix All across several diagnostics in one document when instances can co-occur;
 - for a rule touching token gaps or line joins: one case with a comment and one with a directive in the gap;

@@ -113,7 +113,7 @@ Ask output questions in batches (`maintainer.md`, *What reaches the maintainer*)
 
 Before you send a batch, check every question in it:
 
-- **Neighbours in the same batch.** When an answer could be read as a principle — "code behind a comment stays on its line", "a list is multi-line when its elements stand on different lines" — ask in the same batch about the sibling constructs and token kinds the spec author or the skeptic names, instead of extending the answer to them yourself later.
+- **Neighbours in the same batch.** When an answer could be read as a principle — "code behind a comment stays on its line", "a list is multi-line when its elements stand on different lines" — ask in the same batch about the sibling constructs and token kinds the spec author or the skeptic names, instead of extending the answer to them yourself later. A skeptic's output question marked `shape` is such a question: ask it with its neighbours in the next batch.
 - **Reachable "after" outputs.** Every shown output follows from the requirements the run leaves unchanged, in particular the other phases' spacing and line breaks; run it through `scripts/format.sh` or `scripts/apply-fix.sh` where the code exists, so the maintainer answers on real outputs. Say in one line under an input when it carries whitespace the formatter does not write, such as an author's own indentation.
 - **Concrete withholding.** An option that withholds a fix shows the concrete inputs it withholds for, not a condition.
 - **Stable labels.** Keep a question's option labels as a role drafted them; never re-letter options between drafts.

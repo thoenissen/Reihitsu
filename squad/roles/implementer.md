@@ -7,7 +7,7 @@ Read [`../README.md`](../README.md) first.
 ## Required reads
 
 - **When the change touches a code fix or a formatter phase:** *Code-fix coverage* in [`sdd/policy.md`](../../sdd/policy.md#code-fix-coverage), before you change code. Step 3 applies it.
-- **When the change touches the formatter, a code fix that calls it, or the CLI's formatting flow:** [`sdd/formatter-architecture.md`](../../sdd/formatter-architecture.md), before you change code.
+- **When the change touches the formatter, a code fix, or the CLI's formatting flow:** [`sdd/formatter-architecture.md`](../../sdd/formatter-architecture.md), before you change code.
 - **Before you write `Disputed tests or scope` or `Architecture findings` into your handover:** [`../findings.md`](../findings.md).
 - **In a repair round:** [`../repairs.md`](../repairs.md).
 
