@@ -52,4 +52,5 @@
 - Repair 2: 13 cleaner clean (d9130b5), 14 spec checker consistent (aa91850).
 - Auditor repair 2 (15, f383b12): pass, text cleanup. Audited SHA: 87c1271.
 - Cleanup #14 done (16, b0db136); TEXT-ONLY PROOF: PASS base=87c1271. Text-proven head for the final diff check: b0db136 (no compiled change since 87c1271).
-- Next: validator, issue manager, publish.
+- Validator pass (17, aa9beb9).
+- Next: issue manager, usage + note, publish.
