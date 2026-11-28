@@ -55,4 +55,5 @@ Roles: skeptic (premise and reachability, which fixes and input classes the audi
 - Cleaner clean (2a00b3c); spec checker consistent, no findings (37cc845); merged origin/main 76f7166 (no conflict), Release build green.
 - Audit 1 (a345aee, base 76f7166): findings #1 medium, #2 low → repair round 1 (decisions 12, 13).
 - Repair round 1: spec author 823be9a, tests 6a743a7, implementer b139002 (all tests pass).
-- Next: cleaner + spec checker → auditor (repair only) → validator.
+- Cleaner clean (2c55952); spec checker consistent (36762c3); audit 2 (repair only) passes at a868e33. **Audited SHA: 36762c3** (base 76f7166). Hint (nested array initializer region) not acted on: region inside a member is FMT-UNSUP-023 rare.
+- Next: validator → lane check → (issue manager for follow-ups) → note, delete sdd/work → trigger commit → PR.
