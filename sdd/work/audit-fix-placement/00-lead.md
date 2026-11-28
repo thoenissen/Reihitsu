@@ -33,6 +33,7 @@ Roles: skeptic (premise and reachability, which fixes and input classes the audi
 | 6 | skeptic | Issue goals (agent-filed) | Drop RH3204 (wraps nothing); "Done when" read under Coverage first (existing tests count; no test for unreachable RH5405); out-of-scope families as listed in 01-skeptic.md | Evidence in 01-skeptic.md | No visible output involved | |
 | 7 | skeptic | SHARED-BRACE-003 sentence "a directive between two lines of a body … does not withhold the fix" contradicts SHARED-FIX-003 | Spec author clarification: narrow it to directives whose effect does not cross a new brace | Two requirements contradict; SHARED-FIX-003 is the principle the issue enforces | Withholding for a rare class; spec wording internal | |
 | 8 | spec author | Spec author's choices (02-spec-author.md): over-broad same-kind guard stated as a decision; `#line` covers every form; RH7310 comment case only in RH7310-005, SHARED-FIX-003 not widened; FMT-STRUCT-003 covers only the conditional case | Accepted as written | Matches decisions 1, 3, 5 and answer 2A; a pragma/nullable split by the formatter's if-braces changes no compiled meaning and stays out of scope | Withholding for rare classes; spec wording internal | f5a9de8 |
+| 9 | test implementer | RH7310-005: does a `}` directly below `#endregion` withhold the fix? | Yes, the literal reading; test `NoFixIsOfferedForACommentAboveTheRegionWhenTheClosingBraceFollowsTheEndRegionDirectly` stays; the test implementer's follow-up candidate for it is dropped | Requirement text says so; cheap check; withholding for a rare class is safe | Withholding for a rare class | 036847b |
 
 ## Follow-up candidates
 
@@ -43,4 +44,5 @@ Roles: skeptic (premise and reachability, which fixes and input classes the audi
 - Skeptic done: `01-skeptic.md` (commit 2a95077). Verdict: proceed narrower + output question.
 - Answers received: 1B, 2A.
 - Spec author done (f5a9de8); lane check confirmed bug-fix (docs only so far).
-- Next: test implementer.
+- Test implementer done (036847b): reproduced; 37 analyzer + 4 formatter tests fail on head; `#line` (numeric and span forms) is reported and reproduced.
+- Next: implementer.
