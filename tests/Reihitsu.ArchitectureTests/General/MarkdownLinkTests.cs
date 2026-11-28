@@ -14,31 +14,14 @@ namespace Reihitsu.ArchitectureTests.General;
 /// Guards that every relative link in the repository's Markdown files resolves: its path names an existing file
 /// or directory, and an anchor into a Markdown file names a heading of that file. Text moved from one document to
 /// another keeps every link to it working only when each link is updated, and this scan finds the ones that were
-/// not. External links, links inside code, and the files that are temporary — the squad's dated notes and the
-/// runs' working docs under <c>sdd/work/</c> — are not checked; the notes folder's permanent <c>README.md</c> is
+/// not. External links, links inside code, and the temporary documents that <see cref="TemporaryDocuments"/>
+/// decides — the squad's dated notes and the runs' working docs — are not checked; the notes folder's permanent
+/// README is
 /// </summary>
 [TestClass]
 public sealed class MarkdownLinkTests
 {
     #region Constants
-
-    /// <summary>
-    /// The folder of the squad runs' temporary working docs relative to the repository root, which the scan skips
-    /// because it is deleted before a run's pull request is merged
-    /// </summary>
-    private const string RunWorkFolder = "sdd/work/";
-
-    /// <summary>
-    /// The squad's notes folder relative to the repository root, whose dated notes the scan skips because they are
-    /// temporary input that is deleted once folded into a rule
-    /// </summary>
-    private const string NotesFolder = "squad/notes/";
-
-    /// <summary>
-    /// The permanent description and template of the notes folder relative to the repository root, which the scan
-    /// checks like any other permanent file
-    /// </summary>
-    private const string NotesReadme = NotesFolder + "README.md";
 
     /// <summary>
     /// Version-control directory the scan never enters, next to the build output that
@@ -271,8 +254,8 @@ public sealed class MarkdownLinkTests
     }
 
     /// <summary>
-    /// Verifies that the scan skips the runs' working docs, the squad's dated notes, and build output, and still checks a
-    /// file beside them
+    /// Verifies that the scan skips the runs' working docs, the squad's dated notes, version control, and build output,
+    /// and still checks a file beside them
     /// </summary>
     [TestMethod]
     public void ScanSkipsTemporaryFoldersAndBuildOutput()
@@ -281,9 +264,10 @@ public sealed class MarkdownLinkTests
         using (var fixture = new FixtureDirectory())
         {
             fixture.WriteFile("sdd/work/run/01-test-implementer.md", "[x](missing.md)\n");
-            fixture.WriteFile($"{NotesFolder}2026-01-01-run.md", "[x](missing.md)\n");
+            fixture.WriteFile($"{TemporaryDocuments.NotesFolder}2026-01-01-run.md", "[x](missing.md)\n");
             fixture.WriteFile("src/Sample/bin/Sample.md", "[x](missing.md)\n");
             fixture.WriteFile("src/Sample/obj/Sample.md", "[x](missing.md)\n");
+            fixture.WriteFile(".git/description.md", "[x](missing.md)\n");
             fixture.WriteFile("sdd/workflow.md", "[x](missing.md)\n");
 
             // Act
@@ -306,15 +290,15 @@ public sealed class MarkdownLinkTests
         using (var fixture = new FixtureDirectory())
         {
             fixture.WriteFile("squad/README.md", "# The squad\n");
-            fixture.WriteFile(NotesReadme, "# Notes\n\nSee [escalations](../README.md#escalations).\n");
-            fixture.WriteFile($"{NotesFolder}2026-01-01-run.md", "See [escalations](../README.md#escalations).\n");
+            fixture.WriteFile(TemporaryDocuments.NotesReadme, "# Notes\n\nSee [escalations](../README.md#escalations).\n");
+            fixture.WriteFile($"{TemporaryDocuments.NotesFolder}2026-01-01-run.md", "See [escalations](../README.md#escalations).\n");
 
             // Act
             var findings = ScanForBrokenLinks(fixture.Path);
 
             // Assert
             Assert.HasCount(1, findings);
-            Assert.AreEqual($"{NotesReadme}:3: ../README.md#escalations", findings[0]);
+            Assert.AreEqual($"{TemporaryDocuments.NotesReadme}:3: ../README.md#escalations", findings[0]);
         }
     }
 
@@ -328,7 +312,7 @@ public sealed class MarkdownLinkTests
         using (var fixture = new FixtureDirectory())
         {
             fixture.WriteFile("squad/maintainer.md", "# Maintainer\n\n## Escalations\n");
-            fixture.WriteFile(NotesReadme, "# Notes\n\nSee [escalations](../maintainer.md#escalations).\n");
+            fixture.WriteFile(TemporaryDocuments.NotesReadme, "# Notes\n\nSee [escalations](../maintainer.md#escalations).\n");
 
             // Act
             var findings = ScanForBrokenLinks(fixture.Path);
@@ -343,8 +327,8 @@ public sealed class MarkdownLinkTests
     #region Methods
 
     /// <summary>
-    /// Scans every Markdown file below <paramref name="root"/>, outside the temporary folders and build output, for
-    /// relative links that do not resolve
+    /// Scans every Markdown file below <paramref name="root"/>, outside the temporary documents, version control, and
+    /// build output, for relative links that do not resolve
     /// </summary>
     /// <param name="root">Directory to scan</param>
     /// <returns>One <c>path:line: target</c> entry per broken link, with the path relative to <paramref name="root"/></returns>
@@ -357,9 +341,7 @@ public sealed class MarkdownLinkTests
         {
             var relativePath = Path.GetRelativePath(root, filePath).Replace('\\', '/');
 
-            if (relativePath.StartsWith(RunWorkFolder, StringComparison.Ordinal)
-                || (relativePath.StartsWith(NotesFolder, StringComparison.Ordinal)
-                    && string.Equals(relativePath, NotesReadme, StringComparison.Ordinal) == false))
+            if (TemporaryDocuments.IsTemporary(relativePath))
             {
                 continue;
             }

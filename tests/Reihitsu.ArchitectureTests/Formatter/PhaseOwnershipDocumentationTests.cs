@@ -47,18 +47,6 @@ public sealed class PhaseOwnershipDocumentationTests
     private const string OwnershipMapFile = "sdd/formatter-architecture.md";
 
     /// <summary>
-    /// The folder of the squad runs' temporary working docs relative to the repository root, which the search for
-    /// the map's home skips because it is deleted before a run's pull request is merged
-    /// </summary>
-    private const string RunWorkFolder = "sdd/work/";
-
-    /// <summary>
-    /// The squad's notes folder relative to the repository root, which the search for the map's home skips because
-    /// notes are temporary
-    /// </summary>
-    private const string NotesFolder = "squad/notes/";
-
-    /// <summary>
     /// Project file of the formatter, relative to <c>src</c>, from which the projects whose declarations a guard
     /// name may resolve to are collected
     /// </summary>
@@ -157,8 +145,9 @@ public sealed class PhaseOwnershipDocumentationTests
     }
 
     /// <summary>
-    /// Verifies that the search for the map's home reports every Markdown file that holds the start marker, and
-    /// skips the runs' working docs, the squad's notes, and build output
+    /// Verifies that the search for the map's home reports every Markdown file that holds the start marker, the
+    /// notes folder's permanent README included, and skips the runs' working docs, the squad's dated notes, version
+    /// control, build output, and files that are not Markdown
     /// </summary>
     [TestMethod]
     public void OwnershipMapHomeSearchReportsEveryCopy()
@@ -168,7 +157,9 @@ public sealed class PhaseOwnershipDocumentationTests
         {
             fixture.WriteFile("AGENTS.md", $"# Instructions\n\n{StartMarker}\n{EndMarker}\n");
             fixture.WriteFile("sdd/work/run/01-test-implementer.md", $"{StartMarker}\n");
-            fixture.WriteFile($"{NotesFolder}2026-01-01-run.md", $"{StartMarker}\n");
+            fixture.WriteFile($"{TemporaryDocuments.NotesFolder}2026-01-01-run.md", $"{StartMarker}\n");
+            fixture.WriteFile(TemporaryDocuments.NotesReadme, $"# Notes\n\n{StartMarker}\n");
+            fixture.WriteFile(".git/description.md", $"{StartMarker}\n");
             fixture.WriteFile("src/Sample/obj/Sample.md", $"{StartMarker}\n");
             fixture.WriteFile("src/Sample/Sample.txt", $"{StartMarker}\n");
 
@@ -176,7 +167,7 @@ public sealed class PhaseOwnershipDocumentationTests
             var homes = FindOwnershipMapHomes(fixture.Path);
 
             // Assert
-            Assert.AreSequenceEqual(["AGENTS.md", OwnershipMapFile], homes, DescribeFindings("Unexpected homes", homes));
+            Assert.AreSequenceEqual(["AGENTS.md", OwnershipMapFile, TemporaryDocuments.NotesReadme], homes, DescribeFindings("Unexpected homes", homes));
         }
     }
 
@@ -511,7 +502,7 @@ public sealed class PhaseOwnershipDocumentationTests
 
     /// <summary>
     /// Finds every Markdown file below <paramref name="root"/> that holds the start marker of the ownership map,
-    /// outside the runs' working docs, the squad's notes, version control, and build output
+    /// outside the temporary documents that <see cref="TemporaryDocuments"/> decides, version control, and build output
     /// </summary>
     /// <param name="root">Directory to search</param>
     /// <returns>The paths relative to <paramref name="root"/>, with forward slashes, in ordinal order</returns>
@@ -521,8 +512,7 @@ public sealed class PhaseOwnershipDocumentationTests
                         .Where(path => BuildOutputDirectories.Contains(root, path) == false)
                         .Select(path => (FullPath: path, RelativePath: Path.GetRelativePath(root, path).Replace('\\', '/')))
                         .Where(file => file.RelativePath.StartsWith(".git/", StringComparison.Ordinal) == false
-                                       && file.RelativePath.StartsWith(RunWorkFolder, StringComparison.Ordinal) == false
-                                       && file.RelativePath.StartsWith(NotesFolder, StringComparison.Ordinal) == false
+                                       && TemporaryDocuments.IsTemporary(file.RelativePath) == false
                                        && File.ReadAllText(file.FullPath).Contains(StartMarker, StringComparison.Ordinal))
                         .Select(file => file.RelativePath)
                         .OrderBy(path => path, StringComparer.Ordinal)
