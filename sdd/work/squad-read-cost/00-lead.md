@@ -30,6 +30,7 @@
 | 12 | Auditor (09) | #3 moved agent instructions now classify as text | Classify `sdd/policy.md`, `sdd/asking-the-maintainer.md`, `sdd/formatter-architecture.md` as tooling in `LaneClassifier` and the `scripts/README.md` table, with test rows | Keeps the review level these rules had in `AGENTS.md`; the move must not change what a later edit costs in review | Internal tooling | (repair 2) |
 | 13 | Auditor (09) | #9 process change doc | Spec author writes one process change doc (`Affected requirements: none — process change`) for the run, as `squad/notes/README.md` requires | #2008 turns run-note patterns into rules | Internal | (repair 2) |
 | 14 | Auditor (09) | #1, #5, #6, #7, #8, #11, #12, #13 | Repair in this round (owners: test implementer #5; implementer the rest) | Same requirement / PR-introduced | Internal | (repair 2) |
+| 15 | Spec author (12) | Scope of the process change doc; accept it | Accepted, covering #2008 only; decision 12 not listed | `squad/notes/README.md` requires one only for rules from notes; #2005/#2007 move text without changing meaning | No visible output change listed | 0757cb4 |
 
 ## Follow-up candidates
 
@@ -44,4 +45,5 @@
 - Repair round 1: 05 test impl (5b9e174), 06 implementer (bdfeedb), 07 cleaner clean (b08f4de).
 - Spec checker repair: consistent (08, cb377c2). main 6bb4a8a, build green.
 - Auditor (09, 49c2301) on cb377c2: 13 findings (7 medium, 6 low). Repair round 2 started (decisions 11–14).
-- Next: test implementer (#3 rows, #4 helper, #5) → implementer (#1, #2, #3 classifier+README, #6, #7, #8, #10–#13) → spec author (#9) → cleaner → spec checker → auditor (repair only).
+- Repair 2: 10 test impl (ce2e3e4), 11 implementer (6ea0b00), 12 spec author (0757cb4, status follow-up).
+- Next: cleaner → spec checker → auditor (repair only) → validator.
