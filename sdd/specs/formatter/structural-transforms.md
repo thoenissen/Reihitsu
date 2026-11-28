@@ -108,9 +108,9 @@ class C
 
 ### FMT-STRUCT-003 — A body with directives is not braced
 
-The formatter MUST NOT brace an `if` or `else` body whose leading or trailing trivia contains a preprocessor directive or disabled text.
+The formatter MUST NOT brace an `if` or `else` body whose leading or trailing trivia contains a preprocessor directive or disabled text. It MUST NOT brace a body either when a conditional directive (`#if`, `#elif`, `#else`, `#endif`) stands inside it — between two of its tokens, in the leading trivia of a token of the body other than its first — and the directive's group does not lie wholly inside the body. A conditional group that lies wholly inside the body does not block bracing; the braces enclose it. A `#region` or `#endregion` inside the body stands inside a member, so the formatter refuses the input as a whole before it braces anything (FMT-UNSUP-023).
 
-Why: Bracing rebuilds the body's surrounding trivia from its comments only. A directive there would be dropped or end up on the wrong side of a brace, which changes what compiles under which configuration.
+Why: Bracing rebuilds the body's surrounding trivia from its comments only. A directive there would be dropped or end up on the wrong side of a brace, which changes what compiles under which configuration. A group that starts inside the body and ends behind it would hold the closing brace in one branch only, so a build that compiles another branch would lose that brace and fail (FMT-PIPE-003, FMT-STRUCT-024).
 
 Example:
 
@@ -130,6 +130,62 @@ class C
 ```
 
 is left unchanged.
+
+Example — a conditional group that starts inside the body and ends behind it:
+
+```csharp
+class C
+{
+    void M(bool a, int b)
+    {
+        if (a)
+            M(a,
+#if !X
+              b);
+#else
+              0);
+#endif
+    }
+}
+```
+
+The `if` body is not braced. The same body with the group closed inside it is braced:
+
+```csharp
+class C
+{
+    void M(bool a, int b)
+    {
+        if (a)
+            M(a,
+#if !X
+              b
+#else
+              0
+#endif
+              );
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(bool a, int b)
+    {
+        if (a)
+        {
+            M(a,
+#if !X
+              b
+#else
+              0
+#endif
+              );
+        }
+    }
+}
+```
 
 ### FMT-STRUCT-004 — Expression-bodied methods and local functions get a block body
 
