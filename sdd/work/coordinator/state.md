@@ -36,6 +36,7 @@ Notes for the runs: #1400 item 22 cites FMT-INDENT-010, which #1995 renamed ("in
 
 ## Status
 
+Status 2026-11-28 (j): release check done (`inventory/release-check-1.6.0.md`, checked 786e3984): 21 scope items all good, no findings; observations O1 (region inside a member refuses 137 corpus files) and O2 (conditional modifier, 2 files) are decided behavior, carried into the heads-up. Notes written (`inventory/release-notes-1.6.0.md`).
 Status 2026-11-28 (i): finish started — 1.6.0 has no open issue and no run in progress (#2002 and #2003 merged, closing #1400 #1936 #1589); release check delegated (`inventory/release-check-1.6.0.md`, main at 786e3984, range v1.5.0..786e3984).
 Status 2026-11-28 (h): batch — merges #1995–#1998 read (closed #1399 #1971 #1990 #1994); graph rebuilt; start-now set of 2 runs given (`#1400 #1936`, `#1589`); no closes proposed; nothing after them in 1.6.0.
 Status 2026-11-28 (g): triage answered 1A, 2B; #1999 #2000 closed, #2001 → 1.10.0; roadmap updated; commented on all three. Batch next in the same session.
