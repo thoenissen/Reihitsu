@@ -47,3 +47,7 @@ _None._ Decision 10 records that the `…UnrelatedPragmaWarning…` inputs retur
 ## Follow-up candidates
 
 _None new._ Observation for the lead: SHARED-ORDER-006 models `#pragma warning`/`#nullable` pairs more strictly for moves (SHARED-ORDER-006's *Why*: `restore` returns to the project setting, a pair with an open directive of its kind in front of it does not close its own effect). That is a different question: moving code across a pair, not putting braces between partners. It is not in scope.
+
+## Repair note
+
+Commit cd43f0b left SHARED-BRACE-003 in the `Uses` row of `shared/expression-body-conversion.md`. It had been added only for the removed sentence "as SHARED-BRACE-003 compares them", so `SpecStructureTests.UsesListsExactlyTheReferencedRequirements` failed. I removed it from the row. `scripts/test.sh --project architecture`: 247 passed, 0 failed (with the implementer's concurrent `src/` edits in the tree).
