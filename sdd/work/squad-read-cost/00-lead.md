@@ -26,6 +26,10 @@
 | 8 | Implementer | #2008 compiling examples | Spec author uses existing scripts; unbuilt examples marked "parsed only"; a compile script becomes a follow-up | No script compiles a fixture today; building one is out of the issue's scope | Internal | dbdaf74 |
 | 9 | Implementer | #2008 skeptic timing | Skeptic marks shape questions `shape` for the next batch; spec author raises them before the full draft | Issue rules out changing role order | Internal | dbdaf74 |
 | 10 | Spec checker | Stale anchor in `squad/notes/README.md` missed by `MarkdownLinkTests` (it skips `squad/notes/`) | Repair round 1: test implementer makes the link test also scan `squad/notes/README.md` (the permanent template; dated notes stay skipped), then the implementer fixes the link | Same requirement (every link resolves); the class is any link in the permanent notes README | Internal | (repair) |
+| 11 | Auditor (09) | Architecture findings #2, #4, #10 (one rule stated in several places) | Change the structure in this run: #2 one home per assembly description; #4 one shared helper for temporary Markdown folders used by the three architecture tests; #10 the catalog points to `squad/findings.md` instead of restating the trigger | PR-introduced copies inside the components the run changes; small, no new production type | Internal docs and tests | (repair 2) |
+| 12 | Auditor (09) | #3 moved agent instructions now classify as text | Classify `sdd/policy.md`, `sdd/asking-the-maintainer.md`, `sdd/formatter-architecture.md` as tooling in `LaneClassifier` and the `scripts/README.md` table, with test rows | Keeps the review level these rules had in `AGENTS.md`; the move must not change what a later edit costs in review | Internal tooling | (repair 2) |
+| 13 | Auditor (09) | #9 process change doc | Spec author writes one process change doc (`Affected requirements: none — process change`) for the run, as `squad/notes/README.md` requires | #2008 turns run-note patterns into rules | Internal | (repair 2) |
+| 14 | Auditor (09) | #1, #5, #6, #7, #8, #11, #12, #13 | Repair in this round (owners: test implementer #5; implementer the rest) | Same requirement / PR-introduced | Internal | (repair 2) |
 
 ## Follow-up candidates
 
@@ -39,4 +43,5 @@
 - Spec checker: 1 finding (04, 5b97ff5). Repair round 1 started.
 - Repair round 1: 05 test impl (5b9e174), 06 implementer (bdfeedb), 07 cleaner clean (b08f4de).
 - Spec checker repair: consistent (08, cb377c2). main 6bb4a8a, build green.
-- Next: auditor on cb377c2.
+- Auditor (09, 49c2301) on cb377c2: 13 findings (7 medium, 6 low). Repair round 2 started (decisions 11–14).
+- Next: test implementer (#3 rows, #4 helper, #5) → implementer (#1, #2, #3 classifier+README, #6, #7, #8, #10–#13) → spec author (#9) → cleaner → spec checker → auditor (repair only).
