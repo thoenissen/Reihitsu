@@ -36,6 +36,7 @@ Notes for the runs: #1400 item 22 cites FMT-INDENT-010, which #1995 renamed ("in
 
 ## Status
 
+Status 2026-11-28 (i): finish started — 1.6.0 has no open issue and no run in progress (#2002 and #2003 merged, closing #1400 #1936 #1589); release check delegated (`inventory/release-check-1.6.0.md`, main at 786e3984, range v1.5.0..786e3984).
 Status 2026-11-28 (h): batch — merges #1995–#1998 read (closed #1399 #1971 #1990 #1994); graph rebuilt; start-now set of 2 runs given (`#1400 #1936`, `#1589`); no closes proposed; nothing after them in 1.6.0.
 Status 2026-11-28 (g): triage answered 1A, 2B; #1999 #2000 closed, #2001 → 1.10.0; roadmap updated; commented on all three. Batch next in the same session.
 Status 2026-11-28 (f): triage asked (`inventory/triage-2026-11-28b.md`, main at c3377002). 1 placements: #1999 close as completed (test `FixKeepsTheLayoutAndCommentsOfAMultiLineAnonymousObjectMember` already on main); #2000 close as not planned (providers decide differently: shared one re-analyzes, casing one checks collisions up front); #2001 by question 2 (1A apply / 1B change rows; rec. 1A). 2 #2001 new rule for multi-line array-initializer braces: A no rule, close not planned; B new rule + fix (rec.), joins 1.10.0 counterpart run `#1739 #1159 #1637 #1638 #1560 #1827 #1930 #1988`, after #1876 (1.7.0) and #1774 (1.8.0).
@@ -70,4 +71,4 @@ Status 2026-11-21 (d): finished 1.5.0 (close-out after the fact: #1917 merged, b
 
 ## Next
 
-On reports of merges: `/coordinator batch`; when #1400/#1936 and #1589 have merged and nothing is open, `/coordinator finish`. On new issues without a milestone (other than #1982, which stays without one): `/coordinator triage`.
+Release check of 1.6.0 running; when `inventory/release-check-1.6.0.md` exists, continue `/coordinator finish` at step 3 (findings). If it is missing after a session end, `/coordinator finish` re-delegates the check.
