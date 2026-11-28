@@ -38,4 +38,5 @@
 - Cleaner clean (03, 4c3fedd).
 - Spec checker: 1 finding (04, 5b97ff5). Repair round 1 started.
 - Repair round 1: 05 test impl (5b9e174), 06 implementer (bdfeedb), 07 cleaner clean (b08f4de).
-- Next: spec checker (repair), then auditor.
+- Spec checker repair: consistent (08, cb377c2). main 6bb4a8a, build green.
+- Next: auditor on cb377c2.
