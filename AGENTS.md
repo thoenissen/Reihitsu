@@ -54,7 +54,7 @@ The rules below live in their own files. They apply whether or not you read them
 
 ## The squad
 
-Agents implement issues as a squad: the maintainer talks only to a lead, the lead delegates every stage to a role with a narrow job, decides every internal question itself, and asks the maintainer only about what an end user sees. [`squad/README.md`](squad/README.md) describes the roles, lanes, handovers, what reaches the maintainer, and the escalations; [`squad/lead.md`](squad/lead.md) is the lead's playbook, and `squad/roles/` holds one file per role. `scripts/lane-check.sh <lane>` confirms the lane a run claimed against its diff.
+Agents implement issues as a squad: the maintainer talks only to a lead, the lead delegates every stage to a role with a narrow job, decides every internal question itself, and asks the maintainer only about what an end user sees. [`squad/README.md`](squad/README.md) describes the roles and handovers and lists the parts that hold the lanes, what reaches the maintainer, and the escalations; [`squad/lead.md`](squad/lead.md) is the lead's playbook, and `squad/roles/` holds one file per role. `scripts/lane-check.sh <lane>` confirms the lane a run claimed against its diff.
 
 ## Spec Driven Development
 

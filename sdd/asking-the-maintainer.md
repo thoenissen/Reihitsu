@@ -63,4 +63,4 @@ After, B: no fix offered; the diagnostic stays.
 Why A: the comment stays directly in front of the expression it describes.
 ````
 
-In a squad run, only output questions and the escalations `squad/README.md` lists reach the maintainer; the lead decides every other question and records it in the pull request.
+In a squad run, only output questions and the escalations `squad/maintainer.md` lists reach the maintainer; the lead decides every other question and records it in the pull request.

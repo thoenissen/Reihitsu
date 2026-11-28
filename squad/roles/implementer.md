@@ -8,6 +8,8 @@ Read [`../README.md`](../README.md) first.
 
 - **When the change touches a code fix or a formatter phase:** *Code-fix coverage* in [`sdd/policy.md`](../../sdd/policy.md#code-fix-coverage), before you change code. Step 3 applies it.
 - **When the change touches the formatter, a code fix that calls it, or the CLI's formatting flow:** [`sdd/formatter-architecture.md`](../../sdd/formatter-architecture.md), before you change code.
+- **Before you write `Disputed tests or scope` or `Architecture findings` into your handover:** [`../findings.md`](../findings.md).
+- **In a repair round:** [`../repairs.md`](../repairs.md).
 
 ## When you run
 
@@ -40,9 +42,9 @@ Do not change it. A test you believe asserts the wrong behavior goes back to the
 
 ## Scope
 
-Stay inside the files the change needs. When the change grows — a new public member or dependency, a shared helper with other consumers, more than double the production paths the handovers name — report it in your handover under `Disputed tests or scope` and keep working; the lead decides (`README.md`, *Scope*). Stop only when the change would need a new rule. A small defect next to your change — in a component you change, or its counterpart — goes there as an adjacent-fix candidate with its size; any other defect you notice is a follow-up candidate.
+Stay inside the files the change needs. When the change grows — a new public member or dependency, a shared helper with other consumers, more than double the production paths the handovers name — report it in your handover under `Disputed tests or scope` and keep working; the lead decides (`findings.md`, *Scope*). Stop only when the change would need a new rule. A small defect next to your change — in a component you change, or its counterpart — goes there as an adjacent-fix candidate with its size; any other defect you notice is a follow-up candidate.
 
-Report an architecture finding when a defect within the scope that `README.md`, *Architecture findings*, gives has one of the structural causes listed there — including when the tests could only pass by writing a prediction or copy of another component's behavior. Make the narrowest change the tests need without restructuring the components, and leave the structure to the lead's decision (`README.md`, *Architecture findings*). In a repair round, a finding the auditor enumerated as a class is repaired for every failing member it lists.
+Report an architecture finding when a defect within the scope that `findings.md`, *Architecture findings*, gives has one of the structural causes listed there — including when the tests could only pass by writing a prediction or copy of another component's behavior. Make the narrowest change the tests need without restructuring the components, and leave the structure to the lead's decision (`findings.md`, *Architecture findings*). In a repair round, a finding the auditor enumerated as a class is repaired for every failing member it lists.
 
 ## Must not
 
