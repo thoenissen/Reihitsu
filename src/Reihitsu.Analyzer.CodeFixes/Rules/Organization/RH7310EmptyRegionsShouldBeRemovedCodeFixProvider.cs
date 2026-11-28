@@ -61,7 +61,8 @@ public class RH7310EmptyRegionsShouldBeRemovedCodeFixProvider : ReihitsuCodeFixP
     /// <summary>
     /// Determines whether removing the region would leave a comment directly above other code (RH7310-005): a comment starts
     /// the line directly above the <c>#region</c>, with no blank line between them, and the line directly below the
-    /// <c>#endregion</c> holds more than whitespace
+    /// <c>#endregion</c> holds more than whitespace and does not start with a closing brace. A closing brace there is the
+    /// one that encloses the region, and a comment left directly above it describes no other code
     /// </summary>
     /// <param name="sourceText">Source text</param>
     /// <param name="regionTrivia">Region directive trivia</param>
@@ -71,8 +72,15 @@ public class RH7310EmptyRegionsShouldBeRemovedCodeFixProvider : ReihitsuCodeFixP
     {
         var endRegionLineNumber = sourceText.Lines.GetLineFromPosition(endRegionTrivia.SpanStart).LineNumber;
 
-        if (endRegionLineNumber + 1 >= sourceText.Lines.Count
-            || string.IsNullOrWhiteSpace(sourceText.ToString(sourceText.Lines[endRegionLineNumber + 1].Span)))
+        if (endRegionLineNumber + 1 >= sourceText.Lines.Count)
+        {
+            return false;
+        }
+
+        var followingLine = sourceText.ToString(sourceText.Lines[endRegionLineNumber + 1].Span).TrimStart();
+
+        if (followingLine.Length == 0
+            || followingLine[0] == '}')
         {
             return false;
         }

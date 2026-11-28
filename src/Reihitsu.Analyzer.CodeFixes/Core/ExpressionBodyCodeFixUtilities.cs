@@ -88,11 +88,7 @@ internal static class ExpressionBodyCodeFixUtilities
             return false;
         }
 
-        var end = semicolonToken.IsKind(SyntaxKind.None) || semicolonToken.IsMissing
-                      ? expressionBody.Span.End
-                      : semicolonToken.Span.End;
-
-        return SyntaxTriviaUtilities.SplitsDirectivePair(root, expressionBody.Expression.SpanStart, end);
+        return SyntaxTriviaUtilities.SplitsDirectivePair(root, expressionBody.Expression.SpanStart, semicolonToken.Span.End);
     }
 
     /// <summary>
