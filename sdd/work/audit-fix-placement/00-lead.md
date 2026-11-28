@@ -32,13 +32,15 @@ Roles: skeptic (premise and reachability, which fixes and input classes the audi
 | 5 | skeptic | Formatter `ControlFlowBraceTransform` braces an if/else body holding a conditional group that ends behind the body (other build loses `}`) | Adjacent fix: leave the construct as written (guard), with a regression test | Defect against unchanged FMT-STRUCT-024 / FMT-PIPE-003; few lines; counterpart of the statement-brace fix; lane stays bug-fix | Brings the formatter back to unchanged requirements; leaving a construct as written for a rare class | |
 | 6 | skeptic | Issue goals (agent-filed) | Drop RH3204 (wraps nothing); "Done when" read under Coverage first (existing tests count; no test for unreachable RH5405); out-of-scope families as listed in 01-skeptic.md | Evidence in 01-skeptic.md | No visible output involved | |
 | 7 | skeptic | SHARED-BRACE-003 sentence "a directive between two lines of a body … does not withhold the fix" contradicts SHARED-FIX-003 | Spec author clarification: narrow it to directives whose effect does not cross a new brace | Two requirements contradict; SHARED-FIX-003 is the principle the issue enforces | Withholding for a rare class; spec wording internal | |
+| 8 | spec author | Spec author's choices (02-spec-author.md): over-broad same-kind guard stated as a decision; `#line` covers every form; RH7310 comment case only in RH7310-005, SHARED-FIX-003 not widened; FMT-STRUCT-003 covers only the conditional case | Accepted as written | Matches decisions 1, 3, 5 and answer 2A; a pragma/nullable split by the formatter's if-braces changes no compiled meaning and stays out of scope | Withholding for rare classes; spec wording internal | f5a9de8 |
 
 ## Follow-up candidates
 
-(none yet)
+- RH7310-004 wording may not cover a comment directly above the region (fix keeps the blank line below `#endregion`); wording only — 02-spec-author.md
 
 ## State
 
 - Skeptic done: `01-skeptic.md` (commit 2a95077). Verdict: proceed narrower + output question.
 - Answers received: 1B, 2A.
-- Next: spec author (SHARED-BRACE-003 clarification, SHARED-BODY wording of new withheld case, SHARED-FIX-003 sentence if Q1 = B), then test implementer.
+- Spec author done (f5a9de8); lane check confirmed bug-fix (docs only so far).
+- Next: test implementer.
