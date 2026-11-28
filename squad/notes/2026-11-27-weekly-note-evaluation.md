@@ -92,6 +92,10 @@ Session `7209ef3f-40a5-5ba8-be6e-4d08dd2b8e0d`. Responses counted once per messa
 | small | 1 | 2 | 145 | 92 | 0 | 23.166 |
 | **Total** | 32 | 65 | 30.552 | 14.646 | 5.283.734 | 263.174 |
 
+## Measurement after the allow-lists (#1982), 2026-11-28
+
+Fourteen runs merged after #1980 (#1983 to #2003). With the run mix held constant, the allow-lists and the main-session deny list save about 21 % of run cost, about $4.50 per run: $3.90 from the subagents and $0.60 from the lead. Subagent roles start about 45k tokens lighter, and the validator, which did not change, stays flat. Repeat spawns fell from 29.7 % to 21.1 % of cost. The comment drafted for #1982 holds the tables and the recommended order: `AGENTS.md`, then `squad/README.md`, `usage.sh` startup columns, repair-round reduction, and the medium-tier implementer trial.
+
 ## Decisions taken
 
 - No note is deleted yet. The notes stay as the baseline for the comparison after the allow-list change.
