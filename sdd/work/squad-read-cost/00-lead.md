@@ -16,6 +16,9 @@
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Test implementer | New home of the formatter phase-ownership table | `sdd/formatter-architecture.md` (constant `OwnershipMapFile`), not `sdd/specs/formatter/architecture.md` | Every `*.md` under `sdd/specs/` is treated as a spec by `SpecCatalog`; the issue's path was an example | Internal doc location | 31c35d8 |
+| 2 | Test implementer | Size test for `AGENTS.md` / squad core | No test and no follow-up; size measured with `wc -c` at audit | The issues' targets are approximate; a test would turn an estimate into a rule | Internal tooling | 31c35d8 |
+| 3 | Test implementer | #2008 tests | None | No test reads the files it changes | Internal | 31c35d8 |
 
 ## Follow-up candidates
 
@@ -23,5 +26,5 @@
 
 ## State
 
-- Last step finished: claim (c633b9d), `scripts/prepare.sh` green.
-- Next: test implementer.
+- Last step finished: test implementer (01, 31c35d8; 3 tests red by design until the table moves; new `MarkdownLinkTests`). Lane check: confirmed tooling.
+- Next: implementer.
