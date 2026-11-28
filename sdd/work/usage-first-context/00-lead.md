@@ -25,5 +25,5 @@ None yet.
 
 ## State
 
-- Last step finished: claim, lane.
-- Next: implementer.
+- Last step finished: implementer (a992bf7, 02-implementer.md).
+- Next: cleaner.
