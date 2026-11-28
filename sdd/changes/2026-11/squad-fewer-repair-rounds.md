@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2026-11 |
 | Affected requirements | none — process change |
 | Depends on | [The squad refuses by cause, checks its own text, and drops the strict documentation proof](squad-refuses-by-cause-and-checks-its-text.md) |

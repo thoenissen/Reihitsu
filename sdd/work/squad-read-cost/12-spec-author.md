@@ -2,6 +2,8 @@ Role: spec author
 Commit: ad3e2cc
 Verdict: change doc written
 
+Status follow-up: the lead accepted the change doc as written, scoped to #2008 (`00-lead.md` decision 15); `Status` is now `Accepted`.
+
 Repair round 2, auditor finding #9 (`00-lead.md` decision 13). My prompt carried no intended fix, suspected cause, or hoped-for verdict. It named the task and asked me to decide the doc's scope myself.
 
 ## thoenissen/Reihitsu#2008
