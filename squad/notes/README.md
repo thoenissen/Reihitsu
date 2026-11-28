@@ -44,4 +44,4 @@ Notes are the squad's feedback loop: what a run cost, which questions reached th
 <what in the process should change, with the evidence from this run; or _None._>
 ```
 
-`Kind` is `output question` or the escalation's number from [`../README.md`](../README.md#escalations).
+`Kind` is `output question` or the escalation's number from [`../maintainer.md`](../maintainer.md#escalations).
