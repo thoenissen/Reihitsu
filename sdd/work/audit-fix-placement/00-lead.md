@@ -18,7 +18,8 @@ Roles: skeptic (premise and reachability, which fixes and input classes the audi
 
 ## Maintainer answers
 
-(none yet)
+1. RH7201–RH7207, a comment directly above the block's first using (no directive in front), reorder moves that using away: **B** — keep today's output; the comment stays on top as the file header (consistent with the 2026-11-28 answer for the case with `#nullable enable` in front). SHARED-FIX-003 gets a clarifying sentence; no test changes (existing `CodeFixKeepsNamespaceIndentationBelowAHeader` tests pin it).
+2. Escalation 10, RH5406/RH5407 and formatter, a conditional (or region) group starting inside an unbraced body and ending behind it: **A** — not declared unsupported; the fix is withheld (diagnostic stays) and the formatter leaves the `if` as written.
 
 ## Decisions taken
 
@@ -39,5 +40,5 @@ Roles: skeptic (premise and reachability, which fixes and input classes the audi
 ## State
 
 - Skeptic done: `01-skeptic.md` (commit 2a95077). Verdict: proceed narrower + output question.
-- Open: output question 1 (RH7201–RH7207 comment above first using) and escalation 10 (declare the unbraced-body directive-pair shape unsupported) asked in one batch; waiting for the maintainer.
-- Next after answers: spec author (SHARED-BRACE-003 clarification, SHARED-BODY wording of new withheld case, SHARED-FIX-003 sentence if Q1 = B), then test implementer.
+- Answers received: 1B, 2A.
+- Next: spec author (SHARED-BRACE-003 clarification, SHARED-BODY wording of new withheld case, SHARED-FIX-003 sentence if Q1 = B), then test implementer.
