@@ -269,11 +269,11 @@ no code fix is offered.
 
 ### SHARED-BODY-005 — No fix where the new braces would split a directive pair
 
-The code fix MUST NOT be offered for a reported member when a `#pragma warning`, `#nullable`, or `#line` directive (`#line` in any of its forms) stands inside its expression body — between two tokens of the span from the expression's first token through the `;` — and a directive of the same kind stands outside that span anywhere in the document. The diagnostic is still reported, and the formatter still converts the member (FMT-STRUCT-007).
+The code fix MUST NOT be offered for a reported member when the block body's braces — the opening brace in place of `=>` and the closing brace in place of the `;` — would split a pair of directives across a brace, as SHARED-FIX-003 (*Comments and directives in place*) defines the split and the partners: one directive of the pair stands inside the span from the expression's first token through the `;` — between two of its tokens — and its partner stands outside that span. The diagnostic is still reported, and the formatter still converts the member (FMT-STRUCT-007).
 
-The directives are compared by kind, not paired, as SHARED-BRACE-003 compares them: a `#pragma warning` inside the span withholds the fix whenever a `#pragma warning` stands outside it, whether or not that directive ends the effect of the one inside. A directive of one of these kinds inside the span with no directive of its kind outside it, a pair of them wholly outside the span — such as a `#pragma warning disable` above the member and its `restore` below it — and a directive of any other kind inside the span keep the fix. A conditional or region directive in the span is decided by SHARED-BODY-001; a directive in front of the expression's first token by FMT-UNSUP-012 and FMT-UNSUP-013.
+A pair that lies wholly inside the span, a pair that lies wholly outside it — such as a `#pragma warning disable` above the member and its `restore` below it — and a directive inside the span that has no partner, such as a `#pragma warning disable` that no later directive ends, keep the fix. Whether a directive outside the span is the partner of one inside it is decided by SHARED-FIX-003 alone: a `#pragma warning restore CS0618` below the member ends the effect of a `#pragma warning disable CS0618` inside the span and withholds the fix, while a `#pragma warning restore CS0219` there ends no effect of it and keeps the fix. A conditional or region directive in the span is decided by SHARED-BODY-001; a directive in front of the expression's first token by FMT-UNSUP-012 and FMT-UNSUP-013.
 
-Why: The block body's braces are new, and the `;` of the expression body is replaced by the closing brace, so a directive pair with one directive inside the span and the other outside it would have one new brace between the two, which SHARED-FIX-003 forbids. The formatter may convert such a member, because these directives change no code the build produces (FMT-STRUCT-007); the fix is held to SHARED-FIX-003. Which `#pragma warning` ends the effect of which follows from the warnings each one names, so the fix compares directive kinds instead of pairing them and leaves the rare rest to the author.
+Why: The block body's braces are new, and the `;` of the expression body is replaced by the closing brace, so a directive pair with one directive inside the span and the other outside it would have one new brace between the two, which SHARED-FIX-003 forbids. The formatter may convert such a member, because the directives that can stand there change no code the build produces (FMT-STRUCT-007); the fix is held to SHARED-FIX-003. Which directives are partners is SHARED-FIX-003's definition, the one every fix that adds braces uses, so this requirement states no rule of its own for it; a directive without a partner forms no pair, so braces around it split nothing.
 
 Example — RH3202, a `#pragma warning` pair split by the closing brace:
 
@@ -292,7 +292,7 @@ class C
 }
 ```
 
-The diagnostic is reported, and no code fix is offered. The same holds with `#pragma warning disable CS0618` above the member and `#pragma warning restore CS0618` between `Foo(1,` and `2);`, and for `#nullable disable` inside the span with `#nullable restore` below the member. Without the `#pragma warning restore` line, no `#pragma warning` stands outside the span, and the fix is offered:
+The diagnostic is reported, and no code fix is offered. The same holds with `#pragma warning disable CS0618` above the member and `#pragma warning restore CS0618` between `Foo(1,` and `2);`, and for `#nullable disable` inside the span with `#nullable restore` below the member. Without the `#pragma warning restore` line, the `disable` has no partner, and the fix is offered:
 
 ```csharp
 class C
@@ -308,6 +308,26 @@ class C
 #pragma warning disable CS0618
                    2);
     }
+}
+```
+
+With `#pragma warning restore CS0219` in place of `#pragma warning restore CS0618`, the `restore` names another warning and ends no effect of the `disable`, so no pair is split, and the fix is offered; the `restore` stays below the member:
+
+```csharp
+class C
+{
+    int Foo(int a, int b)
+    {
+        return a + b;
+    }
+
+    int M()
+    {
+        return Foo(1,
+#pragma warning disable CS0618
+                   2);
+    }
+#pragma warning restore CS0219
 }
 ```
 
