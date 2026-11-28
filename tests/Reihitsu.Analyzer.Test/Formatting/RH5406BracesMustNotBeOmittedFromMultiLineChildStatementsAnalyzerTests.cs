@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Threading.Tasks;
 
+using Microsoft.CodeAnalysis.Testing;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using Reihitsu.Analyzer.CodeFixes.Rules.Layout;
@@ -1145,13 +1146,14 @@ public class RH5406BracesMustNotBeOmittedFromMultiLineChildStatementsAnalyzerTes
     }
 
     /// <summary>
-    /// Verifies that the directives are compared by kind, not paired: a <c>#pragma warning</c> pair of its own inside the body
-    /// withholds the fix when an unrelated <c>#pragma warning</c> directive stands elsewhere in the document
+    /// Verifies that the directives are paired, not compared by kind: a <c>#pragma warning</c> directive for another warning in
+    /// front of the <c>if</c> is no partner of the <c>#pragma warning</c> pair inside the body, so the fix is offered and the
+    /// braces enclose the pair
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("SHARED-BRACE-003")]
-    public async Task NoFixIsOfferedForAPragmaWarningPairInsideTheBodyWhileAnUnrelatedPragmaWarningStandsOutsideIt()
+    public async Task FixIsOfferedForAPragmaWarningPairInsideTheBodyWhileAPragmaWarningForAnotherWarningStandsInFrontOfIt()
     {
         const string source = """
                               #pragma warning disable CS0168
@@ -1170,12 +1172,103 @@ public class RH5406BracesMustNotBeOmittedFromMultiLineChildStatementsAnalyzerTes
                               }
                               """;
 
+        const string fixedSource = """
+                                   #pragma warning disable CS0168
+
+                                   class C
+                                   {
+                                       void M(bool a, int b)
+                                       {
+                                           if (a)
+                                           {
+                                               M(a,
+                                   #pragma warning disable CS0618
+                                                 b
+                                   #pragma warning restore CS0618
+                                                 );
+                                           }
+                                       }
+                                   }
+                                   """;
+
+        await Verify(source, fixedSource);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: a <c>#pragma warning restore</c> behind the body that names another warning ends no
+    /// effect of the <c>#pragma warning disable</c> inside the body, so the fix is offered and the <c>restore</c> stays behind
+    /// the closing brace
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-BRACE-003")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task FixIsOfferedForAPragmaWarningInsideTheBodyWhoseRestoreBehindTheBodyNamesAnotherWarning(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  void M(bool a, int b)
+                                  {
+                                      if (a)
+                                          {|RH5406:M(a,
+                              #pragma warning disable CS0618
+                                            b);|}
+                              #pragma warning restore CS0219
+                                  }
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       void M(bool a, int b)
+                                       {
+                                           if (a)
+                                           {
+                                               M(a,
+                                   #pragma warning disable CS0618
+                                                 b);
+                                           }
+                                   #pragma warning restore CS0219
+                                       }
+                                   }
+                                   """;
+
+        await Verify(ConvertEndOfLine(source, endOfLine), ConvertEndOfLine(fixedSource, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that a <c>#pragma warning restore</c> behind the body that names no warning ends the effect of the
+    /// <c>#pragma warning disable</c> inside the body, so the closing brace would split the pair and no fix is offered
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-BRACE-003")]
+    public async Task NoFixIsOfferedForAPragmaWarningInsideTheBodyWhoseRestoreBehindTheBodyNamesNoWarning()
+    {
+        const string source = """
+                              class C
+                              {
+                                  void M(bool a, int b)
+                                  {
+                                      if (a)
+                                          {|RH5406:M(a,
+                              #pragma warning disable CS0618
+                                            b);|}
+                              #pragma warning restore
+                                  }
+                              }
+                              """;
+
         await VerifyNoCodeFixIsOffered(source);
     }
 
     /// <summary>
-    /// Verifies the counterpart of the kind comparison: a <c>#pragma warning</c> pair inside the body with no
-    /// <c>#pragma warning</c> directive outside it keeps the fix, and the braces enclose both directives
+    /// Verifies that a <c>#pragma warning</c> pair that lies wholly inside the body keeps the fix, and the braces enclose both
+    /// directives
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -1218,8 +1311,8 @@ public class RH5406BracesMustNotBeOmittedFromMultiLineChildStatementsAnalyzerTes
     }
 
     /// <summary>
-    /// Verifies that only the kind of the directive inside the body counts: a <c>#pragma warning</c> directive inside it keeps
-    /// the fix when the only directive outside it is a <c>#nullable</c> directive
+    /// Verifies that a directive of another kind is no partner: a <c>#pragma warning</c> directive inside the body keeps the
+    /// fix when the only directive outside it is a <c>#nullable</c> directive
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -1402,7 +1495,14 @@ public class RH5406BracesMustNotBeOmittedFromMultiLineChildStatementsAnalyzerTes
                                    }
                                    """;
 
-        await Verify(source, fixedSource);
+        await Verify(source,
+                     fixedSource,
+                     test =>
+                     {
+                         // The diagnostic whose fix is withheld stays and is marked in the expected source
+                         test.FixedState.MarkupHandling = MarkupMode.Allow;
+                         test.BatchFixedState.MarkupHandling = MarkupMode.Allow;
+                     });
     }
 
     /// <summary>
