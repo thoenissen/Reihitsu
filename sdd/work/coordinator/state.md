@@ -13,13 +13,37 @@ Open issues (52): #862 #877 #955 #956 #968 #973 #976 #1278 #1290 #1291 #1295 #12
 
 Runs in progress: none (no open pull requests on 2026-11-28).
 
-Start-now set and after-merge list: being derived (inventory under `sdd/work/coordinator/inventory/`).
+Rule applied: `sdd/specs/formatter/line-breaks.md` is shared by every formatter run (and #1291), so formatter runs go one at a time; the refactor issues stay one run (as in the roadmap) instead of the inventory's three.
+
+Start-now set (given 2026-11-28):
+- F0 refactor: `/squad #1517 #1519 #1654 #862 #1937 #1989`
+- A1 equality: `/squad #1290 #1295 #1296 #1297`
+- A2a organization: `/squad #968 #1338` (shares Core ordering/modifier utilities and Organization fix bases with #1845)
+- A2b small widenings: `/squad #973 #1298 #1300 #1350 #1452`
+- A2c RH2001: `/squad #1299`
+- A3 RH3002/RH3003: `/squad #1603 #877 #1278` (#1603 keeps `TokenSeparationUtilities.WouldMergeIntoOneToken`, else it touches LineBreakPhase files)
+- P1 formatter query: `/squad #1816 #1723`
+- A8 RH0001: `/squad #1867`
+- A9 RH2009: `/squad #1916`
+
+After-merge list:
+- after P1 → `/squad #976`; after #976 → `/squad #1950` (Home.razor, PlaygroundFormatter.cs)
+- after F0 → E `/squad #1636 #1785 #1446 #1959 #1960`
+- after E and A2a → `/squad #1845`
+- after E → J `/squad #1639 #1646 #1648 #1927 #1875 #1876 #1905 #955` (#955 part 1 only)
+- after J → AC `/squad #1829 #1830 #1863`
+- after AC → L `/squad #956 #1889 #1442` (#1442 whole, item 15 included)
+- after L → `/squad #1291` (only FMT-BREAK-018/-021 left)
+- pending question 1: #1645 #1652 #1653 (close); pending question 2: #1602 (A → own run `/squad #1602`, shares nothing)
+
+Premise notes for the runs (from the inventories): Before blocks of #1639 #1646 #1863 #1905 #1927 are stale since FMT-INDENT-034 (today = their option B); #1648, #1876, #955 partly shipped; #1829's option A is today's output (spec statement only); #1300 drop the fix clause (RH2002 has no fix); #1298 `const string E = ""` already reported; #1867 option A is cheap (`Utf8JsonReader` sees duplicate keys); #1291 struct-equality part done. These go on the issues as comments once the maintainer confirms.
 
 ## Status
 
+Status 2026-11-28 (b): planning done; start-now set given; asked 1 (close #1645 as shipped, #1652/#1653 as already giving option A: 1A close all three, 1B close #1645, pin #1652/#1653 in runs J/AC with `Refs`) and 2 (RH3106 #1602: 2A not reported, own run; 2B as today, close), and 3 (post the premise notes as comments: 3A yes, 3B no).
 Status 2026-11-28 (a): start 1.7.0 — merged origin/main (6bb4a8ada) into coordinator; planning delegated (formatter runs, analyzer/playground runs).
 Status 2026-11-28 (k, 1.6.0): finished 1.6.0, notes given.
 
 ## Next
 
-Finish the planning step of `start 1.7.0` from `inventory/formatter-runs-1.7.0.md` and `inventory/analyzer-runs-1.7.0.md` (rerun `/coordinator start 1.7.0` resumes via `batch` if they are missing).
+Apply the maintainer's answer to questions 1–3 (Status b); then wait for merges and run `/coordinator batch`.
