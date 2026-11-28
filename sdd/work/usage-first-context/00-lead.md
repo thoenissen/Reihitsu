@@ -25,5 +25,5 @@ None yet.
 
 ## State
 
-- Last step finished: implementer (a992bf7, 02-implementer.md).
-- Next: cleaner.
+- Last step finished: cleaner (74576a1).
+- Next: spec checker.
