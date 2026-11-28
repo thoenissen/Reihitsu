@@ -89,6 +89,75 @@ These classes reach a change that declares a shape unsupported, or changes the p
 
 A matrix spans the neighboring shapes of a known class along its axes; every combination of one member per axis is a cell. A defect found in one cell is checked in every cell, and every failing cell is reported in the same finding. A cell holds when, under LF and under CRLF alike, the output meets the requirement the decision serves and a second application — a second formatting pass, a second code-fix iteration — leaves it unchanged. Stability alone does not show it: a cell can be stable and wrong. Each matrix names the requirement its cells are checked against. Each matrix names the components that share the decision, because a class whose members fail between two components can be an architecture finding; whether it is one of the run is decided by [`findings.md`](findings.md#architecture-findings), *Architecture findings*.
 
+### Matrices for every change
+
+The matrices below are not learned from one defect: each spans an axis that audits of squad runs kept finding one member at a time, after the skeptic had enumerated the class only partly. Each one states the change it applies to. When that holds, the skeptic lists every cell as a candidate input under `Breaking inputs` (question 5 of [`roles/skeptic.md`](roles/skeptic.md)), the test implementer covers every cell that no existing test pins ([`coverage-first.md`](coverage-first.md)), and the auditor checks every cell. A cell is checked against the requirements of the change under the rule of [Class matrices](#class-matrices), and where the change is a code fix, also against SHARED-FIX-003: no comment, directive, disabled text, or literal is dropped, reordered, or relocated, or the fix is withheld for the input.
+
+**A rare class that comes back is refused.** When a rare input class (`sdd/policy.md`, *Code-fix coverage*) comes back in the same run in a cell that an earlier enumeration of its class did not name, it is refused as a whole at that repeat — the fix is withheld for it, or the formatter leaves the construct as written — instead of getting another guard, as *Special cases do not grow the source* in `sdd/policy.md` allows. The lead decides it under *Architecture findings* in [`findings.md`](findings.md#architecture-findings), which also states when a repeat is an architecture finding and when declaring the shape unsupported is asked.
+
+#### Both sides of a removed token
+
+Classes: FC-003, FC-004, FC-021. Applies when a code fix or a formatter phase removes or replaces a token — a brace, a parenthesis, a comma, a semicolon, a keyword, a modifier, a `this.` qualifier, an operator. The components are the rewrite and every phase or helper that later lays out the gap it leaves.
+
+| Axis | Members |
+|---|---|
+| Side | the leading trivia of the removed token; its trailing trivia; the trailing trivia of the token in front of it; the leading trivia of the token behind it |
+| Trivia | every member of [Trivia in a gap](#trivia-in-a-gap) |
+| Line | the trivia on the line of the removed token; on a line of its own |
+
+#### Trivia in a gap
+
+Classes: FC-004, FC-005, FC-019, FC-020, FC-021. Applies to every gap a change joins, collapses, splits, or moves tokens across, and to every gap a guard of the change inspects. The components are the edit and the guard that decides whether the edit is safe.
+
+| Axis | Members |
+|---|---|
+| Trivia | none; a `/* */` comment; a `/** */` comment; a directive — an `#if` with its `#endif`, which also holds disabled text when its condition is false, and a `#pragma` |
+| Line | on one line with the tokens around it; on a line of its own; an end-of-line `//` comment on a line the change joins (FC-021) |
+
+#### Parents of the handled node
+
+Classes: FC-016, FC-027. Applies when a rule or a code fix handles a Roslyn node type. The components are the analyzer, the code fix, and the formatter phase that lays the node out.
+
+| Axis | Members |
+|---|---|
+| Parent | every kind of node that can hold the handled node, taken from the dispatch code and the Roslyn syntax type hierarchy, never from the issue's examples — for an expression, among others: an expression statement, an equals-value clause, an arrow expression clause, an argument, an attribute argument, an initializer, a lambda body, an interpolation, a `return` and a `yield return` |
+| Nesting | the node at the top of its parent; the node nested inside another node of its own kind |
+| Form | on one line; spanning several lines |
+
+#### Documentation-comment ownership
+
+Classes: FC-004, FC-021, FC-040. Applies when a change moves, removes, splits, merges, or rewrites a declaration, its first token, its modifiers, or its attribute lists. The decision is which token owns the documentation comment, and so which member it documents. The components are the rewrite, `DocumentationCommentFormattingPhase`, and any helper that builds the declaration's leading trivia.
+
+| Axis | Members |
+|---|---|
+| Comment | a `///` comment; a `/** */` comment |
+| Position | in front of the declaration's first attribute list; between two attribute lists; between the attribute lists and the first modifier; between two modifiers; in front of a declaration without attributes and modifiers |
+| Documentation mode | parsed as structured trivia; not parsed (FC-040) |
+
+A cell holds when the comment documents the same member after the change as before it, or the change is refused for the input.
+
+#### Tokens that touch once elastic trivia is removed
+
+Classes: FC-006. Applies when a code fix builds a node with `SyntaxFactory` and its elastic trivia is replaced or removed before the result is written — by `ReihitsuFormatter`, or by trivia the fix sets itself. The decision is the separator between two built tokens. The components are the fix that builds the node and the formatter phase that writes its spaces.
+
+| Axis | Members |
+|---|---|
+| Pair | two words — a keyword or an identifier next to a keyword or an identifier (`return x`, `new T`, `static void`, `is not`, `await x`); a word next to a numeric literal (`case 0`); two operators that combine into another token (`- -x`, `+ +x`, `a - -b`, `& &`) |
+| Built side | both tokens built by the fix; one built and one from the source |
+
+A cell holds when the result compiles and holds the same tokens as the node the fix built.
+
+#### Picking the last element
+
+Classes: FC-003, FC-026. Applies when a rule or a code fix picks one element of a list by its position — the last statement of a block, the last member, argument, using directive, switch section, or attribute, or the first one.
+
+| Axis | Members |
+|---|---|
+| Elements | one; two; three or more, so that first, middle, and last are three different elements |
+| Picked element | the one the rule picks; the same element written twice in the list (FC-026) |
+
+Every fixture of such a rule has at least three elements, so the middle element can never be mistaken for the picked one; one and two elements are the boundaries next to it.
+
 ### Tab width across formatter phases
 
 Classes: FC-012, FC-015, FC-016. Learned in the run that aligned interpolation holes of multi-line raw strings, where three consecutive audits each found failing cells that the audit before had not enumerated; [No formatter phase predicts a later phase's columns](../sdd/changes/2026-10/phase-prediction-removal.md) then removed the predictions those cells failed between.

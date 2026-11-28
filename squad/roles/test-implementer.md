@@ -42,6 +42,7 @@ Then, before the implementer starts, cover the following, after checking each va
 - a test on **each** side of every condition the change adds, removes, or moves (FC-003);
 - stable valid code that must not change, next to invalid code that must;
 - the failure classes that can reach the changed code — walk the catalog, keep what applies, and say why the rest cannot;
+- every cell of each matrix in the catalog's *Matrices for every change* whose condition the change meets, also where the skeptic did not list it; a fixture of a rule that picks an element by its position has at least three elements;
 - for a formatter change: second-pass idempotency and a CRLF variant; a combined-pipeline test when a neighbor phase interacts;
 - for a code fix: one-pass convergence, and Fix All across several diagnostics in one document when instances can co-occur;
 - for a rule touching token gaps or line joins: one case with a comment and one with a directive in the gap;

@@ -77,6 +77,7 @@ An agent is large when `scripts/usage.sh` shows, for its spawn, a context growth
 |---|---|
 | Spec author: change doc written | Accept it yourself once the skeptic has run and any amendment it caused is written (in a lane without a skeptic, once it is written); its `Visible output changes` go into the output questions before the test implementer (section 5). The spec author sets `Status: Accepted` with its next follow-up after the maintainer's answers, or in a status-only follow-up before the spec checker when none is due |
 | Spec author: needs a test (wording lane) | Widen to the lane the lane-check rules give the diff once the tests the handover names are in it ([`scripts/README.md`](../scripts/README.md#the-lane-check), the one statement of those rules) — record it under *Decisions taken*, and run the roles it adds. The texts are already written; the test implementer updates or writes the tests the handover names |
+| Spec author: shape question | Ask it at once as the run's first batch, with its neighbours (section 5); then continue the spec author with the answer for the full draft |
 | Spec author or skeptic: an output question about a case within the run's issues | Collect it for the next batch (section 5); at once when it blocks writing a test (escalation 1) |
 | Spec author or skeptic: an open question about a case outside the run's issues | A follow-up candidate carrying the question (*Follow-ups*); declaring a shape unsupported is escalation 10 instead |
 | Any role: declaring a shape unsupported is an option (`sdd/policy.md`, *Special cases do not grow the source*) | Escalation 10, with the next batch; the run refuses the class locally meanwhile |
@@ -106,6 +107,7 @@ An agent is large when `scripts/usage.sh` shows, for its spawn, a context growth
 
 Ask output questions in batches (`maintainer.md`, *What reaches the maintainer*), in one chat message per batch, in the form of `Output questions` in [`sdd/asking-the-maintainer.md`](../sdd/asking-the-maintainer.md#output-questions), and wait for the answers:
 
+- **First, before the full spec draft**, when the spec author hands over `shape question`: those questions and their neighbours (below), so the answer decides the draft instead of discarding one.
 - **Before the test implementer starts** (in the docs and wording lanes, after the spec author, as `maintainer.md` says): every visible output change of the change doc, and every output question the spec author and the skeptic raised. When nothing is open, there is no stop.
 - **Before the auditor** (section 6): the questions found since.
 

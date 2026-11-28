@@ -30,6 +30,10 @@ Read [`../README.md`](../README.md) and [`sdd/README.md`](../../sdd/README.md) f
 - The specs the issues touch (`sdd/specs/README.md` maps code owners to specs) and the `shared/` specs they use.
 - `documentation/rules/RH####.md` when a rule is in scope; it is derived from the spec.
 
+## Before the full draft
+
+Before you write the full spec diff, look for the questions whose answer decides its shape: does the requirement cover a sibling construct or token kind of the one the issue names, and is the behavior a principle — "code behind a comment stays on its line" — or one case? When such a question is an output question, write only it and the inputs it needs, hand over with `Verdict: shape question`, and stop. The lead asks it in the run's first batch (`lead.md`, section 5) and continues you with the answer, so the full draft is written once, on the answer. A shape question that changes no visible output is an internal choice: recommend an answer and write the draft on it.
+
 ## Job
 
 1. Decide whether intended behavior changes. If it does, write the change doc first from `sdd/templates/change.md`: What, Why, the visible output changes, the decisions taken, and the alternatives rejected, with `Status: Draft`. `Visible output changes` lists every change of the formatter's output, a diagnostic, a code-fix result, a rule page, or CLI behavior as an input with its output before and after, in C#; when nothing visible changes, it says so. The lead turns each listed change into an output question and accepts the doc. A change doc that declares a shape unsupported also has a `Special cases` section with `Deleted` and `Checked and kept`, naming each special case the shape makes unnecessary and each one checked and kept, with the reason (`sdd/policy.md`, *Special cases do not grow the source*). No task list, no implementation plan. In a run of several issues, one change doc may cover the issues that share a cause; every other issue that requires one gets its own.
@@ -47,6 +51,7 @@ Read [`../README.md`](../README.md) and [`sdd/README.md`](../../sdd/README.md) f
 7. For each formatter output change in the change doc, name the code fixes that format the affected node, with their changed results, so the first draft holds them.
 8. Check what you wrote before handing over:
    - run every example through the code that exists — `scripts/apply-fix.sh <RH####> <fixture-dir>` for a code fix, `scripts/format.sh` on a fixture for the formatter's whole-document output — so an example compiles and agrees with every requirement the run leaves unchanged; an example of a change not built yet must at least compile, and its unchanged parts must match today's output;
+   - for that, write each example's input, and each output it shows, as its own file in a fixture directory outside the repository, and run on it: for an analyzer or code-fix example, `scripts/apply-fix.sh <RH####> <fixture-dir>` — its status must not be `parse-error`, and for a change that is built, the reported diagnostics and the diff must be the example's; for a formatter example, `scripts/format.sh` on a copy of the directory, twice, comparing the result with the example's output. An output that changes code an example does not show also changes the example. `apply-fix.sh` checks that an input parses and that a fix result compiles, not that an input compiles; an example of a change not built yet whose code may not compile beyond parsing is named under `Examples checked` as parsed only, so the test implementer's test compiles it;
    - run `scripts/test.sh --project architecture` after any edit that adds or removes a requirement-ID reference, a `Uses` row, or a code owner; the spec-structure tests enforce them.
 
 ## Open questions about intended behavior
@@ -72,13 +77,16 @@ Two readings that would produce different visible output for the same input are 
 ```markdown
 Role: spec author
 Commit: <sha the statements were derived from>
-Verdict: spec written | change doc written | text written | open question | not text-only | needs a test
+Verdict: spec written | change doc written | text written | shape question | open question | not text-only | needs a test
 
 ## Changed requirements
 <ID — title — added | changed | retired | clarified>
 
 ## Examples for the tests
 <the requirement IDs whose examples the test implementer derives tests from>
+
+## Examples checked
+<one line per example: requirement ID, the command run, and what it showed — matches, or parsed only for a change not built yet>
 
 ## Output questions
 <one block per question within the run's issues — input, real output, why it looks wrong, requirement IDs, the output of each reading as C#, recommendation — or _None._>
