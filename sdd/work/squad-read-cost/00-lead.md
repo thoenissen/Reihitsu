@@ -31,10 +31,13 @@
 | 13 | Auditor (09) | #9 process change doc | Spec author writes one process change doc (`Affected requirements: none — process change`) for the run, as `squad/notes/README.md` requires | #2008 turns run-note patterns into rules | Internal | (repair 2) |
 | 14 | Auditor (09) | #1, #5, #6, #7, #8, #11, #12, #13 | Repair in this round (owners: test implementer #5; implementer the rest) | Same requirement / PR-introduced | Internal | (repair 2) |
 | 15 | Spec author (12) | Scope of the process change doc; accept it | Accepted, covering #2008 only; decision 12 not listed | `squad/notes/README.md` requires one only for rules from notes; #2005/#2007 move text without changing meaning | No visible output change listed | 0757cb4 |
+| 16 | Auditor (15) | #14 (repeats #7's class): `AGENTS.md:3` still says every agent-independent rule belongs in `AGENTS.md` | Architecture finding decided as a text cleanup: spec author makes the statement of where rules belong name the conditional reads too; proven text-only, no further audit | One sentence; the class has no other member (`git grep`) | Instruction text only | (cleanup) |
+| 17 | Auditor (15) hint | Bug-fix run that renames a formatter guard and updates `sdd/formatter-architecture.md` fits no lane | Accept | Same as on `main` while the map was in `AGENTS.md`; decision 12 intends that | Internal | 6ea0b00 |
 
 ## Follow-up candidates
 
 - A script or `apply-fix.sh` mode that compiles a fixture and prints its compiler errors, so the spec author can fully check examples of unbuilt changes (02-implementer).
+- A test tying the `sdd/` agent-instruction files that `LaneClassifier` lists as tooling to the files `AGENTS.md` names under *Reads tied to conditions*, so a further moved file is not classified as text (15-auditor hint).
 
 ## State
 
@@ -47,4 +50,5 @@
 - Auditor (09, 49c2301) on cb377c2: 13 findings (7 medium, 6 low). Repair round 2 started (decisions 11–14).
 - Repair 2: 10 test impl (ce2e3e4), 11 implementer (6ea0b00), 12 spec author (0757cb4, status follow-up).
 - Repair 2: 13 cleaner clean (d9130b5), 14 spec checker consistent (aa91850).
-- Next: auditor on repair 2 (audited base cb377c2, head aa91850), then validator.
+- Auditor repair 2 (15, f383b12): pass, text cleanup. Audited SHA: 87c1271.
+- Next: spec author text cleanup (#14), verify-text-only vs 87c1271, validator, issue manager, publish.
