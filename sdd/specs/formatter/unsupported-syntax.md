@@ -2004,7 +2004,7 @@ Why: Some shapes are cheaper to recognize where a phase meets them than ahead of
 
 `ReihitsuFormatter.FindUnsupportedSyntax` MUST return, for the node it is given, the `UnsupportedSyntax` that the precheck gives for that node as the input of the phases — the same reason and location (FMT-UNSUP-001) — or null when the precheck does not refuse it. It MUST decide by the same predicate the precheck runs, not by a copy of it, and MUST NOT format the node. It answers for the node alone (FMT-UNSUP-003): text outside the node does not decide it.
 
-This requirement decides the inputs the formatting code fixes pass (`AGENTS.md`, *Supported inputs*): the node, or the context, a fix formats, which SHARED-FIX-010 states.
+This requirement decides the inputs the formatting code fixes pass (`sdd/policy.md`, *Supported inputs*): the node, or the context, a fix formats, which SHARED-FIX-010 states.
 
 Why: A code fix has to know when it registers whether the formatter will refuse its formatting, because an action that changes nothing or leaves its edit unformatted is no fix (SHARED-FIX-010). Code fixes reach the formatter only through `ReihitsuFormatter` (FMT-PIPE-009), so the answer is one of its entry points. One predicate for the precheck and the query means one statement of every unsupported shape; a copy in the code fixes could drift apart from it. Formatting the node at registration to read the outcome would format a whole type for each RH7101 diagnostic shown in the light bulb.
 

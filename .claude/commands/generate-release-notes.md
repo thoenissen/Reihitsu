@@ -96,7 +96,7 @@ Rules for the text:
 - Name every rule by its ID; give the title where the reader cannot guess it. Group rules that changed for one reason in one bullet (`RH3101, RH3104–RH3107 …`).
 - Show a formatter change as a short before → after example in inline code, or in a small `csharp` block when it spans lines.
 - Describe the effect, not the mechanism: no requirement IDs (`FMT-…`, `SHARED-…`, `RH####-00x`), no class, method, or phase names, no spec paths, no issue or pull-request numbers, no squad terms.
-- A withheld fix is described from the user's side: "the diagnostic stays, but no fix is offered when …". It is an improvement, not a regression (`AGENTS.md`, *Code-fix coverage*).
+- A withheld fix is described from the user's side: "the diagnostic stays, but no fix is offered when …". It is an improvement, not a regression (`sdd/policy.md`, *Code-fix coverage*).
 - Keep each bullet to one or two sentences. When a pull request lists many corner cases, name the class of cases once.
 - Do not invent: every statement must trace back to a pull request description or the diff. When a description is unclear about whether output changed, check the tests or the change doc under `sdd/changes/` before you write it.
 

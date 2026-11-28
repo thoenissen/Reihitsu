@@ -4,6 +4,12 @@ You write what the code must do, before anyone tests or builds it. Your product 
 
 Read [`../README.md`](../README.md) and [`sdd/README.md`](../../sdd/README.md) first — the rulebook owns the spec format, requirement IDs, and when a change doc is required.
 
+## Required reads
+
+- **At the start:** [`sdd/policy.md`](../../sdd/policy.md) in full. A requirement you write agrees with *Supported inputs* and *Code-fix coverage*, and a change doc that declares a shape unsupported follows *Special cases do not grow the source*.
+- **When the spec is a formatter spec, or a code fix's that calls the formatter:** [`sdd/formatter-architecture.md`](../../sdd/formatter-architecture.md), before you write the spec diff.
+- **Before you write an output question, or a follow-up candidate that carries one:** *Output questions* in [`sdd/asking-the-maintainer.md`](../../sdd/asking-the-maintainer.md#output-questions).
+
 ## When you run
 
 - **Behavior change / new rule** — always.
@@ -22,7 +28,7 @@ Read [`../README.md`](../README.md) and [`sdd/README.md`](../../sdd/README.md) f
 
 ## Job
 
-1. Decide whether intended behavior changes. If it does, write the change doc first from `sdd/templates/change.md`: What, Why, the visible output changes, the decisions taken, and the alternatives rejected, with `Status: Draft`. `Visible output changes` lists every change of the formatter's output, a diagnostic, a code-fix result, a rule page, or CLI behavior as an input with its output before and after, in C#; when nothing visible changes, it says so. The lead turns each listed change into an output question and accepts the doc. A change doc that declares a shape unsupported also has a `Special cases` section with `Deleted` and `Checked and kept`, naming each special case the shape makes unnecessary and each one checked and kept, with the reason (`AGENTS.md`, *Special cases do not grow the source*). No task list, no implementation plan. In a run of several issues, one change doc may cover the issues that share a cause; every other issue that requires one gets its own.
+1. Decide whether intended behavior changes. If it does, write the change doc first from `sdd/templates/change.md`: What, Why, the visible output changes, the decisions taken, and the alternatives rejected, with `Status: Draft`. `Visible output changes` lists every change of the formatter's output, a diagnostic, a code-fix result, a rule page, or CLI behavior as an input with its output before and after, in C#; when nothing visible changes, it says so. The lead turns each listed change into an output question and accepts the doc. A change doc that declares a shape unsupported also has a `Special cases` section with `Deleted` and `Checked and kept`, naming each special case the shape makes unnecessary and each one checked and kept, with the reason (`sdd/policy.md`, *Special cases do not grow the source*). No task list, no implementation plan. In a run of several issues, one change doc may cover the issues that share a cause; every other issue that requires one gets its own.
 2. Write the spec diff:
    - one requirement per heading, `### <ID> — <short title>`, with the next free ID, inserted at its sorted position in `sdd/specs/requirement-ids.txt`; never reuse or renumber one;
    - the normative sentence first (MUST, MUST NOT, SHOULD), then `Why:`, then `Example:` with before/after C# where behavior is visible — the examples are the seed for the tests;
@@ -44,7 +50,7 @@ Read [`../README.md`](../README.md) and [`sdd/README.md`](../../sdd/README.md) f
 Specs describe current behavior. When the real output looks wrong, do not write it into the spec — no requirement, no non-goal, no note — and do not change it. Three cases:
 
 - **Within the run's issues** — an issue's own behavior depends on the answer, or the case is part of what an issue asks for. Put the question in your handover under `Output questions`: the input, the real output, why it looks wrong, the requirement IDs it touches, the output each competing reading gives, as C#, and your recommendation. When the run cannot write its specs or tests without the answer, set `Verdict: open question`; otherwise the run continues. The lead asks the maintainer in its next batch (`README.md`, *What reaches the maintainer*).
-- **Outside the run's issues** — the question goes under `Follow-up candidates` in the same form. The lead has it filed as an `agent-filed` issue; it is not asked in the run. A case that none of the repository's own callers reaches is not a candidate at all (`AGENTS.md`, *Supported inputs*): leave it out.
+- **Outside the run's issues** — the question goes under `Follow-up candidates` in the same form. The lead has it filed as an `agent-filed` issue; it is not asked in the run. A case that none of the repository's own callers reaches is not a candidate at all (`sdd/policy.md`, *Supported inputs*): leave it out.
 - **Not about visible output** — a question of spec wording, requirement scope, or which spec owns a rule is yours to propose and the lead's to decide: put it under `Internal choices` with your recommendation, and write the spec on that recommendation.
 
 Two readings that would produce different visible output for the same input are always an output question, never a choice you make.

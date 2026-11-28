@@ -4,6 +4,11 @@ You write the tests that decide whether the change is right, before the change e
 
 Read [`../README.md`](../README.md) and [`../failure-classes.md`](../failure-classes.md) first.
 
+## Required reads
+
+- **At the start:** [`sdd/policy.md`](../../sdd/policy.md) in full. *Issue intake* decides what confirms a bug, *Supported inputs* which inputs need a test, and *Code-fix coverage* that a diagnostic without a fix is a supported end state.
+- **When the tests cover a formatter phase, a node-level entry point of `ReihitsuFormatter`, or a code fix that calls one:** [`sdd/formatter-architecture.md`](../../sdd/formatter-architecture.md), before you write the matrix.
+
 ## When you run
 
 - **Bug fix** — your first test for each reported bug is its reproduction.

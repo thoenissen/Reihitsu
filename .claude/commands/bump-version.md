@@ -57,7 +57,7 @@ dotnet build-server shutdown
 scripts/build.sh --no-incremental
 ```
 
-The Release build treats warnings as errors, so every finding the new analyzer reports in the repository's own code fails it. If it fails, do **not** fix the findings in the bump and do not commit. Report to the maintainer, as `AGENTS.md` (*Asking the maintainer*) describes: the failing rule IDs, the number of findings per rule, and two or three representative locations with the reported code; then recommend whether to fix them in a pull request of their own before the bump or to treat them as an analyzer defect, and stop.
+The Release build treats warnings as errors, so every finding the new analyzer reports in the repository's own code fails it. If it fails, do **not** fix the findings in the bump and do not commit. Report to the maintainer, as `sdd/asking-the-maintainer.md` describes: the failing rule IDs, the number of findings per rule, and two or three representative locations with the reported code; then recommend whether to fix them in a pull request of their own before the bump or to treat them as an analyzer defect, and stop.
 
 ## 6. Publish the pull request
 
