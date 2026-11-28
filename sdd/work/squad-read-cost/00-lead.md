@@ -19,12 +19,19 @@
 | 1 | Test implementer | New home of the formatter phase-ownership table | `sdd/formatter-architecture.md` (constant `OwnershipMapFile`), not `sdd/specs/formatter/architecture.md` | Every `*.md` under `sdd/specs/` is treated as a spec by `SpecCatalog`; the issue's path was an example | Internal doc location | 31c35d8 |
 | 2 | Test implementer | Size test for `AGENTS.md` / squad core | No test and no follow-up; size measured with `wc -c` at audit | The issues' targets are approximate; a test would turn an estimate into a rule | Internal tooling | 31c35d8 |
 | 3 | Test implementer | #2008 tests | None | No test reads the files it changes | Internal | 31c35d8 |
+| 4 | Implementer | #2005 Key conventions split | Keep the short, always-needed bullets in `AGENTS.md`; move only the rule-page and formatter conventions | Issue allows "stay if short"; target reached (10,958 chars) | Instruction text only | 3fb446f |
+| 5 | Implementer | #2005 `.claude/skills/**` | Nothing to change; the path does not exist | Fact | Internal | 3fb446f |
+| 6 | Implementer | #2007 readers of `findings.md`/`repairs.md` | Wider reader list than the issue's examples | Those roles act on the parts | Internal | cd75663 |
+| 7 | Implementer | #2008 refuse-at-repeat home | Condition in `failure-classes.md`, rule stays in `squad/findings.md` | One home per rule | Internal | dbdaf74 |
+| 8 | Implementer | #2008 compiling examples | Spec author uses existing scripts; unbuilt examples marked "parsed only"; a compile script becomes a follow-up | No script compiles a fixture today; building one is out of the issue's scope | Internal | dbdaf74 |
+| 9 | Implementer | #2008 skeptic timing | Skeptic marks shape questions `shape` for the next batch; spec author raises them before the full draft | Issue rules out changing role order | Internal | dbdaf74 |
 
 ## Follow-up candidates
 
-(none yet)
+- A script or `apply-fix.sh` mode that compiles a fixture and prints its compiler errors, so the spec author can fully check examples of unbuilt changes (02-implementer).
 
 ## State
 
 - Last step finished: test implementer (01, 31c35d8; 3 tests red by design until the table moves; new `MarkdownLinkTests`). Lane check: confirmed tooling.
-- Next: implementer.
+- Implementer done (02, 3fb446f/cd75663/dbdaf74/9965a83), lane confirmed tooling.
+- Next: cleaner.
