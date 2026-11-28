@@ -48,4 +48,5 @@ Roles: skeptic (premise and reachability, which fixes and input classes the audi
 - Spec author done (f5a9de8); lane check confirmed bug-fix (docs only so far).
 - Test implementer done (036847b): reproduced; 37 analyzer + 4 formatter tests fail on head; `#line` (numeric and span forms) is reported and reproduced.
 - Implementer done (8dc1854, badf5d7): 38/41 pass; 3 disputed (decision 11); architecture finding (decision 10).
-- Next: structural round for decision 10: spec author (fresh) → test implementer (fresh, also decision 11) → implementer (fresh) → cleaner.
+- Spec author follow-up done (cd43f0b, 05-spec-author.md); its internal choices accepted (SHARED-FIX-003 unchanged; no #line example).
+- Next: test implementer (fresh; decisions 10 and 11) → implementer (fresh) → cleaner.
