@@ -927,6 +927,511 @@ public class RH5406BracesMustNotBeOmittedFromMultiLineChildStatementsAnalyzerTes
         await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies the specification example: a <c>#pragma warning</c> directive inside the body whose restore stands behind it
+    /// would have the new closing brace between the two, so no fix is offered and the diagnostic stays
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-BRACE-003")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task NoFixIsOfferedForAPragmaWarningPairSplitByTheClosingBrace(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  void M(bool a, int b)
+                                  {
+                                      if (a)
+                                          {|RH5406:M(a,
+                              #pragma warning disable CS0618
+                                            b);|}
+                              #pragma warning restore CS0618
+                                  }
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that a <c>#pragma warning</c> directive above the <c>if</c> whose restore stands inside the body would have the
+    /// new opening brace between the two, so no fix is offered and the diagnostic stays
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-BRACE-003")]
+    public async Task NoFixIsOfferedForAPragmaWarningPairSplitByTheOpeningBrace()
+    {
+        const string source = """
+                              class C
+                              {
+                                  void M(bool a, int b)
+                                  {
+                              #pragma warning disable CS0618
+                                      if (a)
+                                          {|RH5406:M(a,
+                              #pragma warning restore CS0618
+                                            b);|}
+                                  }
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(source);
+    }
+
+    /// <summary>
+    /// Verifies that a <c>#nullable</c> directive inside the body whose restore stands behind it withholds the fix, as a
+    /// <c>#pragma warning</c> pair does
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-BRACE-003")]
+    public async Task NoFixIsOfferedForANullablePairSplitByTheClosingBrace()
+    {
+        const string source = """
+                              class C
+                              {
+                                  void M(bool a, string b)
+                                  {
+                                      if (a)
+                                          {|RH5406:M(a,
+                              #nullable disable
+                                            null);|}
+                              #nullable restore
+                                  }
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(source);
+    }
+
+    /// <summary>
+    /// Verifies that a <c>#line</c> directive inside the body withholds the fix when another <c>#line</c> directive stands
+    /// behind the body
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-BRACE-003")]
+    public async Task NoFixIsOfferedForALineDirectivePairSplitByTheClosingBrace()
+    {
+        const string source = """
+                              class C
+                              {
+                                  void M(bool a, int b)
+                                  {
+                                      if (a)
+                                          {|RH5406:M(a,
+                              #line 200
+                                            b);|}
+                              #line default
+                                  }
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(source);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: a conditional group that starts inside the body and ends behind it would hold the
+    /// new closing brace in one branch only, so no fix is offered and the diagnostic stays
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-BRACE-003")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task NoFixIsOfferedForAConditionalGroupThatEndsBehindTheBody(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  void M(bool a, int b)
+                                  {
+                                      if (a)
+                                          {|RH5406:M(a,
+                              #if !X
+                                            b);|}
+                              #else
+                                            0);
+                              #endif
+                                  }
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that a conditional group that starts in front of the <c>if</c> and ends inside the body would hold the new
+    /// opening brace in one branch only, so no fix is offered and the diagnostic stays
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-BRACE-003")]
+    public async Task NoFixIsOfferedForAConditionalGroupThatStartsInFrontOfTheBody()
+    {
+        const string source = """
+                              class C
+                              {
+                                  void M(bool a, int b)
+                                  {
+                              #if !X
+                                      if (a)
+                                          {|RH5406:M(a,
+                              #else
+                                      if (!a)
+                                          M(a,
+                              #endif
+                                            b);|}
+                                  }
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(source);
+    }
+
+    /// <summary>
+    /// Verifies that a <c>#region</c> inside the body whose <c>#endregion</c> stands behind it withholds the fix
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-BRACE-003")]
+    public async Task NoFixIsOfferedForARegionWhoseEndRegionStandsBehindTheBody()
+    {
+        const string source = """
+                              class C
+                              {
+                                  void M(bool a, int b)
+                                  {
+                                      if (a)
+                                          {|RH5406:M(a,
+                              #region R
+                                            b);|}
+                              #endregion
+                                  }
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(source);
+    }
+
+    /// <summary>
+    /// Verifies that an <c>#endregion</c> inside the body whose <c>#region</c> stands in front of the <c>if</c> withholds the fix
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-BRACE-003")]
+    public async Task NoFixIsOfferedForAnEndRegionWhoseRegionStandsInFrontOfTheBody()
+    {
+        const string source = """
+                              class C
+                              {
+                                  void M(bool a, int b)
+                                  {
+                              #region R
+                                      if (a)
+                                          {|RH5406:M(a,
+                              #endregion
+                                            b);|}
+                                  }
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(source);
+    }
+
+    /// <summary>
+    /// Verifies that the directives are compared by kind, not paired: a <c>#pragma warning</c> pair of its own inside the body
+    /// withholds the fix when an unrelated <c>#pragma warning</c> directive stands elsewhere in the document
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-BRACE-003")]
+    public async Task NoFixIsOfferedForAPragmaWarningPairInsideTheBodyWhileAnUnrelatedPragmaWarningStandsOutsideIt()
+    {
+        const string source = """
+                              #pragma warning disable CS0168
+
+                              class C
+                              {
+                                  void M(bool a, int b)
+                                  {
+                                      if (a)
+                                          {|RH5406:M(a,
+                              #pragma warning disable CS0618
+                                            b
+                              #pragma warning restore CS0618
+                                            );|}
+                                  }
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(source);
+    }
+
+    /// <summary>
+    /// Verifies the counterpart of the kind comparison: a <c>#pragma warning</c> pair inside the body with no
+    /// <c>#pragma warning</c> directive outside it keeps the fix, and the braces enclose both directives
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-BRACE-003")]
+    public async Task FixIsOfferedForAPragmaWarningPairWhollyInsideTheBody()
+    {
+        const string source = """
+                              class C
+                              {
+                                  void M(bool a, int b)
+                                  {
+                                      if (a)
+                                          {|RH5406:M(a,
+                              #pragma warning disable CS0618
+                                            b
+                              #pragma warning restore CS0618
+                                            );|}
+                                  }
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       void M(bool a, int b)
+                                       {
+                                           if (a)
+                                           {
+                                               M(a,
+                                   #pragma warning disable CS0618
+                                                 b
+                                   #pragma warning restore CS0618
+                                                 );
+                                           }
+                                       }
+                                   }
+                                   """;
+
+        await Verify(source, fixedSource);
+    }
+
+    /// <summary>
+    /// Verifies that only the kind of the directive inside the body counts: a <c>#pragma warning</c> directive inside it keeps
+    /// the fix when the only directive outside it is a <c>#nullable</c> directive
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-BRACE-003")]
+    public async Task FixIsOfferedForAPragmaWarningInsideTheBodyWhileOnlyADirectiveOfAnotherKindStandsOutsideIt()
+    {
+        const string source = """
+                              #nullable enable
+
+                              class C
+                              {
+                                  void M(bool a, int b)
+                                  {
+                                      if (a)
+                                          {|RH5406:M(a,
+                              #pragma warning disable CS0618
+                                            b);|}
+                                  }
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   #nullable enable
+
+                                   class C
+                                   {
+                                       void M(bool a, int b)
+                                       {
+                                           if (a)
+                                           {
+                                               M(a,
+                                   #pragma warning disable CS0618
+                                                 b);
+                                           }
+                                       }
+                                   }
+                                   """;
+
+        await Verify(source, fixedSource);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: a conditional group that lies wholly inside the body keeps the fix, and the braces
+    /// enclose it
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-BRACE-003")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task FixIsOfferedForAConditionalGroupWhollyInsideTheBody(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  void M(bool a, int b)
+                                  {
+                                      if (a)
+                                          {|RH5406:M(a,
+                              #if !X
+                                            b
+                              #else
+                                            0
+                              #endif
+                                            );|}
+                                  }
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       void M(bool a, int b)
+                                       {
+                                           if (a)
+                                           {
+                                               M(a,
+                                   #if !X
+                                                 b
+                                   #else
+                                                 0
+                                   #endif
+                                                 );
+                                           }
+                                       }
+                                   }
+                                   """;
+
+        await Verify(ConvertEndOfLine(source, endOfLine), ConvertEndOfLine(fixedSource, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that a region pair that lies wholly inside the body keeps the fix, and the braces enclose it
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-BRACE-003")]
+    public async Task FixIsOfferedForARegionPairWhollyInsideTheBody()
+    {
+        const string source = """
+                              class C
+                              {
+                                  void M(bool a, int b)
+                                  {
+                                      if (a)
+                                          {|RH5406:M(a,
+                              #region R
+                                            b
+                              #endregion
+                                            );|}
+                                  }
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       void M(bool a, int b)
+                                       {
+                                           if (a)
+                                           {
+                                               M(a,
+                                   #region R
+                                                 b
+                                   #endregion
+                                                 );
+                                           }
+                                       }
+                                   }
+                                   """;
+
+        await Verify(source, fixedSource);
+    }
+
+    /// <summary>
+    /// Verifies that Fix All leaves a body that holds a split <c>#pragma warning</c> pair as written and reported, and braces the
+    /// body beside it
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-BRACE-003")]
+    public async Task FixAllBracesTheBodyBesideABodyWithASplitPragmaWarningPair()
+    {
+        const string source = """
+                              class C
+                              {
+                                  void M(bool a, int b)
+                                  {
+                                      if (a)
+                                          {|RH5406:M(a,
+                              #pragma warning disable CS0618
+                                            b);|}
+                              #pragma warning restore CS0618
+
+                                      if (b > 0)
+                                          {|RH5406:M(a,
+                                            b);|}
+                                  }
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       void M(bool a, int b)
+                                       {
+                                           if (a)
+                                               {|RH5406:M(a,
+                                   #pragma warning disable CS0618
+                                                 b);|}
+                                   #pragma warning restore CS0618
+
+                                           if (b > 0)
+                                           {
+                                               M(a,
+                                                 b);
+                                           }
+                                       }
+                                   }
+                                   """;
+
+        await Verify(source, fixedSource);
+    }
+
+    /// <summary>
+    /// Verifies that a split <c>#pragma warning</c> pair inside a nested unbraced <c>if</c> withholds the fix for the inner body and
+    /// for the outer body that holds it
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-BRACE-003")]
+    public async Task NoFixIsOfferedForAPragmaWarningPairSplitInsideANestedIf()
+    {
+        const string source = """
+                              class C
+                              {
+                                  void M(bool a, int b)
+                                  {
+                                      if (a)
+                                          {|RH5406:if (b > 0)
+                                              {|RH5406:M(a,
+                              #pragma warning disable CS0618
+                                                b);|}|}
+                              #pragma warning restore CS0618
+                                  }
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(source);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

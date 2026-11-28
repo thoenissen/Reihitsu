@@ -3121,6 +3121,38 @@ public class RH3208ExpressionStyleLocalFunctionsShouldNotBeUsedAnalyzerTests : B
                      });
     }
 
+    /// <summary>
+    /// Verifies that a <c>#pragma warning</c> directive inside the expression body of a local function whose restore stands behind the
+    /// member would have the new closing brace between the two, so no fix is offered and the diagnostic stays
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-BODY-005")]
+    public async Task NoFixIsOfferedForAPragmaWarningPairSplitByTheClosingBrace()
+    {
+        const string source = """
+                              class C
+                              {
+                                  static int Foo(int a, int b)
+                                  {
+                                      return a + b;
+                                  }
+
+                                  int N()
+                                  {
+                                      return L();
+
+                                      int L() {|RH3208:=> Foo(1,
+                              #pragma warning disable CS0618
+                                          2)|};
+                              #pragma warning restore CS0618
+                                  }
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(source);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase
