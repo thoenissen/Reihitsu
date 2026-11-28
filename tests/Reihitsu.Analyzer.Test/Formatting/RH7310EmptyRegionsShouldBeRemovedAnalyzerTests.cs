@@ -1,5 +1,6 @@
 ﻿using System.Threading.Tasks;
 
+using Microsoft.CodeAnalysis.Testing;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using Reihitsu.Analyzer.CodeFixes.Rules.Organization;
@@ -835,6 +836,428 @@ public class RH7310EmptyRegionsShouldBeRemovedAnalyzerTests : BatchCodeFixTestsB
                                 """;
 
         await Verify(testData, Diagnostics(RH7310EmptyRegionsShouldBeRemovedAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
+    /// Verifies the specification example: a comment directly above the <c>#region</c> would stand directly above the member
+    /// below the <c>#endregion</c> after the removal, so no fix is offered and the diagnostic stays
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7310-005")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task NoFixIsOfferedForACommentAboveTheRegionWhenCodeFollowsTheEndRegionDirectly(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  int _a;
+
+                                  // The methods follow
+                                  {|RH7310:#region Methods|}
+                                  #endregion
+                                  int _b;
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the specification example: a closing brace directly below the <c>#endregion</c> is no code a comment directly
+    /// above the <c>#region</c> could describe, so the fix is offered and the comment stays directly above the closing brace
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7310-005")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task FixIsOfferedForACommentAboveTheRegionWhenTheClosingBraceFollowsTheEndRegionDirectly(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  int _a;
+
+                                  // The methods follow
+                                  {|RH7310:#region Methods|}
+                                  #endregion
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       int _a;
+
+                                       // The methods follow
+                                   }
+                                   """;
+
+        await Verify(ConvertEndOfLine(source, endOfLine), ConvertEndOfLine(fixedSource, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the specification example: a closing brace behind a blank line below the <c>#endregion</c> keeps the fix, the
+    /// removal also removes that blank line, and the output equals the one for a closing brace directly below the
+    /// <c>#endregion</c>
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7310-005")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task FixIsOfferedForACommentAboveTheRegionWhenABlankLineAndTheClosingBraceFollowTheEndRegion(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  int _a;
+
+                                  // The methods follow
+                                  {|RH7310:#region Methods|}
+                                  #endregion
+
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       int _a;
+
+                                       // The methods follow
+                                   }
+                                   """;
+
+        await Verify(ConvertEndOfLine(source, endOfLine), ConvertEndOfLine(fixedSource, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that the closing brace of a namespace directly below the <c>#endregion</c> keeps the fix for a comment directly
+    /// above the <c>#region</c>, as the closing brace of a type does
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7310-005")]
+    public async Task FixIsOfferedForACommentAboveTheRegionWhenTheClosingBraceOfANamespaceFollowsTheEndRegionDirectly()
+    {
+        const string source = """
+                              namespace N
+                              {
+                                  class C
+                                  {
+                                  }
+
+                                  // The types follow
+                                  {|RH7310:#region Types|}
+                                  #endregion
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   namespace N
+                                   {
+                                       class C
+                                       {
+                                       }
+
+                                       // The types follow
+                                   }
+                                   """;
+
+        await Verify(source, fixedSource);
+    }
+
+    /// <summary>
+    /// Verifies that the closing brace of a namespace behind two blank lines below the <c>#endregion</c> keeps the fix for a
+    /// comment directly above the <c>#region</c>, and the removal also removes both blank lines
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7310-005")]
+    public async Task FixIsOfferedForACommentAboveTheRegionWhenTwoBlankLinesAndTheClosingBraceOfANamespaceFollowTheEndRegion()
+    {
+        const string source = """
+                              namespace N
+                              {
+                                  class C
+                                  {
+                                  }
+
+                                  // The types follow
+                                  {|RH7310:#region Types|}
+                                  #endregion
+
+
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   namespace N
+                                   {
+                                       class C
+                                       {
+                                       }
+
+                                       // The types follow
+                                   }
+                                   """;
+
+        await Verify(source, fixedSource);
+    }
+
+    /// <summary>
+    /// Verifies that a comment line directly below the <c>#endregion</c>, in front of the closing brace, withholds the fix for a
+    /// comment directly above the <c>#region</c>, since that line holds more than whitespace and does not start with a closing
+    /// brace
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7310-005")]
+    public async Task NoFixIsOfferedForACommentAboveTheRegionWhenACommentLineFollowsTheEndRegionInFrontOfTheClosingBrace()
+    {
+        const string source = """
+                              class C
+                              {
+                                  int _a;
+
+                                  // The methods follow
+                                  {|RH7310:#region Methods|}
+                                  #endregion
+                                  // The end of the type
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(source);
+    }
+
+    /// <summary>
+    /// Verifies that Fix All removes a region whose comment above it ends up directly above the closing brace, and leaves a
+    /// region with a comment directly above it and code directly below it as written and reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7310-005")]
+    public async Task FixAllRemovesTheRegionWhoseCommentEndsUpAboveTheClosingBraceBesideAWithheldRegion()
+    {
+        const string source = """
+                              class C
+                              {
+                                  // The fields follow
+                                  {|RH7310:#region Fields|}
+                                  #endregion
+                                  int _a;
+
+                                  // The methods follow
+                                  {|RH7310:#region Methods|}
+                                  #endregion
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       // The fields follow
+                                       {|RH7310:#region Fields|}
+                                       #endregion
+                                       int _a;
+
+                                       // The methods follow
+                                   }
+                                   """;
+
+        await Verify(source,
+                     fixedSource,
+                     test =>
+                     {
+                         // The diagnostic whose fix is withheld stays and is marked in the expected source
+                         test.FixedState.MarkupHandling = MarkupMode.Allow;
+                         test.BatchFixedState.MarkupHandling = MarkupMode.Allow;
+                     });
+    }
+
+    /// <summary>
+    /// Verifies the specification example: with a blank line directly below the <c>#endregion</c>, a comment directly above
+    /// the <c>#region</c> keeps the fix, and the blank line stays between the comment and the member below it
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7310-005")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task FixIsOfferedForACommentAboveTheRegionWhenABlankLineFollowsTheEndRegion(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  int _a;
+
+                                  // The methods follow
+                                  {|RH7310:#region Methods|}
+                                  #endregion
+
+                                  int _b;
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       int _a;
+
+                                       // The methods follow
+
+                                       int _b;
+                                   }
+                                   """;
+
+        await Verify(ConvertEndOfLine(source, endOfLine), ConvertEndOfLine(fixedSource, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that a comment behind code at the end of the line above the <c>#region</c> keeps the fix, since it stands with
+    /// that code
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7310-005")]
+    public async Task FixIsOfferedForACommentBehindCodeOnTheLineAboveTheRegion()
+    {
+        const string source = """
+                              class C
+                              {
+                                  int _a; // the first field
+                                  {|RH7310:#region Methods|}
+                                  #endregion
+                                  int _b;
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       int _a; // the first field
+                                       int _b;
+                                   }
+                                   """;
+
+        await Verify(source, fixedSource);
+    }
+
+    /// <summary>
+    /// Verifies that a comment with a blank line between it and the <c>#region</c> keeps the fix, since it stood with no code
+    /// before the fix
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7310-005")]
+    public async Task FixIsOfferedForACommentSeparatedFromTheRegionByABlankLine()
+    {
+        const string source = """
+                              class C
+                              {
+                                  int _a;
+
+                                  // The methods follow
+
+                                  {|RH7310:#region Methods|}
+                                  #endregion
+                                  int _b;
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       int _a;
+
+                                       // The methods follow
+
+                                       int _b;
+                                   }
+                                   """;
+
+        await Verify(source, fixedSource);
+    }
+
+    /// <summary>
+    /// Verifies that Fix All leaves a region with a comment directly above it and code directly below it as written and
+    /// reported, and removes the empty region beside it
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7310-005")]
+    public async Task FixAllRemovesTheRegionBesideARegionWithACommentDirectlyAboveIt()
+    {
+        const string source = """
+                              class C
+                              {
+                                  int _a;
+
+                                  // The methods follow
+                                  {|RH7310:#region Methods|}
+                                  #endregion
+                                  int _b;
+
+                                  {|RH7310:#region Properties|}
+                                  #endregion
+
+                                  int _c;
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       int _a;
+
+                                       // The methods follow
+                                       {|RH7310:#region Methods|}
+                                       #endregion
+                                       int _b;
+
+                                       int _c;
+                                   }
+                                   """;
+
+        await Verify(source,
+                     fixedSource,
+                     test =>
+                     {
+                         // The diagnostic whose fix is withheld stays and is marked in the expected source
+                         test.FixedState.MarkupHandling = MarkupMode.Allow;
+                         test.BatchFixedState.MarkupHandling = MarkupMode.Allow;
+                     });
+    }
+
+    /// <summary>
+    /// Verifies that a delimited comment that starts the line directly above the <c>#region</c> withholds the fix as a
+    /// single-line comment does, when code follows the <c>#endregion</c> directly
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7310-005")]
+    public async Task NoFixIsOfferedForADelimitedCommentAboveTheRegionWhenCodeFollowsTheEndRegionDirectly()
+    {
+        const string source = """
+                              class C
+                              {
+                                  int _a;
+
+                                  /* The methods follow */
+                                  {|RH7310:#region Methods|}
+                                  #endregion
+                                  int _b;
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(source);
     }
 
     #endregion // Tests

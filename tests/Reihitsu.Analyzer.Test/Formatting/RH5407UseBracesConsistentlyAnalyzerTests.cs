@@ -710,6 +710,104 @@ public class RH5407UseBracesConsistentlyAnalyzerTests : BatchCodeFixTestsBase<RH
         await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testCode, "\r"));
     }
 
+    /// <summary>
+    /// Verifies that a <c>#pragma warning</c> directive inside an unbraced <c>else</c> body whose restore stands behind it
+    /// would have the new closing brace between the two, so no fix is offered and the diagnostic stays
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-BRACE-003")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task NoFixIsOfferedForAPragmaWarningPairSplitByTheClosingBraceOfAnElseBody(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  void M(bool a, int b)
+                                  {
+                                      if (a)
+                                      {
+                                          M(a, b);
+                                      }
+                                      else
+                                          {|RH5407:M(a,
+                              #pragma warning disable CS0618
+                                            b);|}
+                              #pragma warning restore CS0618
+                                  }
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that a <c>#pragma warning</c> directive inside an unbraced <c>if</c> body whose restore stands in front of the
+    /// <c>else</c> would have the new closing brace between the two, so no fix is offered and the diagnostic stays
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-BRACE-003")]
+    public async Task NoFixIsOfferedForAPragmaWarningPairSplitByTheClosingBraceOfAnIfBody()
+    {
+        const string source = """
+                              class C
+                              {
+                                  void M(bool a, int b)
+                                  {
+                                      if (a)
+                                          {|RH5407:M(a,
+                              #pragma warning disable CS0618
+                                            b);|}
+                              #pragma warning restore CS0618
+                                      else
+                                      {
+                                          M(a, b);
+                                      }
+                                  }
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(source);
+    }
+
+    /// <summary>
+    /// Verifies that a conditional group that starts inside an unbraced <c>else</c> body and ends behind it would hold the new
+    /// closing brace in one branch only, so no fix is offered and the diagnostic stays
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-BRACE-003")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task NoFixIsOfferedForAConditionalGroupThatEndsBehindAnElseBody(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  void M(bool a, int b)
+                                  {
+                                      if (a)
+                                      {
+                                          M(a, b);
+                                      }
+                                      else
+                                          {|RH5407:M(a,
+                              #if !X
+                                            b);|}
+                              #else
+                                            0);
+                              #endif
+                                  }
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

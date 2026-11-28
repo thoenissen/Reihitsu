@@ -7,6 +7,8 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
+using Reihitsu.Core;
+
 namespace Reihitsu.Analyzer.CodeFixes.Core;
 
 /// <summary>
@@ -61,6 +63,32 @@ internal static class ExpressionBodyCodeFixUtilities
                                                                     : null,
                                 formatAsync,
                                 cancellationToken);
+    }
+
+    /// <summary>
+    /// Determines whether the braces of the block body would split a directive pair (SHARED-BODY-005, SHARED-FIX-003): the
+    /// opening brace takes the place of the arrow in front of the expression's first token and the closing brace the place
+    /// of the semicolon, so a directive between them whose partner stands outside them is split from it. The formatter
+    /// converts such a member regardless (FMT-STRUCT-007), so the fix checks it itself
+    /// </summary>
+    /// <param name="root">Syntax root of the document that contains <paramref name="member"/></param>
+    /// <param name="member">Member or local function that owns the expression body</param>
+    /// <returns><see langword="true"/> if the conversion would split a directive pair; otherwise, <see langword="false"/></returns>
+    public static bool BracesWouldSplitDirectivePair(SyntaxNode root, SyntaxNode member)
+    {
+        var (expressionBody, semicolonToken) = member switch
+                                               {
+                                                   BaseMethodDeclarationSyntax method => (method.ExpressionBody, method.SemicolonToken),
+                                                   LocalFunctionStatementSyntax localFunction => (localFunction.ExpressionBody, localFunction.SemicolonToken),
+                                                   _ => (null, default)
+                                               };
+
+        if (expressionBody?.Expression == null)
+        {
+            return false;
+        }
+
+        return SyntaxTriviaUtilities.SplitsDirectivePair(root, expressionBody.Expression.SpanStart, semicolonToken.Span.End);
     }
 
     /// <summary>

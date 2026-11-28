@@ -5,7 +5,7 @@
 | ID prefix | SHARED-FIX |
 | Status | Active |
 | Code owners | — |
-| Uses | FMT-PIPE-005, FMT-PIPE-007, FMT-PIPE-017, FMT-PIPE-018, FMT-PIPE-030, FMT-PIPE-031, FMT-PIPE-032, FMT-PIPE-033, FMT-STRUCT-003, FMT-STRUCT-030, FMT-UNSUP-001, FMT-UNSUP-002, FMT-UNSUP-003, FMT-UNSUP-004, FMT-UNSUP-007, FMT-UNSUP-020, RH2001-009, RH2001-010, RH3004-006, RH3004-008, RH3004-009, RH5111-004, RH5303-005, RH5308-004, RH7004-004, RH7004-007, RH7309-006, RH7309-007, SHARED-BRACE-002, SHARED-BRACE-003, SHARED-CASING-014, SHARED-DIAG-008, SHARED-DIAG-010, SHARED-DIAG-011, SHARED-DOC-004, SHARED-JOIN-001, SHARED-ORDER-002, SHARED-ORDER-006, SHARED-ORDER-008, SHARED-ORDER-009, SHARED-ORDER-010 |
+| Uses | FMT-PIPE-005, FMT-PIPE-007, FMT-PIPE-017, FMT-PIPE-018, FMT-PIPE-030, FMT-PIPE-031, FMT-PIPE-032, FMT-PIPE-033, FMT-STRUCT-003, FMT-STRUCT-030, FMT-UNSUP-001, FMT-UNSUP-002, FMT-UNSUP-003, FMT-UNSUP-004, FMT-UNSUP-007, FMT-UNSUP-020, FMT-USING-009, FMT-USING-012, RH2001-009, RH2001-010, RH3004-006, RH3004-008, RH3004-009, RH5111-004, RH5303-005, RH5308-004, RH7004-004, RH7004-007, RH7309-006, RH7309-007, SHARED-BRACE-002, SHARED-BRACE-003, SHARED-CASING-014, SHARED-DIAG-008, SHARED-DIAG-010, SHARED-DIAG-011, SHARED-DOC-004, SHARED-JOIN-001, SHARED-ORDER-002, SHARED-ORDER-006, SHARED-ORDER-008, SHARED-ORDER-009, SHARED-ORDER-010 |
 
 This spec covers what holds for every code fix of an analyzer rule, so a rule spec states only what its own fix produces and when it is withheld. It applies to every rule whose header names a code fix, without being listed under `Uses`; SHARED-FIX-002 applies to the rules whose header says `Fix All`.
 
@@ -214,7 +214,7 @@ The diagnostic is still reported: withholding a fix never removes a report, also
   - a comment behind code at the end of its line stands with that code;
   - a comment that starts its line stands with the line of code or the directive line that follows it, when no blank line lies between them.
 
-  A fix moves a comment away from the code it stands with when it moves that code and leaves the comment behind, moves the comment and leaves the code, or puts other code between them. A blank line that the fix inserts or removes is not other code; blank lines are the subject of SHARED-FIX-006. Code that the fix rewrites in place counts as the code it is rewritten into. A comment that moves together with the code it stands with, such as a comment of a moved declaration (SHARED-ORDER-002), does not count, and neither does a comment that a diagnostic of the fix's own rule reports. This condition decides the comments it names; a comment that a blank line separates from the code below it, and a comment between two tokens of one line, are not decided by it.
+  A fix moves a comment away from the code it stands with when it moves that code and leaves the comment behind, moves the comment and leaves the code, or puts other code between them. A blank line that the fix inserts or removes is not other code; blank lines are the subject of SHARED-FIX-006. Code that the fix rewrites in place counts as the code it is rewritten into. A comment that moves together with the code it stands with, such as a comment of a moved declaration (SHARED-ORDER-002), does not count, and neither does a comment that a diagnostic of the fix's own rule reports. Nor does the header of a using block that the fix reorders: the comments that FMT-USING-009 and FMT-USING-012 keep at the top of the block when its first directive moves away stand with the block, not with that directive, also when no blank line separates them from it. This condition decides the comments it names; a comment that a blank line separates from the code below it, and a comment between two tokens of one line, are not decided by it.
 
   A directive governs code: a conditional or region directive the code and the disabled text between it and its partner, and any other directive, such as `#pragma` or `#nullable`, the code from its line to the directive that ends its effect, or to the end of the file. A fix changes which code a directive governs when code that the fix keeps or moves is governed by the directive in the result and was not before, or the other way round, as when the fix moves code across a `#pragma` directive. It also changes it when it splits a pair of directives across a brace — a conditional pair, a region pair, or a directive and the directive that ends its effect, such as `#pragma warning disable` and its `#pragma warning restore`: it moves one directive of the pair to the other side of a brace while its partner stays, or it adds a pair of braces of which one brace lies between the two directives and the other outside them. A pair of braces that the fix adds wholly between the two directives, or wholly outside them, does not split the pair. A directive pair that moves together with all the code it governs, as a balanced pair travels under SHARED-ORDER-006, does not count, and neither does a directive that a diagnostic of the fix's own rule reports.
 - **Documentation.** A documentation comment documents a declaration as SHARED-DOC-004 states, when the documentation mode of the syntax tree is `Parse` or `Diagnose`; a comment of a field or event declaration with several declarators documents each of them. A fix changes which declarations a comment documents when, in its result, a declaration that the comment documented in the code the fix is applied to is no longer documented by it, or a declaration it did not document is, for example because the fix moves the declaration and leaves the comment behind, or splits a declaration with several declarators and keeps the comment on one part only. A fix that removes the declaration together with its comment does not count, and neither does a change to a documentation comment that a diagnostic of the fix's own rule reports. In the documentation mode `None`, the compiler attaches no documentation comment to a declaration, so the condition does not apply; where a `///` comment behind code goes then is stated by SHARED-DOC-004.
@@ -646,6 +646,30 @@ class C
 is reported, and no code fix is offered: in a build with `DEBUG`, the second call to `A()` follows the `break` and never runs; moving the `break` behind the closing brace would make it run.
 
 Example — a comment that stays with the code it stands with, for RH7004: the comment behind the using declaration in RH7004-004 stays behind the header of the `using` statement the declaration is rewritten into. A comment that the fix would leave in front of a region block it moves is the example of RH7309-006.
+
+Example — the header of a using block, for RH7203:
+
+```csharp
+// about Linq
+using System.Linq;
+using {|RH7203:System|};
+
+class C
+{
+}
+```
+
+```csharp
+// about Linq
+using System;
+using System.Linq;
+
+class C
+{
+}
+```
+
+The comment stays at the top as the block's header (FMT-USING-009), although no blank line separates it from `using System.Linq;`, which the fix moves away; the fix is offered.
 
 ### SHARED-FIX-004 — The fixes of two rules do not undo each other
 

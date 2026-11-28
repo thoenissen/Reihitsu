@@ -2305,6 +2305,467 @@ public class RH3202ExpressionStyleMethodsShouldNotBeUsedAnalyzerTests : BatchCod
     }
 
     /// <summary>
+    /// Verifies the specification example: a <c>#pragma warning</c> directive inside the expression body whose restore stands
+    /// behind the member would have the new closing brace between the two, so no fix is offered and the diagnostic stays
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-BODY-005")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task NoFixIsOfferedForAPragmaWarningPairSplitByTheClosingBrace(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  int Foo(int a, int b)
+                                  {
+                                      return a + b;
+                                  }
+
+                                  int M() {|RH3202:=> Foo(1,
+                              #pragma warning disable CS0618
+                                      2)|};
+                              #pragma warning restore CS0618
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that a <c>#pragma warning</c> directive above the member whose restore stands inside the expression body would
+    /// have the new opening brace between the two, so no fix is offered and the diagnostic stays
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-BODY-005")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task NoFixIsOfferedForAPragmaWarningPairSplitByTheOpeningBrace(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  int Foo(int a, int b)
+                                  {
+                                      return a + b;
+                                  }
+
+                              #pragma warning disable CS0618
+                                  int M() {|RH3202:=> Foo(1,
+                              #pragma warning restore CS0618
+                                      2)|};
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that a <c>#nullable</c> directive inside the expression body whose restore stands behind the member withholds
+    /// the fix, as a <c>#pragma warning</c> pair does
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-BODY-005")]
+    public async Task NoFixIsOfferedForANullablePairSplitByTheClosingBrace()
+    {
+        const string source = """
+                              class C
+                              {
+                                  string Foo(string a, string b)
+                                  {
+                                      return a + b;
+                                  }
+
+                                  string M() {|RH3202:=> Foo("a",
+                              #nullable disable
+                                      null)|};
+                              #nullable restore
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(source);
+    }
+
+    /// <summary>
+    /// Verifies that a <c>#line</c> directive inside the expression body withholds the fix when another <c>#line</c> directive
+    /// stands behind the member
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-BODY-005")]
+    public async Task NoFixIsOfferedForALineDirectivePairSplitByTheClosingBrace()
+    {
+        const string source = """
+                              class C
+                              {
+                                  int Foo(int a, int b)
+                                  {
+                                      return a + b;
+                                  }
+
+                                  int M() {|RH3202:=> Foo(1,
+                              #line 200
+                                      2)|};
+                              #line default
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(source);
+    }
+
+    /// <summary>
+    /// Verifies that a <c>#line</c> directive in its span form inside the expression body withholds the fix when another
+    /// <c>#line</c> directive stands behind the member
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-BODY-005")]
+    public async Task NoFixIsOfferedForALineSpanDirectiveSplitByTheClosingBrace()
+    {
+        const string source = """
+                              class C
+                              {
+                                  int Foo(int a, int b)
+                                  {
+                                      return a + b;
+                                  }
+
+                                  int M() {|RH3202:=> Foo(1,
+                              #line (1, 1) - (1, 10) "Other.cs"
+                                      2)|};
+                              #line default
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(source);
+    }
+
+    /// <summary>
+    /// Verifies that the directives are paired, not compared by kind: a <c>#pragma warning</c> directive for another warning
+    /// in front of the member is no partner of the <c>#pragma warning</c> directive inside the expression body, so the fix is
+    /// offered and the directive stays inside the new block
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-BODY-005")]
+    public async Task FixIsOfferedForAPragmaWarningInsideTheBodyWhileAPragmaWarningForAnotherWarningStandsInFrontOfIt()
+    {
+        const string source = """
+                              #pragma warning disable CS0168
+
+                              class C
+                              {
+                                  int Foo(int a, int b)
+                                  {
+                                      return a + b;
+                                  }
+
+                                  int M() {|RH3202:=> Foo(1,
+                              #pragma warning disable CS0618
+                                      2)|};
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   #pragma warning disable CS0168
+
+                                   class C
+                                   {
+                                       int Foo(int a, int b)
+                                       {
+                                           return a + b;
+                                       }
+
+                                       int M()
+                                       {
+                                           return Foo(1,
+                                   #pragma warning disable CS0618
+                                                      2);
+                                       }
+                                   }
+                                   """;
+
+        await Verify(source, fixedSource);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: a <c>#pragma warning restore</c> below the member that names another warning ends
+    /// no effect of the <c>#pragma warning disable</c> inside the expression body, so the fix is offered and the
+    /// <c>restore</c> stays below the member
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-BODY-005")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task FixIsOfferedForAPragmaWarningInsideTheBodyWhoseRestoreBelowTheMemberNamesAnotherWarning(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  int Foo(int a, int b)
+                                  {
+                                      return a + b;
+                                  }
+
+                                  int M() {|RH3202:=> Foo(1,
+                              #pragma warning disable CS0618
+                                      2)|};
+                              #pragma warning restore CS0219
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       int Foo(int a, int b)
+                                       {
+                                           return a + b;
+                                       }
+
+                                       int M()
+                                       {
+                                           return Foo(1,
+                                   #pragma warning disable CS0618
+                                                      2);
+                                       }
+                                   #pragma warning restore CS0219
+                                   }
+                                   """;
+
+        await Verify(ConvertEndOfLine(source, endOfLine), ConvertEndOfLine(fixedSource, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that a <c>#pragma warning restore</c> below the member that names no warning ends the effect of the
+    /// <c>#pragma warning disable</c> inside the expression body, so the closing brace would split the pair and no fix is
+    /// offered
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-BODY-005")]
+    public async Task NoFixIsOfferedForAPragmaWarningInsideTheBodyWhoseRestoreBelowTheMemberNamesNoWarning()
+    {
+        const string source = """
+                              class C
+                              {
+                                  int Foo(int a, int b)
+                                  {
+                                      return a + b;
+                                  }
+
+                                  int M() {|RH3202:=> Foo(1,
+                              #pragma warning disable CS0618
+                                      2)|};
+                              #pragma warning restore
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(source);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: a <c>#pragma warning</c> directive inside the expression body with no
+    /// <c>#pragma warning</c> directive outside it keeps the fix, and the directive stays inside the new block
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-BODY-005")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task FixIsOfferedForALonePragmaWarningInsideTheExpressionBody(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  int Foo(int a, int b)
+                                  {
+                                      return a + b;
+                                  }
+
+                                  int M() {|RH3202:=> Foo(1,
+                              #pragma warning disable CS0618
+                                      2)|};
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       int Foo(int a, int b)
+                                       {
+                                           return a + b;
+                                       }
+
+                                       int M()
+                                       {
+                                           return Foo(1,
+                                   #pragma warning disable CS0618
+                                                      2);
+                                       }
+                                   }
+                                   """;
+
+        await Verify(ConvertEndOfLine(source, endOfLine), ConvertEndOfLine(fixedSource, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the specification example: a <c>#pragma warning</c> pair wholly outside the expression body, above and below the
+    /// member, keeps the fix, and the new braces stand between the two directives
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-BODY-005")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task FixIsOfferedForAPragmaWarningPairWhollyOutsideTheExpressionBody(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  int Foo(int a, int b)
+                                  {
+                                      return a + b;
+                                  }
+
+                              #pragma warning disable CS0618
+                                  int M() {|RH3202:=> Foo(1, 2)|};
+                              #pragma warning restore CS0618
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       int Foo(int a, int b)
+                                       {
+                                           return a + b;
+                                       }
+
+                                   #pragma warning disable CS0618
+                                       int M()
+                                       {
+                                           return Foo(1, 2);
+                                       }
+                                   #pragma warning restore CS0618
+                                   }
+                                   """;
+
+        await Verify(ConvertEndOfLine(source, endOfLine), ConvertEndOfLine(fixedSource, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that a directive of another kind is no partner: a <c>#pragma warning</c> directive inside the expression body
+    /// keeps the fix when the only directive outside it is a <c>#nullable</c> directive
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-BODY-005")]
+    public async Task FixIsOfferedForAPragmaWarningInsideTheBodyWhileOnlyADirectiveOfAnotherKindStandsOutsideIt()
+    {
+        const string source = """
+                              #nullable enable
+
+                              class C
+                              {
+                                  int Foo(int a, int b)
+                                  {
+                                      return a + b;
+                                  }
+
+                                  int M() {|RH3202:=> Foo(1,
+                              #pragma warning disable CS0618
+                                      2)|};
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   #nullable enable
+
+                                   class C
+                                   {
+                                       int Foo(int a, int b)
+                                       {
+                                           return a + b;
+                                       }
+
+                                       int M()
+                                       {
+                                           return Foo(1,
+                                   #pragma warning disable CS0618
+                                                      2);
+                                       }
+                                   }
+                                   """;
+
+        await Verify(source, fixedSource);
+    }
+
+    /// <summary>
+    /// Verifies that Fix All leaves a method whose expression body holds a split <c>#pragma warning</c> pair as written and
+    /// reported, and converts the method beside it
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-BODY-005")]
+    public async Task FixAllConvertsTheMethodBesideAMethodWithASplitPragmaWarningPair()
+    {
+        const string source = """
+                              class C
+                              {
+                                  int Foo(int a, int b)
+                                  {
+                                      return a + b;
+                                  }
+
+                                  int M() {|RH3202:=> Foo(1,
+                              #pragma warning disable CS0618
+                                      2)|};
+                              #pragma warning restore CS0618
+
+                                  int N() {|RH3202:=> Foo(3, 4)|};
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       int Foo(int a, int b)
+                                       {
+                                           return a + b;
+                                       }
+
+                                       int M() {|RH3202:=> Foo(1,
+                                   #pragma warning disable CS0618
+                                           2)|};
+                                   #pragma warning restore CS0618
+
+                                       int N()
+                                       {
+                                           return Foo(3, 4);
+                                       }
+                                   }
+                                   """;
+
+        await Verify(source,
+                     fixedSource,
+                     test =>
+                     {
+                         // The diagnostic whose fix is withheld stays and is marked in the expected source
+                         test.FixedState.MarkupHandling = MarkupMode.Allow;
+                         test.BatchFixedState.MarkupHandling = MarkupMode.Allow;
+                     });
+    }
+
+    /// <summary>
     /// Verifies the diagnostics marked in the source and the fix result under LF and under CRLF
     /// </summary>
     /// <param name="testCode">The source with markup and LF line endings</param>

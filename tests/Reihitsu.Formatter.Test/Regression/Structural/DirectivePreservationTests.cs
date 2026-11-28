@@ -168,5 +168,165 @@ public class DirectivePreservationTests : FormatterTestsBase
         Assert.AreEqual(text.IndexOf("#if DEBUG", System.StringComparison.Ordinal), result.Unsupported.Location.SourceSpan.Start);
     }
 
+    /// <summary>
+    /// Verifies the specification example: an <c>if</c> body that holds a conditional group ending behind the body is not
+    /// braced, because the closing brace would stand in one branch only
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-STRUCT-003")]
+    public void ControlFlowBraceInsertionLeavesABodyWhoseConditionalGroupEndsBehindIt()
+    {
+        const string input = """
+                             class C
+                             {
+                                 void M(bool a, int b)
+                                 {
+                                     if (a)
+                                         M(a,
+                             #if !X
+                                           b);
+                             #else
+                                           0);
+                             #endif
+                                 }
+                             }
+                             """;
+
+        AssertRuleResult(input);
+    }
+
+    /// <summary>
+    /// Verifies that an <c>if</c> body that holds a conditional group ending behind the body is not braced in the build that
+    /// compiles the other branch either
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-STRUCT-003")]
+    public void ControlFlowBraceInsertionLeavesABodyWhoseConditionalGroupEndsBehindItWhereTheSymbolIsDefined()
+    {
+        const string input = """
+                             class C
+                             {
+                                 void M(bool a, int b)
+                                 {
+                                     if (a)
+                                         M(a,
+                             #if !X
+                                           b);
+                             #else
+                                           0);
+                             #endif
+                                 }
+                             }
+                             """;
+
+        AssertRuleResult(input, parseOptions: new CSharpParseOptions(preprocessorSymbols: ["X"]));
+    }
+
+    /// <summary>
+    /// Verifies that an <c>else</c> body that holds a conditional group ending behind the body is not braced, while the braced
+    /// <c>if</c> body in front of it stays as written
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-STRUCT-003")]
+    public void ControlFlowBraceInsertionLeavesAnElseBodyWhoseConditionalGroupEndsBehindIt()
+    {
+        const string input = """
+                             class C
+                             {
+                                 void M(bool a, int b)
+                                 {
+                                     if (a)
+                                     {
+                                         M(a, b);
+                                     }
+                                     else
+                                         M(a,
+                             #if !X
+                                           b);
+                             #else
+                                           0);
+                             #endif
+                                 }
+                             }
+                             """;
+
+        AssertRuleResult(input);
+    }
+
+    /// <summary>
+    /// Verifies that an <c>if</c> body whose conditional group starts in front of the <c>if</c> and ends inside the body is not
+    /// braced, because the opening brace would stand in one branch only
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-STRUCT-003")]
+    public void ControlFlowBraceInsertionLeavesABodyWhoseConditionalGroupStartsInFrontOfIt()
+    {
+        const string input = """
+                             class C
+                             {
+                                 void M(bool a, int b)
+                                 {
+                             #if !X
+                                     if (a)
+                                         M(a,
+                             #else
+                                     if (!a)
+                                         M(a,
+                             #endif
+                                           b);
+                                 }
+                             }
+                             """;
+
+        AssertRuleResult(input);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: an <c>if</c> body that holds a conditional group lying wholly inside it is braced,
+    /// and the braces enclose the group
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-STRUCT-003")]
+    public void ControlFlowBraceInsertionBracesABodyThatHoldsAConditionalGroupWhollyInsideIt()
+    {
+        const string input = """
+                             class C
+                             {
+                                 void M(bool a, int b)
+                                 {
+                                     if (a)
+                                         M(a,
+                             #if !X
+                                           b
+                             #else
+                                           0
+                             #endif
+                                           );
+                                 }
+                             }
+                             """;
+
+        const string expected = """
+                                class C
+                                {
+                                    void M(bool a, int b)
+                                    {
+                                        if (a)
+                                        {
+                                            M(a,
+                                #if !X
+                                              b
+                                #else
+                                              0
+                                #endif
+                                              );
+                                        }
+                                    }
+                                }
+                                """;
+
+        AssertRuleResult(input, expected);
+    }
+
     #endregion // Tests
 }

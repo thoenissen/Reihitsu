@@ -3509,6 +3509,41 @@ public class RH7203UsingDirectivesMustBeOrderedAlphabeticallyByNamespaceAnalyzer
     }
 
     /// <summary>
+    /// Verifies the specification example: a comment directly above the block's first directive, with no blank line between them,
+    /// stays at the top as the block's header when the fix moves that directive away, and the fix is offered
+    /// </summary>
+    /// <param name="endOfLine">Line ending of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-003")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task CommentDirectlyAboveTheFirstDirectiveStaysAtTheTopAsTheHeaderOfTheBlock(string endOfLine)
+    {
+        const string testCode = """
+                                // about Linq
+                                using System.Linq;
+                                using {|RH7203:System|};
+
+                                class C
+                                {
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 // about Linq
+                                 using System;
+                                 using System.Linq;
+
+                                 class C
+                                 {
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
     /// Verifies the code fix for a single-line documentation comment, an empty line, and a comment above the original first
     /// directive, in the documentation mode the configuration sets
     /// </summary>
