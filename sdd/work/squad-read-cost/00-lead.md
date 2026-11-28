@@ -25,6 +25,7 @@
 | 7 | Implementer | #2008 refuse-at-repeat home | Condition in `failure-classes.md`, rule stays in `squad/findings.md` | One home per rule | Internal | dbdaf74 |
 | 8 | Implementer | #2008 compiling examples | Spec author uses existing scripts; unbuilt examples marked "parsed only"; a compile script becomes a follow-up | No script compiles a fixture today; building one is out of the issue's scope | Internal | dbdaf74 |
 | 9 | Implementer | #2008 skeptic timing | Skeptic marks shape questions `shape` for the next batch; spec author raises them before the full draft | Issue rules out changing role order | Internal | dbdaf74 |
+| 10 | Spec checker | Stale anchor in `squad/notes/README.md` missed by `MarkdownLinkTests` (it skips `squad/notes/`) | Repair round 1: test implementer makes the link test also scan `squad/notes/README.md` (the permanent template; dated notes stay skipped), then the implementer fixes the link | Same requirement (every link resolves); the class is any link in the permanent notes README | Internal | (repair) |
 
 ## Follow-up candidates
 
@@ -35,4 +36,5 @@
 - Last step finished: test implementer (01, 31c35d8; 3 tests red by design until the table moves; new `MarkdownLinkTests`). Lane check: confirmed tooling.
 - Implementer done (02, 3fb446f/cd75663/dbdaf74/9965a83), lane confirmed tooling.
 - Cleaner clean (03, 4c3fedd).
-- Next: spec checker.
+- Spec checker: 1 finding (04, 5b97ff5). Repair round 1 started.
+- Next: test implementer (repair), then implementer, cleaner, spec checker.
