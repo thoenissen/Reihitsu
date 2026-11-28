@@ -4,6 +4,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 
 using Reihitsu.Formatter.Data;
+using Reihitsu.Formatter.Pipeline.Core.Utilities;
 using Reihitsu.Formatter.Pipeline.LineBreaks.Rewriter;
 using Reihitsu.Formatter.Pipeline.LineBreaks.Utilities;
 
@@ -11,10 +12,12 @@ namespace Reihitsu.Formatter.Pipeline.LineBreaks;
 
 /// <summary>
 /// Line breaks — determines where line breaks are placed.
-/// Handles Allman brace placement, one member per line in member declaration lists, argument wrapping, joining of an argument list, an element access, a conditional element access, and a null-forgiving operator onto the line in front of it, joining of wraps inside list elements, chain link collapsing,
-/// operator position, ternary placement, constructor initializer placement,
+/// Handles Allman brace placement, one member per line in member declaration lists, argument wrapping, joining of an argument list, an element access, a conditional element access, and a null-forgiving operator onto the line in front of it, joining of the continuations behind a keyword, is, a modifier, a cast, an arm, a base list, a filter, a loop header, a lambda, and in front of with, joining of wraps inside list elements, chain link collapsing,
+/// the braces of a multi-line array initializer, operator position, ternary placement, constructor initializer placement,
 /// generic constraint placement, expression-bodied property collapse, and accessor-list layout
-/// (one accessor per line, or a single-line auto-accessor list)
+/// (one accessor per line, or a single-line auto-accessor list).
+/// Before C# 11, the phase leaves every interpolation of a non-verbatim interpolated string as written, because such an
+/// interpolation cannot hold a line break there (CS8967)
 /// </summary>
 internal sealed class LineBreakPhase : IFormattingPhase
 {
@@ -40,6 +43,7 @@ internal sealed class LineBreakPhase : IFormattingPhase
                    new LineBreakAssignmentRewriter(cancellationToken),
                    new DeclarationSemicolonLineBreakRewriter(cancellationToken),
                    new AttachedPartLineStartRewriter(cancellationToken),
+                   new ContinuationJoinRewriter(context, cancellationToken),
                    new ListElementInteriorJoinRewriter(context, cancellationToken),
                    new LineBreakListRewriter(context, cancellationToken),
                    new PropertyLayoutLineBreakRewriter(accessorListLayout, cancellationToken),
@@ -50,7 +54,8 @@ internal sealed class LineBreakPhase : IFormattingPhase
                    new BinaryOperatorLineBreakRewriter(context, cancellationToken),
                    new ChainLineBreakRewriter(context, cancellationToken),
                    new TernaryLineBreakRewriter(context, cancellationToken),
-                   new SwitchCaseWhenLineBreakRewriter(context, cancellationToken)
+                   new SwitchCaseWhenLineBreakRewriter(context, cancellationToken),
+                   new ArrayInitializerBraceLineBreakRewriter(context, gapNormalizer, bracePlacer, cancellationToken)
                ];
     }
 
@@ -63,16 +68,7 @@ internal sealed class LineBreakPhase : IFormattingPhase
                               FormattingContext context,
                               CancellationToken cancellationToken)
     {
-        var current = root;
-
-        foreach (var rewriter in CreateRewriters(context, cancellationToken))
-        {
-            current = rewriter.Visit(current);
-
-            cancellationToken.ThrowIfCancellationRequested();
-        }
-
-        return current;
+        return SingleLineInterpolationUtilities.RunKeepingSingleLineInterpolations(root, context.LanguageVersion, CreateRewriters(context, cancellationToken), cancellationToken);
     }
 
     #endregion // IFormattingPhase

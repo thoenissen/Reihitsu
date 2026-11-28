@@ -11,8 +11,9 @@ using Reihitsu.Formatter.Pipeline.LineBreaks.Utilities;
 namespace Reihitsu.Formatter.Pipeline.LineBreaks.Rewriter;
 
 /// <summary>
-/// Applies line-break rules for initializer and object creation expressions, collection expressions, and list and property
-/// patterns, including the move of a comma that starts a line behind the element in front of it (FMT-BREAK-038)
+/// Applies line-break rules for initializer and object creation expressions, collection expressions, and list, property,
+/// positional, and parenthesized patterns, including the move of a comma that starts a line behind the element in front of it
+/// (FMT-BREAK-038) and the join of a positional pattern clause onto the line of its type (FMT-BREAK-043)
 /// </summary>
 internal sealed class LineBreakInitializerRewriter : CSharpSyntaxRewriter
 {
@@ -63,27 +64,6 @@ internal sealed class LineBreakInitializerRewriter : CSharpSyntaxRewriter
     #endregion // Constructor
 
     #region Methods
-
-    /// <summary>
-    /// Determines whether a pattern is introduced directly by a case label,
-    /// looking through enclosing combinator (<c>and</c>/<c>or</c>) and <c>not</c> patterns. When the walk reaches the
-    /// formatting root, which has no parent, the facts the entry point captured from the document answer instead
-    /// </summary>
-    /// <param name="node">The pattern</param>
-    /// <param name="rootConstruct">The facts about the construct the formatting root stands in</param>
-    /// <returns><see langword="true"/> if the pattern is introduced by a case label; otherwise, <see langword="false"/></returns>
-    internal static bool IsIntroducedByCaseLabel(SyntaxNode node, RootConstruct rootConstruct)
-    {
-        var current = node;
-
-        while (current.Parent is BinaryPatternSyntax or UnaryPatternSyntax)
-        {
-            current = current.Parent;
-        }
-
-        return current.Parent is CasePatternSwitchLabelSyntax
-               || rootConstruct.IsRootIn(current, RootConstruct.CaseLabelPattern);
-    }
 
     /// <summary>
     /// Determines whether an initializer is a collection initializer on the right of an assignment, whose opening brace
@@ -185,6 +165,44 @@ internal sealed class LineBreakInitializerRewriter : CSharpSyntaxRewriter
         }
 
         return LineBreakTriviaUtilities.MoveTokenToNewLine(node, openBrace, _context.EndOfLine);
+    }
+
+    /// <summary>
+    /// Lays out the positional pattern clause of a recursive pattern. Its opening parenthesis joins the line of the pattern's
+    /// type (FMT-BREAK-043), unless a comment, a directive, or disabled text stands in that gap (FMT-BREAK-001); a comma that
+    /// starts a line moves behind the subpattern in front of it (FMT-BREAK-038); and a clause that spans several lines gets
+    /// every subpattern on its own line, the first one on the line after the opening parenthesis, and the closing parenthesis
+    /// on its own line (FMT-BREAK-022). Without a type, the opening parenthesis follows the <c>is</c>, <c>not</c>, or
+    /// combinator in front of it, which other joins own (FMT-BREAK-017, FMT-BREAK-041)
+    /// </summary>
+    /// <param name="node">The recursive pattern with a positional pattern clause</param>
+    /// <returns>The recursive pattern with its positional pattern clause laid out</returns>
+    private RecursivePatternSyntax LayOutPositionalClause(RecursivePatternSyntax node)
+    {
+        if (node.Type != null
+            && SyntaxTriviaUtilities.AreSeparatedByEndOfLine(node.Type.GetLastToken(), node.PositionalPatternClause.OpenParenToken))
+        {
+            node = LineBreakTriviaUtilities.CollapseTokenToSameLine(node, node.PositionalPatternClause.OpenParenToken);
+        }
+
+        var positionalClause = LineBreakTriviaUtilities.CollapseSeparatorsToPreviousElementLine(node.PositionalPatternClause, static clause => clause.Subpatterns, _context.EndOfLine);
+
+        node = node.WithPositionalPatternClause(positionalClause);
+
+        if (LineBreakTriviaUtilities.SpansMultipleLines(positionalClause.OpenParenToken, positionalClause.CloseParenToken) == false)
+        {
+            return node;
+        }
+
+        if (positionalClause.Subpatterns.Count > 1)
+        {
+            node = node.WithPositionalPatternClause(EnsureElementsOnSeparateLines(positionalClause, static clause => clause.Subpatterns));
+        }
+
+        node = _bracePlacer.EnsureFirstContentOnNewLine(node, node.PositionalPatternClause.OpenParenToken);
+        node = _gapNormalizer.NormalizeGapBeforeOwnedToken(node, node.PositionalPatternClause.CloseParenToken, static (owner, token) => owner.WithPositionalPatternClause(owner.PositionalPatternClause.WithCloseParenToken(token)));
+
+        return CleanupTrailingWhitespaceBeforeToken(node, node.PositionalPatternClause.CloseParenToken);
     }
 
     #endregion // Methods
@@ -418,16 +436,20 @@ internal sealed class LineBreakInitializerRewriter : CSharpSyntaxRewriter
     {
         _cancellationToken.ThrowIfCancellationRequested();
 
-        // A case label keeps its open brace on the case line so the label is not confused with the
-        // section body. This is determined before the rewrite because the parent is unreachable once
-        // the node is rebuilt
-        var keepOpenBraceInline = IsIntroducedByCaseLabel(node, _context.RootConstruct);
+        // A pattern a case label introduces keeps its open brace on the line it is written on (FMT-BREAK-022). This is
+        // determined before the rewrite because the parent is unreachable once the node is rebuilt
+        var keepOpenBraceInline = PatternLineStartUtilities.IsIntroducedByCaseLabel(node, _context.RootConstruct);
 
         node = (RecursivePatternSyntax)base.VisitRecursivePattern(node);
 
         if (node == null)
         {
             return null;
+        }
+
+        if (node.PositionalPatternClause != null)
+        {
+            node = LayOutPositionalClause(node);
         }
 
         var propertyClause = node.PropertyPatternClause;

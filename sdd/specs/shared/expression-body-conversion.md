@@ -5,7 +5,7 @@
 | ID prefix | SHARED-BODY |
 | Status | Active |
 | Code owners | `ExpressionBodyAnalyzerBase<TNode>`, `ExpressionBodyToBlockCodeFixProviderBase<TNode>`, `ExpressionBodyCodeFixUtilities`, `ExpressionBodyRewriteUtilities` |
-| Uses | FMT-STRUCT-004, FMT-STRUCT-005, FMT-STRUCT-006, FMT-STRUCT-007, FMT-STRUCT-025, FMT-UNSUP-012, FMT-UNSUP-013, SHARED-FIX-006, SHARED-FIX-007, SHARED-FIX-010 |
+| Uses | FMT-STRUCT-004, FMT-STRUCT-005, FMT-STRUCT-006, FMT-STRUCT-007, FMT-STRUCT-025, FMT-UNSUP-012, FMT-UNSUP-013, SHARED-FIX-003, SHARED-FIX-006, SHARED-FIX-007, SHARED-FIX-010 |
 
 This spec covers what the rules share that report an expression-bodied member so that it gets a block body — RH3202 (methods), RH3203 (constructors), RH3205 (operators), RH3206 (conversion operators), RH3207 (finalizers), and RH3208 (local functions): which members are left alone because the formatter cannot convert them, where the diagnostic is, and what the code fix produces. Each rule's spec states which kind of member it reports. "The member" below is the declaration the rule reports, a local function included.
 
@@ -120,7 +120,7 @@ class C
 #if DEBUG
         + 1
 #endif
-        ;
+            ;
     }
 }
 ```
@@ -143,7 +143,7 @@ class C
 
 ### SHARED-BODY-003 — The fix converts only the body, as the formatter does
 
-The code fix MUST replace the expression body and its semicolon with exactly the block body that FMT-STRUCT-004 or FMT-STRUCT-005 produces, with the trivia FMT-STRUCT-006 carries over. That block body is the node the fix replaces, and it is laid out as the formatter lays it out (SHARED-FIX-007). The rest of the member MUST stay as written (SHARED-FIX-006): everything in front of `=>`, such as its documentation comment, its attributes, its modifiers, its signature, its constructor initializer, and its constraint clauses, with the whitespace and comments between their tokens. The whitespace between the last token in front of `=>` and `=>` goes with the removed arrow, so none is left at the end of that token's line; a comment, a directive, or disabled text there withholds the fix, because the formatter refuses the member (FMT-UNSUP-013, SHARED-FIX-010). The fix does not format the member, as formatting the whole document would. Where SHARED-BODY-004 applies, no code fix is offered instead. The line breaks and blank lines around the member are not decided here: SHARED-FIX-006, SHARED-FIX-007, and the rule's own spec state them.
+The code fix MUST replace the expression body and its semicolon with exactly the block body that FMT-STRUCT-004 or FMT-STRUCT-005 produces, with the trivia FMT-STRUCT-006 carries over. That block body is the node the fix replaces, and it is laid out as the formatter lays it out (SHARED-FIX-007). The rest of the member MUST stay as written (SHARED-FIX-006): everything in front of `=>`, such as its documentation comment, its attributes, its modifiers, its signature, its constructor initializer, and its constraint clauses, with the whitespace and comments between their tokens. The whitespace between the last token in front of `=>` and `=>` goes with the removed arrow, so none is left at the end of that token's line; a comment, a directive, or disabled text there withholds the fix, because the formatter refuses the member (FMT-UNSUP-013, SHARED-FIX-010). The fix does not format the member, as formatting the whole document would. Where SHARED-BODY-004 or SHARED-BODY-005 applies, no code fix is offered instead. The line breaks and blank lines around the member are not decided here: SHARED-FIX-006, SHARED-FIX-007, and the rule's own spec state them.
 
 Why: One owner for the conversion keeps the fixes and the formatter from drifting apart. A fix that built the block itself would have to repeat the statement choice for `void`, `async`, conversion, and throw expressions and the transfer of the trivia of `=>` and `;`. The diagnostic is about the expression body only; the layout of the signature, the attributes, and the documentation comment is the author's, and the formatter and the layout rules correct it on their own.
 
@@ -266,3 +266,100 @@ class C
 ```
 
 no code fix is offered.
+
+### SHARED-BODY-005 — No fix where the new braces would split a directive pair
+
+The code fix MUST NOT be offered for a reported member when the block body's braces — the opening brace in place of `=>` and the closing brace in place of the `;` — would split a pair of directives across a brace, as SHARED-FIX-003 (*Comments and directives in place*) defines the split and the partners: one directive of the pair stands inside the span from the expression's first token through the `;` — between two of its tokens — and its partner stands outside that span. The diagnostic is still reported, and the formatter still converts the member (FMT-STRUCT-007).
+
+A pair that lies wholly inside the span, a pair that lies wholly outside it — such as a `#pragma warning disable` above the member and its `restore` below it — and a directive inside the span that has no partner, such as a `#pragma warning disable` that no later directive ends, keep the fix. Whether a directive outside the span is the partner of one inside it is decided by SHARED-FIX-003 alone: a `#pragma warning restore CS0618` below the member ends the effect of a `#pragma warning disable CS0618` inside the span and withholds the fix, while a `#pragma warning restore CS0219` there ends no effect of it and keeps the fix. A conditional or region directive in the span is decided by SHARED-BODY-001; a directive in front of the expression's first token by FMT-UNSUP-012 and FMT-UNSUP-013.
+
+Why: The block body's braces are new, and the `;` of the expression body is replaced by the closing brace, so a directive pair with one directive inside the span and the other outside it would have one new brace between the two, which SHARED-FIX-003 forbids. The formatter may convert such a member, because the directives that can stand there change no code the build produces (FMT-STRUCT-007); the fix is held to SHARED-FIX-003. Which directives are partners is SHARED-FIX-003's definition, the one every fix that adds braces uses, so this requirement states no rule of its own for it; a directive without a partner forms no pair, so braces around it split nothing.
+
+Example — RH3202, a `#pragma warning` pair split by the closing brace:
+
+```csharp
+class C
+{
+    int Foo(int a, int b)
+    {
+        return a + b;
+    }
+
+    int M() {|RH3202:=> Foo(1,
+#pragma warning disable CS0618
+        2)|};
+#pragma warning restore CS0618
+}
+```
+
+The diagnostic is reported, and no code fix is offered. The same holds with `#pragma warning disable CS0618` above the member and `#pragma warning restore CS0618` between `Foo(1,` and `2);`, and for `#nullable disable` inside the span with `#nullable restore` below the member. Without the `#pragma warning restore` line, the `disable` has no partner, and the fix is offered:
+
+```csharp
+class C
+{
+    int Foo(int a, int b)
+    {
+        return a + b;
+    }
+
+    int M()
+    {
+        return Foo(1,
+#pragma warning disable CS0618
+                   2);
+    }
+}
+```
+
+With `#pragma warning restore CS0219` in place of `#pragma warning restore CS0618`, the `restore` names another warning and ends no effect of the `disable`, so no pair is split, and the fix is offered; the `restore` stays below the member:
+
+```csharp
+class C
+{
+    int Foo(int a, int b)
+    {
+        return a + b;
+    }
+
+    int M()
+    {
+        return Foo(1,
+#pragma warning disable CS0618
+                   2);
+    }
+#pragma warning restore CS0219
+}
+```
+
+Example — RH3202, a pair wholly outside the span:
+
+```csharp
+class C
+{
+    int Foo(int a, int b)
+    {
+        return a + b;
+    }
+
+#pragma warning disable CS0618
+    int M() {|RH3202:=> Foo(1, 2)|};
+#pragma warning restore CS0618
+}
+```
+
+```csharp
+class C
+{
+    int Foo(int a, int b)
+    {
+        return a + b;
+    }
+
+#pragma warning disable CS0618
+    int M()
+    {
+        return Foo(1, 2);
+    }
+#pragma warning restore CS0618
+}
+```

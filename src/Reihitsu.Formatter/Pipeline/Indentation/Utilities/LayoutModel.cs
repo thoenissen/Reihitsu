@@ -220,6 +220,34 @@ internal sealed class LayoutModel
     }
 
     /// <summary>
+    /// Sets the layout of a continuation line (FMT-INDENT-034): it places the line only while no other alignment contributor
+    /// has placed it, neither through <see cref="Set"/> nor through <see cref="SetUnlessPlaced"/>, so every other requirement
+    /// that places the line takes it over, also in a later sweep. The continuation contributor runs first in every sweep, so a
+    /// contributor that places the line later in the same sweep overrides it, and the continuation layout no longer writes the
+    /// line in the sweeps after it
+    /// </summary>
+    /// <param name="lineNumber">The 0-based line number</param>
+    /// <param name="layout">The continuation layout</param>
+    public void SetContinuation(int lineNumber, TokenLayout layout)
+    {
+        if (_alignmentContributors.ContainsKey(lineNumber)
+            || (_fallbackContributors.TryGetValue(lineNumber, out var fallbackContributor) && fallbackContributor != AlignmentContributor?.GetType())
+            || AcceptsWrite(lineNumber) == false)
+        {
+            return;
+        }
+
+        RecordPlacement(lineNumber);
+
+        if (AlignmentContributor != null)
+        {
+            _fallbackContributors[lineNumber] = AlignmentContributor.GetType();
+        }
+
+        _layouts[lineNumber] = ToLayoutBeforeRawStringShift(layout.Column, layout.Source, GetRawStringShift(lineNumber));
+    }
+
+    /// <summary>
     /// Gets the alignment contributors that placed the line while the alignment sweeps ran: the contributors whose
     /// <see cref="Set"/> placed it, or, when none did, the contributor whose fallback (<see cref="SetUnlessPlaced"/>) placed
     /// it. A contributor that only moved the line with a range (<see cref="ShiftRange"/>) is not counted
@@ -249,28 +277,6 @@ internal sealed class LayoutModel
     public void RegisterRawStringHoleLine(int lineNumber, InterpolationSyntax hole, int column)
     {
         _rawStringHoleLines[lineNumber] = (hole, column);
-    }
-
-    /// <summary>
-    /// Gets the interpolation hole the line is registered with: the innermost hole of a multi-line interpolated raw
-    /// string around the token that starts the line. A construct that is placed only in such a hole reads the hole here,
-    /// so it decides which hole owns its lines exactly as the registration does
-    /// </summary>
-    /// <param name="lineNumber">The 0-based line number</param>
-    /// <param name="hole">The hole the line is registered with, if any</param>
-    /// <returns><see langword="true"/> if the line is a line of such a hole; otherwise, <see langword="false"/></returns>
-    public bool TryGetRawStringHole(int lineNumber, out InterpolationSyntax hole)
-    {
-        if (_rawStringHoleLines.TryGetValue(lineNumber, out var holeLine) == false)
-        {
-            hole = null;
-
-            return false;
-        }
-
-        hole = holeLine.Hole;
-
-        return true;
     }
 
     /// <summary>

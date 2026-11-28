@@ -1,0 +1,1782 @@
+﻿using System.Linq;
+using System.Threading.Tasks;
+
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+
+using Reihitsu.Analyzer.CodeFixes.Rules.Layout;
+using Reihitsu.Analyzer.Rules.Layout;
+using Reihitsu.Analyzer.Test.Base;
+
+namespace Reihitsu.Analyzer.Test.Formatting;
+
+/// <summary>
+/// Test methods for <see cref="RH5103CodeMustNotContainMultipleStatementsOnOneLineAnalyzer"/> and <see cref="RH5103CodeMustNotContainMultipleStatementsOnOneLineCodeFixProvider"/>
+/// </summary>
+[TestClass]
+public class RH5103CodeMustNotContainMultipleStatementsOnOneLineAnalyzerTests : BatchCodeFixTestsBase<RH5103CodeMustNotContainMultipleStatementsOnOneLineAnalyzer, RH5103CodeMustNotContainMultipleStatementsOnOneLineCodeFixProvider>
+{
+    #region Tests
+
+    /// <summary>
+    /// Verifies that separate-line statements do not produce diagnostics
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5103-001")]
+    public async Task VerifyNoDiagnosticsWhenStatementsAreOnSeparateLines()
+    {
+        const string testData = """
+                                internal class TestClass
+                                {
+                                    void Method()
+                                    {
+                                        int first = 1;
+                                        int second = 2;
+                                    }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that multiple statements on one line are detected and fixed
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5103-001")]
+    [Requirement("RH5103-002")]
+    [Requirement("RH5103-003")]
+    public async Task VerifyMultipleStatementsOnOneLineAreDetectedAndFixed()
+    {
+        const string testData = """
+                                internal class TestClass
+                                {
+                                    void Method()
+                                    {
+                                        int first = 1; {|#0:int second = 2;|}
+                                    }
+                                }
+                                """;
+
+        const string fixedData = """
+                                 internal class TestClass
+                                 {
+                                     void Method()
+                                     {
+                                         int first = 1;
+                                         int second = 2;
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testData, fixedData, Diagnostics(RH5103CodeMustNotContainMultipleStatementsOnOneLineAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
+    /// Verifies that the fix is not offered when a comment sits between the joined statements
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5103-004")]
+    public async Task VerifyFixIsNotOfferedWhenCommentIsBetweenStatements()
+    {
+        const string testData = """
+                                internal class TestClass
+                                {
+                                    void Method()
+                                    {
+                                        int a = 1; /* note */ int b = 2;
+                                    }
+                                }
+                                """;
+
+        var actions = await GetCodeFixActionsAsync(testData,
+                                                   RH5103CodeMustNotContainMultipleStatementsOnOneLineAnalyzer.DiagnosticId,
+                                                   root => root.DescendantNodes()
+                                                               .OfType<LocalDeclarationStatementSyntax>()
+                                                               .Last()
+                                                               .GetLocation());
+
+        Assert.IsEmpty(actions);
+    }
+
+    /// <summary>
+    /// Verifies that the inserted line break matches the document's detected CRLF end-of-line sequence instead of
+    /// <see cref="System.Environment.NewLine"/>, so the fix does not introduce mixed line endings.
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5103-003")]
+    public async Task VerifyInsertedLineBreakUsesDetectedCarriageReturnLineFeedEndOfLine()
+    {
+        const string testData = """
+                                internal class TestClass
+                                {
+                                    void Method()
+                                    {
+                                        int first = 1; int second = 2;
+                                    }
+                                }
+                                """;
+
+        var fixedSource = await ApplyCodeFixAsync(NormalizeToCarriageReturnLineFeed(testData));
+
+        Assert.Contains("int first = 1;\r\n", fixedSource);
+        Assert.DoesNotContain("\n", fixedSource.Replace("\r\n", string.Empty));
+    }
+
+    /// <summary>
+    /// Verifies a three-statement same-line chain is rewritten with block indentation
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5103-002")]
+    [Requirement("RH5103-003")]
+    public async Task ThreeStatementChainFixAllKeepsBlockIndentation()
+    {
+        const string testData = """
+                                internal class TestClass
+                                {
+                                    void Method()
+                                    {
+                                        int first = 1; {|#0:int second = 2;|} {|#1:int third = 3;|}
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 internal class TestClass
+                                 {
+                                     void Method()
+                                     {
+                                         int first = 1;
+                                         int second = 2;
+                                         int third = 3;
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testData,
+                     fixedData,
+                     static config => config.NumberOfFixAllIterations = 1,
+                     Diagnostics(RH5103CodeMustNotContainMultipleStatementsOnOneLineAnalyzer.DiagnosticId, MessageFormat, 2));
+    }
+
+    /// <summary>
+    /// Verifies a block statement chain preserves the source line's exact tab indentation
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5103-003")]
+    public async Task TabIndentedBlockChainFixAllPreservesExactIndentation()
+    {
+        const string testData = "internal class TestClass\n{\n\tvoid Method()\n\t{\n\t\tint first = 1; {|#0:int second = 2;|} {|#1:int third = 3;|}\n\t}\n}";
+        const string fixedData = "internal class TestClass\n{\n\tvoid Method()\n\t{\n\t\tint first = 1;\n\t\tint second = 2;\n\t\tint third = 3;\n\t}\n}";
+
+        await Verify(testData,
+                     fixedData,
+                     static config => config.NumberOfFixAllIterations = 1,
+                     Diagnostics(RH5103CodeMustNotContainMultipleStatementsOnOneLineAnalyzer.DiagnosticId, MessageFormat, 2));
+    }
+
+    /// <summary>
+    /// Verifies that a switch-section statement chain sharing its case label's line lands on the label's own
+    /// column plus one indentation level, even when that label's column is anchored to an object initializer
+    /// rather than derived from brace-scope nesting depth. Under Roslyn's batch fix-all provider both actions are
+    /// computed against the unmodified document, so neither previous statement is first on its own line and the
+    /// anchor-derived fallback this test exercises cannot be bypassed by iterative reformatting.
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task SwitchSectionChainInsideObjectInitializerFixAllKeepsLabelRelativeIndentation()
+    {
+        const string testData = """
+                                internal class TestClass
+                                {
+                                    private readonly Config _config = new Config
+                                    {
+                                        Handler = value =>
+                                        {
+                                            switch (value)
+                                            {
+                                                                          case 0: Method(1); {|#0:Method(2);|} {|#1:break;|}
+                                            }
+                                        }
+                                    };
+
+                                    private static void Method(int value)
+                                    {
+                                    }
+                                }
+                                internal sealed class Config
+                                {
+                                    public System.Action<int> Handler { get; set; }
+                                }
+                                """;
+        const string fixedData = """
+                                 internal class TestClass
+                                 {
+                                     private readonly Config _config = new Config
+                                     {
+                                         Handler = value =>
+                                         {
+                                             switch (value)
+                                             {
+                                                                           case 0: Method(1);
+                                                                               Method(2);
+                                                                               break;
+                                             }
+                                         }
+                                     };
+
+                                     private static void Method(int value)
+                                     {
+                                     }
+                                 }
+                                 internal sealed class Config
+                                 {
+                                     public System.Action<int> Handler { get; set; }
+                                 }
+                                 """;
+
+        await Verify(testData,
+                     fixedData,
+                     static config => config.NumberOfFixAllIterations = 1,
+                     Diagnostics(RH5103CodeMustNotContainMultipleStatementsOnOneLineAnalyzer.DiagnosticId, MessageFormat, 2));
+    }
+
+    /// <summary>
+    /// Verifies that a switch-section statement chain sharing a mis-indented case label's line still lands at the
+    /// canonical, level-derived column rather than propagating the label's own miskeyed indentation, because no
+    /// object initializer or anonymous object sits between the section and its nearest brace scope here. Only when
+    /// such an anchor scope is present does the label's own column become the correct source of truth.
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task SwitchSectionChainWithoutAnchorScopeUsesCanonicalIndentationRegardlessOfLabelsOwnColumn()
+    {
+        const string testData = """
+                                internal class TestClass
+                                {
+                                    void Method(int value)
+                                    {
+                                        switch (value)
+                                        {
+                                                    case 0: Method(1); {|#0:Method(2);|} {|#1:break;|}
+                                        }
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 internal class TestClass
+                                 {
+                                     void Method(int value)
+                                     {
+                                         switch (value)
+                                         {
+                                                     case 0: Method(1);
+                                                 Method(2);
+                                                 break;
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testData,
+                     fixedData,
+                     static config => config.NumberOfFixAllIterations = 1,
+                     Diagnostics(RH5103CodeMustNotContainMultipleStatementsOnOneLineAnalyzer.DiagnosticId, MessageFormat, 2));
+    }
+
+    /// <summary>
+    /// Verifies that no extra indentation level is added when the anchor line's own leading content is a comment
+    /// rather than the section's own label: the moved statement keeps its sibling's column instead of gaining a
+    /// spurious level.
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5103-003")]
+    public async Task VerifySplitStatementKeepsSiblingColumnWhenPrecedingLineStartsWithComment()
+    {
+        const string testData = """
+                                internal class TestClass
+                                {
+                                    private readonly Config _config = new Config
+                                    {
+                                        Handler = value =>
+                                        {
+                                            switch (value)
+                                            {
+                                                case 0:
+                                                    /* note */ Method(1); {|#0:Method(2);|}
+                                                    break;
+                                            }
+                                        }
+                                    };
+
+                                    private static void Method(int value)
+                                    {
+                                    }
+                                }
+                                internal sealed class Config
+                                {
+                                    public System.Action<int> Handler { get; set; }
+                                }
+                                """;
+        const string fixedData = """
+                                 internal class TestClass
+                                 {
+                                     private readonly Config _config = new Config
+                                     {
+                                         Handler = value =>
+                                         {
+                                             switch (value)
+                                             {
+                                                 case 0:
+                                                     /* note */ Method(1);
+                                                     Method(2);
+                                                     break;
+                                             }
+                                         }
+                                     };
+
+                                     private static void Method(int value)
+                                     {
+                                     }
+                                 }
+                                 internal sealed class Config
+                                 {
+                                     public System.Action<int> Handler { get; set; }
+                                 }
+                                 """;
+
+        await Verify(testData, fixedData, Diagnostics(RH5103CodeMustNotContainMultipleStatementsOnOneLineAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
+    /// Verifies the same non-compensation under Fix All, where every split statement's indentation is computed
+    /// against the unmodified document.
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5103-003")]
+    public async Task FixAllKeepsSiblingColumnWhenPrecedingLineStartsWithComment()
+    {
+        const string testData = """
+                                internal class TestClass
+                                {
+                                    private readonly Config _config = new Config
+                                    {
+                                        Handler = value =>
+                                        {
+                                            switch (value)
+                                            {
+                                                case 0:
+                                                    /* note */ Method(1); {|#0:Method(2);|} {|#1:Method(3);|}
+                                                    break;
+                                            }
+                                        }
+                                    };
+
+                                    private static void Method(int value)
+                                    {
+                                    }
+                                }
+                                internal sealed class Config
+                                {
+                                    public System.Action<int> Handler { get; set; }
+                                }
+                                """;
+        const string fixedData = """
+                                 internal class TestClass
+                                 {
+                                     private readonly Config _config = new Config
+                                     {
+                                         Handler = value =>
+                                         {
+                                             switch (value)
+                                             {
+                                                 case 0:
+                                                     /* note */ Method(1);
+                                                     Method(2);
+                                                     Method(3);
+                                                     break;
+                                             }
+                                         }
+                                     };
+
+                                     private static void Method(int value)
+                                     {
+                                     }
+                                 }
+                                 internal sealed class Config
+                                 {
+                                     public System.Action<int> Handler { get; set; }
+                                 }
+                                 """;
+
+        await Verify(testData,
+                     fixedData,
+                     static config => config.NumberOfFixAllIterations = 1,
+                     Diagnostics(RH5103CodeMustNotContainMultipleStatementsOnOneLineAnalyzer.DiagnosticId, MessageFormat, 2));
+    }
+
+    /// <summary>
+    /// Verifies that, when the switch-section label itself is not first on its own line - the whole
+    /// <c>switch</c> statement written on one physical line - the split statement is not compensated: no
+    /// whitespace run on that line equals the label's column, so the line's own leading whitespace is used
+    /// unchanged. This is a deliberate behavior change from the label-relative column this provider used to add
+    /// unconditionally for any anchor-scope target that was not first on its own line.
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task VerifySplitStatementDoesNotCompensateWhenSwitchLabelIsNotFirstOnItsLine()
+    {
+        const string testData = """
+                                internal class TestClass
+                                {
+                                    private readonly Config _config = new Config
+                                    {
+                                        Handler = value =>
+                                        {
+                                            switch (value) { case 0: Method(1); {|#0:Method(2);|}
+                                                break; }
+                                        }
+                                    };
+
+                                    private static void Method(int value)
+                                    {
+                                    }
+                                }
+                                internal sealed class Config
+                                {
+                                    public System.Action<int> Handler { get; set; }
+                                }
+                                """;
+        const string fixedData = """
+                                 internal class TestClass
+                                 {
+                                     private readonly Config _config = new Config
+                                     {
+                                         Handler = value =>
+                                         {
+                                             switch (value) { case 0: Method(1);
+                                             Method(2);
+                                                 break; }
+                                         }
+                                     };
+
+                                     private static void Method(int value)
+                                     {
+                                     }
+                                 }
+                                 internal sealed class Config
+                                 {
+                                     public System.Action<int> Handler { get; set; }
+                                 }
+                                 """;
+
+        await Verify(testData, fixedData, Diagnostics(RH5103CodeMustNotContainMultipleStatementsOnOneLineAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
+    /// Verifies that, when the physical line's own leading content is an earlier sibling switch section's label,
+    /// the split statement is compensated exactly like a line led by the target's own section's label: sibling
+    /// sections of one <c>switch</c> statement share the same nesting depth, so their labels share the same
+    /// one-level relationship to this section's statements.
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5103-003")]
+    public async Task VerifySplitStatementCompensatesWhenLineStartsWithAnotherSectionsLabel()
+    {
+        const string testData = """
+                                internal class TestClass
+                                {
+                                    private readonly Config _config = new Config
+                                    {
+                                        Handler = value =>
+                                        {
+                                            switch (value)
+                                            {
+                                                case 1: break; case 0: Method(1); {|#0:Method(2);|}
+                                                    break;
+                                            }
+                                        }
+                                    };
+
+                                    private static void Method(int value)
+                                    {
+                                    }
+                                }
+                                internal sealed class Config
+                                {
+                                    public System.Action<int> Handler { get; set; }
+                                }
+                                """;
+        const string fixedData = """
+                                 internal class TestClass
+                                 {
+                                     private readonly Config _config = new Config
+                                     {
+                                         Handler = value =>
+                                         {
+                                             switch (value)
+                                             {
+                                                 case 1: break; case 0: Method(1);
+                                                     Method(2);
+                                                     break;
+                                             }
+                                         }
+                                     };
+
+                                     private static void Method(int value)
+                                     {
+                                     }
+                                 }
+                                 internal sealed class Config
+                                 {
+                                     public System.Action<int> Handler { get; set; }
+                                 }
+                                 """;
+
+        await Verify(testData, fixedData, Diagnostics(RH5103CodeMustNotContainMultipleStatementsOnOneLineAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
+    /// Verifies that, when a comment precedes the target's own section's label on that label's shared line, the
+    /// split statement is still compensated: the comment is attached to the label, not to a statement, so the
+    /// line is still a label line.
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5103-003")]
+    public async Task VerifySplitStatementCompensatesWhenCommentPrecedesTheLabelOnItsLine()
+    {
+        const string testData = """
+                                internal class TestClass
+                                {
+                                    private readonly Config _config = new Config
+                                    {
+                                        Handler = value =>
+                                        {
+                                            switch (value)
+                                            {
+                                                /* note */ case 0: Method(1); {|#0:Method(2);|}
+                                                    break;
+                                            }
+                                        }
+                                    };
+
+                                    private static void Method(int value)
+                                    {
+                                    }
+                                }
+                                internal sealed class Config
+                                {
+                                    public System.Action<int> Handler { get; set; }
+                                }
+                                """;
+        const string fixedData = """
+                                 internal class TestClass
+                                 {
+                                     private readonly Config _config = new Config
+                                     {
+                                         Handler = value =>
+                                         {
+                                             switch (value)
+                                             {
+                                                 /* note */ case 0: Method(1);
+                                                     Method(2);
+                                                     break;
+                                             }
+                                         }
+                                     };
+
+                                     private static void Method(int value)
+                                     {
+                                     }
+                                 }
+                                 internal sealed class Config
+                                 {
+                                     public System.Action<int> Handler { get; set; }
+                                 }
+                                 """;
+
+        await Verify(testData, fixedData, Diagnostics(RH5103CodeMustNotContainMultipleStatementsOnOneLineAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
+    /// Verifies that, when the physical line's own leading content is an earlier sibling section's own
+    /// statement rather than that section's label, the split statement is not compensated: a statement sharing
+    /// the textual stretch between two labels is not itself a label, so it carries no one-level relationship,
+    /// even though it lies between the enclosing switch statement's opening brace and this section's own last
+    /// label.
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5103-003")]
+    public async Task VerifySplitStatementDoesNotCompensateWhenLineStartsWithAnEarlierSiblingSectionsStatement()
+    {
+        const string testData = """
+                                internal class TestClass
+                                {
+                                    private readonly Config _config = new Config
+                                    {
+                                        Handler = value =>
+                                        {
+                                            switch (value)
+                                            {
+                                                case 1:
+                                                    break; case 0: Method(1); {|#0:Method(2);|}
+                                                    break;
+                                            }
+                                        }
+                                    };
+
+                                    private static void Method(int value)
+                                    {
+                                    }
+                                }
+                                internal sealed class Config
+                                {
+                                    public System.Action<int> Handler { get; set; }
+                                }
+                                """;
+        const string fixedData = """
+                                 internal class TestClass
+                                 {
+                                     private readonly Config _config = new Config
+                                     {
+                                         Handler = value =>
+                                         {
+                                             switch (value)
+                                             {
+                                                 case 1:
+                                                     break; case 0: Method(1);
+                                                     Method(2);
+                                                     break;
+                                             }
+                                         }
+                                     };
+
+                                     private static void Method(int value)
+                                     {
+                                     }
+                                 }
+                                 internal sealed class Config
+                                 {
+                                     public System.Action<int> Handler { get; set; }
+                                 }
+                                 """;
+
+        await Verify(testData, fixedData, Diagnostics(RH5103CodeMustNotContainMultipleStatementsOnOneLineAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
+    /// Characterizes the documented limitation for a switch label that itself spans multiple physical lines,
+    /// such as a <c>case</c> pattern with a <c>when</c> clause: the split statement shares a physical line with
+    /// the label's own continuation line rather than with a preceding sibling statement, so the anchor column
+    /// read from that line is the continuation's own column, not the label's first-line column, and the fix adds
+    /// one indentation level too many. This is a known, documented limitation (see RH5103.md), not a defect this
+    /// test expects to be fixed - it pins today's accepted behavior so a future change to it is deliberate.
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task VerifySplitStatementOverIndentsWhenLabelSpansMultipleLinesAndStatementSharesItsContinuationLine()
+    {
+        const string testData = """
+                                internal class TestClass
+                                {
+                                    private readonly Config _config = new Config
+                                    {
+                                        Handler = value =>
+                                        {
+                                            switch (value)
+                                            {
+                                                case 1 when
+                                                    Check(value): Method(1); {|#0:Method(2);|}
+                                                    break;
+                                            }
+                                        }
+                                    };
+
+                                    private static bool Check(int value)
+                                    {
+                                        return true;
+                                    }
+
+                                    private static void Method(int value)
+                                    {
+                                    }
+                                }
+                                internal sealed class Config
+                                {
+                                    public System.Action<int> Handler { get; set; }
+                                }
+                                """;
+        const string fixedData = """
+                                 internal class TestClass
+                                 {
+                                     private readonly Config _config = new Config
+                                     {
+                                         Handler = value =>
+                                         {
+                                             switch (value)
+                                             {
+                                                 case 1 when
+                                                     Check(value): Method(1);
+                                                         Method(2);
+                                                     break;
+                                             }
+                                         }
+                                     };
+
+                                     private static bool Check(int value)
+                                     {
+                                         return true;
+                                     }
+
+                                     private static void Method(int value)
+                                     {
+                                     }
+                                 }
+                                 internal sealed class Config
+                                 {
+                                     public System.Action<int> Handler { get; set; }
+                                 }
+                                 """;
+
+        await Verify(testData, fixedData, Diagnostics(RH5103CodeMustNotContainMultipleStatementsOnOneLineAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
+    /// Verifies a fix is withheld when an empty statement lies between the analyzed non-empty siblings
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5103-004")]
+    public async Task FixIsNotOfferedAcrossEmptyStatementSyntax()
+    {
+        const string testData = """
+                                internal class TestClass
+                                {
+                                    void Method()
+                                    {
+                                        Method(); ; Method();
+                                    }
+                                }
+                                """;
+
+        var actions = await GetCodeFixActionsAsync(testData,
+                                                   RH5103CodeMustNotContainMultipleStatementsOnOneLineAnalyzer.DiagnosticId,
+                                                   root => root.DescendantNodes()
+                                                               .OfType<ExpressionStatementSyntax>()
+                                                               .Last()
+                                                               .GetLocation());
+
+        Assert.IsEmpty(actions);
+    }
+
+    /// <summary>
+    /// Verifies a fix is withheld when a directive and skipped syntax occupy the selected statement's leading gap
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task FixIsNotOfferedAcrossDirectiveAndSkippedSyntax()
+    {
+        const string testData = """
+                                internal class TestClass
+                                {
+                                    void Method()
+                                    {
+                                        Method(); #if FEATURE
+                                        Method();
+                                        #endif
+                                    }
+                                }
+                                """;
+
+        var actions = await GetCodeFixActionsAsync(testData,
+                                                   RH5103CodeMustNotContainMultipleStatementsOnOneLineAnalyzer.DiagnosticId,
+                                                   root => root.DescendantNodes()
+                                                               .OfType<ExpressionStatementSyntax>()
+                                                               .Last()
+                                                               .GetLocation(),
+                                                   "FEATURE");
+
+        Assert.IsEmpty(actions);
+    }
+
+    /// <summary>
+    /// Verifies that a stale diagnostic targeting the first statement does not offer a fix
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task FixIsNotOfferedWhenDiagnosticTargetsFirstStatement()
+    {
+        const string testData = """
+                                internal class TestClass
+                                {
+                                    void Method()
+                                    {
+                                        Method();
+                                    }
+                                }
+                                """;
+
+        var actions = await GetCodeFixActionsAsync(testData,
+                                                   RH5103CodeMustNotContainMultipleStatementsOnOneLineAnalyzer.DiagnosticId,
+                                                   root => root.DescendantNodes()
+                                                               .OfType<ExpressionStatementSyntax>()
+                                                               .Single()
+                                                               .GetLocation());
+
+        Assert.IsEmpty(actions);
+    }
+
+    /// <summary>
+    /// Verifies that a statement behind an empty statement is reported, because the empty statement is skipped as its
+    /// predecessor, and that no code fix is offered for it
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5103-001")]
+    [Requirement("RH5103-004")]
+    public async Task VerifyStatementBehindEmptyStatementIsReportedWithoutCodeFix()
+    {
+        const string testData = """
+                                internal class TestClass
+                                {
+                                    void Method()
+                                    {
+                                        Method(); ; {|#0:Method();|}
+                                    }
+                                }
+                                """;
+
+        await Verify(testData, Diagnostics(RH5103CodeMustNotContainMultipleStatementsOnOneLineAnalyzer.DiagnosticId, MessageFormat));
+
+        var actions = await GetCodeFixActionsAsync(testData.Replace("{|#0:", string.Empty).Replace("|}", string.Empty),
+                                                   RH5103CodeMustNotContainMultipleStatementsOnOneLineAnalyzer.DiagnosticId,
+                                                   root => root.DescendantNodes()
+                                                               .OfType<ExpressionStatementSyntax>()
+                                                               .Last()
+                                                               .GetLocation());
+
+        Assert.IsEmpty(actions);
+    }
+
+    /// <summary>
+    /// Verifies that a statement behind an empty statement that starts the line is not reported, because the empty
+    /// statement is skipped and no other statement starts on that line
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5103-001")]
+    public async Task VerifyStatementBehindLeadingEmptyStatementIsNotReported()
+    {
+        const string testData = """
+                                internal class TestClass
+                                {
+                                    void Method()
+                                    {
+                                        ; Method();
+                                    }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that the first statement of a switch section is not reported for sharing the line of its case label
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5103-001")]
+    public async Task VerifyFirstStatementOnCaseLabelLineIsNotReported()
+    {
+        const string testData = """
+                                internal class TestClass
+                                {
+                                    void Method(int value)
+                                    {
+                                        switch (value)
+                                        {
+                                            case 1: Method(value);
+                                                break;
+                                        }
+                                    }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that a statement behind a block comment is reported and no code fix is offered for it
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5103-004")]
+    public async Task VerifyStatementBehindBlockCommentIsReportedWithoutCodeFix()
+    {
+        const string testData = """
+                                internal class TestClass
+                                {
+                                    void Method()
+                                    {
+                                        Method(); /* next */ {|#0:Method();|}
+                                    }
+                                }
+                                """;
+
+        await Verify(testData, Diagnostics(RH5103CodeMustNotContainMultipleStatementsOnOneLineAnalyzer.DiagnosticId, MessageFormat));
+
+        var actions = await GetCodeFixActionsAsync(testData.Replace("{|#0:", string.Empty).Replace("|}", string.Empty),
+                                                   RH5103CodeMustNotContainMultipleStatementsOnOneLineAnalyzer.DiagnosticId,
+                                                   root => root.DescendantNodes()
+                                                               .OfType<ExpressionStatementSyntax>()
+                                                               .Last()
+                                                               .GetLocation());
+
+        Assert.IsEmpty(actions);
+    }
+
+    /// <summary>
+    /// Verifies that a statement behind the first statement of a switch section is reported and moved to the
+    /// section's statement indentation, one level deeper than the case label
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5103-001")]
+    [Requirement("RH5103-003")]
+    public async Task VerifyStatementBehindStatementOnCaseLabelLineIsFixedToSectionIndentation()
+    {
+        const string testData = """
+                                internal class TestClass
+                                {
+                                    void Method(int value)
+                                    {
+                                        switch (value)
+                                        {
+                                            case 1: Method(value); {|#0:break;|}
+                                        }
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 internal class TestClass
+                                 {
+                                     void Method(int value)
+                                     {
+                                         switch (value)
+                                         {
+                                             case 1: Method(value);
+                                                 break;
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testData, fixedData, Diagnostics(RH5103CodeMustNotContainMultipleStatementsOnOneLineAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
+    /// Verifies that statements split off a line in a switch section outside an anchor scope get the section's
+    /// statement column, whether the preceding statement starts its line, shares the line of its own label, or shares
+    /// a line that starts with a comment, with another section's label, or with another section's statement
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5103-001")]
+    [Requirement("RH5103-003")]
+    public async Task VerifyStatementsInSwitchSectionsAreFixedToTheSectionStatementColumn()
+    {
+        const string testData = """
+                                internal class TestClass
+                                {
+                                    void Method(int value)
+                                    {
+                                        Method(value); {|#0:Method(value);|}
+                                        switch (value)
+                                        {
+                                            case 1: Method(value); {|#1:break;|}
+                                            case 2:
+                                                Method(value); {|#2:break;|}
+                                            /* three */ case 3: Method(value); {|#3:break;|}
+                                            case 4: break; case 5: Method(value); {|#4:break;|}
+                                            case 6:
+                                                break; case 7: Method(value); {|#5:break;|}
+                                        }
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 internal class TestClass
+                                 {
+                                     void Method(int value)
+                                     {
+                                         Method(value);
+                                         Method(value);
+                                         switch (value)
+                                         {
+                                             case 1: Method(value);
+                                                 break;
+                                             case 2:
+                                                 Method(value);
+                                                 break;
+                                             /* three */ case 3: Method(value);
+                                                 break;
+                                             case 4: break; case 5: Method(value);
+                                                 break;
+                                             case 6:
+                                                 break; case 7: Method(value);
+                                                 break;
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testData, fixedData, Diagnostics(RH5103CodeMustNotContainMultipleStatementsOnOneLineAnalyzer.DiagnosticId, MessageFormat, 6));
+    }
+
+    /// <summary>
+    /// Verifies that a statement behind an if statement whose embedded statement is on its line on the same line is moved onto its own line in the column of the
+    /// preceding statement, under LF and CRLF
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5103-003")]
+    public async Task FixMovesAStatementBehindAnIfStatementWithAnEmbeddedStatement()
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    void N(int x, IDisposable d)
+                                    {
+                                        if (x > 0) M(); {|RH5103:M();|}
+                                    }
+
+                                    void M()
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     void N(int x, IDisposable d)
+                                     {
+                                         if (x > 0) M();
+                                         M();
+                                     }
+
+                                     void M()
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifyUnderBothLineEndings(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies that a statement behind an if statement with an else clause whose embedded statement is on its line on the same line is moved onto its own line in the column of the
+    /// preceding statement, under LF and CRLF
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5103-003")]
+    public async Task FixMovesAStatementBehindAnIfElseStatement()
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    void N(int x, IDisposable d)
+                                    {
+                                        if (x > 0) M(); else M(); {|RH5103:M();|}
+                                    }
+
+                                    void M()
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     void N(int x, IDisposable d)
+                                     {
+                                         if (x > 0) M(); else M();
+                                         M();
+                                     }
+
+                                     void M()
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifyUnderBothLineEndings(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies that a statement behind an if statement with an empty block on the same line is moved onto its own line in the column of the
+    /// preceding statement, under LF and CRLF
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5103-003")]
+    public async Task FixMovesAStatementBehindAnIfStatementWithABlock()
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    void N(int x, IDisposable d)
+                                    {
+                                        if (x > 0) { } {|RH5103:M();|}
+                                    }
+
+                                    void M()
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     void N(int x, IDisposable d)
+                                     {
+                                         if (x > 0) { }
+                                         M();
+                                     }
+
+                                     void M()
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifyUnderBothLineEndings(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies that a statement behind a while loop whose embedded statement is on its line on the same line is moved onto its own line in the column of the
+    /// preceding statement, under LF and CRLF
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5103-003")]
+    public async Task FixMovesAStatementBehindAWhileLoop()
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    void N(int x, IDisposable d)
+                                    {
+                                        while (x > 0) M(); {|RH5103:M();|}
+                                    }
+
+                                    void M()
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     void N(int x, IDisposable d)
+                                     {
+                                         while (x > 0) M();
+                                         M();
+                                     }
+
+                                     void M()
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifyUnderBothLineEndings(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies that a statement behind a for loop with an empty block on the same line is moved onto its own line in the column of the
+    /// preceding statement, under LF and CRLF
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5103-003")]
+    public async Task FixMovesAStatementBehindAForLoop()
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    void N(int x, IDisposable d)
+                                    {
+                                        for (;;) { } {|RH5103:M();|}
+                                    }
+
+                                    void M()
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     void N(int x, IDisposable d)
+                                     {
+                                         for (;;) { }
+                                         M();
+                                     }
+
+                                     void M()
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifyUnderBothLineEndings(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies that a statement behind a foreach loop with an empty block on the same line is moved onto its own line in the column of the
+    /// preceding statement, under LF and CRLF
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5103-003")]
+    public async Task FixMovesAStatementBehindAForEachLoop()
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    void N(int x, IDisposable d)
+                                    {
+                                        foreach (var c in "ab") { } {|RH5103:M();|}
+                                    }
+
+                                    void M()
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     void N(int x, IDisposable d)
+                                     {
+                                         foreach (var c in "ab") { }
+                                         M();
+                                     }
+
+                                     void M()
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifyUnderBothLineEndings(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies that a statement behind a using statement with an empty block on the same line is moved onto its own line in the column of the
+    /// preceding statement, under LF and CRLF
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5103-003")]
+    public async Task FixMovesAStatementBehindAUsingStatement()
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    void N(int x, IDisposable d)
+                                    {
+                                        using (d) { } {|RH5103:M();|}
+                                    }
+
+                                    void M()
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     void N(int x, IDisposable d)
+                                     {
+                                         using (d) { }
+                                         M();
+                                     }
+
+                                     void M()
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifyUnderBothLineEndings(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies that a statement behind a lock statement with an empty block on the same line is moved onto its own line in the column of the
+    /// preceding statement, under LF and CRLF
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5103-003")]
+    public async Task FixMovesAStatementBehindALockStatement()
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    void N(int x, IDisposable d)
+                                    {
+                                        lock (d) { } {|RH5103:M();|}
+                                    }
+
+                                    void M()
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     void N(int x, IDisposable d)
+                                     {
+                                         lock (d) { }
+                                         M();
+                                     }
+
+                                     void M()
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifyUnderBothLineEndings(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies that a statement behind a try statement with a finally block on the same line is moved onto its own line in the column of the
+    /// preceding statement, under LF and CRLF
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5103-003")]
+    public async Task FixMovesAStatementBehindATryStatement()
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    void N(int x, IDisposable d)
+                                    {
+                                        try { } finally { } {|RH5103:M();|}
+                                    }
+
+                                    void M()
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     void N(int x, IDisposable d)
+                                     {
+                                         try { } finally { }
+                                         M();
+                                     }
+
+                                     void M()
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifyUnderBothLineEndings(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies that a statement behind a checked statement on the same line is moved onto its own line in the column of the
+    /// preceding statement, under LF and CRLF
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5103-003")]
+    public async Task FixMovesAStatementBehindACheckedStatement()
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    void N(int x, IDisposable d)
+                                    {
+                                        checked { } {|RH5103:M();|}
+                                    }
+
+                                    void M()
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     void N(int x, IDisposable d)
+                                     {
+                                         checked { }
+                                         M();
+                                     }
+
+                                     void M()
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifyUnderBothLineEndings(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies that a statement behind a labeled statement on the same line is moved onto its own line in the column of the
+    /// preceding statement, under LF and CRLF
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5103-003")]
+    public async Task FixMovesAStatementBehindALabeledStatement()
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    void N(int x, IDisposable d)
+                                    {
+                                        L: M(); {|RH5103:M();|}
+                                    }
+
+                                    void M()
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     void N(int x, IDisposable d)
+                                     {
+                                         L: M();
+                                         M();
+                                     }
+
+                                     void M()
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifyUnderBothLineEndings(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies that a statement behind a local function on the same line is moved onto its own line in the column of the
+    /// preceding statement, under LF and CRLF
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5103-003")]
+    public async Task FixMovesAStatementBehindALocalFunction()
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    void N(int x, IDisposable d)
+                                    {
+                                        void F() { } {|RH5103:M();|}
+                                    }
+
+                                    void M()
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     void N(int x, IDisposable d)
+                                     {
+                                         void F() { }
+                                         M();
+                                     }
+
+                                     void M()
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifyUnderBothLineEndings(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: in a block whose opening brace stands on the line of the preceding statement,
+    /// the statement is reported and no code fix is offered, in a lambda block and in a method body
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5103-005")]
+    public async Task NoFixIsOfferedInABlockWhoseOpeningBraceIsOnTheLineOfThePrecedingStatement()
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    void N()
+                                    {
+                                        Action a = () => { M(); {|RH5103:M();|} };
+                                    }
+
+                                    void O() { M(); {|RH5103:M();|} }
+
+                                    void M()
+                                    {
+                                    }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(testCode);
+        await VerifyNoCodeFixIsOffered(NormalizeToCarriageReturnLineFeed(testCode));
+    }
+
+    /// <summary>
+    /// Verifies that in a block whose opening brace stands on an earlier line, at the end of the line of its owner, the fix
+    /// is offered and moves the statement into the column of the preceding statement, under LF and CRLF
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5103-005")]
+    public async Task FixIsOfferedInABlockWhoseOpeningBraceIsOnAnEarlierLine()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void N() {
+                                        M(); {|RH5103:M();|}
+                                    }
+
+                                    void M()
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void N() {
+                                         M();
+                                         M();
+                                     }
+
+                                     void M()
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifyUnderBothLineEndings(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies a statement that shares its line with the statement before it inside an interpolation of a non-verbatim interpolated string, also behind a verbatim one, is not
+    /// reported when the code is compiled with C# 10, while a statement that shares its line with the statement before it that only contains an interpolated string is
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5103-006")]
+    public async Task StatementInsideANonVerbatimInterpolationIsNotReportedBeforeCSharp11()
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    static int F(Func<int> f) => f();
+
+                                    string M() => $"a {F(() => { var a = 1; return a; })} b";
+
+                                    string Q() => $@"x {$"a {F(() => { var a = 1; return a; })} b"} y";
+
+                                    string N() => $"a {F(() => { var a = 1; return a; }),10} b";
+
+                                    int O()
+                                    {
+                                        var a = 1; {|RH5103:return $"{a}".Length;|}
+                                    }
+                                }
+                                """;
+
+        await Verify(testCode, test => test.SolutionTransforms.Add(CreateLanguageVersionTransform(LanguageVersion.CSharp10)));
+    }
+
+    /// <summary>
+    /// Verifies a statement that shares its line with the statement before it inside an interpolation of a non-verbatim interpolated string, also behind a verbatim one, is
+    /// reported when the code is compiled with C# 11
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5103-006")]
+    public async Task StatementInsideANonVerbatimInterpolationIsReportedFromCSharp11()
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    static int F(Func<int> f) => f();
+
+                                    string M() => $"a {F(() => { var a = 1; {|RH5103:return a;|} })} b";
+
+                                    string Q() => $@"x {$"a {F(() => { var a = 1; {|RH5103:return a;|} })} b"} y";
+
+                                    string N() => $"a {F(() => { var a = 1; {|RH5103:return a;|} }),10} b";
+                                }
+                                """;
+
+        await Verify(testCode, test => test.SolutionTransforms.Add(CreateLanguageVersionTransform(LanguageVersion.CSharp11)));
+    }
+
+    /// <summary>
+    /// Verifies a statement that shares its line with the statement before it inside an interpolation of a verbatim interpolated string, written <c>$@</c> or <c>@$</c>, is
+    /// reported when the code is compiled with C# 10
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5103-006")]
+    public async Task StatementInsideAVerbatimInterpolationIsReportedBeforeCSharp11()
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    static int F(Func<int> f) => f();
+
+                                    string M() => $@"a {F(() => { var a = 1; {|RH5103:return a;|} })} b";
+
+                                    string P() => @$"a {F(() => { var a = 1; {|RH5103:return a;|} })} b";
+                                }
+                                """;
+
+        await Verify(testCode, test => test.SolutionTransforms.Add(CreateLanguageVersionTransform(LanguageVersion.CSharp10)));
+    }
+
+    /// <summary>
+    /// Verifies the diagnostics marked in the source and the fix result under LF and under CRLF
+    /// </summary>
+    /// <param name="testCode">The source with markup and LF line endings</param>
+    /// <param name="fixedCode">The fixed source with LF line endings</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifyUnderBothLineEndings(string testCode, string fixedCode)
+    {
+        await Verify(testCode, fixedCode);
+        await Verify(NormalizeToCarriageReturnLineFeed(testCode), NormalizeToCarriageReturnLineFeed(fixedCode));
+    }
+
+    #endregion // Tests
+
+    #region BatchCodeFixTestsBase
+
+    /// <inheritdoc/>
+    protected override FixAllScenario GetFixAllScenario()
+    {
+        const string testData = """
+                                internal class TestClass
+                                {
+                                    void Method(int value)
+                                    {
+                                        switch (value)
+                                        {
+                                            case 0: Method(1); {|#0:Method(2);|} {|#1:break;|}
+                                        }
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 internal class TestClass
+                                 {
+                                     void Method(int value)
+                                     {
+                                         switch (value)
+                                         {
+                                             case 0: Method(1);
+                                                 Method(2);
+                                                 break;
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        // Verifies a switch-section statement chain is rewritten with the section statement indentation
+        return new FixAllScenario(testData,
+                                  fixedData,
+                                  Diagnostics(RH5103CodeMustNotContainMultipleStatementsOnOneLineAnalyzer.DiagnosticId, MessageFormat, 2),
+                                  static config => config.NumberOfFixAllIterations = 1);
+    }
+
+    #endregion // BatchCodeFixTestsBase
+}

@@ -5,14 +5,14 @@
 | ID prefix | FMT-BLANK |
 | Status | Active |
 | Code owners | `BlankLinePhase`, `BlankLineTokenCleanupRewriter`, `BlankLineTriviaBoundaryRewriter`, `BlankLineRegionDirectiveRewriter`, `BlankLineStatementSpacingRewriter`, `BlankLineBreakSpacingRewriter`, `BlankLineCollapser`, `BlankLineEditor`, `BraceBlankLinePolicy` |
-| Uses | FMT-PIPE-002, FMT-BREAK-019, FMT-BREAK-022, FMT-BREAK-030, FMT-BREAK-033, SHARED-USING-011, SHARED-BLANK-001, SHARED-BLANK-002, SHARED-BLANK-003, SHARED-BLANK-004, SHARED-BLANK-005, SHARED-BLANK-006, SHARED-BLANK-007, SHARED-COMMENT-012, FMT-DOC-001, FMT-DOC-003, FMT-BREAK-006, FMT-PIPE-001, FMT-PIPE-025, RH5011-002 |
+| Uses | FMT-PIPE-002, FMT-BREAK-019, FMT-BREAK-022, FMT-INDENT-025, FMT-BREAK-030, FMT-BREAK-033, FMT-UNSUP-020, FMT-UNSUP-023, SHARED-USING-011, SHARED-BLANK-001, SHARED-BLANK-002, SHARED-BLANK-003, SHARED-BLANK-004, SHARED-BLANK-005, SHARED-BLANK-006, SHARED-BLANK-007, SHARED-COMMENT-012, FMT-DOC-001, FMT-DOC-003, FMT-BREAK-006, FMT-PIPE-001, FMT-PIPE-025, RH5011-002 |
 
 This spec covers `BlankLinePhase`: where the formatter inserts a blank line (before statements and comments, after closing braces and `break`, around region directives), where it removes one (next to braces, closing brackets, chained keywords, and documentation comments, and between a comment and the brace or bracket behind it), and how it collapses runs of blank lines. The phase runs after the line-break and switch-brace phases (FMT-PIPE-001), so it decides every blank line on the lines the output keeps. What counts as a blank line, the closing-brace and terminal-`break` rules, and the region-directive rules are shared with the analyzer and specified in SHARED-BLANK.
 
 ## Non-goals
 
 - Blank lines between type members. The phase neither inserts nor removes them; it only collapses runs (FMT-BLANK-014) and separates comments (FMT-BLANK-011).
-- Line breaks that are not blank lines — braces, statements, switch sections, and members on their own lines are FMT-BREAK. This phase writes no line break that ends the line of a statement or a switch section: every blank line it inserts goes between lines that the line-break phase has already broken (FMT-PIPE-025).
+- Line breaks that are not blank lines — braces, statements, switch sections, and members on their own lines are FMT-BREAK. This phase writes no line break that ends the line of a statement or a switch section: every blank line it inserts goes between lines that the line-break phase has already broken (FMT-PIPE-025). Where FMT-BREAK-044 forbids a line break — inside an interpolation of a non-verbatim interpolated string before C# 11 — this phase inserts no blank line either; that requirement states this phase's part and takes precedence over the requirements of this spec.
 - Moving documentation comments written behind code, single-line or delimited, onto a new line (FMT-DOC-001) and deciding which of them document nothing (FMT-DOC-003). This phase inserts no line break in front of a documentation comment; it only decides the blank lines around one that starts its line.
 - The node-level preservation of a target's surrounding trivia (FMT-PIPE-010).
 
@@ -599,7 +599,7 @@ class C
 
 ### FMT-BLANK-009 — Around a directive, only the blank line next to the token is removed
 
-When a non-region directive or disabled text stands in the gap before a brace or a chained keyword covered by FMT-BLANK-007 or FMT-BLANK-008 — not the opening brace of a block statement that FMT-BLANK-017 names — or before a closing bracket or parenthesis covered by FMT-BLANK-019, the formatter MUST keep the blank line before the directive, collapsed to one, and MUST remove the blank lines between the last directive and the token when nothing but whitespace stands between the two. When a comment stands between the last directive and the token, the blank lines between the directive and the comment are kept, and FMT-BLANK-020 decides the ones between the comment and the token. The formatter MUST NOT insert a blank line in front of the first non-region directive or disabled text of such a gap when the author wrote none, also when a region directive ends the gap and FMT-BLANK-013 inserts the blank line between the two; this holds before a closing brace, the closing bracket of a collection expression or list pattern, and the closing parenthesis of a parenthesized pattern alike. In front of a directive that stands directly below a region directive, FMT-BLANK-013 decides (SHARED-BLANK-006).
+When a non-region directive or disabled text stands in the gap before a brace or a chained keyword covered by FMT-BLANK-007 or FMT-BLANK-008 — not the opening brace of a block statement that FMT-BLANK-017 names — or before a closing bracket or parenthesis covered by FMT-BLANK-019, the formatter MUST keep the blank line before the directive, collapsed to one, and MUST remove the blank lines between the last directive and the token when nothing but whitespace stands between the two. When a comment stands between the last directive and the token, the blank lines between the directive and the comment are kept, and FMT-BLANK-020 decides the ones between the comment and the token. The formatter MUST NOT insert a blank line in front of the first non-region directive or disabled text of such a gap when the author wrote none, also when a region directive ends the gap and FMT-BLANK-013 inserts the blank line between the two. A region directive ends such a gap only in front of the closing brace of a type or a namespace: inside a member, in front of a block's closing brace, a closing bracket, or a closing parenthesis, the formatter refuses it (FMT-UNSUP-023). In front of a directive that stands directly below a region directive, FMT-BLANK-013 decides (SHARED-BLANK-006).
 
 Why: The blank line above the directive is the author's separator in front of the conditional code, not a blank line next to the brace, and the analyzer rules do not report it. Only the blank line that actually touches the token is the one RH5024–RH5027 forbid. No rule asks for a blank line in front of the directive; one inserted there would separate the directive from the code the author grouped with it, as FMT-BLANK-016 states for the blank lines the statement rules insert. A region directive at the end of the gap is framed by its own blank lines and does not change that.
 
@@ -731,7 +731,7 @@ class C
 
 is left unchanged.
 
-When a region directive ends the gap, no blank line is inserted in front of the first directive; the blank line between the two is the region's, kept in the type body and inserted in the method body. The same holds in front of the `]` of a collection expression and the `)` of a parenthesized pattern:
+When a region directive ends the gap, no blank line is inserted in front of the first directive; the blank line between the two is the region's, kept where the author wrote it and inserted where the author wrote none:
 
 ```csharp
 class C
@@ -747,14 +747,11 @@ class C
 
 class D
 {
-    void M(int a)
-    {
-        #region R
+    #region R
 
-        a++;
+    int _a;
 #pragma warning disable CS0168
-        #endregion // R
-    }
+    #endregion // R
 }
 ```
 
@@ -772,15 +769,12 @@ class C
 
 class D
 {
-    void M(int a)
-    {
-        #region R
+    #region R
 
-        a++;
+    int _a;
 #pragma warning disable CS0168
 
-        #endregion // R
-    }
+    #endregion // R
 }
 ```
 
@@ -1316,46 +1310,7 @@ class C
 }
 ```
 
-A switch label is not an opening brace, so a region directly below it is separated:
-
-```csharp
-class C
-{
-    void M(int a)
-    {
-        switch (a)
-        {
-            case 1:
-                #region R
-
-                a++;
-                break;
-
-            #endregion // R
-        }
-    }
-}
-```
-
-```csharp
-class C
-{
-    void M(int a)
-    {
-        switch (a)
-        {
-            case 1:
-
-                #region R
-
-                a++;
-                break;
-
-            #endregion // R
-        }
-    }
-}
-```
+A region directive inside a member — below a switch label, in a block, or in an initializer — reaches no phase: the formatter refuses the input (FMT-UNSUP-023).
 
 A comment that is the first content after an opening brace needs no blank line above it (FMT-BLANK-011), but it does not stand in for the blank line above a region directive below it:
 
@@ -1885,7 +1840,7 @@ One case puts a comment on its own line although no such line break stands behin
 
 The comments on the token's line are glued to it when the first of them is an ordinary comment. When the first of them is a documentation comment, none of them is glued, and FMT-BLANK-011 applies above it as above a comment on its own line. The formatter MUST NOT insert the blank line of FMT-BLANK-011 above a comment glued to a token, and MUST decide the blank lines above the first glued comment as it decides the blank lines directly before that token:
 
-- where FMT-BLANK-007, FMT-BLANK-008, or FMT-BLANK-019 removes the blank lines directly before the token — every opening and closing brace other than the opening brace of a block statement that follows another statement, the `else`, `catch`, `finally`, and do-statement `while` keywords, the closing bracket of a collection expression or a list pattern, and the closing parenthesis of a parenthesized pattern — it MUST remove the blank lines above the glued comment;
+- where FMT-BLANK-007, FMT-BLANK-008, or FMT-BLANK-019 removes the blank lines directly before the token — every opening and closing brace other than the opening brace of a block statement that follows another statement, the `else`, `catch`, `finally`, and do-statement `while` keywords, the closing bracket of a collection expression or a list pattern, and the closing parenthesis of a parenthesized pattern or a positional pattern clause — it MUST remove the blank lines above the glued comment;
 - above the opening brace of a block statement that follows another statement, FMT-BLANK-017 decides, and above the first token of any other statement, the statement requirements decide: the blank line they insert goes above the glued comment, and the author's blank line is kept where they insert none;
 - above any other token — the first token of a member declaration, the closing parenthesis of an argument list — no requirement decides the blank lines directly before the token, so none is inserted and the author's are kept, collapsed to one (FMT-BLANK-014).
 
@@ -1903,12 +1858,9 @@ class C
     void M()
     {
         var p = new P
-                {
-                    Child =
 
-                    /* c */ {
-                                X = 2
-                            }
+                /* c */ {
+                    X = 2
                 };
     }
 }
@@ -1920,11 +1872,8 @@ class C
     void M()
     {
         var p = new P
-                {
-                    Child =
-                    /* c */ {
-                                X = 2
-                            }
+                /* c */ {
+                    X = 2
                 };
     }
 }
@@ -1943,11 +1892,8 @@ class C
         }
 
         var p = new P
-                {
-                    Child =
-                    /* c */ {
-                                X = 2
-                            }
+                /* c */ {
+                    X = 2
                 /* d */ };
     }
 }
@@ -1960,13 +1906,10 @@ Above a comment glued to an array initializer's brace or to a chained keyword, t
 ```csharp
 class C
 {
-    int[] G { get; } =
-
-    /* b */ { 1, 2 };
     int H;
     /* m */ int I;
 
-    void M(int a)
+    int[] M(int a)
     {
         a++;
 
@@ -1984,6 +1927,10 @@ class C
         {
             a--;
         }
+
+        return new int[]
+
+            /* b */ { 1, 2 };
     }
 }
 ```
@@ -1991,12 +1938,10 @@ class C
 ```csharp
 class C
 {
-    int[] G { get; } =
-    /* b */ { 1, 2 };
     int H;
     /* m */ int I;
 
-    void M(int a)
+    int[] M(int a)
     {
         a++;
 
@@ -2013,6 +1958,9 @@ class C
         {
             a--;
         }
+
+        return new int[]
+               /* b */ { 1, 2 };
     }
 }
 ```
@@ -2119,17 +2067,17 @@ public class TestClass2
 Behind a region directive, the blank line SHARED-BLANK-006 requires is inserted above the glued comment; behind another directive, the blank lines are kept as written, and none is inserted in front of the directive:
 
 ```csharp
+class D
+{
+    #region R
+
+    int _a;
+
+    #endregion // R
+/* d */ }
+
 class C
 {
-    void M(int a)
-    {
-        #region R
-
-        a++;
-
-        #endregion // R
-    /* d */ }
-
     void N(int a)
     {
         a++;
@@ -2140,18 +2088,18 @@ class C
 ```
 
 ```csharp
+class D
+{
+    #region R
+
+    int _a;
+
+    #endregion // R
+
+/* d */ }
+
 class C
 {
-    void M(int a)
-    {
-        #region R
-
-        a++;
-
-        #endregion // R
-
-    /* d */ }
-
     void N(int a)
     {
         a++;
@@ -2266,9 +2214,9 @@ class C
 
 ### FMT-BLANK-019 — No blank line before the closing bracket of a collection expression or pattern
 
-The formatter MUST remove the blank lines directly before the closing bracket of a collection expression or a list pattern and before the closing parenthesis of a parenthesized pattern. A blank line behind the opening bracket or parenthesis is kept. This requirement does not remove the blank line directly below a region directive: the line below it starts with the closing bracket or parenthesis, not with a closing brace, so SHARED-BLANK-006 requires it to be blank and FMT-BLANK-013 inserts it. Behind another directive, FMT-BLANK-009 decides which blank lines are removed, and behind a comment that ends its line, FMT-BLANK-020.
+The formatter MUST remove the blank lines directly before the closing bracket of a collection expression or a list pattern, before the closing parenthesis of a parenthesized pattern, and before the closing parenthesis of the positional pattern clause of a recursive pattern — `(1, 2)` in `o is (1, 2)` and in `o is P(1, 2)`, wherever the pattern stands, for example behind `is`, in a switch expression arm, in a `case` label, behind `not`, or nested in another subpattern. The kind of the token and the node that owns it decide, never the context of that node: a closing parenthesis owned by any other node, such as the argument list of an invocation, is not named here; no requirement decides the blank lines directly before it, so they are kept, collapsed to one (FMT-BLANK-014). A blank line behind the opening bracket or parenthesis is kept, unless it is also directly before the closing one, as in a construct with no element such as `P(⏎⏎)` or `[⏎⏎]`, where it is removed. A region directive never stands in the leading trivia of one of these closing tokens in an input the phases receive, so this requirement never meets the blank line below one: the token is never the first token of the input, of a member, or of a using directive, and never a type's or a namespace's closing brace, so a region directive in front of it is one inside a member, which the formatter refuses (FMT-UNSUP-023). Behind another directive, FMT-BLANK-009 decides which blank lines are removed, and behind a comment that ends its line, FMT-BLANK-020.
 
-Why: The closing token ends a construct that FMT-BREAK-022 lays out one element per line; a blank line in front of it adds height without separating two elements, as a blank line before a closing brace does (FMT-BLANK-007). The blank line behind the opening token is the author's, and no rule has removed it. Below a region directive the shared rule asks for the blank line, and RH5032 would report its removal.
+Why: The closing token ends a construct that FMT-BREAK-022 lays out one element per line; a blank line in front of it adds height without separating two elements, as a blank line before a closing brace does (FMT-BLANK-007). The positional pattern clause is laid out like a list pattern (FMT-BREAK-022, FMT-INDENT-025), so a blank line before its `)` separates no two subpatterns either. The blank line behind the opening token is the author's, and no rule has removed it.
 
 Example:
 
@@ -2314,6 +2262,145 @@ class C
 }
 ```
 
+Example — the positional pattern clause, with and without a type and in a switch expression arm:
+
+```csharp
+class P
+{
+    public void Deconstruct(out int a, out int b)
+    {
+        a = 0;
+        b = 0;
+    }
+}
+
+class C
+{
+    void M(object o, (int, int) t)
+    {
+        var a = o is P(
+            1,
+            2
+
+        );
+        var b = t is (
+            1,
+            2
+
+        );
+        var c = o switch
+        {
+            P(
+                1,
+                2
+
+            ) => 1,
+            _ => 0,
+        };
+    }
+}
+```
+
+```csharp
+class P
+{
+    public void Deconstruct(out int a, out int b)
+    {
+        a = 0;
+        b = 0;
+    }
+}
+
+class C
+{
+    void M(object o, (int, int) t)
+    {
+        var a = o is P(
+                          1,
+                          2
+                      );
+        var b = t is (
+                         1,
+                         2
+                     );
+        var c = o switch
+                {
+                    P(
+                         1,
+                         2
+                     ) => 1,
+                    _ => 0,
+                };
+    }
+}
+```
+
+Example — a construct with no element:
+
+```csharp
+class P
+{
+    public void Deconstruct()
+    {
+    }
+}
+
+class C
+{
+    void M(object o, int[] arr)
+    {
+        var a = o is P(
+
+        );
+        var b = arr is [
+
+        ];
+    }
+}
+```
+
+```csharp
+class P
+{
+    public void Deconstruct()
+    {
+    }
+}
+
+class C
+{
+    void M(object o, int[] arr)
+    {
+        var a = o is P(
+                      );
+        var b = arr is [
+                       ];
+    }
+}
+```
+
+The closing parenthesis of an argument list is not named; the blank line in front of it is kept:
+
+```csharp
+class C
+{
+    void M()
+    {
+        var b = N(1,
+                  2
+
+                  );
+    }
+
+    bool N(int a, int b)
+    {
+        return true;
+    }
+}
+```
+
+is left unchanged.
+
 ### FMT-BLANK-020 — Behind a comment on its own line, no blank line before a brace, closing bracket, or chained keyword
 
 When the last content in the gap before one of the following tokens is an ordinary comment on its own line, as FMT-BLANK-018 classifies it, the formatter MUST remove the blank lines between that comment and the token:
@@ -2321,11 +2408,11 @@ When the last content in the gap before one of the following tokens is an ordina
 - an opening or closing brace, whatever construct it belongs to — a type, a block, an accessor list, a switch statement, an initializer of any kind, an array initializer and a nested element of one included, an anonymous object, a switch expression, a property pattern, an extension block, and the closing brace of an interpolation — other than the opening brace of a block statement that follows another statement, above which FMT-BLANK-017 decides the blank lines, comments included;
 - the `else`, `catch`, `finally`, and do-statement `while` keywords;
 - the closing bracket of a collection expression or a list pattern;
-- the closing parenthesis of a parenthesized pattern.
+- the closing parenthesis of a parenthesized pattern or of the positional pattern clause of a recursive pattern.
 
 These are the tokens FMT-BLANK-007, FMT-BLANK-008, and FMT-BLANK-019 remove a blank line directly in front of.
 
-What stands in front of the comment on its line does not matter: a line that holds `/* a */ /* b */`, `/** d */ // c`, or the end of a multi-line comment followed by `// c` ends with an ordinary comment like a line that holds `// c` alone. The kind of the token decides, and for an opening brace whether it opens a block statement that follows another statement, never the layout of the construct: the opening brace of a complex element initializer is named whether the element stays on one line or spans several, and both braces of a collection initializer assigned to a member are named like the braces of any other collection initializer. The blank lines above that comment are decided by the other requirements, such as FMT-BLANK-011 for the first comment of the gap. A comment that trails the previous token on its line is not in the gap's own lines; the blank lines behind it are directly before the token (FMT-BLANK-007, FMT-BLANK-008). A comment on the token's line is FMT-BLANK-018's, also a delimited comment that starts on an earlier line and ends on the token's line (`// c⏎⏎/* x⏎ */ }`: FMT-BLANK-018 removes the blank line above `/* x`), and a documentation comment that ends its line is FMT-BLANK-010's.
+What stands in front of the comment on its line does not matter: a line that holds `/* a */ /* b */`, `/** d */ // c`, or the end of a multi-line comment followed by `// c` ends with an ordinary comment like a line that holds `// c` alone. The kind of the token decides, and for an opening brace whether it opens a block statement that follows another statement, never the layout of the construct: the opening brace of a complex element initializer is named whether the element stays on one line or spans several, and the closing brace of a collection initializer assigned to a member is named like that of any other collection initializer; a comment on its own line above the opening brace of one stands behind the `=` of the assignment, which the formatter refuses (FMT-UNSUP-020). The blank lines above that comment are decided by the other requirements, such as FMT-BLANK-011 for the first comment of the gap. A comment that trails the previous token on its line is not in the gap's own lines; the blank lines behind it are directly before the token (FMT-BLANK-007, FMT-BLANK-008). A comment on the token's line is FMT-BLANK-018's, also a delimited comment that starts on an earlier line and ends on the token's line (`// c⏎⏎/* x⏎ */ }`: FMT-BLANK-018 removes the blank line above `/* x`), and a documentation comment that ends its line is FMT-BLANK-010's.
 
 Why: The comment describes the token below it, or the end of the construct the token closes; a blank line between the two detaches it, as a blank line directly before the token would (FMT-BLANK-007, FMT-BLANK-008, FMT-BLANK-019). The formatter mirrors RH5024, RH5025, RH5026, and RH5027, which report such a blank line before a closing brace, an opening brace, `else`, `catch`, or `finally`, and a do-statement's `while`, whatever construct the brace belongs to; one set of tokens for the blank line directly in front of them and behind a comment keeps the formatter's output free of their reports. The set is decided by syntax alone, because a layout that the line-break phase changes later cannot decide a blank line the blank-line phase writes.
 
@@ -2413,22 +2500,15 @@ class C
 }
 ```
 
-Behind two comments on a line of their own, behind a comment above the opening brace of a collection initializer assigned to a member, and behind a comment above the opening brace of a complex element initializer that stays on one line. FMT-BLANK-011 puts a blank line above the comment that follows the `=` of the assignment, as above any other comment that starts its own line:
+Behind two comments on a line of their own, and behind a comment above the opening brace of a complex element initializer that stays on one line:
 
 ```csharp
+using System.Collections.Generic;
+
 class C
 {
     void M(int a)
     {
-        var p = new P
-                {
-                    L =
-                    // c
-
-                    {
-                        1
-                    }
-                };
         var d = new Dictionary<int, int>
                 {
                     { 1, 2 },
@@ -2446,19 +2526,12 @@ class C
 ```
 
 ```csharp
+using System.Collections.Generic;
+
 class C
 {
     void M(int a)
     {
-        var p = new P
-                {
-                    L =
-
-                    // c
-                    {
-                        1
-                    }
-                };
         var d = new Dictionary<int, int>
                 {
                     { 1, 2 },
@@ -2638,8 +2711,8 @@ class C
 
         if (o is C
 
-        // e
-        { })
+            // e
+            { })
         {
         }
 

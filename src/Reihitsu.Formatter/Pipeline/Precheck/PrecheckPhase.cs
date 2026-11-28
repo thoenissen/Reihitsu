@@ -6,6 +6,8 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 using Reihitsu.Core;
 using Reihitsu.Formatter.Data;
+using Reihitsu.Formatter.Pipeline.Core.Enumerations;
+using Reihitsu.Formatter.Pipeline.Core.Utilities;
 
 namespace Reihitsu.Formatter.Pipeline.Precheck;
 
@@ -15,7 +17,7 @@ namespace Reihitsu.Formatter.Pipeline.Precheck;
 /// FMT-UNSUP-003). <see cref="FindUnsupportedSyntax"/> is the one statement of the unsupported shapes; the phase and
 /// <see cref="ReihitsuFormatter.FindUnsupportedSyntax"/> both ask it (FMT-UNSUP-007)
 /// </summary>
-internal sealed class PrecheckPhase : IFormattingPhase
+internal sealed partial class PrecheckPhase : IFormattingPhase
 {
     #region Constants
 
@@ -75,6 +77,116 @@ internal sealed class PrecheckPhase : IFormattingPhase
     /// binding and its member name (FMT-UNSUP-016)
     /// </summary>
     internal const string LinkDotNameCommentReason = "a comment or directive between a . and its member name";
+
+    /// <summary>
+    /// The reason given for a comment, a directive, or disabled text between <c>return</c>, <c>throw</c>, <c>await</c>, or
+    /// <c>new</c> and what follows it (FMT-UNSUP-017)
+    /// </summary>
+    internal const string KeywordOperandCommentReason = "a comment or directive between return, throw, await, or new and what follows it";
+
+    /// <summary>
+    /// The reason given for a comment, a directive, or disabled text between the <c>is</c> of a pattern match and its pattern
+    /// (FMT-UNSUP-017)
+    /// </summary>
+    internal const string IsPatternCommentReason = "a comment or directive between is and its pattern";
+
+    /// <summary>
+    /// The reason given for a comment, a directive, or disabled text between <c>and</c>, <c>or</c>, or <c>not</c> and its
+    /// pattern (FMT-UNSUP-017)
+    /// </summary>
+    internal const string PatternCombinatorCommentReason = "a comment or directive between and, or, or not and its pattern";
+
+    /// <summary>
+    /// The reason given for a comment, a directive, or disabled text in front of the <c>when</c> of a switch arm (FMT-UNSUP-017)
+    /// </summary>
+    internal const string SwitchArmWhenCommentReason = "a comment or directive in front of the when of a switch arm";
+
+    /// <summary>
+    /// The reason given for a comment, a directive, or disabled text in front of the <c>=&gt;</c> of a switch arm (FMT-UNSUP-017)
+    /// </summary>
+    internal const string SwitchArmArrowCommentReason = "a comment or directive in front of the => of a switch arm";
+
+    /// <summary>
+    /// The reason given for a comment, a directive, or disabled text in front of the <c>:</c> of a base list (FMT-UNSUP-017)
+    /// </summary>
+    internal const string BaseListCommentReason = "a comment or directive in front of the : of a base list";
+
+    /// <summary>
+    /// The reason given for a comment, a directive, or disabled text behind a modifier (FMT-UNSUP-017)
+    /// </summary>
+    internal const string ModifierCommentReason = "a comment or directive behind a modifier";
+
+    /// <summary>
+    /// The reason given for a comment, a directive, or disabled text in front of the <c>when</c> of a catch clause (FMT-UNSUP-017)
+    /// </summary>
+    internal const string CatchFilterCommentReason = "a comment or directive in front of the when of a catch clause";
+
+    /// <summary>
+    /// The reason given for a comment, a directive, or disabled text behind a <c>;</c> of a <c>for</c> header (FMT-UNSUP-017)
+    /// </summary>
+    internal const string ForHeaderCommentReason = "a comment or directive behind a ; of a for header";
+
+    /// <summary>
+    /// The reason given for a comment, a directive, or disabled text behind the <c>in</c> of a <c>foreach</c> statement
+    /// (FMT-UNSUP-017)
+    /// </summary>
+    internal const string ForEachExpressionCommentReason = "a comment or directive behind the in of a foreach statement";
+
+    /// <summary>
+    /// The reason given for a comment, a directive, or disabled text between a cast and its operand (FMT-UNSUP-017)
+    /// </summary>
+    internal const string CastCommentReason = "a comment or directive between a cast and its operand";
+
+    /// <summary>
+    /// The reason given for a comment, a directive, or disabled text behind the <c>=&gt;</c> of a lambda (FMT-UNSUP-017)
+    /// </summary>
+    internal const string LambdaArrowCommentReason = "a comment or directive behind the => of a lambda";
+
+    /// <summary>
+    /// The reason given for a comment, a directive, or disabled text in front of <c>with</c> (FMT-UNSUP-017)
+    /// </summary>
+    internal const string WithCommentReason = "a comment or directive in front of with";
+
+    /// <summary>
+    /// The reason given for a comment, a directive, or disabled text in front of or behind the <c>=</c> of an anonymous-object
+    /// member (FMT-UNSUP-017)
+    /// </summary>
+    internal const string AnonymousMemberEqualsCommentReason = "a comment or directive in front of or behind the = of an anonymous-object member";
+
+    /// <summary>
+    /// The reason given for a comment, a directive, or disabled text in front of or behind the <c>=</c> of a <c>let</c> clause
+    /// (FMT-UNSUP-017)
+    /// </summary>
+    internal const string LetClauseEqualsCommentReason = "a comment or directive in front of or behind the = of a let clause";
+
+    /// <summary>
+    /// The reason given for a comment, a directive, or disabled text inside a list of omitted type arguments (FMT-UNSUP-018)
+    /// </summary>
+    internal const string OmittedTypeArgumentCommentReason = "a comment or directive inside a list of omitted type arguments";
+
+    /// <summary>
+    /// The reason given for a comment, a directive, or disabled text behind an assignment operator or behind the <c>=</c> of an
+    /// equals-value clause (FMT-UNSUP-020)
+    /// </summary>
+    internal const string AssignmentCommentReason = "a comment or directive behind an assignment operator or the = of a declaration";
+
+    /// <summary>
+    /// The reason given for a comment, a directive, or disabled text behind the <c>=&gt;</c> of a switch-expression arm
+    /// (FMT-UNSUP-021)
+    /// </summary>
+    internal const string SwitchArmExpressionCommentReason = "a comment or directive behind the => of a switch arm";
+
+    /// <summary>
+    /// The reason given for a comment, a directive, or disabled text behind the <c>=</c> of an attribute argument or of a using
+    /// alias (FMT-UNSUP-022)
+    /// </summary>
+    internal const string NameEqualsCommentReason = "a comment or directive behind the = of an attribute argument or a using alias";
+
+    /// <summary>
+    /// The reason given for an active region directive inside a member, in the header of a type, or anywhere in a file with
+    /// top-level statements (FMT-UNSUP-023)
+    /// </summary>
+    internal const string RegionInsideMemberReason = "a region directive inside a member";
 
     #endregion // Constants
 
@@ -154,7 +266,9 @@ internal sealed class PrecheckPhase : IFormattingPhase
         // FMT-UNSUP-014 is listed after them, so FMT-UNSUP-004 and FMT-UNSUP-010 keep their reason for a comment or directive in
         // the gap of an attached part that they refuse as well. FMT-UNSUP-015 and FMT-UNSUP-016 are listed last, so FMT-UNSUP-004
         // and FMT-UNSUP-010 keep their reason for a comment or directive inside a link operator or between a link's dot and its
-        // member name that they refuse as well
+        // member name that they refuse as well. FMT-UNSUP-017, FMT-UNSUP-018, FMT-UNSUP-020, FMT-UNSUP-021, and FMT-UNSUP-022 are
+        // listed after every other shape, in this order, so FMT-UNSUP-004, FMT-UNSUP-009, and FMT-UNSUP-010 keep their reason for a
+        // comment or directive they refuse as well
         var candidates = CreateDeclarationCandidates(isDeclaratorComma, firstComment, firstSeparatorTrivia, firstFieldDirective);
 
         candidates.AddRange([
@@ -166,6 +280,8 @@ internal sealed class PrecheckPhase : IFormattingPhase
                                 (firstLinkOperatorTrivia, LinkOperatorCommentReason),
                                 (firstLinkDotNameTrivia, LinkDotNameCommentReason)
                             ]);
+
+        AddLastCandidates(node, candidates);
 
         return CreateFirstUnsupportedSyntax(node, candidates);
     }
@@ -338,10 +454,8 @@ internal sealed class PrecheckPhase : IFormattingPhase
     /// <returns>The first such trivia, or <see langword="null"/></returns>
     private static SyntaxTrivia? FindTriviaBehindConditionalOperator(ConditionalExpressionSyntax conditional)
     {
-        return FindFirstUnsupportedOperatorTrivia(conditional.QuestionToken.TrailingTrivia)
-                   ?? FindFirstUnsupportedOperatorTrivia(conditional.WhenTrue.GetFirstToken().LeadingTrivia)
-                   ?? FindFirstUnsupportedOperatorTrivia(conditional.ColonToken.TrailingTrivia)
-                   ?? FindFirstUnsupportedOperatorTrivia(conditional.WhenFalse.GetFirstToken().LeadingTrivia);
+        return FindTriviaBehindToken(conditional.QuestionToken, conditional.WhenTrue)
+                   ?? FindTriviaBehindToken(conditional.ColonToken, conditional.WhenFalse);
     }
 
     /// <summary>
@@ -354,8 +468,7 @@ internal sealed class PrecheckPhase : IFormattingPhase
     /// <returns>The first such trivia, or <see langword="null"/></returns>
     private static SyntaxTrivia? FindTriviaBehindBinaryOperator(BinaryExpressionSyntax binary)
     {
-        return FindFirstUnsupportedOperatorTrivia(binary.OperatorToken.TrailingTrivia)
-                   ?? FindFirstUnsupportedOperatorTrivia(binary.Right.GetFirstToken().LeadingTrivia);
+        return FindTriviaBehindToken(binary.OperatorToken, binary.Right);
     }
 
     /// <summary>
@@ -368,8 +481,7 @@ internal sealed class PrecheckPhase : IFormattingPhase
     /// <returns>The first such trivia, or <see langword="null"/></returns>
     private static SyntaxTrivia? FindTriviaBehindExpressionBodyArrow(ArrowExpressionClauseSyntax arrowExpressionClause)
     {
-        return FindFirstUnsupportedOperatorTrivia(arrowExpressionClause.ArrowToken.TrailingTrivia)
-                   ?? FindFirstUnsupportedOperatorTrivia(arrowExpressionClause.Expression.GetFirstToken().LeadingTrivia);
+        return FindTriviaBehindToken(arrowExpressionClause.ArrowToken, arrowExpressionClause.Expression);
     }
 
     /// <summary>
@@ -493,8 +605,193 @@ internal sealed class PrecheckPhase : IFormattingPhase
             return null;
         }
 
-        return FindFirstUnsupportedOperatorTrivia(dotToken.TrailingTrivia)
-                   ?? FindFirstUnsupportedOperatorTrivia(name.GetFirstToken().LeadingTrivia);
+        return FindTriviaBehindToken(dotToken, name);
+    }
+
+    /// <summary>
+    /// Finds the first comment, directive, or disabled text in a gap the line-break phase joins (FMT-UNSUP-017,
+    /// <see cref="JoinedGapUtilities.GetGap"/>): in the trailing trivia of the token in front of the gap or in the leading trivia
+    /// of the token behind it. The gap behind the <c>is</c> of a type test is FMT-UNSUP-011's and is not looked at here. The gap
+    /// lies between two tokens, so a gap whose token in front lies outside the node is not looked at (FMT-UNSUP-003). The node's
+    /// tokens are walked once in text order
+    /// </summary>
+    /// <param name="node">The node the precheck decides on</param>
+    /// <returns>The first such trivia and the reason of its gap, or <see langword="null"/></returns>
+    private static (SyntaxTrivia? Trivia, string Reason) FindTriviaInJoinedGap(SyntaxNode node)
+    {
+        SyntaxToken previousToken = default;
+
+        foreach (var token in node.DescendantTokens())
+        {
+            if (token.Span.IsEmpty)
+            {
+                continue;
+            }
+
+            if (previousToken != default)
+            {
+                var reason = GetJoinedGapReason(JoinedGapUtilities.GetGap(previousToken, token));
+
+                if (reason != null)
+                {
+                    var trivia = FindFirstUnsupportedOperatorTrivia(previousToken.TrailingTrivia)
+                                     ?? FindFirstUnsupportedOperatorTrivia(token.LeadingTrivia);
+
+                    if (trivia != null)
+                    {
+                        return (trivia, reason);
+                    }
+                }
+            }
+
+            previousToken = token;
+        }
+
+        return (null, null);
+    }
+
+    /// <summary>
+    /// Gets the reason the precheck gives for a joined gap (FMT-UNSUP-017)
+    /// </summary>
+    /// <param name="gap">The gap</param>
+    /// <returns>The reason, or <see langword="null"/> for a gap FMT-UNSUP-017 does not refuse</returns>
+    private static string GetJoinedGapReason(JoinedGap gap)
+    {
+        return gap switch
+               {
+                   JoinedGap.KeywordOperand => KeywordOperandCommentReason,
+                   JoinedGap.IsPattern => IsPatternCommentReason,
+                   JoinedGap.PatternCombinator => PatternCombinatorCommentReason,
+                   JoinedGap.SwitchArmWhen => SwitchArmWhenCommentReason,
+                   JoinedGap.SwitchArmArrow => SwitchArmArrowCommentReason,
+                   JoinedGap.BaseList => BaseListCommentReason,
+                   JoinedGap.Modifier or JoinedGap.ParameterModifier => ModifierCommentReason,
+                   JoinedGap.CatchFilter => CatchFilterCommentReason,
+                   JoinedGap.ForHeader => ForHeaderCommentReason,
+                   JoinedGap.ForEachExpression => ForEachExpressionCommentReason,
+                   JoinedGap.Cast => CastCommentReason,
+                   JoinedGap.LambdaArrow => LambdaArrowCommentReason,
+                   JoinedGap.With => WithCommentReason,
+                   JoinedGap.AnonymousMemberEquals => AnonymousMemberEqualsCommentReason,
+                   JoinedGap.LetClauseEquals => LetClauseEqualsCommentReason,
+                   _ => null
+               };
+    }
+
+    /// <summary>
+    /// Adds the candidates of the shapes listed after every other shape, in this order: a gap the line-break phase joins
+    /// (FMT-UNSUP-017), a list of omitted type arguments (FMT-UNSUP-018), the gap behind an assignment operator or the
+    /// <c>=</c> of an equals-value clause (FMT-UNSUP-020), the gap behind the <c>=&gt;</c> of a switch-expression arm
+    /// (FMT-UNSUP-021), the gap behind the <c>=</c> of an attribute argument or a using alias (FMT-UNSUP-022), and a region
+    /// directive inside a member (FMT-UNSUP-023)
+    /// </summary>
+    /// <param name="node">The node the precheck decides on</param>
+    /// <param name="candidates">The candidates in their order of precedence</param>
+    private static void AddLastCandidates(SyntaxNode node, List<(SyntaxTrivia? Trivia, string Reason)> candidates)
+    {
+        var (firstJoinedGapTrivia, joinedGapReason) = FindTriviaInJoinedGap(node);
+
+        SyntaxTrivia? firstOmittedTypeArgumentTrivia = null;
+        SyntaxTrivia? firstAssignmentTrivia = null;
+        SyntaxTrivia? firstSwitchArmTrivia = null;
+        SyntaxTrivia? firstNameEqualsTrivia = null;
+
+        foreach (var descendant in node.DescendantNodesAndSelf())
+        {
+            switch (descendant)
+            {
+                case TypeArgumentListSyntax typeArgumentList:
+                    {
+                        firstOmittedTypeArgumentTrivia = SelectFirst(firstOmittedTypeArgumentTrivia, FindTriviaInOmittedTypeArgumentList(typeArgumentList));
+                    }
+                    break;
+
+                case AssignmentExpressionSyntax assignment:
+                    {
+                        firstAssignmentTrivia = SelectFirst(firstAssignmentTrivia, FindTriviaBehindToken(assignment.OperatorToken, assignment.Right));
+                    }
+                    break;
+
+                case EqualsValueClauseSyntax equalsValueClause:
+                    {
+                        firstAssignmentTrivia = SelectFirst(firstAssignmentTrivia, FindTriviaBehindToken(equalsValueClause.EqualsToken, equalsValueClause.Value));
+                    }
+                    break;
+
+                case SwitchExpressionArmSyntax arm:
+                    {
+                        firstSwitchArmTrivia = SelectFirst(firstSwitchArmTrivia, FindTriviaBehindToken(arm.EqualsGreaterThanToken, arm.Expression));
+                    }
+                    break;
+
+                case AttributeArgumentSyntax { NameEquals: not null } attributeArgument:
+                    {
+                        firstNameEqualsTrivia = SelectFirst(firstNameEqualsTrivia, FindTriviaBehindToken(attributeArgument.NameEquals.EqualsToken, attributeArgument.Expression));
+                    }
+                    break;
+
+                case UsingDirectiveSyntax { Alias: not null } usingDirective:
+                    {
+                        firstNameEqualsTrivia = SelectFirst(firstNameEqualsTrivia, FindTriviaBehindToken(usingDirective.Alias.EqualsToken, usingDirective.NamespaceOrType));
+                    }
+                    break;
+            }
+        }
+
+        candidates.AddRange([
+                                (firstJoinedGapTrivia, joinedGapReason),
+                                (firstOmittedTypeArgumentTrivia, OmittedTypeArgumentCommentReason),
+                                (firstAssignmentTrivia, AssignmentCommentReason),
+                                (firstSwitchArmTrivia, SwitchArmExpressionCommentReason),
+                                (firstNameEqualsTrivia, NameEqualsCommentReason),
+                                (FindRegionDirectiveInsideMember(node), RegionInsideMemberReason)
+                            ]);
+    }
+
+    /// <summary>
+    /// Finds the first comment, directive, or disabled text between a token and the node behind it: in the trailing trivia of
+    /// the token, or in the leading trivia of the node's first token, read in that order. It is the one statement of this read
+    /// for every gap between a token and the node behind it: a conditional operator and its branch (FMT-UNSUP-008), a binary
+    /// operator and its right operand (FMT-UNSUP-011), the arrow of an expression body and its expression (FMT-UNSUP-012), the
+    /// <c>.</c> of a link and its name (FMT-UNSUP-016), and an assignment operator, a <c>=</c>, or a switch arm's <c>=&gt;</c> and
+    /// the node behind it (FMT-UNSUP-020 to FMT-UNSUP-022). The token and the node belong to one node, so an input that holds
+    /// the token holds the whole gap, and one that holds only the node behind it holds none of it (FMT-UNSUP-003)
+    /// </summary>
+    /// <param name="token">The operator, the <c>.</c>, the <c>=</c>, or the <c>=&gt;</c></param>
+    /// <param name="behind">The node behind the token</param>
+    /// <returns>The first such trivia, or <see langword="null"/></returns>
+    private static SyntaxTrivia? FindTriviaBehindToken(SyntaxToken token, SyntaxNode behind)
+    {
+        return FindFirstUnsupportedOperatorTrivia(token.TrailingTrivia)
+                   ?? FindFirstUnsupportedOperatorTrivia(behind.GetFirstToken().LeadingTrivia);
+    }
+
+    /// <summary>
+    /// Finds the first comment, directive, or disabled text inside a type argument list whose every argument is omitted
+    /// (FMT-UNSUP-018): in the trailing trivia of its <c>&lt;</c> or of a comma, or in the leading trivia of a comma or of its
+    /// <c>&gt;</c>
+    /// </summary>
+    /// <param name="typeArgumentList">The type argument list</param>
+    /// <returns>The first such trivia, or <see langword="null"/></returns>
+    private static SyntaxTrivia? FindTriviaInOmittedTypeArgumentList(TypeArgumentListSyntax typeArgumentList)
+    {
+        if (typeArgumentList.Arguments.All(static argument => argument is OmittedTypeArgumentSyntax) == false)
+        {
+            return null;
+        }
+
+        foreach (var token in typeArgumentList.DescendantTokens())
+        {
+            var trivia = (token == typeArgumentList.LessThanToken ? null : FindFirstUnsupportedOperatorTrivia(token.LeadingTrivia))
+                             ?? (token == typeArgumentList.GreaterThanToken ? null : FindFirstUnsupportedOperatorTrivia(token.TrailingTrivia));
+
+            if (trivia != null)
+            {
+                return trivia;
+            }
+        }
+
+        return null;
     }
 
     /// <summary>

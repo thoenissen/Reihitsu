@@ -4,8 +4,8 @@
 |---|---|
 | ID prefix | FMT-INDENT |
 | Status | Active |
-| Code owners | `IndentationPhase`, `LayoutComputer`, `LayoutModel`, `TokenLayout`, `IndentationRewriter`, `ListElementAligner`, `SyntaxIndentationUtilities`, `ArgumentAlignmentContributor`, `AngleBracketListAlignmentContributor`, `AnonymousObjectContributor`, `BaseTypeListContributor`, `BinaryExpressionContributor`, `CaseWhenClauseContributor`, `CollectionExpressionContributor`, `CommentIndentationContributor`, `ConditionalExpressionContributor`, `ConstructorInitializerContributor`, `GenericConstraintContributor`, `LambdaAlignmentContributor`, `ListPatternContributor`, `MethodChainAlignmentContributor`, `ObjectInitializerContributor`, `ParenthesizedPatternContributor`, `PatternAnchor`, `RecursivePatternContributor`, `SwitchExpressionContributor` |
-| Uses | FMT-BREAK-002, FMT-BREAK-006, FMT-BREAK-014, FMT-BREAK-037, FMT-BREAK-038, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-004, FMT-PIPE-014, FMT-PIPE-015, SHARED-BLANK-002, SHARED-BLANK-008, SHARED-CHAIN-007, FMT-DOC-003, FMT-DOC-012, FMT-RAW-001, FMT-RAW-005, FMT-RAW-007, FMT-SWITCH-001, FMT-UNSUP-009 |
+| Code owners | `IndentationPhase`, `LayoutComputer`, `LayoutModel`, `TokenLayout`, `IndentationRewriter`, `ListElementAligner`, `SyntaxIndentationUtilities`, `ArgumentAlignmentContributor`, `AngleBracketListAlignmentContributor`, `AnonymousObjectContributor`, `BaseTypeListContributor`, `BinaryExpressionContributor`, `CaseWhenClauseContributor`, `CollectionExpressionContributor`, `CommentIndentationContributor`, `ConditionalExpressionContributor`, `ConstructorInitializerContributor`, `ContinuationLineContributor`, `GenericConstraintContributor`, `LambdaAlignmentContributor`, `ListPatternContributor`, `MethodChainAlignmentContributor`, `ObjectInitializerContributor`, `ParenthesizedPatternContributor`, `PatternAnchor`, `QueryClauseContributor`, `RecursivePatternContributor`, `SwitchExpressionContributor` |
+| Uses | FMT-BLANK-011, FMT-BREAK-001, FMT-BREAK-002, FMT-BREAK-006, FMT-BREAK-014, FMT-BREAK-016, FMT-BREAK-017, FMT-BREAK-022, FMT-BREAK-037, FMT-BREAK-038, FMT-BREAK-041, FMT-BREAK-042, FMT-BREAK-043, FMT-BREAK-044, FMT-BREAK-046, FMT-DOC-003, FMT-DOC-012, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-004, FMT-PIPE-014, FMT-PIPE-015, FMT-PIPE-018, FMT-PIPE-023, FMT-PIPE-024, FMT-RAW-001, FMT-RAW-005, FMT-RAW-007, FMT-RAW-010, FMT-REGION-006, FMT-REGION-007, FMT-SWITCH-001, FMT-TAB-001, FMT-TAB-002, FMT-TAB-003, FMT-UNSUP-004, FMT-UNSUP-009, FMT-UNSUP-011, FMT-UNSUP-017, FMT-UNSUP-018, FMT-UNSUP-020, FMT-UNSUP-021, FMT-UNSUP-023, SHARED-BLANK-002, SHARED-BLANK-007, SHARED-BLANK-008, SHARED-CHAIN-007 |
 
 This spec covers the indentation phase: the column at which every line that starts with a token begins — block indentation by scope depth, the alignment of wrapped constructs to an anchor token, and the re-indentation of comments and directives that start a line. Line breaks are already decided when this phase runs (FMT-PIPE-001); it only changes the whitespace in front of the first token or trivia of a line. The same phase moves the lines of multi-line raw string literals as FMT-RAW specifies, so the column it gives a line is final (FMT-PIPE-015).
 
@@ -16,8 +16,7 @@ This spec covers the indentation phase: the column at which every line that star
 - Blank lines — FMT-BLANK.
 - How the content lines and the closing marker of a multi-line raw string literal, and the lines inside its interpolation holes that no alignment inside the hole places, are moved — FMT-RAW, which specifies that part of this phase.
 - The text of documentation comments other than the column of their `///` markers — FMT-DOC.
-- The column of a continuation line that no requirement below owns — for example the expression after `=>` or `=` that stays on its own line, or the content of a parenthesized pattern that is not a property pattern. Such lines currently take the block column of the enclosing statement or declaration; indenting them one level deeper is a decided behavior change, tracked in thoenissen/Reihitsu#953.
-- The column of a comma that starts a line between the arms of a switch expression, in a positional pattern, or in a base list. In initializers, collection expressions, list patterns, and property patterns no line starts with a comma: FMT-BREAK-038 moves every such comma behind the element in front of it.
+- The column of a comma that starts a line between the arms of a switch expression. In initializers, collection expressions, list patterns, property patterns, positional patterns, and base lists no line starts with a comma: FMT-BREAK-038 moves every such comma behind the element in front of it.
 - Configuration. The indentation unit is fixed; no option or `.editorconfig` setting is read.
 
 ## Requirements
@@ -42,7 +41,7 @@ class C
 
 ### FMT-INDENT-002 — Block indentation follows the scope depth
 
-The formatter MUST indent the first token of every line by one level per enclosing scope: the braces of a block-scoped namespace, a type, a block, an accessor list, and a switch statement each add one level for what lies between them, and the braces themselves stay at their owner's level. A file-scoped namespace and top-level statements MUST NOT add a level. A labeled statement MUST be indented like any other statement. The first token of a line is the token that starts it as SHARED-BLANK-008 decides, also when the line break in front of it is the one that ends a single-line documentation comment (`///`) written behind code on the line above; the lines of that comment are its text and MUST keep their columns (FMT-DOC-003).
+The formatter MUST indent the first token of every line by one level per enclosing scope: the braces of a block-scoped namespace, a type, a block, an accessor list, and a switch statement each add one level for what lies between them, and the braces themselves stay at their owner's level. A file-scoped namespace and top-level statements MUST NOT add a level. A labeled statement MUST be indented like any other statement. The first token of a line is the token that starts it as SHARED-BLANK-008 decides, also when the line break in front of it is the one that ends a single-line documentation comment (`///`) written behind code on the line above; the lines of that comment are its text and MUST keep their columns (FMT-DOC-003). A continuation line takes the column FMT-INDENT-034 gives it instead, unless another requirement of this spec places it.
 
 Why: Depth by scope is the convention every C# reader expects, and computing it from the syntax tree rather than from the existing whitespace makes the result independent of how badly the input was indented. A label is a statement in the syntax tree and gets no separate outdent rule. A line behind a `///` comment written behind code is a line like any other; it gets the column it would get behind a `//` comment, rather than whatever column the author left it in.
 
@@ -266,9 +265,9 @@ class C
 
 ### FMT-INDENT-006 — A comment on its own line takes the column of the code that follows it
 
-The formatter MUST indent a comment that starts its line — as decided by SHARED-BLANK-002 — to the column of the token it precedes. When that token stands behind another comment that leads the token's line, the line starts with that comment: the comment on its own line above takes the column the token's line starts in, which is the column of the leading comment, not the column of the token behind it (FMT-INDENT-030): in a method body, `  // above` above `            /* c */ M();` gives `        // above` above `        /* c */ M();`. A comment that precedes a closing brace MUST be indented one level deeper than the brace, inside the scope it closes; a comment that precedes the closing bracket of a collection expression MUST be indented one level deeper than the bracket, in the column of the expression's elements (FMT-INDENT-025), as the closing bracket belongs to the same family as the closing brace of an initializer (FMT-PIPE-014). A comment that does not start its line, such as a delimited documentation comment written behind an opening brace, MUST be left where it is and MUST NOT receive indentation in the middle of its line.
+The formatter MUST indent a comment that starts its line — as decided by SHARED-BLANK-002 — to the column of the token it precedes. When that token stands behind another comment that leads the token's line, the line starts with that comment: the comment on its own line above takes the column the token's line starts in, which is the column of the leading comment, not the column of the token behind it (FMT-INDENT-030): in a method body, `  // above` above `            /* c */ M();` gives `        // above` above `        /* c */ M();`. A comment that precedes a closing brace MUST be indented one level deeper than the brace, inside the scope it closes — except the closing brace of an interpolation (`InterpolationSyntax`) of a regular, verbatim, or single-line raw interpolated string, which closes no content one level deeper: the lines of its hole and the brace itself are continuation lines of the statement (FMT-INDENT-034), so a comment that precedes that brace MUST be indented to the column of the brace, also when the hole's content stands in another column, such as an operand aligned under the one above it. Which string the interpolation belongs to decides, not where that string stands: the closing brace of an interpolation of a regular string nested in a hole of a multi-line raw string literal takes the comment to its own column as well, while the closing brace of an interpolation of a multi-line raw string literal keeps the comment one level deeper; a comment that precedes the closing delimiter of a collection expression, a list pattern, or a positional pattern MUST be indented one level deeper than the delimiter, in the column of the construct's elements (FMT-INDENT-025), and a comment that precedes the closing parenthesis of a parenthesized pattern MUST be indented to the column of the pattern inside it, four columns right of the opening parenthesis (FMT-INDENT-026). Each of these closing delimiters closes content that this spec indents one level deeper than the delimiter, as the closing brace of an initializer does (FMT-PIPE-014). A comment that precedes the closing delimiter of any other construct, such as the closing parenthesis of an argument list, is not decided by this sentence and takes the column of that delimiter. A comment that does not start its line, such as a delimited documentation comment written behind an opening brace, MUST be left where it is and MUST NOT receive indentation in the middle of its line.
 
-Why: A comment on its own line describes the code below it and reads as part of that code's block. A comment at the end of a scope describes the scope's contents, not the brace. Indenting a comment that shares a line with code would insert whitespace into the middle of that line.
+Why: A comment on its own line describes the code below it and reads as part of that code's block. A comment at the end of a scope describes the scope's contents, not the brace. The hole of an interpolation that is not part of a multi-line raw string literal holds no content one level deeper than its closing brace, so a comment there one level deeper would stand apart from the lines around it; the comment takes the column of the brace it precedes, as in front of the closing delimiter of any construct whose content is not one level deeper. Indenting a comment that shares a line with code would insert whitespace into the middle of that line.
 
 Example:
 
@@ -340,6 +339,172 @@ class C
 
                     // last
                 };
+    }
+}
+```
+
+and a comment in front of the closing delimiter of a list pattern, a positional pattern, or a parenthesized pattern is indented into the column of the content it closes:
+
+```csharp
+class P
+{
+    public void Deconstruct(out int a, out int b)
+    {
+        a = 0;
+        b = 0;
+    }
+}
+
+class C
+{
+    bool M(int[] a, object o)
+    {
+        var b = a is [
+                         1,
+
+                     // last
+                     ];
+        var c = o is P(
+                          1,
+                          2
+
+                      // last
+                      );
+        var d = o is
+                  (
+                      1
+                      or 2
+
+                  // last
+                  );
+
+        return b && c && d;
+    }
+}
+```
+
+```csharp
+class P
+{
+    public void Deconstruct(out int a, out int b)
+    {
+        a = 0;
+        b = 0;
+    }
+}
+
+class C
+{
+    bool M(int[] a, object o)
+    {
+        var b = a is [
+                         1,
+
+                         // last
+                     ];
+        var c = o is P(
+                          1,
+                          2
+
+                          // last
+                      );
+        var d = o is
+                  (
+                      1
+                      or 2
+
+                      // last
+                  );
+
+        return b && c && d;
+    }
+}
+```
+
+and a comment in front of the closing brace of an interpolation of a regular, a verbatim, or a single-line raw interpolated string, also one nested in a hole of a multi-line raw string literal, takes the column of the brace, also when the hole's content stands in another column, while one in front of the closing brace of a multi-line raw string literal's own interpolation stays one level deeper than the brace. FMT-BLANK-011 puts a blank line above each of these comments:
+
+```csharp
+class C
+{
+    string M(int a, int b)
+    {
+        var t = $"{
+            // e
+            a
+            // f
+            }";
+        var u = $"{a +
+            b
+            // f
+            }";
+        var v = $@"{
+            a
+        // f
+            }";
+        var s = $"""{
+            a
+            // f
+            }""";
+        var n = $"""
+            {$"{
+                a
+                // f
+                }"}
+            """;
+        var r = $$"""
+                  {{
+                      a
+                  // f
+                  }}
+                  """;
+
+        return t + u + v + s + n + r;
+    }
+}
+```
+
+```csharp
+class C
+{
+    string M(int a, int b)
+    {
+        var t = $"{
+            // e
+            a
+
+            // f
+            }";
+        var u = $"{a
+                   + b
+
+            // f
+            }";
+        var v = $@"{
+            a
+
+            // f
+            }";
+        var s = $"""{
+            a
+
+            // f
+            }""";
+        var n = $"""
+                 {$"{
+                     a
+
+                     // f
+                     }"}
+                 """;
+        var r = $$"""
+                  {{
+                      a
+
+                      // f
+                  }}
+                  """;
+
+        return t + u + v + s + n + r;
     }
 }
 ```
@@ -458,34 +623,110 @@ class C
 }
 ```
 
-### FMT-INDENT-010 — Region directives are indented like the code around them
+### FMT-INDENT-010 — Region directives are indented like the members around them
 
-The formatter MUST indent an active `#region` or `#endregion` directive to the block indentation of the position it is in: the member column inside a type, the statement column inside a block, and the label column between the sections of a switch statement. A region directive in disabled text MUST NOT be touched.
+The formatter MUST indent an active `#region` or `#endregion` directive to the member column of the position it is in: the column of the members of the type, the namespace, or the file whose members it stands between, also in front of the closing brace of a type or a namespace, where it takes the column of the members that brace closes. A region directive in a conditional-compilation branch the current build does not compile is not re-indented and keeps the column it is written in, as every directive in such a branch (FMT-INDENT-011); this holds wherever it stands, between members or inside a member. Of such a directive, this requirement adds only what is particular to regions: its description and its `#endregion` comment are written as FMT-REGION-006 and FMT-REGION-007 state, as for an active one, and no blank line is padded around it (SHARED-BLANK-007).
 
-Why: Regions group members or statements and belong to the structure they group, so they take that structure's column; a misindented region would otherwise look as if it belonged to an outer or inner scope. Disabled text is never rewritten (FMT-INDENT-011).
+An active region directive inside a member — behind the member's first token, up to its last token — reaches no phase in whole-document formatting: the formatter refuses such an input (FMT-UNSUP-023), and so it does a file with top-level statements that holds an active region directive. An inactive one is not refused; it reaches every phase and keeps its column as the first paragraph states. The one active region directive inside a member that the phases receive stands in the leading trivia of the first token of a node-level input (FMT-UNSUP-023 excepts it). That directive is the target's leading trivia, which `FormatNodeInDocumentAsync` and `FormatNodeInDocumentWithContextAsync` write back as it stands in the document, in its column (FMT-PIPE-018); this requirement gives it no column. `FormatNode` is given a property or an indexer declaration by its callers, and a region directive in front of one stands in front of a member's first token, not inside a member.
 
-Example:
+Why: Regions group members and belong to the structure they group, so they take that structure's column; a misindented region would otherwise look as if it belonged to an outer or inner scope. A region inside a member groups statements or the elements of an expression, where the column of what it groups has no single answer; the maintainer declared that shape unsupported instead of deciding a column for it. A region directive in a branch the build does not compile stands among disabled text, whose structure is unknown (FMT-INDENT-011), so no member column is known for it, and it keeps its column as the lines around it do. Its own tokens are parsed, though, so writing its text needs no structure around it; leaving it as written would keep an `#endregion` comment the analyzer reports in inactive branches too (FMT-REGION-006).
+
+Example — the regions of a namespace, a type, and a nested type take the column of the members they stand between:
 
 ```csharp
-class C
+namespace N
 {
+      #region Types
+  class C
+  {
+  #region Fields
+          private int _a;
+          #endregion
+     class D
+     {
+     #region Methods
+         void M()
+         {
+         }
+             #endregion
+     }
+  }
+          #endregion
+}
+```
+
+```csharp
+namespace N
+{
+    #region Types
+
+    class C
+    {
         #region Fields
 
-    private int _x;
+        private int _a;
 
-  #endregion // Fields
+        #endregion // Fields
 
-    void M(int x)
-    {
-        switch (x)
+        class D
         {
-                #region Cases
+            #region Methods
 
-            case 1:
-                break;
+            void M()
+            {
+            }
 
-        #endregion // Cases
+            #endregion // Methods
         }
+    }
+
+    #endregion // Types
+}
+```
+
+Example — the region directives of a branch the build does not compile keep their columns, two and ten, while their text is written as for an active region, and the disabled text between them is left as written:
+
+```csharp
+class C
+{
+#if NEVER
+  #region inner
+    disabled
+          #endregion
+#endif
+
+    int _a;
+}
+```
+
+```csharp
+class C
+{
+#if NEVER
+  #region Inner
+    disabled
+          #endregion // Inner
+#endif
+
+    int _a;
+}
+```
+
+Example — not shown as blocks because the input contains tabs: in the same class, a branch `#if NEVER` whose three lines are a tab and `#region Inner`, a tab and `disabled`, and a tab and `#endregion` becomes four spaces and `#region Inner`, the unchanged tab and `disabled`, and four spaces and `#endregion // Inner`. The tabs in front of the directives are replaced (FMT-TAB-001) and the directives then keep the column the replacement gives them (FMT-INDENT-011); the tab in the disabled text is kept (FMT-TAB-003).
+
+Example — an inactive region inside a method body is not refused: its directives keep their columns, two and ten, and their text is written:
+
+```csharp
+class C
+{
+    void M()
+    {
+#if NEVER
+  #region inner
+        disabled();
+          #endregion
+#endif
+        M();
     }
 }
 ```
@@ -493,32 +734,27 @@ class C
 ```csharp
 class C
 {
-    #region Fields
-
-    private int _x;
-
-    #endregion // Fields
-
-    void M(int x)
+    void M()
     {
-        switch (x)
-        {
-            #region Cases
-
-            case 1:
-                break;
-
-            #endregion // Cases
-        }
+#if NEVER
+  #region Inner
+        disabled();
+          #endregion // Inner
+#endif
+        M();
     }
 }
 ```
 
-### FMT-INDENT-011 — Disabled text and literal content are never re-indented
+### FMT-INDENT-011 — Disabled text, inactive directives, and literal content are never re-indented
 
-The formatter MUST NOT change the whitespace inside disabled text or inside the text of a string or character literal, including the continuation lines of a verbatim string, and MUST NOT give a content line or the closing line of a multi-line raw string literal, nor a line inside one of its interpolation holes that FMT-RAW-007 moves only with the literal, a column from the requirements of this spec: such a line moves only as FMT-RAW-001 and FMT-RAW-007 move it. Only the other lines that start with a token, a comment, or a directive are re-indented; a line inside a hole that an alignment inside the hole places keeps that alignment.
+The formatter MUST NOT change the whitespace inside disabled text or inside the text of a string or character literal, including the continuation lines of a verbatim string, and MUST NOT give a content line or the closing line of a multi-line raw string literal, nor a line inside one of its interpolation holes that FMT-RAW-007 moves only with the literal, a column from the requirements of this spec: such a line moves only as FMT-RAW-001 and FMT-RAW-007 move it, and the only whitespace of a raw string's text the formatter rewrites is the indentation the compiler strips, which FMT-RAW-010 writes as spaces.
 
-Why: Disabled text is not parsed, so its structure is unknown; re-indenting it would half-format code nobody compiles. The whitespace inside a literal is part of its value (FMT-PIPE-002). Multi-line raw strings are aligned as FMT-RAW-001 states, which moves the lines of their holes with them; giving a hole line a column from the scope depth or from a construct outside the hole as well would add a second move that does not depend on where the literal sits.
+The formatter MUST NOT re-indent a directive in a conditional-compilation branch the current build does not compile — a region directive or any other, such as a `#pragma` or a nested `#if` and its `#endif`: it keeps the column it is written in. Such a directive is not disabled text: the parser reads it as an inactive directive, and only the other lines of the branch are disabled text. So a tab in front of it or between its tokens becomes four spaces (FMT-TAB-001, FMT-TAB-002), and the directive then keeps the column the replacement gives it. FMT-INDENT-009 and FMT-INDENT-010 give a column only to an active directive.
+
+Only the other lines that start with a token, a comment, or an active directive are re-indented; a line inside a hole that an alignment inside the hole places keeps that alignment.
+
+Why: Disabled text is not parsed, so its structure is unknown; re-indenting it would half-format code nobody compiles. A directive in such a branch stands among that disabled text, so no structure gives it a column either, and it stays where it stands among the lines around it. Its own tokens are parsed, though, so replacing a tab between them needs no structure; keeping the tab would leave a tab that no other directive keeps. The whitespace inside a literal is part of its value (FMT-PIPE-002). Multi-line raw strings are aligned as FMT-RAW-001 states, which moves the lines of their holes with them; giving a hole line a column from the scope depth or from a construct outside the hole as well would add a second move that does not depend on where the literal sits.
 
 Example:
 
@@ -538,6 +774,26 @@ class C
 ```
 
 is left unchanged.
+
+Example — the directives of a branch the build does not compile keep their columns, the `#pragma` six, the nested `#if` and `#endif` three:
+
+```csharp
+class C
+{
+#if NEVER
+      #pragma warning disable CS0169
+   #if X
+    int _b;
+   #endif
+#endif
+
+    int _a;
+}
+```
+
+is left unchanged.
+
+Example — not shown as blocks because the input contains tabs: in the same class, a branch `#if NEVER` whose line is a tab, `#pragma`, a tab, and `warning disable CS0169` becomes four spaces, `#pragma`, four spaces, and `warning disable CS0169`: both tabs are replaced (FMT-TAB-001, FMT-TAB-002), and the directive keeps the column the replacement gives it.
 
 ### FMT-INDENT-012 — Wrapped argument and parameter lists align to the opening delimiter
 
@@ -623,9 +879,9 @@ unsafe struct S
 
 ### FMT-INDENT-013 — A line inside a list element aligns with the element
 
-When a line starts inside an element of a list from FMT-INDENT-012, FMT-INDENT-015, or FMT-INDENT-016 at a token other than the element's first token, the formatter MUST indent it to the column of the element's first token. A line inside a construct that lays out its own lines — such as a nested list, an initializer, a switch expression, a lambda body, or an interpolation hole — MUST be left to that construct; the clauses of a query expression MUST align with the query's first token.
+When a line starts inside an element of a list from FMT-INDENT-012, FMT-INDENT-015, or FMT-INDENT-016 at a token other than the element's first token, the formatter MUST indent it to the column of the element's first token. A line inside a construct that lays out its own lines — such as a nested list, an initializer, a switch expression, a lambda body, or an interpolation hole — MUST be left to that construct; the clauses of a query expression are placed by FMT-INDENT-035.
 
-Why: Such a line exists only because a comment, a directive, or disabled text kept FMT-BREAK from joining it. Without this rule it would fall back to the statement's column and look like a new statement.
+Why: Such a line exists only because a comment, a directive, or disabled text kept FMT-BREAK from joining it. Without this rule it would be laid out as a continuation of the whole statement (FMT-INDENT-034), away from the element it belongs to.
 
 Example:
 
@@ -789,9 +1045,9 @@ class C
 
 ### FMT-INDENT-015 — Attribute lists and angle-bracket lists align to their first element
 
-When an attribute list, a type argument list, a type parameter list, or a function-pointer parameter list spans several lines, the formatter MUST indent every later element, every separator, and the closing bracket that starts a line to the column of the list's first element. A list whose first element is an omitted type argument (`Dictionary<,>`) and that stays wrapped, because a comment or a directive in it keeps FMT-BREAK-014 from joining it, MUST keep block indentation.
+When an attribute list, a type argument list, a type parameter list, or a function-pointer parameter list spans several lines, the formatter MUST indent every later element, every separator, and the closing bracket that starts a line to the column of the list's first element. A list of omitted type arguments (`Dictionary<,>`) never reaches this requirement wrapped: FMT-BREAK-014 joins it, and the formatter refuses a comment, a directive, or disabled text inside it (FMT-UNSUP-018).
 
-Why: These lists open with a bracket that sits directly in front of the first element, so the first element's column is the natural anchor. An omitted type argument has no width and therefore no column to align to.
+Why: These lists open with a bracket that sits directly in front of the first element, so the first element's column is the natural anchor. An omitted type argument has no width and therefore no column to align to; such a list is refused where it would stay wrapped, so the rule needs no case for it.
 
 Example:
 
@@ -820,30 +1076,6 @@ class C
 
     System.Collections.Generic.Dictionary<int, // first
                                           string> Map => null;
-}
-```
-
-A list of omitted type arguments that a comment keeps wrapped keeps block indentation:
-
-```csharp
-class C
-{
-    void M()
-    {
-        var type = typeof(System.Collections.Generic.Dictionary<, // c
-                                                                >);
-    }
-}
-```
-
-```csharp
-class C
-{
-    void M()
-    {
-        var type = typeof(System.Collections.Generic.Dictionary<, // c
-        >);
-    }
 }
 ```
 
@@ -1049,7 +1281,7 @@ class C
 
 When the `when` keyword of a pattern case label starts a line, the formatter MUST indent it one level deeper than the `case` keyword.
 
-Why: The guard belongs to the label, so it must not reach the column of the section's statements, one level deeper, nor sit at the label's own column, where it would look like another label.
+Why: The guard belongs to the label, so its line is a continuation of the label and takes the column FMT-INDENT-034 gives the continuation lines no other requirement places: one level deeper than the line its construct starts on. At the label's own column it would look like another label. The section's statements stand in the same column, one level deeper than `case` (FMT-INDENT-003); the colon that ends the label tells the guard apart from the statement below it, as the example shows with `when` and `break;` in one column.
 
 Example:
 
@@ -1187,11 +1419,11 @@ class C
 
 ### FMT-INDENT-023 — Initializers without a keyword align to their target or their brace
 
-For a nested initializer assigned to a member (`Child = { … }`), the formatter MUST indent an opening brace that starts a line to the column of the assigned member, and the closing brace to the same column as the opening brace. For an array initializer of a declaration (`int[] a = { … }`) and for a complex element initializer (`{ 1, 2 }` inside a collection initializer), the closing brace MUST be indented to the column of the opening brace. In every case the members that start a line MUST be indented one level deeper than the opening brace's column.
+For a nested initializer assigned to a member (`Child = { … }`), the formatter MUST indent an opening brace that starts a line to the column of the assigned member, and the closing brace to the same column as the opening brace. For an array initializer of a declaration (`int[] a = { … }`), for an array initializer whose parent is another array initializer (a row `{ 1, 2 }` of a multi-dimensional array, as in `int[,] a = { { 1, 2 } }` and `new int[,] { { 1, 2 } }`), and for a complex element initializer (`{ 1, 2 }` inside a collection initializer), the closing brace MUST be indented to the column of the opening brace. An array initializer that is the initializer of an array creation inside another array initializer, such as `new[] { 5 }` in `int[][] j = { new[] { 5 } }`, is not such a row: its braces align to its `new` (FMT-INDENT-022). In every case the members that start a line MUST be indented one level deeper than the opening brace's column. Which lines the braces of an array initializer start is FMT-BREAK-046's.
 
-When a comment leads the line of the opening brace, the comment takes the column that line starts in — for a nested initializer assigned to a member, the column of the assigned member (FMT-INDENT-006) — and the column of the opening brace is the column it stands in behind the comment (FMT-INDENT-030): the closing brace and the members follow that column, not the comment's. When the comment stands on a line above the brace, the brace starts its line, and its column is the column of that line.
+When a comment leads the line of the opening brace of a complex element initializer, the comment takes the column that line starts in, and the column of the opening brace is the column it stands in behind the comment (FMT-INDENT-030): the closing brace and the members follow that column, not the comment's. When the comment stands on a line above the brace, the brace starts its line, and its column is the column of that line. The opening brace of a row that spans several lines never stands behind a comment on its line: FMT-BREAK-046 moves it onto the line below the comment, so it starts its line, and the row is laid out from that line's column. A comment in front of the opening brace of a nested initializer assigned to a member stands behind the `=` of the assignment, and one in front of the opening brace of a declaration's array initializer stands inside the declaration; the formatter refuses both (FMT-UNSUP-020, FMT-UNSUP-004).
 
-Why: Without a `new` keyword the target of the assignment is the closest token that owns the initializer; when the brace stays on the line of `=`, the brace itself is the anchor.
+Why: Without a `new` keyword the target of the assignment is the closest token that owns the initializer; when the brace stays on the line of `=`, the brace itself is the anchor. A row of a multi-dimensional array has neither a keyword nor a target, like a complex element initializer, so it is laid out like one: its own opening brace is the anchor of its elements and its closing brace.
 
 Example:
 
@@ -1249,50 +1481,82 @@ class C
 }
 ```
 
-Example — a comment leads the line of a nested initializer's opening brace; the comment takes the column of `Child`, 20, the brace stands in column 28, and the member and the closing brace follow the brace:
+Example — a comment leads the line of a complex element initializer's opening brace; the comment takes the element's column, 33, the brace stands in column 41, and the elements and the closing brace follow the brace:
 
 ```csharp
-class P
+using System.Collections.Generic;
+
+class C
 {
-    public int X { get; set; }
-
-    public P Child { get; set; } = new P();
+    Dictionary<int, int> D = new()
+                             {
+                                 /* c */ {
+                                 3,
+                                 4
+                                 }
+                             };
 }
+```
 
+```csharp
+using System.Collections.Generic;
+
+class C
+{
+    Dictionary<int, int> D = new()
+                             {
+                                 /* c */ {
+                                             3,
+                                             4
+                                         }
+                             };
+}
+```
+
+Example — the rows of a multi-dimensional array are laid out like complex element initializers, while the braces of an array creation inside an array initializer align to its `new`:
+
+```csharp
 class C
 {
     void M()
     {
-        var p = new P
-                {
-                    Child =
-                    /* c */ {
-                        X = 2
-                    }
-                };
+        int[,] a = {
+                       {
+                       1, 2
+                       },
+                       {
+                       3, 4
+                       }
+                   };
+        int[][] j = {
+                        new[]
+                        {
+                        5
+                        }
+                    };
     }
 }
 ```
 
 ```csharp
-class P
-{
-    public int X { get; set; }
-
-    public P Child { get; set; } = new P();
-}
-
 class C
 {
     void M()
     {
-        var p = new P
-                {
-                    Child =
-                    /* c */ {
-                                X = 2
-                            }
-                };
+        int[,] a = {
+                       {
+                           1, 2
+                       },
+                       {
+                           3, 4
+                       }
+                   };
+        int[][] j = {
+                        new[]
+                        {
+                            5
+                        }
+                    };
     }
 }
 ```
@@ -1333,11 +1597,11 @@ class C
 }
 ```
 
-### FMT-INDENT-025 — Collection expressions and list patterns indent from their bracket
+### FMT-INDENT-025 — Collection expressions, list patterns, and positional patterns indent from their bracket
 
-When a collection expression or a list pattern spans several lines, the formatter MUST indent every element that starts a line one level deeper than the opening bracket and a closing bracket that starts a line to the column of the opening bracket.
+When a collection expression, a list pattern, or the positional pattern clause of a recursive pattern (`(1, 2)` in `o is (1, 2)` and in `o is P(1, 2)`) spans several lines, the formatter MUST indent every element that starts a line one level deeper than the opening bracket or parenthesis and a closing bracket or parenthesis that starts a line to the column of the opening one.
 
-Why: The opening bracket usually stays at the end of the line that introduces it, so it is the anchor of the block it opens, as with FMT-INDENT-023.
+Why: The opening bracket usually stays at the end of the line that introduces it, so it is the anchor of the block it opens, as with FMT-INDENT-023. A positional pattern is a list of subpatterns like a list pattern, and its opening parenthesis stays on the line of its type or its `is` as the bracket of a list pattern does (FMT-BREAK-022, FMT-BREAK-043), so it is laid out the same way.
 
 Example:
 
@@ -1399,18 +1663,92 @@ class C
 }
 ```
 
+and a positional pattern, with and without a type, also in a `case` label:
+
+```csharp
+class P
+{
+    public void Deconstruct(out int a, out int b)
+    {
+        a = 0;
+        b = 0;
+    }
+}
+
+class C
+{
+    bool M(object o, (int, int) t)
+    {
+        var a = o is P(
+        1,
+                2
+            );
+
+        switch (o)
+        {
+            case (
+            1,
+            2
+            ):
+                break;
+        }
+
+        return a && t is (
+        1,
+        2
+        );
+    }
+}
+```
+
+```csharp
+class P
+{
+    public void Deconstruct(out int a, out int b)
+    {
+        a = 0;
+        b = 0;
+    }
+}
+
+class C
+{
+    bool M(object o, (int, int) t)
+    {
+        var a = o is P(
+                          1,
+                          2
+                      );
+
+        switch (o)
+        {
+            case (
+                     1,
+                     2
+                 ):
+                break;
+        }
+
+        return a && t is (
+                             1,
+                             2
+                         );
+    }
+}
+```
+
 ### FMT-INDENT-026 — Property patterns and parenthesized patterns align to their introducer
 
-When the braces of a property pattern or the parentheses of a parenthesized pattern span several lines, the formatter MUST indent the delimiters that start a line to the pattern's anchor column, and the subpatterns of a property pattern one level deeper. The anchor column MUST be, skipping `and`, `or`, and `not` wrappers: the `is` keyword for a pattern of an `is` expression, the first token of the subpattern for a nested pattern, one level deeper than the opening parenthesis for a pattern inside a parenthesized pattern, and otherwise the pattern's own first token.
+When the braces of a property pattern or the parentheses of a parenthesized pattern span several lines, the formatter MUST indent the delimiters that start a line to the pattern's anchor column, the subpatterns of a property pattern one level deeper, and the pattern inside a parenthesized pattern four columns right of the opening parenthesis — whatever kind of pattern it is. The anchor column MUST be, skipping `and`, `or`, and `not` wrappers: the `is` keyword for a pattern of an `is` expression, the first token of the subpattern for a nested pattern, one level deeper than the opening parenthesis for a pattern inside a parenthesized pattern, and otherwise the first token of the pattern those wrappers lead to — the outermost pattern that holds the property or parenthesized pattern only through `and`, `or`, and `not` patterns. For `P and { … }` and `not { … }` in a switch-expression arm, in an element or a slice of a list pattern, or in a `case` label, that is the `P` or the `not`, not the brace. The same holds whether or not the pattern behind the wrapper has a type and whether it is a property or a parenthesized pattern: for `P { … } or Q { … }` and `not Q { … }` it is the `P` or the `not`, not the `Q`, and for `0 or ( … )`, `not ( … )`, and `case > 5 and ( … )` it is the `0`, the `not`, or the `>`, not the parenthesis or the `case` keyword; for a pattern with no wrapper around it, such as `P { … }` or `{ … }`, it is the pattern's own first token. A combinator that starts a line inside the parentheses aligns with the first token of the pattern it combines (FMT-INDENT-019).
 
-Why: A multi-line pattern reads as a block that belongs to the construct introducing it; anchoring to `is` or to the owning subpattern keeps that block next to its introducer however far right the pattern starts.
+Why: A multi-line pattern reads as a block that belongs to the construct introducing it; anchoring to `is` or to the owning subpattern keeps that block next to its introducer however far right the pattern starts. The content of a parenthesized pattern is one level inside its parentheses, as the maintainer decided, for a constant, type, relational, or combined pattern as for a property pattern. Skipping the wrappers also where nothing introduces the pattern keeps the braces of `P and { … }` and `not { … }` under the `P` or the `not`, where the braces of `P { … }` stand under the `P`; a brace behind a wrapper is not its own anchor, since a brace that starts its line below the wrapper would then have no column to take. Where the property or parenthesized pattern is itself the outermost pattern and its opening delimiter starts the line, as `{` at the start of a switch-expression arm or `(` below a `case` keyword, the requirement that places that line gives the delimiter its column, and the content follows from it.
 
 Example:
 
 ```csharp
 class C
 {
-    bool M(object value)
+    bool M(string value)
     {
         return value is
             (
@@ -1425,7 +1763,7 @@ class C
 ```csharp
 class C
 {
-    bool M(object value)
+    bool M(string value)
     {
         return value is
                      (
@@ -1433,6 +1771,415 @@ class C
                              Length: > 0
                          }
                      );
+    }
+}
+```
+
+Example — the content of a parenthesized pattern that is no property pattern is indented four columns right of the opening parenthesis, and the combinator inside it aligns with the first pattern it combines:
+
+```csharp
+class C
+{
+    bool M(object o)
+    {
+        var d = o is
+                  (
+        int
+        or long
+                  );
+
+        return d;
+    }
+}
+```
+
+```csharp
+class C
+{
+    bool M(object o)
+    {
+        var d = o is
+                  (
+                      int
+                      or long
+                  );
+
+        return d;
+    }
+}
+```
+
+Example — behind `and` and `not` in a switch-expression arm, in an element of a list pattern, and in a `case` label, the braces of a property pattern stand under the first token of the arm's, the element's, or the label's pattern, the `P` or the `not`, as they do for `P { … }`:
+
+```csharp
+class P
+{
+    public int A { get; set; }
+
+    public int B { get; set; }
+}
+
+class C
+{
+    int M(P o)
+    {
+        return o switch
+        {
+            P and { A: 1,
+                B: 2 } => 1,
+            not { A: 3,
+                B: 4 } => 2,
+            _ => 0
+        };
+    }
+
+    bool L(object[] a)
+    {
+        return a is [P and { A: 1,
+            B: 2 }];
+    }
+
+    void N(P o)
+    {
+        switch (o)
+        {
+            case P and {
+            A: 1
+            }:
+                break;
+
+            case not {
+            A: 2
+            }:
+                break;
+
+            case P and not {
+            A: 3
+            }:
+                break;
+        }
+    }
+}
+```
+
+```csharp
+class P
+{
+    public int A { get; set; }
+
+    public int B { get; set; }
+}
+
+class C
+{
+    int M(P o)
+    {
+        return o switch
+               {
+                   P
+                   and
+                   {
+                       A: 1,
+                       B: 2
+                   } => 1,
+                   not
+                   {
+                       A: 3,
+                       B: 4
+                   } => 2,
+                   _ => 0
+               };
+    }
+
+    bool L(object[] a)
+    {
+        return a is [
+                        P
+                        and
+                        {
+                            A: 1,
+                            B: 2
+                        }
+                    ];
+    }
+
+    void N(P o)
+    {
+        switch (o)
+        {
+            case P
+                 and {
+                     A: 1
+                 }:
+                break;
+
+            case not {
+                     A: 2
+                 }:
+                break;
+
+            case P
+                 and not {
+                     A: 3
+                 }:
+                break;
+        }
+    }
+}
+```
+
+Example — behind `and`, `or`, and `not`, the braces of a typed property pattern and the parentheses of a parenthesized pattern stand under the first token of the arm's, the element's, the slice's, or the label's pattern, not under the type or one level right of `case`; a pattern with no wrapper, such as the first `P { … }`, keeps its own first token:
+
+```csharp
+class P
+{
+    public int A { get; set; }
+
+    public int B { get; set; }
+}
+
+class Q
+{
+    public int A { get; set; }
+
+    public int B { get; set; }
+}
+
+class S
+{
+    public int Length => 0;
+
+    public object this[int index] => null;
+
+    public object Slice(int start, int length)
+    {
+        return null;
+    }
+}
+
+class C
+{
+    int M(object o)
+    {
+        return o switch
+        {
+            P { A: 1,
+                B: 2 } or Q { A: 1,
+                B: 2 } => 1,
+            null or P { A: 5,
+                B: 6 } => 2,
+            not Q { A: 3,
+                B: 4 } => 3,
+            _ => 0
+        };
+    }
+
+    int K(int i)
+    {
+        return i switch
+        {
+            0
+            or
+            (1 or
+            2) => 1,
+            _ => 0
+        };
+    }
+
+    bool L(S a, S b)
+    {
+        return a is [1, not Q { A: 1,
+            B: 2 }]
+            && a is [1, .. not Q { A: 1,
+            B: 2 }]
+            && b is [1, not (1 or
+            2)]
+            && b is [1, .. not (1 or
+            2)];
+    }
+
+    void N(object o, int i)
+    {
+        switch (o)
+        {
+            case null or P { A: 1,
+            B: 2 }:
+                break;
+
+            case not Q { A: 1,
+            B: 2 }:
+                break;
+        }
+
+        switch (i)
+        {
+            case > 5 and (< 10 or
+            > 20):
+                break;
+
+            case 3 or (4 or
+            5):
+                break;
+
+            case not (1 or
+            2):
+                break;
+        }
+    }
+}
+```
+
+```csharp
+class P
+{
+    public int A { get; set; }
+
+    public int B { get; set; }
+}
+
+class Q
+{
+    public int A { get; set; }
+
+    public int B { get; set; }
+}
+
+class S
+{
+    public int Length => 0;
+
+    public object this[int index] => null;
+
+    public object Slice(int start, int length)
+    {
+        return null;
+    }
+}
+
+class C
+{
+    int M(object o)
+    {
+        return o switch
+               {
+                   P
+                   {
+                       A: 1,
+                       B: 2
+                   }
+                   or Q
+                   {
+                       A: 1,
+                       B: 2
+                   } => 1,
+                   null
+                   or P
+                   {
+                       A: 5,
+                       B: 6
+                   } => 2,
+                   not Q
+                   {
+                       A: 3,
+                       B: 4
+                   } => 3,
+                   _ => 0
+               };
+    }
+
+    int K(int i)
+    {
+        return i switch
+               {
+                   0
+                   or
+                   (
+                       1
+                       or 2
+                   ) => 1,
+                   _ => 0
+               };
+    }
+
+    bool L(S a, S b)
+    {
+        return a is [
+                        1,
+                        not Q
+                        {
+                            A: 1,
+                            B: 2
+                        }
+                    ]
+               && a is [
+                           1,
+                           .. not Q
+                              {
+                                  A: 1,
+                                  B: 2
+                              }
+                       ]
+               && b is [
+                           1,
+                           not
+                           (
+                               1
+                               or 2
+                           )
+                       ]
+               && b is [
+                           1,
+                           .. not
+                              (
+                                  1
+                                  or 2
+                              )
+                       ];
+    }
+
+    void N(object o, int i)
+    {
+        switch (o)
+        {
+            case null
+                 or P {
+                     A: 1,
+                     B: 2
+                 }:
+                break;
+
+            case not Q {
+                     A: 1,
+                     B: 2
+                 }:
+                break;
+        }
+
+        switch (i)
+        {
+            case > 5
+                 and
+                 (
+                     < 10
+                     or > 20
+                 ):
+                break;
+
+            case 3
+                 or
+                 (
+                     4
+                     or 5
+                 ):
+                break;
+
+            case not
+                 (
+                     1
+                     or 2
+                 ):
+                break;
+        }
     }
 }
 ```
@@ -1475,9 +2222,11 @@ class C
 
 ### FMT-INDENT-028 — Lambda block bodies align to the lambda
 
-The formatter MUST shift the block body of a lambda — its braces and every line between them — so the opening brace starts in the column of the lambda's anchor: the `async` keyword of an async lambda, otherwise the opening parenthesis of a parenthesized lambda or the parameter of a simple lambda. The lines inside the body MUST keep their indentation relative to the opening brace.
+The formatter MUST shift the block body of a lambda — its braces and every line between them — so the opening brace starts in the column of the lambda's anchor: the `async` keyword of an async lambda, otherwise the opening parenthesis of a parenthesized lambda's parameter list or the parameter of a simple lambda. The lines inside the body MUST keep their indentation relative to the opening brace.
 
-Why: A lambda can start anywhere on its line, typically after `=` or inside an argument list. Aligning its body with the lambda's own start keeps the body visually attached to the lambda rather than to the statement around it.
+The anchor is the lambda's `async` keyword, or else the opening parenthesis of its parameter list or its single parameter, and not the lambda's first token: what a lambda can carry in front of `async` or its parameters — a `static` modifier, an attribute list, and the explicit return type of a parenthesized lambda — is never the anchor. The block of `static x => …` aligns under `x`, and that of `int (x) => …`, `static int (x) => …`, and `[A] (x) => …` under `(`; the block of `static () => …` aligns under `(`, and that of `static async x => …` under `async`.
+
+Why: A lambda can start anywhere on its line, typically after `=` or inside an argument list. Aligning its body with the lambda's own start keeps the body visually attached to the lambda rather than to the statement around it. The maintainer kept the parameter list's `(` as the anchor of a lambda with an explicit return type: anchoring at the lambda's first token instead would move the block of every `static` and attributed lambda as well, which align at `async` or their parameters.
 
 Example:
 
@@ -1517,6 +2266,80 @@ class C
                                                    {
                                                        await System.Threading.Tasks.Task.Yield();
                                                    };
+    }
+}
+```
+
+Example — a lambda with an explicit return type, behind a `static` modifier or not, aligns its block under the parameter list's `(`, a `static` simple lambda under its parameter, a `static async` lambda under `async`, and a `static` lambda without parameters under its `(`:
+
+```csharp
+using System;
+using System.Threading.Tasks;
+
+class C
+{
+    void M()
+    {
+        Func<int, int> a = int (x) =>
+        {
+            return x;
+        };
+
+        Func<int, int> b = static int (x) =>
+        {
+            return x;
+        };
+
+        Func<int, int> c = static x =>
+        {
+            return x;
+        };
+
+        Func<int, Task<int>> d = static async x =>
+        {
+            return x;
+        };
+
+        Func<int> e = static () =>
+        {
+            return 1;
+        };
+    }
+}
+```
+
+```csharp
+using System;
+using System.Threading.Tasks;
+
+class C
+{
+    void M()
+    {
+        Func<int, int> a = int (x) =>
+                               {
+                                   return x;
+                               };
+
+        Func<int, int> b = static int (x) =>
+                                      {
+                                          return x;
+                                      };
+
+        Func<int, int> c = static x =>
+                                  {
+                                      return x;
+                                  };
+
+        Func<int, Task<int>> d = static async x =>
+                                        {
+                                            return x;
+                                        };
+
+        Func<int> e = static () =>
+                             {
+                                 return 1;
+                             };
     }
 }
 ```
@@ -1695,7 +2518,7 @@ When the literal is not moved, because its closing marker already starts under i
 
 The column of an anchor is the column it has in this phase's output, counting everything that stands in front of it on its line. When a comment stands in front of a line's first token, on that token's line, the comment takes the column FMT-INDENT-006 gives it and the token keeps its gap behind the comment (FMT-INDENT-005): an anchor on that line is measured behind the comment, and so are the opening quotes of a raw string literal on it (FMT-RAW-005). The same holds for a token behind the last line of a multi-line comment, which this phase does not move (FMT-INDENT-007): the token is measured where that line puts it. A comment that ends with its line — a `//` comment, or a delimited comment followed by a line break — is not in front of the token on the token's line; the token then starts its line and is measured at the line's column.
 
-This holds also when the anchor is itself the first token of its line, such as the opening brace of a complex element initializer or of a nested initializer (FMT-INDENT-023), the opening bracket of a collection expression (FMT-INDENT-025), the `new` keyword of a creation expression (FMT-INDENT-022), the first token of a governing expression (FMT-INDENT-027), or the left operand of a wrapped binary expression (FMT-INDENT-018): the comment takes the column that the requirement placing the line gives its start, and the anchor is measured behind the comment, where it stands. A token that starts its line behind such a comment but anchors nothing — such as the opening brace of a creation initializer, whose members align to `new` (FMT-INDENT-022) — moves no other line.
+This holds also when the anchor is itself the first token of its line, such as the opening brace of a complex element initializer (FMT-INDENT-023), the opening bracket of a collection expression (FMT-INDENT-025), the `new` keyword of a creation expression (FMT-INDENT-022), the first token of a governing expression (FMT-INDENT-027), or the left operand of a wrapped binary expression (FMT-INDENT-018): the comment takes the column that the requirement placing the line gives its start, and the anchor is measured behind the comment, where it stands. A token that starts its line behind such a comment but anchors nothing — such as the opening brace of a creation initializer, whose members align to `new` (FMT-INDENT-022) — moves no other line.
 
 Example — a comment leads the line of the call; `1` stands behind it, in column 21, and `2` aligns there:
 
@@ -1815,15 +2638,183 @@ class C
 }
 ```
 
-### FMT-INDENT-031 — An anonymous method in a raw-string hole aligns like a block lambda
+### FMT-INDENT-031 — An anonymous method's block aligns like a block lambda
 
-When an anonymous method lies in an interpolation hole of a multi-line interpolated raw string literal and its opening brace starts a line, the formatter MUST shift its block — its braces and every line between them — so the opening brace starts in the column of the anonymous method's anchor: the `async` keyword of an async anonymous method, otherwise the `delegate` keyword, also behind a `static` modifier. The anchor is the one FMT-INDENT-028 takes for a block lambda in the same position: an `async` lambda aligns at `async`, a `static` one past `static`. The lines inside the block MUST keep their indentation relative to the opening brace, one level deeper for the block's statements as in every block (FMT-INDENT-002). The column of the anchor is measured after the literal moved (FMT-RAW-007, FMT-INDENT-030).
+When the opening brace of an anonymous method's block starts a line, the formatter MUST shift the block — its braces and every line between them — so the opening brace starts in the column of the anonymous method's anchor: the `async` keyword of an async anonymous method, otherwise the `delegate` keyword, also behind a `static` modifier. The anchor is the one FMT-INDENT-028 takes for a block lambda in the same position: an `async` lambda aligns at `async`, a `static` one past `static`. The lines inside the block MUST keep their indentation relative to the opening brace, one level deeper for the block's statements as in every block (FMT-INDENT-002). The column of the anchor is measured where this phase puts it (FMT-INDENT-030), also after a multi-line raw string literal around it moved (FMT-RAW-007).
 
-The hole is the innermost interpolation hole of a multi-line interpolated raw string literal that contains the anonymous method. A regular, verbatim, or single-line raw interpolated string that lies in that hole does not end it: an anonymous method in a hole of such a nested string lies in the outer hole as well, and its block aligns under its anchor as above, as the block lambda in the same position aligns at its own anchor (FMT-INDENT-028). A nested multi-line interpolated raw string literal does end it: an anonymous method in one of its holes lies in that nested literal's hole.
+This holds wherever the anonymous method stands — as an argument, as the value of a field, a declaration, an assignment, a compound assignment, or a return statement, in an object initializer, a conditional branch, a switch-expression arm, or a collection expression, in a chain of calls, inside the block body of a lambda or of another anonymous method, and in an interpolation hole of any interpolated string — exactly as FMT-INDENT-028 aligns a block lambda in every position. A block whose opening brace does not start its line, such as one that stays on the line of `delegate` in an interpolation that cannot hold a line break (FMT-BREAK-044), is not shifted.
 
-This does not apply to an anonymous method that lies inside the block body of a lambda or of another anonymous method, when that body lies in the same hole — between the anonymous method and the hole, whether or not a nested regular, verbatim, or single-line raw string lies between the body and the anonymous method. That body places the anonymous method's lines as it places every line inside it: from the scope depth, relative to the body's opening brace (FMT-INDENT-028 for a lambda, this requirement for an anonymous method). Outside every hole of a multi-line interpolated raw string literal — outside interpolation holes, and in a hole of a regular, verbatim, or single-line raw interpolated string that no hole of a multi-line interpolated raw string literal encloses — an anonymous method's block takes its column from the scope depth (FMT-INDENT-002) as before.
+Why: An anonymous method can start anywhere on its line, typically after `=` or inside an argument list, as a lambda can. Aligning its block with its own first token keeps the block visually attached to it rather than to the statement around it, the layout FMT-INDENT-028 gives the block lambda that is the newer spelling of the same construct. The maintainer decided that an interpolation hole has no layout rules of its own, so the anonymous method has one layout in every position: the scope-depth column, which it took outside the holes of multi-line raw string literals before, is not available inside them (FMT-RAW-007), while the anchor is available everywhere. The rest of the anonymous method is formatted as everywhere else: its braces and statements start their own lines (FMT-BREAK-002, FMT-BREAK-006), and its body is one level deeper than its braces.
 
-Why: Inside a hole of a multi-line raw string literal, the scope-depth column that an anonymous method's block takes everywhere else is not available. FMT-RAW-007 forbids that column there, because it does not move with the literal. Without an alignment, the lines kept whatever column the line-break phase left them in, so the same input ended in different columns depending on where the literal stood. Aligning to the anchor, which lies inside the literal, places the block wherever the literal stands, in the same way FMT-INDENT-028 places a block lambda in the same position. The rest of the anonymous method is formatted as everywhere else: its braces and statements start their own lines (FMT-BREAK-002, FMT-BREAK-006), and its body is one level deeper than its braces.
+Example — as an argument, followed by another argument, behind a `static` modifier (under `delegate`), behind an `async` modifier (under `async`), with a parameter list, and as the value of a declaration, an assignment, and a return statement:
+
+```csharp
+using System;
+using System.Threading.Tasks;
+
+class C
+{
+    object M(Func<int> f, int y = 0)
+    {
+        var x = M(delegate { return 1; }, 2);
+        Func<int> s = static delegate { return 1; };
+        Func<Task<int>> t = async delegate { return 1; };
+        Func<int, int> d = delegate (int a) { return a; };
+        Func<int> g;
+        g = delegate { return 1; };
+
+        return M(delegate { return 1; });
+    }
+}
+```
+
+```csharp
+using System;
+using System.Threading.Tasks;
+
+class C
+{
+    object M(Func<int> f, int y = 0)
+    {
+        var x = M(delegate
+                  {
+                      return 1;
+                  },
+                  2);
+        Func<int> s = static delegate
+                             {
+                                 return 1;
+                             };
+        Func<Task<int>> t = async delegate
+                            {
+                                return 1;
+                            };
+        Func<int, int> d = delegate (int a)
+                           {
+                               return a;
+                           };
+        Func<int> g;
+        g = delegate
+            {
+                return 1;
+            };
+
+        return M(delegate
+                 {
+                     return 1;
+                 });
+    }
+}
+```
+
+Example — as a field's value, in an object initializer, in a conditional branch, in a switch-expression arm, as a collection element, behind `+=`, in a chain of calls (each block under its own `delegate`, the second measured after the first moved), and nested in another anonymous method's block, as a block lambda aligns in each of these positions (FMT-INDENT-028):
+
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+class D
+{
+    public Func<int> F { get; set; }
+}
+
+class C
+{
+    private Func<int> _f = delegate { return 1; };
+
+    event EventHandler E;
+
+    int M(Func<int> f, int k = 0)
+    {
+        var d1 = new D { F = delegate { return 1; } };
+        Func<int> c1 = k > 0 ? delegate { return 1; } : null;
+        var a = k switch
+        {
+            0 => M(delegate { return 1; }),
+            _ => 2,
+        };
+        Func<int>[] arr = [delegate { return 1; }, null];
+        E += delegate { Console.WriteLine(); };
+        var q = new List<int>().Select(delegate (int b) { return b; }).Where(delegate (int b) { return b > 0; });
+
+        return M(delegate { return M(delegate { return 2; }); });
+    }
+}
+```
+
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+class D
+{
+    public Func<int> F { get; set; }
+}
+
+class C
+{
+    private Func<int> _f = delegate
+                           {
+                               return 1;
+                           };
+
+    event EventHandler E;
+
+    int M(Func<int> f, int k = 0)
+    {
+        var d1 = new D
+                 {
+                     F = delegate
+                         {
+                             return 1;
+                         }
+                 };
+        Func<int> c1 = k > 0
+                           ? delegate
+                             {
+                                 return 1;
+                             }
+                           : null;
+        var a = k switch
+                {
+                    0 => M(delegate
+                           {
+                               return 1;
+                           }),
+                    _ => 2,
+                };
+        Func<int>[] arr = [
+                              delegate
+                              {
+                                  return 1;
+                              },
+                              null
+                          ];
+        E += delegate
+             {
+                 Console.WriteLine();
+             };
+
+        var q = new List<int>().Select(delegate (int b)
+                                       {
+                                           return b;
+                                       }).Where(delegate (int b)
+                                                {
+                                                    return b > 0;
+                                                });
+
+        return M(delegate
+                 {
+                     return M(delegate
+                              {
+                                  return 2;
+                              });
+                 });
+    }
+}
+```
 
 Example — the literal moves 13 columns to the right, and the anonymous method's block aligns under `delegate`:
 
@@ -1984,7 +2975,7 @@ class C
 }
 ```
 
-The same input with the literal already aligned gives the same output. A single-line raw string that no multi-line raw hole encloses keeps the scope-depth layout:
+The same input with the literal already aligned gives the same output. A single-line raw string that no multi-line raw hole encloses aligns the block under `delegate` as well:
 
 ```csharp
 class C
@@ -2001,9 +2992,22 @@ class C
 }
 ```
 
-is left unchanged.
+```csharp
+class C
+{
+    int M(System.Func<int> f)
+    {
+        var c = $"""in {M(delegate
+                          {
+                              return 1;
+                          })}""";
 
-Example — inside the block body of a lambda in the same hole, the anonymous method's block takes the scope depth relative to the lambda's brace, and outside a hole the scope depth of the statement:
+        return 0;
+    }
+}
+```
+
+Example — inside the block body of a lambda, in a hole as outside one, the anonymous method's block aligns under `delegate`, measured after the lambda's body moved:
 
 ```csharp
 class C
@@ -2020,15 +3024,42 @@ class C
                       })}
                  """;
 
-        return M(delegate
+        return M(() =>
         {
-            return 1;
+            return M(delegate
+            {
+                return 1;
+            });
         });
     }
 }
 ```
 
-is left unchanged.
+```csharp
+class C
+{
+    int M(System.Func<int> f)
+    {
+        var a = $"""
+                 G {M(() =>
+                      {
+                          return M(delegate
+                                   {
+                                       return 1;
+                                   });
+                      })}
+                 """;
+
+        return M(() =>
+                 {
+                     return M(delegate
+                              {
+                                  return 1;
+                              });
+                 });
+    }
+}
+```
 
 Example — the same holds when a regular interpolated string lies between the lambda's body and the anonymous method:
 
@@ -2048,6 +3079,38 @@ class C
                  """;
 
         return 0;
+    }
+}
+```
+
+```csharp
+class C
+{
+    int M(System.Func<int> f)
+    {
+        var a = $"""
+                 G {M(() =>
+                      {
+                          return M($"x{M(delegate
+                                         {
+                                             return 1;
+                                         })}");
+                      })}
+                 """;
+
+        return 0;
+    }
+}
+```
+
+Example — with language version C# 10, an anonymous method in an interpolation of a regular interpolated string stays on one line (FMT-BREAK-044); its opening brace does not start a line, and nothing is shifted:
+
+```csharp
+class C
+{
+    string M(System.Func<int> f)
+    {
+        return $"{M(delegate { return 1; })}";
     }
 }
 ```
@@ -2179,3 +3242,388 @@ class C
 ### FMT-INDENT-033 — A comma that starts a line in an initializer, a collection expression, or a pattern takes its elements' column
 
 Status: Retired in the change that added it — a line that starts with a comma in these constructs is left only where a comment, a directive, or disabled text keeps the comma off the line of the element in front of it, and the formatter refuses that shape (FMT-UNSUP-009); every other such comma moves behind its element (FMT-BREAK-038), so no line is left for a column.
+
+### FMT-INDENT-034 — A continuation line no other requirement places is indented one level deeper than the line its construct starts on
+
+The formatter MUST indent a continuation line that no other requirement of this spec and no FMT-RAW requirement places — FMT-INDENT-002 and FMT-INDENT-004 excepted — four columns right of the column at which the line of the construct it continues begins:
+
+- **Continuation line.** A line is a continuation line when the token that starts it (SHARED-BLANK-008) stands inside a statement, a member declaration, or a using directive that starts on an earlier line, and does not begin a part of it that block indentation places by its scope (FMT-INDENT-002 to FMT-INDENT-004). Those parts are a nested statement — a block, an embedded statement, the statement of a labeled statement, and a local function included —, a nested member declaration — an enum member included —, an accessor, a switch section or label, a brace of a scope that FMT-INDENT-002 names, the `else`, `catch`, or `finally` keyword of its clause, the `while` of a `do` statement, and an attribute list of a member, an accessor, or a local function together with the first token behind the last such list. A line that starts with any other token of the statement, member, or directive is a continuation line: a value, an operand, a pattern, a declarator, a clause, a modifier behind the first one, a type, a base list, or the closing token of a construct. A node that a node-level entry point formats as a root of its own (FMT-PIPE-023) counts as such a statement when no statement, member declaration, or using directive inside it holds the token — for example the `&&` chain the RH5302 fix formats: the root stands in for the statement or member that holds it in the document, so a line that starts inside it below its first line is a continuation line, as it is in the whole document.
+- **Construct it continues.** The construct a continuation line continues is the nearest node that contains the line's first token and whose first token stands on an earlier line. A node that starts on the line itself does not count, however far it reaches: the `3` of the switch arm `1 =>⏎3 + 4,` starts the binary expression `3 + 4`, so the line continues the arm, which starts on the line of `1`.
+- **Its line.** The line of that construct is the line on which its first token stands. When that line begins inside text that started on a still earlier line — the text of a multi-line string literal or of a multi-line comment —, the line of the construct is the line on which that text starts.
+- **The column.** The column at which that line begins is the column the indentation phase gives the first token or comment on it, measured where the phase puts it (FMT-INDENT-030), so a continuation line of a continuation line is indented one more level.
+- **A root formatted on its own.** When a node-level entry point formats a node as a root of its own (FMT-PIPE-023) and the line of the construct is the line on which the root's first token stands, the column at which that line begins is the line-start column (FMT-PIPE-024): the column of the first token or comment on that line in the document, which may stand in front of the root. The entry point keeps everything in front of the root as written, so that line begins where the document has it, and the continuation line gets the column whole-document formatting gives it when the document's line begins where whole-document formatting puts it. `FormatNode`, which has no such fact, measures from the root's first token.
+
+The gaps FMT-BREAK-041 joins, the gaps behind an assignment operator and behind an `=` that FMT-BREAK-016 joins, and the combinators FMT-BREAK-017 moves to the start of a line leave no continuation line behind them; a comment or a directive in one of those gaps is refused (FMT-UNSUP-011, FMT-UNSUP-017, FMT-UNSUP-020). The lines this requirement places are those no join removes: a line kept behind a comment or a directive that no requirement refuses, such as the operand behind `( // c` of a parenthesized expression, a later declarator, a `;` behind a conditional group or a documentation comment written behind code, a line inside the hole of a verbatim interpolated string, and a line behind any other line break no requirement joins, such as the expression behind a switch arm's `=>` (a comment there is refused, FMT-UNSUP-021). Among them are the lines a comment keeps inside a base list, inside an attribute, type argument, type parameter, or function-pointer parameter list, and inside a qualified name: a first base type below the base list's `:`, which FMT-BREAK-042 does not join across the comment (FMT-BREAK-001); a first element below the opening bracket of one of those lists, which FMT-BREAK-014 does not join across it; and the right part of a qualified name below its `.`. No requirement aligns them with the colon, the bracket, or the name: this requirement places them, the later base types and list elements align under the first (FMT-INDENT-015, FMT-INDENT-016), and a line inside an element of a list that FMT-INDENT-013 places keeps that column.
+
+Why: A continuation line that took the column of its statement or member read like a new statement, or, inside an expression laid out to the right, landed left of the construct it belongs to. One rule for every construct replaces one contributor per construct, which kept leaving gaps; the requirements that align a construct to an anchor keep their own columns, so this rule only places what none of them owns. Taking the nearest construct that starts on an earlier line keeps a continuation inside an element of a collection expression or an initializer to the right of that construct, and makes the column independent of the entry point: a code fix that formats only a node measures from the same line as whole-document formatting, and where that line begins in front of the node, the line-start column carries where the document begins it, so the fix gives the line the same column as whole-document formatting. A line that block indentation places by its scope is not a continuation, so a statement, an `else`, a label, or an attribute list on its own line keeps its column. The lines a comment keeps inside a base list, a bracket list, or a qualified name get no column of their own: a comment there is reported by another rule — RH5043 in a base list, RH5044 in an attribute list, RH5046 in a type parameter or type argument list, RH5104 behind code on its line — or stands where code hardly ever holds one, so the class is rare, and a column behind the colon, behind the bracket, or measured from the name would be a placement rule for that class alone.
+
+Example — an operand kept on its own line by a comment behind a parenthesis continues the statement, and an arm's expression kept on its own line behind the `=>` continues the arm, also where it starts an expression of its own (`3 + 4`):
+
+```csharp
+class C
+{
+    int M(int x, int y)
+    {
+        x = ( // c
+        y + 3);
+
+        var s = y switch
+                {
+                    1 =>
+                    3 + 4,
+                    _ => 0
+                };
+
+        return x + s;
+    }
+}
+```
+
+```csharp
+class C
+{
+    int M(int x, int y)
+    {
+        x = ( // c
+            y + 3);
+
+        var s = y switch
+                {
+                    1 =>
+                        3 + 4,
+                    _ => 0
+                };
+
+        return x + s;
+    }
+}
+```
+
+Example — the line continues a construct inside an expression, so it is indented from the line of that construct: the operand inside an element of a collection expression from the line of `(` in column 22:
+
+```csharp
+class C
+{
+    int M(int y)
+    {
+        int[] z = [
+                      1,
+                      ( // c
+        y + 2)
+                  ];
+
+        return z.Length;
+    }
+}
+```
+
+```csharp
+class C
+{
+    int M(int y)
+    {
+        int[] z = [
+                      1,
+                      ( // c
+                          y + 2)
+                  ];
+
+        return z.Length;
+    }
+}
+```
+
+Example — the condition of a `case` label's `when` clause, wrapped behind `when`, continues the label, which starts on the line of `case`, so it is indented one level deeper than `case`:
+
+```csharp
+class C
+{
+    void M(int value)
+    {
+        switch (value)
+        {
+            case 1 when
+            Check(value):
+                break;
+        }
+    }
+
+    bool Check(int v)
+    {
+        return v > 0;
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(int value)
+    {
+        switch (value)
+        {
+            case 1 when
+                Check(value):
+                break;
+        }
+    }
+
+    bool Check(int v)
+    {
+        return v > 0;
+    }
+}
+```
+
+Example — a first base type below the colon, a first type argument below `<`, and the right part of a qualified name below its `.`, each kept there by a comment, are continuation lines; the later base type aligns under the first:
+
+```csharp
+using System;
+using System.Collections.Generic;
+
+interface I1;
+
+interface I2;
+
+class C : // c
+I1,
+I2
+{
+    List< // c
+    int> P => null;
+
+    void N<T>()
+        where T : System. // c
+        IDisposable
+    {
+    }
+}
+```
+
+```csharp
+using System;
+using System.Collections.Generic;
+
+interface I1;
+
+interface I2;
+
+class C : // c
+    I1,
+    I2
+{
+    List< // c
+        int> P => null;
+
+    void N<T>()
+        where T : System. // c
+            IDisposable
+    {
+    }
+}
+```
+
+Example — a later declarator continues its declaration, also behind an `#endif`, in a field that stays whole, an event field, and a local declaration; the declarator in the disabled text keeps its column (FMT-INDENT-011):
+
+```csharp
+using System;
+
+class C
+{
+    /// <summary>
+    /// Q
+    /// </summary>
+    public int Q,
+    R;
+
+    public event Action A,
+#if X
+        B,
+#endif
+    D;
+
+    void M()
+    {
+        int a = 1,
+        b = 2;
+    }
+}
+```
+
+```csharp
+using System;
+
+class C
+{
+    /// <summary>
+    /// Q
+    /// </summary>
+    public int Q,
+        R;
+
+    public event Action A,
+#if X
+        B,
+#endif
+        D;
+
+    void M()
+    {
+        int a = 1,
+            b = 2;
+    }
+}
+```
+
+Example — the line of the interpolation in front of `x` begins inside the text of the verbatim string, which starts on the line of `var`, so `x` and the closing brace of the hole are indented from the line of `var`; the text of the string keeps its columns (FMT-INDENT-011):
+
+```csharp
+class C
+{
+    string M(int x)
+    {
+        var s = $@"line one
+      {
+        x
+        }";
+
+        return s;
+    }
+}
+```
+
+```csharp
+class C
+{
+    string M(int x)
+    {
+        var s = $@"line one
+      {
+            x
+            }";
+
+        return s;
+    }
+}
+```
+
+Example — the RH5302 fix formats the `&&` expression as a root of its own, and that root starts behind `var r = ` in column 16. The parenthesized expression that `x + 3)` continues starts on the root's first line, which begins with `var` in column 8 in the document, so `x + 3) > 0` is indented to column 12 by the fix, as by whole-document formatting, and not to column 20, four columns right of the root's first token. The `&&` aligns with its left operand (FMT-INDENT-018):
+
+```csharp
+class C
+{
+    bool M(int x, bool y)
+    {
+        var r = ( // c
+        x + 3) > 0 &&
+        y;
+
+        return r;
+    }
+}
+```
+
+```csharp
+class C
+{
+    bool M(int x, bool y)
+    {
+        var r = ( // c
+            x + 3) > 0
+                && y;
+
+        return r;
+    }
+}
+```
+
+The RH5308 fix of `var s = ( // c⏎x + 3) > 0 ? 1 :⏎2;` gives `x + 3) > 0` column 12 in the same way, with `? 1` and `: 2;` in column 20 (FMT-INDENT-020).
+
+Example — lines that block indentation places by their scope are not continuations and keep their columns: the attribute lists of a member and the token behind them, a label and its statement, `else`, and the `while` of a `do` statement:
+
+```csharp
+class C
+{
+    [System.Obsolete]
+    [System.CLSCompliant(false)]
+    public void M(int x)
+    {
+        L:
+        x++;
+
+        if (x > 0)
+        {
+        }
+        else
+        {
+        }
+
+        do
+        {
+        }
+        while (x < 0);
+    }
+}
+```
+
+is left unchanged.
+
+### FMT-INDENT-035 — Query clauses align with the query's first token
+
+When a clause of a query expression starts a line — a `from`, `let`, `where`, `join`, `orderby`, `select`, or `group` clause, or the `into` of a query continuation —, the formatter MUST indent it to the column of the first token of the query expression the clause belongs to, inside a list element as anywhere else. The clauses behind an `into` belong to the query expression that holds the continuation. A line inside a clause that starts at another token of the clause is a continuation line of that clause (FMT-INDENT-034).
+
+Why: The clauses of one query read as a column under `from`, which is how a query is read top to bottom; the statement's column would put them left of the query they belong to, and one level deeper than the statement would put them in no relation to `from`. Inside a list element the clauses already aligned with the query's first token, and a query outside a list element has no reason to look different.
+
+Example:
+
+```csharp
+using System.Linq;
+
+class C
+{
+    void M(int[] arr, int[] brr)
+    {
+        var q = from x in arr
+        let y = x
+        where y > 0
+        select y;
+        var r = from x in arr
+        join b in brr on x
+        equals b
+        select x into z
+        select z;
+    }
+}
+```
+
+```csharp
+using System.Linq;
+
+class C
+{
+    void M(int[] arr, int[] brr)
+    {
+        var q = from x in arr
+                let y = x
+                where y > 0
+                select y;
+        var r = from x in arr
+                join b in brr on x
+                    equals b
+                select x into z
+                select z;
+    }
+}
+```
+
+### FMT-INDENT-036 — A first base type kept below the colon takes the column behind the colon
+
+Status: Retired in the change that added it — a first base type that a comment keeps below the base list's colon stays a continuation line (FMT-INDENT-034), and the later base types align under it (FMT-INDENT-016). RH5043 reports every comment inside a base list, so the class is rare, and it keeps the continuation indent rather than a column of its own.
+
+### FMT-INDENT-037 — A first element kept below its opening bracket aligns behind the bracket
+
+Status: Retired in the change that added it — a first element that a comment keeps below the opening bracket of an attribute list, a type argument list, a type parameter list, or a function-pointer parameter list stays a continuation line (FMT-INDENT-034), or, inside an element of a list that FMT-INDENT-013 places, keeps that column; the later elements align under it (FMT-INDENT-015). RH5044 and RH5046 report every comment inside these lists, so the class is rare, and it keeps the continuation indent rather than a column of its own.
+
+### FMT-INDENT-038 — A line inside a qualified name is indented one level deeper than the name
+
+Status: Retired in the change that added it — a line that a comment keeps inside a qualified name stays a continuation line (FMT-INDENT-034), or, inside an element of a list that FMT-INDENT-013 places, keeps that column. The comment is rare, and a column measured from the name would also have moved qualified names wrapped without any comment — in a cast, a `typeof`, a `default`, a using alias, a namespace name — which no requirement or issue asks to change.

@@ -5,13 +5,13 @@
 | ID prefix | FMT-STRUCT |
 | Status | Active |
 | Code owners | `StructuralTransformPhase`, `ConfigurableStructuralTransforms`, `ControlFlowBraceTransform`, `ExpressionBodiedMethodTransform`, `ExpressionBodiedConstructorTransform`, `ExpressionBodiedOperatorTransform`, `ExpressionBodiedConversionTransform`, `ExpressionBodiedFinalizerTransform`, `ExpressionBodiedLocalFunctionTransform`, `ExpressionBodiedTransformUtilities`, `ExpressionBodyToBlockConverter`, `AccessorExpressionBodyTransform`, `GetOnlyMemberExpressionBodyTransform`, `EmptyTypeDeclarationSemicolonTransform`, `EnumTrailingCommaRemovalTransform`, `InitializerTrailingCommaRemovalTransform`, `TrailingCommaRemovalUtilities`, `FieldDeclarationSplitTransform`, `AttributeListSplitTransform`, `AttributeListMergeTransform`, `AttributeListShapeUtilities` |
-| Uses | FMT-BREAK-013, FMT-BREAK-014, FMT-BREAK-027, FMT-BREAK-032, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-003, FMT-PIPE-004, FMT-PIPE-008, FMT-PIPE-011, FMT-PIPE-013, FMT-PIPE-021, FMT-PIPE-029, FMT-PIPE-034, FMT-SPACE-003, FMT-SPACE-004, FMT-SPACE-008, FMT-SPACE-012, FMT-SPACE-017, FMT-UNSUP-004, FMT-UNSUP-009, FMT-UNSUP-010, FMT-UNSUP-012, FMT-UNSUP-013, SHARED-ATTR-013, SHARED-BODY-001, SHARED-DOC-004 |
+| Uses | FMT-BREAK-013, FMT-BREAK-014, FMT-BREAK-027, FMT-BREAK-032, FMT-BREAK-041, FMT-BREAK-046, FMT-INDENT-034, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-003, FMT-PIPE-004, FMT-PIPE-008, FMT-PIPE-011, FMT-PIPE-013, FMT-PIPE-021, FMT-PIPE-029, FMT-PIPE-034, FMT-SPACE-003, FMT-SPACE-004, FMT-SPACE-008, FMT-SPACE-012, FMT-SPACE-017, FMT-UNSUP-004, FMT-UNSUP-009, FMT-UNSUP-010, FMT-UNSUP-012, FMT-UNSUP-013, FMT-UNSUP-023, SHARED-ATTR-013, SHARED-BODY-001, SHARED-DIAG-010, SHARED-DOC-004, SHARED-GETONLY-007, SHARED-TRAIL-004 |
 
 This spec covers the phase that rewrites syntax shape before any layout is decided, right after the tabs in whitespace are replaced (FMT-PIPE-001): braces for `if`/`else` bodies, block bodies for expression-bodied functions, expression bodies for simple accessors and get-only members, semicolon declarations for empty types, removal of trailing commas, one field per declaration, one attribute per list on declarations (FMT-STRUCT-028), and the merge of attribute lists that name one target (FMT-STRUCT-029). Every rewrite produces equivalent code (FMT-PIPE-003) and is refused for a construct whose comments, directives, or disabled text it could not carry over (FMT-PIPE-002). The RH7101 code fix splits a field by formatting it with its type as context (FMT-PIPE-029), so the field split, laid out by the phases after this one, is also that fix's output.
 
 ## Non-goals
 
-- Line breaks, spacing, and indentation of the rewritten code, apart from the separators and the field split's layout that FMT-STRUCT-026 names. The phase only builds the new shape; later phases lay it out (FMT-PIPE-001).
+- Line breaks, spacing, and indentation of the rewritten code, apart from the separators and the field split's layout that FMT-STRUCT-026 names. The phase only builds the new shape; later phases lay it out (FMT-PIPE-001). Where FMT-BREAK-044 forbids a line break — inside an interpolation of a non-verbatim interpolated string before C# 11 — the brace transform braces no `if` or `else` body in such an interpolation that holds a documentation comment, and any other transform that would write one there leaves that construct as written; that requirement states this phase's part and takes precedence over the requirements of this spec.
 - Braces for `while`, `for`, `foreach`, `using`, `lock`, `fixed`, and `do` bodies. The phase braces `if` and `else` bodies only; other unbraced bodies are left as they are.
 - Braces for switch sections — FMT-SWITCH owns them.
 - Expression-bodied properties, indexers, accessors, and lambdas. They are never turned into block bodies.
@@ -108,9 +108,9 @@ class C
 
 ### FMT-STRUCT-003 — A body with directives is not braced
 
-The formatter MUST NOT brace an `if` or `else` body whose leading or trailing trivia contains a preprocessor directive or disabled text.
+The formatter MUST NOT brace an `if` or `else` body whose leading or trailing trivia contains a preprocessor directive or disabled text. It MUST NOT brace a body either when a conditional directive (`#if`, `#elif`, `#else`, `#endif`) stands inside it — between two of its tokens, in the leading trivia of a token of the body other than its first — and the directive's group does not lie wholly inside the body. A conditional group that lies wholly inside the body does not block bracing; the braces enclose it. A `#region` or `#endregion` inside the body stands inside a member, so the formatter refuses the input as a whole before it braces anything (FMT-UNSUP-023).
 
-Why: Bracing rebuilds the body's surrounding trivia from its comments only. A directive there would be dropped or end up on the wrong side of a brace, which changes what compiles under which configuration.
+Why: Bracing rebuilds the body's surrounding trivia from its comments only. A directive there would be dropped or end up on the wrong side of a brace, which changes what compiles under which configuration. A group that starts inside the body and ends behind it would hold the closing brace in one branch only, so a build that compiles another branch would lose that brace and fail (FMT-PIPE-003, FMT-STRUCT-024).
 
 Example:
 
@@ -130,6 +130,62 @@ class C
 ```
 
 is left unchanged.
+
+Example — a conditional group that starts inside the body and ends behind it:
+
+```csharp
+class C
+{
+    void M(bool a, int b)
+    {
+        if (a)
+            M(a,
+#if !X
+              b);
+#else
+              0);
+#endif
+    }
+}
+```
+
+The `if` body is not braced. The same body with the group closed inside it is braced:
+
+```csharp
+class C
+{
+    void M(bool a, int b)
+    {
+        if (a)
+            M(a,
+#if !X
+              b
+#else
+              0
+#endif
+              );
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(bool a, int b)
+    {
+        if (a)
+        {
+            M(a,
+#if !X
+              b
+#else
+              0
+#endif
+              );
+        }
+    }
+}
+```
 
 ### FMT-STRUCT-004 — Expression-bodied methods and local functions get a block body
 
@@ -255,9 +311,9 @@ class C
 
 ### FMT-STRUCT-006 — The converted body keeps the expression's trivia
 
-When the formatter converts an expression body under FMT-STRUCT-004 or FMT-STRUCT-005, an expression written on the line after the arrow MUST join the created `return` keyword, a comment between the expression and the semicolon MUST stay in front of the statement's semicolon, and a comment or directive in the trivia of the removed semicolon MUST be carried into the block rather than dropped. The layout of the comments the converted body carries is kept as FMT-PIPE-013 states. A comment, a directive, or disabled text between the token in front of the arrow and the arrow, or between the arrow and the expression, is a shape the formatter refuses as a whole (FMT-UNSUP-013, FMT-UNSUP-012), so the conversion never meets one: the arrow it removes carries whitespace and line breaks at most.
+When the formatter converts an expression body under FMT-STRUCT-004 or FMT-STRUCT-005, an expression written on a later line than the arrow MUST join the created `return` keyword, also when blank lines stand between the arrow and the expression, a comment between the expression and the semicolon MUST stay in front of the statement's semicolon, and a comment or directive in the trivia of the removed semicolon MUST be carried into the block rather than dropped. The layout of the comments the converted body carries is kept as FMT-PIPE-013 states. A comment, a directive, or disabled text between the token in front of the arrow and the arrow, or between the arrow and the expression, is a shape the formatter refuses as a whole (FMT-UNSUP-013, FMT-UNSUP-012), so the conversion never meets one: the arrow it removes carries whitespace and line breaks at most.
 
-Why: The arrow and the semicolon disappear, so whatever trivia they carried needs a new owner. The line break after the arrow is layout only and has no meaning inside a `return` statement; a comment does, and FMT-PIPE-002 forbids losing it. A comment in front of the arrow or behind it had no single owner: the new opening brace, the line in front of the created statement, and the place behind `return` each needed a case of their own, and a comment on the arrow's line ended up directly in front of the brace, so the formatter refuses both places instead (FMT-UNSUP-012, FMT-UNSUP-013). A comment that describes the body belongs above the member.
+Why: The arrow and the semicolon disappear, so whatever trivia they carried needs a new owner. The line break after the arrow is layout only and has no meaning inside a `return` statement, and a blank line there separates nothing, so the join does not depend on it — the line-break phase joins every `return` and its value across line breaks and blank lines alike (FMT-BREAK-041); for a body converted to an expression statement the blank line disappears as well. A comment does carry meaning, and FMT-PIPE-002 forbids losing it. A comment in front of the arrow or behind it had no single owner: the new opening brace, the line in front of the created statement, and the place behind `return` each needed a case of their own, and a comment on the arrow's line ended up directly in front of the brace, so the formatter refuses both places instead (FMT-UNSUP-012, FMT-UNSUP-013). A comment that describes the body belongs above the member.
 
 Example:
 
@@ -268,6 +324,10 @@ class C
 
     int Other() =>
         Compute(1, 2);
+
+    int Third() =>
+
+        3;
 }
 ```
 
@@ -283,14 +343,19 @@ class C
     {
         return Compute(1, 2);
     }
+
+    int Third()
+    {
+        return 3;
+    }
 }
 ```
 
 ### FMT-STRUCT-007 — Directives that cannot survive keep the expression body
 
-The formatter MUST keep the expression body of a member covered by FMT-STRUCT-004 or FMT-STRUCT-005 when a conditional directive in the span from the arrow to the semicolon has its partner outside that span, or when a `#region` or `#endregion` lies in that span. A balanced conditional group, or another directive between the expression and the semicolon, MUST NOT block the conversion; it travels inside the created statement. A directive or disabled text in front of the arrow or between the arrow and the expression is a shape the formatter refuses as a whole (FMT-UNSUP-013, FMT-UNSUP-012), so the conversion never meets one.
+The formatter MUST keep the expression body of a member covered by FMT-STRUCT-004 or FMT-STRUCT-005 when a conditional directive in the span from the arrow to the semicolon has its partner outside that span, or when a `#region` or `#endregion` lies in that span. A balanced conditional group, or another directive between the expression and the semicolon, MUST NOT block the conversion; it travels inside the created statement. A directive or disabled text in front of the arrow or between the arrow and the expression is a shape the formatter refuses as a whole (FMT-UNSUP-013, FMT-UNSUP-012), so the conversion never meets one. A `#region` or `#endregion` in the span from the arrow to the semicolon stands behind the member's first token, inside the member, so the formatter refuses the input as a whole before it converts anything (FMT-UNSUP-023): the formatter never meets the region clause, which stays because the analyzer rules decide by it (SHARED-BODY-001).
 
-Why: Splitting a conditional group orphans the half that stays behind, and a region cannot keep both endpoints in place while the span is rebuilt. The decision is `ExpressionBodyRewriteUtilities.BlocksRewrite` in `Reihitsu.Core`, which the analyzer rules of FMT-STRUCT-004 and FMT-STRUCT-005 consult too, so an analyzer never reports a member whose fix would be refused; it also holds the case of a directive between the arrow and the expression, and of a `#region` or `#endregion` in the arrow's leading trivia, which those rules do not report (SHARED-BODY-001), although the formatter refuses the input before it converts anything.
+Why: Splitting a conditional group orphans the half that stays behind, and a region cannot keep both endpoints in place while the span is rebuilt. The decision is `ExpressionBodyRewriteUtilities.BlocksRewrite` in `Reihitsu.Core`, which the analyzer rules of FMT-STRUCT-004 and FMT-STRUCT-005 consult too, so an analyzer never reports a member whose fix would be refused; it also holds the case of a directive between the arrow and the expression, and of a `#region` or `#endregion` in the arrow's leading trivia, which those rules do not report (SHARED-BODY-001), although the formatter refuses the input before it converts anything; the same holds for a region directive anywhere in the span, which the formatter refuses as one inside a member (FMT-UNSUP-023), and for which the analyzer rules still decide by this predicate, so they do not report a member whose region the conversion would split.
 
 Example — a balanced group between the expression and the semicolon does not block the conversion:
 
@@ -314,7 +379,7 @@ class C
 #if DEBUG
         + 1
 #endif
-        ;
+            ;
     }
 }
 ```
@@ -567,9 +632,9 @@ class C
 
 ### FMT-STRUCT-013 — Directives that cannot survive keep the accessor block
 
-The formatter MUST keep an accessor's block when a conditional directive inside the block has its partner outside it, or when a `#region` or `#endregion` lies anywhere in the block. A balanced conditional group wholly inside the expression MUST NOT block the conversion.
+The formatter MUST keep an accessor's block when a conditional directive inside the block has its partner outside it, or when a `#region` or `#endregion` lies anywhere in the block. A balanced conditional group wholly inside the expression MUST NOT block the conversion. A region directive in an accessor's block stands inside the property or indexer, behind its first token, so the formatter refuses the input as a whole before it converts anything (FMT-UNSUP-023): the formatter never meets the region clause, which stays because the get-only member rules decide by the same predicate which getter blocks this requirement keeps (SHARED-GETONLY-007).
 
-Why: These are the hazards of FMT-STRUCT-007 in the opposite direction. Removing the braces would orphan half of a conditional group, and a region cannot keep both endpoints in place while the accessor is rebuilt.
+Why: These are the hazards of FMT-STRUCT-007 in the opposite direction. Removing the braces would orphan half of a conditional group, and a region cannot keep both endpoints in place while the accessor is rebuilt. The formatter refuses a region inside a member before this phase runs, but the decision is shared with the get-only member rules, which analyze the code without that refusal; stating the region clause here keeps their report and the formatter's conversion one decision.
 
 Example:
 
@@ -748,9 +813,9 @@ Why: Accessor and get-only member shapes are a separate decision a code fix did 
 
 ### FMT-STRUCT-017 — Empty types use a semicolon declaration
 
-The formatter MUST replace the empty brace body of a class, struct, or interface with a semicolon from C# 12 on, of a record class from C# 9 on, of a record struct from C# 10 on, and of a union declaration from C# 15 on. An empty enum MUST keep its braces.
+The formatter MUST replace the empty brace body of a class, struct, or interface with a semicolon from C# 12 on, of a record class from C# 9 on, of a record struct from C# 10 on, and of a union declaration from C# 15 on, also when a semicolon follows the closing brace. Such a semicolon MUST be removed with the braces, so the declaration ends with exactly one semicolon; a comment that followed it on its line MUST follow the new semicolon. An empty enum MUST keep its braces.
 
-Why: `class C;` says "no members" without two lines of braces; the analyzer rules RH5412 to RH5416 and RH5418 report the braced form. Each kind is gated by the version that allows its semicolon form (FMT-PIPE-008); an enum has no such form. A union declaration has a semicolon form from the version that introduces it, C# 15, and its case-type list already says what the type holds, so an empty body adds nothing to it either.
+Why: `class C;` says "no members" without two lines of braces; the analyzer rules RH5412 to RH5416 and RH5418 report the braced form. Each kind is gated by the version that allows its semicolon form (FMT-PIPE-008); an enum has no such form. A semicolon behind the closing brace leaves the body in place — the compiler accepts it as the declaration's end — and behind the new semicolon it would be a second one, which does not compile. A union declaration has a semicolon form from the version that introduces it, C# 15, and its case-type list already says what the type holds, so an empty body adds nothing to it either.
 
 Example:
 
@@ -817,9 +882,38 @@ union V<T>(T, string)
 
 FMT-STRUCT-018 keeps the braces of a union whose empty body holds a comment or a directive, as it keeps a class's.
 
+Example — a semicolon behind the closing brace:
+
+```csharp
+class A
+{
+};
+
+class B { };
+
+class C
+{
+}
+;
+
+class D
+{
+}; // note
+```
+
+```csharp
+class A;
+
+class B;
+
+class C;
+
+class D; // note
+```
+
 ### FMT-STRUCT-018 — An empty body with trivia keeps its braces
 
-The formatter MUST keep the braces of an empty type declaration when anything other than whitespace and line breaks lies after the declaration header, before or after the opening brace, or before the closing brace.
+The formatter MUST keep the braces of an empty type declaration when anything other than whitespace and line breaks lies after the declaration header, before or after the opening brace, before the closing brace, or between the closing brace and a semicolon that follows it. The semicolon then stays behind the closing brace.
 
 Why: The braces are the only place such a comment or directive can stay; removing them would delete it. The decision is `EmptyTypeDeclarationSemicolonAnalysisUtilities.CanConvertSafely` in `Reihitsu.Core`, which the analyzer code fixes use too.
 
@@ -840,15 +934,19 @@ class Directive
 #if DEBUG
 #endif
 }
+
+class Behind
+{
+} /* note */;
 ```
 
 is left unchanged.
 
 ### FMT-STRUCT-019 — Enums have no trailing comma
 
-The formatter MUST remove the comma after the last member of an enum and keep the comma's trivia, such as a trailing comment, on the last member. The comma's trivia is its leading and its trailing trivia: a comment written on the last member's line in front of the comma stays behind the last member whichever token's trivia carries it — the last member's trailing trivia, as for `/* c */` and for every comment in the documentation mode `None`, or the comma's leading trivia, as for a `/** */` comment in the documentation modes `Parse` and `Diagnose`, where the parser puts no documentation comment into trailing trivia. It MUST keep the comma when a conditional directive lies between it and the closing brace.
+The formatter MUST remove the comma after the last member of an enum and keep the comma's trivia, such as a trailing comment, on the last member. The comma's trivia is its leading and its trailing trivia: a comment written on the last member's line in front of the comma stays behind the last member whichever token's trivia carries it — the last member's trailing trivia, as for `/* c */` and for every comment in the documentation mode `None`, or the comma's leading trivia, as for a `/** */` comment in the documentation modes `Parse` and `Diagnose`, where the parser puts no documentation comment into trailing trivia. It MUST keep the comma when a conditional directive lies between it and the closing brace. This holds for every kind of conditional directive, also where the only ones in that gap are `#elif`, `#else`, and `#endif` and the trailing-comma code fix removes the comma (SHARED-TRAIL-004): the formatter keeps it there, so formatting does not clear that diagnostic, and neither does a code fix that formats a node holding the list through the formatter.
 
-Why: The analyzer rule RH5409 reports the trailing comma; without it, the last member reads as the end of the list. A conditional directive in that gap means a different member may be last in another configuration, where the comma is still needed.
+Why: The analyzer rule RH5409 reports the trailing comma; without it, the last member reads as the end of the list. A conditional directive in that gap means a different member may be last in another configuration, where the comma is still needed. The formatter keeps the comma in front of every conditional directive by the maintainer's decision, also where the trailing-comma fix shows from the kinds of the directives that no build needs it. SHARED-DIAG-010 does not cover the trailing-comma rules: their fix removes the comma from the text itself and does not lay the code out as the formatter does, so the rules report a comma that the formatter keeps, and their fix removes it.
 
 Example:
 
@@ -870,6 +968,16 @@ enum Mode
     A,
 #if DEBUG
     B,
+#endif
+}
+
+enum Level
+{
+    Low,
+#if DEBUG
+    Trace,
+#else
+    High,
 #endif
 }
 ```
@@ -894,7 +1002,19 @@ enum Mode
     B,
 #endif
 }
+
+enum Level
+{
+    Low,
+#if DEBUG
+    Trace,
+#else
+    High,
+#endif
+}
 ```
+
+In a build that does not define `DEBUG`, the comma behind `A` in `Mode` stands in front of an `#if` and the comma behind `High` in `Level` in front of an `#endif`; the formatter keeps both, although the RH5409 code fix removes the one behind `High` (SHARED-TRAIL-004).
 
 Example — in the documentation mode `Parse`, `/** largest */` is the comma's leading trivia and `/* largest */` the last member's trailing trivia; both stay behind the last member:
 
@@ -1018,7 +1138,7 @@ class C
 }
 ```
 
-Example — line breaks inside and behind the head are repeated in every field, behind the type and between two modifiers; a line break behind a `,` is not. The same output holds under CRLF line endings and for the RH7101 code fix (FMT-PIPE-029); the column of a line that starts with a declarator or a modifier is the indentation phase's, shown here as today's output:
+Example — line breaks inside and behind the head are repeated in every field, behind the type and between two modifiers; a line break behind a `,` is not. The same output holds under CRLF line endings and for the RH7101 code fix (FMT-PIPE-029); a line that starts with a declarator is a continuation line of its field, one level deeper than the field's first line (FMT-INDENT-034), and the repeated line break between two modifiers is joined in every field, as in a field written alone (FMT-BREAK-041):
 
 ```csharp
 using System;
@@ -1045,14 +1165,12 @@ using System.Collections.Generic;
 class C
 {
     private Dictionary<string, List<int>>
-    _map1;
+        _map1;
     private Dictionary<string, List<int>>
-    _map2 = new();
+        _map2 = new();
 
-    private static
-    readonly int _g = 1;
-    private static
-    readonly int _h;
+    private static readonly int _g = 1;
+    private static readonly int _h;
 
     [NonSerialized]
     private int _x;
@@ -1473,7 +1591,7 @@ When the formatter removes a trailing comma under FMT-STRUCT-019 or FMT-STRUCT-0
 
 Why: A line break already ends the last element's line, so a comment behind it starts a new line, and in the text that line belongs to the closing brace (FMT-PIPE-021). Joining it to the last element's line would move a comment between lines, and behind a `//` comment it is not possible at all. The closing brace's leading comment is then laid out like any other comment in front of a closing brace, in one pass, which is what a second pass gives today.
 
-Example:
+Example — the array initializer spans several lines, so its braces take lines of their own as well (FMT-BREAK-046):
 
 ```csharp
 enum E { A,
@@ -1501,7 +1619,9 @@ enum E
 
 class C
 {
-    int[] _a = new[] { 1,
+    int[] _a = new[]
+               {
+                   1,
                    2
 
                    // comma

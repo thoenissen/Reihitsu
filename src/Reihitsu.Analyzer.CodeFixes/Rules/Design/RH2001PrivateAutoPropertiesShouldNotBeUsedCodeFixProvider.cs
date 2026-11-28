@@ -72,7 +72,9 @@ public class RH2001PrivateAutoPropertiesShouldNotBeUsedCodeFixProvider : Reihits
     }
 
     /// <summary>
-    /// Renames the annotated property to its backing field name when the name actually changes
+    /// Renames the annotated property to its backing field name when the name actually changes. Before the rename, the
+    /// name of every anonymous-object member that takes its name from a reference to the property is written explicitly,
+    /// so the member keeps its name (RH2001-012, SHARED-CASING-015)
     /// </summary>
     /// <param name="document">Document holding the annotated property</param>
     /// <param name="node">Original property declaration used to compute the field name</param>
@@ -90,9 +92,24 @@ public class RH2001PrivateAutoPropertiesShouldNotBeUsedCodeFixProvider : Reihits
 
         var symbol = await GetAnnotatedPropertySymbolAsync(document, propertyAnnotation, cancellationToken).ConfigureAwait(false);
 
-        return symbol == null
-                   ? solution
-                   : await Renamer.RenameSymbolAsync(solution, symbol, default, fieldName, cancellationToken).ConfigureAwait(false);
+        if (symbol == null)
+        {
+            return solution;
+        }
+
+        var namedSolution = await CasingAnonymousMemberUtilities.NameAnonymousObjectMembersAsync(solution, symbol, cancellationToken).ConfigureAwait(false);
+
+        if (namedSolution != solution)
+        {
+            symbol = await GetAnnotatedPropertySymbolAsync(namedSolution.GetDocument(document.Id), propertyAnnotation, cancellationToken).ConfigureAwait(false);
+
+            if (symbol == null)
+            {
+                return solution;
+            }
+        }
+
+        return await Renamer.RenameSymbolAsync(namedSolution, symbol, default, fieldName, cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -127,7 +144,7 @@ public class RH2001PrivateAutoPropertiesShouldNotBeUsedCodeFixProvider : Reihits
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>
     /// <see langword="true"/> if the rename changes a binding, rewrites a reference to another symbol, or renames an
-    /// inferred anonymous-object member or tuple element, or its result cannot be checked
+    /// inferred tuple element, or its result cannot be checked
     /// </returns>
     /// <remarks>
     /// The check runs the rename and compares, in every document that can refer to the property, the references spelled
@@ -137,9 +154,10 @@ public class RH2001PrivateAutoPropertiesShouldNotBeUsedCodeFixProvider : Reihits
     /// binds to the renamed property disappears from the references to that symbol, and a renamed reference to the
     /// property that binds to another symbol adds one. A reference to the property that the renamer qualifies with
     /// <c>this.</c> or its type binds to the renamed property and is not compared, so the fix stays offered for it. The
-    /// references include the <c>cref</c> names of documentation comments. A reference to the property that gives an
-    /// anonymous-object member, or a tuple element whose tuple keeps that name in its type, its inferred name withholds the
-    /// fix, because the rename renames that member as well
+    /// references include the <c>cref</c> names of documentation comments. A reference to the property that gives a tuple
+    /// element whose tuple keeps that name in its type its inferred name withholds the fix, because the rename renames that
+    /// element as well. An anonymous-object member that takes its name from a reference to the property does not withhold
+    /// the fix: the rename writes the member's name first (RH2001-012)
     /// </remarks>
     private static async Task<bool> RenameChangesBindingAsync(Document document, PropertyDeclarationSyntax node, CancellationToken cancellationToken)
     {
@@ -170,7 +188,7 @@ public class RH2001PrivateAutoPropertiesShouldNotBeUsedCodeFixProvider : Reihits
 
         foreach (var documentId in ExcludedCodeUtilities.GetReferringDocuments(renamedSolution, renamedSymbol).Select(static referringDocument => referringDocument.Id))
         {
-            if (await GivesInferredMemberNameAsync(originalSolution.GetDocument(documentId), originalSymbol, cancellationToken).ConfigureAwait(false))
+            if (await GivesInferredTupleElementNameAsync(originalSolution.GetDocument(documentId), originalSymbol, cancellationToken).ConfigureAwait(false))
             {
                 return true;
             }
@@ -188,14 +206,14 @@ public class RH2001PrivateAutoPropertiesShouldNotBeUsedCodeFixProvider : Reihits
     }
 
     /// <summary>
-    /// Checks whether a reference to the property gives an anonymous-object member without <c>Name =</c>, or a tuple
-    /// element without <c>Name:</c> whose tuple keeps that name in its type where it is used, its inferred name
+    /// Checks whether a reference to the property gives a tuple element without <c>Name:</c> whose tuple keeps that name in
+    /// its type where it is used its inferred name
     /// </summary>
     /// <param name="document">Document</param>
     /// <param name="property">Property before the rename</param>
     /// <param name="cancellationToken">Cancellation token</param>
-    /// <returns><see langword="true"/> if a member or element takes its inferred name from a reference to the property</returns>
-    private static async Task<bool> GivesInferredMemberNameAsync(Document document, IPropertySymbol property, CancellationToken cancellationToken)
+    /// <returns><see langword="true"/> if an element takes its inferred name from a reference to the property</returns>
+    private static async Task<bool> GivesInferredTupleElementNameAsync(Document document, IPropertySymbol property, CancellationToken cancellationToken)
     {
         var root = document == null
                        ? null
@@ -208,19 +226,12 @@ public class RH2001PrivateAutoPropertiesShouldNotBeUsedCodeFixProvider : Reihits
 
         var semanticModel = await document.GetSemanticModelAsync(cancellationToken).ConfigureAwait(false);
 
-        foreach (var expression in root.DescendantNodes().Select(static node => node switch
-                                                                                {
-                                                                                    AnonymousObjectMemberDeclaratorSyntax { NameEquals: null } declarator => declarator.Expression,
-                                                                                    ArgumentSyntax { NameColon: null, Parent: TupleExpressionSyntax } argument => argument.Expression,
-                                                                                    _ => null
-                                                                                }))
+        foreach (var argument in root.DescendantNodes().OfType<ArgumentSyntax>().Where(static argument => argument is { NameColon: null, Parent: TupleExpressionSyntax }))
         {
-            if (expression != null
-                && SyntaxFacts.TryGetInferredMemberName(expression) == property.Name
-                && expression.DescendantNodesAndSelf().OfType<IdentifierNameSyntax>().LastOrDefault() is { } name
+            if (SyntaxFacts.TryGetInferredMemberName(argument.Expression) == property.Name
+                && argument.Expression.DescendantNodesAndSelf().OfType<IdentifierNameSyntax>().LastOrDefault() is { } name
                 && SymbolEqualityComparer.Default.Equals(semanticModel?.GetSymbolInfo(name, cancellationToken).Symbol, property)
-                && (expression.Parent is not ArgumentSyntax argument
-                    || TupleTypeKeepsElementName(semanticModel, argument, property.Name, cancellationToken)))
+                && TupleTypeKeepsElementName(semanticModel, argument, property.Name, cancellationToken))
             {
                 return true;
             }
@@ -424,11 +435,12 @@ public class RH2001PrivateAutoPropertiesShouldNotBeUsedCodeFixProvider : Reihits
     /// The field keeps the property's leading and trailing trivia, its modifiers, its type, and its initializer. When
     /// the fix adds <see langword="readonly"/>, it writes the modifiers in the order of RH7105 through
     /// <see cref="ModifierOrderingUtilities.TryWriteModifiersInOrder"/>: the leading trivia stays in front of the new first
-    /// modifier, the modifiers stand on one line, a comment or directive between them keeps its place, and the
-    /// conversion is withheld when a reordered modifier would cross one (RH2001-004, RH2001-009). A conditional
-    /// directive between the modifiers or in front of the type withholds the conversion in any case (RH2001-009), and
-    /// one in front of the first modifier, or behind a property without an initializer, unless its group wraps whole
-    /// members (RH2001-010). The field gets a new
+    /// modifier, and the modifiers stand on one line. A comment between the modifiers or between the last modifier and
+    /// the type withholds the conversion when a reordered modifier would cross it (RH2001-004), and a directive or
+    /// disabled text there withholds it in any case, because the field would hold it behind a modifier (RH2001-009,
+    /// SHARED-FIX-010). A conditional directive in front of the type of a property without a modifier withholds it too
+    /// (RH2001-009), and so does one in front of the first modifier, or behind a property without an initializer,
+    /// whatever its group holds (RH2001-010). The field gets a new
     /// name, a new <c>;</c>, and no accessor list, so the trivia of the property's name, of its accessor list, of its
     /// <c>;</c>, and in front of the initializer's <c>=</c> is not carried over. When that trivia holds a comment or a
     /// directive, the field would lose it, and the conversion is withheld (RH2001-007, SHARED-FIX-003)
@@ -439,10 +451,7 @@ public class RH2001PrivateAutoPropertiesShouldNotBeUsedCodeFixProvider : Reihits
 
         if (IsSupportedPropertyShape(node) == false
             || HasConditionalDirectiveBetweenModifiers(node)
-            || (node.Modifiers.Count > 0
-                && OrderingDeclarationUtilities.ConditionalGroupsWrapWholeMembers(node.Modifiers[0]) == false)
-            || (node.Initializer == null
-                && OrderingDeclarationUtilities.ConditionalGroupsWrapWholeMembers(node.GetLastToken().GetNextToken()) == false))
+            || HasConditionalDirectiveNextToTheProperty(node))
         {
             return false;
         }
@@ -496,7 +505,23 @@ public class RH2001PrivateAutoPropertiesShouldNotBeUsedCodeFixProvider : Reihits
                    .Skip(1)
                    .SelectMany(modifier => modifier.LeadingTrivia)
                    .Concat(node.Type.GetLeadingTrivia())
-                   .Any(trivia => trivia.Kind() is SyntaxKind.IfDirectiveTrivia or SyntaxKind.ElifDirectiveTrivia or SyntaxKind.ElseDirectiveTrivia or SyntaxKind.EndIfDirectiveTrivia);
+                   .Any(SyntaxTriviaUtilities.IsConditionalDirective);
+    }
+
+    /// <summary>
+    /// Determines whether an <c>#if</c>, <c>#elif</c>, <c>#else</c>, or <c>#endif</c> stands in front of the first
+    /// modifier, or, for a property without an initializer, in front of the token behind the property. Another build
+    /// configuration can compile a modifier there, or an initializer behind the property, so the conversion is withheld
+    /// whatever the group holds (RH2001-010)
+    /// </summary>
+    /// <param name="node">Property declaration</param>
+    /// <returns><see langword="true"/> if such a directive stands in front of the first modifier or behind the property</returns>
+    private static bool HasConditionalDirectiveNextToTheProperty(PropertyDeclarationSyntax node)
+    {
+        return (node.Modifiers.Count > 0
+                && node.Modifiers[0].LeadingTrivia.Any(SyntaxTriviaUtilities.IsConditionalDirective))
+               || (node.Initializer == null
+                   && node.GetLastToken().GetNextToken().LeadingTrivia.Any(SyntaxTriviaUtilities.IsConditionalDirective));
     }
 
     /// <summary>
@@ -688,7 +713,7 @@ public class RH2001PrivateAutoPropertiesShouldNotBeUsedCodeFixProvider : Reihits
     /// <inheritdoc/>
     public sealed override FixAllProvider GetFixAllProvider()
     {
-        return WellKnownFixAllProviders.BatchFixer;
+        return DocumentOrderFixAllProvider.CreateSolutionScoped(new RH2001PrivateAutoPropertiesShouldNotBeUsedAnalyzer(), CodeFixResources.RH2001Title);
     }
 
     #endregion // CodeFixProvider

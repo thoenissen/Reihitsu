@@ -15,7 +15,7 @@ using Reihitsu.Formatter.Pipeline.LineBreaks.Utilities;
 namespace Reihitsu.Formatter.Pipeline.LineBreaks.Rewriter;
 
 /// <summary>
-/// Applies line-break rules for argument and parameter lists
+/// Applies line-break rules for argument and parameter lists, and for the base list of a type
 /// </summary>
 internal sealed class LineBreakListRewriter : CSharpSyntaxRewriter
 {
@@ -75,7 +75,8 @@ internal sealed class LineBreakListRewriter : CSharpSyntaxRewriter
     /// Collapses a parameter-list opener — the opening parenthesis, or the opening bracket of an indexer's parameter list
     /// (FMT-BREAK-011) — when the owning declaration contains the previous token whose trailing trivia owns the line
     /// break. This is the single collapse policy for every parameter-list owner covered by
-    /// <c>RH5105OpeningParenthesisMustBeOnDeclarationLineAnalyzer</c>'s <c>ParameterListParentPolicy</c>, and for indexers:
+    /// <c>RH5105OpeningParenthesisMustBeOnDeclarationLineAnalyzer</c>'s <c>ParameterListParentPolicy</c>, for indexers, and
+    /// for a parenthesized lambda with an explicit return type (FMT-BREAK-045):
     /// unlike a policy scoped to the parameter list alone, resolving the previous token from the owning declaration
     /// reaches it even when a type-parameter list separates the declaration token from the opening parenthesis
     /// </summary>
@@ -630,6 +631,19 @@ internal sealed class LineBreakListRewriter : CSharpSyntaxRewriter
     }
 
     /// <inheritdoc/>
+    public override SyntaxNode VisitParenthesizedLambdaExpression(ParenthesizedLambdaExpressionSyntax node)
+    {
+        node = (ParenthesizedLambdaExpressionSyntax)base.VisitParenthesizedLambdaExpression(node);
+
+        // The opening parenthesis joins the line of an explicit return type (FMT-BREAK-045), also inside a list element,
+        // where ListElementInteriorJoinRewriter leaves this gap to this rewriter; without a return type, the gap in front of
+        // the parenthesis belongs to the requirements that own it (FMT-BREAK-011, FMT-BREAK-015, FMT-BREAK-041)
+        return node?.ReturnType == null
+                   ? node
+                   : CollapseOwnedOpenParenToDeclarationLine(node, node.ParameterList);
+    }
+
+    /// <inheritdoc/>
     public override SyntaxNode VisitArgumentList(ArgumentListSyntax node)
     {
         _cancellationToken.ThrowIfCancellationRequested();
@@ -645,6 +659,28 @@ internal sealed class LineBreakListRewriter : CSharpSyntaxRewriter
         node = LineBreakTriviaUtilities.CollapseSeparatorsToPreviousElementLine(node, static argumentList => argumentList.Arguments, _context.EndOfLine);
 
         return EnsureArgumentsOnSeparateLines(node, _context.EndOfLine);
+    }
+
+    /// <inheritdoc/>
+    /// <remarks>
+    /// The first base type joins the line of the base list's colon (FMT-BREAK-042), unless a comment, a directive, or
+    /// disabled text in that gap keeps it below the colon (FMT-BREAK-001), and every comma that starts a line moves behind the
+    /// base type in front of it (FMT-BREAK-038). The line breaks in front of the later base types stay as written
+    /// </remarks>
+    public override SyntaxNode VisitBaseList(BaseListSyntax node)
+    {
+        _cancellationToken.ThrowIfCancellationRequested();
+
+        node = (BaseListSyntax)base.VisitBaseList(node);
+
+        if (node == null)
+        {
+            return null;
+        }
+
+        node = CollapseFirstElementToSameLine(node, node.Types.Count > 0 ? node.Types[0].GetFirstToken() : default);
+
+        return LineBreakTriviaUtilities.CollapseSeparatorsToPreviousElementLine(node, static baseList => baseList.Types, _context.EndOfLine);
     }
 
     /// <inheritdoc/>

@@ -57,7 +57,7 @@ internal sealed class ControlFlowBraceTransform : CSharpSyntaxRewriter
     /// <param name="statement">The statement to inspect</param>
     /// <param name="nextToken">The token that follows the inserted closing brace, read from the original tree, whose leading trivia decides whether the closing brace needs a line break behind it; <see langword="default"/> when another inserted closing brace follows it</param>
     /// <param name="endOfLine">The end-of-line sequence of a separator line break</param>
-    /// <returns>The braced statement</returns>
+    /// <returns>The braced statement, or the statement as written when it is not wrapped</returns>
     private static StatementSyntax WrapWithBraces(StatementSyntax statement,
                                                   SyntaxToken nextToken,
                                                   string endOfLine)
@@ -95,7 +95,9 @@ internal sealed class ControlFlowBraceTransform : CSharpSyntaxRewriter
     /// Determines whether a statement gets braces. A block needs none. A preprocessor directive or disabled text in the
     /// statement's trivia would be discarded or end up on a line the directive does not own (what the wrap carries is
     /// owned by <c>BlockWrapTriviaUtilities</c>), silently changing which code compiles under which configuration, so
-    /// such a statement stays unbraced
+    /// such a statement stays unbraced. A conditional directive between two of the statement's tokens whose group does not
+    /// lie wholly inside the statement would leave the closing brace in one branch only, so such a statement stays
+    /// unbraced as well (FMT-STRUCT-003)
     /// </summary>
     /// <param name="statement">The statement</param>
     /// <returns><see langword="true"/> if the statement is wrapped in braces; otherwise, <see langword="false"/></returns>
@@ -103,7 +105,8 @@ internal sealed class ControlFlowBraceTransform : CSharpSyntaxRewriter
     {
         return statement is not null and not BlockSyntax
                && statement.GetLeadingTrivia().Any(SyntaxTriviaUtilities.IsDirectiveOrDisabledTextTrivia) == false
-               && statement.GetTrailingTrivia().Any(SyntaxTriviaUtilities.IsDirectiveOrDisabledTextTrivia) == false;
+               && statement.GetTrailingTrivia().Any(SyntaxTriviaUtilities.IsDirectiveOrDisabledTextTrivia) == false
+               && SyntaxTriviaUtilities.ContainsUnbalancedConditionalDirectives(statement, statement.Span) == false;
     }
 
     /// <summary>
@@ -150,6 +153,25 @@ internal sealed class ControlFlowBraceTransform : CSharpSyntaxRewriter
     }
 
     /// <summary>
+    /// Determines whether the bodies of an <c>if</c> statement stay unbraced because an interpolation that contains it
+    /// cannot hold a line break in the language version and holds a documentation comment anywhere between its braces
+    /// (FMT-BREAK-044). Such a comment can lead a token on the line, and the separator in front of it would be a line break
+    /// (FMT-STRUCT-026), so the whole interpolation is refused instead of deciding each brace. An interpolation that holds the
+    /// comment and stands inside one that cannot hold a line break counts as well, since that one holds the comment too
+    /// </summary>
+    /// <param name="ifStatement">The <c>if</c> statement of the original tree</param>
+    /// <param name="languageVersion">Effective language version the code is compiled with</param>
+    /// <returns><see langword="true"/> if the bodies stay unbraced; otherwise, <see langword="false"/></returns>
+    private static bool IsInSingleLineInterpolationWithDocumentationComment(IfStatementSyntax ifStatement, LanguageVersion languageVersion)
+    {
+        return StringInterpolationUtilities.IsInsideSingleLineInterpolation(ifStatement, languageVersion)
+               && ifStatement.Ancestors()
+                             .OfType<InterpolationSyntax>()
+                             .Any(interpolation => interpolation.DescendantTrivia().Any(SyntaxTriviaUtilities.IsDocumentationCommentTrivia)
+                                                   && StringInterpolationUtilities.IsInsideSingleLineInterpolation(interpolation, languageVersion));
+    }
+
+    /// <summary>
     /// Determines whether a comment, a directive, or disabled text is the first trivia on the line a leading trivia list
     /// starts on, in front of any line break
     /// </summary>
@@ -187,11 +209,20 @@ internal sealed class ControlFlowBraceTransform : CSharpSyntaxRewriter
                                 ? GetTokenBehindInsertedCloseBrace(node.Else.Statement)
                                 : default;
 
+        // The interpolations are read from the original tree as well; in an interpolation that cannot hold a line break and
+        // holds a documentation comment, no body is braced, at any depth (FMT-BREAK-044)
+        var keepsBodiesUnbraced = IsInSingleLineInterpolationWithDocumentationComment(node, _context.LanguageVersion);
+
         node = (IfStatementSyntax)base.VisitIfStatement(node);
 
         if (node == null)
         {
             return null;
+        }
+
+        if (keepsBodiesUnbraced)
+        {
+            return node;
         }
 
         node = node.WithStatement(WrapWithBraces(node.Statement, statementNextToken, _context.EndOfLine));

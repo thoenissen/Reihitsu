@@ -1,0 +1,1682 @@
+﻿using System;
+using System.Linq;
+using System.Threading.Tasks;
+
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+
+using Reihitsu.Analyzer.CodeFixes.Rules.Layout;
+using Reihitsu.Analyzer.Rules.Layout;
+using Reihitsu.Analyzer.Test.Base;
+
+namespace Reihitsu.Analyzer.Test.Formatting;
+
+/// <summary>
+/// Test methods for <see cref="RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzer"/> and <see cref="RH5417FunctionAndAccessorBodyBracesMustNotShareLineCodeFixProvider"/>
+/// </summary>
+[TestClass]
+public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzerTests : BatchCodeFixTestsBase<RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzer, RH5417FunctionAndAccessorBodyBracesMustNotShareLineCodeFixProvider>
+{
+    #region Constants
+
+    /// <summary>
+    /// Input of the SHARED-FIX-007 shared-line example's member <c>N</c>, which has its line to itself
+    /// </summary>
+    private const string MemberOnItsOwnLineTestCode = """
+                                                      class C
+                                                      {
+                                                          int _y;
+
+                                                          int N() {|RH5417:{|} return 1; }
+                                                      }
+                                                      """;
+
+    /// <summary>
+    /// Result of the SHARED-FIX-007 shared-line example's member <c>N</c>
+    /// </summary>
+    private const string MemberOnItsOwnLineFixedCode = """
+                                                       class C
+                                                       {
+                                                           int _y;
+
+                                                           int N()
+                                                           {
+                                                               return 1;
+                                                           }
+                                                       }
+                                                       """;
+
+    #endregion // Constants
+
+    #region Tests
+
+    /// <summary>
+    /// Verifies that the fix, which lays out its result through the formatter, is not offered in a file with a syntax error,
+    /// while the diagnostic is still reported, and that it is offered once the syntax error is gone
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-011")]
+    public async Task NoFixIsOfferedInAFileWithASyntaxError()
+    {
+        const string source = """
+                              public class C
+                              {
+                                  public void First() { }
+                                  public void Second() { }
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOfferedOnceASyntaxErrorIsAdded(source);
+    }
+
+    /// <summary>
+    /// Verifies that a member body written with Allman braces does not produce diagnostics
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5417-002")]
+    public async Task VerifyNoDiagnosticsWhenMethodBodyIsAllman()
+    {
+        const string testData = """
+                                public class C
+                                {
+                                    protected virtual void Write()
+                                    {
+                                    }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that an empty single-line method body is detected and fixed
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5417-001")]
+    [Requirement("RH5417-003")]
+    public async Task VerifyEmptyMethodBodyIsDetectedAndFixed()
+    {
+        const string testData = """
+                                public class C
+                                {
+                                    protected virtual void Write() {|#0:{|} }
+                                }
+                                """;
+        const string fixedData = """
+                                 public class C
+                                 {
+                                     protected virtual void Write()
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testData, fixedData, Diagnostics(RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
+    /// Verifies that a populated single-line method body is detected and fixed
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5417-001")]
+    [Requirement("RH5417-003")]
+    public async Task VerifyPopulatedMethodBodyIsDetectedAndFixed()
+    {
+        const string testData = """
+                                public class C
+                                {
+                                    public int GetValue() {|#0:{|} return 1; }
+                                }
+                                """;
+        const string fixedData = """
+                                 public class C
+                                 {
+                                     public int GetValue()
+                                     {
+                                         return 1;
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testData, fixedData, Diagnostics(RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
+    /// Verifies that a single-line constructor body is detected and fixed
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5417-001")]
+    [Requirement("RH5417-003")]
+    public async Task VerifyConstructorBodyIsDetectedAndFixed()
+    {
+        const string testData = """
+                                public class C
+                                {
+                                    public C() {|#0:{|} }
+                                }
+                                """;
+        const string fixedData = """
+                                 public class C
+                                 {
+                                     public C()
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testData, fixedData, Diagnostics(RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
+    /// Verifies that a single-line destructor body is detected and fixed
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5417-001")]
+    [Requirement("RH5417-003")]
+    public async Task VerifyDestructorBodyIsDetectedAndFixed()
+    {
+        const string testData = """
+                                public class C
+                                {
+                                    ~C() {|#0:{|} }
+                                }
+                                """;
+        const string fixedData = """
+                                 public class C
+                                 {
+                                     ~C()
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testData, fixedData, Diagnostics(RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
+    /// Verifies that a single-line operator body is detected
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5417-001")]
+    public async Task VerifyOperatorBodyIsDetected()
+    {
+        const string testData = """
+                                public class C
+                                {
+                                    public static C operator +(C a, C b) {|#0:{|} return a; }
+                                }
+                                """;
+
+        await Verify(testData, Diagnostics(RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
+    /// Verifies that a single-line conversion operator body is detected
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5417-001")]
+    public async Task VerifyConversionOperatorBodyIsDetected()
+    {
+        const string testData = """
+                                public class C
+                                {
+                                    public static explicit operator int(C c) {|#0:{|} return 0; }
+                                }
+                                """;
+
+        await Verify(testData, Diagnostics(RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
+    /// Verifies that a single-line property get accessor body is detected and fixed, exercising the code fix path that
+    /// formats the whole containing property when the diagnostic anchors on an accessor body
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5417-001")]
+    [Requirement("RH5417-003")]
+    public async Task VerifyPropertyGetAccessorBodyIsDetectedAndFixed()
+    {
+        const string testData = """
+                                public class C
+                                {
+                                    public int Value { get {|#0:{|} return 1; } }
+                                }
+                                """;
+        const string fixedData = """
+                                 public class C
+                                 {
+                                     public int Value
+                                     {
+                                         get
+                                         {
+                                             return 1;
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testData, fixedData, Diagnostics(RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
+    /// Verifies that a single-line property set accessor body is detected while an expression-bodied get accessor is ignored
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5417-001")]
+    [Requirement("RH5417-002")]
+    public async Task VerifyPropertySetAccessorBodyIsDetected()
+    {
+        const string testData = """
+                                public class C
+                                {
+                                    private int _value;
+
+                                    public int Value { get => _value; set {|#0:{|} _value = value; } }
+                                }
+                                """;
+
+        await Verify(testData, Diagnostics(RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
+    /// Verifies that a single-line indexer accessor body is detected
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5417-001")]
+    public async Task VerifyIndexerAccessorBodyIsDetected()
+    {
+        const string testData = """
+                                public class C
+                                {
+                                    public int this[int index] { get {|#0:{|} return index; } }
+                                }
+                                """;
+
+        await Verify(testData, Diagnostics(RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
+    /// Verifies that a single-line event accessor body is detected
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5417-001")]
+    [Requirement("RH5417-002")]
+    public async Task VerifyEventAccessorBodyIsDetected()
+    {
+        const string testData = """
+                                using System;
+
+                                public class C
+                                {
+                                    public event EventHandler E
+                                    {
+                                        add {|#0:{|} }
+                                        remove
+                                        {
+                                        }
+                                    }
+                                }
+                                """;
+
+        await Verify(testData, Diagnostics(RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
+    /// Verifies that an expression-bodied method does not produce diagnostics
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5417-002")]
+    public async Task VerifyExpressionBodiedMethodDoesNotProduceDiagnostics()
+    {
+        const string testData = """
+                                public class C
+                                {
+                                    public int GetValue() => 1;
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that an auto-property accessor list does not produce diagnostics
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5417-002")]
+    public async Task VerifyAutoPropertyDoesNotProduceDiagnostics()
+    {
+        const string testData = """
+                                public class C
+                                {
+                                    public int Value { get; set; }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that an expression-bodied property does not produce diagnostics
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5417-002")]
+    public async Task VerifyExpressionBodiedPropertyDoesNotProduceDiagnostics()
+    {
+        const string testData = """
+                                public class C
+                                {
+                                    public int Value => 1;
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that an expression-bodied accessor does not produce diagnostics
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5417-002")]
+    public async Task VerifyExpressionBodiedAccessorDoesNotProduceDiagnostics()
+    {
+        const string testData = """
+                                public class C
+                                {
+                                    private int _value;
+
+                                    public int Value
+                                    {
+                                        get => _value;
+                                        set => _value = value;
+                                    }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that a single-line local function body is detected
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5417-001")]
+    public async Task VerifySingleLineLocalFunctionProducesDiagnostic()
+    {
+        const string testData = """
+                                public class C
+                                {
+                                    public void Run()
+                                    {
+                                        void Local() {|#0:{|} }
+
+                                        Local();
+                                    }
+                                }
+                                """;
+
+        await Verify(testData, Diagnostics(RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
+    /// Verifies that lambda and anonymous-method function bodies are detected, including nested forms
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5417-001")]
+    public async Task VerifyLambdaAndAnonymousMethodBodiesProduceDiagnostics()
+    {
+        const string testData = """
+                                using System;
+
+                                public class C
+                                {
+                                    public void Run()
+                                    {
+                                        Action<int> simple = value => {|#0:{|} };
+                                        Action<int> parenthesized = (value) => {|#1:{|} };
+                                        Action anonymous = delegate {|#2:{|} };
+                                        Action nested = () => {|#3:{|} Action inner = () => {|#4:{|} }; };
+                                    }
+                                }
+                                """;
+
+        await Verify(testData, Diagnostics(RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzer.DiagnosticId, MessageFormat, 5));
+    }
+
+    /// <summary>
+    /// Verifies that catch blocks remain outside the function-and-accessor policy
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5417-002")]
+    public async Task VerifyCatchBodyDoesNotProduceDiagnostic()
+    {
+        const string testData = """
+                                public class C
+                                {
+                                    public void Run()
+                                    {
+                                        try
+                                        {
+                                        }
+                                        catch { }
+                                    }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that a single-line control-flow block is out of scope and does not produce diagnostics
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5417-002")]
+    public async Task VerifySingleLineControlFlowBlockDoesNotProduceDiagnostics()
+    {
+        const string testData = """
+                                public class C
+                                {
+                                    public void Run(bool flag)
+                                    {
+                                        if (flag) { return; }
+                                    }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that the code fix for block accessors written on one line places the second accessor on its own
+    /// line instead of leaving it behind the first accessor's closing brace
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5417-001")]
+    [Requirement("RH5417-003")]
+    public async Task VerifySingleLineBlockAccessorsAreFixedOntoSeparateLines()
+    {
+        const string testData = """
+                                public class C
+                                {
+                                    private int _x;
+
+                                    public int Value { get {|#0:{|} var a = _x; return a; } set {|#1:{|} _x = value; _x++; } }
+                                }
+                                """;
+        const string fixedData = """
+                                 public class C
+                                 {
+                                     private int _x;
+
+                                     public int Value
+                                     {
+                                         get
+                                         {
+                                             var a = _x;
+
+                                             return a;
+                                         }
+                                         set
+                                         {
+                                             _x = value;
+                                             _x++;
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testData, fixedData, Diagnostics(RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzer.DiagnosticId, MessageFormat, 2));
+    }
+
+    /// <summary>
+    /// Verifies the specification example of reported bodies: the one-line body of a constructor, a finalizer, a
+    /// method, an operator, a conversion operator, each accessor kind, a local function, both lambda forms, and an
+    /// anonymous method is reported on its opening brace, while the multi-line method holding them is not
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5417-001")]
+    public async Task VerifySpecificationExampleOfOneLineBodiesIsReported()
+    {
+        const string testData = """
+                                using System;
+
+                                class C
+                                {
+                                    int _x;
+
+                                    C() {|#0:{|} }
+
+                                    ~C() {|#1:{|} }
+
+                                    int M() {|#2:{|} return 1; }
+
+                                    public static C operator +(C a, C b) {|#3:{|} return a; }
+
+                                    public static explicit operator int(C c) {|#4:{|} return 0; }
+
+                                    int P { get {|#5:{|} return _x; } set {|#6:{|} _x = value; } }
+
+                                    int Q { get => _x; init {|#7:{|} _x = value; } }
+
+                                    event Action E { add {|#8:{|} } remove {|#9:{|} } }
+
+                                    void N()
+                                    {
+                                        void L() {|#10:{|} }
+
+                                        Action a = () => {|#11:{|} };
+                                        Action<int> b = x => {|#12:{|} };
+                                        Action c = delegate {|#13:{|} };
+                                    }
+                                }
+                                """;
+
+        await Verify(testData, Diagnostics(RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzer.DiagnosticId, MessageFormat, 14));
+    }
+
+    /// <summary>
+    /// Verifies the specification example of blocks that are not reported: an auto-property, an expression body, a
+    /// nested block, a statement block, a <see langword="catch"/> block, and a body whose opening brace is followed by
+    /// a comment and whose closing brace is on the next line
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5417-002")]
+    public async Task VerifySpecificationExampleOfOtherBlocksIsNotReported()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int P { get; set; }
+
+                                    int N() => 1;
+
+                                    void M(bool a)
+                                    {
+                                        { }
+                                        if (a) { return; }
+                                        try
+                                        {
+                                        }
+                                        catch { }
+                                    }
+
+                                    void O() { // c
+                                    }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies the specification example of the fix: the braces of a method body start their own lines with the
+    /// statement between them, a comment behind the opening brace stays on the brace's line, and an accessor's
+    /// braces start their own lines together with the braces of its accessor list
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5417-003")]
+    public async Task VerifySpecificationExampleOfBraceLayoutFix()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int _x;
+
+                                    int M() {|#0:{|} return 1; }
+
+                                    void N() {|#1:{|} /* c */ }
+
+                                    int P { get {|#2:{|} return _x; } }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     int _x;
+
+                                     int M()
+                                     {
+                                         return 1;
+                                     }
+
+                                     void N()
+                                     { /* c */
+                                     }
+
+                                     int P
+                                     {
+                                         get
+                                         {
+                                             return _x;
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testData, fixedData, Diagnostics(RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzer.DiagnosticId, MessageFormat, 3));
+    }
+
+    /// <summary>
+    /// Verifies that the fix writes the line breaks it inserts with the document's CRLF line ending
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5417-003")]
+    public async Task VerifyBraceLayoutFixWithCarriageReturnLineFeeds()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int M() { return 1; }
+                                }
+
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     int M()
+                                     {
+                                         return 1;
+                                     }
+                                 }
+
+                                 """;
+
+        var actual = await ApplyCodeFixAsync(NormalizeToCarriageReturnLineFeed(testData));
+
+        Assert.AreEqual(NormalizeToCarriageReturnLineFeed(fixedData), actual);
+    }
+
+    /// <summary>
+    /// Verifies that the one-line body of an operator is fixed
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5417-003")]
+    public async Task VerifyOperatorBodyIsFixed()
+    {
+        const string testData = """
+                                public class C
+                                {
+                                    public static C operator +(C a, C b) {|#0:{|} return a; }
+                                }
+                                """;
+        const string fixedData = """
+                                 public class C
+                                 {
+                                     public static C operator +(C a, C b)
+                                     {
+                                         return a;
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testData, fixedData, Diagnostics(RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
+    /// Verifies that the one-line body of a conversion operator is fixed
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5417-003")]
+    public async Task VerifyConversionOperatorBodyIsFixed()
+    {
+        const string testData = """
+                                public class C
+                                {
+                                    public static explicit operator int(C c) {|#0:{|} return 0; }
+                                }
+                                """;
+        const string fixedData = """
+                                 public class C
+                                 {
+                                     public static explicit operator int(C c)
+                                     {
+                                         return 0;
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testData, fixedData, Diagnostics(RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
+    /// Verifies that the one-line body of an indexer accessor is fixed together with the indexer's accessor list
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5417-003")]
+    public async Task VerifyIndexerAccessorBodyIsFixed()
+    {
+        const string testData = """
+                                public class C
+                                {
+                                    public int this[int index] { get {|#0:{|} return index; } }
+                                }
+                                """;
+        const string fixedData = """
+                                 public class C
+                                 {
+                                     public int this[int index]
+                                     {
+                                         get
+                                         {
+                                             return index;
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testData, fixedData, Diagnostics(RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
+    /// Verifies that the one-line bodies of both event accessors are fixed together with the event's accessor list
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5417-003")]
+    public async Task VerifyEventAccessorBodiesAreFixed()
+    {
+        const string testData = """
+                                using System;
+
+                                public class C
+                                {
+                                    public event Action E { add {|#0:{|} } remove {|#1:{|} } }
+                                }
+                                """;
+        const string fixedData = """
+                                 using System;
+
+                                 public class C
+                                 {
+                                     public event Action E
+                                     {
+                                         add
+                                         {
+                                         }
+                                         remove
+                                         {
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testData, fixedData, Diagnostics(RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzer.DiagnosticId, MessageFormat, 2));
+    }
+
+    /// <summary>
+    /// Verifies that the one-line body of an <see langword="init"/> accessor is fixed while it keeps its block body,
+    /// and that the expression body of its sibling accessor stays as it is
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5417-003")]
+    public async Task VerifyInitAccessorBodyIsFixedAndKeepsItsBlockBody()
+    {
+        const string testData = """
+                                public class C
+                                {
+                                    private int _x;
+
+                                    public int Q { get => _x; init {|#0:{|} _x = value; } }
+                                }
+                                """;
+        const string fixedData = """
+                                 public class C
+                                 {
+                                     private int _x;
+
+                                     public int Q
+                                     {
+                                         get => _x;
+                                         init
+                                         {
+                                             _x = value;
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testData, fixedData, Diagnostics(RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
+    /// Verifies the specification example of bodies without a fix: the one-line bodies of a local function, a lambda,
+    /// and an anonymous method are reported and no code fix is offered
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5417-004")]
+    public async Task VerifySpecificationExampleOfBodiesWithoutCodeFix()
+    {
+        const string testData = """
+                                using System;
+
+                                class C
+                                {
+                                    void M()
+                                    {
+                                        void L() {|#0:{|} }
+
+                                        Action a = () => {|#1:{|} };
+                                        Action c = delegate {|#2:{|} };
+                                    }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(testData,
+                                       test => test.ExpectedDiagnostics.AddRange(Diagnostics(RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzer.DiagnosticId, MessageFormat, 3)));
+    }
+
+    /// <summary>
+    /// Verifies that the one-line body of a simple lambda is reported and no code fix is offered
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5417-004")]
+    public async Task VerifySimpleLambdaBodyIsReportedWithoutCodeFix()
+    {
+        const string testData = """
+                                using System;
+
+                                class C
+                                {
+                                    void M()
+                                    {
+                                        Action<int> b = x => {|#0:{|} };
+                                    }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(testData,
+                                       test => test.ExpectedDiagnostics.AddRange(Diagnostics(RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzer.DiagnosticId, MessageFormat)));
+    }
+
+    /// <summary>
+    /// Verifies that the fix lays out the braces of a member that has its line to itself as the formatter does, and
+    /// keeps the blank line above the member
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-007")]
+    public async Task VerifyFixOfAMemberOnItsOwnLineKeepsTheBlankLineAbove()
+    {
+        await Verify(MemberOnItsOwnLineTestCode, MemberOnItsOwnLineFixedCode);
+
+        AssertFormattingChangesNothing(MemberOnItsOwnLineFixedCode);
+    }
+
+    /// <summary>
+    /// Verifies that the fix lays out the braces of a member that has its line to itself as the formatter does, and
+    /// keeps the blank line above the member, with CRLF line endings
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-007")]
+    public async Task VerifyFixOfAMemberOnItsOwnLineKeepsTheBlankLineAboveWithCarriageReturnLineFeed()
+    {
+        await Verify(NormalizeToCarriageReturnLineFeed(MemberOnItsOwnLineTestCode), NormalizeToCarriageReturnLineFeed(MemberOnItsOwnLineFixedCode));
+
+        AssertFormattingChangesNothing(NormalizeToCarriageReturnLineFeed(MemberOnItsOwnLineFixedCode));
+    }
+
+    /// <summary>
+    /// Verifies that the two line breaks the fix creates are LF in a document whose line breaks are all a lone
+    /// carriage return
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-008")]
+    public async Task FixWritesLineFeedInADocumentWhoseLineBreaksAreLoneCarriageReturns()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M() { }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void M()
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        var actual = await ApplyCodeFixAsync(NormalizeToCarriageReturnLineFeed(testData).Replace("\r\n", "\r", StringComparison.Ordinal));
+
+        // The fix creates the line breaks behind "void M()" and behind the opening brace. Only those are asserted to be
+        // LF; the layout is compared with every line break read as LF.
+        Assert.AreEqual(NormalizeToCarriageReturnLineFeed(fixedData).Replace("\r\n", "\n", StringComparison.Ordinal),
+                        actual.Replace("\r\n", "\n", StringComparison.Ordinal).Replace("\r", "\n", StringComparison.Ordinal));
+        Assert.Contains("    void M()\n    {\n    }", actual);
+    }
+
+    /// <summary>
+    /// Verifies that the fix of a one-line method body that holds a switch statement lays out every switch section and its
+    /// first statement on lines of their own, under LF and CRLF
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-BREAK-033")]
+    [Requirement("FMT-BREAK-035")]
+    public async Task VerifyFixOfABodyHoldingASwitchPutsEverySectionOnItsOwnLine()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int M(int x) {|RH5417:{|} switch (x) { case 1: return 1; case 2: return 2; } return 0; }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     int M(int x)
+                                     {
+                                         switch (x)
+                                         {
+                                             case 1:
+                                                 return 1;
+                                             case 2:
+                                                 return 2;
+                                         }
+
+                                         return 0;
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testData, fixedData);
+        await Verify(NormalizeToCarriageReturnLineFeed(testData), NormalizeToCarriageReturnLineFeed(fixedData));
+    }
+
+    /// <summary>
+    /// Verifies that the fix formats the method in a file whose header marks it as generated, when the analyzers analyze the
+    /// file because the generated-code heuristic is turned off, so the fix offered for the reported diagnostic changes the code
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-006")]
+    public async Task VerifyMethodBodyInAFileWithAGeneratedHeaderThatTheAnalyzersAnalyzeIsFixed()
+    {
+        const string testData = """
+                                // <auto-generated/>
+                                public class C
+                                {
+                                    public int GetValue() {|#0:{|} return 1; }
+                                }
+                                """;
+        const string fixedData = """
+                                 // <auto-generated/>
+                                 public class C
+                                 {
+                                     public int GetValue()
+                                     {
+                                         return 1;
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testData,
+                     fixedData,
+                     test =>
+                     {
+                         test.TestState.AnalyzerConfigFiles.Add(("/.globalconfig", "is_global = true\ngenerated_code = false\n"));
+                         test.FixedState.AnalyzerConfigFiles.Add(("/.globalconfig", "is_global = true\ngenerated_code = false\n"));
+                     },
+                     Diagnostics(RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
+    /// Verifies the one-line body of a lambda inside an interpolation of a non-verbatim interpolated string is not
+    /// reported when the code is compiled with C# 10, because the interpolation cannot contain a line break
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5417-005")]
+    public async Task LambdaBodyInsideAnInterpolationIsNotReportedBeforeCSharp11()
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    string M() => $"{((Func<int>)(() => { return 1; }))()}";
+                                }
+                                """;
+
+        await Verify(testCode, test => test.SolutionTransforms.Add((solution, projectId) => ApplyLanguageVersion(solution, projectId, LanguageVersion.CSharp10)));
+    }
+
+    /// <summary>
+    /// Verifies the one-line body of an anonymous method inside an interpolation of a non-verbatim interpolated string
+    /// is not reported when the code is compiled with C# 10
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5417-005")]
+    public async Task AnonymousMethodBodyInsideAnInterpolationIsNotReportedBeforeCSharp11()
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    string M() => $"{((Func<int>)delegate { return 1; })()}";
+                                }
+                                """;
+
+        await Verify(testCode, test => test.SolutionTransforms.Add((solution, projectId) => ApplyLanguageVersion(solution, projectId, LanguageVersion.CSharp10)));
+    }
+
+    /// <summary>
+    /// Verifies the one-line body of a lambda inside a verbatim interpolated string that stands in an interpolation of
+    /// a non-verbatim interpolated string is not reported when the code is compiled with C# 10
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5417-005")]
+    public async Task BodyInsideAVerbatimInterpolationNestedInAnInterpolationIsNotReportedBeforeCSharp11()
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    string M() => $"{$@"{((Func<int>)(() => { return 1; }))()}"}";
+                                }
+                                """;
+
+        await Verify(testCode, test => test.SolutionTransforms.Add((solution, projectId) => ApplyLanguageVersion(solution, projectId, LanguageVersion.CSharp10)));
+    }
+
+    /// <summary>
+    /// Verifies the one-line body of a lambda inside a non-verbatim interpolated string that stands in an interpolation
+    /// of a verbatim interpolated string is not reported when the code is compiled with C# 10
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5417-005")]
+    public async Task BodyInsideAnInterpolationNestedInAVerbatimInterpolationIsNotReportedBeforeCSharp11()
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    string M() => $@"{$"{((Func<int>)(() => { return 1; }))()}"}";
+                                }
+                                """;
+
+        await Verify(testCode, test => test.SolutionTransforms.Add((solution, projectId) => ApplyLanguageVersion(solution, projectId, LanguageVersion.CSharp10)));
+    }
+
+    /// <summary>
+    /// Verifies the one-line body of a lambda inside an interpolation of a non-verbatim interpolated string is reported
+    /// when the code is compiled with C# 11
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5417-005")]
+    public async Task LambdaBodyInsideAnInterpolationIsReportedFromCSharp11()
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    string M() => $"{((Func<int>)(() => {|RH5417:{|} return 1; }))()}";
+                                }
+                                """;
+
+        await Verify(testCode, test => test.SolutionTransforms.Add((solution, projectId) => ApplyLanguageVersion(solution, projectId, LanguageVersion.CSharp11)));
+    }
+
+    /// <summary>
+    /// Verifies the one-line body of a lambda inside a verbatim interpolated string that stands in an interpolation of
+    /// a non-verbatim interpolated string is reported when the code is compiled with C# 11
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5417-005")]
+    public async Task BodyInsideAVerbatimInterpolationNestedInAnInterpolationIsReportedFromCSharp11()
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    string M() => $"{$@"{((Func<int>)(() => {|RH5417:{|} return 1; }))()}"}";
+                                }
+                                """;
+
+        await Verify(testCode, test => test.SolutionTransforms.Add((solution, projectId) => ApplyLanguageVersion(solution, projectId, LanguageVersion.CSharp11)));
+    }
+
+    /// <summary>
+    /// Verifies the one-line body of a lambda inside an interpolation of a verbatim interpolated string written
+    /// <c>$@</c> is reported when the code is compiled with C# 10, because its interpolations accept line breaks
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5417-005")]
+    public async Task LambdaBodyInsideAVerbatimInterpolationIsReportedBeforeCSharp11()
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    string M() => $@"{((Func<int>)(() => {|RH5417:{|} return 1; }))()}";
+                                }
+                                """;
+
+        await Verify(testCode, test => test.SolutionTransforms.Add((solution, projectId) => ApplyLanguageVersion(solution, projectId, LanguageVersion.CSharp10)));
+    }
+
+    /// <summary>
+    /// Verifies the one-line body of a lambda inside an interpolation of a verbatim interpolated string written
+    /// <c>@$</c> is reported when the code is compiled with C# 10
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5417-005")]
+    public async Task LambdaBodyInsideAnAtDollarVerbatimInterpolationIsReportedBeforeCSharp11()
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    string M() => @$"{((Func<int>)(() => {|RH5417:{|} return 1; }))()}";
+                                }
+                                """;
+
+        await Verify(testCode, test => test.SolutionTransforms.Add((solution, projectId) => ApplyLanguageVersion(solution, projectId, LanguageVersion.CSharp10)));
+    }
+
+    /// <summary>
+    /// Verifies the one-line body of a lambda that holds a non-verbatim interpolated string, outside its interpolations, is
+    /// reported when the code is compiled with C# 10, because the body itself does not stand inside an interpolation
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5417-005")]
+    public async Task LambdaBodyHoldingAnInterpolatedStringIsReportedBeforeCSharp11()
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    string M() => ((Func<string>)(() => {|RH5417:{|} return $"{1}"; }))();
+                                }
+                                """;
+
+        await Verify(testCode, test => test.SolutionTransforms.Add((solution, projectId) => ApplyLanguageVersion(solution, projectId, LanguageVersion.CSharp10)));
+    }
+
+    /// <summary>
+    /// Verifies the SHARED-FIX-007 example: a member that shares its line with the fixed member gets a line of its own,
+    /// and the fixed member that shares its line with an earlier member starts on the next line, without blank lines, under
+    /// LF and CRLF
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-007")]
+    public async Task FixGivesTheFixedMemberAndTheMemberOnItsLineLinesOfTheirOwn()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M() {|RH5417:{|} } int _x;
+
+                                    int _y; void P() {|RH5417:{|} }
+
+                                    int N() {|RH5417:{|} return 1; }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void M()
+                                     {
+                                     }
+                                     int _x;
+
+                                     int _y;
+                                     void P()
+                                     {
+                                     }
+
+                                     int N()
+                                     {
+                                         return 1;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyUnderBothLineEndings(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies that two methods on one line are each moved to lines of their own, with their braces in the column of the
+    /// members, under LF and CRLF
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-007")]
+    public async Task FixPutsTwoMethodsOnOneLineOnLinesOfTheirOwn()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M() {|RH5417:{|} } void N() {|RH5417:{|} }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void M()
+                                     {
+                                     }
+                                     void N()
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifyUnderBothLineEndings(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: when the line of the fixed member begins with the header of a type written
+    /// on one line, the fix does not separate the member behind it, and lays out the body from the member's column,
+    /// under LF and CRLF
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5417-003")]
+    public async Task FixLeavesTheMembersOnTheLinesOfAMemberOfATypeWrittenOnOneLine()
+    {
+        const string testCode = """
+                                namespace N
+                                {
+                                    class C { void M() {|RH5417:{|} } int _x; }
+                                }
+                                """;
+        const string fixedCode = """
+                                 namespace N
+                                 {
+                                     class C { void M()
+                                               {
+                                               } int _x; }
+                                 }
+                                 """;
+
+        await VerifyUnderBothLineEndings(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies that when the line of the fixed member begins with the header of a type written on one line, the fix
+    /// does not separate the member in front of it, and lays out the body from the member's column, under LF and CRLF
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5417-003")]
+    public async Task FixLeavesTheMemberInFrontOnTheLineOfAMemberOfATypeWrittenOnOneLine()
+    {
+        const string testCode = """
+                                using System;
+
+                                class C { int _x; void M() {|RH5417:{|} } }
+                                """;
+        const string fixedCode = """
+                                 using System;
+
+                                 class C { int _x; void M()
+                                                   {
+                                                   } }
+                                 """;
+
+        await VerifyUnderBothLineEndings(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies that a member behind the fixed member, separated from it by a comment on their line, stays behind the
+    /// comment on the line of the closing brace, under LF and CRLF
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task FixKeepsACommentBetweenTheFixedMemberAndTheMemberBehindItAndDoesNotSeparateThem()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M() {|RH5417:{|} } /* c */ int _x;
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void M()
+                                     {
+                                     } /* c */ int _x;
+                                 }
+                                 """;
+
+        await VerifyUnderBothLineEndings(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies that the fixed member, separated from the member in front of it by a comment on their line, stays
+    /// behind the comment, and its body is laid out from its column, under LF and CRLF
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task FixKeepsACommentBetweenTheMemberInFrontAndTheFixedMemberAndDoesNotSeparateThem()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    int _y; /* c */ void P() {|RH5417:{|} }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     int _y; /* c */ void P()
+                                                     {
+                                                     }
+                                 }
+                                 """;
+
+        await VerifyUnderBothLineEndings(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies that when the line of the fixed member begins with the continuation of a sibling's wrapped initializer,
+    /// the fix does not separate the member from the sibling, and lays out the body from the member's column, under LF
+    /// and CRLF
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5417-003")]
+    public async Task FixLeavesTheMemberOnALineThatBeginsWithTheContinuationOfASiblingsInitializer()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    int _a = Compute(1,
+                                                     2); void M() {|RH5417:{|} }
+
+                                    static int Compute(int a, int b) => a;
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     int _a = Compute(1,
+                                                      2); void M()
+                                                          {
+                                                          }
+
+                                     static int Compute(int a, int b) => a;
+                                 }
+                                 """;
+
+        await VerifyUnderBothLineEndings(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies that when the line of the fixed member begins with a statement inside a sibling's body, the fix does not
+    /// separate the member from the sibling's closing brace, and lays out the body from the member's column, under LF
+    /// and CRLF
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5417-003")]
+    public async Task FixLeavesTheMemberOnALineThatBeginsWithAStatementOfASiblingsBody()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void A()
+                                    {
+                                        A(); } void M() {|RH5417:{|} }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void A()
+                                     {
+                                         A(); } void M()
+                                                {
+                                                }
+                                 }
+                                 """;
+
+        await VerifyUnderBothLineEndings(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies that when the line of the fixed member begins with the closing line of a sibling's verbatim string, the
+    /// fix does not separate the member from the sibling, and the result is the one the fix gave before the shared-line
+    /// separation existed, under LF and CRLF
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5417-003")]
+    public async Task FixLeavesTheMemberOnALineThatBeginsWithTheClosingLineOfASiblingsVerbatimString()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    string _s = @"a
+                                b"; void M() {|RH5417:{|} }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     string _s = @"a
+                                 b"; void M()
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifyUnderBothLineEndings(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies that when the line of the fixed member begins with the tail of the member's own multi-line comment, the
+    /// fix does not separate the member behind it, and the result is the one the fix gave before the shared-line
+    /// separation existed, under LF and CRLF
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5417-003")]
+    public async Task FixLeavesTheMemberBehindOnALineThatBeginsWithTheTailOfAMultiLineComment()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    /* a
+                                       b */ void M() {|RH5417:{|} } int _y;
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     /* a
+                                        b */ void M()
+                                     {
+                                     } int _y;
+                                 }
+                                 """;
+
+        await VerifyUnderBothLineEndings(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies that when the fixed member is the first token of its line behind a comment that starts on that line, the
+    /// fix still gives the member behind it a line of its own in the column of the line, under LF and CRLF
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5417-003")]
+    [Requirement("SHARED-FIX-007")]
+    public async Task FixSeparatesTheMemberBehindWhenTheFixedMemberBeginsItsLineBehindAComment()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    /* c */ void M() {|RH5417:{|} } int _y;
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     /* c */ void M()
+                                     {
+                                     }
+                                     int _y;
+                                 }
+                                 """;
+
+        await VerifyUnderBothLineEndings(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies that no blank line is inserted above a comment that leads the method whose body the fix lays out, where
+    /// formatting the document would insert one
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-006")]
+    public async Task VerifyFixInsertsNoBlankLineAboveCommentThatLeadsTheMember(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int _a;
+                                    // c
+                                    void M() {|RH5417:{|} M(); }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     int _a;
+                                     // c
+                                     void M()
+                                     {
+                                         M();
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the diagnostics marked in the source and the fix result under LF and under CRLF
+    /// </summary>
+    /// <param name="testCode">The source with markup and LF line endings</param>
+    /// <param name="fixedCode">The fixed source with LF line endings</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifyUnderBothLineEndings(string testCode, string fixedCode)
+    {
+        await Verify(testCode, fixedCode);
+        await Verify(NormalizeToCarriageReturnLineFeed(testCode), NormalizeToCarriageReturnLineFeed(fixedCode));
+    }
+
+    #endregion // Tests
+
+    #region Methods
+
+    /// <summary>
+    /// Sets the language version of the test project
+    /// </summary>
+    /// <param name="solution">Solution</param>
+    /// <param name="projectId">Project ID</param>
+    /// <param name="languageVersion">Language version</param>
+    /// <returns>The solution with the language version applied to the project</returns>
+    private static Solution ApplyLanguageVersion(Solution solution, ProjectId projectId, LanguageVersion languageVersion)
+    {
+        return solution.GetProject(projectId)?.ParseOptions is CSharpParseOptions parseOptions
+                   ? solution.WithProjectParseOptions(projectId, parseOptions.WithLanguageVersion(languageVersion))
+                   : solution;
+    }
+
+    #endregion // Methods
+
+    #region BatchCodeFixTestsBase
+
+    /// <inheritdoc/>
+    protected override FixAllScenario GetFixAllScenario()
+    {
+        const string testCode = """
+                                public class C
+                                {
+                                    public void First() {|#0:{|} }
+                                    public void Second() {|#1:{|} }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 public class C
+                                 {
+                                     public void First()
+                                     {
+                                     }
+                                     public void Second()
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        // Both bodies resolve to their own distinct member declaration, so the two fixes reformat unrelated nodes;
+        // the members are adjacent with no blank line between them, exercising the batch fixer's handling of
+        // closely spaced but non-overlapping replacements
+        return new FixAllScenario(testCode,
+                                  fixedCode,
+                                  Diagnostics(RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzer.DiagnosticId, MessageFormat, 2));
+    }
+
+    #endregion // BatchCodeFixTestsBase
+}

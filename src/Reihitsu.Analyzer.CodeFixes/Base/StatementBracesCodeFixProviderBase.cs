@@ -115,6 +115,13 @@ public abstract class StatementBracesCodeFixProviderBase : ReihitsuCodeFixProvid
             return false;
         }
 
+        // The opening brace in front of the body's first token and the closing brace behind its last token would split
+        // a directive pair: one directive inside the body, its partner outside it (SHARED-BRACE-003, SHARED-FIX-003)
+        if (SyntaxTriviaUtilities.SplitsDirectivePair(root, firstToken.SpanStart, lastToken.Span.End))
+        {
+            return false;
+        }
+
         var trailingTrivia = lastToken.TrailingTrivia;
         var trailingLineBreakIndex = trailingTrivia.IndexOf(SyntaxKind.EndOfLineTrivia);
         var bodyLineEnd = trailingTrivia.Take(trailingLineBreakIndex < 0 ? trailingTrivia.Count : trailingLineBreakIndex)
