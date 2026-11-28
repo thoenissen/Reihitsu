@@ -34,4 +34,5 @@
 
 - Last step finished: test implementer (01, 31c35d8; 3 tests red by design until the table moves; new `MarkdownLinkTests`). Lane check: confirmed tooling.
 - Implementer done (02, 3fb446f/cd75663/dbdaf74/9965a83), lane confirmed tooling.
-- Next: cleaner.
+- Cleaner clean (03, 4c3fedd).
+- Next: spec checker.
