@@ -1,6 +1,6 @@
 # Reihitsu — Agent Instructions
 
-These are the repository instructions for every agent and every contributor. Agent-specific files such as `CLAUDE.md` import this file and add only what applies to that one agent; anything that holds regardless of which agent runs belongs here.
+These are the repository instructions for every agent and every contributor. Agent-specific files such as `CLAUDE.md` import this file and add only what applies to that one agent; anything that holds regardless of which agent runs belongs here or in one of the files that *Reads tied to conditions* names.
 
 ## Build, test, and lint
 
