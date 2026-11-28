@@ -1,28 +1,6 @@
-# Roadmap 1.6.0 – 1.11.0
+# Roadmap 1.7.0 – 1.11.0
 
 Condensed from the Phase 6 roadmap (decided by the maintainer 2026-11-16, additions through 2026-11-21) and its themes T1–T16. Open issue lists checked against GitHub on 2026-11-21. Notation: `(OQ)` = needs an output question; `→` = runs after. Run lists are the planned order; `start` and `batch` re-derive the real graph against `main`. Long-term, no release: #122 (Visual Studio extension, vNext).
-
-## 1.6.0 — continuation columns, #1759 follow-ups, naming (milestone 14, 41 open)
-
-Theme: T12 continuation columns and indentation; T2 rest (SHARED-DIAG-008 follow-ups, directive guards in fixes); T8 naming and casing; #1566, #975.
-
-Runs, in order:
-- **After the v1.5.0 tag:** `#1880` alone — the build passes the root `reihitsu.json` to the analyzers once `binaries/` knows the `design` section (the repository's production-type limit 500 is otherwise checked only by the self-hosting test).
-- **Formatter/IndentationPhase, first:** `#953` with `#1852` `#1896` `#1818` (the general continuation rule; decides #1567 option B, #955 part 1 and #1645 option B in 1.7.0). Everything formatter-side below waits on it.
-- **Formatter/hole and lambda lines (OQ):** `#1566 #1568 #1698 #1567` → after #953.
-- **Formatter/list and pattern columns (one OQ round):** `#1633 #1634 #1647 #1685 #1542 #1929` → after #953.
-- **Formatter/precheck (declared, change of its own):** `#1926` → after the list and pattern columns run (`indentation.md`).
-- **Analyzer/RH5202:** `#1925` (decided A).
-- **Tooling:** `#1924` (trace headers; no predecessors). Comma-first shapes of #1542/#1633 stay as written (they follow #1739 in 1.10.0).
-- **Formatter/indentation small + docs:** `#1399 #1432 #1722 #1400 #1607`; `#1472` (written review only, docs lane) rides alongside.
-- **Analyzer/SHARED-DIAG-008 follow-ups (OQ):** `#1240 #1275 #1591 #1836`.
-- **Code fixes/directive guards (OQ):** `#1668 #1589 #970 #1837` (#970 must stay a cheap check).
-- **Analyzer/casing derivation:** `#971 #1072 #1451 #1434` (new ID for #1434) → `#1771` (needs escalation 9 before building).
-- **Analyzer/naming scope:** `#1085 #1086 #1087 #1088 #1089 #1090` (#1087 with #1088).
-- **Tests:** `#1912` (message literals in tests).
-- **CLI:** `#975` (small bug, no shared files; joins any start-now set).
-
-Known dependencies: registry files (`*.resx`, rulesets, spec index) make the analyzer runs with new IDs (#1434) sequential with any other run that adds a rule.
 
 ## 1.7.0 — line-break ownership, clarity/design rule scope (milestone 15, 46 open)
 
