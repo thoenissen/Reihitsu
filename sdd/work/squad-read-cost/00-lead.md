@@ -46,4 +46,5 @@
 - Spec checker repair: consistent (08, cb377c2). main 6bb4a8a, build green.
 - Auditor (09, 49c2301) on cb377c2: 13 findings (7 medium, 6 low). Repair round 2 started (decisions 11–14).
 - Repair 2: 10 test impl (ce2e3e4), 11 implementer (6ea0b00), 12 spec author (0757cb4, status follow-up).
-- Next: cleaner → spec checker → auditor (repair only) → validator.
+- Repair 2: 13 cleaner clean (d9130b5), 14 spec checker consistent (aa91850).
+- Next: auditor on repair 2 (audited base cb377c2, head aa91850), then validator.
