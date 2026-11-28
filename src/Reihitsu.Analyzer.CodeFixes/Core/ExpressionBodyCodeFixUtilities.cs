@@ -6,7 +6,6 @@ using System.Threading.Tasks;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
-using Microsoft.CodeAnalysis.Text;
 
 using Reihitsu.Core;
 
@@ -67,9 +66,10 @@ internal static class ExpressionBodyCodeFixUtilities
     }
 
     /// <summary>
-    /// Determines whether the braces of the block body would split a directive pair (SHARED-BODY-005): a directive inside
-    /// the span from the expression's first token through the semicolon whose partner, or a directive of its kind, stands
-    /// outside that span. The formatter converts such a member regardless (FMT-STRUCT-007), so the fix checks it itself
+    /// Determines whether the braces of the block body would split a directive pair (SHARED-BODY-005, SHARED-FIX-003): the
+    /// opening brace takes the place of the arrow in front of the expression's first token and the closing brace the place
+    /// of the semicolon, so a directive between them whose partner stands outside them is split from it. The formatter
+    /// converts such a member regardless (FMT-STRUCT-007), so the fix checks it itself
     /// </summary>
     /// <param name="root">Syntax root of the document that contains <paramref name="member"/></param>
     /// <param name="member">Member or local function that owns the expression body</param>
@@ -92,7 +92,7 @@ internal static class ExpressionBodyCodeFixUtilities
                       ? expressionBody.Span.End
                       : semicolonToken.Span.End;
 
-        return SyntaxTriviaUtilities.ContainsDirectiveWithPartnerOutside(root, TextSpan.FromBounds(expressionBody.Expression.SpanStart, end));
+        return SyntaxTriviaUtilities.SplitsDirectivePair(root, expressionBody.Expression.SpanStart, end);
     }
 
     /// <summary>

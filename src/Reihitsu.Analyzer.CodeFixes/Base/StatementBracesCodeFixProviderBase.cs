@@ -115,9 +115,9 @@ public abstract class StatementBracesCodeFixProviderBase : ReihitsuCodeFixProvid
             return false;
         }
 
-        // A directive inside the body whose partner, or a directive of its kind, stands outside it, so that a new brace
-        // would stand between them (SHARED-BRACE-003)
-        if (SyntaxTriviaUtilities.ContainsDirectiveWithPartnerOutside(root, TextSpan.FromBounds(firstToken.SpanStart, lastToken.Span.End)))
+        // The opening brace in front of the body's first token and the closing brace behind its last token would split
+        // a directive pair: one directive inside the body, its partner outside it (SHARED-BRACE-003, SHARED-FIX-003)
+        if (SyntaxTriviaUtilities.SplitsDirectivePair(root, firstToken.SpanStart, lastToken.Span.End))
         {
             return false;
         }
