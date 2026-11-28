@@ -25,5 +25,5 @@ None yet.
 
 ## State
 
-- Last step finished: cleaner (74576a1).
-- Next: spec checker.
+- Last step finished: spec checker (9a71f1c), no findings.
+- Next: auditor.
