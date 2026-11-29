@@ -14,6 +14,7 @@
 ## Maintainer answers
 
 1. (Before claim, escalation 8) The prompt named #968 and #1338, which share no mechanism. Maintainer chose **A**: split; run #968 in this session, #1338 later in a run of its own. #1338 is not part of this run.
+2. (Batch 1, shape questions from 01-spec-author.md) Maintainer answered **1A, 2A, 3A**: 1A — all four rules (RH7102, RH7103, RH7109, RH7110) group a member without a modifier by the accessibility the language gives it (private in class/struct/record/record struct/union, public in interface); the RH7110 rule page loses its 'ignored' sentence. 2A — RH7103 compares a static constructor with every instance constructor regardless of accessibility; RH7110 never compares a static constructor. 3A — explicit interface implementations take part in neither rule's comparison, as today.
 
 ## Decisions taken
 
@@ -30,5 +31,5 @@
 
 ## Worklist / next step
 
-- 01 spec author: shape question (3 output questions). Asked as batch 1 (shape questions) — waiting for the maintainer.
-- Next: continue spec author with the answers for the full draft.
+- 01 spec author: shape question (3 output questions). Batch 1 answered 1A, 2A, 3A.
+- Next: spec author (continued) writes the full draft: change doc, spec diff, rule pages → 02 handover; then skeptic.
