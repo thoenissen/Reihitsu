@@ -17,7 +17,7 @@ One issue comment under the maintainer's account records "option A" from a triag
 
 ## Maintainer answers
 
-(none yet)
+- Batch 1 (before test implementer), change-doc entries 1-4: maintainer answered "as recommended" = 1A (expression body keeps `static`), 2A (block body keeps `static`, block aligns under `(`), 3A (`static`/`async` order kept as written), 4A (multi-line comment in parameter list: `static` kept, comment line keeps its column).
 
 ## Decisions taken
 
@@ -35,4 +35,5 @@ One issue comment under the maintainer's account records "option A" from a triag
 
 - Last step: spec author (01, change doc written, e76bd08).
 - Skeptic (02, proceed, fed2135): no new questions, no follow-ups. Suggests adding to change-doc entry 2 that under A the block stays in the formatter's column for a static anonymous method.
-- Next: WAITING on output-question batch 1 (change doc entries 1-4). Then route answers + decision 3 + skeptic's entry-2 note + Status Accepted to the spec author; then test implementer.
+- Batch 1 answered (1A-4A).
+- Next: spec author follow-up (answers into Decisions, decision 3, entry-2 note, Status Accepted), then test implementer. (was: WAITING on output-question batch 1 (change doc entries 1-4). Then route answers + decision 3 + skeptic's entry-2 note + Status Accepted to the spec author; then test implementer.
