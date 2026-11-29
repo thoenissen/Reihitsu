@@ -5,6 +5,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 using Reihitsu.Analyzer.Base;
 using Reihitsu.Analyzer.Core;
+using Reihitsu.Core;
 
 namespace Reihitsu.Analyzer.Rules.Layout;
 
@@ -39,15 +40,15 @@ public class RH5047CommentsMustNotBePlacedInsideAutoPropertyAccessorListAnalyzer
 
     /// <summary>
     /// Determines whether the accessor list belongs to a property or an indexer whose accessors have no body. The
-    /// accessor test is the same one the formatter's <c>LineBreakDetection.IsAutoPropertyAccessorList</c> applies
-    /// before it lays out an accessor list, and must stay in step with it
+    /// owner restriction is this rule's; the accessor test is <see cref="SyntaxNodeUtilities.IsAutoPropertyAccessorList"/>,
+    /// which the formatter applies before it lays out an accessor list
     /// </summary>
     /// <param name="accessorList">Accessor list</param>
     /// <returns><see langword="true"/> if the accessor list is an auto-property accessor list</returns>
     private static bool IsAutoPropertyAccessorList(AccessorListSyntax accessorList)
     {
         return accessorList.Parent is PropertyDeclarationSyntax or IndexerDeclarationSyntax
-               && accessorList.Accessors.All(accessor => accessor.Body == null && accessor.ExpressionBody == null);
+               && SyntaxNodeUtilities.IsAutoPropertyAccessorList(accessorList);
     }
 
     #endregion // Methods

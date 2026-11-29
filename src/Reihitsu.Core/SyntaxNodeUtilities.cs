@@ -253,6 +253,28 @@ public static class SyntaxNodeUtilities
     }
 
     /// <summary>
+    /// Determines whether an accessor has neither a block body nor an expression body
+    /// </summary>
+    /// <param name="accessor">The accessor to inspect</param>
+    /// <returns><see langword="true"/> if the accessor has no body; otherwise, <see langword="false"/></returns>
+    public static bool IsAccessorWithoutBody(AccessorDeclarationSyntax accessor)
+    {
+        return accessor.Body == null && accessor.ExpressionBody == null;
+    }
+
+    /// <summary>
+    /// Determines whether an accessor list is an auto-property accessor list: none of its accessors has a block body or an
+    /// expression body. This is the one statement of that test for the analyzers, the code fixes, and the formatter; a
+    /// caller that applies it only to the accessor lists of certain declarations checks the owner itself
+    /// </summary>
+    /// <param name="accessorList">The accessor list to inspect</param>
+    /// <returns><see langword="true"/> if every accessor of the list has no body; otherwise, <see langword="false"/></returns>
+    public static bool IsAutoPropertyAccessorList(AccessorListSyntax accessorList)
+    {
+        return accessorList.Accessors.All(IsAccessorWithoutBody);
+    }
+
+    /// <summary>
     /// Determines whether every node in the sequence occupies a single source line
     /// </summary>
     /// <typeparam name="TNode">The node type</typeparam>

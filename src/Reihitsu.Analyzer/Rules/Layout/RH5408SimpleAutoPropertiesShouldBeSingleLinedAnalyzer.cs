@@ -40,25 +40,6 @@ public class RH5408SimpleAutoPropertiesShouldBeSingleLinedAnalyzer : DiagnosticA
     #region Methods
 
     /// <summary>
-    /// Determines whether the given accessor list belongs to a simple auto-property
-    /// (all accessors have neither a body nor an expression body)
-    /// </summary>
-    /// <param name="accessorList">The accessor list to inspect</param>
-    /// <returns><see langword="true"/> if every accessor is body-free; otherwise, <see langword="false"/></returns>
-    private static bool IsAutoPropertyAccessorList(AccessorListSyntax accessorList)
-    {
-        foreach (var accessor in accessorList.Accessors)
-        {
-            if (accessor.Body != null || accessor.ExpressionBody != null)
-            {
-                return false;
-            }
-        }
-
-        return true;
-    }
-
-    /// <summary>
     /// Gets the first token of the property signature while skipping property-level attributes
     /// </summary>
     /// <param name="propertyDeclaration">The property declaration to inspect</param>
@@ -204,7 +185,7 @@ public class RH5408SimpleAutoPropertiesShouldBeSingleLinedAnalyzer : DiagnosticA
             return;
         }
 
-        if (IsAutoPropertyAccessorList(propertyDeclaration.AccessorList) == false)
+        if (SyntaxNodeUtilities.IsAutoPropertyAccessorList(propertyDeclaration.AccessorList) == false)
         {
             return;
         }

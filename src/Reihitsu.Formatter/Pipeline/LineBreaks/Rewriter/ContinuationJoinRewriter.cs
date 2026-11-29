@@ -18,7 +18,8 @@ namespace Reihitsu.Formatter.Pipeline.LineBreaks.Rewriter;
 /// </summary>
 /// <remarks>
 /// <para>
-/// <see cref="JoinedGapUtilities.GetGap"/> states the gaps; this rewriter joins those of FMT-BREAK-041. The gap behind a pattern
+/// <see cref="JoinedGapUtilities.GetGap"/> states the gaps; this rewriter joins those of FMT-BREAK-041 and is their one owner,
+/// also inside a list element, where <see cref="ListElementInteriorJoinRewriter"/> leaves them to it. The gap behind a pattern
 /// combinator <c>and</c> or <c>or</c> is the pattern chain's (FMT-BREAK-017), the gaps around the <c>=</c> of an
 /// anonymous-object member and of a <c>let</c> clause are the assignment rewriter's (FMT-BREAK-016), and the gaps behind the
 /// modifiers of a parameter are the list-element join's (FMT-BREAK-015). The pattern behind <c>is</c> or <c>not</c> keeps its own

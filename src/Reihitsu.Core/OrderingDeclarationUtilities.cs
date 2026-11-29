@@ -496,7 +496,7 @@ public static class OrderingDeclarationUtilities
             return false;
         }
 
-        return propertyDeclaration.AccessorList?.Accessors.Any(ConditionalGroupUnitUtilities.IsWithoutBody) == true
+        return propertyDeclaration.AccessorList?.Accessors.Any(SyntaxNodeUtilities.IsAccessorWithoutBody) == true
                || propertyDeclaration.DescendantTokens().Any(token => token.IsKind(SyntaxKind.FieldKeyword));
     }
 

@@ -45,22 +45,14 @@ internal static class LineBreakDetection
     }
 
     /// <summary>
-    /// Determines whether an accessor list belongs to an auto-property
-    /// (all accessors have neither a body nor an expression body)
+    /// Determines whether an accessor list belongs to an auto-property (all accessors have neither a body nor an expression
+    /// body), by the test the analyzers and the formatter share (<see cref="SyntaxNodeUtilities.IsAutoPropertyAccessorList"/>)
     /// </summary>
     /// <param name="accessorList">The accessor list to inspect</param>
     /// <returns><see langword="true"/> if the accessor list is part of an auto-property; otherwise, <see langword="false"/></returns>
     public static bool IsAutoPropertyAccessorList(AccessorListSyntax accessorList)
     {
-        foreach (var accessor in accessorList.Accessors)
-        {
-            if (accessor.Body != null || accessor.ExpressionBody != null)
-            {
-                return false;
-            }
-        }
-
-        return true;
+        return SyntaxNodeUtilities.IsAutoPropertyAccessorList(accessorList);
     }
 
     /// <summary>

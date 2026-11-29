@@ -8,6 +8,7 @@ using Reihitsu.Core;
 using Reihitsu.Formatter.Data;
 using Reihitsu.Formatter.Data.Enumerations;
 using Reihitsu.Formatter.Extensions;
+using Reihitsu.Formatter.Pipeline.Core.Enumerations;
 using Reihitsu.Formatter.Pipeline.Core.Utilities;
 using Reihitsu.Formatter.Pipeline.LineBreaks.Utilities;
 
@@ -16,7 +17,7 @@ namespace Reihitsu.Formatter.Pipeline.LineBreaks.Rewriter;
 /// <summary>
 /// Joins a line that starts inside an element of an argument-, parameter-, attribute-, tuple-, or type-argument-like
 /// list at a token other than the element's first token onto the previous line, so a wrap the author placed inside an
-/// element - <c>out⏎var value</c>, <c>message:⏎"x"</c>, <c>x =&gt;⏎x + 1</c> - does not survive formatting
+/// element - <c>out⏎var value</c>, <c>message:⏎"x"</c>, <c>f:⏎(x) =&gt; x</c> - does not survive formatting
 /// </summary>
 /// <remarks>
 /// <para>
@@ -33,7 +34,10 @@ namespace Reihitsu.Formatter.Pipeline.LineBreaks.Rewriter;
 /// behind a return type is <see cref="LineBreakListRewriter"/>'s), the gaps of an attached part - in front of an
 /// argument list, an element access, a conditional element access, or a null-forgiving operator, and between the
 /// <c>?</c> and the <c>[</c> of a conditional element access (<see cref="AttachedPartLineStartRewriter"/>) -, operator wraps of binary, conditional, member-access, postfix,
-/// is-pattern, and assignment expressions, multi-line literals, attribute-list placement, and every line inside a
+/// is-pattern, and assignment expressions, the gap behind the <c>=</c> of an equals-value clause such as a parameter's default
+/// value (<see cref="LineBreakAssignmentRewriter"/>), every gap <see cref="JoinedGapUtilities.GetGap"/> states except the one
+/// behind a parameter's modifier - among them the gaps behind a lambda's modifier and behind a lambda's <c>=&gt;</c>, which
+/// <see cref="ContinuationJoinRewriter"/> joins (FMT-BREAK-041) -, multi-line literals, attribute-list placement, and every line inside a
 /// construct that lays out its own lines (<see cref="SyntaxIndentationUtilities.IsOwningConstruct"/>) - brace scopes,
 /// initializers, anonymous objects, switch expressions, patterns, collection expression interiors, accessor lists,
 /// interpolation holes, and the clauses after a query's first <c>from</c>. When a new rewriter takes ownership of a gap inside a list element, that gap has to be excluded here as
@@ -163,10 +167,28 @@ internal sealed class ListElementInteriorJoinRewriter : CSharpSyntaxRewriter
             return true;
         }
 
+        // The gaps JoinedGapUtilities states have their own owners: ContinuationJoinRewriter joins those of FMT-BREAK-041,
+        // inside a list element as anywhere else, among them the gaps behind a lambda's modifier and behind a lambda's =>;
+        // the pattern behind is or not that FMT-BREAK-022 starts on its own line keeps it; the gaps of a pattern combinator
+        // are FMT-BREAK-017's, and those around the = of an anonymous-object member or a let clause FMT-BREAK-016's. Only the
+        // gap behind a parameter's modifier is joined here
+        if (JoinedGapUtilities.GetGap(previousToken, token) is not (JoinedGap.None or JoinedGap.ParameterModifier))
+        {
+            return true;
+        }
+
+        // LineBreakAssignmentRewriter places the value behind the = of every equals-value clause, a parameter's default value
+        // included, whatever value stands there (FMT-BREAK-016); the gap in front of a parameter's default = is joined here
+        if (previousToken.IsKind(SyntaxKind.EqualsToken)
+            && previousToken.Parent is EqualsValueClauseSyntax)
+        {
+            return true;
+        }
+
         // LineBreakListRewriter collapses the opening parenthesis of every parameter-list owner onto the line of the token
         // in front of it: the owners RH5105 covers, among them an anonymous method's delegate keyword, and a parenthesized
         // lambda's explicit return type. Only the opening gap of a parenthesized lambda without a return type has no other
-        // owner and is joined here
+        // owner, unless a modifier stands in front of it (above), and is joined here
         if (token.IsKind(SyntaxKind.OpenParenToken)
             && token.Parent is ParameterListSyntax parameterList
             && parameterList.Parent is not ParenthesizedLambdaExpressionSyntax { ReturnType: null })
