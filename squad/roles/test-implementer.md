@@ -65,7 +65,7 @@ Watch every new test fail for the right reason before handing over. A test for e
 | Whole-repository formatter stability | `FormatterSelfHostingTests` in `Reihitsu.SelfHosting.Test` already covers every file, run in CI — do not duplicate it |
 | Rule doc, README row, code-fix column | `AnalyzerPackageMetadataTests` — keep the docs in sync instead of adding a test |
 
-A code-fix test class derives from `BatchCodeFixTestsBase` or `SingleCodeFixTestsBase` (`AGENTS.md`). Test names describe the behavior; never reference tracker numbers.
+A code-fix test class derives from `BatchCodeFixTestsBase` or `SingleCodeFixTestsBase` (`AGENTS.md`). A code-fix or Fix All test whose fixed source still expects a diagnostic marks it with `{|RH####:…|}` only together with `test.FixedState.MarkupHandling = MarkupMode.Allow`; without it, the markup in the fixed state is not read as an expected diagnostic. Test names describe the behavior; never reference tracker numbers.
 
 ## Requirement tags
 

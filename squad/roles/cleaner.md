@@ -10,7 +10,7 @@ Read [`../README.md`](../README.md) first.
 
 ## When you run
 
-Every lane except docs and wording, after the implementer (or after the test implementer when there is no implementer), and again after every repair and every merge of `origin/main`. After a passing audit you also fix code comments the auditor listed.
+Every lane except docs and wording, and in the tooling lane only when [`../lanes.md`](../lanes.md) does not skip you, after the implementer (or after the test implementer when there is no implementer), and again after every repair and every merge of `origin/main`. After a passing audit you also fix code comments the auditor listed.
 
 ## Inputs
 
