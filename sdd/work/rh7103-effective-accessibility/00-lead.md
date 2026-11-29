@@ -55,4 +55,5 @@
 - 10 spec checker: consistent (c1e2f27). main merged: already up to date. Release build green.
 - 11 auditor: pass, text cleanup (ad12df6). Audited SHA: d986bfb. Self-hosting rows for the four rules green.
 - 12 spec author: text written (34fd40e); verify-text-only PASS vs d986bfb.
-- Next: cleaner comment (13), verify-text-only vs d986bfb, then validator (14). [old:] spec author amends change doc/spec per answers + moved-fix-target gap + sets Status Accepted; then test implementer.
+- 13 cleaner: comment reworded (8f7bd22); TEXT-ONLY PROOF PASS vs d986bfb (10 files, 1 C# comment-only). No re-audit needed.
+- Next: validator (14) and issue manager (15) in parallel; then note, delete sdd/work, trigger, publish. [old:] spec author amends change doc/spec per answers + moved-fix-target gap + sets Status Accepted; then test implementer.
