@@ -476,6 +476,32 @@ public class RH7110MembersMustBeOrderedByAccessibilityAnalyzerTests : AnalyzerTe
         await Verify(testCode, test => test.TestState.AdditionalReferences.Add(unionSupport));
     }
 
+    /// <summary>
+    /// Verifying a member without an explicit accessibility modifier counts as private in a class, so a public member
+    /// after it is reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7110-001")]
+    [Requirement("SHARED-ORDACC-002")]
+    public async Task MembersWithoutExplicitAccessibilityCountAsPrivate()
+    {
+        const string testCode = """
+                                public class TestClass
+                                {
+                                    void Helper()
+                                    {
+                                    }
+
+                                    public void {|#0:Run|}()
+                                    {
+                                    }
+                                }
+                                """;
+
+        await Verify(testCode, Diagnostics(RH7110MembersMustBeOrderedByAccessibilityAnalyzer.DiagnosticId, MessageFormat));
+    }
+
     #endregion // Diagnostic cases
 
     #region Non-diagnostic cases
@@ -587,29 +613,6 @@ public class RH7110MembersMustBeOrderedByAccessibilityAnalyzerTests : AnalyzerTe
                                     {
                                     }
                                     #endregion
-                                }
-                                """;
-
-        await Verify(testCode);
-    }
-
-    /// <summary>
-    /// Verifying members without an explicit accessibility modifier are ignored
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    public async Task MembersWithoutExplicitAccessibilityAreIgnored()
-    {
-        const string testCode = """
-                                public class TestClass
-                                {
-                                    void Helper()
-                                    {
-                                    }
-
-                                    public void Run()
-                                    {
-                                    }
                                 }
                                 """;
 

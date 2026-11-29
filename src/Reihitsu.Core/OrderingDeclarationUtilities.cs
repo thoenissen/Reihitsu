@@ -31,10 +31,10 @@ public static class OrderingDeclarationUtilities
     }
 
     /// <summary>
-    /// Gets the accessibility group of the declaration
+    /// Gets the accessibility group of the declaration, derived from the written modifiers only
     /// </summary>
     /// <param name="memberDeclaration">Declaration</param>
-    /// <returns>The accessibility group</returns>
+    /// <returns>The accessibility group of the written modifiers; an effective accessibility the declaration does not spell out is not considered</returns>
     public static OrderingAccessibilityGroup GetAccessibilityGroup(MemberDeclarationSyntax memberDeclaration)
     {
         var modifiers = DeclarationModifierUtilities.GetModifiers(memberDeclaration);
@@ -83,20 +83,63 @@ public static class OrderingDeclarationUtilities
     }
 
     /// <summary>
-    /// Gets the effective accessibility group used to order readonly fields, treating an interface member without
-    /// an accessibility modifier as public
+    /// Gets the accessibility group in which the ordering rules compare the declaration. A stated accessibility decides
+    /// the group (SHARED-ORDACC-001). A declaration without one counts as <see cref="OrderingAccessibilityGroup.Public"/>
+    /// when an interface declaration directly contains it, and as <see cref="OrderingAccessibilityGroup.Private"/>
+    /// otherwise (SHARED-ORDACC-002). Every explicit interface implementation is in
+    /// <see cref="OrderingAccessibilityGroup.ExplicitInterfaceImplementation"/> (SHARED-ORDACC-004). A static
+    /// constructor, an extension block, and a <see langword="partial"/> type declaration without a stated accessibility
+    /// are in no group and return <see cref="OrderingAccessibilityGroup.None"/> (SHARED-ORDACC-003, SHARED-ORDACC-005,
+    /// SHARED-ORDACC-006)
     /// </summary>
-    /// <param name="typeDeclaration">Containing type declaration</param>
-    /// <param name="memberDeclaration">Member declaration</param>
-    /// <returns>The effective accessibility group for readonly ordering</returns>
-    public static OrderingAccessibilityGroup GetEffectiveAccessibilityGroupForReadonlyOrdering(TypeDeclarationSyntax typeDeclaration, MemberDeclarationSyntax memberDeclaration)
+    /// <param name="memberDeclaration">Declaration</param>
+    /// <returns>The accessibility group, or <see cref="OrderingAccessibilityGroup.None"/> when the declaration is in no group</returns>
+    public static OrderingAccessibilityGroup GetOrderingAccessibilityGroup(MemberDeclarationSyntax memberDeclaration)
     {
+        if (IsExplicitInterfaceImplementation(memberDeclaration))
+        {
+            return OrderingAccessibilityGroup.ExplicitInterfaceImplementation;
+        }
+
         var accessibilityGroup = GetAccessibilityGroup(memberDeclaration);
 
-        return typeDeclaration.IsKind(SyntaxKind.InterfaceDeclaration)
-               && accessibilityGroup == OrderingAccessibilityGroup.None
+        if (accessibilityGroup != OrderingAccessibilityGroup.None)
+        {
+            return accessibilityGroup;
+        }
+
+        if (memberDeclaration is ExtensionBlockDeclarationSyntax
+            || (memberDeclaration is ConstructorDeclarationSyntax constructorDeclaration && constructorDeclaration.Modifiers.Any(SyntaxKind.StaticKeyword))
+            || (memberDeclaration is BaseTypeDeclarationSyntax typeDeclaration && typeDeclaration.Modifiers.Any(SyntaxKind.PartialKeyword)))
+        {
+            return OrderingAccessibilityGroup.None;
+        }
+
+        return memberDeclaration.Parent is InterfaceDeclarationSyntax
                    ? OrderingAccessibilityGroup.Public
-                   : accessibilityGroup;
+                   : OrderingAccessibilityGroup.Private;
+    }
+
+    /// <summary>
+    /// Gets the accessibility group in which a static declaration is compared with instance declarations of the same
+    /// member kind. Constructors are compared regardless of their accessibility, so every constructor shares one
+    /// group (RH7103-009); every other declaration uses <see cref="GetOrderingAccessibilityGroup"/>
+    /// </summary>
+    /// <param name="memberDeclaration">Declaration</param>
+    /// <param name="accessibilityGroup">The accessibility group</param>
+    /// <returns><see langword="true"/> if the declaration takes part in the comparison</returns>
+    public static bool TryGetStaticOrderingAccessibilityGroup(MemberDeclarationSyntax memberDeclaration, out OrderingAccessibilityGroup accessibilityGroup)
+    {
+        if (memberDeclaration is ConstructorDeclarationSyntax)
+        {
+            accessibilityGroup = OrderingAccessibilityGroup.None;
+
+            return true;
+        }
+
+        accessibilityGroup = GetOrderingAccessibilityGroup(memberDeclaration);
+
+        return accessibilityGroup != OrderingAccessibilityGroup.None;
     }
 
     /// <summary>
@@ -437,6 +480,23 @@ public static class OrderingDeclarationUtilities
                              : (int?)null;
 
         return layoutKind is not ((int)LayoutKind.Auto or (int)LayoutKind.Explicit);
+    }
+
+    /// <summary>
+    /// Determines whether the declaration explicitly implements an interface member
+    /// </summary>
+    /// <param name="memberDeclaration">Declaration</param>
+    /// <returns><see langword="true"/> if the declaration names an explicit interface specifier</returns>
+    private static bool IsExplicitInterfaceImplementation(MemberDeclarationSyntax memberDeclaration)
+    {
+        return memberDeclaration switch
+               {
+                   MethodDeclarationSyntax methodDeclaration => methodDeclaration.ExplicitInterfaceSpecifier != null,
+                   BasePropertyDeclarationSyntax propertyDeclaration => propertyDeclaration.ExplicitInterfaceSpecifier != null,
+                   OperatorDeclarationSyntax operatorDeclaration => operatorDeclaration.ExplicitInterfaceSpecifier != null,
+                   ConversionOperatorDeclarationSyntax conversionOperatorDeclaration => conversionOperatorDeclaration.ExplicitInterfaceSpecifier != null,
+                   _ => false,
+               };
     }
 
     /// <summary>

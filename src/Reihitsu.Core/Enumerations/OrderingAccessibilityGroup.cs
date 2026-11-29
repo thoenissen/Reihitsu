@@ -6,9 +6,14 @@
 public enum OrderingAccessibilityGroup
 {
     /// <summary>
-    /// No explicit accessibility modifier
+    /// No accessibility modifier, or a declaration that is in no accessibility group
     /// </summary>
     None,
+
+    /// <summary>
+    /// Explicit interface implementations, which form a group of their own
+    /// </summary>
+    ExplicitInterfaceImplementation,
 
     /// <summary>
     /// File-local accessibility
