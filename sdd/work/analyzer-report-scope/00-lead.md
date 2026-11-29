@@ -25,6 +25,8 @@
 
 1. Escalation 8 (batch shares no mechanism; six rules): maintainer chose **A** — keep all five issues in one run with one PR.
 
+2. Output-question batch before the test implementer (all recommended options chosen): 1A RH1003 numeric addition counts as one part (`x + y + "a"`, `"a" + (x + y)`, `'a' + 'b' + name` not reported; `"Hello " + (1 + 2) + name`, `x + y + "a" + name` stay reported); 2A RH1003 chains converted to `object` (`object o = "a" + name + "b"`, `string.Format("{0}", "a" + name + "b")`) are reported; 3A RH2006/RH2007 `string.Empty` and conditionals with no text on any branch (incl. a `throw` branch) reported, one branch with text or a non-constant branch not; rule pages as drafted; 4A a `switch` expression with no text on any arm reported like the conditional; 5A RH2002 reports `async void` explicit interface implementations (incl. `static abstract`); 6A RH8501 reports `UnconditionalSuppressMessage` like `SuppressMessage`; 7A RH8501 placeholder = exact `<Pending>` plus the 13 Roslyn translations (list complete), no case/whitespace folding; 8A RH2109 reports `@functions` like `@code`, span = the ten characters `@functions`; 9A RH2109 title/message become "Razor @code and @functions blocks should not be used." (+ message suffix unchanged), rule page heading and README row with it.
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -48,4 +50,6 @@
 - Open output questions from 01 (ask in the batch before the test implementer): Q1 RH2006/7 switch expression all-empty arms; Q2 RH8501 placeholder texts (A `<Pending>` + 13 Roslyn translations / B only `<Pending>` / C case-insensitive and trimmed); Q3 RH2109 title/message to "Razor @code and @functions blocks should not be used." (already written; B reverts).
 - Also to the implementer later: RH2109 analyzer class doc comment quotes the old title.
 - Done: skeptic 02 (commit 74dc7b8): all proceed; new output question S1 (RH1003 chain converted to `object`).
-- Next: ask the output-question batch (base changes of all five change docs, since their sources are agent relay comments only; Q1 switch, Q2 placeholders, Q3 RH2109 title, S1). Then route answers + decisions 1–3, 6 to the spec author, then test implementer.
+- Done: output-question batch answered (answer 2).
+- Next (was): ask the output-question batch (base changes of all five change docs, since their sources are agent relay comments only; Q1 switch, Q2 placeholders, Q3 RH2109 title, S1). Then route answers + decisions 1–3, 6 to the spec author, then test implementer.
+- Next: fresh spec author follow-up (03): record answers in change docs' Decisions, amend RH1003 spec for 2A, decisions 3 and 6, set Status Accepted. Then test implementer.
