@@ -27,4 +27,4 @@ _None yet._
 ## State
 
 - Last step: spec checker (findings, d2c296a): `scripts/compile-fixture.sh` header lines 9-11 still name the .NET 9 set.
-- Repair round 1 (of 3): implementer fixes the comment; then spec checker, auditor, validator.
+- Repair round 1: implementer fixed the comment (680dced, handover a5019fb). Next: spec checker.
