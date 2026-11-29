@@ -30,6 +30,9 @@
 | 10 | skeptic | Follow-up candidate: RH3002-002 receiver list omits `typeof`/interpolated string | Dropped, no issue | Not a defect; the spec's list decides it | Nothing changes | |
 | 11 | test implementer | `await ((task))` as first `for` initializer: which pair is reported | Inner reported, outermost stays, as `NestedParenthesesAroundAwaitOperandInFirstForInitializerKeepOnePair` asserts | RH3002-004 requires one stays and one is reported; RH3002-006's clause and its Why ("where the position needs the pair, keeping the outermost one") decide the outermost stays; the fixed text is identical either way | Decided by unchanged RH3002-004/-006; fix result is the same text under both readings | |
 | 12 | implementer | Veto re-parses the pair alone or with the reported fixable pairs inside it; where the builder lives | With the inner reported pairs, innermost first; `CreateReplacement` and `IsFixable` moved to the analyzer as `internal static`, the fix calls them | Needed for decision 11; one owner of the replacement text, no new type, +137/-51 production | Fix text unchanged; all 281 RH3002 tests green | 5f66521 |
+| 13 | auditor 06 | Finding 1: veto's `ReplaceNodes` throws `InsufficientExecutionStackException` for a pair at the deep end of a ~20000-term chain (AD0001, file loses all RH3002) | Repair round 1. Rare input class: refuse it in the veto — when the stack guard trips, the guards' decision stands for that pair (base output); the tree callback never throws | Rare class (code nobody commonly writes); keeping base output needs no modelling | Keeps `main`'s output for that class | |
+| 14 | auditor 06 | Findings 2 (bound helper counts AD0001 as a diagnostic) and 3 (stale `decisions` comment) | Repair round 1: 2 to the test implementer, 3 to the implementer | PR-introduced | Test and comment only | |
+| 15 | auditor 06 | Hints: pre-existing `ReplaceNode` stack throws in RH3001/3005/3101/3105/3002 fixes at ~20000 depth; guards treat vetoed inner pairs as removed (no disagreeing input found) | Dropped, no follow-up | The first serves only a rare input class (policy, *Code-fix coverage*); the second has no input showing a defect | Nothing changes | |
 
 ## Follow-up candidates
 
@@ -41,4 +44,6 @@
 - Implementer 03 (5f66521 code, cc73b7a handover): all tests green in Debug.
 - Cleaner 04 (cd165ca): clean, Release 0 warnings.
 - Spec checker 05 (2ccac68): consistent. origin/main not ahead; no open output questions.
-- Next: auditor (06).
+- Auditor 06 (6dbf7fc) on audited head 8421c9b, base 9be4ad2: findings 1 (high), 2 (medium), 3 (low).
+- Repair round 1 worklist: test implementer 07 (tests for finding 1 shapes; finding 2), then implementer 08 (finding 1 refusal; finding 3), cleaner 09, spec checker 10, auditor 11 on the repair only, then validator.
+- Next: test implementer 07.
