@@ -54,4 +54,5 @@
 - 09 spec author: repaired (bbc90e1), code owner `OrderingAccessibilityGroup`.
 - 10 spec checker: consistent (c1e2f27). main merged: already up to date. Release build green.
 - 11 auditor: pass, text cleanup (ad12df6). Audited SHA: d986bfb. Self-hosting rows for the four rules green.
-- Next: spec author text repair (12), cleaner comment (13), verify-text-only vs d986bfb, then validator (14). [old:] spec author amends change doc/spec per answers + moved-fix-target gap + sets Status Accepted; then test implementer.
+- 12 spec author: text written (34fd40e); verify-text-only PASS vs d986bfb.
+- Next: cleaner comment (13), verify-text-only vs d986bfb, then validator (14). [old:] spec author amends change doc/spec per answers + moved-fix-target gap + sets Status Accepted; then test implementer.
