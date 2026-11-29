@@ -819,9 +819,10 @@ public class RH1001TypesUsedAsKeysMustImplementEqualityMembersAnalyzerTests : An
     }
 
     /// <summary>
-    /// Verifying that every place naming the collection type is reported, together with explicit creations, a
-    /// target-typed creation passed as an argument, assigned, or returned from an expression body, while a target-typed
-    /// creation that initializes a declaration or is the operand of a cast is covered by the named type
+    /// Verifying that every place naming the collection type is reported, together with explicit creations, and a
+    /// target-typed creation or a collection expression passed as an argument, assigned, or returned from an expression
+    /// body, on its <see langword="new"/> keyword or its opening bracket, while one that initializes a declaration or is
+    /// the operand of a cast is covered by the named type
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -840,7 +841,7 @@ public class RH1001TypesUsedAsKeysMustImplementEqualityMembersAnalyzerTests : An
                               {
                                   Dictionary<{|#0:S|}, int> _field;
 
-                                  Dictionary<{|#1:S|}, int> M(Dictionary<{|#2:S|}, int> values, List<HashSet<{|#3:S|}>> sets)
+                                  Dictionary<{|#1:S|}, int> M(Dictionary<{|#2:S|}, int> values, List<HashSet<{|#3:S|}>> sets, S item)
                                   {
                                       var created = new Dictionary<{|#4:S|}, int>();
                                       Dictionary<{|#5:S|}, int> declared = new();
@@ -849,19 +850,25 @@ public class RH1001TypesUsedAsKeysMustImplementEqualityMembersAnalyzerTests : An
                                       declared = {|#9:new|}();
                                       var type = typeof(HashSet<{|#10:S|}>);
                                       Take({|#11:new|}());
+                                      HashSet<{|#12:S|}> set = [item];
+                                      object castSet = (HashSet<{|#13:S|}>)[item];
+                                      set = {|#14:[|}item];
+                                      Take({|#15:[|}item]);
 
                                       return created;
                                   }
 
-                                  void Take(HashSet<{|#12:S|}> set)
+                                  void Take(HashSet<{|#16:S|}> set)
                                   {
                                   }
 
-                                  HashSet<{|#13:S|}> Create() => {|#14:new|}();
+                                  HashSet<{|#17:S|}> Create() => {|#18:new|}();
+
+                                  HashSet<{|#19:S|}> CreateFrom(S item) => {|#20:[|}item];
                               }
                               """;
 
-        await Verify(source, Diagnostics(RH1001TypesUsedAsKeysMustImplementEqualityMembersAnalyzer.DiagnosticId, MessageFormat, 15));
+        await Verify(source, Diagnostics(RH1001TypesUsedAsKeysMustImplementEqualityMembersAnalyzer.DiagnosticId, MessageFormat, 21));
     }
 
     /// <summary>
@@ -1046,39 +1053,97 @@ public class RH1001TypesUsedAsKeysMustImplementEqualityMembersAnalyzerTests : An
     }
 
     /// <summary>
-    /// Characterizes generic structs with their own equality members constructed with a struct that lacks them:
-    /// <c>S?</c> and <c>(int, S)</c> are not reported, while <c>S</c> is. This test pins today's behavior
-    /// without stating it as intended
+    /// Verifying that a nullable value type or a tuple key that holds a struct without equality members is reported, at
+    /// every level of nesting and also in the eighth element of a tuple, while the same shapes over types with equality
+    /// members and a tuple used only as the value of a dictionary are not
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task VerifyGenericStructsWithOwnEqualityMembersOverStructWithoutThemAreNotReported()
+    [Requirement("SHARED-EQUAL-003")]
+    [Requirement("RH1001-001")]
+    public async Task VerifyNullableAndTupleKeysAreJudgedByTheTypesInside()
     {
         const string source = """
                               using System.Collections.Generic;
 
                               struct S
                               {
-                                  public int Value;
+                              }
+
+                              struct EqualsAndHash
+                              {
+                                  public override bool Equals(object obj) => true;
+
+                                  public override int GetHashCode() => 0;
                               }
 
                               class C
                               {
-                                  Dictionary<S?, int> a;
-                                  Dictionary<(int, S), int> b;
-                                  Dictionary<{|#0:S|}, int> c;
+                                  HashSet<{|#0:S?|}> a;
+                                  HashSet<{|#1:(int, S)|}> b;
+                                  HashSet<{|#2:(int, S)?|}> c;
+                                  HashSet<{|#3:(int, (string, S))|}> d;
+                                  HashSet<{|#4:(S?, int)|}> e;
+                                  Dictionary<{|#5:(int, S)|}, int> f;
+                                  HashSet<int?> g;
+                                  HashSet<(int, string)> h;
+                                  HashSet<EqualsAndHash?> i;
+                                  HashSet<(int, EqualsAndHash)> j;
+                                  Dictionary<int, (int, S)> k;
+                                  HashSet<{|#6:(int, int, int, int, int, int, int, S)|}> l;
                               }
                               """;
 
-        await Verify(source, Diagnostics(RH1001TypesUsedAsKeysMustImplementEqualityMembersAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(source, Diagnostics(RH1001TypesUsedAsKeysMustImplementEqualityMembersAnalyzer.DiagnosticId, MessageFormat, 7));
     }
 
     /// <summary>
-    /// Verifying which initial values exempt the declared or cast type: creations that pass a custom comparer, inside
-    /// parentheses, behind <c>!</c>, converted by a cast that is not user-defined, in both conditional branches, or in
-    /// every <see langword="switch"/> arm, while a creation without a custom comparer, a cast with a user-defined
-    /// conversion, a <c>??</c> expression, a variable, a <see langword="throw"/> next to a creation without one,
-    /// <see langword="default"/>, and a collection expression leave the type reported
+    /// Verifying that the spelled-out forms <c>System.Nullable&lt;S&gt;</c> and <c>System.ValueTuple&lt;S&gt;</c>, a named
+    /// tuple, and a nullable tuple inside a tuple are reported, while a tuple of a record struct, an enum, and a type
+    /// parameter is not
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-EQUAL-003")]
+    [Requirement("RH1001-001")]
+    public async Task VerifySpelledOutNullableAndTupleKeysAreJudgedByTheTypesInside()
+    {
+        const string source = """
+                              using System.Collections.Generic;
+
+                              struct S
+                              {
+                              }
+
+                              record struct Point(int X);
+
+                              enum Color
+                              {
+                              }
+
+                              class C<T>
+                                  where T : struct
+                              {
+                                  HashSet<{|#0:System.Nullable<S>|}> a;
+                                  HashSet<{|#1:System.ValueTuple<S>|}> b;
+                                  Dictionary<{|#2:(int Id, S Item)|}, int> c;
+                                  HashSet<{|#3:((S, int)?, int)|}> d;
+                                  HashSet<(Point, Color, T)> e;
+                                  HashSet<(Point, int)?> f;
+                              }
+                              """;
+
+        await Verify(source, Diagnostics(RH1001TypesUsedAsKeysMustImplementEqualityMembersAnalyzer.DiagnosticId, MessageFormat, 4));
+    }
+
+    /// <summary>
+    /// Verifying which initial values exempt the declared or cast type, as the specification example states: creations and
+    /// collection expressions that pass a custom comparer, inside parentheses, behind <c>!</c>, converted by a cast that is
+    /// not user-defined, in both conditional branches, in every <see langword="switch"/> arm, or next to a
+    /// <see langword="throw"/> branch or arm, while a creation without a custom comparer, a cast with a user-defined
+    /// conversion, a <c>??</c> expression, a variable, <see langword="default"/>, and a collection expression without a
+    /// custom comparer leave the type reported, and a collection expression argument without one is reported on its
+    /// opening bracket
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -1106,6 +1171,7 @@ public class RH1001TypesUsedAsKeysMustImplementEqualityMembersAnalyzerTests : An
                                   bool _flag;
                                   int _mode;
                                   Dictionary<{|#2:S|}, int> _other;
+                                  S _item;
 
                                   void M()
                                   {
@@ -1132,23 +1198,40 @@ public class RH1001TypesUsedAsKeysMustImplementEqualityMembersAnalyzerTests : An
                                       Dictionary<{|#12:S|}, int> u = _flag ? new() : throw new InvalidOperationException();
                                       Dictionary<{|#13:S|}, int> w = default;
                                       HashSet<{|#14:S|}> v = [];
+                                      Dictionary<S, int> x = _flag ? new(_comparer) : throw new InvalidOperationException();
+                                      Dictionary<S, int> y = _mode switch
+                                      {
+                                          0 => new(_comparer),
+                                          _ => throw new InvalidOperationException(),
+                                      };
+                                      Dictionary<{|#15:S|}, int> z = new(comparer: _flag ? null : throw new InvalidOperationException());
+                                      HashSet<S> g = [with(_comparer), _item];
+                                      HashSet<{|#16:S|}> s = [with(EqualityComparer<S>.Default), _item];
+                                      Take([with(_comparer), _item]);
+                                      Take({|#17:[|}with(capacity: 1), _item]);
+                                  }
+
+                                  void Take(HashSet<{|#18:S|}> set)
+                                  {
                                   }
                               }
                               """;
 
-        await Verify(source, Diagnostics(RH1001TypesUsedAsKeysMustImplementEqualityMembersAnalyzer.DiagnosticId, MessageFormat, 15));
+        await Verify(source,
+                     test => test.SolutionTransforms.Add(CreateLanguageVersionTransform(LanguageVersion.Preview)),
+                     Diagnostics(RH1001TypesUsedAsKeysMustImplementEqualityMembersAnalyzer.DiagnosticId, MessageFormat, 19));
     }
 
     /// <summary>
-    /// Characterizes a creation whose comparer argument can only produce <see langword="null"/> or throw: it counts as
-    /// passing a custom comparer and is not reported, while the creation whose argument can only produce
-    /// <see langword="null"/> or <c>EqualityComparer&lt;T&gt;.Default</c> is. This test pins today's behavior; the decided
-    /// behavior is stated by SHARED-DIAG-005, under which a <see langword="throw"/> branch produces no value and the other
-    /// branch alone decides, and its change belongs to an existing follow-up
+    /// Verifying that a creation whose comparer argument can only produce <see langword="null"/> or throw does not pass a
+    /// custom comparer, target-typed or explicit, while one whose other branch is a comparer variable does
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task VerifyCreationWithComparerArgumentThatCanOnlyProduceNullOrThrowIsNotReported()
+    [Requirement("RH1001-003")]
+    [Requirement("SHARED-EQUAL-002")]
+    [Requirement("SHARED-DIAG-005")]
+    public async Task VerifyCreationWithComparerArgumentThatCanOnlyProduceNullOrThrowIsReported()
     {
         const string source = """
                               using System;
@@ -1160,27 +1243,29 @@ public class RH1001TypesUsedAsKeysMustImplementEqualityMembersAnalyzerTests : An
 
                               class C
                               {
-                                  void M(bool flag)
+                                  void M(bool flag, IEqualityComparer<S> comparer)
                                   {
-                                      Dictionary<S, int> map = new(comparer: flag ? null : throw new InvalidOperationException());
-                                      Dictionary<{|#0:S|}, int> other = new(comparer: flag ? null : EqualityComparer<S>.Default);
+                                      Dictionary<{|#0:S|}, int> map = new(comparer: flag ? null : throw new InvalidOperationException());
+                                      Dictionary<{|#1:S|}, int> other = new(comparer: flag ? null : EqualityComparer<S>.Default);
+                                      var created = new Dictionary<{|#2:S|}, int>(comparer: flag ? null : throw new InvalidOperationException());
+                                      Dictionary<S, int> custom = new(comparer: flag ? comparer : throw new InvalidOperationException());
                                   }
                               }
                               """;
 
-        await Verify(source, Diagnostics(RH1001TypesUsedAsKeysMustImplementEqualityMembersAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(source, Diagnostics(RH1001TypesUsedAsKeysMustImplementEqualityMembersAnalyzer.DiagnosticId, MessageFormat, 3));
     }
 
     /// <summary>
-    /// Characterizes declarations whose initial value picks between creations with a custom comparer and a
-    /// <see langword="throw"/>: the declared types of <c>a</c> and <c>b</c> are reported, while <c>c</c>, which picks
-    /// only between such creations, is not. This test pins today's behavior; the decided behavior is stated by
-    /// SHARED-DIAG-005, under which a <see langword="throw"/> branch or arm produces no value and the other branches or
-    /// arms alone decide, and its change belongs to an existing follow-up
+    /// Verifying that a <see langword="throw"/> branch or arm of an initial value produces no collection: declarations
+    /// whose other branches or arms all create with a custom comparer are not reported, while one whose other branch
+    /// creates without one is
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task VerifyDeclarationPickingBetweenCustomComparerCreationAndThrowIsReported()
+    [Requirement("RH1001-003")]
+    [Requirement("SHARED-DIAG-005")]
+    public async Task VerifyDeclarationPickingBetweenCustomComparerCreationAndThrowIsNotReported()
     {
         const string source = """
                               using System;
@@ -1198,24 +1283,78 @@ public class RH1001TypesUsedAsKeysMustImplementEqualityMembersAnalyzerTests : An
 
                                   void M()
                                   {
-                                      Dictionary<{|#0:S|}, int> a = _mode switch { 0 => new(_comparer), _ => throw new InvalidOperationException() };
-                                      Dictionary<{|#1:S|}, int> b = _flag ? new(_comparer) : throw new InvalidOperationException();
+                                      Dictionary<S, int> a = _mode switch { 0 => new(_comparer), _ => throw new InvalidOperationException() };
+                                      Dictionary<S, int> b = _flag ? new(_comparer) : throw new InvalidOperationException();
                                       Dictionary<S, int> c = _flag ? new(_comparer) : new(_comparer);
+                                      Dictionary<{|#0:S|}, int> u = _flag ? new() : throw new InvalidOperationException();
                                   }
                               }
                               """;
 
-        await Verify(source, Diagnostics(RH1001TypesUsedAsKeysMustImplementEqualityMembersAnalyzer.DiagnosticId, MessageFormat, 2));
+        await Verify(source, Diagnostics(RH1001TypesUsedAsKeysMustImplementEqualityMembersAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
-    /// Characterizes a collection expression that passes a custom comparer through <c>with(…)</c>: the declared type of
-    /// <c>set</c> is reported, while <c>other</c>, created with <see langword="new"/> and the same comparer, is not.
-    /// This test pins today's behavior without stating it as intended
+    /// Verifying that a <see langword="throw"/> branch or arm is looked past at every level of the initial value and in
+    /// every place it is judged: inside parentheses, in a nested conditional, in the middle arm of three, next to a
+    /// parenthesized creation or one behind <c>!</c>, as the operand of a cast, and as a property initializer; the same
+    /// shapes with a creation without a custom comparer stay reported
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task VerifyCollectionExpressionPassingCustomComparerThroughWithIsReported()
+    [Requirement("RH1001-003")]
+    [Requirement("SHARED-DIAG-005")]
+    public async Task VerifyThrowBranchOrArmAtEveryLevelOfTheInitialValueLeavesTheOtherBranchesToDecide()
+    {
+        const string source = """
+                              using System;
+                              using System.Collections.Generic;
+
+                              struct S
+                              {
+                              }
+
+                              class C
+                              {
+                                  static IEqualityComparer<S> Comparer;
+                                  static bool Flag;
+
+                                  IEqualityComparer<S> _comparer;
+                                  bool _flag;
+                                  bool _other;
+                                  int _mode;
+
+                                  Dictionary<S, int> First { get; } = Flag ? new(Comparer) : throw new InvalidOperationException();
+
+                                  Dictionary<{|#0:S|}, int> Second { get; } = Flag ? new() : throw new InvalidOperationException();
+
+                                  void M()
+                                  {
+                                      Dictionary<S, int> a = (_flag ? new(_comparer) : throw new InvalidOperationException());
+                                      Dictionary<S, int> b = _flag ? (new(_comparer)) : throw new InvalidOperationException();
+                                      Dictionary<S, int> c = _mode switch { 0 => new(_comparer), 1 => (new(_comparer))!, _ => throw new InvalidOperationException() };
+                                      Dictionary<S, int> d = _flag ? (_other ? new(_comparer) : throw new InvalidOperationException()) : new(_comparer);
+                                      Dictionary<S, int> e = _mode switch { 0 => new(_comparer), 1 => throw new InvalidOperationException(), _ => new(_comparer) };
+                                      object f = (Dictionary<S, int>)(_flag ? new(_comparer) : throw new InvalidOperationException());
+                                      Dictionary<{|#1:S|}, int> g = _flag ? (_other ? new() : throw new InvalidOperationException()) : new(_comparer);
+                                      Dictionary<{|#2:S|}, int> h = _mode switch { 0 => new(_comparer), 1 => throw new InvalidOperationException(), _ => new() };
+                                      object i = (Dictionary<{|#3:S|}, int>)(_flag ? new() : throw new InvalidOperationException());
+                                  }
+                              }
+                              """;
+
+        await Verify(source, Diagnostics(RH1001TypesUsedAsKeysMustImplementEqualityMembersAnalyzer.DiagnosticId, MessageFormat, 4));
+    }
+
+    /// <summary>
+    /// Verifying that a collection expression whose <c>with(…)</c> element passes a custom comparer is exempt like a
+    /// creation that passes one, also as the initial value of a declaration, while one that passes
+    /// <c>EqualityComparer&lt;T&gt;.Default</c> leaves the declared type reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH1001-003")]
+    public async Task VerifyCollectionExpressionPassingCustomComparerThroughWithIsNotReported()
     {
         const string source = """
                               using System.Collections.Generic;
@@ -1229,39 +1368,129 @@ public class RH1001TypesUsedAsKeysMustImplementEqualityMembersAnalyzerTests : An
                                   IEqualityComparer<S> _comparer;
                                   S _item;
 
+                                  void Take(HashSet<{|#0:S|}> set)
+                                  {
+                                  }
+
                                   void M()
                                   {
-                                      HashSet<{|#0:S|}> set = [with(_comparer), _item];
-                                      HashSet<S> other = new(_comparer) { _item };
+                                      HashSet<S> set = [with(_comparer), _item];
+                                      HashSet<{|#1:S|}> other = [with(EqualityComparer<S>.Default), _item];
+                                      Take([with(_comparer), _item]);
+                                      HashSet<S> created = new(_comparer) { _item };
                                   }
                               }
                               """;
 
         await Verify(source,
-                     test => test.SolutionTransforms.Add(ApplyPreviewLanguageVersionToTestProject),
-                     Diagnostics(RH1001TypesUsedAsKeysMustImplementEqualityMembersAnalyzer.DiagnosticId, MessageFormat));
-
-        static Solution ApplyPreviewLanguageVersionToTestProject(Solution solution, ProjectId projectId)
-        {
-            var project = solution.GetProject(projectId);
-
-            if (project?.ParseOptions is CSharpParseOptions parseOptions)
-            {
-                solution = solution.WithProjectParseOptions(projectId, parseOptions.WithLanguageVersion(LanguageVersion.Preview));
-            }
-
-            return solution;
-        }
+                     test => test.SolutionTransforms.Add(CreateLanguageVersionTransform(LanguageVersion.Preview)),
+                     Diagnostics(RH1001TypesUsedAsKeysMustImplementEqualityMembersAnalyzer.DiagnosticId, MessageFormat, 2));
     }
 
     /// <summary>
-    /// Characterizes a collection expression that creates the collection as an argument: the parameter type and the
-    /// target-typed <c>new()</c> of <c>Take(new())</c> are reported, while <c>[_item]</c> is not. This test pins
-    /// today's behavior without stating it as intended
+    /// Verifying that the arguments of a <c>with(…)</c> element are judged as the arguments of a creation: a named custom
+    /// comparer, a capacity with a custom comparer, and a conditional with a custom branch are exempt, while a cast of
+    /// <see langword="null"/>, a capacity only, a
+    /// conditional that can only produce <see langword="null"/> or throw, and a parenthesized <see langword="as"/>
+    /// conversion of <see langword="null"/> are reported on the opening bracket
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task VerifyCollectionExpressionArgumentIsNotReportedWhereTargetTypedCreationIs()
+    [Requirement("RH1001-003")]
+    [Requirement("RH1001-005")]
+    [Requirement("SHARED-EQUAL-002")]
+    public async Task VerifyWithElementArgumentsAreJudgedAsCreationArguments()
+    {
+        const string source = """
+                              using System;
+                              using System.Collections.Generic;
+
+                              struct S
+                              {
+                              }
+
+                              class C
+                              {
+                                  IEqualityComparer<S> _comparer;
+                                  bool _flag;
+                                  S _item;
+
+                                  void Take(HashSet<{|#0:S|}> set)
+                                  {
+                                  }
+
+                                  void M()
+                                  {
+                                      Take([with(comparer: _comparer), _item]);
+                                      Take([with(_flag ? _comparer : null), _item]);
+                                      Take([with(0, _comparer), _item]);
+                                      Take({|#1:[|}with((IEqualityComparer<S>)null), _item]);
+                                      Take({|#2:[|}with(capacity: 1), _item]);
+                                      Take({|#3:[|}with(comparer: _flag ? null : throw new InvalidOperationException()), _item]);
+                                      Take({|#4:[|}with((null as IEqualityComparer<S>)), _item]);
+                                  }
+                              }
+                              """;
+
+        await Verify(source,
+                     test => test.SolutionTransforms.Add(CreateLanguageVersionTransform(LanguageVersion.Preview)),
+                     Diagnostics(RH1001TypesUsedAsKeysMustImplementEqualityMembersAnalyzer.DiagnosticId, MessageFormat, 5));
+    }
+
+    /// <summary>
+    /// Verifying that a declaration initialized with collection expressions is exempt only when every collection
+    /// expression it can hold passes a custom comparer: both branches of a conditional, every arm of a
+    /// <see langword="switch"/>, and a cast operand with one are not reported, while a branch, an arm, or a cast operand
+    /// without one leaves the declared or cast type reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH1001-003")]
+    public async Task VerifyInitialValueOfCollectionExpressionsIsExemptOnlyWhenEveryOnePassesCustomComparer()
+    {
+        const string source = """
+                              using System;
+                              using System.Collections.Generic;
+
+                              struct S
+                              {
+                              }
+
+                              class C
+                              {
+                                  IEqualityComparer<S> _comparer;
+                                  bool _flag;
+                                  int _mode;
+                                  S _item;
+
+                                  void M()
+                                  {
+                                      HashSet<S> a = _flag ? [with(_comparer)] : [with(_comparer), _item];
+                                      HashSet<S> b = _mode switch { 0 => [with(_comparer)], _ => new(_comparer) };
+                                      HashSet<S> c = _flag ? [with(_comparer)] : throw new InvalidOperationException();
+                                      object d = (HashSet<S>)[with(_comparer), _item];
+                                      HashSet<S> e = ([with(_comparer), _item])!;
+                                      HashSet<{|#0:S|}> f = _flag ? [with(_comparer)] : [];
+                                      HashSet<{|#1:S|}> g = _mode switch { 0 => [with(_comparer)], _ => [_item] };
+                                      object h = (HashSet<{|#2:S|}>)[_item];
+                                  }
+                              }
+                              """;
+
+        await Verify(source,
+                     test => test.SolutionTransforms.Add(CreateLanguageVersionTransform(LanguageVersion.Preview)),
+                     Diagnostics(RH1001TypesUsedAsKeysMustImplementEqualityMembersAnalyzer.DiagnosticId, MessageFormat, 3));
+    }
+
+    /// <summary>
+    /// Verifying that a collection expression that creates the collection as an argument is reported on its opening
+    /// bracket, like the target-typed <c>new()</c> next to it, also when it holds a spread or no element
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH1001-002")]
+    [Requirement("RH1001-005")]
+    public async Task VerifyCollectionExpressionArgumentIsReportedWhereTargetTypedCreationIs()
     {
         const string source = """
                               using System.Collections.Generic;
@@ -1278,27 +1507,92 @@ public class RH1001TypesUsedAsKeysMustImplementEqualityMembersAnalyzerTests : An
                                   {
                                   }
 
-                                  void M()
+                                  void M(IEnumerable<S> items)
                                   {
-                                      Take([_item]);
-                                      Take({|#1:new|}());
+                                      Take({|#1:[|}_item]);
+                                      Take({|#2:new|}());
+                                      Take({|#3:[|}.. items]);
+                                      Take({|#4:[|}]);
                                   }
                               }
                               """;
 
-        await Verify(source, Diagnostics(RH1001TypesUsedAsKeysMustImplementEqualityMembersAnalyzer.DiagnosticId, MessageFormat, 2));
+        await Verify(source, Diagnostics(RH1001TypesUsedAsKeysMustImplementEqualityMembersAnalyzer.DiagnosticId, MessageFormat, 5));
     }
 
     /// <summary>
-    /// Characterizes a creation whose comparer argument is an <see langword="as"/> expression that can only produce
-    /// <see langword="null"/>: the declared type of <c>a</c> is reported, while <c>b</c>, whose argument is the same
-    /// expression wrapped in parentheses, counts as passing a custom comparer and is not. This test pins today's behavior;
-    /// the decided behavior is stated by SHARED-DIAG-005, which judges an expression in parentheses as the expression
-    /// inside them, and its change belongs to an existing follow-up
+    /// Verifying that a collection expression is reported on its opening bracket in every place that is not the initial
+    /// value of a declaration of the collection type or the operand of a cast to it — a <see langword="return"/>, a
+    /// <see langword="yield return"/>, a lambda body, an element of another collection expression, a tuple element, an
+    /// object-initializer member, the right operand of <c>??</c>, and each branch of a conditional argument — while a
+    /// field, a property, and a conditional initial value are covered by the declared type
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task VerifyCreationWithWrappedAsExpressionComparerArgumentIsNotReported()
+    [Requirement("RH1001-002")]
+    [Requirement("RH1001-005")]
+    public async Task VerifyCollectionExpressionIsReportedInEveryParentThatDoesNotNameTheType()
+    {
+        const string source = """
+                              using System;
+                              using System.Collections.Generic;
+
+                              struct S
+                              {
+                              }
+
+                              class Holder
+                              {
+                                  public HashSet<{|#0:S|}> Set { get; set; }
+                              }
+
+                              class C
+                              {
+                                  static S Item;
+
+                                  HashSet<{|#1:S|}> _field = [Item];
+
+                                  HashSet<{|#2:S|}> Property { get; } = [Item];
+
+                                  HashSet<{|#3:S|}> _other;
+
+                                  void Take(HashSet<{|#4:S|}> set)
+                                  {
+                                  }
+
+                                  HashSet<{|#5:S|}> Return()
+                                  {
+                                      return {|#6:[|}Item];
+                                  }
+
+                                  IEnumerable<HashSet<{|#7:S|}>> Yield()
+                                  {
+                                      yield return {|#8:[|}Item];
+                                  }
+
+                                  void M(bool flag)
+                                  {
+                                      Func<HashSet<{|#9:S|}>> lambda = () => {|#10:[|}Item];
+                                      List<HashSet<{|#11:S|}>> nested = [{|#12:[|}Item]];
+                                      (HashSet<{|#13:S|}>, int) tuple = ({|#14:[|}Item], 1);
+                                      var holder = new Holder { Set = {|#15:[|}Item] };
+                                      HashSet<{|#16:S|}> coalesced = _other ?? {|#17:[|}Item];
+                                      HashSet<{|#18:S|}> conditional = flag ? [Item] : [];
+                                      Take(flag ? {|#19:[|}Item] : {|#20:[|}]);
+                                  }
+                              }
+                              """;
+
+        await Verify(source, Diagnostics(RH1001TypesUsedAsKeysMustImplementEqualityMembersAnalyzer.DiagnosticId, MessageFormat, 21));
+    }
+
+    /// <summary>
+    /// Verifying that a collection expression that spans several lines is reported on its opening bracket only
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH1001-005")]
+    public async Task VerifyMultiLineCollectionExpressionIsReportedOnTheOpeningBracketOnly()
     {
         const string source = """
                               using System.Collections.Generic;
@@ -1309,15 +1603,195 @@ public class RH1001TypesUsedAsKeysMustImplementEqualityMembersAnalyzerTests : An
 
                               class C
                               {
-                                  void M()
+                                  void Take(HashSet<{|#0:S|}> set)
                                   {
-                                      Dictionary<{|#0:S|}, int> a = new(null as IEqualityComparer<S>);
-                                      Dictionary<S, int> b = new((null as IEqualityComparer<S>));
+                                  }
+
+                                  void M(S first, S second)
+                                  {
+                                      Take(
+                                          {|#1:[|}
+                                              first,
+                                              second,
+                                          ]);
                                   }
                               }
                               """;
 
-        await Verify(source, Diagnostics(RH1001TypesUsedAsKeysMustImplementEqualityMembersAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(source, Diagnostics(RH1001TypesUsedAsKeysMustImplementEqualityMembersAnalyzer.DiagnosticId, MessageFormat, 2));
+    }
+
+    /// <summary>
+    /// Verifying that a collection expression of each checked collection type, created through a constructor or through a
+    /// collection builder, is reported on its opening bracket without a custom comparer and is not reported with one
+    /// passed through <c>with(…)</c>
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH1001-002")]
+    [Requirement("RH1001-003")]
+    [Requirement("RH1001-005")]
+    public async Task VerifyCollectionExpressionOfEveryCollectionTypeIsJudgedByItsWithElement()
+    {
+        const string source = """
+                              using System.Collections.Concurrent;
+                              using System.Collections.Frozen;
+                              using System.Collections.Generic;
+                              using System.Collections.Immutable;
+
+                              struct S
+                              {
+                              }
+
+                              class C
+                              {
+                                  IEqualityComparer<S> _comparer;
+                                  S _item;
+
+                                  void TakeHashSet(HashSet<{|#0:S|}> value)
+                                  {
+                                  }
+
+                                  void TakeDictionary(Dictionary<{|#1:S|}, int> value)
+                                  {
+                                  }
+
+                                  void TakeConcurrentDictionary(ConcurrentDictionary<{|#2:S|}, int> value)
+                                  {
+                                  }
+
+                                  void TakeImmutableHashSet(ImmutableHashSet<{|#3:S|}> value)
+                                  {
+                                  }
+
+                                  void TakeImmutableDictionary(ImmutableDictionary<{|#4:S|}, int> value)
+                                  {
+                                  }
+
+                                  void TakeFrozenSet(FrozenSet<{|#5:S|}> value)
+                                  {
+                                  }
+
+                                  void TakeFrozenDictionary(FrozenDictionary<{|#6:S|}, int> value)
+                                  {
+                                  }
+
+                                  void M()
+                                  {
+                                      TakeHashSet({|#7:[|}_item]);
+                                      TakeDictionary({|#8:[|}]);
+                                      TakeConcurrentDictionary({|#9:[|}]);
+                                      TakeImmutableHashSet({|#10:[|}_item]);
+                                      TakeImmutableDictionary({|#11:[|}]);
+                                      TakeFrozenSet({|#12:[|}_item]);
+                                      TakeFrozenDictionary({|#13:[|}]);
+                                      TakeHashSet([with(_comparer), _item]);
+                                      TakeDictionary([with(_comparer)]);
+                                      TakeConcurrentDictionary([with(_comparer)]);
+                                      TakeImmutableHashSet([with(_comparer), _item]);
+                                      TakeImmutableDictionary([with(_comparer)]);
+                                      TakeFrozenSet([with(_comparer), _item]);
+                                      TakeFrozenDictionary([with(_comparer)]);
+                                      TakeImmutableHashSet({|#14:[|}with(EqualityComparer<S>.Default), _item]);
+                                      TakeFrozenSet({|#15:[|}with(null), _item]);
+                                      ImmutableHashSet<S> declared = [with(_comparer), _item];
+                                  }
+                              }
+                              """;
+
+        await Verify(source,
+                     test =>
+                     {
+                         test.ReferenceAssemblies = Net110ReferenceAssemblies.Value;
+                         test.SolutionTransforms.Add(CreateLanguageVersionTransform(LanguageVersion.Preview));
+                     },
+                     Diagnostics(RH1001TypesUsedAsKeysMustImplementEqualityMembersAnalyzer.DiagnosticId, MessageFormat, 16));
+    }
+
+    /// <summary>
+    /// Verifying that a collection expression is judged through an alias: an alias-typed declaration initialized with a
+    /// collection expression that passes a custom comparer is not reported, one without it is reported on the alias name,
+    /// a collection expression passed to an alias-typed parameter is reported on its opening bracket, and an alias of a
+    /// dictionary with a tuple key that holds such a struct is reported on the alias name
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH1001-004")]
+    [Requirement("RH1001-003")]
+    [Requirement("SHARED-EQUAL-003")]
+    public async Task VerifyCollectionExpressionsAndTupleKeysAreJudgedThroughAliases()
+    {
+        const string source = """
+                              using Set = System.Collections.Generic.HashSet<S>;
+                              using Map = System.Collections.Generic.Dictionary<(int, S), int>;
+
+                              struct S
+                              {
+                              }
+
+                              class C
+                              {
+                                  System.Collections.Generic.IEqualityComparer<S> _comparer;
+                                  S _item;
+
+                                  {|#0:Map|} _map;
+
+                                  void Take({|#1:Set|} set)
+                                  {
+                                  }
+
+                                  void M()
+                                  {
+                                      Set exempt = [with(_comparer), _item];
+                                      {|#2:Set|} reported = [_item];
+                                      Take({|#3:[|}_item]);
+                                      Take([with(_comparer), _item]);
+                                  }
+                              }
+                              """;
+
+        await Verify(source,
+                     test => test.SolutionTransforms.Add(CreateLanguageVersionTransform(LanguageVersion.Preview)),
+                     Diagnostics(RH1001TypesUsedAsKeysMustImplementEqualityMembersAnalyzer.DiagnosticId, MessageFormat, 4));
+    }
+
+    /// <summary>
+    /// Verifying that a creation whose comparer argument can only produce <see langword="null"/> and is wrapped as a whole
+    /// in parentheses, or behind <c>!</c> around parentheses, does not pass a custom comparer: the declared type, the
+    /// explicit creation, and the target-typed creation passed as an argument are reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH1001-003")]
+    [Requirement("SHARED-EQUAL-002")]
+    [Requirement("SHARED-DIAG-005")]
+    public async Task VerifyCreationWithWrappedNonCustomComparerArgumentIsReported()
+    {
+        const string source = """
+                              using System.Collections.Generic;
+
+                              struct S
+                              {
+                              }
+
+                              class C
+                              {
+                                  void Take(Dictionary<{|#0:S|}, int> map)
+                                  {
+                                  }
+
+                                  void M(bool flag, int mode)
+                                  {
+                                      Dictionary<{|#1:S|}, int> a = new(null as IEqualityComparer<S>);
+                                      Dictionary<{|#2:S|}, int> b = new((null as IEqualityComparer<S>));
+                                      Dictionary<{|#3:S|}, int> c = new((flag ? null : EqualityComparer<S>.Default)!);
+                                      var d = new Dictionary<{|#4:S|}, int>((mode switch { 0 => null, _ => EqualityComparer<S>.Default }));
+                                      Take({|#5:new|}((null as IEqualityComparer<S>)!));
+                                  }
+                              }
+                              """;
+
+        await Verify(source, Diagnostics(RH1001TypesUsedAsKeysMustImplementEqualityMembersAnalyzer.DiagnosticId, MessageFormat, 6));
     }
 
     /// <summary>
@@ -1358,48 +1832,49 @@ public class RH1001TypesUsedAsKeysMustImplementEqualityMembersAnalyzerTests : An
     }
 
     /// <summary>
-    /// Characterizes a creation whose comparer argument is <see langword="default"/> of a type parameter constrained to
-    /// the comparer interface: the declared type of <c>map</c>, which passes <c>default(TC)</c>, is reported, while
-    /// <c>other</c>, which passes <c>default(TV)</c> of a type parameter constrained to a value type, counts as passing
-    /// a custom comparer and is not. This test pins today's behavior without stating it as intended
+    /// Verifying that a creation whose comparer argument is <see langword="default"/> of a type parameter passes a custom
+    /// comparer unless the type parameter is known to be a reference type: <c>default(TC)</c>, <c>default(TN)</c>, and
+    /// <c>default(TV)</c> are not reported, while <c>default(TR)</c> and <c>default(TK)</c> are
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task VerifyCreationWithDefaultOfTypeParameterNotConstrainedToValueTypeIsReported()
+    [Requirement("RH1001-003")]
+    [Requirement("SHARED-EQUAL-005")]
+    public async Task VerifyCreationWithDefaultOfTypeParameterIsReportedOnlyWhenKnownToBeReferenceType()
     {
         const string source = """
                               using System.Collections.Generic;
-                              using System.Linq;
 
                               struct S
                               {
                               }
 
+                              class SComparer : IEqualityComparer<S>
+                              {
+                                  public bool Equals(S x, S y) => true;
+
+                                  public int GetHashCode(S obj) => 0;
+                              }
+
                               class C
                               {
-                                  void M<TC, TN, TR, TV>(IEnumerable<S> items)
+                                  void N<TC, TN, TV, TR, TK>()
                                       where TC : IEqualityComparer<S>
                                       where TN : notnull, IEqualityComparer<S>
+                                      where TV : struct, IEqualityComparer<S>
                                       where TR : class, IEqualityComparer<S>
-                                      where TV : struct, IEqualityComparer<S>
+                                      where TK : SComparer
                                   {
-                                      items.Distinct(default(TC));
-                                      items.Distinct(default(TN));
-                                      items.Distinct(default(TR));
-                                      items.Distinct(default(TV));
-                                  }
-
-                                  void N<TC, TV>()
-                                      where TC : IEqualityComparer<S>
-                                      where TV : struct, IEqualityComparer<S>
-                                  {
-                                      Dictionary<{|#0:S|}, int> map = new(default(TC));
+                                      Dictionary<S, int> map = new(default(TC));
+                                      Dictionary<S, int> notNull = new(default(TN));
                                       Dictionary<S, int> other = new(default(TV));
+                                      Dictionary<{|#0:S|}, int> reference = new(default(TR));
+                                      var classType = new Dictionary<{|#1:S|}, int>(default(TK));
                                   }
                               }
                               """;
 
-        await Verify(source, Diagnostics(RH1001TypesUsedAsKeysMustImplementEqualityMembersAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(source, Diagnostics(RH1001TypesUsedAsKeysMustImplementEqualityMembersAnalyzer.DiagnosticId, MessageFormat, 2));
     }
 
     /// <summary>
@@ -1499,6 +1974,62 @@ public class RH1001TypesUsedAsKeysMustImplementEqualityMembersAnalyzerTests : An
                               """;
 
         await Verify(source, Diagnostics(RH1001TypesUsedAsKeysMustImplementEqualityMembersAnalyzer.DiagnosticId, MessageFormat, 3));
+    }
+
+    /// <summary>
+    /// Verifying that a collection expression that creates a collection the rule does not check, or a checked collection
+    /// whose key has equality members, is not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH1001-001")]
+    [Requirement("RH1001-002")]
+    public async Task VerifyCollectionExpressionOfUncheckedCollectionOrKeyIsNotReported()
+    {
+        const string source = """
+                              using System.Collections.Generic;
+
+                              struct S
+                              {
+                              }
+
+                              struct EqualsAndHash
+                              {
+                                  public override bool Equals(object obj) => true;
+
+                                  public override int GetHashCode() => 0;
+                              }
+
+                              class C
+                              {
+                                  void TakeList(List<S> list)
+                                  {
+                                  }
+
+                                  void TakeNumbers(HashSet<int> set)
+                                  {
+                                  }
+
+                                  void TakeOthers(HashSet<EqualsAndHash> set)
+                                  {
+                                  }
+
+                                  void TakeValues(Dictionary<int, S> map)
+                                  {
+                                  }
+
+                                  void M(S item, EqualsAndHash other)
+                                  {
+                                      TakeList([item]);
+                                      TakeNumbers([1, 2]);
+                                      TakeOthers([other]);
+                                      TakeValues([]);
+                                      S[] array = [item];
+                                  }
+                              }
+                              """;
+
+        await Verify(source);
     }
 
     #endregion // Methods

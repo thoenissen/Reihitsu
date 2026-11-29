@@ -1485,8 +1485,8 @@ public class RH1002TypesUsedForEqualityComparisonMustImplementEqualityMembersAna
     }
 
     /// <summary>
-    /// Verifying that a call of every listed method is reported on the method name when it compares a struct without
-    /// equality members and passes no custom comparer
+    /// Verifying that a call of every listed method and factory is reported on the method name, with its type argument
+    /// list when it has one, when it compares a struct without equality members and passes no custom comparer
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -1506,7 +1506,7 @@ public class RH1002TypesUsedForEqualityComparisonMustImplementEqualityMembersAna
 
                               class C
                               {
-                                  void M(IEnumerable<S> items, S item)
+                                  void M(IEnumerable<S> items, IEnumerable<KeyValuePair<S, int>> pairs, S item, KeyValuePair<S, int> pair)
                                   {
                                       items.{|#0:Distinct|}();
                                       items.{|#1:DistinctBy|}(x => x);
@@ -1520,19 +1520,35 @@ public class RH1002TypesUsedForEqualityComparisonMustImplementEqualityMembersAna
                                       items.{|#9:ToLookup|}(x => x);
                                       items.{|#10:ToDictionary|}(x => x);
                                       items.{|#11:GroupBy|}(x => x);
-                                      items.{|#12:Join|}(items, x => x, x => x, (a, b) => a);
-                                      items.{|#13:GroupJoin|}(items, x => x, x => x, (a, b) => a);
-                                      items.{|#14:Contains|}(item);
-                                      items.{|#15:SequenceEqual|}(items);
-                                      items.{|#16:ToImmutableHashSet|}();
-                                      items.{|#17:ToImmutableDictionary|}(x => x, x => 0);
-                                      items.{|#18:ToFrozenSet|}();
-                                      items.{|#19:ToFrozenDictionary|}(x => x);
+                                      items.{|#12:CountBy|}(x => x);
+                                      items.{|#13:AggregateBy|}(x => x, 0, (count, x) => count + 1);
+                                      items.{|#14:Join|}(items, x => x, x => x, (a, b) => a);
+                                      items.{|#15:GroupJoin|}(items, x => x, x => x, (a, b) => a);
+                                      items.{|#16:LeftJoin|}(items, x => x, x => x, (a, b) => a);
+                                      items.{|#17:RightJoin|}(items, x => x, x => x, (a, b) => b);
+                                      items.{|#18:FullJoin|}(items, x => x, x => x, (a, b) => 0);
+                                      items.{|#19:Contains|}(item);
+                                      items.{|#20:SequenceEqual|}(items);
+                                      items.{|#21:ToImmutableHashSet|}();
+                                      items.{|#22:ToImmutableDictionary|}(x => x, x => 0);
+                                      items.{|#23:ToFrozenSet|}();
+                                      items.{|#24:ToFrozenDictionary|}(x => x);
+                                      ImmutableHashSet.{|#25:Create|}(item);
+                                      ImmutableHashSet.{|#26:CreateRange|}(items);
+                                      ImmutableHashSet.{|#27:CreateBuilder<S>|}();
+                                      ImmutableDictionary.{|#28:Create<S, int>|}();
+                                      ImmutableDictionary.{|#29:CreateRange|}(pairs);
+                                      ImmutableDictionary.{|#30:CreateBuilder<S, int>|}();
+                                      ImmutableDictionary.{|#31:CreateRangeWithOverwrite|}(pair);
+                                      FrozenSet.{|#32:Create|}(item);
+                                      FrozenDictionary.{|#33:Create|}(pair);
                                   }
                               }
                               """;
 
-        await Verify(source, Diagnostics(RH1002TypesUsedForEqualityComparisonMustImplementEqualityMembersAnalyzer.DiagnosticId, MessageFormat, 20));
+        await Verify(source,
+                     test => test.ReferenceAssemblies = Net110ReferenceAssemblies.Value,
+                     Diagnostics(RH1002TypesUsedForEqualityComparisonMustImplementEqualityMembersAnalyzer.DiagnosticId, MessageFormat, 34));
     }
 
     /// <summary>
@@ -1583,7 +1599,8 @@ public class RH1002TypesUsedForEqualityComparisonMustImplementEqualityMembersAna
 
     /// <summary>
     /// Verifying that the selected key type is checked for an overload with a key selector, the first type argument
-    /// otherwise, and the key type for an overload built from key/value pairs
+    /// otherwise, the key type for an overload built from key/value pairs and for a dictionary factory, and the key
+    /// after <c>by</c> for a <c>group</c> clause
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -1592,6 +1609,7 @@ public class RH1002TypesUsedForEqualityComparisonMustImplementEqualityMembersAna
     {
         const string source = """
                               using System.Collections.Generic;
+                              using System.Collections.Immutable;
                               using System.Linq;
 
                               struct S
@@ -1606,14 +1624,19 @@ public class RH1002TypesUsedForEqualityComparisonMustImplementEqualityMembersAna
                                       items.GroupBy(x => x.Value);
                                       items.ToDictionary(x => x.Value);
                                       items.DistinctBy(x => x.Value);
+                                      items.CountBy(x => x.Value);
                                       numbers.{|#0:GroupBy|}(x => new S());
                                       byKey.{|#1:ToDictionary|}();
                                       byValue.ToDictionary();
+                                      ImmutableDictionary.{|#2:CreateRange|}(byKey);
+                                      ImmutableDictionary.CreateRange(byValue);
+                                      var keyed = from x in items {|#3:group|} x.Value by x;
+                                      var byNumber = from x in items group x by x.Value;
                                   }
                               }
                               """;
 
-        await Verify(source, Diagnostics(RH1002TypesUsedForEqualityComparisonMustImplementEqualityMembersAnalyzer.DiagnosticId, MessageFormat, 2));
+        await Verify(source, Diagnostics(RH1002TypesUsedForEqualityComparisonMustImplementEqualityMembersAnalyzer.DiagnosticId, MessageFormat, 4));
     }
 
     /// <summary>
@@ -1833,13 +1856,13 @@ public class RH1002TypesUsedForEqualityComparisonMustImplementEqualityMembersAna
     }
 
     /// <summary>
-    /// Characterizes a comparer passed for the value type of <c>ToImmutableDictionary</c>: it counts as a custom
-    /// comparer for the struct key, so the call is not reported, while the call without comparers is. This test pins
-    /// today's behavior without stating it as intended
+    /// Verifying that a comparer passed to the value comparer of a dictionary does not exempt the operation, whatever its
+    /// type argument, while a custom comparer passed to the key comparer does
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task VerifyValueComparerCountsAsCustomComparerForKey()
+    [Requirement("SHARED-EQUAL-004")]
+    public async Task VerifyValueComparerDoesNotExemptTheOperation()
     {
         const string source = """
                               using System.Collections.Generic;
@@ -1852,26 +1875,31 @@ public class RH1002TypesUsedForEqualityComparisonMustImplementEqualityMembersAna
 
                               class C
                               {
-                                  void M(IEnumerable<S> items, IEqualityComparer<int> valueComparer)
+                                  void M(IEnumerable<S> items, IEnumerable<KeyValuePair<S, S>> pairs, IEqualityComparer<S> comparer, IEqualityComparer<int> numbers)
                                   {
-                                      items.ToImmutableDictionary(x => x, x => 0, null, valueComparer);
-                                      items.{|#0:ToImmutableDictionary|}(x => x, x => 0);
+                                      items.ToImmutableDictionary(x => x, x => x, comparer, null);
+                                      items.ToImmutableDictionary(x => x, x => x, comparer);
+                                      pairs.ToImmutableDictionary(comparer, null);
+                                      items.{|#0:ToImmutableDictionary|}(x => x, x => x, null, comparer);
+                                      items.{|#1:ToImmutableDictionary|}(x => x, x => 0, null, numbers);
+                                      pairs.{|#2:ToImmutableDictionary|}((IEqualityComparer<S>)null, comparer);
+                                      ImmutableDictionary.{|#3:Create<S, S>|}(null, comparer);
                                   }
                               }
                               """;
 
-        await Verify(source, Diagnostics(RH1002TypesUsedForEqualityComparisonMustImplementEqualityMembersAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(source, Diagnostics(RH1002TypesUsedForEqualityComparisonMustImplementEqualityMembersAnalyzer.DiagnosticId, MessageFormat, 4));
     }
 
     /// <summary>
-    /// Characterizes equality-based methods and factories outside the rule's fixed list of names: <c>CountBy</c>,
-    /// <c>AggregateBy</c>, <c>ImmutableHashSet.Create</c>, <c>ImmutableHashSet.CreateRange</c>, and
-    /// <c>ImmutableDictionary.CreateRange</c> are not reported, while <c>GroupBy</c> is. This test pins today's
-    /// behavior without stating it as intended
+    /// Verifying that the value comparers of <c>ImmutableDictionary.CreateBuilder</c> and
+    /// <c>ImmutableDictionary.CreateRange</c> do not exempt the call while their key comparers do, and that named
+    /// arguments in swapped order are judged by the parameter they are passed to
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task VerifyEqualityBasedMethodsOutsideTheListAreNotReported()
+    [Requirement("SHARED-EQUAL-004")]
+    public async Task VerifyValueComparerIsJudgedByItsParameterForEveryDictionaryFactoryAndNamedArgument()
     {
         const string source = """
                               using System.Collections.Generic;
@@ -1884,28 +1912,192 @@ public class RH1002TypesUsedForEqualityComparisonMustImplementEqualityMembersAna
 
                               class C
                               {
-                                  void M(IEnumerable<S> items, IEnumerable<KeyValuePair<S, int>> pairs)
+                                  void M(IEnumerable<S> items, IEnumerable<KeyValuePair<S, S>> pairs, IEqualityComparer<S> comparer)
                                   {
-                                      items.CountBy(x => x);
-                                      items.AggregateBy(x => x, 0, (count, x) => count + 1);
-                                      var set = ImmutableHashSet.Create<S>();
-                                      var range = ImmutableHashSet.CreateRange(items);
-                                      var map = ImmutableDictionary.CreateRange(pairs);
-                                      items.{|#0:GroupBy|}(x => x);
+                                      ImmutableDictionary.{|#0:CreateBuilder<S, S>|}(null, comparer);
+                                      ImmutableDictionary.CreateBuilder<S, S>(comparer, null);
+                                      ImmutableDictionary.{|#1:CreateRange|}(null, comparer, pairs);
+                                      ImmutableDictionary.CreateRange(comparer, null, pairs);
+                                      ImmutableDictionary.Create<S, S>(comparer, null);
+                                      items.{|#2:ToImmutableDictionary|}(x => x, x => x, valueComparer: comparer, keyComparer: null);
+                                      items.ToImmutableDictionary(x => x, x => x, valueComparer: null, keyComparer: comparer);
                                   }
                               }
                               """;
 
-        await Verify(source, Diagnostics(RH1002TypesUsedForEqualityComparisonMustImplementEqualityMembersAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(source, Diagnostics(RH1002TypesUsedForEqualityComparisonMustImplementEqualityMembersAnalyzer.DiagnosticId, MessageFormat, 3));
     }
 
     /// <summary>
-    /// Verifying that the form of the argument decides whether a comparer is custom: parentheses, <c>!</c>, a <c>??</c>,
-    /// conditional, or <see langword="switch"/> with a custom operand, a <see langword="throw"/> branch next to a custom
-    /// one, a null-conditional access on a receiver that is not <see langword="null"/>, a cast with a user-defined
-    /// conversion, and a local variable initialized with <see langword="null"/> count as custom, while forms that can only
-    /// produce <see langword="null"/> or <c>EqualityComparer&lt;T&gt;.Default</c>, including
-    /// <c>EqualityComparer&lt;T&gt;.Default ?? comparer</c>, do not
+    /// Verifying that the added methods and factories are not reported when they pass a custom comparer for the key, and
+    /// that a dictionary factory whose key is not a struct without equality members is not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH1002-001")]
+    [Requirement("RH1002-002")]
+    [Requirement("SHARED-EQUAL-002")]
+    public async Task VerifyAddedMethodsAndFactoriesWithCustomKeyComparerAreNotReported()
+    {
+        const string source = """
+                              using System.Collections.Frozen;
+                              using System.Collections.Generic;
+                              using System.Collections.Immutable;
+                              using System.Linq;
+
+                              struct S
+                              {
+                              }
+
+                              class C
+                              {
+                                  void M(IEnumerable<S> items, IEnumerable<KeyValuePair<S, int>> pairs, S item, KeyValuePair<S, int> pair, IEqualityComparer<S> comparer)
+                                  {
+                                      items.CountBy(x => x, comparer);
+                                      items.AggregateBy(x => x, 0, (count, x) => count + 1, comparer);
+                                      items.AggregateBy(x => x, x => 0, (count, x) => count + 1, comparer);
+                                      items.LeftJoin(items, x => x, x => x, (a, b) => a, comparer);
+                                      items.RightJoin(items, x => x, x => x, (a, b) => b, comparer);
+                                      items.FullJoin(items, x => x, x => x, (a, b) => 0, comparer);
+                                      ImmutableHashSet.Create(comparer, item);
+                                      ImmutableHashSet.CreateRange(comparer, items);
+                                      ImmutableHashSet.CreateBuilder(comparer);
+                                      ImmutableDictionary.Create<S, int>(comparer);
+                                      ImmutableDictionary.CreateRange(comparer, pairs);
+                                      ImmutableDictionary.CreateBuilder<S, int>(comparer);
+                                      ImmutableDictionary.CreateRangeWithOverwrite(comparer, pair);
+                                      FrozenSet.Create(comparer, item);
+                                      FrozenDictionary.Create(comparer, pair);
+                                      ImmutableDictionary.Create<int, S>();
+                                  }
+                              }
+                              """;
+
+        await Verify(source, test => test.ReferenceAssemblies = Net110ReferenceAssemblies.Value);
+    }
+
+    /// <summary>
+    /// Verifying that the added methods and factories are reported when they pass a comparer that is not custom for the
+    /// key, also the <c>AggregateBy</c> overload with a seed selector
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH1002-001")]
+    [Requirement("SHARED-EQUAL-002")]
+    public async Task VerifyAddedMethodsAndFactoriesWithNonCustomKeyComparerAreReported()
+    {
+        const string source = """
+                              using System.Collections.Frozen;
+                              using System.Collections.Generic;
+                              using System.Collections.Immutable;
+                              using System.Linq;
+
+                              struct S
+                              {
+                              }
+
+                              class C
+                              {
+                                  void M(IEnumerable<S> items, IEnumerable<KeyValuePair<S, int>> pairs, S item, KeyValuePair<S, int> pair)
+                                  {
+                                      items.{|#0:CountBy|}(x => x, null);
+                                      items.{|#1:AggregateBy|}(x => x, x => 0, (count, x) => count + 1);
+                                      items.{|#2:AggregateBy|}(x => x, 0, (count, x) => count + 1, EqualityComparer<S>.Default);
+                                      items.{|#3:LeftJoin|}(items, x => x, x => x, (a, b) => a, null);
+                                      items.{|#4:RightJoin|}(items, x => x, x => x, (a, b) => b, null);
+                                      items.{|#5:FullJoin|}(items, x => x, x => x, (a, b) => 0, null);
+                                      ImmutableHashSet.{|#6:Create|}(EqualityComparer<S>.Default, item);
+                                      ImmutableHashSet.{|#7:CreateRange|}(null, items);
+                                      ImmutableHashSet.{|#8:CreateBuilder|}(EqualityComparer<S>.Default);
+                                      ImmutableDictionary.{|#9:Create<S, int>|}(null);
+                                      ImmutableDictionary.{|#10:CreateRange|}(null, pairs);
+                                      ImmutableDictionary.{|#11:CreateBuilder<S, int>|}(null);
+                                      ImmutableDictionary.{|#12:CreateRangeWithOverwrite|}(null, pair);
+                                      FrozenSet.{|#13:Create|}(null, item);
+                                      FrozenDictionary.{|#14:Create|}(null, pair);
+                                  }
+                              }
+                              """;
+
+        await Verify(source,
+                     test => test.ReferenceAssemblies = Net110ReferenceAssemblies.Value,
+                     Diagnostics(RH1002TypesUsedForEqualityComparisonMustImplementEqualityMembersAnalyzer.DiagnosticId, MessageFormat, 15));
+    }
+
+    /// <summary>
+    /// Verifying that methods named <c>Create</c>, <c>CreateRange</c>, or <c>CreateBuilder</c> of types the rule does not
+    /// name, such as <c>ImmutableList</c>, <c>ImmutableArray</c>, <c>ImmutableSortedSet</c>,
+    /// <c>ImmutableSortedDictionary</c>, and <c>Tuple</c>, are not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH1002-003")]
+    public async Task VerifyFactoriesOfOtherTypesAreNotReported()
+    {
+        const string source = """
+                              using System;
+                              using System.Collections.Generic;
+                              using System.Collections.Immutable;
+
+                              struct S
+                              {
+                              }
+
+                              class C
+                              {
+                                  void M(IEnumerable<S> items, S item)
+                                  {
+                                      ImmutableList.Create(item);
+                                      ImmutableArray.CreateRange(items);
+                                      ImmutableSortedSet.CreateBuilder<S>();
+                                      ImmutableSortedDictionary.Create<S, int>();
+                                      Tuple.Create(item);
+                                  }
+                              }
+                              """;
+
+        await Verify(source);
+    }
+
+    /// <summary>
+    /// Verifying that a factory called through a <see langword="using"/> <see langword="static"/> import, without a member
+    /// access, is reported on its name
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH1002-001")]
+    public async Task VerifyFactoryCalledThroughUsingStaticImportIsReported()
+    {
+        const string source = """
+                              using System.Collections.Generic;
+
+                              using static System.Collections.Immutable.ImmutableHashSet;
+
+                              struct S
+                              {
+                              }
+
+                              class C
+                              {
+                                  void M(IEnumerable<S> items, S item, IEqualityComparer<S> comparer)
+                                  {
+                                      {|#0:Create|}(item);
+                                      {|#1:CreateRange|}(items);
+                                      Create(comparer, item);
+                                  }
+                              }
+                              """;
+
+        await Verify(source, Diagnostics(RH1002TypesUsedForEqualityComparisonMustImplementEqualityMembersAnalyzer.DiagnosticId, MessageFormat, 2));
+    }
+
+    /// <summary>
+    /// Verifying that the form of a comparer argument decides whether it counts as custom, as the specification example
+    /// states: a variable, a creation, a conditional, <see langword="switch"/>, or <c>??</c> with a custom operand, a
+    /// <see langword="throw"/> branch next to a custom one, a null-conditional access on a variable, a cast with a
+    /// user-defined conversion, and a local initialized with <see langword="null"/> count as custom, while forms that can
+    /// only produce <see langword="null"/> or <c>EqualityComparer&lt;T&gt;.Default</c> do not, also in parentheses,
+    /// behind <c>!</c>, or next to a <see langword="throw"/> branch or arm
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -1970,17 +2162,24 @@ public class RH1002TypesUsedForEqualityComparisonMustImplementEqualityMembersAna
                                       items.{|#2:Distinct|}(EqualityComparer<S>.Default);
                                       items.{|#3:Distinct|}(((IEqualityComparer<S>)null)!);
                                       items.{|#4:Distinct|}(flag ? null : EqualityComparer<S>.Default);
-                                      items.{|#5:Distinct|}(true ? null : comparer);
-                                      items.{|#6:Distinct|}((IEqualityComparer<S>)null ?? EqualityComparer<S>.Default);
-                                      items.{|#7:Distinct|}(EqualityComparer<S>.Default ?? comparer);
-                                      items.{|#8:Distinct|}(mode switch { 0 => null, _ => EqualityComparer<S>.Default });
-                                      items.{|#9:Distinct|}(((Holder)null)?.Comparer);
-                                      items.{|#10:Distinct|}(default(ValueComparer?));
+                                      items.{|#5:Distinct|}((flag ? null : EqualityComparer<S>.Default));
+                                      items.{|#6:Distinct|}((flag ? null : EqualityComparer<S>.Default)!);
+                                      items.{|#7:Distinct|}(flag ? null : EqualityComparer<S>.Default!);
+                                      items.{|#8:Distinct|}(flag ? null : throw new InvalidOperationException());
+                                      items.{|#9:Distinct|}(true ? null : comparer);
+                                      items.{|#10:Distinct|}((IEqualityComparer<S>)null ?? EqualityComparer<S>.Default);
+                                      items.{|#11:Distinct|}(EqualityComparer<S>.Default ?? comparer);
+                                      items.{|#12:Distinct|}(mode switch { 0 => null, _ => EqualityComparer<S>.Default });
+                                      items.{|#13:Distinct|}(mode switch { 0 => null, _ => throw new InvalidOperationException() });
+                                      items.{|#14:Distinct|}(null as IEqualityComparer<S>);
+                                      items.{|#15:Distinct|}((null as IEqualityComparer<S>));
+                                      items.{|#16:Distinct|}(((Holder)null)?.Comparer);
+                                      items.{|#17:Distinct|}(default(ValueComparer?));
                                   }
                               }
                               """;
 
-        await Verify(source, Diagnostics(RH1002TypesUsedForEqualityComparisonMustImplementEqualityMembersAnalyzer.DiagnosticId, MessageFormat, 11));
+        await Verify(source, Diagnostics(RH1002TypesUsedForEqualityComparisonMustImplementEqualityMembersAnalyzer.DiagnosticId, MessageFormat, 18));
     }
 
     /// <summary>
@@ -2020,16 +2219,15 @@ public class RH1002TypesUsedForEqualityComparisonMustImplementEqualityMembersAna
     }
 
     /// <summary>
-    /// Characterizes a comparer argument that can only produce <see langword="null"/> or throw: a conditional with a
-    /// <see langword="throw"/> branch and a <see langword="switch"/> with a <see langword="throw"/> arm count as custom
-    /// and are not reported, while the conditional that can only produce <see langword="null"/> or
-    /// <c>EqualityComparer&lt;T&gt;.Default</c> is. This test pins today's behavior; the decided behavior is stated by
-    /// SHARED-DIAG-005, under which a <see langword="throw"/> branch produces no value and the other branch alone decides,
-    /// and its change belongs to an existing follow-up
+    /// Verifying that a comparer argument that can only produce <see langword="null"/> or throw is not custom: a
+    /// conditional with a <see langword="throw"/> branch and a <see langword="switch"/> with a <see langword="throw"/> arm
+    /// next to <see langword="null"/> are reported, while the same conditional next to a comparer variable is not
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task VerifyArgumentThatCanOnlyProduceNullOrThrowCountsAsCustom()
+    [Requirement("SHARED-EQUAL-002")]
+    [Requirement("SHARED-DIAG-005")]
+    public async Task VerifyArgumentThatCanOnlyProduceNullOrThrowIsNotCustom()
     {
         const string source = """
                               using System;
@@ -2042,25 +2240,151 @@ public class RH1002TypesUsedForEqualityComparisonMustImplementEqualityMembersAna
 
                               class C
                               {
-                                  void M(IEnumerable<S> items, bool flag, int mode)
+                                  void M(IEnumerable<S> items, IEqualityComparer<S> comparer, bool flag, int mode)
                                   {
-                                      items.Distinct(flag ? null : throw new InvalidOperationException());
-                                      items.Distinct(mode switch { 0 => null, _ => throw new InvalidOperationException() });
-                                      items.{|#0:Distinct|}(flag ? null : EqualityComparer<S>.Default);
+                                      items.{|#0:Distinct|}(flag ? null : throw new InvalidOperationException());
+                                      items.{|#1:Distinct|}(mode switch { 0 => null, _ => throw new InvalidOperationException() });
+                                      items.Distinct(flag ? comparer : throw new InvalidOperationException());
                                   }
                               }
                               """;
 
-        await Verify(source, Diagnostics(RH1002TypesUsedForEqualityComparisonMustImplementEqualityMembersAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(source, Diagnostics(RH1002TypesUsedForEqualityComparisonMustImplementEqualityMembersAnalyzer.DiagnosticId, MessageFormat, 2));
     }
 
     /// <summary>
-    /// Characterizes the <c>group … by</c>, <c>join</c>, and <c>join … into</c> clauses of a query expression: they are not
-    /// reported, while the <c>GroupBy</c> call is. This test pins today's behavior without stating it as intended
+    /// Verifying that a <see langword="throw"/> branch or arm produces no value at every level of the forms: a
+    /// <see langword="throw"/> in a nested conditional, in the middle arm of three, or inside parentheses leaves the other
+    /// branches or arms to decide, so the call is reported when they can only produce <see langword="null"/> or
+    /// <c>EqualityComparer&lt;T&gt;.Default</c> and not reported when one of them is a comparer variable
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task VerifyQueryExpressionClausesAreNotReported()
+    [Requirement("SHARED-EQUAL-002")]
+    [Requirement("SHARED-DIAG-005")]
+    public async Task VerifyThrowBranchOrArmAtEveryLevelLeavesTheOtherBranchesToDecide()
+    {
+        const string source = """
+                              using System;
+                              using System.Collections.Generic;
+                              using System.Linq;
+
+                              struct S
+                              {
+                              }
+
+                              class C
+                              {
+                                  void M(IEnumerable<S> items, IEqualityComparer<S> comparer, bool flag, bool other, int mode)
+                                  {
+                                      items.{|#0:Distinct|}(flag ? (other ? null : throw new InvalidOperationException()) : EqualityComparer<S>.Default);
+                                      items.{|#1:Distinct|}(mode switch { 0 => null, 1 => throw new InvalidOperationException(), _ => EqualityComparer<S>.Default });
+                                      items.{|#2:Distinct|}((flag ? null : throw new InvalidOperationException()));
+                                      items.{|#3:Distinct|}(EqualityComparer<S>.Default ?? throw new InvalidOperationException());
+                                      items.Distinct(flag ? (other ? comparer : throw new InvalidOperationException()) : null);
+                                      items.Distinct(mode switch { 0 => null, 1 => throw new InvalidOperationException(), _ => comparer });
+                                      items.Distinct((flag ? comparer : throw new InvalidOperationException()));
+                                  }
+                              }
+                              """;
+
+        await Verify(source, Diagnostics(RH1002TypesUsedForEqualityComparisonMustImplementEqualityMembersAnalyzer.DiagnosticId, MessageFormat, 4));
+    }
+
+    /// <summary>
+    /// Verifying that the <c>group … by</c>, <c>join</c>, and <c>join … into</c> clauses of a query expression over a
+    /// sequence are reported on their keyword when their key is a struct without equality members, while a clause with
+    /// an <see langword="int"/> key and a clause of a query over an <see cref="System.Linq.IQueryable{T}"/> are not
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH1002-006")]
+    [Requirement("RH1002-005")]
+    public async Task VerifyQueryClausesAreReportedOnTheirKeyword()
+    {
+        const string source = """
+                              using System.Collections.Generic;
+                              using System.Linq;
+
+                              struct S
+                              {
+                              }
+
+                              class C
+                              {
+                                  void M(IEnumerable<S> items, IEnumerable<int> numbers, IQueryable<S> query)
+                                  {
+                                      var groups = from x in items {|#0:group|} x by x;
+                                      var joined = from a in items {|#1:join|} b in items on a equals b select a;
+                                      var grouped = from a in items {|#2:join|} b in items on a equals b into g select g;
+                                      var byNumber = from n in numbers group n by n;
+                                      var queried = from x in query group x by x;
+                                  }
+                              }
+                              """;
+
+        await Verify(source, Diagnostics(RH1002TypesUsedForEqualityComparisonMustImplementEqualityMembersAnalyzer.DiagnosticId, MessageFormat, 3));
+    }
+
+    /// <summary>
+    /// Verifying that a query clause is reported in every place a query expression can stand — as an argument, a
+    /// <see langword="return"/> value, a lambda body, the source of another query's <see langword="from"/> or
+    /// <see langword="let"/> — and on both <c>group</c> clauses around a continuation and of a nested query
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH1002-006")]
+    [Requirement("RH1002-005")]
+    public async Task VerifyQueryClausesAreReportedInEveryEnclosingExpression()
+    {
+        const string source = """
+                              using System;
+                              using System.Collections.Generic;
+                              using System.Linq;
+
+                              struct S
+                              {
+                              }
+
+                              class C
+                              {
+                                  void Take(object value)
+                                  {
+                                  }
+
+                                  object Return(IEnumerable<S> items)
+                                  {
+                                      return from x in items {|#0:group|} x by x;
+                                  }
+
+                                  void M(IEnumerable<S> items)
+                                  {
+                                      Take(from a in items {|#1:join|} b in items on a equals b select a);
+                                      Func<object> lambda = () => from x in items {|#2:group|} x by x;
+                                      var nested = from g in (from x in items {|#3:group|} x by x)
+                                                   select g.Key;
+                                      var inLet = from x in items
+                                                  let g = from y in items {|#4:group|} y by y
+                                                  select g;
+                                      var continued = from x in items
+                                                      {|#5:group|} x by x into g
+                                                      from y in g
+                                                      {|#6:group|} y by y;
+                                  }
+                              }
+                              """;
+
+        await Verify(source, Diagnostics(RH1002TypesUsedForEqualityComparisonMustImplementEqualityMembersAnalyzer.DiagnosticId, MessageFormat, 7));
+    }
+
+    /// <summary>
+    /// Verifying that a query clause that spans several lines, with its <c>group</c> or <c>join</c> keyword at the start of
+    /// a line, is reported on the keyword only
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH1002-005")]
+    public async Task VerifyMultiLineQueryClauseIsReportedOnTheKeywordOnly()
     {
         const string source = """
                               using System.Collections.Generic;
@@ -2074,28 +2398,157 @@ public class RH1002TypesUsedForEqualityComparisonMustImplementEqualityMembersAna
                               {
                                   void M(IEnumerable<S> items)
                                   {
-                                      var groups = from x in items group x by x;
-                                      var joined = from a in items join b in items on a equals b select a;
-                                      var grouped = from a in items join b in items on a equals b into g select g;
-                                      var method = items.{|#0:GroupBy|}(x => x);
+                                      var joined = from a in items
+                                                   {|#0:join|} b in items
+                                                       on a
+                                                       equals b
+                                                   select a;
+                                      var groups = from x in items
+                                                   {|#1:group|} x
+                                                       by x;
                                   }
                               }
                               """;
 
-        await Verify(source, Diagnostics(RH1002TypesUsedForEqualityComparisonMustImplementEqualityMembersAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(source, Diagnostics(RH1002TypesUsedForEqualityComparisonMustImplementEqualityMembersAnalyzer.DiagnosticId, MessageFormat, 2));
     }
 
     /// <summary>
-    /// Characterizes a comparer argument that can only produce <see langword="null"/> or
-    /// <c>EqualityComparer&lt;T&gt;.Default</c> and is wrapped as a whole in parentheses or behind the null-forgiving
-    /// operator <c>!</c>: the unwrapped conditional and the unwrapped <see langword="as"/> expression are reported, while
-    /// the wrapped ones count as custom and are not. This test pins today's behavior; the decided behavior is stated by
-    /// SHARED-DIAG-005, which judges an expression in parentheses or behind <c>!</c> as the expression inside them, and its
-    /// change belongs to an existing follow-up
+    /// Verifying that the key of a query clause decides: a tuple or nullable key that holds a struct without equality
+    /// members and a <c>join</c> with an explicitly typed range variable are reported, while an <see langword="int"/> key
+    /// of a struct element is not
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task VerifyWrappedArgumentThatCanOnlyProduceNullOrDefaultComparerIsNotReported()
+    [Requirement("RH1002-006")]
+    [Requirement("RH1002-002")]
+    [Requirement("SHARED-EQUAL-003")]
+    public async Task VerifyQueryClauseIsJudgedByItsKey()
+    {
+        const string source = """
+                              using System.Collections.Generic;
+                              using System.Linq;
+
+                              struct S
+                              {
+                                  public int Value;
+                              }
+
+                              class C
+                              {
+                                  void M(IEnumerable<S> items, IEnumerable<object> objects)
+                                  {
+                                      var byTuple = from x in items {|#0:group|} x by (x.Value, x);
+                                      var byNullable = from x in items {|#1:group|} x by (S?)x;
+                                      var joinedByTuple = from a in items {|#2:join|} b in items on (a.Value, a) equals (b.Value, b) select a;
+                                      var typed = from a in items {|#3:join|} S b in objects on a equals b select a;
+                                      var byNumber = from x in items group x by x.Value;
+                                      var joinedByNumber = from a in items join b in items on a.Value equals b.Value select a;
+                                  }
+                              }
+                              """;
+
+        await Verify(source, Diagnostics(RH1002TypesUsedForEqualityComparisonMustImplementEqualityMembersAnalyzer.DiagnosticId, MessageFormat, 4));
+    }
+
+    /// <summary>
+    /// Verifying that a query clause that binds to a method of another type — <see cref="System.Linq.ParallelEnumerable"/>
+    /// over a <see cref="System.Linq.ParallelQuery{T}"/>, or the type's own <c>GroupBy</c> and <c>Join</c> — is not
+    /// reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH1002-006")]
+    public async Task VerifyQueryClauseBindingToAnotherTypeIsNotReported()
+    {
+        const string source = """
+                              using System;
+                              using System.Collections.Generic;
+                              using System.Linq;
+
+                              struct S
+                              {
+                              }
+
+                              class Source
+                              {
+                                  public Source GroupBy<TKey>(Func<S, TKey> keySelector) => this;
+
+                                  public Source Join<TKey>(Source inner, Func<S, TKey> outerKeySelector, Func<S, TKey> innerKeySelector, Func<S, S, S> resultSelector) => this;
+
+                                  public Source Select(Func<S, S> selector) => this;
+                              }
+
+                              class C
+                              {
+                                  void M(ParallelQuery<S> parallel, Source source)
+                                  {
+                                      var parallelGroups = from x in parallel group x by x;
+                                      var parallelJoined = from a in parallel join b in parallel on a equals b select a;
+                                      var ownGroups = from x in source group x by x;
+                                      var ownJoined = from a in source join b in source on a equals b select a;
+                                  }
+                              }
+                              """;
+
+        await Verify(source);
+    }
+
+    /// <summary>
+    /// Verifying that a comparer argument that can only produce <see langword="null"/> or
+    /// <c>EqualityComparer&lt;T&gt;.Default</c> is reported when it is wrapped as a whole in parentheses, or behind the
+    /// null-forgiving operator <c>!</c> around parentheses: a conditional, a <see langword="switch"/>, a null-conditional
+    /// access on <see langword="null"/>, and an <see langword="as"/> conversion of <see langword="null"/> are judged as the
+    /// expression inside, exactly as without the wrapper
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-EQUAL-002")]
+    [Requirement("SHARED-DIAG-005")]
+    public async Task VerifyWrappedArgumentThatCanOnlyProduceNullOrDefaultComparerIsReported()
+    {
+        const string source = """
+                              using System.Collections.Generic;
+                              using System.Linq;
+
+                              struct S
+                              {
+                              }
+
+                              class Holder
+                              {
+                                  public IEqualityComparer<S> Comparer { get; set; }
+                              }
+
+                              class C
+                              {
+                                  void M(IEnumerable<S> items, bool flag, int mode)
+                                  {
+                                      items.{|#0:Distinct|}((flag ? null : EqualityComparer<S>.Default));
+                                      items.{|#1:Distinct|}((mode switch { 0 => null, _ => EqualityComparer<S>.Default }));
+                                      items.{|#2:Distinct|}((((Holder)null)?.Comparer));
+                                      items.{|#3:Distinct|}((null as IEqualityComparer<S>));
+                                      items.{|#4:Distinct|}((flag ? null : EqualityComparer<S>.Default)!);
+                                      items.{|#5:Distinct|}((mode switch { 0 => null, _ => EqualityComparer<S>.Default })!);
+                                      items.{|#6:Distinct|}((((Holder)null)?.Comparer)!);
+                                      items.{|#7:Distinct|}((null as IEqualityComparer<S>)!);
+                                  }
+                              }
+                              """;
+
+        await Verify(source, Diagnostics(RH1002TypesUsedForEqualityComparisonMustImplementEqualityMembersAnalyzer.DiagnosticId, MessageFormat, 8));
+    }
+
+    /// <summary>
+    /// Verifying that parentheses and <c>!</c> are looked through at every level of the forms: doubled parentheses, a
+    /// cast of a parenthesized form, parentheses or <c>!</c> on a branch, an arm, or an operand, and a parenthesized
+    /// <see langword="null"/> constant or always-<c>Default</c> <c>??</c> are reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-EQUAL-002")]
+    [Requirement("SHARED-DIAG-005")]
+    public async Task VerifyNestedParenthesesAndNullForgivingOperatorAroundNonCustomFormsAreReported()
     {
         const string source = """
                               using System.Collections.Generic;
@@ -2107,18 +2560,67 @@ public class RH1002TypesUsedForEqualityComparisonMustImplementEqualityMembersAna
 
                               class C
                               {
-                                  void M(IEnumerable<S> items, bool flag)
+                                  void M(IEnumerable<S> items, bool flag, int mode)
                                   {
-                                      items.{|#0:Distinct|}(flag ? null : EqualityComparer<S>.Default);
-                                      items.Distinct((flag ? null : EqualityComparer<S>.Default));
-                                      items.Distinct((flag ? null : EqualityComparer<S>.Default)!);
-                                      items.{|#1:Distinct|}(null as IEqualityComparer<S>);
-                                      items.Distinct((null as IEqualityComparer<S>));
+                                      items.{|#0:Distinct|}(((flag ? null : EqualityComparer<S>.Default))!);
+                                      items.{|#1:Distinct|}(((mode switch { 0 => null, _ => EqualityComparer<S>.Default })));
+                                      items.{|#2:Distinct|}((IEqualityComparer<S>)(flag ? null : EqualityComparer<S>.Default));
+                                      items.{|#3:Distinct|}(flag ? (null) : (EqualityComparer<S>.Default));
+                                      items.{|#4:Distinct|}(mode switch { 0 => (null), _ => EqualityComparer<S>.Default! });
+                                      items.{|#5:Distinct|}(flag ? null : (null as IEqualityComparer<S>));
+                                      items.{|#6:Distinct|}((IEqualityComparer<S>)null ?? (EqualityComparer<S>.Default));
+                                      items.{|#7:Distinct|}(((IEqualityComparer<S>)null ?? EqualityComparer<S>.Default));
+                                      items.{|#8:Distinct|}((default(IEqualityComparer<S>))!);
                                   }
                               }
                               """;
 
-        await Verify(source, Diagnostics(RH1002TypesUsedForEqualityComparisonMustImplementEqualityMembersAnalyzer.DiagnosticId, MessageFormat, 2));
+        await Verify(source, Diagnostics(RH1002TypesUsedForEqualityComparisonMustImplementEqualityMembersAnalyzer.DiagnosticId, MessageFormat, 9));
+    }
+
+    /// <summary>
+    /// Verifying that parentheses and <c>!</c> around a form with a custom operand leave it custom: a conditional, a
+    /// <see langword="switch"/>, a null-conditional access on a variable, and an <see langword="as"/> conversion of a field
+    /// are not reported, wrapped or not
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-EQUAL-002")]
+    [Requirement("SHARED-DIAG-005")]
+    public async Task VerifyWrappedArgumentWithCustomOperandIsNotReported()
+    {
+        const string source = """
+                              using System.Collections.Generic;
+                              using System.Linq;
+
+                              struct S
+                              {
+                              }
+
+                              class Holder
+                              {
+                                  public IEqualityComparer<S> Comparer { get; set; }
+                              }
+
+                              class C
+                              {
+                                  IEqualityComparer<S> _field;
+
+                                  void M(IEnumerable<S> items, IEqualityComparer<S> comparer, Holder holder, bool flag, int mode)
+                                  {
+                                      items.Distinct((flag ? comparer : null));
+                                      items.Distinct((flag ? comparer : null)!);
+                                      items.Distinct((mode switch { 0 => comparer, _ => EqualityComparer<S>.Default }));
+                                      items.Distinct((mode switch { 0 => comparer, _ => null })!);
+                                      items.Distinct((holder?.Comparer));
+                                      items.Distinct((holder?.Comparer)!);
+                                      items.Distinct((_field as IEqualityComparer<S>));
+                                      items.Distinct((_field as IEqualityComparer<S>)!);
+                                  }
+                              }
+                              """;
+
+        await Verify(source);
     }
 
     /// <summary>
@@ -2161,14 +2663,68 @@ public class RH1002TypesUsedForEqualityComparisonMustImplementEqualityMembersAna
     }
 
     /// <summary>
-    /// Characterizes <see langword="default"/> of a type parameter constrained to the comparer interface as a comparer
-    /// argument: the calls with <c>default(TC)</c>, <c>default(TN)</c>, and <c>default(TR)</c> are reported, while the
-    /// call with <c>default(TV)</c>, whose type parameter is constrained to a value type, counts as custom and is not.
-    /// This test pins today's behavior without stating it as intended
+    /// Verifying that <see langword="default"/> of a type parameter passed as a comparer is not custom exactly when the
+    /// type parameter is known to be a reference type — constrained with <see langword="class"/>, <c>class?</c>, a class
+    /// type, or another type parameter that is a reference type — and custom when it has no such constraint or is
+    /// constrained with <see langword="struct"/>, <see langword="notnull"/>, or only an interface
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task VerifyDefaultOfTypeParameterNotConstrainedToValueTypeCountsAsNoComparer()
+    [Requirement("SHARED-EQUAL-005")]
+    public async Task VerifyDefaultOfTypeParameterIsNoComparerOnlyWhenKnownToBeReferenceType()
+    {
+        const string source = """
+                              #nullable enable
+
+                              using System.Collections.Generic;
+                              using System.Linq;
+
+                              struct S
+                              {
+                              }
+
+                              class SComparer : IEqualityComparer<S>
+                              {
+                                  public bool Equals(S x, S y) => true;
+
+                                  public int GetHashCode(S obj) => 0;
+                              }
+
+                              class C
+                              {
+                                  void M<TC, TN, TV, TR, TQ, TK, TU>(IEnumerable<S> items)
+                                      where TC : IEqualityComparer<S>
+                                      where TN : notnull, IEqualityComparer<S>
+                                      where TV : struct, IEqualityComparer<S>
+                                      where TR : class, IEqualityComparer<S>
+                                      where TQ : class?, IEqualityComparer<S>
+                                      where TK : SComparer
+                                      where TU : TR
+                                  {
+                                      items.Distinct(default(TC));
+                                      items.Distinct(default(TN));
+                                      items.Distinct(default(TV));
+                                      items.{|#0:Distinct|}(default(TR));
+                                      items.{|#1:Distinct|}(default(TQ));
+                                      items.{|#2:Distinct|}(default(TK));
+                                      items.{|#3:Distinct|}(default(TU));
+                                  }
+                              }
+                              """;
+
+        await Verify(source, Diagnostics(RH1002TypesUsedForEqualityComparisonMustImplementEqualityMembersAnalyzer.DiagnosticId, MessageFormat, 4));
+    }
+
+    /// <summary>
+    /// Verifying that <see langword="default"/> of a type parameter is judged at every level of the forms: inside
+    /// parentheses and as a conditional branch next to <see langword="null"/>, the type parameter of a reference type
+    /// keeps the call reported and the one constrained only with an interface keeps it unreported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-EQUAL-005")]
+    [Requirement("SHARED-EQUAL-002")]
+    public async Task VerifyDefaultOfTypeParameterInsideOtherFormsIsJudgedByItsConstraint()
     {
         const string source = """
                               using System.Collections.Generic;
@@ -2180,29 +2736,19 @@ public class RH1002TypesUsedForEqualityComparisonMustImplementEqualityMembersAna
 
                               class C
                               {
-                                  void M<TC, TN, TR, TV>(IEnumerable<S> items)
+                                  void M<TC, TR>(IEnumerable<S> items, bool flag)
                                       where TC : IEqualityComparer<S>
-                                      where TN : notnull, IEqualityComparer<S>
                                       where TR : class, IEqualityComparer<S>
-                                      where TV : struct, IEqualityComparer<S>
                                   {
-                                      items.{|#0:Distinct|}(default(TC));
-                                      items.{|#1:Distinct|}(default(TN));
-                                      items.{|#2:Distinct|}(default(TR));
-                                      items.Distinct(default(TV));
-                                  }
-
-                                  void N<TC, TV>()
-                                      where TC : IEqualityComparer<S>
-                                      where TV : struct, IEqualityComparer<S>
-                                  {
-                                      Dictionary<S, int> map = new(default(TC));
-                                      Dictionary<S, int> other = new(default(TV));
+                                      items.{|#0:Distinct|}((default(TR)));
+                                      items.{|#1:Distinct|}(flag ? null : default(TR));
+                                      items.Distinct((default(TC)));
+                                      items.Distinct(flag ? (IEqualityComparer<S>)null : default(TC));
                                   }
                               }
                               """;
 
-        await Verify(source, Diagnostics(RH1002TypesUsedForEqualityComparisonMustImplementEqualityMembersAnalyzer.DiagnosticId, MessageFormat, 3));
+        await Verify(source, Diagnostics(RH1002TypesUsedForEqualityComparisonMustImplementEqualityMembersAnalyzer.DiagnosticId, MessageFormat, 2));
     }
 
     /// <summary>
@@ -2405,6 +2951,124 @@ public class RH1002TypesUsedForEqualityComparisonMustImplementEqualityMembersAna
                               """;
 
         await Verify(source, Diagnostics(RH1002TypesUsedForEqualityComparisonMustImplementEqualityMembersAnalyzer.DiagnosticId, MessageFormat, 4));
+    }
+
+    /// <summary>
+    /// Verifying that a nullable value type or a tuple that holds a struct without equality members is a compared type
+    /// that lacks them: <c>Distinct</c> over <c>S?</c>, <c>GroupBy</c> with a tuple key, and <c>Distinct</c> over tuples
+    /// are reported, while a tuple of <see langword="int"/> values is not
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-EQUAL-003")]
+    [Requirement("RH1002-001")]
+    public async Task VerifyNullableAndTupleComparedTypesAreJudgedByTheTypesInside()
+    {
+        const string source = """
+                              using System.Collections.Generic;
+                              using System.Linq;
+
+                              struct S
+                              {
+                                  public int Value;
+                              }
+
+                              class C
+                              {
+                                  void M(IEnumerable<S?> nullables, IEnumerable<S> items)
+                                  {
+                                      nullables.{|#0:Distinct|}();
+                                      items.{|#1:GroupBy|}(x => (x.Value, x));
+                                      items.{|#2:ToHashSet|}().Select(x => (x, 1)).{|#3:Distinct|}();
+                                      items.GroupBy(x => (x.Value, x.Value));
+                                  }
+                              }
+                              """;
+
+        await Verify(source, Diagnostics(RH1002TypesUsedForEqualityComparisonMustImplementEqualityMembersAnalyzer.DiagnosticId, MessageFormat, 4));
+    }
+
+    /// <summary>
+    /// Verifying that nullable value types and tuples are looked through at every level of nesting for the key a method
+    /// compares, and that the same shapes over a struct with equality members are not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-EQUAL-003")]
+    [Requirement("RH1002-002")]
+    public async Task VerifyNestedNullableAndTupleKeysAreJudgedByTheTypesInside()
+    {
+        const string source = """
+                              using System.Collections.Generic;
+                              using System.Linq;
+
+                              struct S
+                              {
+                                  public int Value;
+                              }
+
+                              struct EqualsAndHash
+                              {
+                                  public override bool Equals(object obj) => true;
+
+                                  public override int GetHashCode() => 0;
+                              }
+
+                              class C
+                              {
+                                  void M(IEnumerable<S> items, IEnumerable<EqualsAndHash> others)
+                                  {
+                                      items.{|#0:ToDictionary|}(x => (S?)x);
+                                      items.{|#1:GroupBy|}(x => ((int, S)?)(x.Value, x));
+                                      items.{|#2:DistinctBy|}(x => (x.Value, ("a", x)));
+                                      items.{|#3:ToLookup|}(x => ((S?)x, x.Value));
+                                      items.{|#4:CountBy|}(x => (1, 2, 3, 4, 5, 6, 7, x));
+                                      others.ToDictionary(x => (EqualsAndHash?)x);
+                                      others.GroupBy(x => (1, x));
+                                  }
+                              }
+                              """;
+
+        await Verify(source, Diagnostics(RH1002TypesUsedForEqualityComparisonMustImplementEqualityMembersAnalyzer.DiagnosticId, MessageFormat, 5));
+    }
+
+    /// <summary>
+    /// Verifying that only nullable value types and tuples are looked through: an anonymous type, a record struct, and a
+    /// record class that hold a struct without equality members are not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-EQUAL-001")]
+    [Requirement("SHARED-EQUAL-003")]
+    public async Task VerifyAnonymousTypesAndRecordsHoldingSuchStructAreNotReported()
+    {
+        const string source = """
+                              using System.Collections.Generic;
+                              using System.Linq;
+
+                              struct S
+                              {
+                                  public int Value;
+                              }
+
+                              record struct Key(int Id, S Inner);
+
+                              record Entry(S Inner);
+
+                              class C
+                              {
+                                  void M(IEnumerable<S> items, IEnumerable<Key> keys)
+                                  {
+                                      items.GroupBy(x => new { x.Value, x });
+                                      items.GroupBy(x => new Key(x.Value, x));
+                                      items.GroupBy(x => new Entry(x));
+                                      keys.Distinct();
+                                      var joined = from a in items join b in items on new { a.Value, K = a } equals new { b.Value, K = b } select a;
+                                  }
+                              }
+                              """;
+
+        await Verify(source);
     }
 
     #endregion // Methods
