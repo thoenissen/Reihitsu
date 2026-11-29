@@ -6,6 +6,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 using Reihitsu.Analyzer.Base;
 using Reihitsu.Analyzer.Enumerations;
 using Reihitsu.Analyzer.Extensions;
+using Reihitsu.Core;
 
 namespace Reihitsu.Analyzer.Rules.Design;
 
@@ -76,8 +77,7 @@ public class RH2001PrivateAutoPropertiesShouldNotBeUsedAnalyzer : DiagnosticAnal
             return false;
         }
 
-        if (accessor.Body == null
-            && accessor.ExpressionBody == null)
+        if (SyntaxNodeUtilities.IsAccessorWithoutBody(accessor))
         {
             return true;
         }
@@ -117,7 +117,8 @@ public class RH2001PrivateAutoPropertiesShouldNotBeUsedAnalyzer : DiagnosticAnal
     }
 
     /// <summary>
-    /// Checks whether the expression is exactly <c>field = value</c>
+    /// Checks whether the expression is exactly <c>field = value</c>, where the setter's parameter is compared by its value,
+    /// so <c>@value</c> and <c>\u0076alue</c> are <see langword="value"/> as well
     /// </summary>
     /// <param name="expression">Expression</param>
     /// <returns><see langword="true"/> if the expression assigns <see langword="value"/> to <see langword="field"/></returns>
@@ -126,7 +127,7 @@ public class RH2001PrivateAutoPropertiesShouldNotBeUsedAnalyzer : DiagnosticAnal
         return expression is AssignmentExpressionSyntax { Left: var left, Right: IdentifierNameSyntax right } assignment
                && assignment.IsKind(SyntaxKind.SimpleAssignmentExpression)
                && left.IsKind(SyntaxKind.FieldExpression)
-               && right.Identifier.Text == "value";
+               && right.Identifier.ValueText == "value";
     }
 
     /// <summary>
