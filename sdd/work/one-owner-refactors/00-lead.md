@@ -47,6 +47,8 @@ Roles: spec author (clarification only: the issues ask the specs to state the si
 | 11 | Skeptic | #1989: new test? | None; `ListElementInteriorJoinTests.LambdaParameterListWrappedAfterStaticModifierKeepsItsSpace` already pins it (coverage-first); retag `LambdaExpressionBodyWrappedAfterArrowIsJoined` to FMT-BREAK-041 | coverage-first.md | – | – |
 | 12 | Skeptic | Change doc `line-break-end-of-line-whitespace.md` | Accepted by the lead (no visible output changes, no amendment from the skeptic); status set by spec author before the spec checker | lead.md section 4 | Lists no visible change | – |
 | 13 | Skeptic | Sequencing of shared files (#1517/#1937 `LineBreakInitializerRewriter`, #1654/#1989 `IsOwnedGap`, #1519/#862 `AccessorListLayout`/`LineBreakDetection`) | One implementer agent for the whole run in the shared tree; no parallel worktrees | Avoid conflicts | – | – |
+| 14 | Test implementer | Keep the rewriter-level ownership tests for #1654/#1989 (`ListElementInteriorJoinOwnershipTests`) beyond decision 11 | Keep | A pipeline test cannot tell which rewriter joins a gap; the one-owner sentences of FMT-BREAK-016/041 back the assertion; asserted output is internal (single rewriter) | Rewriter-alone output is internal | 1d61757 |
+| 15 | Test implementer | `/** c */` behind `M();` with documentation comments not parsed, FMT-BREAK-029 untested | Not a follow-up; noted for the auditor only | The test implementer states it is not a defect; FMT-BREAK-029 leaves the leading-whitespace case undecided | – | – |
 
 ## Follow-up candidates
 
@@ -63,4 +65,5 @@ Roles: spec author (clarification only: the issues ask the specs to state the si
 - Done: claim, draft PR, prepare.sh.
 - Done: spec author (01-spec-author.md, 81353a7).
 - Done: skeptic (02-skeptic.md, 6be09c4); all six proceed, no output questions.
-- Next: test implementer.
+- Done: test implementer (03-test-implementer.md, 1d61757); 29 intended failures (13 #1517, 6 #1654, 10 #1989).
+- Next: implementer.
