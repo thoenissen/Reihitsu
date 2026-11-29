@@ -46,4 +46,5 @@
 - Last: skeptic (02, proceed, 55a6abc)
 - Batch 1 answered (1A, 2A)
 - Spec author amendment done (03, 353f84d, Status: Accepted)
-- Next: test implementer
+- Test implementer done (04, 2ddb9c7 tests, 27 failing as expected)
+- Next: implementer
