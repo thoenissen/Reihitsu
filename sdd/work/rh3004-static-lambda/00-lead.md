@@ -29,7 +29,7 @@ One issue comment under the maintainer's account records "option A" from a triag
 
 ## Follow-up candidates
 
-(none yet)
+- (08-auditor, hint) Whole-document formatting removes the space between a delimited comment and a following token in an argument: `N(/* lead */ static (int x) => x + 1)` becomes `N(/* lead */static …)`; same with `async`, a plain `(`, and `static delegate`, so pre-existing on `main`. Whether a spacing spec decides it is unchecked: file as a question/bug for the formatter's spacing of a token behind a delimited comment, after duplicate search.
 
 ## State
 
@@ -42,4 +42,5 @@ One issue comment under the maintainer's account records "option A" from a triag
 - Cleaner (06, clean, 8a8dd26): 0 format changes, Release 0 warnings.
 - Spec checker (07, consistent, 0b1df28): no findings.
 - Before auditor: main 9be4ad2 is ancestor (no merge); build green; no open output questions.
-- Next: auditor (08) on base 9be4ad2b9c65d558c1822536c309e10a1c84c310. (was: WAITING on output-question batch 1 (change doc entries 1-4). Then route answers + decision 3 + skeptic's entry-2 note + Status Accepted to the spec author; then test implementer.
+- Auditor (08, pass with text cleanup, 6456e66). Audited SHA: 0bdbe9d. Finding #1: two explanatory sentences overgeneralize the `static` block anchor (RH3004.md:105, change doc :53).
+- Next: spec author text fix (09), prove with verify-text-only --base 0bdbe9d; then validator, issue manager, note, publish. (was: WAITING on output-question batch 1 (change doc entries 1-4). Then route answers + decision 3 + skeptic's entry-2 note + Status Accepted to the spec author; then test implementer.
