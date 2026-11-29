@@ -41,4 +41,5 @@ None yet.
 - Cleaner `08` clean (6e87112).
 - Spec checker `09` consistent (aaeca0b).
 - Audit 2 (`10-auditor.md`, 3954431): pass with one comment finding (#5, `CodeFixRunCommand` summary). **Audited SHA: d66ebcf.**
-- Next: cleaner `11-cleaner.md` for finding #5, then `scripts/verify-text-only.sh --base d66ebcf --head worktree`, then validator `12-validator.md`.
+- Cleaner `11` fixed finding #5 (5238515); text-only proof against d66ebcf passes.
+- Next: validator `12-validator.md`.
