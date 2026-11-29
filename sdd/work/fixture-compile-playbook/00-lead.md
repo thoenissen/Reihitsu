@@ -18,6 +18,7 @@ None yet.
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 1 | Start | Do #2011 and #2013 share a mechanism, or should the batch be split (escalation 8)? | Keep one run | Both are squad tooling in the same lane, both edit `squad/roles/spec-author.md`, together they name no code fix or rule, and the tooling lane has no skeptic or spec author whose handovers would grow; a split would make two runs edit the same role file | Process and tooling only; no end-user surface | claim |
+| 2 | Test implementer | New script or an `apply-fix.sh` mode for #2011? | New command `scripts/compile-fixture.sh` / `CompileFixtureCommand`, with wrapper exit-code tests in the architecture tests next to the `apply-fix` wrapper tests | It takes one path and no diagnostic ID; its exit code 1 means "does not compile"; the issue allows either | Repository tooling only | 958bd1f |
 
 ## Follow-up candidates
 
@@ -25,5 +26,5 @@ None yet.
 
 ## State
 
-- Last step: claim, `scripts/prepare.sh` passed (.NET 11.0.100).
-- Next: test implementer (`01-test-implementer.md`).
+- Last step: test implementer (`01-test-implementer.md`, 958bd1f).
+- Next: implementer (`02-implementer.md`).
