@@ -37,4 +37,5 @@ One issue comment under the maintainer's account records "option A" from a triag
 - Skeptic (02, proceed, fed2135): no new questions, no follow-ups. Suggests adding to change-doc entry 2 that under A the block stays in the formatter's column for a static anonymous method.
 - Batch 1 answered (1A-4A).
 - Spec author follow-up (03, spec written, da82b5c): change doc Accepted, answers recorded, RH3004-006 reworded, entry-2 note added.
-- Next: test implementer (04). (was: WAITING on output-question batch 1 (change doc entries 1-4). Then route answers + decision 3 + skeptic's entry-2 note + Status Accepted to the spec author; then test implementer.
+- Test implementer (04, tests written, c798de1): 37 new tests in RH3004UseLambdaSyntaxModifierTests.cs, existing FixOfStaticAnonymousMethodDropsTheStaticModifier rewritten to Keeps (covered by answer 1A); 30 fail on unchanged code, only for missing `static`.
+- Next: implementer (05). (was: WAITING on output-question batch 1 (change doc entries 1-4). Then route answers + decision 3 + skeptic's entry-2 note + Status Accepted to the spec author; then test implementer.
