@@ -31,10 +31,10 @@ public static class OrderingDeclarationUtilities
     }
 
     /// <summary>
-    /// Gets the accessibility group of the declaration
+    /// Gets the accessibility group of the declaration, derived from the written modifiers only
     /// </summary>
     /// <param name="memberDeclaration">Declaration</param>
-    /// <returns>The accessibility group</returns>
+    /// <returns>The accessibility group of the written modifiers; an effective accessibility the declaration does not spell out is not considered</returns>
     public static OrderingAccessibilityGroup GetAccessibilityGroup(MemberDeclarationSyntax memberDeclaration)
     {
         var modifiers = DeclarationModifierUtilities.GetModifiers(memberDeclaration);
