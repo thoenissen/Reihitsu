@@ -18,6 +18,7 @@ _None yet._
 | 1 | Claim | Lane | tooling, not the issue's `tests` | `scripts/README.md` is a tooling path | Lane is internal | claim |
 | 2 | Claim | Test implementer in the tooling lane | Skipped; the implementer makes the whole change, and a test whose expectation changes on .NET 11 goes back to the lead as a disputed test | The changed code is test infrastructure with no tests of its own; the default test run is its check | Test infrastructure is internal | claim |
 | 3 | Implementer | Union-type cleanup the .NET 11 set makes possible (`Base/UnionSupport.cs`, about 60 users; the four `CompilerDiagnostics.None` comments in RH7101 and RH5404 tests that name the .NET 9 gap) | Follow-up, not an adjacent fix | About 60 files and re-enabling compiler checks is not a few lines; the tests pass as they are, since the framework's own union types win | Test configuration only | 3628e91 |
+| 4 | Spec check | Cleaner after repair round 1 | Skipped when the repair changes no C# or build file | The tooling-lane rule in `lanes.md`: nothing to format or build | Internal | - |
 
 ## Follow-up candidates
 
@@ -25,5 +26,5 @@ _None yet._
 
 ## State
 
-- Last step: cleaner (clean, e28c68a).
-- Next: spec checker.
+- Last step: spec checker (findings, d2c296a): `scripts/compile-fixture.sh` header lines 9-11 still name the .NET 9 set.
+- Repair round 1 (of 3): implementer fixes the comment; then spec checker, auditor, validator.
