@@ -27,13 +27,13 @@ RH7110 skipped such members because "their effective accessibility depends on th
 
 A static constructor runs before any instance constructor, so it is read first; comparing it as `private` would make RH7110 ask for `public C()` in front of `static C()`, the opposite of RH7103-009. Code reaches an explicit interface implementation only through its interface, so neither `private` nor `public` describes it.
 
-An extension block states no accessibility of its own; each of its members does. Counting it as `private` would ask for public nested types in front of every extension block. A `partial` type may take its accessibility from another part, so the declaration alone does not show it, and RH2004 does not ask for the modifier on a partial type; counting it as `private` would misplace a public type.
+An extension block states no accessibility of its own; each of its members does. Counting it as `private` would ask for public nested types in front of every extension block. A `partial` type may take its accessibility from another part, so the declaration alone does not show it; counting it as `private` would misplace a public type. RH2004 skips partial types, but RH7104 reports a `partial` type declaration without an accessibility modifier, nested ones included, and its fix writes out the type's accessibility (RH7104-001, RH7104-004). Code that follows RH7104 therefore never has the shape, and once the modifier is written the type counts with it (SHARED-ORDACC-001).
 
 Because the fix target is the first earlier member of the moved member's group (RH7103-006, and the matching requirements of RH7102 and RH7109), a member without a modifier that was already reported can now move further up: its group now also holds the members that state its default accessibility.
 
 ## Visible output changes
 
-Every "before" is the output of `scripts/apply-fix.sh` on this branch's base (0706901) for RH7102, RH7103, and RH7109. For RH7110, which has no code fix, it is derived from `RH7110MembersMustBeOrderedByAccessibilityAnalyzer`, which skips every member without an accessibility modifier. Every "after" is the behavior this change specifies; it is not built yet. Each fix result was checked with `apply-fix.sh` on the same input with the default modifiers written out, which today's code already groups this way.
+Every "before" is the output of `scripts/apply-fix.sh` on this branch's base (0706901) for RH7102, RH7103, and RH7109. For RH7110, which has no code fix, it is derived from `RH7110MembersMustBeOrderedByAccessibilityAnalyzer`, which skips every member without an accessibility modifier. Every "after" is the behavior this change specifies. While the change was being specified, before it was built, each fix result was checked with `apply-fix.sh` on the same input with the default modifiers written out, which the base's code already grouped this way; the tests of this change now pin each "after".
 
 ### 1. RH7102 — a constant after a field without a modifier
 
@@ -422,7 +422,9 @@ The same holds for RH7102 with `const int K = 1;` and for RH7109 with `readonly 
 
 ### 9. Rule pages
 
-- `RH7102.md`, `RH7103.md`, `RH7109.md`, and `RH7110.md` say that a member without an accessibility modifier counts with its default accessibility: `private` in a class, struct, or record, and `public` in an interface.
+- `RH7102.md`, `RH7103.md`, `RH7109.md`, and `RH7110.md` say that a member without an accessibility modifier counts with its default accessibility: `private` in a class, struct, record, or union, and `public` in an interface.
+- `RH7103.md` adds that explicit interface implementations are compared only with each other, and that extension blocks and `partial` nested types without an accessibility modifier are not compared.
+- `RH7110.md` adds that static constructors, explicit interface implementations, extension blocks, and `partial` nested types without an accessibility modifier are not compared.
 - `RH7103.md` adds that a static constructor must appear before every instance constructor, whatever their accessibility.
 - `RH7110.md` drops the sentence that members without an accessibility modifier are ignored.
 

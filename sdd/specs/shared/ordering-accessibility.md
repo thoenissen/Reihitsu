@@ -211,7 +211,7 @@ is not reported.
 
 An ordering rule MUST NOT put a nested type declaration that carries the `partial` modifier and states no accessibility into an accessibility group, and MUST NOT compare it with any member: it is not reported, and it makes no later member reported. This holds whether or not another part of the type exists. A nested type declaration without the `partial` modifier and without an accessibility modifier counts as `private` or `public` (SHARED-ORDACC-002), and a `partial` type declaration that states an accessibility counts with it (SHARED-ORDACC-001).
 
-Why: One part of a partial type may leave out the accessibility that another part states, so the declaration alone does not show the type's accessibility: in the example, `N` is public. Counting it as `private` would misplace a public type, and no other rule asks the user to add the modifier, since RH2004 skips partial types.
+Why: One part of a partial type may leave out the accessibility that another part states, so the declaration alone does not show the type's accessibility: in the example, `N` is public. Counting it as `private` would misplace a public type. Leaving the declaration out loses no needed report: the rule RH7104 already reports a `partial` type declaration without an accessibility modifier, and its fix writes out the accessibility the type has, after which the declaration counts with it (SHARED-ORDACC-001). Finding the accessibility from the other parts instead would need the semantic model for every member's group.
 
 Example — `N` is public through its other part; neither `M` nor `S` is reported, by RH7103 or RH7110:
 
