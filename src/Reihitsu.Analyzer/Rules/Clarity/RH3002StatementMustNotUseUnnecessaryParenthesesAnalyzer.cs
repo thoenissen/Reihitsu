@@ -111,8 +111,9 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer : Diagnosti
     /// </summary>
     /// <param name="node">Node</param>
     /// <param name="decisions">
-    /// Decisions already taken during the current evaluation, to leave out only the parentheses that are reported
-    /// themselves, as a Fix All removes them; or <see langword="null"/> to leave out the parentheses of every
+    /// The guards' decisions already taken during the current evaluation, to leave out only the parentheses the guards
+    /// report themselves, as a Fix All removes them; the parse check can still overrule such a decision, and a pair it
+    /// overrules is neither reported nor removed. Or <see langword="null"/> to leave out the parentheses of every
     /// parenthesized expression, as the most a sequence of fixes can remove
     /// </param>
     /// <returns>The remaining tokens</returns>
@@ -624,22 +625,32 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer : Diagnosti
     /// <summary>
     /// Determine whether the code still parses as written once the parentheses are removed together with every reported
     /// pair inside them that the code fix removes, as a Fix All writes it. The guards model the parser's readings; this
-    /// check asks the parser, so a reading the guards do not model keeps the parentheses as well.
+    /// check asks the parser, so a reading the guards do not model keeps the parentheses as well. Building the rewritten
+    /// root recurses once per level from the root down to the pair; for a pair nested deeper than the execution stack
+    /// allows, Roslyn's stack guard throws, and the check is refused for that pair: the guards' decision stands.
     /// </summary>
     /// <param name="root">Syntax root</param>
     /// <param name="parenthesizedExpression">Parenthesized expression the guards report</param>
     /// <param name="reportedExpressions">Parenthesized expressions inside it that are already reported</param>
     /// <param name="cancellationToken">Cancellation token</param>
-    /// <returns><see langword="true"/> if the removal parses as written</returns>
+    /// <returns><see langword="true"/> if the removal parses as written, or if the pair is nested too deeply to check</returns>
     private static bool ParsesAsWrittenWithoutParentheses(SyntaxNode root, ParenthesizedExpressionSyntax parenthesizedExpression, HashSet<ParenthesizedExpressionSyntax> reportedExpressions, CancellationToken cancellationToken)
     {
         var removedExpressions = parenthesizedExpression.DescendantNodes()
                                                         .OfType<ParenthesizedExpressionSyntax>()
                                                         .Where(nestedExpression => reportedExpressions.Contains(nestedExpression) && IsFixable(nestedExpression))
                                                         .Append(parenthesizedExpression);
-        var rewrittenRoot = root.ReplaceNodes(removedExpressions, static (original, rewritten) => CreateReplacement(original, rewritten.Expression));
 
-        return RewriteParseUtilities.ParsesAsWritten(root, rewrittenRoot, cancellationToken);
+        try
+        {
+            var rewrittenRoot = root.ReplaceNodes(removedExpressions, static (original, rewritten) => CreateReplacement(original, rewritten.Expression));
+
+            return RewriteParseUtilities.ParsesAsWritten(root, rewrittenRoot, cancellationToken);
+        }
+        catch (InsufficientExecutionStackException)
+        {
+            return true;
+        }
     }
 
     /// <summary>
