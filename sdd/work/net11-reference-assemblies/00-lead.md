@@ -25,5 +25,5 @@ _None yet._
 
 ## State
 
-- Last step: implementer (tests pass, 3628e91; lane check confirmed tooling).
-- Next: cleaner.
+- Last step: cleaner (clean, e28c68a).
+- Next: spec checker.
