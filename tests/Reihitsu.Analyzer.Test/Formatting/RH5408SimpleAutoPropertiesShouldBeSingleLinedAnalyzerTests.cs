@@ -2124,6 +2124,79 @@ public class RH5408SimpleAutoPropertiesShouldBeSingleLinedAnalyzerTests : BatchC
         await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies that a property on several lines whose accessors have expression bodies is not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5408-001")]
+    public async Task VerifyPropertyWithExpressionBodiedAccessorsIsNotFlagged()
+    {
+        const string testData = """
+                                internal class RH5408
+                                {
+                                    private int _value;
+
+                                    public int Value
+                                    {
+                                        get => _value;
+                                        set => _value = value;
+                                    }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that a property on several lines whose first accessor has no body and whose second accessor has an expression
+    /// body is not reported, because not all of its accessors are without a body
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5408-001")]
+    public async Task VerifyPropertyWhoseSecondAccessorHasAnExpressionBodyIsNotFlagged()
+    {
+        const string testData = """
+                                internal class RH5408
+                                {
+                                    public int Value
+                                    {
+                                        get;
+                                        set => field = value;
+                                    }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that a property on several lines whose first accessor has a block body and whose second accessor has no body
+    /// is not reported, because not all of its accessors are without a body
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5408-001")]
+    public async Task VerifyPropertyWhoseFirstAccessorHasABlockBodyIsNotFlagged()
+    {
+        const string testData = """
+                                internal class RH5408
+                                {
+                                    public int Value
+                                    {
+                                        get
+                                        {
+                                            return field;
+                                        }
+                                        set;
+                                    }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

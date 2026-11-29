@@ -84,7 +84,7 @@ public class RH5408SimpleAutoPropertiesShouldBeSingleLinedCodeFixProvider : Reih
     private static bool CanApplyCodeFix(PropertyDeclarationSyntax propertyDeclaration)
     {
         return propertyDeclaration.AccessorList != null
-               && propertyDeclaration.AccessorList.Accessors.All(static accessor => accessor.Body == null && accessor.ExpressionBody == null)
+               && SyntaxNodeUtilities.IsAutoPropertyAccessorList(propertyDeclaration.AccessorList)
                && HasAttributedAccessor(propertyDeclaration.AccessorList) == false
                && IsSignatureCollapsible(propertyDeclaration)
                && IsInitializerCollapsible(propertyDeclaration);

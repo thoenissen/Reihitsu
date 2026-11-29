@@ -72,7 +72,7 @@ internal sealed class BracePlacer
 
         if (openBrace.IsMissing == false)
         {
-            node = _gapNormalizer.NormalizeGapBeforeOwnedTokenPreservingPreviousTrivia(node, openBrace, withOpenBrace);
+            node = _gapNormalizer.NormalizeGapBeforeOwnedToken(node, openBrace, withOpenBrace);
         }
 
         var closeBrace = getCloseBrace(node);
@@ -86,8 +86,8 @@ internal sealed class BracePlacer
     }
 
     /// <summary>
-    /// Ensures the first token after an opening brace is on a new line.
-    /// Also strips trailing whitespace from the open brace token
+    /// Ensures the first token after an opening brace is on a new line. The open brace's trailing whitespace stays; the
+    /// cleanup phase removes it (FMT-BREAK-029)
     /// </summary>
     /// <typeparam name="TNode">The syntax node type</typeparam>
     /// <param name="node">The node containing the opening brace</param>
@@ -160,16 +160,16 @@ internal sealed class BracePlacer
     /// the braced node alone receives a detached node whenever one of its descendants changed
     /// during the same pass, so the anchor cannot be resolved and the brace stays put. Each token is
     /// re-selected from the current node between steps, because every step returns a new node. The whitespace that ends
-    /// the line in front of the open brace stays; the cleanup phase removes it (FMT-BREAK-029).
+    /// the line in front of either brace stays; the cleanup phase removes it (FMT-BREAK-029).
     /// </remarks>
     public TNode NormalizeOwnedBraces<TNode>(TNode node,
                                              Func<TNode, SyntaxToken> getOpenBrace,
                                              Func<TNode, SyntaxToken> getCloseBrace)
         where TNode : SyntaxNode
     {
-        node = _gapNormalizer.NormalizeGapBeforeOwnedTokenPreservingPreviousTrivia(node,
-                                                                                   getOpenBrace(node),
-                                                                                   (owner, openBrace) => owner.ReplaceToken(getOpenBrace(owner), openBrace));
+        node = _gapNormalizer.NormalizeGapBeforeOwnedToken(node,
+                                                           getOpenBrace(node),
+                                                           (owner, openBrace) => owner.ReplaceToken(getOpenBrace(owner), openBrace));
         node = EnsureFirstContentOnNewLine(node, getOpenBrace(node));
         node = _gapNormalizer.NormalizeGapBeforeToken(node, getCloseBrace(node));
 
@@ -226,7 +226,7 @@ internal sealed class BracePlacer
         node = node.ReplaceNode(block, block.WithAdditionalAnnotations(blockAnnotation));
 
         block = TokenLocator.GetAnnotatedNode<BlockSyntax>(node, blockAnnotation);
-        node = _gapNormalizer.NormalizeGapBeforeOwnedTokenPreservingPreviousTrivia(node, block.OpenBraceToken, (owner, token) => owner.ReplaceToken(TokenLocator.GetAnnotatedNode<BlockSyntax>(owner, blockAnnotation).OpenBraceToken, token));
+        node = _gapNormalizer.NormalizeGapBeforeOwnedToken(node, block.OpenBraceToken, (owner, token) => owner.ReplaceToken(TokenLocator.GetAnnotatedNode<BlockSyntax>(owner, blockAnnotation).OpenBraceToken, token));
 
         block = TokenLocator.GetAnnotatedNode<BlockSyntax>(node, blockAnnotation);
         node = EnsureFirstContentOnNewLine(node, block.OpenBraceToken);

@@ -92,7 +92,7 @@ public class ListElementInteriorJoinTests : FormatterTestsBase
     /// Verifies that a lambda argument whose expression body was wrapped after the arrow is joined onto the lambda's line
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-BREAK-015")]
+    [Requirement("FMT-BREAK-041")]
     public void LambdaExpressionBodyWrappedAfterArrowIsJoined()
     {
         // Arrange
@@ -129,7 +129,7 @@ public class ListElementInteriorJoinTests : FormatterTestsBase
     /// Verifies that an argument wrapped after <c>await</c> is joined without merging the keyword into its operand
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-BREAK-015")]
+    [Requirement("FMT-BREAK-041")]
     public void AwaitWrappedBeforeOperandIsJoinedWithSeparatingSpace()
     {
         // Arrange
@@ -166,7 +166,7 @@ public class ListElementInteriorJoinTests : FormatterTestsBase
     /// Verifies that an object creation argument wrapped after <c>new</c> is joined
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-BREAK-015")]
+    [Requirement("FMT-BREAK-041")]
     public void NewWrappedBeforeTypeIsJoined()
     {
         // Arrange
@@ -1250,6 +1250,7 @@ public class ListElementInteriorJoinTests : FormatterTestsBase
     /// Verifies that a lambda argument wrapped between its modifier and its parameter list is joined with a space
     /// </summary>
     [TestMethod]
+    [Requirement("FMT-BREAK-041")]
     public void LambdaParameterListWrappedAfterStaticModifierKeepsItsSpace()
     {
         // Arrange

@@ -459,6 +459,7 @@ public class ParenthesizedLambdaLineStartTests : FormatterTestsBase
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-011")]
+    [Requirement("FMT-BREAK-015")]
     public void LambdaBehindNamedArgumentColonIsJoinedOntoTheNameLine()
     {
         // Arrange
@@ -492,10 +493,11 @@ public class ParenthesizedLambdaLineStartTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that a lambda argument whose opening parenthesis starts the line behind its <c>static</c> modifier is
-    /// joined onto the modifier's line, because the join inside a list element owns that gap
+    /// joined onto the modifier's line, because the join behind a lambda's modifier owns that gap, also inside a list element
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-011")]
+    [Requirement("FMT-BREAK-041")]
     public void LambdaParenthesisBehindStaticModifierInArgumentIsJoinedOntoTheModifierLine()
     {
         // Arrange

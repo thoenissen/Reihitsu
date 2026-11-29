@@ -245,6 +245,37 @@ internal static class LayoutComputer
     }
 
     /// <summary>
+    /// Lays out a delimited list that spans several lines one element per line (FMT-INDENT-025): the first token of each
+    /// element that starts a line goes one level deeper than the opening delimiter, and the closing delimiter, when it starts
+    /// a line, goes in the opening delimiter's column. A list whose delimiters stand on one line is left alone. This is the
+    /// one implementation of that layout for collection expressions, list patterns, and positional pattern clauses
+    /// </summary>
+    /// <typeparam name="TElement">The element type</typeparam>
+    /// <param name="openToken">The opening delimiter</param>
+    /// <param name="closeToken">The closing delimiter</param>
+    /// <param name="elements">The elements of the list</param>
+    /// <param name="source">Debug label for the contributor</param>
+    /// <param name="model">The layout model</param>
+    internal static void AlignDelimitedList<TElement>(SyntaxToken openToken, SyntaxToken closeToken, SeparatedSyntaxList<TElement> elements, string source, LayoutModel model)
+        where TElement : SyntaxNode
+    {
+        if (GetLine(openToken) == GetLine(closeToken))
+        {
+            return;
+        }
+
+        var openColumn = GetAdjustedColumn(openToken, model);
+        var elementColumn = openColumn + FormattingContext.IndentSize;
+
+        SetIfFirstOnLine(closeToken, openColumn, source, model);
+
+        foreach (var element in elements)
+        {
+            SetIfFirstOnLine(element.GetFirstToken(), elementColumn, source, model);
+        }
+    }
+
+    /// <summary>
     /// Sets layout for a token if it is first on its line
     /// </summary>
     /// <param name="token">The token</param>

@@ -81,43 +81,6 @@ internal sealed class LineBreakInitializerRewriter : CSharpSyntaxRewriter
     }
 
     /// <summary>
-    /// Removes trailing whitespace from the token immediately before a brace or bracket when the line of that token
-    /// ends directly behind it, before any comment in the brace or bracket's leading trivia
-    /// </summary>
-    /// <typeparam name="TNode">The owning syntax node type</typeparam>
-    /// <param name="node">The node that owns the token before <paramref name="token"/></param>
-    /// <param name="token">The brace or bracket token to clean up before, or <see langword="default"/> to skip</param>
-    /// <returns>The node with trailing whitespace cleaned up</returns>
-    private static TNode CleanupTrailingWhitespaceBeforeToken<TNode>(TNode node,
-                                                                     SyntaxToken token)
-        where TNode : SyntaxNode
-    {
-        // Only a line break in front of any other leading content ends the previous token's line. Behind a comment
-        // in the leading trivia, the whitespace in front of that comment separates it from the previous token
-        var firstContent = token.LeadingTrivia.FirstOrDefault(static trivia => trivia.IsKind(SyntaxKind.WhitespaceTrivia) == false);
-
-        if (firstContent.IsKind(SyntaxKind.EndOfLineTrivia) == false)
-        {
-            return node;
-        }
-
-        var previousToken = SyntaxTokenNavigationUtilities.GetPreviousToken(token);
-
-        if (previousToken == default
-            || previousToken.IsKind(SyntaxKind.None)
-            || LineBreakTriviaUtilities.HasTrailingEndOfLine(previousToken)
-            || previousToken.TrailingTrivia.Any(SyntaxKind.WhitespaceTrivia) == false)
-        {
-            return node;
-        }
-
-        var newTrailing = LineBreakTriviaUtilities.RemoveTrailingWhitespace(previousToken.TrailingTrivia);
-        var newPreviousToken = previousToken.WithTrailingTrivia(newTrailing);
-
-        return node.ReplaceToken(previousToken, newPreviousToken);
-    }
-
-    /// <summary>
     /// Ensures each element in a multi-line list starts on its own line
     /// </summary>
     /// <typeparam name="TNode">The owning syntax node type</typeparam>
@@ -143,6 +106,46 @@ internal sealed class LineBreakInitializerRewriter : CSharpSyntaxRewriter
         }
 
         return node;
+    }
+
+    /// <summary>
+    /// Lays out a delimited list (FMT-BREAK-022): a comma that starts a line moves behind the element in front of it
+    /// (FMT-BREAK-038), and a list that spans several lines gets every element on its own line, the first one on the line
+    /// after the opening delimiter, and the closing delimiter on its own line. A list whose delimiters stand on one line keeps
+    /// its layout. This is the one implementation of that layout for collection expressions, list patterns, and positional
+    /// pattern clauses
+    /// </summary>
+    /// <typeparam name="TNode">The delimited list's syntax node type</typeparam>
+    /// <typeparam name="TElement">The element type</typeparam>
+    /// <param name="node">The delimited list</param>
+    /// <param name="selectElements">Selects the element list from the current node</param>
+    /// <param name="getOpenToken">Selects the opening delimiter from the current node</param>
+    /// <param name="getCloseToken">Selects the closing delimiter from the current node</param>
+    /// <param name="withCloseToken">Replaces the closing delimiter on the node</param>
+    /// <returns>The laid-out list</returns>
+    private TNode LayOutDelimitedList<TNode, TElement>(TNode node,
+                                                       Func<TNode, SeparatedSyntaxList<TElement>> selectElements,
+                                                       Func<TNode, SyntaxToken> getOpenToken,
+                                                       Func<TNode, SyntaxToken> getCloseToken,
+                                                       Func<TNode, SyntaxToken, TNode> withCloseToken)
+        where TNode : SyntaxNode
+        where TElement : SyntaxNode
+    {
+        node = LineBreakTriviaUtilities.CollapseSeparatorsToPreviousElementLine(node, selectElements, _context.EndOfLine);
+
+        if (LineBreakTriviaUtilities.SpansMultipleLines(getOpenToken(node), getCloseToken(node)) == false)
+        {
+            return node;
+        }
+
+        if (selectElements(node).Count > 1)
+        {
+            node = EnsureElementsOnSeparateLines(node, selectElements);
+        }
+
+        node = _bracePlacer.EnsureFirstContentOnNewLine(node, getOpenToken(node));
+
+        return _gapNormalizer.NormalizeGapBeforeOwnedToken(node, getCloseToken(node), withCloseToken);
     }
 
     /// <summary>
@@ -185,24 +188,11 @@ internal sealed class LineBreakInitializerRewriter : CSharpSyntaxRewriter
             node = LineBreakTriviaUtilities.CollapseTokenToSameLine(node, node.PositionalPatternClause.OpenParenToken);
         }
 
-        var positionalClause = LineBreakTriviaUtilities.CollapseSeparatorsToPreviousElementLine(node.PositionalPatternClause, static clause => clause.Subpatterns, _context.EndOfLine);
-
-        node = node.WithPositionalPatternClause(positionalClause);
-
-        if (LineBreakTriviaUtilities.SpansMultipleLines(positionalClause.OpenParenToken, positionalClause.CloseParenToken) == false)
-        {
-            return node;
-        }
-
-        if (positionalClause.Subpatterns.Count > 1)
-        {
-            node = node.WithPositionalPatternClause(EnsureElementsOnSeparateLines(positionalClause, static clause => clause.Subpatterns));
-        }
-
-        node = _bracePlacer.EnsureFirstContentOnNewLine(node, node.PositionalPatternClause.OpenParenToken);
-        node = _gapNormalizer.NormalizeGapBeforeOwnedToken(node, node.PositionalPatternClause.CloseParenToken, static (owner, token) => owner.WithPositionalPatternClause(owner.PositionalPatternClause.WithCloseParenToken(token)));
-
-        return CleanupTrailingWhitespaceBeforeToken(node, node.PositionalPatternClause.CloseParenToken);
+        return node.WithPositionalPatternClause(LayOutDelimitedList(node.PositionalPatternClause,
+                                                                    static clause => clause.Subpatterns,
+                                                                    static clause => clause.OpenParenToken,
+                                                                    static clause => clause.CloseParenToken,
+                                                                    static (clause, token) => clause.WithCloseParenToken(token)));
     }
 
     #endregion // Methods
@@ -245,7 +235,7 @@ internal sealed class LineBreakInitializerRewriter : CSharpSyntaxRewriter
             node = _bracePlacer.EnsureBraceOnOwnLine(node, owner => owner.OpenBraceToken, (owner, token) => owner.WithOpenBraceToken(token), owner => owner.CloseBraceToken, (owner, token) => owner.WithCloseBraceToken(token));
             node = _bracePlacer.EnsureFirstContentOnNewLine(node, node.OpenBraceToken);
 
-            return CleanupTrailingWhitespaceBeforeToken(node, node.CloseBraceToken);
+            return node;
         }
 
         if (node.Expressions.Count > 1)
@@ -274,7 +264,7 @@ internal sealed class LineBreakInitializerRewriter : CSharpSyntaxRewriter
 
         node = _bracePlacer.EnsureFirstContentOnNewLine(node, node.OpenBraceToken);
 
-        return CleanupTrailingWhitespaceBeforeToken(node, node.CloseBraceToken);
+        return node;
     }
 
     /// <inheritdoc/>
@@ -291,11 +281,11 @@ internal sealed class LineBreakInitializerRewriter : CSharpSyntaxRewriter
 
         if (node.Initializer != null)
         {
-            node = _gapNormalizer.NormalizeGapBeforeOwnedTokenPreservingPreviousTrivia(node, node.Initializer.OpenBraceToken, static (owner, token) => owner.WithInitializer(owner.Initializer.WithOpenBraceToken(token)));
+            node = _gapNormalizer.NormalizeGapBeforeOwnedToken(node, node.Initializer.OpenBraceToken, static (owner, token) => owner.WithInitializer(owner.Initializer.WithOpenBraceToken(token)));
             node = _bracePlacer.EnsureFirstContentOnNewLine(node, node.Initializer.OpenBraceToken);
         }
 
-        return CleanupTrailingWhitespaceBeforeToken(node, node.Initializer != null ? node.Initializer.OpenBraceToken : default);
+        return node;
     }
 
     /// <inheritdoc/>
@@ -312,11 +302,11 @@ internal sealed class LineBreakInitializerRewriter : CSharpSyntaxRewriter
 
         if (node.Initializer != null)
         {
-            node = _gapNormalizer.NormalizeGapBeforeOwnedTokenPreservingPreviousTrivia(node, node.Initializer.OpenBraceToken, static (owner, token) => owner.WithInitializer(owner.Initializer.WithOpenBraceToken(token)));
+            node = _gapNormalizer.NormalizeGapBeforeOwnedToken(node, node.Initializer.OpenBraceToken, static (owner, token) => owner.WithInitializer(owner.Initializer.WithOpenBraceToken(token)));
             node = _bracePlacer.EnsureFirstContentOnNewLine(node, node.Initializer.OpenBraceToken);
         }
 
-        return CleanupTrailingWhitespaceBeforeToken(node, node.Initializer != null ? node.Initializer.OpenBraceToken : default);
+        return node;
     }
 
     /// <inheritdoc/>
@@ -335,10 +325,10 @@ internal sealed class LineBreakInitializerRewriter : CSharpSyntaxRewriter
             return null;
         }
 
-        node = _gapNormalizer.NormalizeGapBeforeOwnedTokenPreservingPreviousTrivia(node, node.Initializer.OpenBraceToken, static (owner, token) => owner.WithInitializer(owner.Initializer.WithOpenBraceToken(token)));
+        node = _gapNormalizer.NormalizeGapBeforeOwnedToken(node, node.Initializer.OpenBraceToken, static (owner, token) => owner.WithInitializer(owner.Initializer.WithOpenBraceToken(token)));
         node = _bracePlacer.EnsureFirstContentOnNewLine(node, node.Initializer.OpenBraceToken);
 
-        return CleanupTrailingWhitespaceBeforeToken(node, node.Initializer.OpenBraceToken);
+        return node;
     }
 
     /// <inheritdoc/>
@@ -360,7 +350,7 @@ internal sealed class LineBreakInitializerRewriter : CSharpSyntaxRewriter
             node = EnsureElementsOnSeparateLines(node, static creation => creation.Initializers);
         }
 
-        node = _gapNormalizer.NormalizeGapBeforeOwnedTokenPreservingPreviousTrivia(node, node.OpenBraceToken, (owner, token) => owner.WithOpenBraceToken(token));
+        node = _gapNormalizer.NormalizeGapBeforeOwnedToken(node, node.OpenBraceToken, (owner, token) => owner.WithOpenBraceToken(token));
         node = _bracePlacer.EnsureFirstContentOnNewLine(node, node.OpenBraceToken);
         node = _gapNormalizer.NormalizeGapBeforeToken(node, node.CloseBraceToken);
 
@@ -379,24 +369,11 @@ internal sealed class LineBreakInitializerRewriter : CSharpSyntaxRewriter
             return null;
         }
 
-        node = LineBreakTriviaUtilities.CollapseSeparatorsToPreviousElementLine(node, static collection => collection.Elements, _context.EndOfLine);
-
-        var isMultiLineCollection = LineBreakTriviaUtilities.SpansMultipleLines(node.OpenBracketToken, node.CloseBracketToken);
-
-        if (isMultiLineCollection == false)
-        {
-            return node;
-        }
-
-        if (node.Elements.Count > 1)
-        {
-            node = EnsureElementsOnSeparateLines(node, static collection => collection.Elements);
-        }
-
-        node = _bracePlacer.EnsureFirstContentOnNewLine(node, node.OpenBracketToken);
-        node = _gapNormalizer.NormalizeGapBeforeOwnedToken(node, node.CloseBracketToken, (owner, token) => owner.WithCloseBracketToken(token));
-
-        return CleanupTrailingWhitespaceBeforeToken(node, node.CloseBracketToken);
+        return LayOutDelimitedList(node,
+                                   static collection => collection.Elements,
+                                   static collection => collection.OpenBracketToken,
+                                   static collection => collection.CloseBracketToken,
+                                   static (collection, token) => collection.WithCloseBracketToken(token));
     }
 
     /// <inheritdoc/>
@@ -411,24 +388,11 @@ internal sealed class LineBreakInitializerRewriter : CSharpSyntaxRewriter
             return null;
         }
 
-        node = LineBreakTriviaUtilities.CollapseSeparatorsToPreviousElementLine(node, static pattern => pattern.Patterns, _context.EndOfLine);
-
-        var isMultiLinePattern = LineBreakTriviaUtilities.SpansMultipleLines(node.OpenBracketToken, node.CloseBracketToken);
-
-        if (isMultiLinePattern == false)
-        {
-            return node;
-        }
-
-        if (node.Patterns.Count > 1)
-        {
-            node = EnsureElementsOnSeparateLines(node, static pattern => pattern.Patterns);
-        }
-
-        node = _bracePlacer.EnsureFirstContentOnNewLine(node, node.OpenBracketToken);
-        node = _gapNormalizer.NormalizeGapBeforeOwnedToken(node, node.CloseBracketToken, (owner, token) => owner.WithCloseBracketToken(token));
-
-        return CleanupTrailingWhitespaceBeforeToken(node, node.CloseBracketToken);
+        return LayOutDelimitedList(node,
+                                   static pattern => pattern.Patterns,
+                                   static pattern => pattern.OpenBracketToken,
+                                   static pattern => pattern.CloseBracketToken,
+                                   static (pattern, token) => pattern.WithCloseBracketToken(token));
     }
 
     /// <inheritdoc/>
@@ -482,7 +446,7 @@ internal sealed class LineBreakInitializerRewriter : CSharpSyntaxRewriter
         node = _bracePlacer.EnsureFirstContentOnNewLine(node, node.PropertyPatternClause.OpenBraceToken);
         node = _gapNormalizer.NormalizeGapBeforeOwnedToken(node, node.PropertyPatternClause.CloseBraceToken, static (owner, token) => owner.WithPropertyPatternClause(owner.PropertyPatternClause.WithCloseBraceToken(token)));
 
-        return CleanupTrailingWhitespaceBeforeToken(node, node.PropertyPatternClause.CloseBraceToken);
+        return node;
     }
 
     /// <inheritdoc/>
@@ -510,7 +474,7 @@ internal sealed class LineBreakInitializerRewriter : CSharpSyntaxRewriter
         node = _bracePlacer.EnsureFirstContentOnNewLine(node, node.OpenParenToken);
         node = _gapNormalizer.NormalizeGapBeforeOwnedToken(node, node.CloseParenToken, static (owner, token) => owner.WithCloseParenToken(token));
 
-        return CleanupTrailingWhitespaceBeforeToken(node, node.CloseParenToken);
+        return node;
     }
 
     #endregion // CSharpSyntaxVisitor
