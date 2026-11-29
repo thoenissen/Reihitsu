@@ -1,0 +1,31 @@
+# Lead — rh7103-effective-accessibility
+
+- Issue: thoenissen/Reihitsu#968 — RH7103 compares written accessibility modifiers instead of effective accessibility. Label `agent-filed`: goals are proposals.
+- Branch: `claude/festive-turing-rpz7wy` (session-designated). Draft PR: thoenissen/Reihitsu#2019.
+- Slug: `rh7103-effective-accessibility`.
+- Lane: **behavior-change**. Reason: the issue asks for new diagnostics; RH7103-003 currently specifies grouping by written accessibility, so the requested behavior is an extension of the spec, not a return to it (triage comment on #968 reclassified it as an extension). A change doc is required.
+- Roles: spec author → skeptic → test implementer → implementer → cleaner → spec checker → auditor → validator; issue manager before publishing if follow-up candidates exist. None skipped.
+
+## Clarifications (summarized)
+
+- Issue comments are agent text (Claude Code footer), not maintainer clarifications. They add: the same cause (written rather than effective accessibility) exists in RH7102 (a `const` after a field without modifier is not compared with `private const`), in RH7109 for classes (interfaces already treat no modifier as public), and in RH7110, which skips members without an accessibility modifier; RH7104 is not affected. A later triage comment reclassified the issue as an extension, since the spec says "written accessibility".
+- The issue body asks to compare `GetEffectiveAccessibilityGroupForReadonlyOrdering` (RH7109) and decide whether the helpers can share one definition, and notes the change raises new diagnostics in existing code (the PR must say so).
+
+## Maintainer answers
+
+1. (Before claim, escalation 8) The prompt named #968 and #1338, which share no mechanism. Maintainer chose **A**: split; run #968 in this session, #1338 later in a run of its own. #1338 is not part of this run.
+
+## Decisions taken
+
+| # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
+|---|---|---|---|---|---|---|
+| 1 | Claim | Lane | behavior-change | Spec RH7103-003 specifies written accessibility; new diagnostics are an extension | Lane is internal; the visible changes go to output questions | claim |
+| 2 | Claim | Scope: only RH7103, or every rule the comment names with the same cause (RH7102, RH7109, RH7110)? | The spec author and skeptic assess all four rules named in the issue and its comment; the visible changes of each are asked as output questions before tests | One cause, named in the issue thread; splitting it would leave the rules inconsistent | Scope is internal; each rule's new diagnostics are asked | — |
+
+## Follow-up candidates
+
+(none yet)
+
+## Worklist / next step
+
+- Next: spawn spec author (01).
