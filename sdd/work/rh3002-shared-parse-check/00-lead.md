@@ -33,6 +33,7 @@
 | 13 | auditor 06 | Finding 1: veto's `ReplaceNodes` throws `InsufficientExecutionStackException` for a pair at the deep end of a ~20000-term chain (AD0001, file loses all RH3002) | Repair round 1. Rare input class: refuse it in the veto — when the stack guard trips, the guards' decision stands for that pair (base output); the tree callback never throws | Rare class (code nobody commonly writes); keeping base output needs no modelling | Keeps `main`'s output for that class | |
 | 14 | auditor 06 | Findings 2 (bound helper counts AD0001 as a diagnostic) and 3 (stale `decisions` comment) | Repair round 1: 2 to the test implementer, 3 to the implementer | PR-introduced | Test and comment only | |
 | 15 | auditor 06 | Hints: pre-existing `ReplaceNode` stack throws in RH3001/3005/3101/3105/3002 fixes at ~20000 depth; guards treat vetoed inner pairs as removed (no disagreeing input found) | Dropped, no follow-up | The first serves only a rare input class (policy, *Code-fix coverage*); the second has no input showing a defect | Nothing changes | |
+| 16 | auditor 11 | Veto cost on a single statement with thousands of reported pairs (5000 `F((a))` terms: 87.6 s head vs 1.7 s base) | Accept; state the cost model and these numbers in the PR's Review notes | Cost is reported pairs × member size, as decision 6 measured (~1-2 ms per diagnostic in realistic members); the input is rare and machine-generated in shape | Same diagnostics reported; only time differs | |
 
 ## Follow-up candidates
 
@@ -50,4 +51,5 @@
 - Implementer 08 (ae7a638, caf8ae1): findings 1 and 3 fixed, 284 RH3002 green.
 - Cleaner 09 (87f529a): clean.
 - Spec checker 10 (70a6e3c): consistent.
-- Next: auditor 11 on the repair only.
+- Auditor 11 (3edaf18): pass. Audited SHA: b8ac9b0. Repair rounds used: 1.
+- Next: validator 12, then publish.
