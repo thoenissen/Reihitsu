@@ -1833,8 +1833,10 @@ public class RH1001TypesUsedAsKeysMustImplementEqualityMembersAnalyzerTests : An
 
     /// <summary>
     /// Verifying that a creation whose comparer argument is <see langword="default"/> of a type parameter passes a custom
-    /// comparer unless the type parameter is known to be a reference type: <c>default(TC)</c>, <c>default(TN)</c>, and
-    /// <c>default(TV)</c> are not reported, while <c>default(TR)</c> and <c>default(TK)</c> are
+    /// comparer unless the compiler knows the type parameter to be a reference type: <c>default(TC)</c>,
+    /// <c>default(TN)</c>, <c>default(TV)</c>, and <c>default(TU)</c> of a type parameter constrained only with a
+    /// <see langword="class"/>-constrained type parameter are not reported, while <c>default(TR)</c>,
+    /// <c>default(TK)</c>, and <c>default(TW)</c> of a type parameter constrained with a class-type-constrained one are
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -1858,23 +1860,27 @@ public class RH1001TypesUsedAsKeysMustImplementEqualityMembersAnalyzerTests : An
 
                               class C
                               {
-                                  void N<TC, TN, TV, TR, TK>()
+                                  void N<TC, TN, TV, TR, TK, TU, TW>()
                                       where TC : IEqualityComparer<S>
                                       where TN : notnull, IEqualityComparer<S>
                                       where TV : struct, IEqualityComparer<S>
                                       where TR : class, IEqualityComparer<S>
                                       where TK : SComparer
+                                      where TU : TR
+                                      where TW : TK
                                   {
                                       Dictionary<S, int> map = new(default(TC));
                                       Dictionary<S, int> notNull = new(default(TN));
                                       Dictionary<S, int> other = new(default(TV));
                                       Dictionary<{|#0:S|}, int> reference = new(default(TR));
                                       var classType = new Dictionary<{|#1:S|}, int>(default(TK));
+                                      Dictionary<S, int> chain = new(default(TU));
+                                      var classChain = new Dictionary<{|#2:S|}, int>(default(TW));
                                   }
                               }
                               """;
 
-        await Verify(source, Diagnostics(RH1001TypesUsedAsKeysMustImplementEqualityMembersAnalyzer.DiagnosticId, MessageFormat, 2));
+        await Verify(source, Diagnostics(RH1001TypesUsedAsKeysMustImplementEqualityMembersAnalyzer.DiagnosticId, MessageFormat, 3));
     }
 
     /// <summary>

@@ -2664,9 +2664,10 @@ public class RH1002TypesUsedForEqualityComparisonMustImplementEqualityMembersAna
 
     /// <summary>
     /// Verifying that <see langword="default"/> of a type parameter passed as a comparer is not custom exactly when the
-    /// type parameter is known to be a reference type — constrained with <see langword="class"/>, <c>class?</c>, a class
-    /// type, or another type parameter that is a reference type — and custom when it has no such constraint or is
-    /// constrained with <see langword="struct"/>, <see langword="notnull"/>, or only an interface
+    /// compiler knows the type parameter to be a reference type — constrained with <see langword="class"/>,
+    /// <c>class?</c>, or a class type, directly or through another type parameter constrained with a class type — and
+    /// custom when it has no such constraint, is constrained with <see langword="struct"/>, <see langword="notnull"/>,
+    /// or only an interface, or only with another type parameter that has the <see langword="class"/> constraint
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -2692,7 +2693,7 @@ public class RH1002TypesUsedForEqualityComparisonMustImplementEqualityMembersAna
 
                               class C
                               {
-                                  void M<TC, TN, TV, TR, TQ, TK, TU>(IEnumerable<S> items)
+                                  void M<TC, TN, TV, TR, TQ, TK, TU, TW>(IEnumerable<S> items)
                                       where TC : IEqualityComparer<S>
                                       where TN : notnull, IEqualityComparer<S>
                                       where TV : struct, IEqualityComparer<S>
@@ -2700,6 +2701,7 @@ public class RH1002TypesUsedForEqualityComparisonMustImplementEqualityMembersAna
                                       where TQ : class?, IEqualityComparer<S>
                                       where TK : SComparer
                                       where TU : TR
+                                      where TW : TK
                                   {
                                       items.Distinct(default(TC));
                                       items.Distinct(default(TN));
@@ -2707,12 +2709,62 @@ public class RH1002TypesUsedForEqualityComparisonMustImplementEqualityMembersAna
                                       items.{|#0:Distinct|}(default(TR));
                                       items.{|#1:Distinct|}(default(TQ));
                                       items.{|#2:Distinct|}(default(TK));
-                                      items.{|#3:Distinct|}(default(TU));
+                                      items.Distinct(default(TU));
+                                      items.{|#3:Distinct|}(default(TW));
                                   }
                               }
                               """;
 
         await Verify(source, Diagnostics(RH1002TypesUsedForEqualityComparisonMustImplementEqualityMembersAnalyzer.DiagnosticId, MessageFormat, 4));
+    }
+
+    /// <summary>
+    /// Verifying that a chain of type parameters decides by whether it reaches a class-type constraint at any depth: a
+    /// chain that ends at a class type keeps the call reported, while a chain that ends at <c>class?</c> or at
+    /// <see langword="class"/> without a class type leaves it unreported, also two levels deep
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-EQUAL-005")]
+    public async Task VerifyDefaultOfTypeParameterChainIsNoComparerOnlyWhenItReachesClassType()
+    {
+        const string source = """
+                              #nullable enable
+
+                              using System.Collections.Generic;
+                              using System.Linq;
+
+                              struct S
+                              {
+                              }
+
+                              class SComparer : IEqualityComparer<S>
+                              {
+                                  public bool Equals(S x, S y) => true;
+
+                                  public int GetHashCode(S obj) => 0;
+                              }
+
+                              class C
+                              {
+                                  void M<TR, TQ, TK, TX, TU, TZ, TW, TY>(IEnumerable<S> items)
+                                      where TR : class, IEqualityComparer<S>
+                                      where TQ : class?, IEqualityComparer<S>
+                                      where TK : SComparer
+                                      where TX : TQ
+                                      where TU : TR
+                                      where TZ : TU
+                                      where TW : TK
+                                      where TY : TW
+                                  {
+                                      items.Distinct(default(TX));
+                                      items.Distinct(default(TZ));
+                                      items.{|#0:Distinct|}(default(TY));
+                                  }
+                              }
+                              """;
+
+        await Verify(source, Diagnostics(RH1002TypesUsedForEqualityComparisonMustImplementEqualityMembersAnalyzer.DiagnosticId, MessageFormat, 1));
     }
 
     /// <summary>
