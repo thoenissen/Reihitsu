@@ -17,6 +17,7 @@
 - Batch 1 (before test implementer), maintainer answered "as recommended":
   - Q1 → **1A**: `get => (field);`, `get => field!;`, `set => field = @value;` are NOT reported; only the exact forms (`get => field;`, `{ return field; }`, `set => field = value;`, `{ field = value; }`, accessors without a body, and `=> field;` expression body) count as no logic.
   - Q2 → **2A**: RH2001 never reports a `partial` property.
+- Batch 2 (after audit 1), Q3 — setter assigning `@value` / `\u0076alue` (SHARED-DIAG-002 conflict with 1A). Maintainer first asked whether `@value` is a field; lead explained it is the setter's own parameter and that a field named `value` is reached only via `this.value` (logic, never reported). Maintainer answered "then as recommended" → **3B**: `set => field = value;`, `set => field = @value;`, `set => field = \u0076alue;` are all reported (no fix). `(field)` and `field!` stay not reported (1A unchanged for them).
 - Change doc accepted by the lead after the skeptic (decision 5).
 
 ## Decisions taken
@@ -29,6 +30,8 @@
 | 5 | Spec author | Accept the change doc | Accepted, with amendments for 1A and 2A | Skeptic ran, maintainer answered | Visible changes answered by maintainer | — |
 | 6 | Spec author | Keep the partial-exemption paragraph on the rule page despite create-rule-doc's guidance | Keep | The page already lists its exemptions (maintainer's Q5 relies on that); 2A is a new exemption of the same kind | Content follows the maintainer's answer 2A | 353f84d |
 | 7 | Spec checker | Finding 1: rule page carries the partial exemption and the exact-`field`-forms sentence against create-rule-doc's guidance | Confirm decision 6, keep both; no repair round | The rule page's Description must say what RH2001 flags; the maintainer's Q5 answer relies on the page listing exemptions; maintainer was told about the paragraph and did not object | Page content follows answers Q4/Q5, 1A, 2A | 353f84d |
+| 8 | Audit 1 | Finding #2 FC-015 copy also exists in the code fix's `IsSupportedPropertyShape` | Take in as adjacent fix: switch it to `SyntaxNodeUtilities.IsAccessorWithoutBody` too | One-line cleanup in the counterpart, existing code-fix tests pin it | Same decision, no output change | — |
+| 9 | Audit 1 | Departure of `(field)`/`field!` from SHARED-DIAG-005 per 1A | RH2001-013 states the departure and why; `Uses` names SHARED-DIAG-002 and -005 | Auditor option A for that part; the maintainer's 1A answer decides it | Answered by maintainer | — |
 
 ## Follow-up candidates
 
@@ -53,4 +56,5 @@
 - Spec checker done (07, one finding decided by decision 7)
 - Audit 1 (08) on 6676e782 vs main 9be4ad2: findings #1 high (@value vs SHARED-DIAG-002, undecided visible output → output question 3 asked), #2 medium FC-015 (use SyntaxNodeUtilities.IsAccessorWithoutBody), #3 low rule page omits init / `=> field;` forms
 - Audited SHA: 6676e782ecf36562777e310f71e08e8f0b89ad6c
-- Next: wait for answer to Q3, then repair round 1 (implementer #1/#2, spec author #1 spec text + #3), cleaner, spec checker, auditor on repair
+- Q3 answered 3B
+- Next: repair round 1 (implementer #1/#2, spec author #1 spec text + #3), cleaner, spec checker, auditor on repair
