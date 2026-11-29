@@ -37,13 +37,30 @@ Roles: spec author (clarification only: the issues ask the specs to state the si
 | 1 | Start | Split the batch (different components)? | No split | The maintainer's triage already named these six as one "one-owner refactors" run; all share the mechanism "one owner per formatter decision" | Process only | – |
 | 2 | Spec author | Change doc for #1517 (FMT-BREAK-029 reach changed)? | Keep the change doc `sdd/changes/2026-11/line-break-end-of-line-whitespace.md`; widen the lane bug-fix → behavior-change | sdd/README.md: a changed requirement needs a change doc; FMT-BREAK-029 changes the line-break phase's own output, not only a clarification | The doc lists no visible output change; only phase output (internal) changes, final output unchanged | 81353a7 |
 | 3 | Spec author | #1519 goal: node-level formatting of an accessor-list target | Left to the skeptic's reachability check; spec author found no code-fix caller passing an `AccessorListSyntax` | Supported inputs | Unreached input is no visible output | – |
+| 4 | Skeptic | #1519 goal: node-level accessor-list target | Dropped | No caller passes an `AccessorListSyntax` to a node-level entry point (02-skeptic lists every code-fix formatter call); `agent-filed` goal | Unreached input | – |
+| 5 | Skeptic | #1519 adjacent: event accessor lists placed twice inside `LineBreakBlockRewriter` | Take in as adjacent fix | Same component and same ownership question the run changes anyway; small; output unchanged; needs a test pinning the output | Output unchanged | – |
+| 6 | Skeptic | #862 fifth copy in `RH5408SimpleAutoPropertiesShouldBeSingleLinedCodeFixProvider` | In scope of #862 | It is a copy of the same predicate, the issue's purpose ("exactly one implementation") covers it; the issue's rg check is replaced by "no copy, including negated `!= null \|\|` forms" | Output byte-identical | – |
+| 7 | Skeptic | #862 adjacent: `HasAttributedAccessor` copied three times, "stays inline" test copied | Follow-up | Different predicate than the issue's; keep the batch small | – | – |
+| 8 | Skeptic | #1937: also unify FMT-BREAK-022's property pattern clause, parenthesized pattern, complex element initializer? | No — only the issue's three constructs; the others become a follow-up | Skeptic's recommendation; keeps scope to the issue | Output unchanged | – |
+| 9 | Skeptic | #1937 closing-delimiter goal | Already met on main; no work | `CommentIndentationContributor` calls `BraceBlankLinePolicy` | – | – |
+| 10 | Skeptic | #1654 "Done when": a whole-pipeline test of the multi-line literal default cannot detect a second owner | Adjusted as the skeptic wrote in 02-skeptic; keep the FMT-BREAK-016 example's test | `agent-filed` goal | Output unchanged | – |
+| 11 | Skeptic | #1989: new test? | None; `ListElementInteriorJoinTests.LambdaParameterListWrappedAfterStaticModifierKeepsItsSpace` already pins it (coverage-first); retag `LambdaExpressionBodyWrappedAfterArrowIsJoined` to FMT-BREAK-041 | coverage-first.md | – | – |
+| 12 | Skeptic | Change doc `line-break-end-of-line-whitespace.md` | Accepted by the lead (no visible output changes, no amendment from the skeptic); status set by spec author before the spec checker | lead.md section 4 | Lists no visible change | – |
+| 13 | Skeptic | Sequencing of shared files (#1517/#1937 `LineBreakInitializerRewriter`, #1654/#1989 `IsOwnedGap`, #1519/#862 `AccessorListLayout`/`LineBreakDetection`) | One implementer agent for the whole run in the shared tree; no parallel worktrees | Avoid conflicts | – | – |
 
 ## Follow-up candidates
 
 - #862 (01-spec-author): a fifth inline copy of the auto-property predicate in `RH5408SimpleAutoPropertiesShouldBeSingleLinedCodeFixProvider`, and a single-accessor test in `Reihitsu.Core/ConditionalGroupUnitUtilities.cs` that the issue's rg matches — scope candidates for #862 itself (decide after skeptic), not yet follow-ups.
 
+- 02-skeptic: RH3004 code fix drops `static` when turning `static delegate (int x) {...}` into a lambda (RH3004-003 covers only `async`) — carries an output question, written in 02-skeptic.
+- 02-skeptic: other end-of-line whitespace removers (documentation-comment phase, expression-body transforms, `TargetWriteBackUtilities`); stale `EndOfLineWhitespace` remark about node-level write-back.
+- 02-skeptic: the join behind `=` in front of an assigned collection initializer's `{` is split between two rewriters.
+- 02-skeptic / decision 7: `HasAttributedAccessor` copied three times; "stays inline" test copied.
+- 02-skeptic / decision 8: FMT-BREAK-022 has three more implementations (property pattern clause, parenthesized pattern, complex element initializer).
+
 ## Worklist / next step
 
 - Done: claim, draft PR, prepare.sh.
 - Done: spec author (01-spec-author.md, 81353a7).
-- Next: skeptic (premise + reachability of all six, spec diff). Accept change doc after skeptic.
+- Done: skeptic (02-skeptic.md, 6be09c4); all six proceed, no output questions.
+- Next: test implementer.
