@@ -44,10 +44,12 @@ public class RH1003UseStringInterpolationInsteadOfStringConcatenationAnalyzer : 
     /// Count the individual segments that make up a concatenation chain
     /// </summary>
     /// <param name="addExpression">Add expression</param>
+    /// <param name="semanticModel">Semantic model</param>
+    /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>Number of concatenation chain segments</returns>
-    private static int CountSegments(BinaryExpressionSyntax addExpression)
+    private static int CountSegments(BinaryExpressionSyntax addExpression, SemanticModel semanticModel, CancellationToken cancellationToken)
     {
-        return EnumerateChainSegments(addExpression).Count();
+        return EnumerateChainSegments(addExpression, semanticModel, cancellationToken).Count();
     }
 
     /// <summary>
@@ -59,7 +61,7 @@ public class RH1003UseStringInterpolationInsteadOfStringConcatenationAnalyzer : 
     /// <returns><see langword="true"/> if the chain contains a non-constant segment</returns>
     private static bool ContainsNonConstantSegment(BinaryExpressionSyntax addExpression, SemanticModel semanticModel, CancellationToken cancellationToken)
     {
-        foreach (var segment in EnumerateChainSegments(addExpression))
+        foreach (var segment in EnumerateChainSegments(addExpression, semanticModel, cancellationToken))
         {
             if (semanticModel.GetConstantValue(segment, cancellationToken).HasValue == false)
             {
@@ -71,15 +73,18 @@ public class RH1003UseStringInterpolationInsteadOfStringConcatenationAnalyzer : 
     }
 
     /// <summary>
-    /// Enumerate the individual segments that make up a concatenation chain
+    /// Enumerate the individual segments that make up a concatenation chain. Parentheses and nested additions whose own type is
+    /// <see cref="string"/> are flattened; an addition of another type, such as an <see cref="int"/> addition, is one segment
     /// </summary>
     /// <param name="expressionSyntax">Expression syntax</param>
+    /// <param name="semanticModel">Semantic model</param>
+    /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>Concatenation chain segments</returns>
-    private static IEnumerable<ExpressionSyntax> EnumerateChainSegments(ExpressionSyntax expressionSyntax)
+    private static IEnumerable<ExpressionSyntax> EnumerateChainSegments(ExpressionSyntax expressionSyntax, SemanticModel semanticModel, CancellationToken cancellationToken)
     {
         if (expressionSyntax is ParenthesizedExpressionSyntax parenthesizedExpression)
         {
-            foreach (var segment in EnumerateChainSegments(parenthesizedExpression.Expression))
+            foreach (var segment in EnumerateChainSegments(parenthesizedExpression.Expression, semanticModel, cancellationToken))
             {
                 yield return segment;
             }
@@ -88,14 +93,15 @@ public class RH1003UseStringInterpolationInsteadOfStringConcatenationAnalyzer : 
         }
 
         if (expressionSyntax is BinaryExpressionSyntax binaryExpression
-            && binaryExpression.IsKind(SyntaxKind.AddExpression))
+            && binaryExpression.IsKind(SyntaxKind.AddExpression)
+            && IsStringExpression(binaryExpression, semanticModel, cancellationToken))
         {
-            foreach (var segment in EnumerateChainSegments(binaryExpression.Left))
+            foreach (var segment in EnumerateChainSegments(binaryExpression.Left, semanticModel, cancellationToken))
             {
                 yield return segment;
             }
 
-            foreach (var segment in EnumerateChainSegments(binaryExpression.Right))
+            foreach (var segment in EnumerateChainSegments(binaryExpression.Right, semanticModel, cancellationToken))
             {
                 yield return segment;
             }
@@ -128,16 +134,17 @@ public class RH1003UseStringInterpolationInsteadOfStringConcatenationAnalyzer : 
     }
 
     /// <summary>
-    /// Determine whether the expression resolves to <see cref="string"/>
+    /// Determine whether the expression's own type, before any conversion its context applies, is <see cref="string"/>.
+    /// For an addition this is the result type of its <c>+</c> operator, so a string chain converted to <see cref="object"/>
+    /// counts as a string, and an <see cref="int"/> addition used as an operand of a string concatenation does not
     /// </summary>
     /// <param name="expressionSyntax">Expression syntax</param>
     /// <param name="semanticModel">Semantic model</param>
     /// <param name="cancellationToken">Cancellation token</param>
-    /// <returns><see langword="true"/> if the expression resolves to <see cref="string"/></returns>
+    /// <returns><see langword="true"/> if the expression's own type is <see cref="string"/></returns>
     private static bool IsStringExpression(ExpressionSyntax expressionSyntax, SemanticModel semanticModel, CancellationToken cancellationToken)
     {
-        var typeInfo = semanticModel.GetTypeInfo(expressionSyntax, cancellationToken);
-        var expressionType = typeInfo.ConvertedType ?? typeInfo.Type;
+        var expressionType = semanticModel.GetTypeInfo(expressionSyntax, cancellationToken).Type;
 
         return expressionType?.SpecialType == SpecialType.System_String;
     }
@@ -163,7 +170,7 @@ public class RH1003UseStringInterpolationInsteadOfStringConcatenationAnalyzer : 
             return;
         }
 
-        if (CountSegments(addExpression) < 3)
+        if (CountSegments(addExpression, context.SemanticModel, context.CancellationToken) < 3)
         {
             return;
         }

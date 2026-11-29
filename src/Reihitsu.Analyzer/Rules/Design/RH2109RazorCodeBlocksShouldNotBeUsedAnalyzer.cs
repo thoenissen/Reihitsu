@@ -11,7 +11,7 @@ using Reihitsu.Analyzer.Enumerations;
 namespace Reihitsu.Analyzer.Rules.Design;
 
 /// <summary>
-/// RH2109: Razor @code blocks should not be used
+/// RH2109: Razor @code and @functions blocks should not be used
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public class RH2109RazorCodeBlocksShouldNotBeUsedAnalyzer : DiagnosticAnalyzerBase
@@ -28,12 +28,13 @@ public class RH2109RazorCodeBlocksShouldNotBeUsedAnalyzer : DiagnosticAnalyzerBa
     #region Fields
 
     /// <summary>
-    /// Pattern for a Razor <c>@code</c> directive that opens a block, anchored at the position the match starts at.
+    /// Pattern for a Razor <c>@code</c> or <c>@functions</c> directive that opens a block, anchored at the position the match
+    /// starts at; the group <c>name</c> captures the directive's name with its <c>@</c>.
     /// This pattern carries a single quantifier and cannot backtrack pathologically, and it only ever matches an additional file
     /// Roslyn already accepted into the compilation, so it uses <see cref="Regex.InfiniteMatchTimeout"/> rather than a wall-clock
     /// budget: a timeout would surface as AD0001 and silently disable this analyzer for the whole compilation
     /// </summary>
-    private static readonly Regex _codeDirectivePattern = new(@"\G@code\s*\{", RegexOptions.Compiled | RegexOptions.CultureInvariant, Regex.InfiniteMatchTimeout);
+    private static readonly Regex _blockDirectivePattern = new(@"\G(?<name>@(?:code|functions))\s*\{", RegexOptions.Compiled | RegexOptions.CultureInvariant | RegexOptions.ExplicitCapture, Regex.InfiniteMatchTimeout);
 
     #endregion // Fields
 
@@ -52,16 +53,16 @@ public class RH2109RazorCodeBlocksShouldNotBeUsedAnalyzer : DiagnosticAnalyzerBa
     #region Methods
 
     /// <summary>
-    /// Finds every <c>@code</c> directive that opens a block. A directive starts a line after optional white space;
+    /// Finds every <c>@code</c> or <c>@functions</c> directive that opens a block. A directive starts a line after optional white space;
     /// a Razor or HTML comment whose opener starts a line, and the escape <c>@@</c>, are text. C# is not lexed here, so
     /// a line-starting directive inside a C# comment or literal is reported, and an opener behind other text on its line
     /// may sit in C#, an attribute value, or script text, so it opens nothing, and a directive after it stays reported
     /// </summary>
     /// <param name="text">Text of the Razor file</param>
-    /// <returns>The positions of the <c>@</c> of every reported directive</returns>
-    private static List<int> FindCodeDirectives(string text)
+    /// <returns>The span of the name of every reported directive, <c>@</c> included</returns>
+    private static List<TextSpan> FindBlockDirectives(string text)
     {
-        var directivePositions = new List<int>();
+        var directiveSpans = new List<TextSpan>();
         var position = 0;
 
         while (position < text.Length)
@@ -80,9 +81,11 @@ public class RH2109RazorCodeBlocksShouldNotBeUsedAnalyzer : DiagnosticAnalyzerBa
             }
             else if (text[position] == '@'
                      && StartsLine(text, position)
-                     && _codeDirectivePattern.IsMatch(text, position))
+                     && _blockDirectivePattern.Match(text, position) is { Success: true } match)
             {
-                directivePositions.Add(position);
+                var name = match.Groups["name"];
+
+                directiveSpans.Add(new TextSpan(name.Index, name.Length));
 
                 position++;
             }
@@ -92,7 +95,7 @@ public class RH2109RazorCodeBlocksShouldNotBeUsedAnalyzer : DiagnosticAnalyzerBa
             }
         }
 
-        return directivePositions;
+        return directiveSpans;
     }
 
     /// <summary>
@@ -162,9 +165,8 @@ public class RH2109RazorCodeBlocksShouldNotBeUsedAnalyzer : DiagnosticAnalyzerBa
                 continue;
             }
 
-            foreach (var directivePosition in FindCodeDirectives(text.ToString()))
+            foreach (var span in FindBlockDirectives(text.ToString()))
             {
-                var span = new TextSpan(directivePosition, "@code".Length);
                 var lineSpan = text.Lines.GetLinePositionSpan(span);
                 var location = Location.Create(file.Path, span, lineSpan);
 
