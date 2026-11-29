@@ -59,4 +59,5 @@
 - Q3 answered 3B
 - Repair 1: spec author done (09, f8bc9c4); test implementer running (10)
 - Repair 1: implementer done (11, fff7603)
-- Next: repair 1 cleaner, spec checker, auditor on repair, validator
+- Repair 1: cleaner (12) clean, spec checker (13) consistent
+- Next: auditor on repair 1, then validator
