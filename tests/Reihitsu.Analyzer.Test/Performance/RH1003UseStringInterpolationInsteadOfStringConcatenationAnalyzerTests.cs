@@ -517,6 +517,175 @@ public class RH1003UseStringInterpolationInsteadOfStringConcatenationAnalyzerTes
     }
 
     /// <summary>
+    /// Verifying the specification example of chains whose own type is <see langword="dynamic"/> and whose context converts
+    /// them to <see cref="string"/>: each chain is reported whole, its <see cref="string"/> sub-chain and its
+    /// <see langword="dynamic"/> addition included
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH1003-001")]
+    [Requirement("RH1003-003")]
+    [Requirement("RH1003-004")]
+    public async Task VerifySpecExampleOfDynamicChainConvertedToStringIsReported()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    string M(dynamic d, string name, int x)
+                                    {
+                                        string s = {|#0:"a" + d + "b"|};
+                                        string t = {|#1:"a" + name + "b" + d|};
+                                        string u = {|#2:"a" + name + "b" + d + "c"|};
+                                        string v = {|#3:x + d + "b"|};
+                                        return {|#4:"Hello " + d + "!"|};
+                                    }
+
+                                    string N(dynamic d, string name) => {|#5:name + ", " + d|};
+                                }
+                                """;
+
+        await Verify(testData, Diagnostics(RH1003UseStringInterpolationInsteadOfStringConcatenationAnalyzer.DiagnosticId, MessageFormat, 6));
+    }
+
+    /// <summary>
+    /// Verifying the specification example of chains whose own type is <see langword="dynamic"/> and whose converted type
+    /// is <see langword="dynamic"/> or <see cref="object"/>, or which are cast explicitly: no <see langword="dynamic"/>
+    /// chain is reported, and a <see cref="string"/> sub-chain under a <see langword="dynamic"/> head that is not reported
+    /// heads a chain of its own
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH1003-001")]
+    public async Task VerifySpecExampleOfDynamicChainNotConvertedToStringIsNotReported()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M(dynamic d, string name)
+                                    {
+                                        dynamic p = {|#0:"a" + name + "b"|} + d;
+                                        dynamic q = "a" + d + "b";
+                                        object o = "a" + d + "b";
+                                        string c = (string)("a" + d + "b");
+                                    }
+                                }
+                                """;
+
+        await Verify(testData, Diagnostics(RH1003UseStringInterpolationInsteadOfStringConcatenationAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
+    /// Verifying that a <see cref="string"/> sub-chain under a <see langword="dynamic"/> addition of a chain used as a
+    /// <see cref="string"/> is flattened into that chain and reported once, on the whole chain
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH1003-003")]
+    [Requirement("RH1003-004")]
+    public async Task VerifyStringSubChainOfDynamicChainUsedAsStringIsReportedOnce()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M(dynamic d, string name)
+                                    {
+                                        string u = {|#0:"a" + name + "b" + d + "c"|};
+                                    }
+                                }
+                                """;
+
+        await Verify(testData, Diagnostics(RH1003UseStringInterpolationInsteadOfStringConcatenationAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
+    /// Verifying that a <see langword="dynamic"/> chain is reported in every place that converts it to
+    /// <see cref="string"/> implicitly: a field initializer, a <see langword="yield"/> <see langword="return"/>, a
+    /// parenthesized chain, a lambda body, an array initializer, and a chain whose <see langword="dynamic"/> operand is
+    /// its last part
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH1003-001")]
+    public async Task VerifyDynamicChainConvertedToStringIsReportedInEveryParent()
+    {
+        const string testData = """
+                                using System;
+                                using System.Collections.Generic;
+
+                                class C
+                                {
+                                    string F = {|#0:"a" + D() + "b"|};
+
+                                    static dynamic D() => null;
+
+                                    IEnumerable<string> Items(dynamic d)
+                                    {
+                                        yield return {|#1:"a" + d + "b"|};
+                                    }
+
+                                    void M(dynamic d, string name)
+                                    {
+                                        string p = ({|#2:"a" + d + "b"|});
+                                        Func<string> f = () => {|#3:"a" + d + "b"|};
+                                        var array = new string[] { {|#4:"a" + d + "b"|} };
+                                        string last = {|#5:"a" + name + d|};
+                                    }
+                                }
+                                """;
+
+        await Verify(testData, Diagnostics(RH1003UseStringInterpolationInsteadOfStringConcatenationAnalyzer.DiagnosticId, MessageFormat, 6));
+    }
+
+    /// <summary>
+    /// Verifying that a two-part <see langword="dynamic"/> concatenation converted to <see cref="string"/> is not reported:
+    /// the conversion does not change the number of parts
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH1003-001")]
+    public async Task VerifyTwoPartDynamicConcatenationConvertedToStringIsIgnored()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    string M(dynamic d, string name)
+                                    {
+                                        string a = name + d;
+                                        string b = "a" + d;
+                                        return d + "!";
+                                    }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifying the specification example of an <see cref="int"/> addition inside a <see langword="dynamic"/> chain used
+    /// as a <see cref="string"/>: the addition counts as one part, so the two-part chain is not reported and the
+    /// three-part chain is
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH1003-005")]
+    [Requirement("RH1003-001")]
+    public async Task VerifySpecExampleOfIntegerAdditionInDynamicChainIsOnePart()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M(dynamic d, int x, int y)
+                                    {
+                                        string w = d + (x + y);
+                                        string z = {|#0:d + (x + y) + "a"|};
+                                    }
+                                }
+                                """;
+
+        await Verify(testData, Diagnostics(RH1003UseStringInterpolationInsteadOfStringConcatenationAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
     /// Verifying that no code fix provider is registered for the rule
     /// </summary>
     [TestMethod]
