@@ -71,4 +71,5 @@ Roles: spec author (clarification only: the issues ask the specs to state the si
 - Done: skeptic (02-skeptic.md, 6be09c4); all six proceed, no output questions.
 - Done: test implementer (03-test-implementer.md, 1d61757); 29 intended failures (13 #1517, 6 #1654, 10 #1989).
 - Done: implementer (04-implementer.md, 5e508e3 + b6cfdc7); all tests pass.
-- Next: cleaner, then spec-author status-only follow-up (change doc Accepted; also FMT-INDENT-025 code owners row is for the spec checker to check), spec checker.
+- Done: cleaner (05-cleaner.md, c90a9bc, clean); spec author status follow-up (06, dc5454c, change doc Accepted).
+- Next: spec checker (note: FMT-INDENT-025 code-owners row, implementer handover).
