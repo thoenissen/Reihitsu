@@ -15,14 +15,15 @@
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Spec author | Spec author's internal choices (every accessor kind, qualifier inside SHARED-MODORDER-001, examples under RH7105-004/RH7106-004, parameter and anonymous-function non-goals, rule-page sentence) | Taken as proposed, pending the skeptic | Consistent with the issue and P11; no new requirement IDs | Spec structure only; visible changes are the change doc's list, asked as output questions | 8360462 |
 
 ## Follow-up candidates
 
-(none yet)
+- Modifier order on lambdas / anonymous methods (`async static () => ...`): a different construct, would need a new rule; formatter does not reorder them either. Source: 01-spec-author.md (it recommends filing nothing; kept as a candidate since neither unreachable nor rare).
 
 ## State
 
 - Audited SHA: —
 - Repair rounds: 0
-- Last step: claim, prepare done.
-- Next: spawn spec author.
+- Last step: spec author done (8360462, change doc Draft), lane check confirmed.
+- Next: skeptic (02).
