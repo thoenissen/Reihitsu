@@ -96,6 +96,10 @@ Session `7209ef3f-40a5-5ba8-be6e-4d08dd2b8e0d`. Responses counted once per messa
 
 Fourteen runs merged after #1980 (#1983 to #2003). With the run mix held constant, the allow-lists and the main-session deny list save about 21 % of run cost, about $4.50 per run: $3.90 from the subagents and $0.60 from the lead. Subagent roles start about 45k tokens lighter, and the validator, which did not change, stays flat. Repeat spawns fell from 29.7 % to 21.1 % of cost. The comment drafted for #1982 holds the tables and the recommended order: `AGENTS.md`, then `squad/README.md`, `usage.sh` startup columns, repair-round reduction, and the medium-tier implementer trial.
 
+## Follow-up round, 2026-11-29
+
+Steps 1–4 were filed as #2005–#2008 and merged in #2009 and #2010. Their runs filed two follow-ups. #2012 (a test linking `LaneClassifier` to the `AGENTS.md` read list) was closed as not planned: it would fail on `sdd/README.md`, which is text, and it guards only a rare, deliberate move. #2011 (a compile-only check for spec examples) is kept. The note suggestions from 2026-11-27 and 2026-11-28 that `main` does not cover yet were filed as one issue, #2013, to run together with #2011. Dropped: a SonarCloud nullable check, a chunked `test.sh`, and a duplicate check for text moves. The medium-tier implementer trial waits for about ten runs on the new baseline.
+
 ## Decisions taken
 
 - No note is deleted yet. The notes stay as the baseline for the comparison after the allow-list change.
