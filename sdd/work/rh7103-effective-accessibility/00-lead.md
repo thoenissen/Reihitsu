@@ -21,6 +21,8 @@
 |---|---|---|---|---|---|---|
 | 1 | Claim | Lane | behavior-change | Spec RH7103-003 specifies written accessibility; new diagnostics are an extension | Lane is internal; the visible changes go to output questions | claim |
 | 2 | Claim | Scope: only RH7103, or every rule the comment names with the same cause (RH7102, RH7109, RH7110)? | The spec author and skeptic assess all four rules named in the issue and its comment; the visible changes of each are asked as output questions before tests | One cause, named in the issue thread; splitting it would leave the rules inconsistent | Scope is internal; each rule's new diagnostics are asked | — |
+| 3 | Spec author 01 | Where the grouping is specified if several rules use it | One shared spec `sdd/specs/shared/ordering-accessibility.md` (`SHARED-ORDACC`), referenced by each rule; destructors/operators get no requirement; helper merge stays an implementation question | One statement of the rule instead of four; no output changes for destructors/operators | Spec structure is internal | — |
+| 4 | Spec author 01 | Is the #926 'Q1 decision' comment a maintainer answer? | No: it carries the agent footer, so it is a proposal; asked as output questions instead | sdd/policy.md, Issue intake | Asking, not deciding | — |
 
 ## Follow-up candidates
 
@@ -28,4 +30,5 @@
 
 ## Worklist / next step
 
-- Next: spawn spec author (01).
+- 01 spec author: shape question (3 output questions). Asked as batch 1 (shape questions) — waiting for the maintainer.
+- Next: continue spec author with the answers for the full draft.
