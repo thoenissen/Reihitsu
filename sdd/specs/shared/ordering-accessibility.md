@@ -7,7 +7,7 @@
 | Code owners | — |
 | Uses | RH7103-009, RH7110-005 |
 
-This spec covers which accessibility a member counts with when an ordering rule compares the members of a type by accessibility. It applies to RH7102 (constants before fields), RH7103 (static before instance), RH7109 (readonly before non-readonly), and RH7110 (accessibility order). Which members each rule compares, and what it reports, is that rule's own spec.
+This spec covers which accessibility a member counts with when an ordering rule compares the members of a type by accessibility. It applies to RH7102 (constants before fields), RH7103 (static before instance), RH7109 (readonly before non-readonly), and RH7110 (accessibility order). Which members each rule compares, and what it reports, is that rule's own spec, except for the two declarations that no ordering rule compares at all: an extension block (SHARED-ORDACC-005) and a `partial` type declaration without a stated accessibility (SHARED-ORDACC-006).
 
 ## Non-goals
 
@@ -42,7 +42,7 @@ An ordering rule MUST put a member whose modifiers state no accessibility into t
 - `private`, when the member is declared directly in a class, struct, record, record struct, or union;
 - `public`, when the member is declared directly in an interface.
 
-This holds for every member kind the rule compares, a `partial` method included. A static constructor (SHARED-ORDACC-003) and an explicit interface implementation (SHARED-ORDACC-004) do not count with a default accessibility.
+This holds for every member kind the rule compares, a `partial` method and a nested type declaration without the `partial` modifier included. A static constructor (SHARED-ORDACC-003), an explicit interface implementation (SHARED-ORDACC-004), an extension block (SHARED-ORDACC-005), and a `partial` type declaration (SHARED-ORDACC-006) do not count with a default accessibility.
 
 Why: `int _a;` and `private int _c;` are both private, and `void Run();` in an interface is as public as `public static void Create()`. A rule that keeps a member without a modifier apart from members that state the same accessibility asks for an order C# does not see. C# makes a member of a class, struct, record, record struct, or union private and a member of an interface public, also when the member is a type nested in the interface. A type nested in an interface is an ordinary type declaration whose own members default to private.
 
@@ -174,6 +174,100 @@ class C : I, J
     }
 
     static void J.{|RH7103:S|}()
+    {
+    }
+}
+```
+
+### SHARED-ORDACC-005 — An extension block is not compared
+
+An ordering rule MUST NOT put an extension block into an accessibility group, and MUST NOT compare it with any member: it is not reported, and it makes no later member reported.
+
+Why: An extension block cannot state an accessibility; each member inside it states its own. It is neither a static nor an instance member of its class, and counting it as `private` would ask for every public nested type in front of the extension blocks, a request no code fix could meet.
+
+Example — neither the nested types after the extension block nor the block itself is reported, by RH7103 or RH7110:
+
+```csharp
+public static class E
+{
+    extension(string s)
+    {
+        public bool IsEmptyText => s.Length == 0;
+    }
+
+    public class Options
+    {
+    }
+
+    static class Cache
+    {
+    }
+}
+```
+
+is not reported.
+
+### SHARED-ORDACC-006 — A `partial` type declaration without a stated accessibility is not compared
+
+An ordering rule MUST NOT put a nested type declaration that carries the `partial` modifier and states no accessibility into an accessibility group, and MUST NOT compare it with any member: it is not reported, and it makes no later member reported. This holds whether or not another part of the type exists. A nested type declaration without the `partial` modifier and without an accessibility modifier counts as `private` or `public` (SHARED-ORDACC-002), and a `partial` type declaration that states an accessibility counts with it (SHARED-ORDACC-001).
+
+Why: One part of a partial type may leave out the accessibility that another part states, so the declaration alone does not show the type's accessibility: in the example, `N` is public. Counting it as `private` would misplace a public type, and no other rule asks the user to add the modifier, since RH2004 skips partial types.
+
+Example — `N` is public through its other part; neither `M` nor `S` is reported, by RH7103 or RH7110:
+
+```csharp
+public partial class Outer
+{
+    public partial class N
+    {
+    }
+}
+
+public partial class Outer
+{
+    partial class N
+    {
+    }
+
+    public class M
+    {
+    }
+
+    private static class S
+    {
+    }
+}
+```
+
+is not reported.
+
+Example — a single-part `partial` type is not compared either, for RH7103:
+
+```csharp
+public class C
+{
+    partial class N
+    {
+    }
+
+    static class S
+    {
+    }
+}
+```
+
+is not reported.
+
+Example — the other side: a nested type without the `partial` modifier and without an accessibility modifier is private, for RH7103:
+
+```csharp
+public class C
+{
+    class N
+    {
+    }
+
+    private static class {|RH7103:S|}
     {
     }
 }
