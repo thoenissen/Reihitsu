@@ -98,8 +98,8 @@ public class RH2001PrivateAutoPropertiesShouldNotBeUsedFieldKeywordTests : Batch
     }
 
     /// <summary>
-    /// Verifies the specification example of <see langword="field"/> or <see langword="value"/> in parentheses, behind
-    /// the null-forgiving operator, or written <c>@value</c>: none is reported
+    /// Verifies the specification example of <see langword="field"/> or <see langword="value"/> in parentheses or behind
+    /// the null-forgiving operator: none is reported
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -112,8 +112,163 @@ public class RH2001PrivateAutoPropertiesShouldNotBeUsedFieldKeywordTests : Batch
                                     private int Wrapped { get => (field); set => field = (value); }
 
                                     private string Forgiven { get => field!; set => field = value; } = "";
+                                }
+                                """;
 
-                                    private int Escaped { get => field; set => field = @value; }
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies the specification example of the setter's parameter written <c>@value</c> or with a Unicode escape: both
+    /// properties are reported, and no code fix is offered
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH2001-013")]
+    [Requirement("RH2001-014")]
+    [Requirement("SHARED-DIAG-002")]
+    public async Task VerifySpecificationExampleOfTheEscapedSetterParameterIsReportedWithoutFix()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    private int {|RH2001:Escaped|} { get => field; set => field = @value; }
+
+                                    private int {|RH2001:Unicode|} { get => field; set { field = \u0076alue; } }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(testData);
+    }
+
+    /// <summary>
+    /// Verifies that the setter's parameter written <c>@value</c> counts as <see langword="value"/> in the expression and
+    /// block bodies of <see langword="set"/> and <see langword="init"/> accessors: every property is reported, and no
+    /// code fix is offered
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH2001-013")]
+    [Requirement("SHARED-DIAG-002")]
+    public async Task VerifyVerbatimSetterParameterIsReportedInEveryAccessorBody()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    private int {|RH2001:SetExpression|} { get => field; set => field = @value; }
+
+                                    private int {|RH2001:SetBlock|} { get; set { field = @value; } }
+
+                                    private int {|RH2001:InitExpression|} { get => field; init => field = @value; }
+
+                                    private int {|RH2001:InitBlock|} { get; init { field = @value; } }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(testData);
+    }
+
+    /// <summary>
+    /// Verifies that the setter's parameter written with a Unicode escape for its first letter counts as
+    /// <see langword="value"/> in the expression and block bodies of <see langword="set"/> and <see langword="init"/>
+    /// accessors: every property is reported, and no code fix is offered
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH2001-013")]
+    [Requirement("SHARED-DIAG-002")]
+    public async Task VerifyUnicodeEscapedSetterParameterIsReportedInEveryAccessorBody()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    private int {|RH2001:SetExpression|} { get => field; set => field = \u0076alue; }
+
+                                    private int {|RH2001:SetBlock|} { get; set { field = \u0076alue; } }
+
+                                    private int {|RH2001:InitExpression|} { get => field; init => field = \u0076alue; }
+
+                                    private int {|RH2001:InitBlock|} { get; init { field = \u0076alue; } }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(testData);
+    }
+
+    /// <summary>
+    /// Verifies the other spellings of the setter's parameter: an escape inside the name, the eight-digit escape, and
+    /// <c>@</c> together with an escape all count as <see langword="value"/> in <see langword="set"/> and
+    /// <see langword="init"/> accessors with an expression or a block body: every property is reported, and no code fix
+    /// is offered
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH2001-013")]
+    [Requirement("SHARED-DIAG-002")]
+    public async Task VerifyOtherSpellingsOfTheSetterParameterAreReported()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    private int {|RH2001:InnerEscape|} { get => field; set => field = v\u0061lue; }
+
+                                    private int {|RH2001:LongEscape|} { get; set { field = \U00000076alue; } }
+
+                                    private int {|RH2001:VerbatimAndEscape|} { get => field; init => field = @\u0076alue; }
+
+                                    private int {|RH2001:EveryLetterEscaped|} { get; init { field = \u0076\u0061\u006C\u0075\u0065; } }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(testData);
+    }
+
+    /// <summary>
+    /// Verifies that the setter's parameter written <c>@value</c> or with a Unicode escape does not hide logic: an
+    /// operator on it, parentheses around it, and the null-forgiving operator behind it keep the property from being
+    /// reported, in <see langword="set"/> and <see langword="init"/> accessors with an expression or a block body
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH2001-013")]
+    public async Task VerifyEscapedSetterParameterWithLogicOrInAnotherFormIsNotReported()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    private int VerbatimOperator { get => field; set => field = @value * 2; }
+
+                                    private int UnicodeOperator { get; set { field = \u0076alue + 1; } }
+
+                                    private int VerbatimParentheses { get => field; init => field = (@value); }
+
+                                    private string UnicodeForgiven { get; init { field = \u0076alue!; } } = "";
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that a setter that assigns a member named <c>value</c>, reached through <c>this</c>, is not the setter's
+    /// parameter and adds logic: the property is not reported, written <c>value</c>, <c>@value</c>, or with a Unicode
+    /// escape
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH2001-013")]
+    public async Task VerifySetterAssigningAMemberNamedValueIsNotReported()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    private int value;
+
+                                    private int Plain { get => field; set => field = this.value; }
+
+                                    private int Verbatim { get => field; set => field = this.@value; }
+
+                                    private int Unicode { get; init { field = this.\u0076alue; } }
                                 }
                                 """;
 
