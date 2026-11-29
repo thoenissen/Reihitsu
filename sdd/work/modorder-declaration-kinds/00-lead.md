@@ -16,6 +16,10 @@
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 1 | Spec author | Spec author's internal choices (every accessor kind, qualifier inside SHARED-MODORDER-001, examples under RH7105-004/RH7106-004, parameter and anonymous-function non-goals, rule-page sentence) | Taken as proposed, pending the skeptic | Consistent with the issue and P11; no new requirement IDs | Spec structure only; visible changes are the change doc's list, asked as output questions | 8360462 |
+| 2 | Skeptic | Change doc `Why` rests on P11 / an agent-text decision | Rewrite it on SHARED-MODORDER-001's own reason and the rule pages' "declaration modifiers"; record the maintainer's answer under `Decisions` | P11 does not apply (formatter keeps modifier order); the #1325 round-8 comment is agent text | Change-doc text only | — |
+| 3 | Skeptic | Extend the "judged apart" example with a property and its own accessor both misordered | Yes | Lets a test pin the stated case directly | Spec example; the output it shows is part of question 1 | — |
+| 4 | Skeptic | Architecture finding: the set of checked declarations is stated in RH7105 `Initialize`, RH7106 `Initialize`, and `OrderingDeclarationUtilities.TryGetMemberDeclaration` (shared with RH2004/RH7107), already drifted | Change the structure in this run: one statement of the declarations the two modifier-ordering rules check, used by both analyzers and by their fix's target lookup; the RH2004/RH7107 lookup keeps its behavior. Escalation 9 if it exceeds ~100 production lines or needs a new type | A narrow fix would widen three copies again (a second statement of the rule); within the components the run changes; not a rare class | Internal structure; RH2004/RH7107 outputs stay | — |
+| 5 | Skeptic | Issue's `Decision` section (P11) as premise | Dropped as premise; the change stands on its merits and on the maintainer's answer to question 1 | Agent-filed goal; formatter does not reorder modifiers | Nothing by itself; the outputs are question 1 | — |
 
 ## Follow-up candidates
 
@@ -25,5 +29,5 @@
 
 - Audited SHA: —
 - Repair rounds: 0
-- Last step: spec author done (8360462, change doc Draft), lane check confirmed.
-- Next: skeptic (02).
+- Last step: skeptic done (13dc6ca), verdict output question. Output question 1 (skeptic's, 02-skeptic.md) asked to the maintainer.
+- Next: on the answer, spawn a fresh spec author: decisions 2, 3, the answer into change doc `Decisions`, Status Accepted. Then test implementer (with decision 4 noted for the implementer).
