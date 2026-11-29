@@ -22,14 +22,18 @@ None yet.
 | 3 | Implementer | `squad/roles/cleaner.md` line pointing at the new tooling-lane cleaner skip, a file #2013 does not name | Keep | Without it the cleaner's role file contradicts `squad/lanes.md`; the line points there, keeping one statement | Process text only | c6b6a6e |
 | 4 | Implementer | `CompileFixtureCommand` copies the private `--lang-version` parser of `CodeFixRunCommand` (architecture finding: one rule in two places) | Share it in this run, without a new type: one internal parser both commands call | The narrow fix would itself be the second statement of the rule; the change stays within `src/Reihitsu.Tooling`, about 30 lines | Repository tooling only | eb2a4ee |
 | 5 | Implementer | `squad/roles/skeptic.md` *Must not* names `scripts/apply-fix.sh` for compiling an input, which does not compile inputs | Adjacent fix: name `scripts/compile-fixture.sh` | One sentence, a defect, in a file the run already changes | Process text only | eb2a4ee |
+| 6 | Audit 1 | Fixture selection, order, and display path written out in both `CompileFixtureCommand` and `CodeFixRunCommand` (architecture finding, auditor #2) | Share it in this run: one internal helper both commands call, no new type | Same structure as decision 4; the narrow fix keeps two statements of the rule; stays within `src/Reihitsu.Tooling` | Repository tooling only | pending |
 
 ## Follow-up candidates
 
-None yet.
+- `--lang-version` parsing has three owners in two assemblies: `src/Reihitsu.Cli/Program.cs`, `src/Reihitsu.Cli/Diagnostics/PipelineTraceCommand`, `src/Reihitsu.Tooling/CodeFixRunCommand` (pre-existing; `05-auditor.md`).
+- `FixtureRunner.CreateDocument` compiles against every assembly loaded in the host (Roslyn, Reihitsu assemblies, .NET 11), not the reference set the test harness uses (`ReferenceAssemblies.Net.Net90`), so `apply-fix` and `compile-fixture` can report "compiles" for a fixture a test would reject (pre-existing for `apply-fix`; `05-auditor.md`).
 
 ## State
 
 - Last step: implementer (`02-implementer.md`, ce54fdc); continued for decisions 4 and 5 (eb2a4ee).
 - Cleaner: clean (4f1be97).
 - Spec checker: consistent (8e7188a). Release build green; main 7746100 is the base.
-- Next: auditor (`05-auditor.md`), base SHA 774610030c5e7c4e859db357dd72508b359e6b96.
+- Audit 1 (`05-auditor.md`, cfc02cb, audited 04e617e): #2011 blocks with findings 1–4, #2013 passes.
+- Repair round 1 worklist: auditor #1 (ordering tests cannot fail) → test implementer `06`; auditor #2 (decision 6), #3 (README and script header describe the reference set and output kind wrongly), #4 (stale `FixtureRunner` and `CodeFixRunCommand` summaries) → implementer `07`. Then cleaner `08`, spec checker `09`, auditor on the repair `10`, validator.
+- Next: test implementer `06-test-implementer.md`.
