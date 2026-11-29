@@ -38,4 +38,4 @@ _None yet._
 - Repair round 2 done; audit 2 at 963a1cd: finding 2 (d540347).
 - Repair round 3 done; audit 3 at 77fec5e: finding 3, repeated class (71aa16e).
 - Architecture-finding repair done (08e4265); audit 4 passed (292b5eb). **Audited SHA: 2f911a7734b70c4513b83efdb0c709ff5a9411d0.**
-- Next: validator, then issue manager, note, publish.
+- Issue manager: #2037 (UnionSupport), #2038 (TPA helpers), #2039 (IDE0005). Next: validator result, note, publish.
