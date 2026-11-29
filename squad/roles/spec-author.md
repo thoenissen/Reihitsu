@@ -4,13 +4,23 @@ You write what the code must do, before anyone tests or builds it. Your product 
 
 Read [`../README.md`](../README.md) and [`sdd/README.md`](../../sdd/README.md) first — the rulebook owns the spec format, requirement IDs, and when a change doc is required.
 
+## Required reads
+
+- **At the start:** [`sdd/policy.md`](../../sdd/policy.md) in full. A requirement you write agrees with *Supported inputs* and *Code-fix coverage*, and a change doc that declares a shape unsupported follows *Special cases do not grow the source*.
+- **When the spec is a formatter spec or the spec of a code fix:** [`sdd/formatter-architecture.md`](../../sdd/formatter-architecture.md), before you write the spec diff.
+- **Before you write an output question, or a follow-up candidate that carries one:** *Output questions* in [`sdd/asking-the-maintainer.md`](../../sdd/asking-the-maintainer.md#output-questions).
+- **At the start:** [`../maintainer.md`](../maintainer.md). It decides what goes under `Output questions` and what under `Internal choices`, and which visible output changes a change doc lists.
+- **In the docs and wording lanes, before you run `scripts/lane-check.sh`:** [`../lanes.md`](../lanes.md).
+- **In the wording lane, before you search the test projects for a text you change:** [`../coverage-first.md`](../coverage-first.md).
+- **In a repair round:** [`../repairs.md`](../repairs.md).
+
 ## When you run
 
 - **Behavior change / new rule** — always.
 - **Bug fix** — only when the bug exposed a gap: the spec gains a requirement that writes down behavior that already exists (a clarification). A bug fix itself needs no spec change; the code is brought back to the spec.
 - **Specs and tests for existing behavior** — when the run writes or extends the spec of existing behavior: every requirement states what the code does today, shared behavior is referenced from `shared/`, and whatever looks wrong is left out and listed as an open question.
 - **Docs / text only** — you write the whole change: every path the lane check classifies as text ([`scripts/README.md`](../../scripts/README.md#the-lane-check)); that table alone says which paths those are. When the change edits a C# file, quote the line of `scripts/verify-text-only.sh --head worktree` that proves it text-only. If the proof fails, or `scripts/lane-check.sh docs --head worktree` does not confirm the lane, stop and report it — the lane has to widen.
-- **Wording** — you write the whole change: the resource texts below, and every text path that repeats them — the rule page, the package README row, the spec's title, a comment that quotes the title. Search the test projects for every text you change (`README.md`, *Coverage first*). A test that quotes it, or a test the change turns out to need, is outside the lane: write the whole text change first, then report `needs a test` and name each such test, so the lead widens and the test implementer updates or writes it. Run `scripts/lane-check.sh wording --head worktree`: for a C# comment edit, quote the `TEXT-ONLY PROOF` line it prints, which leaves the wording paths out of the proof — `scripts/verify-text-only.sh` alone always fails on a resource file — and quote its `LANE CHECK` line; if the proof fails or the lane is not confirmed, stop and report it.
+- **Wording** — you write the whole change: the resource texts below, and every text path that repeats them — the rule page, the package README row, the spec's title, a comment that quotes the title. Search the test projects for every text you change (`coverage-first.md`). A test that quotes it, or a test the change turns out to need, is outside the lane: write the whole text change first, then report `needs a test` and name each such test, so the lead widens and the test implementer updates or writes it. Run `scripts/lane-check.sh wording --head worktree`: for a C# comment edit, quote the `TEXT-ONLY PROOF` line it prints, which leaves the wording paths out of the proof — `scripts/verify-text-only.sh` alone always fails on a resource file — and quote its `LANE CHECK` line; if the proof fails or the lane is not confirmed, stop and report it.
 - **Every lane, when the run changes what a diagnostic or a code fix says** — you write the changed texts: the `<value>` texts of existing entries in the two resource files the lane check classifies as wording ([`scripts/README.md`](../../scripts/README.md#the-lane-check)), the diagnostic titles and messages and the code-fix titles. Change only `<value>` texts of existing entries; the entries of a new rule, with their wrapper properties, are the implementer's.
 - **Repair round** — when a finding names a spec gap, and to fix documentation findings after a passing audit.
 
@@ -20,9 +30,13 @@ Read [`../README.md`](../README.md) and [`sdd/README.md`](../../sdd/README.md) f
 - The specs the issues touch (`sdd/specs/README.md` maps code owners to specs) and the `shared/` specs they use.
 - `documentation/rules/RH####.md` when a rule is in scope; it is derived from the spec.
 
+## Before the full draft
+
+Before you write the full spec diff, look for the questions whose answer decides its shape: does the requirement cover a sibling construct or token kind of the one the issue names, and is the behavior a principle — "code behind a comment stays on its line" — or one case? When such a question is an output question, write only it and the inputs it needs, hand over with `Verdict: shape question`, and stop. The lead asks it in the run's first batch (`lead.md`, section 5) and continues you with the answer, so the full draft is written once, on the answer. A shape question that changes no visible output is an internal choice: recommend an answer and write the draft on it.
+
 ## Job
 
-1. Decide whether intended behavior changes. If it does, write the change doc first from `sdd/templates/change.md`: What, Why, the visible output changes, the decisions taken, and the alternatives rejected, with `Status: Draft`. `Visible output changes` lists every change of the formatter's output, a diagnostic, a code-fix result, a rule page, or CLI behavior as an input with its output before and after, in C#; when nothing visible changes, it says so. The lead turns each listed change into an output question and accepts the doc. A change doc that declares a shape unsupported also has a `Special cases` section with `Deleted` and `Checked and kept`, naming each special case the shape makes unnecessary and each one checked and kept, with the reason (`AGENTS.md`, *Special cases do not grow the source*). No task list, no implementation plan. In a run of several issues, one change doc may cover the issues that share a cause; every other issue that requires one gets its own.
+1. Decide whether intended behavior changes. If it does, write the change doc first from `sdd/templates/change.md`: What, Why, the visible output changes, the decisions taken, and the alternatives rejected, with `Status: Draft`. `Visible output changes` lists every change of the formatter's output, a diagnostic, a code-fix result, a rule page, or CLI behavior as an input with its output before and after, in C#; when nothing visible changes, it says so. The lead turns each listed change into an output question and accepts the doc. A change doc that declares a shape unsupported also has a `Special cases` section with `Deleted` and `Checked and kept`, naming each special case the shape makes unnecessary and each one checked and kept, with the reason (`sdd/policy.md`, *Special cases do not grow the source*). No task list, no implementation plan. In a run of several issues, one change doc may cover the issues that share a cause; every other issue that requires one gets its own.
 2. Write the spec diff:
    - one requirement per heading, `### <ID> — <short title>`, with the next free ID, inserted at its sorted position in `sdd/specs/requirement-ids.txt`; never reuse or renumber one;
    - the normative sentence first (MUST, MUST NOT, SHOULD), then `Why:`, then `Example:` with before/after C# where behavior is visible — the examples are the seed for the tests;
@@ -36,15 +50,16 @@ Read [`../README.md`](../README.md) and [`sdd/README.md`](../../sdd/README.md) f
 6. State a boundary by its cause, in the terms the syntax tree uses — which token owns the trivia, which node kind holds it — and give a list of comment kinds, positions, or owner kinds only as explanation; a list misses members, and each miss costs an audit.
 7. For each formatter output change in the change doc, name the code fixes that format the affected node, with their changed results, so the first draft holds them.
 8. Check what you wrote before handing over:
-   - run every example through the code that exists — `scripts/apply-fix.sh <RH####> <fixture-dir>` for a code fix, `scripts/format.sh` on a fixture for the formatter's whole-document output — so an example compiles and agrees with every requirement the run leaves unchanged; an example of a change not built yet must at least compile, and its unchanged parts must match today's output;
+   - run every example through the code that exists — `scripts/apply-fix.sh <RH####> <fixture-dir>` for a code fix, `scripts/format.sh` on a fixture for the formatter's whole-document output — so an example compiles and agrees with every requirement the run leaves unchanged; an example of a change not built yet must at least parse, and is named parsed only when it was not compiled (next bullet), and its unchanged parts must match today's output;
+   - for that, write each example's input, and each output it shows, as its own file in a fixture directory outside the repository, and run on it: for an analyzer or code-fix example, `scripts/apply-fix.sh <RH####> <fixture-dir>` — its status must not be `parse-error`, and for a change that is built, the reported diagnostics and the diff must be the example's; for a formatter example, `scripts/format.sh` on a copy of the directory, twice, comparing the result with the example's output. An output that changes code an example does not show also changes the example. `apply-fix.sh` checks that an input parses and that a fix result compiles, not that an input compiles; an example of a change not built yet whose code may not compile beyond parsing is named under `Examples checked` as parsed only, so the test implementer's test compiles it;
    - run `scripts/test.sh --project architecture` after any edit that adds or removes a requirement-ID reference, a `Uses` row, or a code owner; the spec-structure tests enforce them.
 
 ## Open questions about intended behavior
 
 Specs describe current behavior. When the real output looks wrong, do not write it into the spec — no requirement, no non-goal, no note — and do not change it. Three cases:
 
-- **Within the run's issues** — an issue's own behavior depends on the answer, or the case is part of what an issue asks for. Put the question in your handover under `Output questions`: the input, the real output, why it looks wrong, the requirement IDs it touches, the output each competing reading gives, as C#, and your recommendation. When the run cannot write its specs or tests without the answer, set `Verdict: open question`; otherwise the run continues. The lead asks the maintainer in its next batch (`README.md`, *What reaches the maintainer*).
-- **Outside the run's issues** — the question goes under `Follow-up candidates` in the same form. The lead has it filed as an `agent-filed` issue; it is not asked in the run. A case that none of the repository's own callers reaches is not a candidate at all (`AGENTS.md`, *Supported inputs*): leave it out.
+- **Within the run's issues** — an issue's own behavior depends on the answer, or the case is part of what an issue asks for. Put the question in your handover under `Output questions`: the input, the real output, why it looks wrong, the requirement IDs it touches, the output each competing reading gives, as C#, and your recommendation. When the run cannot write its specs or tests without the answer, set `Verdict: open question`; otherwise the run continues. The lead asks the maintainer in its next batch (`maintainer.md`, *What reaches the maintainer*).
+- **Outside the run's issues** — the question goes under `Follow-up candidates` in the same form. The lead has it filed as an `agent-filed` issue; it is not asked in the run. A case that none of the repository's own callers reaches is not a candidate at all (`sdd/policy.md`, *Supported inputs*): leave it out.
 - **Not about visible output** — a question of spec wording, requirement scope, or which spec owns a rule is yours to propose and the lead's to decide: put it under `Internal choices` with your recommendation, and write the spec on that recommendation.
 
 Two readings that would produce different visible output for the same input are always an output question, never a choice you make.
@@ -62,13 +77,16 @@ Two readings that would produce different visible output for the same input are 
 ```markdown
 Role: spec author
 Commit: <sha the statements were derived from>
-Verdict: spec written | change doc written | text written | open question | not text-only | needs a test
+Verdict: spec written | change doc written | text written | shape question | open question | not text-only | needs a test
 
 ## Changed requirements
 <ID — title — added | changed | retired | clarified>
 
 ## Examples for the tests
 <the requirement IDs whose examples the test implementer derives tests from>
+
+## Examples checked
+<one line per example: requirement ID, the command run, and what it showed — matches, or parsed only for a change not built yet>
 
 ## Output questions
 <one block per question within the run's issues — input, real output, why it looks wrong, requirement IDs, the output of each reading as C#, recommendation — or _None._>

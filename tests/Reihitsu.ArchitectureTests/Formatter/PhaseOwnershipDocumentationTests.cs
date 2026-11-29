@@ -20,11 +20,11 @@ using Reihitsu.Formatter.Pipeline;
 namespace Reihitsu.ArchitectureTests.Formatter;
 
 /// <summary>
-/// Guards the formatter phase ownership map in the repository instructions: it lists every runtime phase once and in
-/// order, and every name in its guard column resolves to a declaration a formatter phase can call — in
-/// <c>Reihitsu.Formatter</c> or a project it references — or to a Roslyn <see cref="SyntaxKind"/> member. A
-/// backticked span of the guard column with no letter, or with a <c>/</c>, such as a token or a path, is no name and
-/// is skipped
+/// Guards the formatter phase ownership map in the formatter architecture doc: it is the map's one home, it lists
+/// every runtime phase once and in order, and every name in its guard column resolves to a declaration a formatter
+/// phase can call — in <c>Reihitsu.Formatter</c> or a project it references — or to a Roslyn
+/// <see cref="SyntaxKind"/> member. A backticked span of the guard column with no letter, or with a <c>/</c>, such
+/// as a token or a path, is no name and is skipped
 /// </summary>
 [TestClass]
 public sealed class PhaseOwnershipDocumentationTests
@@ -40,6 +40,11 @@ public sealed class PhaseOwnershipDocumentationTests
     /// Marker after the ownership-map block
     /// </summary>
     private const string EndMarker = "<!-- formatter-phase-ownership:end -->";
+
+    /// <summary>
+    /// The formatter architecture doc that holds the ownership map, relative to the repository root
+    /// </summary>
+    private const string OwnershipMapFile = "sdd/formatter-architecture.md";
 
     /// <summary>
     /// Project file of the formatter, relative to <c>src</c>, from which the projects whose declarations a guard
@@ -72,14 +77,14 @@ public sealed class PhaseOwnershipDocumentationTests
     #region Methods
 
     /// <summary>
-    /// Verifies that the map in <c>AGENTS.md</c> lists every runtime phase exactly once in order
+    /// Verifies that the map in the formatter architecture doc lists every runtime phase exactly once in order
     /// </summary>
     [TestMethod]
     public void OwnershipMapMatchesRuntimePhaseOrder()
     {
         // Arrange
         var repositoryRoot = RepositoryRoot.Find();
-        var expectedBlock = ExtractOwnershipMap(Path.Combine(repositoryRoot, "AGENTS.md"));
+        var expectedBlock = ExtractOwnershipMap(Path.Combine(repositoryRoot, OwnershipMapFile));
 
         // Act
         var phaseNames = GetRuntimePhaseNames();
@@ -106,8 +111,8 @@ public sealed class PhaseOwnershipDocumentationTests
     }
 
     /// <summary>
-    /// Verifies that every name in the guard column of the map in <c>AGENTS.md</c> resolves to a declaration in
-    /// <c>Reihitsu.Formatter</c> or a project it references, or to a <see cref="SyntaxKind"/> member
+    /// Verifies that every name in the guard column of the map in the formatter architecture doc resolves to a
+    /// declaration in <c>Reihitsu.Formatter</c> or a project it references, or to a <see cref="SyntaxKind"/> member
     /// </summary>
     [TestMethod]
     public void EveryGuardNameInOwnershipMapResolves()
@@ -120,6 +125,50 @@ public sealed class PhaseOwnershipDocumentationTests
 
         // Assert
         Assert.IsEmpty(findings, DescribeFindings("Every name in the guard column of the phase ownership map must resolve", findings));
+    }
+
+    /// <summary>
+    /// Verifies that the formatter architecture doc is the one Markdown file of the repository that holds the
+    /// ownership map, so the repository instructions no longer carry a copy of it
+    /// </summary>
+    [TestMethod]
+    public void OwnershipMapHasOneHome()
+    {
+        // Arrange
+        var repositoryRoot = RepositoryRoot.Find();
+
+        // Act
+        var homes = FindOwnershipMapHomes(repositoryRoot);
+
+        // Assert
+        Assert.AreSequenceEqual([OwnershipMapFile], homes, DescribeFindings("Markdown files that hold the phase ownership map", homes));
+    }
+
+    /// <summary>
+    /// Verifies that the search for the map's home reports every Markdown file that holds the start marker, the
+    /// notes folder's permanent README included, and skips the runs' working docs, the squad's dated notes, version
+    /// control, build output, and files that are not Markdown
+    /// </summary>
+    [TestMethod]
+    public void OwnershipMapHomeSearchReportsEveryCopy()
+    {
+        // Arrange
+        using (var fixture = CreateGuardFixture("`IsGuarded`"))
+        {
+            fixture.WriteFile("AGENTS.md", $"# Instructions\n\n{StartMarker}\n{EndMarker}\n");
+            fixture.WriteFile("sdd/work/run/01-test-implementer.md", $"{StartMarker}\n");
+            fixture.WriteFile($"{TemporaryDocuments.NotesFolder}2026-01-01-run.md", $"{StartMarker}\n");
+            fixture.WriteFile(TemporaryDocuments.NotesReadme, $"# Notes\n\n{StartMarker}\n");
+            fixture.WriteFile(".git/description.md", $"{StartMarker}\n");
+            fixture.WriteFile("src/Sample/obj/Sample.md", $"{StartMarker}\n");
+            fixture.WriteFile("src/Sample/Sample.txt", $"{StartMarker}\n");
+
+            // Act
+            var homes = FindOwnershipMapHomes(fixture.Path);
+
+            // Assert
+            Assert.AreSequenceEqual(["AGENTS.md", OwnershipMapFile, TemporaryDocuments.NotesReadme], homes, DescribeFindings("Unexpected homes", homes));
+        }
     }
 
     /// <summary>
@@ -452,6 +501,25 @@ public sealed class PhaseOwnershipDocumentationTests
     }
 
     /// <summary>
+    /// Finds every Markdown file below <paramref name="root"/> that holds the start marker of the ownership map,
+    /// outside the temporary documents that <see cref="TemporaryDocuments"/> decides, version control, and build output
+    /// </summary>
+    /// <param name="root">Directory to search</param>
+    /// <returns>The paths relative to <paramref name="root"/>, with forward slashes, in ordinal order</returns>
+    private static List<string> FindOwnershipMapHomes(string root)
+    {
+        return Directory.EnumerateFiles(root, "*.md", SearchOption.AllDirectories)
+                        .Where(path => BuildOutputDirectories.Contains(root, path) == false)
+                        .Select(path => (FullPath: path, RelativePath: Path.GetRelativePath(root, path).Replace('\\', '/')))
+                        .Where(file => file.RelativePath.StartsWith(".git/", StringComparison.Ordinal) == false
+                                       && TemporaryDocuments.IsTemporary(file.RelativePath) == false
+                                       && File.ReadAllText(file.FullPath).Contains(StartMarker, StringComparison.Ordinal))
+                        .Select(file => file.RelativePath)
+                        .OrderBy(path => path, StringComparer.Ordinal)
+                        .ToList();
+    }
+
+    /// <summary>
     /// Counts non-overlapping occurrences of a value in text
     /// </summary>
     /// <param name="text">Text to search</param>
@@ -472,12 +540,14 @@ public sealed class PhaseOwnershipDocumentationTests
     }
 
     /// <summary>
-    /// Extracts and normalizes the marked phase ownership block from an instruction file
+    /// Extracts and normalizes the marked phase ownership block from the file that holds it
     /// </summary>
-    /// <param name="path">Instruction file path</param>
+    /// <param name="path">Path of the file that holds the ownership map</param>
     /// <returns>The marked ownership block with LF line endings</returns>
     private static string ExtractOwnershipMap(string path)
     {
+        Assert.IsTrue(File.Exists(path), $"Missing ownership map file {path}.");
+
         var text = File.ReadAllText(path).Replace("\r\n", "\n", StringComparison.Ordinal);
         var start = text.IndexOf(StartMarker, StringComparison.Ordinal);
         var end = text.IndexOf(EndMarker, StringComparison.Ordinal);
@@ -493,11 +563,11 @@ public sealed class PhaseOwnershipDocumentationTests
     /// <c>Reihitsu.Formatter</c> or a project it references and no <see cref="SyntaxKind"/> member. A span with no
     /// letter, or with a <c>/</c>, is skipped; any other span that is no plain or dotted name is reported
     /// </summary>
-    /// <param name="repositoryRoot">Repository root containing <c>AGENTS.md</c> and <c>src</c></param>
+    /// <param name="repositoryRoot">Repository root containing the formatter architecture doc and <c>src</c></param>
     /// <returns>One message per span that does not resolve, naming its phase and the span</returns>
     private static List<string> FindUnresolvedGuardNames(string repositoryRoot)
     {
-        var ownershipMap = ExtractOwnershipMap(Path.Combine(repositoryRoot, "AGENTS.md"));
+        var ownershipMap = ExtractOwnershipMap(Path.Combine(repositoryRoot, OwnershipMapFile));
         var declarations = CollectFormatterDeclarations(Path.Combine(repositoryRoot, "src"));
         var syntaxKinds = Enum.GetNames<SyntaxKind>().ToHashSet(StringComparer.Ordinal);
         var findings = new List<string>();
@@ -798,9 +868,9 @@ public sealed class PhaseOwnershipDocumentationTests
     }
 
     /// <summary>
-    /// Creates a repository-shaped fixture whose <c>AGENTS.md</c> holds an ownership map with one row per guard cell,
-    /// and whose <c>src</c> holds a formatter that references a core project, which references a base project, next to
-    /// a code-fix project and a formatter test project that the formatter does not reference
+    /// Creates a repository-shaped fixture whose formatter architecture doc holds an ownership map with one row per
+    /// guard cell, and whose <c>src</c> holds a formatter that references a core project, which references a base
+    /// project, next to a code-fix project and a formatter test project that the formatter does not reference
     /// </summary>
     /// <param name="guardCells">
     /// Guard cell of each row; the first row belongs to <c>SamplePhase</c>, the second to
@@ -837,7 +907,7 @@ public sealed class PhaseOwnershipDocumentationTests
 
         var fixture = new FixtureDirectory();
 
-        fixture.WriteFile("AGENTS.md", map.ToString());
+        fixture.WriteFile(OwnershipMapFile, map.ToString());
         fixture.WriteFile($"src/{FormatterProjectFile}",
                           formatterReferencesCore
                               ? "<Project Sdk=\"Microsoft.NET.Sdk\">\n  <ItemGroup>\n    <ProjectReference Include=\"..\\Reihitsu.Core\\Reihitsu.Core.csproj\" />\n  </ItemGroup>\n</Project>\n"

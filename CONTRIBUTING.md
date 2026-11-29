@@ -46,4 +46,4 @@ Run a single test project or filter with `scripts/test.sh --project analyzer --f
 - Do not commit changes to the `binaries/` folder. It holds the prebuilt analyzer assemblies that the repository uses on itself, and the maintainer refreshes them at each version bump.
 - Prefer small, focused tests over one large test with many cases.
 
-[`AGENTS.md`](AGENTS.md) holds the complete repository instructions. It is written for coding agents, and the `squad/` folder describes how agents implement issues; as a human contributor you do not need to use either.
+[`AGENTS.md`](AGENTS.md) holds the repository instructions and names the files that hold the rest. It is written for coding agents, and the `squad/` folder describes how agents implement issues; as a human contributor you do not need to use either.

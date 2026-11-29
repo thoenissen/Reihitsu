@@ -7,7 +7,7 @@ Notes are the squad's feedback loop: what a run cost, which questions reached th
 - **Every run's note carries its usage.** The lead pastes the output of `scripts/usage.sh` under `Usage`, so tokens are recorded per spawn and per model tier. The script names tiers (large, medium, small, as `.claude/agents/README.md` assigns them), never a model identifier, so its output can be pushed from every session unchanged. Prices are not recorded; they are applied when the notes are evaluated, from the tier and the note's date.
 - **One note per run**, `yyyy-mm-dd-<slug>.md`, dated by the day the run publishes its pull request. The lead writes it before publishing ([`../lead.md`](../lead.md), *Publish*) and commits it with the PR, so it survives the deletion of `sdd/work/`. One file per run keeps parallel PRs from conflicting.
 - **Other sessions may add one.** A session that works on the agent process, or that hits a process problem worth keeping, may write a note in the same form, named after its topic.
-- **Temporary.** A note is deleted once its content is folded into a rule — in the playbook, a role file, `AGENTS.md`, `sdd/README.md`, or `failure-classes.md` — or judged not relevant. The PR that folds or drops notes names them.
+- **Temporary.** A note is deleted once its content is folded into a rule — in `AGENTS.md`, a process file under `squad/` or `sdd/` (the playbook, a role file, a squad part such as `findings.md`, `failure-classes.md`, `sdd/README.md`, or `sdd/policy.md`) — or judged not relevant. The PR that folds or drops notes names them.
 - **Never referenced.** No file outside `squad/notes/` names a note: not a spec, change doc, role file, playbook, script, or source file. A rule that comes out of notes states its reason itself, in a process change doc under `sdd/changes/` (`Affected requirements: none — process change`). The one exception is a run's temporary working docs under `sdd/work/`, which may name the run's note because the folder is deleted before the pull request is merged. `SquadNoteReferenceTests` in `Reihitsu.ArchitectureTests` enforces this, and skips `sdd/work/` for that reason.
 - **The squad never tunes itself.** A note may suggest a rule; only the maintainer, or a session the maintainer starts for it, turns a suggestion into a rule.
 
@@ -44,4 +44,4 @@ Notes are the squad's feedback loop: what a run cost, which questions reached th
 <what in the process should change, with the evidence from this run; or _None._>
 ```
 
-`Kind` is `output question` or the escalation's number from [`../README.md`](../README.md#escalations).
+`Kind` is `output question` or the escalation's number from [`../maintainer.md`](../maintainer.md#escalations).

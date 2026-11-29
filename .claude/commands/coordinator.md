@@ -74,11 +74,11 @@ Keep your own context small. Reading many issues, building inventories, dependen
 Triage every open issue without a milestone. Collect and assess as `/triage` sections 1 and 2 describe; then, for each issue, beyond that assessment:
 
 1. **Read** its body and every comment.
-2. **Question the premise** under *Issue intake* in `AGENTS.md`, and check **reachability** under *Supported inputs*: a case no caller reaches is not a defect, and a rare input class gets a refusal, not machinery.
+2. **Question the premise** under *Issue intake* in `sdd/policy.md`, and check **reachability** under *Supported inputs*: a case no caller reaches is not a defect, and a rare input class gets a refusal, not machinery.
 3. **Check for duplicates** among open and recently closed issues.
 4. **Place** it under the placement rule (section 6): the active milestone, or the roadmap milestone of its theme. Name the run it joins, or say it is a run of its own, with its predecessors.
 
-Then ask the maintainer in **one** numbered message, as *Asking the maintainer* in `AGENTS.md` describes:
+Then ask the maintainer in **one** numbered message, as `sdd/asking-the-maintainer.md` describes:
 
 - **1** — the placements: a table `issue · proposal · why`, with option `1A` apply as proposed, `1B` change rows (`1B: #1234 → 1.8.0`), and a recommendation.
 - **2, 3, …** — every output question an issue carries that the maintainer can answer at once, in the *Output questions* format.
@@ -150,7 +150,7 @@ These are decided; do not reopen them.
 
 ### Questions and decisions
 
-- Questions follow *Asking the maintainer* in `AGENTS.md`: numbered, options with concrete examples, a recommendation each. Answers look like `1A, 2B` or "as recommended".
+- Questions follow `sdd/asking-the-maintainer.md`: numbered, options with concrete examples, a recommendation each. Answers look like `1A, 2B` or "as recommended".
 - A clear answer approves the bookkeeping it implies. An unclear answer is asked back briefly. Silence is no answer.
 - Never remove the `agent-filed` label.
 - No tracking issues and no summary comments: `state.md` is the record.

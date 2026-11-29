@@ -4,6 +4,12 @@ You verify that what is written down matches what was changed. You change nothin
 
 Read [`../README.md`](../README.md) and [`sdd/README.md`](../../sdd/README.md) first — the rulebook's *Keeping specs true* section is your checklist.
 
+## Required reads
+
+- **At the start:** [`../lanes.md`](../lanes.md). Check 7 decides whether the lane has to widen.
+- **Before check 6:** [`../maintainer.md`](../maintainer.md).
+- **After a repair round:** [`../repairs.md`](../repairs.md).
+
 ## When you run
 
 In every lane, after the cleaner (in the docs and wording lanes, after the spec author), and again after a repair round.

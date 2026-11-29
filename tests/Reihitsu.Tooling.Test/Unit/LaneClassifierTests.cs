@@ -17,7 +17,8 @@ public sealed class LaneClassifierTests
     /// <summary>
     /// Verifies the category of each kind of path when the diff is not proven text-only; of the resource files, only
     /// the two that hold the diagnostic and code-fix texts are wording, and every other one keeps the category of
-    /// where it lives
+    /// where it lives; next to the agent instructions under <c>sdd/</c>, the rest of <c>sdd/</c> stays text or change
+    /// doc, also a file named like one of them in another folder or with a name that only starts like one
     /// </summary>
     /// <param name="path">Changed path</param>
     /// <param name="expected">Expected category</param>
@@ -25,6 +26,15 @@ public sealed class LaneClassifierTests
     [DataRow("sdd/changes/2026-10/introduce-sdd.md", PathCategory.ChangeDoc)]
     [DataRow("sdd/specs/formatter/pipeline.md", PathCategory.Text)]
     [DataRow("sdd/work/run/01-spec-author.md", PathCategory.Text)]
+    [DataRow("sdd/README.md", PathCategory.Text)]
+    [DataRow("sdd/specs/policy.md", PathCategory.Text)]
+    [DataRow("sdd/specs/formatter/formatter-architecture.md", PathCategory.Text)]
+    [DataRow("sdd/work/run/asking-the-maintainer.md", PathCategory.Text)]
+    [DataRow("sdd/policy-draft.md", PathCategory.Text)]
+    [DataRow("sdd/formatter-architecture.txt", PathCategory.Text)]
+    [DataRow("sdd/changes/2026-11/policy.md", PathCategory.ChangeDoc)]
+    [DataRow("policy.md", PathCategory.Text)]
+    [DataRow("documentation/asking-the-maintainer.md", PathCategory.Text)]
     [DataRow("squad/notes/README.md", PathCategory.Text)]
     [DataRow("documentation/rules/RH3202.md", PathCategory.Text)]
     [DataRow("README.MD", PathCategory.Text)]
@@ -166,6 +176,32 @@ public sealed class LaneClassifierTests
 
         // Assert
         Assert.AreEqual(PathCategory.Wording, category);
+    }
+
+    /// <summary>
+    /// Verifies that the three files under <c>sdd/</c> that hold agent instructions moved out of <c>AGENTS.md</c> —
+    /// the policy, the guide for asking the maintainer, and the formatter architecture — are tooling like
+    /// <c>AGENTS.md</c> itself, in any letter case and whether or not the diff was proven text-only
+    /// </summary>
+    /// <param name="path">Changed path</param>
+    /// <param name="isTextOnlyProven">Whether the whole diff was proven text-only</param>
+    [TestMethod]
+    [DataRow("sdd/policy.md", false)]
+    [DataRow("sdd/policy.md", true)]
+    [DataRow("sdd/asking-the-maintainer.md", false)]
+    [DataRow("sdd/asking-the-maintainer.md", true)]
+    [DataRow("sdd/formatter-architecture.md", false)]
+    [DataRow("sdd/formatter-architecture.md", true)]
+    [DataRow("SDD/Policy.md", false)]
+    [DataRow("sdd/ASKING-THE-MAINTAINER.md", true)]
+    [DataRow("Sdd/Formatter-Architecture.MD", false)]
+    public void ClassifyPathTreatsTheAgentInstructionsUnderSddAsTooling(string path, bool isTextOnlyProven)
+    {
+        // Act
+        var category = LaneClassifier.ClassifyPath(path, isTextOnlyProven);
+
+        // Assert
+        Assert.AreEqual(PathCategory.Tooling, category);
     }
 
     /// <summary>

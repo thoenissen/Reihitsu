@@ -112,6 +112,8 @@ If a sentence only makes sense to someone who has read the analyzer source, dele
 
 ## Repository-specific guidance
 
+- Rule documentation is part of the implementation contract. `DiagnosticAnalyzerBase` builds each diagnostic's `helpLinkUri` from the rule ID as the link to `documentation/rules/RH####.md`, so new or renamed rules should keep the matching rule doc in sync.
+- Rule pages under `documentation/rules/RH####.md` are end-user documentation, opened from the diagnostic's help link: what is reported, why, how to fix it, and an example — short, with no implementation details, no list of withheld fixes, exceptions, or corner cases. They describe the analyzer and its code fix only and never mention the formatter or `reihitsu-format`, because a user can run the analyzer without the formatter. Behavior shared by every rule (comments and preprocessor directives blocking a report or a fix, inactive `#if` code, generated code, diagnostics without a fix, suppression) lives once in `documentation/rules/general-notes.md`, and every rule page ends with the footer that links it. `RuleDocumentationConventionTests` enforces the footer and the formatter ban.
 - Keep rule titles and descriptions aligned with the analyzer/package naming.
 - The help link for analyzers points to `documentation/rules/RH####.md`, so the file should read like polished product documentation.
 - Prefer explaining intent and developer benefit over repeating the diagnostic message verbatim.
