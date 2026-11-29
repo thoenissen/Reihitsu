@@ -235,28 +235,105 @@ public class RH2007DebugFailMustProvideMessageTextAnalyzerTests : AnalyzerTestsB
     }
 
     /// <summary>
-    /// Characterizes <see cref="string.Empty"/> and a conditional expression whose every result is a constant without
-    /// text: neither is reported, because only compile-time constants are judged. This test pins today's behavior
-    /// without stating it as intended
+    /// Verifying the specification example of <see cref="string.Empty"/> as the message, and that it is reported however
+    /// the type is written, inside parentheses, behind the null-forgiving operator, as a named argument, and in the
+    /// overload with a detail message, but not as the detail message
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task VerifyStringEmptyAndConditionalsWithoutTextAreNotReported()
+    [Requirement("SHARED-DEBUG-002")]
+    [Requirement("RH2007-001")]
+    public async Task VerifyStringEmptyMessageIsReportedHoweverWritten()
+    {
+        const string testData = """
+                                using System;
+                                using System.Diagnostics;
+                                using static System.String;
+
+                                class C
+                                {
+                                    void M()
+                                    {
+                                        {|#0:Debug.Fail(string.Empty)|};
+                                        {|#1:Debug.Fail(String.Empty)|};
+                                        {|#2:Debug.Fail(global::System.String.Empty)|};
+                                        {|#3:Debug.Fail(Empty)|};
+                                        {|#4:Debug.Fail((string.Empty)!)|};
+                                        {|#5:Debug.Fail(detailMessage: "Detail", message: string.Empty)|};
+                                        {|#6:Debug.Fail(string.Empty, "Detail")|};
+                                        Debug.Fail("Unreachable branch.", string.Empty);
+                                    }
+                                }
+                                """;
+
+        await Verify(testData, Diagnostics(RH2007DebugFailMustProvideMessageTextAnalyzer.DiagnosticId, MessageFormat, 7));
+    }
+
+    /// <summary>
+    /// Verifying that a field named <c>Empty</c> of another type and a value computed from <see cref="string.Empty"/> are
+    /// not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-DEBUG-002")]
+    public async Task VerifyOtherFieldsAndValuesDerivedFromStringEmptyAreNotReported()
     {
         const string testData = """
                                 using System.Diagnostics;
 
+                                static class Strings
+                                {
+                                    public static readonly string Empty = "";
+                                }
+
                                 class C
                                 {
-                                    void M(bool flag)
+                                    void M()
                                     {
-                                        Debug.Fail(string.Empty);
-                                        Debug.Fail(flag ? " " : "");
+                                        Debug.Fail(Strings.Empty);
+                                        Debug.Fail(string.Empty.Trim());
                                     }
                                 }
                                 """;
 
         await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifying the specification example of conditionals for <c>Debug.Fail</c>, and that conditional
+    /// and <see langword="switch"/> expressions without text on every path are reported, while those with a path that
+    /// may have text or without a value on any path are not
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-DEBUG-003")]
+    [Requirement("RH2007-001")]
+    public async Task VerifyConditionalsWithoutTextAreReported()
+    {
+        const string testData = """
+                                using System;
+                                using System.Diagnostics;
+
+                                class C
+                                {
+                                    void M(bool flag, int value, string message)
+                                    {
+                                        {|#0:Debug.Fail(flag ? " " : "")|};
+                                        {|#1:Debug.Fail(flag ? string.Empty : null)|};
+                                        {|#2:Debug.Fail((flag ? "" : default)!)|};
+                                        {|#3:Debug.Fail(flag ? "" : throw new InvalidOperationException())|};
+                                        {|#4:Debug.Fail(value switch { 1 => "", 2 when flag => string.Empty, _ => throw new InvalidOperationException() })|};
+                                        {|#5:Debug.Fail(flag ? "" : value switch { _ => null })|};
+                                        Debug.Fail(flag ? "" : "Unreachable branch.");
+                                        Debug.Fail(flag ? "" : message);
+                                        Debug.Fail(value switch { 1 => "", _ => "Unreachable branch." });
+                                        Debug.Fail(value switch { _ => throw new InvalidOperationException() });
+                                        Debug.Fail(flag ? throw new InvalidOperationException() : throw new ArgumentException());
+                                    }
+                                }
+                                """;
+
+        await Verify(testData, Diagnostics(RH2007DebugFailMustProvideMessageTextAnalyzer.DiagnosticId, MessageFormat, 6));
     }
 
     #endregion // Tests

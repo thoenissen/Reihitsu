@@ -58,8 +58,9 @@ public class RH8501CodeAnalysisSuppressionMustHaveJustificationAnalyzerTests : A
     }
 
     /// <summary>
-    /// Verifies that a suppression without a justification is reported on its name however it is written and
-    /// whatever it targets, while an attribute of the same name that binds to another type is not
+    /// Verifies the specification example: a suppression without a justification is reported on its name however it is
+    /// written and whatever it targets, an unconditional suppression included, while an attribute of the same name that
+    /// binds to another type is not
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -104,10 +105,25 @@ public class RH8501CodeAnalysisSuppressionMustHaveJustificationAnalyzerTests : A
                                     void P()
                                     {
                                     }
+
+                                    [{|#4:UnconditionalSuppressMessage|}("Trimming", "IL2026")]
+                                    void Q()
+                                    {
+                                    }
+
+                                    [{|#5:UnconditionalSuppressMessage|}("Trimming", "IL2026", Justification = "")]
+                                    void R()
+                                    {
+                                    }
+
+                                    [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "The type is preserved by the caller.")]
+                                    void S()
+                                    {
+                                    }
                                 }
                                 """;
 
-        await Verify(testData, Diagnostics(RH8501CodeAnalysisSuppressionMustHaveJustificationAnalyzer.DiagnosticId, MessageFormat, 4));
+        await Verify(testData, Diagnostics(RH8501CodeAnalysisSuppressionMustHaveJustificationAnalyzer.DiagnosticId, MessageFormat, 6));
     }
 
     /// <summary>
@@ -200,6 +216,294 @@ public class RH8501CodeAnalysisSuppressionMustHaveJustificationAnalyzerTests : A
                                     [SuppressMessage("Design", "CA1000", Justification = nameof(C))]
                                     void M()
                                     {
+                                    }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that an unconditional suppression without a justification is reported on its name however it is written
+    /// — with the attribute suffix, qualified, through a using alias — and whatever it targets, while an attribute of the
+    /// same name that binds to another type is not
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8501-001")]
+    [Requirement("RH8501-003")]
+    public async Task VerifyUnconditionalSuppressionsWithoutJustificationAreReportedHoweverWritten()
+    {
+        const string testData = """
+                                using System.Diagnostics.CodeAnalysis;
+                                using Unconditional = System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessageAttribute;
+
+                                [assembly: {|#0:UnconditionalSuppressMessage|}("Trimming", "IL2026", Scope = "member", Target = "~M:C.M")]
+                                [module: {|#1:UnconditionalSuppressMessageAttribute|}("Trimming", "IL2026")]
+
+                                namespace Other
+                                {
+                                    public class UnconditionalSuppressMessageAttribute : System.Attribute
+                                    {
+                                        public UnconditionalSuppressMessageAttribute(string category, string checkId)
+                                        {
+                                        }
+                                    }
+                                }
+
+                                class C
+                                {
+                                    [{|#2:System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage|}("Trimming", "IL2026", MessageId = "Id")]
+                                    void M()
+                                    {
+                                    }
+
+                                    [{|#3:Unconditional|}("Trimming", "IL2026", Justification = "   ")]
+                                    void N()
+                                    {
+                                    }
+
+                                    [{|#4:UnconditionalSuppressMessage|}("Trimming", "IL2026", Justification = null)]
+                                    void O()
+                                    {
+                                    }
+
+                                    [Other.UnconditionalSuppressMessage("Trimming", "IL2026")]
+                                    void P()
+                                    {
+                                    }
+                                }
+                                """;
+
+        await Verify(testData, Diagnostics(RH8501CodeAnalysisSuppressionMustHaveJustificationAnalyzer.DiagnosticId, MessageFormat, 5));
+    }
+
+    /// <summary>
+    /// Verifies that an unconditional suppression declared in source, as a library that targets an older framework
+    /// declares it, binds like the framework's attribute and is reported without a justification
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8501-001")]
+    public async Task VerifySourceDeclaredUnconditionalSuppressionWithoutJustificationIsReported()
+    {
+        const string testData = """
+                                namespace System.Diagnostics.CodeAnalysis
+                                {
+                                    [AttributeUsage(AttributeTargets.All, Inherited = false, AllowMultiple = true)]
+                                    internal sealed class UnconditionalSuppressMessageAttribute : Attribute
+                                    {
+                                        public UnconditionalSuppressMessageAttribute(string category, string checkId)
+                                        {
+                                            Category = category;
+                                            CheckId = checkId;
+                                        }
+
+                                        public string Category { get; }
+
+                                        public string CheckId { get; }
+
+                                        public string Justification { get; set; }
+                                    }
+                                }
+
+                                namespace Sample
+                                {
+                                    using System.Diagnostics.CodeAnalysis;
+
+                                    class C
+                                    {
+                                        [{|#0:UnconditionalSuppressMessage|}("Trimming", "IL2026")]
+                                        void M()
+                                        {
+                                        }
+
+                                        [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "The type is preserved by the caller.")]
+                                        void N()
+                                        {
+                                        }
+                                    }
+                                }
+                                """;
+
+        await Verify(testData, Diagnostics(RH8501CodeAnalysisSuppressionMustHaveJustificationAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
+    /// Verifies the specification example of the IDE's placeholder: <c>&lt;Pending&gt;</c> and a translation of it are
+    /// reported on both suppression attributes and through a constant, while a value that differs in case, in white
+    /// space around it, or that only contains the placeholder is not
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8501-004")]
+    [Requirement("RH8501-003")]
+    public async Task VerifySpecExampleOfPlaceholderJustificationIsReported()
+    {
+        const string testData = """
+                                using System.Diagnostics.CodeAnalysis;
+
+                                class C
+                                {
+                                    const string Placeholder = "<Pending>";
+
+                                    [{|#0:SuppressMessage|}("Design", "CA1000", Justification = "<Pending>")]
+                                    void M()
+                                    {
+                                    }
+
+                                    [{|#1:UnconditionalSuppressMessage|}("Trimming", "IL2026", Justification = "<Pending>")]
+                                    void N()
+                                    {
+                                    }
+
+                                    [{|#2:SuppressMessage|}("Design", "CA1000", Justification = Placeholder)]
+                                    void O()
+                                    {
+                                    }
+
+                                    [{|#3:SuppressMessage|}("Design", "CA1000", Justification = "<Ausstehend>")]
+                                    void T()
+                                    {
+                                    }
+
+                                    [SuppressMessage("Design", "CA1000", Justification = "<pending>")]
+                                    void P()
+                                    {
+                                    }
+
+                                    [SuppressMessage("Design", "CA1000", Justification = " <Pending> ")]
+                                    void Q()
+                                    {
+                                    }
+
+                                    [SuppressMessage("Design", "CA1000", Justification = "<Pending> Validated by the caller.")]
+                                    void R()
+                                    {
+                                    }
+                                }
+                                """;
+
+        await Verify(testData, Diagnostics(RH8501CodeAnalysisSuppressionMustHaveJustificationAnalyzer.DiagnosticId, MessageFormat, 4));
+    }
+
+    /// <summary>
+    /// Verifies that the English placeholder and every one of its thirteen translations is reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8501-004")]
+    public async Task VerifyEveryPlaceholderTranslationIsReported()
+    {
+        const string testData = """
+                                using System.Diagnostics.CodeAnalysis;
+
+                                [assembly: {|#0:SuppressMessage|}("Design", "CA1000", Justification = "<Pending>")]
+                                [assembly: {|#1:SuppressMessage|}("Design", "CA1001", Justification = "<Čeká>")]
+                                [assembly: {|#2:SuppressMessage|}("Design", "CA1002", Justification = "<Ausstehend>")]
+                                [assembly: {|#3:SuppressMessage|}("Design", "CA1003", Justification = "<pendiente>")]
+                                [assembly: {|#4:SuppressMessage|}("Design", "CA1004", Justification = "<En attente>")]
+                                [assembly: {|#5:SuppressMessage|}("Design", "CA1005", Justification = "<In sospeso>")]
+                                [assembly: {|#6:SuppressMessage|}("Design", "CA1006", Justification = "<保留中>")]
+                                [assembly: {|#7:SuppressMessage|}("Design", "CA1007", Justification = "<보류 중>")]
+                                [assembly: {|#8:SuppressMessage|}("Design", "CA1008", Justification = "<Oczekujące>")]
+                                [assembly: {|#9:SuppressMessage|}("Design", "CA1009", Justification = "<Pendente>")]
+                                [assembly: {|#10:SuppressMessage|}("Design", "CA1010", Justification = "<Ожидание>")]
+                                [assembly: {|#11:SuppressMessage|}("Design", "CA1011", Justification = "<bekleyen>")]
+                                [assembly: {|#12:SuppressMessage|}("Design", "CA1012", Justification = "<挂起>")]
+                                [assembly: {|#13:UnconditionalSuppressMessage|}("Trimming", "IL2026", Justification = "<暫止>")]
+
+                                class C
+                                {
+                                }
+                                """;
+
+        await Verify(testData, Diagnostics(RH8501CodeAnalysisSuppressionMustHaveJustificationAnalyzer.DiagnosticId, MessageFormat, 14));
+    }
+
+    /// <summary>
+    /// Verifies that the placeholder written as a constant concatenation is reported, while values next to a placeholder
+    /// — another case of a translation or of the English text, the text without its angle brackets, a line break or a
+    /// space inside the brackets, or a placeholder with a further reason — are not
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8501-004")]
+    [Requirement("RH8501-002")]
+    public async Task VerifyOnlyTheExactPlaceholderIsReported()
+    {
+        const string testData = """
+                                using System.Diagnostics.CodeAnalysis;
+
+                                class C
+                                {
+                                    [{|#0:SuppressMessage|}("Design", "CA1000", Justification = "<Pend" + "ing>")]
+                                    void M()
+                                    {
+                                    }
+
+                                    [SuppressMessage("Design", "CA1000", Justification = "<PENDING>")]
+                                    void N()
+                                    {
+                                    }
+
+                                    [SuppressMessage("Design", "CA1000", Justification = "<Pendiente>")]
+                                    void O()
+                                    {
+                                    }
+
+                                    [SuppressMessage("Design", "CA1000", Justification = "Pending")]
+                                    void P()
+                                    {
+                                    }
+
+                                    [SuppressMessage("Design", "CA1000", Justification = "<Pending>\n")]
+                                    void Q()
+                                    {
+                                    }
+
+                                    [SuppressMessage("Design", "CA1000", Justification = "< Pending >")]
+                                    void R()
+                                    {
+                                    }
+
+                                    [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "Validated by the caller. <Pending>")]
+                                    void S()
+                                    {
+                                    }
+                                }
+                                """;
+
+        await Verify(testData, Diagnostics(RH8501CodeAnalysisSuppressionMustHaveJustificationAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
+    /// Verifies that the placeholder on an attribute of the same name that binds to another type is not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8501-004")]
+    [Requirement("RH8501-001")]
+    public async Task VerifyPlaceholderOnAttributeOfAnotherTypeIsNotReported()
+    {
+        const string testData = """
+                                namespace Other
+                                {
+                                    public class SuppressMessageAttribute : System.Attribute
+                                    {
+                                        public SuppressMessageAttribute(string category, string checkId)
+                                        {
+                                        }
+
+                                        public string Justification { get; set; }
+                                    }
+
+                                    class C
+                                    {
+                                        [SuppressMessage("Design", "CA1000", Justification = "<Pending>")]
+                                        void M()
+                                        {
+                                        }
                                     }
                                 }
                                 """;
