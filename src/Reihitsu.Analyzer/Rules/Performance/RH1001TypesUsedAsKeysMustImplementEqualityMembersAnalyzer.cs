@@ -92,8 +92,7 @@ public class RH1001TypesUsedAsKeysMustImplementEqualityMembersAnalyzer : StructE
         // type argument (dictionaries: key, value; sets: element), so restrict the check to index 0.
         var keyType = collectionType.TypeArguments[0];
 
-        return keyType.TypeKind == TypeKind.Structure
-               && AreEqualityMembersImplemented(compilation, keyType) == false;
+        return LacksEqualityMembers(compilation, keyType);
     }
 
     /// <summary>
@@ -146,26 +145,25 @@ public class RH1001TypesUsedAsKeysMustImplementEqualityMembersAnalyzer : StructE
     }
 
     /// <summary>
-    /// Determines whether an initializer is an explicit or implicit object creation supplying a custom comparer
+    /// Determines whether an initial value can only hold collections of the expected type created with a custom
+    /// comparer: an explicit or target-typed creation or a collection expression that passes one, also converted by a
+    /// cast that is not user-defined, or in every branch of a conditional or arm of a <see langword="switch"/>
+    /// expression that produces a value. Parentheses, <c>!</c>, and <see langword="throw"/> branches are judged as
+    /// <see cref="EqualityComparerArgumentUtilities"/> defines their transparency
     /// </summary>
     /// <param name="semanticModel">Semantic model</param>
     /// <param name="initializer">Initializer expression</param>
     /// <param name="expectedType">Expected collection type</param>
-    /// <returns><see langword="true"/> if the initializer construction receives a custom comparer</returns>
+    /// <returns><see langword="true"/> if every creation the initializer can produce receives a custom comparer</returns>
     private static bool HasExplicitEqualityComparerInitializer(SemanticModel semanticModel, ExpressionSyntax initializer, INamedTypeSymbol expectedType)
     {
-        switch (initializer)
+        if (initializer == null)
         {
-            case ParenthesizedExpressionSyntax parenthesized:
-                {
-                    return HasExplicitEqualityComparerInitializer(semanticModel, parenthesized.Expression, expectedType);
-                }
+            return false;
+        }
 
-            case PostfixUnaryExpressionSyntax postfixUnary when postfixUnary.IsKind(SyntaxKind.SuppressNullableWarningExpression):
-                {
-                    return HasExplicitEqualityComparerInitializer(semanticModel, postfixUnary.Operand, expectedType);
-                }
-
+        switch (EqualityComparerArgumentUtilities.SkipTransparentWrappers(initializer))
+        {
             case CastExpressionSyntax castExpression when semanticModel.GetOperation(castExpression) is IConversionOperation
                                                                                                      {
                                                                                                          Conversion.IsUserDefined: false
@@ -176,32 +174,21 @@ public class RH1001TypesUsedAsKeysMustImplementEqualityMembersAnalyzer : StructE
 
             case ConditionalExpressionSyntax conditional:
                 {
-                    if (semanticModel.GetConstantValue(conditional.Condition) is { HasValue: true, Value: bool conditionValue })
-                    {
-                        return HasExplicitEqualityComparerInitializer(semanticModel,
-                                                                      conditionValue
-                                                                          ? conditional.WhenTrue
-                                                                          : conditional.WhenFalse,
-                                                                      expectedType);
-                    }
+                    ExpressionSyntax[] branches = semanticModel.GetConstantValue(conditional.Condition) is { HasValue: true, Value: bool conditionValue }
+                                                      ? [conditionValue ? conditional.WhenTrue : conditional.WhenFalse]
+                                                      : [conditional.WhenTrue, conditional.WhenFalse];
 
-                    return HasExplicitEqualityComparerInitializer(semanticModel, conditional.WhenTrue, expectedType)
-                           && HasExplicitEqualityComparerInitializer(semanticModel, conditional.WhenFalse, expectedType);
+                    return EqualityComparerArgumentUtilities.DoValueBranchesSatisfy(branches, static branch => branch, branch => HasExplicitEqualityComparerInitializer(semanticModel, branch, expectedType));
                 }
 
-            case SwitchExpressionSyntax { Arms.Count: > 0 } switchExpression:
+            case SwitchExpressionSyntax switchExpression:
                 {
-                    return AreSwitchExpressionArmsUsingExplicitEqualityComparers(semanticModel, switchExpression, expectedType);
+                    return EqualityComparerArgumentUtilities.DoValueBranchesSatisfy(switchExpression.Arms.Select(static arm => arm.Expression), static branch => branch, branch => HasExplicitEqualityComparerInitializer(semanticModel, branch, expectedType));
                 }
 
-            case ObjectCreationExpressionSyntax { ArgumentList: not null } objectCreation:
+            case ObjectCreationExpressionSyntax { ArgumentList: not null } or ImplicitObjectCreationExpressionSyntax or CollectionExpressionSyntax:
                 {
-                    return HasExplicitEqualityComparer(semanticModel, objectCreation, objectCreation.ArgumentList, expectedType);
-                }
-
-            case ImplicitObjectCreationExpressionSyntax implicitCreation:
-                {
-                    return HasExplicitEqualityComparer(semanticModel, implicitCreation, implicitCreation.ArgumentList, expectedType);
+                    return HasExplicitEqualityComparer(semanticModel, initializer, expectedType);
                 }
 
             default:
@@ -212,66 +199,83 @@ public class RH1001TypesUsedAsKeysMustImplementEqualityMembersAnalyzer : StructE
     }
 
     /// <summary>
-    /// Determines whether every switch-expression arm constructs the expected collection with a custom comparer
+    /// Determines whether a creation of the expected collection type — an explicit or target-typed object creation, or
+    /// a collection expression, whose <c>with(…)</c> element holds the arguments of the creation — supplies an explicit
+    /// custom equality comparer
     /// </summary>
     /// <param name="semanticModel">Semantic model</param>
-    /// <param name="switchExpression">Switch expression</param>
+    /// <param name="creation">Object creation or collection expression, possibly inside transparent wrappers</param>
     /// <param name="expectedType">Expected collection type</param>
-    /// <returns><see langword="true"/> if every arm constructs the collection with a custom comparer</returns>
-    private static bool AreSwitchExpressionArmsUsingExplicitEqualityComparers(SemanticModel semanticModel, SwitchExpressionSyntax switchExpression, INamedTypeSymbol expectedType)
+    /// <returns><see langword="true"/> if the bound constructor or builder method receives a custom comparer</returns>
+    private static bool HasExplicitEqualityComparer(SemanticModel semanticModel, ExpressionSyntax creation, INamedTypeSymbol expectedType)
     {
-        return switchExpression.Arms.All(arm => HasExplicitEqualityComparerInitializer(semanticModel, arm.Expression, expectedType));
+        switch (EqualityComparerArgumentUtilities.SkipTransparentWrappers(creation))
+        {
+            case BaseObjectCreationExpressionSyntax objectCreation:
+                {
+                    return semanticModel.GetTypeInfo(objectCreation).Type is INamedTypeSymbol createdType
+                           && SymbolEqualityComparer.Default.Equals(createdType, expectedType)
+                           && semanticModel.GetSymbolInfo(objectCreation).Symbol is IMethodSymbol constructor
+                           && EqualityComparerArgumentUtilities.HasExplicitEqualityComparerArgument(semanticModel, objectCreation.ArgumentList, constructor.Parameters);
+                }
+
+            case CollectionExpressionSyntax collectionExpression:
+                {
+                    var withElement = collectionExpression.Elements.OfType<WithElementSyntax>().FirstOrDefault();
+
+                    return withElement != null
+                           && GetCollectionExpressionOperation(semanticModel, collectionExpression) is { ConstructMethod: { } constructMethod } collectionOperation
+                           && SymbolEqualityComparer.Default.Equals(collectionOperation.Type, expectedType)
+                           && EqualityComparerArgumentUtilities.HasExplicitEqualityComparerArgument(semanticModel, withElement.ArgumentList, constructMethod.Parameters);
+                }
+
+            default:
+                {
+                    return false;
+                }
+        }
     }
 
     /// <summary>
-    /// Determines whether an object creation supplies an explicit custom equality comparer
+    /// Gets the operation of a collection expression, which carries the type the expression creates also where the
+    /// semantic model reports no type for its syntax, such as the operand of a cast
     /// </summary>
     /// <param name="semanticModel">Semantic model</param>
-    /// <param name="objectCreation">Object creation</param>
-    /// <param name="argumentList">Argument list</param>
-    /// <param name="expectedType">Expected collection type</param>
-    /// <returns><see langword="true"/> if the bound constructor receives a custom comparer</returns>
-    private static bool HasExplicitEqualityComparer(SemanticModel semanticModel, ExpressionSyntax objectCreation, ArgumentListSyntax argumentList, INamedTypeSymbol expectedType)
+    /// <param name="collectionExpression">Collection expression</param>
+    /// <returns>The collection expression operation, or <see langword="null"/> if it cannot be bound</returns>
+    private static ICollectionExpressionOperation GetCollectionExpressionOperation(SemanticModel semanticModel, CollectionExpressionSyntax collectionExpression)
     {
-        return semanticModel.GetTypeInfo(objectCreation).Type is INamedTypeSymbol createdType
-               && SymbolEqualityComparer.Default.Equals(createdType, expectedType)
-               && semanticModel.GetSymbolInfo(objectCreation).Symbol is IMethodSymbol constructor
-               && EqualityComparerArgumentUtilities.HasExplicitEqualityComparerArgument(semanticModel, argumentList, constructor.Parameters);
+        var operation = semanticModel.GetOperation(collectionExpression);
+
+        while (operation is IConversionOperation conversionOperation)
+        {
+            operation = conversionOperation.Operand;
+        }
+
+        return operation as ICollectionExpressionOperation;
     }
 
     /// <summary>
-    /// Determines whether a creation is inside a collection-typed variable, property, or cast initializer whose
-    /// type reference owns analysis of all initializer branches
+    /// Determines whether a target-typed creation or a collection expression is inside a collection-typed variable,
+    /// property, or cast initializer whose type reference owns analysis of all initializer branches. Parentheses and
+    /// <c>!</c> are passed as <see cref="EqualityComparerArgumentUtilities"/> defines their transparency
     /// </summary>
     /// <param name="semanticModel">Semantic model</param>
-    /// <param name="objectCreation">Object creation</param>
+    /// <param name="creation">Target-typed creation or collection expression</param>
     /// <param name="collectionType">Created collection type</param>
     /// <returns><see langword="true"/> if a target type reference owns analysis of the creation</returns>
-    private static bool IsAnalyzedByTargetTypeReference(SemanticModel semanticModel, ExpressionSyntax objectCreation, INamedTypeSymbol collectionType)
+    private static bool IsAnalyzedByTargetTypeReference(SemanticModel semanticModel, ExpressionSyntax creation, INamedTypeSymbol collectionType)
     {
-        SyntaxNode current = objectCreation;
+        SyntaxNode current = EqualityComparerArgumentUtilities.GetOutermostTransparentWrapper(creation);
 
         while (current.Parent != null)
         {
             switch (current.Parent)
             {
-                case ParenthesizedExpressionSyntax parenthesized when parenthesized.Expression == current:
-                    {
-                        current = parenthesized;
-                    }
-                    break;
-
-                case PostfixUnaryExpressionSyntax postfixUnary when postfixUnary.Operand == current
-                                                                    && postfixUnary.IsKind(SyntaxKind.SuppressNullableWarningExpression):
-                    {
-                        current = postfixUnary;
-                    }
-                    break;
-
                 case ConditionalExpressionSyntax conditional when conditional.WhenTrue == current
                                                                   || conditional.WhenFalse == current:
                     {
-                        current = conditional;
+                        current = EqualityComparerArgumentUtilities.GetOutermostTransparentWrapper(conditional);
                     }
                     break;
 
@@ -283,7 +287,7 @@ public class RH1001TypesUsedAsKeysMustImplementEqualityMembersAnalyzer : StructE
 
                 case SwitchExpressionSyntax switchExpression when current is SwitchExpressionArmSyntax:
                     {
-                        current = switchExpression;
+                        current = EqualityComparerArgumentUtilities.GetOutermostTransparentWrapper(switchExpression);
                     }
                     break;
 
@@ -463,7 +467,7 @@ public class RH1001TypesUsedAsKeysMustImplementEqualityMembersAnalyzer : StructE
         }
 
         if (objectCreation.ArgumentList != null
-            && HasExplicitEqualityComparer(context.SemanticModel, objectCreation, objectCreation.ArgumentList, collectionType))
+            && HasExplicitEqualityComparer(context.SemanticModel, objectCreation, collectionType))
         {
             return;
         }
@@ -482,12 +486,32 @@ public class RH1001TypesUsedAsKeysMustImplementEqualityMembersAnalyzer : StructE
             || IsRelevantCollectionType(context.Compilation, collectionType) == false
             || ShouldReportDiagnostic(context.Compilation, collectionType) == false
             || IsAnalyzedByTargetTypeReference(context.SemanticModel, objectCreation, collectionType)
-            || HasExplicitEqualityComparer(context.SemanticModel, objectCreation, objectCreation.ArgumentList, collectionType))
+            || HasExplicitEqualityComparer(context.SemanticModel, objectCreation, collectionType))
         {
             return;
         }
 
         context.ReportDiagnostic(CreateDiagnostic(objectCreation.NewKeyword.GetLocation()));
+    }
+
+    /// <summary>
+    /// Analyzing collection expressions that create a checked collection type, which name no type argument, like
+    /// target-typed object creations
+    /// </summary>
+    /// <param name="context">Context</param>
+    private void OnCollectionExpression(SyntaxNodeAnalysisContext context)
+    {
+        if (context.Node is not CollectionExpressionSyntax collectionExpression
+            || GetCollectionExpressionOperation(context.SemanticModel, collectionExpression)?.Type is not INamedTypeSymbol collectionType
+            || IsRelevantCollectionType(context.Compilation, collectionType) == false
+            || ShouldReportDiagnostic(context.Compilation, collectionType) == false
+            || IsAnalyzedByTargetTypeReference(context.SemanticModel, collectionExpression, collectionType)
+            || HasExplicitEqualityComparer(context.SemanticModel, collectionExpression, collectionType))
+        {
+            return;
+        }
+
+        context.ReportDiagnostic(CreateDiagnostic(collectionExpression.OpenBracketToken.GetLocation()));
     }
 
     #endregion // Methods
@@ -503,6 +527,7 @@ public class RH1001TypesUsedAsKeysMustImplementEqualityMembersAnalyzer : StructE
         context.RegisterSyntaxNodeAction(OnIdentifierName, SyntaxKind.IdentifierName);
         context.RegisterSyntaxNodeAction(OnObjectCreation, SyntaxKind.ObjectCreationExpression);
         context.RegisterSyntaxNodeAction(OnImplicitObjectCreation, SyntaxKind.ImplicitObjectCreationExpression);
+        context.RegisterSyntaxNodeAction(OnCollectionExpression, SyntaxKind.CollectionExpression);
     }
 
     #endregion // DiagnosticAnalyzer
