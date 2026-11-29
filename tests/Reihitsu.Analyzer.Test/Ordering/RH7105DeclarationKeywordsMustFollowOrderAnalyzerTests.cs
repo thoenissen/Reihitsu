@@ -19,24 +19,6 @@ namespace Reihitsu.Analyzer.Test.Ordering;
 [TestClass]
 public class RH7105DeclarationKeywordsMustFollowOrderAnalyzerTests : BatchCodeFixTestsBase<RH7105DeclarationKeywordsMustFollowOrderAnalyzer, RH7105DeclarationKeywordsMustFollowOrderCodeFixProvider>
 {
-    #region Constants
-
-    /// <summary>
-    /// Declaration of the attribute the compiler emits on a <c>closed</c> class, which the reference assemblies of the
-    /// verifier do not declare
-    /// </summary>
-    private const string IsClosedTypeAttributeSource = """
-                                                       namespace System.Runtime.CompilerServices
-                                                       {
-                                                           [System.AttributeUsage(System.AttributeTargets.Class, Inherited = false)]
-                                                           public sealed class IsClosedTypeAttribute : System.Attribute
-                                                           {
-                                                           }
-                                                       }
-                                                       """;
-
-    #endregion // Constants
-
     #region Tests
 
     /// <summary>
@@ -1511,7 +1493,7 @@ public class RH7105DeclarationKeywordsMustFollowOrderAnalyzerTests : BatchCodeFi
                               }
                               """;
 
-        await Verify(source, ClosedTypes);
+        await Verify(source);
     }
 
     /// <summary>
@@ -1526,7 +1508,7 @@ public class RH7105DeclarationKeywordsMustFollowOrderAnalyzerTests : BatchCodeFi
                               public closed partial record R;
                               """;
 
-        await Verify(source, ClosedTypes);
+        await Verify(source);
     }
 
     /// <summary>
@@ -1553,7 +1535,7 @@ public class RH7105DeclarationKeywordsMustFollowOrderAnalyzerTests : BatchCodeFi
                               }
                               """;
 
-        await Verify(source, ClosedTypes);
+        await Verify(source);
     }
 
     /// <summary>
@@ -1570,12 +1552,7 @@ public class RH7105DeclarationKeywordsMustFollowOrderAnalyzerTests : BatchCodeFi
                               }
                               """;
 
-        await Verify(source,
-                     test =>
-                     {
-                         AllowUnsafe(test);
-                         ClosedTypes(test);
-                     });
+        await Verify(source, AllowUnsafe);
     }
 
     /// <summary>
@@ -1620,7 +1597,7 @@ public class RH7105DeclarationKeywordsMustFollowOrderAnalyzerTests : BatchCodeFi
                                    }
                                    """;
 
-        await Verify(source, fixedSource, ClosedTypesInFix);
+        await Verify(source, fixedSource);
     }
 
     /// <summary>
@@ -1648,11 +1625,7 @@ public class RH7105DeclarationKeywordsMustFollowOrderAnalyzerTests : BatchCodeFi
 
         await Verify(source,
                      fixedSource,
-                     test =>
-                     {
-                         test.SolutionTransforms.Add(ApplyAllowUnsafeToTestProject);
-                         ClosedTypesInFix(test);
-                     });
+                     test => test.SolutionTransforms.Add(ApplyAllowUnsafeToTestProject));
     }
 
     /// <summary>
@@ -1677,7 +1650,7 @@ public class RH7105DeclarationKeywordsMustFollowOrderAnalyzerTests : BatchCodeFi
                                    }
                                    """;
 
-        await Verify(source, fixedSource, ClosedTypesInFix);
+        await Verify(source, fixedSource);
     }
 
     /// <summary>
@@ -1701,7 +1674,7 @@ public class RH7105DeclarationKeywordsMustFollowOrderAnalyzerTests : BatchCodeFi
                               }
                               """;
 
-        await Verify(source, ClosedTypes);
+        await Verify(source);
     }
 
     /// <summary>
@@ -1724,12 +1697,7 @@ public class RH7105DeclarationKeywordsMustFollowOrderAnalyzerTests : BatchCodeFi
                               }
                               """;
 
-        await Verify(source,
-                     test =>
-                     {
-                         PreviewLanguageVersion(test);
-                         ClosedTypes(test);
-                     });
+        await Verify(source, PreviewLanguageVersion);
     }
 
     /// <summary>
@@ -1775,7 +1743,6 @@ public class RH7105DeclarationKeywordsMustFollowOrderAnalyzerTests : BatchCodeFi
                      {
                          AllowUnsafe(test);
                          PreviewLanguageVersion(test);
-                         ClosedTypes(test);
                      });
     }
 
@@ -1812,11 +1779,7 @@ public class RH7105DeclarationKeywordsMustFollowOrderAnalyzerTests : BatchCodeFi
 
         await Verify(source,
                      fixedSource,
-                     test =>
-                     {
-                         test.SolutionTransforms.Add(ApplyPreviewLanguageVersionToTestProject);
-                         ClosedTypesInFix(test);
-                     });
+                     test => test.SolutionTransforms.Add(ApplyPreviewLanguageVersionToTestProject));
     }
 
     /// <summary>
@@ -2057,27 +2020,6 @@ public class RH7105DeclarationKeywordsMustFollowOrderAnalyzerTests : BatchCodeFi
     private static void AllowUnsafe(CSharpAnalyzerVerifierTest<RH7105DeclarationKeywordsMustFollowOrderAnalyzer> test)
     {
         test.SolutionTransforms.Add(ApplyAllowUnsafeToTestProject);
-    }
-
-    /// <summary>
-    /// Adds the attribute the compiler requires for a <c>closed</c> class, which the verifier's reference assemblies do
-    /// not declare, so declarations using the C# 15 <c>closed</c> modifier compile
-    /// </summary>
-    /// <param name="test">Test</param>
-    private static void ClosedTypes(CSharpAnalyzerVerifierTest<RH7105DeclarationKeywordsMustFollowOrderAnalyzer> test)
-    {
-        test.TestState.Sources.Add(("/0/IsClosedTypeAttribute.cs", IsClosedTypeAttributeSource));
-    }
-
-    /// <summary>
-    /// Adds the attribute the compiler requires for a <c>closed</c> class to the source and to the fixed code, so
-    /// declarations using the C# 15 <c>closed</c> modifier compile before and after the fix
-    /// </summary>
-    /// <param name="test">Test</param>
-    private static void ClosedTypesInFix(CSharpCodeFixVerifierTest<RH7105DeclarationKeywordsMustFollowOrderAnalyzer, RH7105DeclarationKeywordsMustFollowOrderCodeFixProvider> test)
-    {
-        test.TestState.Sources.Add(("/0/IsClosedTypeAttribute.cs", IsClosedTypeAttributeSource));
-        test.FixedState.Sources.Add(("/0/IsClosedTypeAttribute.cs", IsClosedTypeAttributeSource));
     }
 
     /// <summary>
