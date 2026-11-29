@@ -26,6 +26,7 @@
 1. Escalation 8 (batch shares no mechanism; six rules): maintainer chose **A** — keep all five issues in one run with one PR.
 
 2. Output-question batch before the test implementer (all recommended options chosen): 1A RH1003 numeric addition counts as one part (`x + y + "a"`, `"a" + (x + y)`, `'a' + 'b' + name` not reported; `"Hello " + (1 + 2) + name`, `x + y + "a" + name` stay reported); 2A RH1003 chains converted to `object` (`object o = "a" + name + "b"`, `string.Format("{0}", "a" + name + "b")`) are reported; 3A RH2006/RH2007 `string.Empty` and conditionals with no text on any branch (incl. a `throw` branch) reported, one branch with text or a non-constant branch not; rule pages as drafted; 4A a `switch` expression with no text on any arm reported like the conditional; 5A RH2002 reports `async void` explicit interface implementations (incl. `static abstract`); 6A RH8501 reports `UnconditionalSuppressMessage` like `SuppressMessage`; 7A RH8501 placeholder = exact `<Pending>` plus the 13 Roslyn translations (list complete), no case/whitespace folding; 8A RH2109 reports `@functions` like `@code`, span = the ten characters `@functions`; 9A RH2109 title/message become "Razor @code and @functions blocks should not be used." (+ message suffix unchanged), rule page heading and README row with it.
+3. Output question 10 (auditor finding 08 #1, asked at once): maintainer answered "b" — option **B**: a chain with a `dynamic` operand whose result is used as `string` keeps `main`'s output: `string s = "a" + d + "b"`, `string t = "a" + name + "b" + d` (whole chain), `return "Hello " + d + "!"` (method returns string) are all reported as whole chains. Unchanged: `dynamic x = "a" + d + "b"` and `object o = "a" + d + "b"` unreported; `dynamic x = "a" + name + "b"` reported (2A); `object o = "a" + name + "b"` reported (2A).
 
 ## Decisions taken
 
@@ -59,6 +60,8 @@
 - Done: cleaner 06 (5b47b9b): clean, Release 0 warnings.
 - Done: spec checker 07 (a12fc0a): consistent, no findings. main not ahead; build green.
 - Done: auditor 08 (791e627) on audited head 7d61cac: #973 one high finding (undecided output: `dynamic`-typed chains converted to `string` no longer reported / span moves, since IsStringExpression now reads Type only); others pass.
-- Next: output question (auditor finding, asked at once). Then repair round 1: route answer to spec author (change doc + RH1003-001 coverage), test implementer (test for 'own type not string, converted to string' side, FC-003), implementer if B. Then cleaner, spec checker, auditor (repair only), validator.
+- Done: output question 10 answered B (answer 3).
+- Repair round 1 (in progress): spec author 09 → test implementer 10 → implementer 11 → cleaner → spec checker → auditor (repair only) → validator.
+- Was: Then repair round 1: route answer to spec author (change doc + RH1003-001 coverage), test implementer (test for 'own type not string, converted to string' side, FC-003), implementer if B. Then cleaner, spec checker, auditor (repair only), validator.
 - Note: user-defined type with implicit conversion to string as chain head — rare (decision 4 class); no follow-up.
 - Was: fresh spec author follow-up (03): record answers in change docs' Decisions, amend RH1003 spec for 2A, decisions 3 and 6, set Status Accepted. Then test implementer.
