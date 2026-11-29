@@ -428,6 +428,40 @@ public class AttributeTargetUtilitiesTests
     }
 
     /// <summary>
+    /// Verifies the inline auto-property accessor predicate for a single-line property whose attributed accessor has no body
+    /// and whose other accessor has an expression body
+    /// </summary>
+    [TestMethod]
+    public void IsAttributeListOnInlineAutoPropertyAccessorReturnsFalseWhenTheOtherAccessorHasAnExpressionBody()
+    {
+        const string source = """
+                              internal class Sample
+                              {
+                                  public int Value { [return: System.Obsolete] get; set => field = value; }
+                              }
+                              """;
+
+        Assert.IsFalse(AttributeTargetUtilities.IsAttributeListOnInlineAutoPropertyAccessor(GetAttributeList(source, 0)));
+    }
+
+    /// <summary>
+    /// Verifies the inline auto-property accessor predicate for a single-line property whose first accessor has a block body
+    /// and whose attributed accessor has no body
+    /// </summary>
+    [TestMethod]
+    public void IsAttributeListOnInlineAutoPropertyAccessorReturnsFalseWhenTheOtherAccessorHasABlockBody()
+    {
+        const string source = """
+                              internal class Sample
+                              {
+                                  public int Value { get { return field; } [param: System.Obsolete] set; }
+                              }
+                              """;
+
+        Assert.IsFalse(AttributeTargetUtilities.IsAttributeListOnInlineAutoPropertyAccessor(GetAttributeList(source, 0)));
+    }
+
+    /// <summary>
     /// Verifies the inline auto-property accessor predicate for a single-line auto-property whose accessor list contains a comment
     /// </summary>
     [TestMethod]

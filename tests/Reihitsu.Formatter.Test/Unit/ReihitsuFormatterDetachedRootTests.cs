@@ -183,8 +183,8 @@ public class ReihitsuFormatterDetachedRootTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that an object creation inside an argument as target gets the wrap inside it joined, as the list-element join joins
-    /// it in a document, with and without a tab in the target
+    /// Verifies that an object creation inside an argument as target gets the wrap behind its <c>new</c> joined, as the join behind
+    /// <c>new</c> joins it in a document, with and without a tab in the target
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
     [TestMethod]
