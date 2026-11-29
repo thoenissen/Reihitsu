@@ -32,6 +32,7 @@
 | 7 | Skeptic 03 | Issue goals: 'open-question line removed from non-goals' and 'Squad lane: bug fix' | Dropped (stale; superseded by triage and claimed lane); 'PR says so' widened to all four rules, lost RH7103 diagnostics, moved fix targets | agent-filed goals; nothing visible | Nothing visible changes by dropping them | — |
 | 8 | Test implementer 05 | Two untagged Core tests of `GetEffectiveAccessibilityGroupForReadonlyOrdering` (one asserts `None` for a class member without modifier, contradicting SHARED-ORDACC-002) | When the implementer removes or retypes that helper (decision 5), it deletes these two tests together with it and names them in its handover; they test an internal helper, not behavior that remains. The new grouping is pinned by the four rules' analyzer tests | Tests of a removed internal API; no assertion about kept behavior is changed | Internal helper only | — |
 | 9 | Spec checker 08 | Repair round 1 (1 finding: code owners of shared/ordering-accessibility.md missing) — cleaner after the repair? | Skip the cleaner for this round: the repair changes only Markdown; spec checker re-runs | No C# or build file changes | Spec text only | — |
+| 10 | Spec author 09 | Move the grouping helpers out of `OrderingDeclarationUtilities` into an own type so it can own SHARED-ORDACC? | No: the spec names `OrderingAccessibilityGroup` as code owner; `OrderingDeclarationUtilities` stays owner of SHARED-ORDER (one spec per type) | Spec consistent without code churn | Internal structure | bbc90e1 |
 
 ## Follow-up candidates
 
@@ -49,4 +50,5 @@
 - 06 implementer: tests pass (7e75c21); +96/-24 production, no new type; deleted the 2 Core tests per decision 8. Lane check after 06: confirmed.
 - 07 cleaner: clean (1de7f59), Release build 0 warnings.
 - 08 spec checker: findings (285918a): 1 finding, code owners missing in shared/ordering-accessibility.md header and specs README row (PR-introduced, owner spec author). Repair round 1 of 3.
-- Next: spec author repair (09), spec checker (10), then auditor. [old:] spec author amends change doc/spec per answers + moved-fix-target gap + sets Status Accepted; then test implementer.
+- 09 spec author: repaired (bbc90e1), code owner `OrderingAccessibilityGroup`.
+- Next: spec checker (10), then auditor (11). [old:] spec author amends change doc/spec per answers + moved-fix-target gap + sets Status Accepted; then test implementer.
