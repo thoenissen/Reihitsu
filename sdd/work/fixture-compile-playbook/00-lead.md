@@ -40,4 +40,5 @@ None yet.
 - Implementer `07` done (1bf1118, c5a4fe8).
 - Cleaner `08` clean (6e87112).
 - Spec checker `09` consistent (aaeca0b).
-- Next: auditor on the repair `10-auditor.md`.
+- Audit 2 (`10-auditor.md`, 3954431): pass with one comment finding (#5, `CodeFixRunCommand` summary). **Audited SHA: d66ebcf.**
+- Next: cleaner `11-cleaner.md` for finding #5, then `scripts/verify-text-only.sh --base d66ebcf --head worktree`, then validator `12-validator.md`.
