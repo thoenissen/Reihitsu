@@ -28,6 +28,7 @@
 | 8 | skeptic | #877 item 3 | Keep: linked `CancellationTokenSource` cancels on bound trip; limit (between callbacks) stated | Test-only | Test-only | |
 | 9 | skeptic | #877 item 4 fixture hygiene | Dropped, except fixtures the run edits anyway; `Closes #877` with the departure stated | ~100 fixtures, no assertion gain, risk of breaking implicit-use members | Test-only | |
 | 10 | skeptic | Follow-up candidate: RH3002-002 receiver list omits `typeof`/interpolated string | Dropped, no issue | Not a defect; the spec's list decides it | Nothing changes | |
+| 11 | test implementer | `await ((task))` as first `for` initializer: which pair is reported | Inner reported, outermost stays, as `NestedParenthesesAroundAwaitOperandInFirstForInitializerKeepOnePair` asserts | RH3002-004 requires one stays and one is reported; RH3002-006's clause and its Why ("where the position needs the pair, keeping the outermost one") decide the outermost stays; the fixed text is identical either way | Decided by unchanged RH3002-004/-006; fix result is the same text under both readings | |
 
 ## Follow-up candidates
 
@@ -35,5 +36,5 @@
 
 ## State
 
-- Last step: skeptic 01 (9c406bb): #1603 and #877 proceed narrower, no output questions.
-- Next: test implementer (02).
+- Last step: test implementer 02 (fd9c0ac tests, 331b9b4 handover): #1603 reproduced (8 RH3002 failures, 3 Core deep tests crash the host until the bound lands).
+- Next: implementer (03).
