@@ -36,4 +36,5 @@ None yet.
 - Spec checker: consistent (8e7188a). Release build green; main 7746100 is the base.
 - Audit 1 (`05-auditor.md`, cfc02cb, audited 04e617e): #2011 blocks with findings 1–4, #2013 passes.
 - Repair round 1 worklist: auditor #1 (ordering tests cannot fail) → test implementer `06`; auditor #2 (decision 6), #3 (README and script header describe the reference set and output kind wrongly), #4 (stale `FixtureRunner` and `CodeFixRunCommand` summaries) → implementer `07`. Then cleaner `08`, spec checker `09`, auditor on the repair `10`, validator.
-- Next: test implementer `06-test-implementer.md`.
+- Test implementer `06` done (cd408c0, 889eb54).
+- Next: implementer `07-implementer.md`.
