@@ -4,7 +4,7 @@
 - Branch: `claude/zealous-tesla-x5fwap` (designated by the session)
 - PR: thoenissen/Reihitsu#2017 (draft claim)
 - Base at claim: `origin/main` af11578c40985d76222a1bfc99dedb4eb8c5c6b7
-- Lane: **bug-fix**
+- Lane: **behavior-change** (widened from bug-fix, decision 2)
 
 ## Issues (prompt order)
 
@@ -35,12 +35,15 @@ Roles: spec author (clarification only: the issues ask the specs to state the si
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 1 | Start | Split the batch (different components)? | No split | The maintainer's triage already named these six as one "one-owner refactors" run; all share the mechanism "one owner per formatter decision" | Process only | – |
+| 2 | Spec author | Change doc for #1517 (FMT-BREAK-029 reach changed)? | Keep the change doc `sdd/changes/2026-11/line-break-end-of-line-whitespace.md`; widen the lane bug-fix → behavior-change | sdd/README.md: a changed requirement needs a change doc; FMT-BREAK-029 changes the line-break phase's own output, not only a clarification | The doc lists no visible output change; only phase output (internal) changes, final output unchanged | 81353a7 |
+| 3 | Spec author | #1519 goal: node-level formatting of an accessor-list target | Left to the skeptic's reachability check; spec author found no code-fix caller passing an `AccessorListSyntax` | Supported inputs | Unreached input is no visible output | – |
 
 ## Follow-up candidates
 
-(none yet)
+- #862 (01-spec-author): a fifth inline copy of the auto-property predicate in `RH5408SimpleAutoPropertiesShouldBeSingleLinedCodeFixProvider`, and a single-accessor test in `Reihitsu.Core/ConditionalGroupUnitUtilities.cs` that the issue's rg matches — scope candidates for #862 itself (decide after skeptic), not yet follow-ups.
 
 ## Worklist / next step
 
 - Done: claim, draft PR, prepare.sh.
-- Next: spec author (clarification), then skeptic.
+- Done: spec author (01-spec-author.md, 81353a7).
+- Next: skeptic (premise + reachability of all six, spec diff). Accept change doc after skeptic.
