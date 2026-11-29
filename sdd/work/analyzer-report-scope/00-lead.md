@@ -32,9 +32,11 @@
 
 ## Follow-up candidates
 
-(none yet)
+- `"" + string.Empty`, `$"{string.Empty}"`, `null ?? ""` carry no text on any path but are not reported by RH2006/RH2007 (01-spec-author).
 
 ## Worklist / next step
 
-- Done: claim (draft PR #2020), prepare.sh green.
-- Next: spawn spec author (handover 01).
+- Done: claim (draft PR #2020), prepare.sh green; spec author 01 (commit 39c9262): five Draft change docs, spec diff; lane check confirmed.
+- Open output questions from 01 (ask in the batch before the test implementer): Q1 RH2006/7 switch expression all-empty arms; Q2 RH8501 placeholder texts (A `<Pending>` + 13 Roslyn translations / B only `<Pending>` / C case-insensitive and trimmed); Q3 RH2109 title/message to "Razor @code and @functions blocks should not be used." (already written; B reverts).
+- Also to the implementer later: RH2109 analyzer class doc comment quotes the old title.
+- Next: skeptic (handover 02).
