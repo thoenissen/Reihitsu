@@ -51,6 +51,7 @@ Premise notes for the runs (from the inventories): Before blocks of #1639 #1646 
 
 ## Status
 
+Status 2026-11-29 (a): triage of 14 issues without a milestone (inventory `inventory/triage-2026-11-29.md`); asked 1 (placements: 1.7.0 new run A1b `#2029 #2028 #2030 #2031` after `#2016`, new formatter run F1 `#2022 #2023 #2024 #2025` before AC and L, own runs `#2021` and `#2016`; #2027 → 1.8.0; #2026 → vNext; #2015 and #1982 stay without a milestone; 1A apply, 1B change rows), output questions 2 (#2031: 2A as today, 2B look through), 3 (#2030: 3A not reported, 3B as today), 4 (#2028: 4A reported, 4B as today), 5 (#2021: 5A keep static, 5B as today), 6 (#2026: 6A new rule, 6B not reported); recommended 1A, 2A, 3A, 4A, 5A, 6A.
 Status 2026-11-28 (d): coordinator command changes collected for `finish`.
 Status 2026-11-28 (c): answers applied (1: squads check, 2A, 3A); #1602 comment and 16 premise comments posted; `/squad #1602` added to the start-now set.
 Status 2026-11-28 (b): planning done; start-now set given; asked 1 (close #1645 as shipped, #1652/#1653 as already giving option A: 1A close all three, 1B close #1645, pin #1652/#1653 in runs J/AC with `Refs`) and 2 (RH3106 #1602: 2A not reported, own run; 2B as today, close), and 3 (post the premise notes as comments: 3A yes, 3B no).
@@ -59,4 +60,4 @@ Status 2026-11-28 (k, 1.6.0): finished 1.6.0, notes given.
 
 ## Next
 
-Wait for merges (at `finish`: open the pull request with the collected coordinator command changes); the maintainer runs `/coordinator batch` when new runs are needed.
+Apply the maintainer's answer to the triage question (Status 2026-11-29 (a)): milestones and labels (#2016 gets `analyzer`), one comment per decided issue, `Decisions`, and the new runs A1b/F1/#2021/#2016 in `Plan`. Then wait for merges; `/coordinator batch` for new runs.
