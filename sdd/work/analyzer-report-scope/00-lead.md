@@ -56,5 +56,6 @@
 - Done: spec author 03 (e76c587), all change docs Accepted.
 - Done: test implementer 04 (aa670a8, 47a0d8d): 41 new/changed tests red on unchanged code.
 - Done: implementer 05 (a44fa24, 7d5376a): all tests green, +238/-46 production, no new type.
-- Next: cleaner (06).
+- Done: cleaner 06 (5b47b9b): clean, Release 0 warnings.
+- Next: spec checker (07).
 - Was: fresh spec author follow-up (03): record answers in change docs' Decisions, amend RH1003 spec for 2A, decisions 3 and 6, set Status Accepted. Then test implementer.
