@@ -23,6 +23,8 @@ One issue comment under the maintainer's account records "option A" from a triag
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | spec author | New requirement for `static` or widen RH3004-003? | Widen RH3004-003 in place | One requirement owns which modifiers the lambda keeps | Spec structure is internal; the visible change is asked separately | e76bd08 |
+| 2 | spec author | Claim the modifier set is complete? | No claim beyond `static` and `async` | Avoids a statement no test pins | Internal spec wording | e76bd08 |
 
 ## Follow-up candidates
 
@@ -30,5 +32,5 @@ One issue comment under the maintainer's account records "option A" from a triag
 
 ## State
 
-- Last step: claim, prepare, 00-lead written.
-- Next: spawn spec author.
+- Last step: spec author (01, change doc written, e76bd08).
+- Next: skeptic; then output-question batch (change doc's 4 visible changes, incl. `async static` order).
