@@ -54,5 +54,6 @@
 - Done: output-question batch answered (answer 2).
 - Next (was): ask the output-question batch (base changes of all five change docs, since their sources are agent relay comments only; Q1 switch, Q2 placeholders, Q3 RH2109 title, S1). Then route answers + decisions 1–3, 6 to the spec author, then test implementer.
 - Done: spec author 03 (e76c587), all change docs Accepted.
-- Next: test implementer (04).
+- Done: test implementer 04 (aa670a8, 47a0d8d): 41 new/changed tests red on unchanged code.
+- Next: implementer (05); remind of stale doc comments (RH2109 class summary etc., 02-skeptic list).
 - Was: fresh spec author follow-up (03): record answers in change docs' Decisions, amend RH1003 spec for 2A, decisions 3 and 6, set Status Accepted. Then test implementer.
