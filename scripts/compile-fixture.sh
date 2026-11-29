@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+# Compiles a fixture file, or every C# file below a fixture directory, and prints its compiler errors.
+#
+#   scripts/compile-fixture.sh <fixture-file-or-directory> [--lang-version <version>] [--no-install]
+#
+# Each fixture is compiled on its own, as a library against the framework references, under the
+# chosen C# language version, so an input that has no code fix applied can be checked to compile.
+# Errors, parse errors included, are printed one per line under the fixture's relative path;
+# warnings are not printed. The fixtures are only read, and paths resolve against the caller's
+# working directory.
+#
+# Exit codes: 0 every fixture compiles, 1 a fixture has a compile error, 2 the command could not
+# run. A tool failure therefore never reads as a fixture that does not compile.
+set -euo pipefail
+
+script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+# shellcheck source=lib/dotnet-env.sh
+. "$script_dir/lib/dotnet-env.sh"
+
+install_arguments=()
+runner_arguments=()
+positional_only=0
+
+for argument in "$@"; do
+    if [[ "$positional_only" -eq 0 && "$argument" == "--" ]]; then
+        positional_only=1
+        runner_arguments+=("$argument")
+
+        continue
+    fi
+
+    if [[ "$positional_only" -eq 0 && "$argument" == "--no-install" ]]; then
+        install_arguments+=("$argument")
+
+        continue
+    fi
+
+    runner_arguments+=("$argument")
+done
+
+if ! reihitsu_ensure_dotnet "${install_arguments[@]+"${install_arguments[@]}"}" --quiet; then
+    exit 2
+fi
+
+runner_app="$(reihitsu_repo_root)/scripts/compile-fixture/compile-fixture.cs"
+
+runner_exit_code=0
+
+dotnet run "$runner_app" --verbosity quiet -- "${runner_arguments[@]+"${runner_arguments[@]}"}" || runner_exit_code=$?
+
+case "$runner_exit_code" in
+    0) exit 0 ;;
+    11) exit 1 ;;
+    *) exit 2 ;;
+esac
