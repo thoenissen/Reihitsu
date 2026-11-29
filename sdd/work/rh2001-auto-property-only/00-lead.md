@@ -57,4 +57,5 @@
 - Audit 1 (08) on 6676e782 vs main 9be4ad2: findings #1 high (@value vs SHARED-DIAG-002, undecided visible output → output question 3 asked), #2 medium FC-015 (use SyntaxNodeUtilities.IsAccessorWithoutBody), #3 low rule page omits init / `=> field;` forms
 - Audited SHA: 6676e782ecf36562777e310f71e08e8f0b89ad6c
 - Q3 answered 3B
-- Next: repair round 1 (implementer #1/#2, spec author #1 spec text + #3), cleaner, spec checker, auditor on repair
+- Repair 1: spec author done (09, f8bc9c4); test implementer running (10)
+- Next: repair 1 implementer (#1 ValueText, #2 IsAccessorWithoutBody in analyzer and code fix per decision 8), cleaner, spec checker, auditor on repair, validator
