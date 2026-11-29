@@ -77,4 +77,5 @@ Roles: spec author (clarification only: the issues ask the specs to state the si
 - Done: cleaner (05-cleaner.md, c90a9bc, clean); spec author status follow-up (06, dc5454c, change doc Accepted).
 - Done: spec checker (07, e463ed7, consistent). Build green.
 - Done: auditor PASS (08-auditor.md, ff05bc1). **Audited SHA: df914c809c4afdd877055aa4be6adfb3c3c60dde** (main af11578).
-- Next: validator; issue manager with the 5 follow-up candidates; then note, delete sdd/work, trigger commit, publish.
+- Follow-ups filed (10-issue-manager.md, f44af7a): #2021 (RH3004 static, bug), #2022 (EOL removers), #2023 (split join behind =), #2024 (HasAttributedAccessor), #2025 (FMT-BREAK-022 others).
+- Next: validator; issue manager done with the 5 follow-up candidates; then note, delete sdd/work, trigger commit, publish.
