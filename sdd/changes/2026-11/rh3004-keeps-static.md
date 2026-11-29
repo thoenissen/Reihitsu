@@ -50,7 +50,7 @@ After:
 
 ### 2. A `static` anonymous method with a block body
 
-The block aligns under the parameter list's `(`, as for every `static` lambda (FMT-INDENT-028), so it moves right by the width of `static `.
+The block aligns under the parameter list's `(`, as for every `static` lambda without `async` (FMT-INDENT-028), so it moves right by the width of `static `.
 
 ```csharp
 using System;
