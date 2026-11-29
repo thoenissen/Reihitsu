@@ -46,4 +46,5 @@
 - 04 spec author: spec written (c6457e5), change doc Accepted, no new output question. Two derived visible changes (follow from 3B and 1A; PR must name them): RH7103 no longer reports a modifier-less static nested type after a modifier-less partial nested type; RH7103 newly reports `private static class S` after modifier-less non-partial `class N`. Lane check after 04: confirmed.
 - 05 test implementer: tests written (18bb6f7). 77 new/rewritten tests fail on the change's difference; architecture 281/281. Lane check after 05: confirmed.
 - 06 implementer: tests pass (7e75c21); +96/-24 production, no new type; deleted the 2 Core tests per decision 8. Lane check after 06: confirmed.
-- Next: cleaner (07). [old:] spec author amends change doc/spec per answers + moved-fix-target gap + sets Status Accepted; then test implementer.
+- 07 cleaner: clean (1de7f59), Release build 0 warnings.
+- Next: spec checker (08). [old:] spec author amends change doc/spec per answers + moved-fix-target gap + sets Status Accepted; then test implementer.
