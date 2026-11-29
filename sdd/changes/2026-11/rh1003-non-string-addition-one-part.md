@@ -1,4 +1,4 @@
-# RH1003 counts an addition whose type is not `string` as one part and reports a chain converted to `object`
+# RH1003 counts an addition whose type is neither `string` nor `dynamic` as one part and reports a chain converted to `object`
 
 | | |
 |---|---|
@@ -8,14 +8,14 @@
 
 ## What
 
-- RH1003-001 flattened every nested addition of a chain, whatever its type, so the operands of an `int` addition counted as separate parts. It now flattens only the nested additions whose type is `string`.
-- The new requirement RH1003-005 states that a nested addition whose own type is not `string` — an `int` addition, the `int` addition of two `char` operands, any other `+` whose result is not a string — is one part of the chain, with or without parentheses. A chain that this leaves with two parts is not reported.
+- RH1003-001 flattened every nested addition of a chain, whatever its type, so the operands of an `int` addition counted as separate parts. It now flattens only the nested additions whose type is `string` or `dynamic`.
+- The new requirement RH1003-005 states that a nested addition whose own type is neither `string` nor `dynamic` — an `int` addition, the `int` addition of two `char` operands, any other `+` whose result is not a string — is one part of the chain, with or without parentheses. A chain that this leaves with two parts is not reported.
 - RH1003-001 now judges the head of a chain by its own type, the result type of its `+` operator, as RH1003-005 defines it, not by the type the chain is converted to. A chain assigned to an `object` variable or passed to an `object` parameter, such as `string.Format`'s argument, was not reported; it is now reported like a chain used as a `string`.
 - A chain whose own type is not `string` but whose converted type is — a chain with a `dynamic` operand, whose own type is `dynamic`, assigned to a `string` variable, returned from a method returning `string`, or the expression body of a member of type `string` — stays a head, as on `main`, and its nested `dynamic` additions are flattened like `string` additions, so it keeps `main`'s report. A `string` sub-chain under a `dynamic` addition of such a chain is flattened into it and is not reported separately (RH1003-003); `main` reported it a second time when the chain went on after the `dynamic` operand.
 
 ## Why
 
-An addition whose type is not `string` is computed before the concatenation and contributes one value to it. Counting its operands as parts reports two-part concatenations that the rule leaves alone by design (RH1003-001: two parts are short enough to read), and the rewrite the rule page suggests would change the result: `"a" + (x + y)` appends the sum, `$"a{x}{y}"` appends both numbers. Decided as option Q1 of thoenissen/Reihitsu#931 (relayed in thoenissen/Reihitsu#973).
+An addition whose type is neither `string` nor `dynamic` is computed before the concatenation and contributes one value to it. Counting its operands as parts reports two-part concatenations that the rule leaves alone by design (RH1003-001: two parts are short enough to read), and the rewrite the rule page suggests would change the result: `"a" + (x + y)` appends the sum, `$"a{x}{y}"` appends both numbers. Decided as option Q1 of thoenissen/Reihitsu#931 (relayed in thoenissen/Reihitsu#973).
 
 A chain converted to `object` is the same chain as one used as a `string`: the conversion happens after the concatenation and changes neither its parts nor its cost, and passing a concatenation to a formatting or logging call that takes `object` is common code. Judging the head by its own type also gives the whole chain one definition of "type", the one RH1003-005 uses for a nested addition.
 
@@ -216,9 +216,9 @@ The rule page is not changed: it describes chains of three or more parts, which 
 
 ## Decisions
 
-### A non-`string` addition is one part
+### An addition that is not a concatenation is one part
 
-Decided by the maintainer for thoenissen/Reihitsu#931 Q1, and confirmed by the maintainer in this run (answer 1A of the output-question batch): an addition whose type is not `string` counts as a single part, `x + y + "a"`, `"a" + (x + y)`, and `'a' + 'b' + name` are not reported, and `"Hello " + (1 + 2) + name` and `x + y + "a" + name` stay reported. The `char` case follows from the same rule, because `'a' + 'b'` is an `int` addition.
+Decided by the maintainer for thoenissen/Reihitsu#931 Q1, and confirmed by the maintainer in this run (answer 1A of the output-question batch): an addition whose type is not `string` counts as a single part, `x + y + "a"`, `"a" + (x + y)`, and `'a' + 'b' + name` are not reported, and `"Hello " + (1 + 2) + name` and `x + y + "a" + name` stay reported. The `char` case follows from the same rule, because `'a' + 'b'` is an `int` addition. Answer 3 (below) keeps a nested `dynamic` addition flattened, so the rule as specified covers an addition whose type is neither `string` nor `dynamic`.
 
 ### A chain converted to `object` is reported
 
@@ -230,13 +230,13 @@ Decided by the maintainer in this run (answer 3, output question 10, option B, a
 
 The second head condition also covers an addition of a user-defined type with an implicit conversion to `string`; its nested additions of that type are one part (RH1003-005), so `string s = foo + "a" + name`, reported on `main`, is not reported. That belongs to the user-defined-operator class the lead ruled rare (decision 4 of the run) and is not tested.
 
-### A non-`string` addition stays one part inside a `dynamic` chain
+### An `int` addition stays one part inside a `dynamic` chain
 
 Decided by the maintainer in this run (answer 4, output question 11, option A): answers 1A and 3B both bore on `string w = d + (x + y);` (`d` `dynamic`, `x` and `y` `int`), which `main` reports. RH1003-005 holds inside a `dynamic` chain too: `x + y` is computed first and adds one value, so `w` has two parts and is not reported, and `string z = d + (x + y) + "a";` has three parts and stays reported. Only a nested addition whose own type is `string` or `dynamic` is flattened.
 
 ### A requirement of its own
 
-The rule has its own reason (the value is computed before the concatenation), so it is RH1003-005; RH1003-001 only narrows its flattening to `string` additions and points to it.
+The rule has its own reason (the value is computed before the concatenation), so it is RH1003-005; RH1003-001 only narrows its flattening to `string` and `dynamic` additions and points to it.
 
 ## Alternatives considered
 
