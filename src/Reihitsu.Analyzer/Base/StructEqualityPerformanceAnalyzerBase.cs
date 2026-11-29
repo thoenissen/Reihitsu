@@ -22,6 +22,24 @@ public class StructEqualityPerformanceAnalyzerBase : DiagnosticAnalyzerBase
     #region Methods
 
     /// <summary>
+    /// Determines whether a type lacks equality members: a struct without its own equality members, or a nullable
+    /// value type or a value tuple that holds such a struct at any level of nesting (SHARED-EQUAL-001, SHARED-EQUAL-003)
+    /// </summary>
+    /// <param name="compilation">Compilation</param>
+    /// <param name="type">Type</param>
+    /// <returns><see langword="true"/> if comparing the type falls back to the default equality behavior of a struct</returns>
+    protected static bool LacksEqualityMembers(Compilation compilation, ITypeSymbol type)
+    {
+        return type switch
+               {
+                   INamedTypeSymbol { OriginalDefinition.SpecialType: SpecialType.System_Nullable_T } nullableType => LacksEqualityMembers(compilation, nullableType.TypeArguments[0]),
+                   INamedTypeSymbol { IsTupleType: true } tupleType => tupleType.TupleElements.Any(element => LacksEqualityMembers(compilation, element.Type)),
+                   { TypeKind: TypeKind.Struct } => AreEqualityMembersImplemented(compilation, type) == false,
+                   _ => false
+               };
+    }
+
+    /// <summary>
     /// Checking of the equality members are implemented
     /// </summary>
     /// <param name="compilation">Compilation</param>
