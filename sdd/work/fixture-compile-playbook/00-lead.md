@@ -38,4 +38,5 @@ None yet.
 - Repair round 1 worklist: auditor #1 (ordering tests cannot fail) → test implementer `06`; auditor #2 (decision 6), #3 (README and script header describe the reference set and output kind wrongly), #4 (stale `FixtureRunner` and `CodeFixRunCommand` summaries) → implementer `07`. Then cleaner `08`, spec checker `09`, auditor on the repair `10`, validator.
 - Test implementer `06` done (cd408c0, 889eb54).
 - Implementer `07` done (1bf1118, c5a4fe8).
-- Next: cleaner `08-cleaner.md`.
+- Cleaner `08` clean (6e87112).
+- Next: spec checker `09-spec-checker.md`.
