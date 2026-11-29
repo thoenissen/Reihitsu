@@ -24,7 +24,7 @@ _None yet._
 
 ## Follow-up candidates
 
-- Remove `tests/Reihitsu.Analyzer.Test/Base/UnionSupport.cs` now that the .NET 11 reference assemblies carry `UnionAttribute` and `IUnion`, and verify compiler diagnostics again in the four tests that disable them because of the .NET 9 gap (RH7101DoNotCombineFieldsAnalyzerTests lines ~1378, 1409, 1442; RH5404ElementMustNotBeOnSingleLineAnalyzerTests line ~938), whose comments now name a framework the tests no longer use. Source: `01-implementer.md`, `06-auditor.md`.
+- Remove `tests/Reihitsu.Analyzer.Test/Base/UnionSupport.cs` and its 62 users now that the .NET 11 reference assemblies declare `UnionAttribute` and `IUnion` (the four union tests and the RH7105 workaround were already cleaned up in this run). Source: `01-implementer.md`, `06-auditor.md`, `07-test-implementer.md`.
 - Share the seven private copies of the trusted-platform-assemblies compilation helper in `tests/Reihitsu.Analyzer.Test` (one policy stated in seven places). Source: `06-auditor.md`.
 
 ## State
@@ -32,4 +32,4 @@ _None yet._
 - Last step: spec checker (findings, d2c296a): `scripts/compile-fixture.sh` header lines 9-11 still name the .NET 9 set.
 - Repair round 1 done; spec checker consistent (ef50ae4).
 - Audit 1 at ef50ae4 against main 9be4ad2: findings (815ab77).
-- Repair round 2 (of 3): test implementer, then cleaner, spec checker, auditor (repair only), validator.
+- Repair round 2 (of 3): test implementer done (c8360a8, analyzer 12760 passed). Next: cleaner, spec checker, auditor (repair only, base ef50ae4), validator.
