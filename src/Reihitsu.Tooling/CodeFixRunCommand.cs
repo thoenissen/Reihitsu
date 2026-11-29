@@ -7,7 +7,7 @@ namespace Reihitsu.Tooling;
 
 /// <summary>
 /// Runs the code-fix surface of one diagnostic ID over a directory of fixtures, under both line endings, and owns the
-/// fixture selection and the <c>--lang-version</c> parser every command of this assembly uses
+/// fixture selection and the <c>--lang-version</c> parser that it shares with <c>CompileFixtureCommand</c>
 /// </summary>
 public static class CodeFixRunCommand
 {
