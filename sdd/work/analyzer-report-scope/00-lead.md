@@ -33,10 +33,11 @@
 |---|---|---|---|---|---|---|
 | 1 | skeptic | #973 goal "the open-question non-goal is removed" | Drop the goal | No such non-goal exists on `main` (02-skeptic) | Spec text only | pending |
 | 2 | skeptic | #1300 goal "fix withheld when the interface dictates void" | Drop the goal | RH2002 has no code fix (spec, 02-skeptic) | No fix exists, nothing offered before or after | pending |
-| 3 | skeptic | SHARED-DEBUG-003: a `switch` whose arms are all `throw` | Spec sentence: stays unreported | Closes a two-reading gap; matches `main` | Unreported before and after | pending |
+| 3 | skeptic | SHARED-DEBUG-003: a `switch` whose arms are all `throw` | Spec sentence: stays unreported | Closes a two-reading gap; matches `main` | Unreported before and after | e76c587 |
 | 4 | skeptic | F1: user-defined `+` returning `string` still flattened by RH1003 | Drop, no follow-up | Rare input class (user-defined string operator), `sdd/policy.md` Code-fix coverage / Follow-ups | Unchanged output | — |
 | 5 | skeptic | F3: SHARED-DIAG-005 transparency exists as two differing copies (RH1001, EqualityComparerArgumentUtilities); #1298 would add a third | Narrow fix in this run; unification is a follow-up | Unifying the differing copies would change RH1001/RH1002 output and lies outside the run's components | The run's own output is decided by its spec; RH1001/RH1002 unchanged | pending |
-| 6 | skeptic | RH8501-004 `Why`: mention the trimming analyzer's fix as a second source of `<Pending>`, and the Roslyn version the translation list was read from | Take it (spec author) | Keeps the list's provenance auditable | Spec wording only | pending |
+| 7 | spec author 03 | Decision 3 widened to a conditional with two `throw` branches | Accept | Same no-value reasoning, compiles | Unreported before and after | e76c587 |
+| 6 | skeptic | RH8501-004 `Why`: mention the trimming analyzer's fix as a second source of `<Pending>`, and the Roslyn version the translation list was read from | Take it (spec author) | Keeps the list's provenance auditable | Spec wording only | e76c587 |
 
 ## Follow-up candidates
 
@@ -52,4 +53,6 @@
 - Done: skeptic 02 (commit 74dc7b8): all proceed; new output question S1 (RH1003 chain converted to `object`).
 - Done: output-question batch answered (answer 2).
 - Next (was): ask the output-question batch (base changes of all five change docs, since their sources are agent relay comments only; Q1 switch, Q2 placeholders, Q3 RH2109 title, S1). Then route answers + decisions 1–3, 6 to the spec author, then test implementer.
-- Next: fresh spec author follow-up (03): record answers in change docs' Decisions, amend RH1003 spec for 2A, decisions 3 and 6, set Status Accepted. Then test implementer.
+- Done: spec author 03 (e76c587), all change docs Accepted.
+- Next: test implementer (04).
+- Was: fresh spec author follow-up (03): record answers in change docs' Decisions, amend RH1003 spec for 2A, decisions 3 and 6, set Status Accepted. Then test implementer.
