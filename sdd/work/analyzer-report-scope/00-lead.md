@@ -72,3 +72,5 @@
 - Was: fresh spec author follow-up (03): record answers in change docs' Decisions, amend RH1003 spec for 2A, decisions 3 and 6, set Status Accepted. Then test implementer.
 - Audit 14 (repair, audited head bdec9aa): pass; finding #2 doc-only (stale 'only string flattened' wording in RH1003 change doc l.1, 11, 12, 239 and RH1003.md l.148) → spec author 15, prove with verify-text-only --base bdec9aa. Then validator, then publish.
 - Spec author 15 (96b51a9): doc finding fixed; TEXT-ONLY PROOF PASS vs bdec9aa → no second audit. Reference SHA for the publish diff check: 96b51a9 (audited bdec9aa + proven text-only). Next: validator 16.
+- Validator 16 (578bb3f): pass on 786375a.
+- Next: issue manager 17 with F2, F3; then note, delete sdd/work, trigger, PR.
