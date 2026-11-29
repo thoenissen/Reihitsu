@@ -9,9 +9,9 @@ The lead claims a lane at the start. The diff's paths decide whether the claim h
 | Specs and tests for existing behavior | ✓ writes the spec, when the run adds one | ✓ spec against the code | ✓ | – | ✓ | ✓ | – | ✓ |
 | Bug fix | only for a clarification | ✓ premise check | ✓ reproduction | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Behavior change / new rule | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Tooling | – | – | ✓ when the tool has tests | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Tooling | – | – | ✓ when the tool has tests | ✓ | ✓ unless no C# or build file changed | ✓ | ✓ | ✓ |
 
-Order: spec author → skeptic → test implementer → implementer → cleaner → spec checker → auditor → validator. In every lane, the issue manager runs once before the PR is published, when the run has follow-up candidates ([`lead.md`](lead.md), *Follow-ups*).
+Order: spec author → skeptic → test implementer → implementer → cleaner → spec checker → auditor → validator. In the tooling lane the cleaner is skipped when the diff changes no C# file and no file the build reads — a project, solution, `.props`, `.targets`, ruleset, or `.editorconfig` file — such as a diff of only Bash and Markdown: there is nothing to format or build. In every lane, the issue manager runs once before the PR is published, when the run has follow-up candidates ([`lead.md`](lead.md), *Follow-ups*).
 
 The lane check sorts every changed path into a category — change doc, text, wording, test, production, or tooling — by the table in [`scripts/README.md`](../scripts/README.md#the-lane-check), the one statement of which path belongs where and of the rules that turn the categories into a lane. In short:
 

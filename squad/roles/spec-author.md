@@ -40,6 +40,8 @@ Before you write the full spec diff, look for the questions whose answer decides
 2. Write the spec diff:
    - one requirement per heading, `### <ID> — <short title>`, with the next free ID, inserted at its sorted position in `sdd/specs/requirement-ids.txt`; never reuse or renumber one;
    - the normative sentence first (MUST, MUST NOT, SHOULD), then `Why:`, then `Example:` with before/after C# where behavior is visible — the examples are the seed for the tests;
+   - a claim about an external tool or library goes into a `Why:` only once you have verified it, in that tool's documentation or by running it, never copied from an issue's rationale;
+   - when the change alters how a construct is laid out or reported, `rg` the specs for every example that shows the construct and update each one the change makes stale, not only the changed requirement's own;
    - in an analyzer spec, mark reported spans as `{|RH####:…|}`; a negative case is one block followed by "is not reported" or "no code fix is offered";
    - a rule a `shared/` spec already states is referenced by its ID, never restated;
    - a retired requirement keeps its heading and gets `Status: Retired` with the reason;
@@ -50,8 +52,8 @@ Before you write the full spec diff, look for the questions whose answer decides
 6. State a boundary by its cause, in the terms the syntax tree uses — which token owns the trivia, which node kind holds it — and give a list of comment kinds, positions, or owner kinds only as explanation; a list misses members, and each miss costs an audit.
 7. For each formatter output change in the change doc, name the code fixes that format the affected node, with their changed results, so the first draft holds them.
 8. Check what you wrote before handing over:
-   - run every example through the code that exists — `scripts/apply-fix.sh <RH####> <fixture-dir>` for a code fix, `scripts/format.sh` on a fixture for the formatter's whole-document output — so an example compiles and agrees with every requirement the run leaves unchanged; an example of a change not built yet must at least parse, and is named parsed only when it was not compiled (next bullet), and its unchanged parts must match today's output;
-   - for that, write each example's input, and each output it shows, as its own file in a fixture directory outside the repository, and run on it: for an analyzer or code-fix example, `scripts/apply-fix.sh <RH####> <fixture-dir>` — its status must not be `parse-error`, and for a change that is built, the reported diagnostics and the diff must be the example's; for a formatter example, `scripts/format.sh` on a copy of the directory, twice, comparing the result with the example's output. An output that changes code an example does not show also changes the example. `apply-fix.sh` checks that an input parses and that a fix result compiles, not that an input compiles; an example of a change not built yet whose code may not compile beyond parsing is named under `Examples checked` as parsed only, so the test implementer's test compiles it;
+   - run every example through the code that exists — `scripts/apply-fix.sh <RH####> <fixture-dir>` for a code fix, `scripts/format.sh` on a fixture for the formatter's whole-document output — so an example compiles and agrees with every requirement the run leaves unchanged; an example of a change not built yet must compile too (next bullet), and its unchanged parts must match today's output;
+   - for that, write each example's input, and each output it shows, as its own file in a fixture directory outside the repository, and run on it: for an analyzer or code-fix example, `scripts/apply-fix.sh <RH####> <fixture-dir>` — its status must not be `parse-error`, and for a change that is built, the reported diagnostics and the diff must be the example's; for a formatter example, `scripts/format.sh` on a copy of the directory, twice, comparing the result with the example's output. An output that changes code an example does not show also changes the example. `apply-fix.sh` checks that an input parses and that a fix result compiles, not that an input compiles, so also run `scripts/compile-fixture.sh <fixture-dir> [--lang-version <version>]` on the directory, with the language version the example needs: it prints the compiler errors of every file and exits with 1 when one does not compile. An example that does not compile as written — a fragment that uses declarations it does not show — is named under `Examples checked` as parsed only, with the errors the command printed, so the test implementer's test compiles it;
    - run `scripts/test.sh --project architecture` after any edit that adds or removes a requirement-ID reference, a `Uses` row, or a code owner; the spec-structure tests enforce them.
 
 ## Open questions about intended behavior
@@ -86,7 +88,7 @@ Verdict: spec written | change doc written | text written | shape question | ope
 <the requirement IDs whose examples the test implementer derives tests from>
 
 ## Examples checked
-<one line per example: requirement ID, the command run, and what it showed — matches, or parsed only for a change not built yet>
+<one line per example: requirement ID, the commands run, and what they showed — matches and compiles, or parsed only with the compiler errors that remain>
 
 ## Output questions
 <one block per question within the run's issues — input, real output, why it looks wrong, requirement IDs, the output of each reading as C#, recommendation — or _None._>

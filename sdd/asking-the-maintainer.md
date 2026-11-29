@@ -40,6 +40,12 @@ A question whose answer decides what an end user sees — the formatter's output
 
 No requirement IDs, mechanisms, or internal alternatives; those belong to the run, not to the question. The one exception is an option that declares a shape unsupported: its *After* is the input unchanged, followed as plain text by the line the CLI reports for it, a line naming the code fixes that are then no longer offered on that code, and a line saying whether it is declared in this work or in a change of its own; and one line behind *Why* names, in plain words without symbols or requirement IDs, the special cases the shape would delete — such as "the field split's carry-over of comments at a comma" — because they are what the refused files buy. Several output questions in one message are numbered like any other questions, and the rules above for waiting on the answer apply unchanged.
 
+Three further checks keep an answer from being read two ways:
+
+- **Complete lists.** An option that names a list of rules or cases says whether the list is complete, so nobody extends a list the maintainer meant as complete, or treats an open list as closed.
+- **Both sides of a boundary.** An option that draws a boundary shows, in the same batch, the neighbouring shape on each side of it with its output, so the option's text and the boundary the maintainer means cannot differ.
+- **A new rule is confirmed.** An answer that states a rule of its own instead of picking an option is confirmed at once, before anything is built on it: ask back with concrete inputs and the output the rule gives each, on both sides of it.
+
 ````markdown
 **1 · RH3202 · Expression-style methods should not be used — comment in front of the expression**
 

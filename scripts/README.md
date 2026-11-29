@@ -15,6 +15,7 @@ Paths are resolved against **your** working directory, not the repository root: 
 | `trace.sh` | Trace source changes at each top-level formatter phase without modifying the input |
 | `benchmark.sh` | Time released `reihitsu-format` versions from NuGet on a fixed corpus, in total and per file |
 | `apply-fix.sh` | Run one diagnostic's code-fix surface over a fixture directory, under LF and CRLF |
+| `compile-fixture.sh` | Compile a fixture file or every fixture below a directory and print its compiler errors |
 | `verify-text-only.sh` | Prove that a change carries no compiled behavior |
 | `lane-check.sh` | Confirm the squad lane a run claimed against the paths its diff changes |
 | `usage.sh` | Report the token usage of a Claude Code session and of every subagent it spawned |
@@ -31,6 +32,7 @@ scripts/format.sh src/Reihitsu.Formatter/Pipeline/LineBreaks/LineBreakDetection.
 scripts/trace.sh samples/Example.cs --passes 3 --no-install
 scripts/benchmark.sh --version 1.2.0 --version 1.3.0 --repetitions 5
 scripts/apply-fix.sh RH7101 /tmp/sweep
+scripts/compile-fixture.sh /tmp/examples --lang-version 12
 scripts/verify-text-only.sh --base a1b2c3d --head worktree
 scripts/lane-check.sh bug-fix --head worktree
 scripts/usage.sh --json
@@ -93,6 +95,16 @@ Convergence is decided by **the diagnostic disappearing**, not by two consecutiv
 Exit codes are `0` when every fixture reached a supported end state, `1` when a fixture never stopped reporting the diagnostic (`not-converged` or `no-progress`), and `2` when the command could not run — bad arguments, an unresolvable ID, a missing or fixture-less directory, an unparseable fixture, a fix producing source that no longer parses or compiles, or an analyzer that threw. `no-diagnostic` and `no-fix-offered` deliberately stay at `0`: every negative sweep row depends on "ran, found nothing" being distinguishable from "could not run".
 
 The implementation lives in `Reihitsu.Tooling`, a non-packable project inside `Reihitsu.sln`, with `scripts/apply-fix/apply-fix.cs` as a thin file-based shim over it. Unlike the trace and proof apps it is a real project, because the runner adds classification behavior — fixture selection, target resolution, convergence, exit-code mapping — that needs test coverage; `Reihitsu.Tooling.Test` provides it through `scripts/test.sh --project tooling`. It needs no formatter internals and widens no public API.
+
+## The fixture compiler
+
+`compile-fixture.sh <fixture-file-or-directory> [--lang-version <version>] [--no-install]` compiles C# fixtures and prints their compiler errors. `apply-fix.sh` checks that a fixture parses and that a fix result compiles, but not that the fixture itself compiles; this command does, without any analyzer or code fix, so an example of a change that is not built yet can be checked to compile before a test exists for it.
+
+A file argument is compiled under its file name; a directory argument compiles every `*.cs` file below it, nested directories included, in ordinal path order, each under its forward-slash path relative to the directory. Every fixture is compiled on its own, in the ad-hoc project the code-fix fixture runner analyzes in, so two fixtures that declare the same type do not collide. That project references every assembly the running host was started with — the .NET 11 framework, Roslyn, and the Reihitsu assemblies — not the .NET 9 reference assemblies the analyzer tests compile against, so a fixture that uses a Roslyn or Reihitsu type, or an API newer than .NET 9, compiles here and still fails in a test. Unlike `apply-fix.sh`, which keeps the workspace's default output kind, a console application, this command compiles each fixture as a library: a fixture of type declarations needs no entry point, and a fixture of top-level statements reports CS8805. `--lang-version` takes the values `reihitsu-format` accepts for its option of that name and resolves them the same way: without it, and with `latest`, the newest C# version the formatter supports is used, and a newer value such as `preview` is lowered to that version with a warning on standard error. A value that is not a C# language version, a missing value, and a repeated option are argument errors, and everything after a literal `--` is taken as the fixture path.
+
+Each fixture prints `== <path> == compiles`, or `== <path> == <N> error(s)` followed by one line per error in source order, in the compiler's own form `<path>(<line>,<column>): error <ID>: <message>`. Parse errors count as compile errors; warnings are neither printed nor counted. One quotable `COMPILE-FIXTURE: <F> fixture(s) — <C> compiled, <E> with errors` line ends the run.
+
+Exit codes are `0` when every fixture compiles, `1` when a fixture has a compile error, and `2` when the command could not run — bad arguments, a path that names neither a file nor a directory, a directory without a C# file, or a tool failure. The implementation is `CompileFixtureCommand` in `Reihitsu.Tooling`, with `scripts/compile-fixture/compile-fixture.cs` as a thin file-based shim over it, covered by `scripts/test.sh --project tooling`.
 
 ## The default test run
 
