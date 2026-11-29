@@ -18,12 +18,22 @@
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | skeptic | Architecture finding: RH3002 guards and `RewriteParseUtilities.ParsesAsWritten` both own "removal parses the same" (`for (await (task); ; )` disagrees) | Change the structure in this run: the shared re-parse backs the guards as a veto on every pair the guards would report; guards and private scanner stay for Fix All joint model and pair choice | Refusing in the fix alone leaves a diagnostic RH3002-004 / SHARED-DIAG-011 forbid, and a narrower guard is another parser model (FC-044); the veto reads the computed result | Only the `await`-first-for-initializer member changes, and unchanged RH3002-004, SHARED-DIAG-011, SHARED-FIX-003 demand it; 0 of 389 fixture pairs vetoed | |
+| 2 | skeptic | What text the veto re-parses | The exact text the fix writes, from one replacement builder shared by veto and fix (no second owner of the replacement text, FC-015) | A bare removal would wrongly veto `return(value)` | Internal | |
+| 3 | skeptic | Order and shape of the `HaveSameTokensAndStructure` bound | Bound it before or with the veto; answer exactly (iterative comparison preferred over a throwing stack guard) | The veto puts the comparison on the analyzer path, where a stack overflow kills the compiler/IDE | No output changes; a crash becomes an answer | |
+| 4 | skeptic | #1603 goal "RH3002 holds no private copy" | Narrowed: the shared check decides the parse question as a veto; the scanner stays for Fix All and pair choice. `Closes #1603`, departure stated in the PR | Replacing the scanner would change which pair of two is reported (visible) | Narrowed goal changes nothing beyond spec-demanded output | |
+| 5 | skeptic | `WouldMergeIntoOneToken` subsumed? | Not subsumed; stays as the spacing decision with its documented scope | It decides where a space goes; `ParsesAsWritten` only checks a result | Internal | |
+| 6 | skeptic | #877 item 1 replace or back | Back (= decision 1); measured cost in the skeptic handover goes into the PR's Review notes | Replace changes pair choice (visible) | Backing vetoes 0 fixture pairs | |
+| 7 | skeptic | #877 item 2 cache | Keep: one tree-scoped callback deciding every pair with a local map, no shared/static state | Shares nothing; 0/1120 decisions differ | Decision-preserving | |
+| 8 | skeptic | #877 item 3 | Keep: linked `CancellationTokenSource` cancels on bound trip; limit (between callbacks) stated | Test-only | Test-only | |
+| 9 | skeptic | #877 item 4 fixture hygiene | Dropped, except fixtures the run edits anyway; `Closes #877` with the departure stated | ~100 fixtures, no assertion gain, risk of breaking implicit-use members | Test-only | |
+| 10 | skeptic | Follow-up candidate: RH3002-002 receiver list omits `typeof`/interpolated string | Dropped, no issue | Not a defect; the spec's list decides it | Nothing changes | |
 
 ## Follow-up candidates
 
-(none yet)
+(none; the skeptic's one candidate dropped, decision 10)
 
 ## State
 
-- Last step: claim pushed (5bddaf6), draft PR #2036, SDK prepared.
-- Next: skeptic (01).
+- Last step: skeptic 01 (9c406bb): #1603 and #877 proceed narrower, no output questions.
+- Next: test implementer (02).
