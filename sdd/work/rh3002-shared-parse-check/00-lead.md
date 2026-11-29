@@ -39,4 +39,5 @@
 
 - Last step: test implementer 02 (fd9c0ac tests, 331b9b4 handover): #1603 reproduced (8 RH3002 failures, 3 Core deep tests crash the host until the bound lands).
 - Implementer 03 (5f66521 code, cc73b7a handover): all tests green in Debug.
-- Next: cleaner (04).
+- Cleaner 04 (cd165ca): clean, Release 0 warnings.
+- Next: spec checker (05).
