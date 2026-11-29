@@ -39,4 +39,5 @@ None yet.
 - Test implementer `06` done (cd408c0, 889eb54).
 - Implementer `07` done (1bf1118, c5a4fe8).
 - Cleaner `08` clean (6e87112).
-- Next: spec checker `09-spec-checker.md`.
+- Spec checker `09` consistent (aaeca0b).
+- Next: auditor on the repair `10-auditor.md`.
