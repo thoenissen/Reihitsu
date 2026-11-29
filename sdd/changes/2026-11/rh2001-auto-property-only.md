@@ -8,7 +8,7 @@
 
 ## What
 
-RH2001 decided whether a private property is "auto-implemented" by whether the compiler created a backing field for it. Since C# 14, the compiler creates one for every property that uses the `field` keyword, so RH2001 also reported properties whose accessors carry logic of their own, such as `set => field = value * 2;`. It now reports a property that has an expression body or an accessor body only when every accessor adds no logic to reading and writing `field`: an accessor without a body, `get => field;` or `{ return field; }`, `=> field;` as the property's expression body, and `set`/`init` as `=> field = value;` or `{ field = value; }`. Only these forms count, token for token: `field` or `value` in parentheses or behind `!`, and `@value`, are other forms. One accessor that does anything else keeps the whole property from being reported (RH2001-013).
+RH2001 decided whether a private property is "auto-implemented" by whether the compiler created a backing field for it. Since C# 14, the compiler creates one for every property that uses the `field` keyword, so RH2001 also reported properties whose accessors carry logic of their own, such as `set => field = value * 2;`. It now reports a property that has an expression body or an accessor body only when every accessor adds no logic to reading and writing `field`: an accessor without a body, `get => field;` or `{ return field; }`, `=> field;` as the property's expression body, and `set`/`init` as `=> field = value;` or `{ field = value; }`. Only these forms count, token for token: `field` or `value` in parentheses or behind `!` are other forms. The setter's parameter counts however it is spelled, so `@value` and `\u0076alue` are `value`. One accessor that does anything else keeps the whole property from being reported (RH2001-013).
 
 RH2001 exempted only attributes that apply to the property itself, although its rule page exempts every property decorated with attributes. It now exempts a property whose declaration holds any attribute list: on the property with any target, `field:` included, and on any accessor with any target (RH2001-002).
 
@@ -88,7 +88,7 @@ no code fix is offered.
 
 After: not reported.
 
-### 3. `field` or `value` in parentheses, behind `!`, or written `@value`
+### 3. `field` or `value` in parentheses or behind `!`
 
 ```csharp
 class C
@@ -96,8 +96,6 @@ class C
     private int Wrapped { get => (field); set => field = (value); }
 
     private string Forgiven { get => field!; set => field = value; } = "";
-
-    private int Escaped { get => field; set => field = @value; }
 }
 ```
 
@@ -109,8 +107,6 @@ class C
     private int {|RH2001:Wrapped|} { get => (field); set => field = (value); }
 
     private string {|RH2001:Forgiven|} { get => field!; set => field = value; } = "";
-
-    private int {|RH2001:Escaped|} { get => field; set => field = @value; }
 }
 ```
 
@@ -143,14 +139,18 @@ class C
     private int {|RH2001:Plain|} => field;
 
     private int {|RH2001:Mixed|} { get; set => field = value; }
+
+    private int {|RH2001:Escaped|} { get => field; set => field = @value; }
+
+    private int {|RH2001:Unicode|} { get => field; set { field = \u0076alue; } }
 }
 ```
 
-Reported before and after, without a code fix.
+Reported before and after, without a code fix. The setter's parameter written `@value` or `\u0076alue` counts as `value`.
 
 ### 6. The rule page
 
-The description of `documentation/rules/RH2001.md` gains that a property using `field` is flagged when every accessor with a body is written exactly as `get => field;` or `set => field = value;`, or as their block-bodied forms, that an accessor with logic of its own keeps it compliant, that the attribute exemption includes attributes targeting the backing field or an accessor, and that partial properties are exempt.
+The description of `documentation/rules/RH2001.md` gains that a property using `field` is flagged when every accessor with a body is written exactly as `get => field;`, `set => field = value;`, or `init => field = value;`, or as their block-bodied forms, or the property is written as `=> field;`, with `@value` counting as `value`, that an accessor with logic of its own keeps it compliant, that the attribute exemption includes attributes targeting the backing field or an accessor, and that partial properties are exempt.
 
 ## Decisions
 
@@ -164,7 +164,11 @@ Maintainer answer, thoenissen/Reihitsu#1251 Q5 option A (round 7b, 2026-10-20): 
 
 ### Only the exact forms add no logic
 
-Maintainer answer, output question 1 of this run, option A: `get => (field);`, `get => field!;`, and `set => field = @value;` are not reported. Only the forms RH2001-013 lists count as adding no logic — `get => field;`, `{ return field; }`, `set`/`init` as `=> field = value;` or `{ field = value; }`, an accessor without a body, and `=> field;` as the property's expression body. One exact syntactic check decides, and a rare form that stays unreported costs nothing. Seeing through parentheses and `!`, as SHARED-DIAG-005 does for values, was rejected: its `throw`-branch clause would make a guard such as `get => ok ? field : throw …` count as no logic.
+Maintainer answer, output question 1 of this run, option A: `get => (field);` and `get => field!;` are not reported. Only the forms RH2001-013 lists count as adding no logic — `get => field;`, `{ return field; }`, `set`/`init` as `=> field = value;` or `{ field = value; }`, an accessor without a body, and `=> field;` as the property's expression body. One exact syntactic check decides, and a rare form that stays unreported costs nothing. RH2001-013 states this as a departure from SHARED-DIAG-005, which judges an expression in parentheses or behind `!` as the expression inside them: seeing through them was rejected, because SHARED-DIAG-005's `throw`-branch clause would make a guard such as `get => ok ? field : throw …` count as no logic.
+
+### The setter's parameter is compared by its value
+
+Maintainer answer, output question 3 of this run, option B: `set => field = value;`, `set => field = @value;`, and `set => field = \u0076alue;` are all reported, without a code fix. The three bind to the same parameter, and SHARED-DIAG-002 compares a name by its value for every rule, so the spelling of `value` is not a form of its own. Output question 1 also listed `set => field = @value;` as not reported; that cell went against SHARED-DIAG-002, which the question did not name, and this answer replaces it. A field named `value` is reached only as `this.value`, which is another member and keeps the property unreported.
 
 ### A `partial` property is never reported
 
@@ -178,6 +182,7 @@ A property whose accessors only read and write `field` is a rare way to write an
 
 - **Keep reporting every property with a backing field** — rejected: the maintainer decided against it; it reports properties a field cannot replace.
 - **Report no property that has an accessor body** — rejected: `{ get => field; }` and `=> field` add nothing to an auto-implemented property, and the maintainer's answer reports them.
-- **See through parentheses, `!`, and `@value`** — rejected: the maintainer chose the exact forms (output question 1).
+- **See through parentheses and `!`** — rejected: the maintainer chose the exact forms (output question 1).
+- **Compare the setter's parameter by its spelling, so `@value` is not reported** — rejected: it departs from SHARED-DIAG-002, and the maintainer chose to report every spelling (output question 3).
 - **Judge a `partial` property by its implementing part's accessors and report it once on the defining part** — rejected: the maintainer chose to exempt every `partial` property (output question 2).
 - **Exempt only attributes that need property syntax, and move `[field: X]` onto the field as `[X]` in the fix** — rejected: the maintainer chose to exempt every attributed property, as the rule page states.
