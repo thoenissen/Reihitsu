@@ -41,6 +41,7 @@
 | 7 | spec author 03 | Decision 3 widened to a conditional with two `throw` branches | Accept | Same no-value reasoning, compiles | Unreported before and after | e76c587 |
 | 8 | spec author 09 | RH1003 `string u = "a" + name + "b" + d + "c"` reported twice on `main`, once after | Accept | Unchanged RH1003-003 requires one diagnostic per chain | Brings output back to an unchanged requirement | 69c7454 |
 | 9 | spec author 09 | Cast `(string)("a" + d + "b")` | Stays unreported, as on `main` | Answer 3B named implicit uses; keeping `main` | Unchanged output | 69c7454 |
+| 10 | auditor 14 | Hints: O(n²) lookup order in `IsPartOfChain`; no own test for unparenthesized `x + y + d` | Not taken | Not findings; same order as existing walk; RH1003-005 decides it with an existing parenthesized test | No output change | — |
 | 6 | skeptic | RH8501-004 `Why`: mention the trimming analyzer's fix as a second source of `<Pending>`, and the Roslyn version the translation list was read from | Take it (spec author) | Keeps the list's provenance auditable | Spec wording only | e76c587 |
 
 ## Follow-up candidates
@@ -69,3 +70,4 @@
 - Was: Then repair round 1: route answer to spec author (change doc + RH1003-001 coverage), test implementer (test for 'own type not string, converted to string' side, FC-003), implementer if B. Then cleaner, spec checker, auditor (repair only), validator.
 - Note: user-defined type with implicit conversion to string as chain head — rare (decision 4 class); no follow-up.
 - Was: fresh spec author follow-up (03): record answers in change docs' Decisions, amend RH1003 spec for 2A, decisions 3 and 6, set Status Accepted. Then test implementer.
+- Audit 14 (repair, audited head bdec9aa): pass; finding #2 doc-only (stale 'only string flattened' wording in RH1003 change doc l.1, 11, 12, 239 and RH1003.md l.148) → spec author 15, prove with verify-text-only --base bdec9aa. Then validator, then publish.
