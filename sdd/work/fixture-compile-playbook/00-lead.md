@@ -42,4 +42,5 @@ None yet.
 - Spec checker `09` consistent (aaeca0b).
 - Audit 2 (`10-auditor.md`, 3954431): pass with one comment finding (#5, `CodeFixRunCommand` summary). **Audited SHA: d66ebcf.**
 - Cleaner `11` fixed finding #5 (5238515); text-only proof against d66ebcf passes.
-- Next: validator `12-validator.md`.
+- Validator `12` pass (04c52e0).
+- Next: issue manager `13-issue-manager.md` for the two follow-up candidates, then note, delete sdd/work, trigger, publish.
