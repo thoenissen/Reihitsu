@@ -8,6 +8,8 @@ using Microsoft.CodeAnalysis.CSharp.Testing;
 using Microsoft.CodeAnalysis.Testing;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
+using Reihitsu.Analyzer.Test.Base;
+
 namespace Reihitsu.Analyzer.Test.Verifiers;
 
 /// <summary>
@@ -48,7 +50,7 @@ public class CodeFixWarningWaveCheckTests
                {
                    TestCode = source,
                    FixedCode = fixedSource,
-                   ReferenceAssemblies = ReferenceAssemblies.Net.Net90
+                   ReferenceAssemblies = TestReferenceAssemblies.Value
                };
     }
 

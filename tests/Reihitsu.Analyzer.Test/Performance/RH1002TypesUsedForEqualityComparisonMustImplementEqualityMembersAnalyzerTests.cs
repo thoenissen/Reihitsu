@@ -1546,9 +1546,7 @@ public class RH1002TypesUsedForEqualityComparisonMustImplementEqualityMembersAna
                               }
                               """;
 
-        await Verify(source,
-                     test => test.ReferenceAssemblies = Net110ReferenceAssemblies.Value,
-                     Diagnostics(RH1002TypesUsedForEqualityComparisonMustImplementEqualityMembersAnalyzer.DiagnosticId, MessageFormat, 34));
+        await Verify(source, Diagnostics(RH1002TypesUsedForEqualityComparisonMustImplementEqualityMembersAnalyzer.DiagnosticId, MessageFormat, 34));
     }
 
     /// <summary>
@@ -1973,7 +1971,7 @@ public class RH1002TypesUsedForEqualityComparisonMustImplementEqualityMembersAna
                               }
                               """;
 
-        await Verify(source, test => test.ReferenceAssemblies = Net110ReferenceAssemblies.Value);
+        await Verify(source);
     }
 
     /// <summary>
@@ -2019,9 +2017,7 @@ public class RH1002TypesUsedForEqualityComparisonMustImplementEqualityMembersAna
                               }
                               """;
 
-        await Verify(source,
-                     test => test.ReferenceAssemblies = Net110ReferenceAssemblies.Value,
-                     Diagnostics(RH1002TypesUsedForEqualityComparisonMustImplementEqualityMembersAnalyzer.DiagnosticId, MessageFormat, 15));
+        await Verify(source, Diagnostics(RH1002TypesUsedForEqualityComparisonMustImplementEqualityMembersAnalyzer.DiagnosticId, MessageFormat, 15));
     }
 
     /// <summary>

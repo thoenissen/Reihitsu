@@ -110,7 +110,7 @@ public abstract class AnalyzerTestsBase<TAnalyzer>
         var test = new CSharpAnalyzerVerifierTest<TAnalyzer>
                    {
                        TestCode = source,
-                       ReferenceAssemblies = ReferenceAssemblies.Net.Net90
+                       ReferenceAssemblies = TestReferenceAssemblies.Value
                    };
 
         if (expected != null)

@@ -28,7 +28,7 @@ internal static class CompiledAssemblyReference
     /// <returns>A metadata reference to the emitted image</returns>
     internal static async Task<MetadataReference> CreateAsync(string assemblyName, string source)
     {
-        var references = await ReferenceAssemblies.Net.Net90.ResolveAsync(LanguageNames.CSharp, CancellationToken.None).ConfigureAwait(false);
+        var references = await TestReferenceAssemblies.Value.ResolveAsync(LanguageNames.CSharp, CancellationToken.None).ConfigureAwait(false);
         var compilation = CSharpCompilation.Create(assemblyName,
                                                    [CSharpSyntaxTree.ParseText(source, new CSharpParseOptions(LanguageVersion.Latest))],
                                                    references,
