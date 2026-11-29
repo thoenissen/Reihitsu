@@ -30,4 +30,5 @@ None yet.
 ## State
 
 - Last step: implementer (`02-implementer.md`, ce54fdc); continued for decisions 4 and 5 (eb2a4ee).
-- Next: cleaner.
+- Cleaner: clean (4f1be97).
+- Next: spec checker (`04-spec-checker.md`).
