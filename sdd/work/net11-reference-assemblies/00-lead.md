@@ -22,11 +22,13 @@ _None yet._
 | 5 | Audit 1 | Finding 1 (stale union / IsClosedTypeAttribute reasons) | Repair round 2: (a) four union tests re-enable compiler diagnostics, (c) RH7105's in-source `IsClosedTypeAttribute` workaround and its false summaries, (b) `UnionSupport`'s false summary is corrected; removing `UnionSupport` itself (62 files) stays the follow-up of decision 3 | PR-introduced, small, verified green by the auditor; full removal is not a few lines | Test configuration only | - |
 | 6 | Audit 1 | Auditor hint: RH2001 spec says `int` in .NET 9 | No change | Still true for its own example; outside the lane | Spec text unchanged | - |
 | 7 | Audit 2 | Finding 2 (unused `using Microsoft.CodeAnalysis.Testing;` in RH5404 tests) | Repair round 3, routed to the cleaner | PR-introduced, a directive left unused by the repair; the cleaner owns such cleanup | Compiled behavior unchanged | - |
+| 8 | Audit 3 | Finding 3 repeats the class of finding 2 (directives the PR left unused, now in `CompiledAssemblyReference.cs`, RH5307, RH4102, `CodeFixInteractionTests.cs`) | Architecture finding under `findings.md`, *A repeated class*: refuse by the cause, not the cells. The cleaner removes every directive that IDE0005 reports as unused in any file the PR changes and that the PR made unused, checked across the whole PR diff; not a repair round. Enforcing IDE0005 in the test project is a follow-up | The class recurs because nothing enforces it; a whole-diff IDE0005 check ends the loop; project-wide enforcement touches ~183 lines in files outside the PR | Compiled behavior unchanged | - |
 
 ## Follow-up candidates
 
 - Remove `tests/Reihitsu.Analyzer.Test/Base/UnionSupport.cs` and its 62 users now that the .NET 11 reference assemblies declare `UnionAttribute` and `IUnion` (the four union tests and the RH7105 workaround were already cleaned up in this run); also check whether the `CompilerDiagnostics.None` settings next to `UnionSupport` in the RH8030 and RH8108 tests are still needed. Source: `01-implementer.md`, `06-auditor.md`, `07-test-implementer.md`.
 - Share the seven private copies of the trusted-platform-assemblies compilation helper in `tests/Reihitsu.Analyzer.Test` (one policy stated in seven places). Source: `06-auditor.md`.
+- Enforce the unused-using rule (IDE0005) in the build of `tests/Reihitsu.Analyzer.Test`, which has about 183 unused-directive lines today; the class recurred twice in this run because nothing reports it. Source: `13-auditor.md`.
 
 ## State
 
@@ -34,4 +36,5 @@ _None yet._
 - Repair round 1 done; spec checker consistent (ef50ae4).
 - Audit 1 at ef50ae4 against main 9be4ad2: findings (815ab77).
 - Repair round 2 done; audit 2 at 963a1cd: finding 2 (d540347).
-- Repair round 3 (of 3, last): cleaner removes the unused using; then spec checker, auditor (repair only, base 963a1cd), validator.
+- Repair round 3 done; audit 3 at 77fec5e: finding 3, repeated class (71aa16e).
+- Architecture-finding repair (decision 8, no round used): cleaner; then spec checker, auditor (repair only, base 77fec5e), validator.
