@@ -17,36 +17,22 @@ Milestone numbers: 1.7.0 = 15, 1.8.0 = 16, 1.9.0 = 17, 1.10.0 = 18, 1.11.0 = 19,
 
 ## Plan
 
-Open issues (52 + 10 from triage 2026-11-29: #2016 #2021 #2022 #2023 #2024 #2025 #2028 #2029 #2030 #2031): #862 #877 #955 #956 #968 #973 #976 #1278 #1290 #1291 #1295 #1296 #1297 #1298 #1299 #1300 #1338 #1350 #1442 #1446 #1452 #1517 #1519 #1602 #1603 #1636 #1639 #1645 #1646 #1648 #1652 #1653 #1654 #1723 #1785 #1816 #1829 #1830 #1845 #1863 #1867 #1875 #1876 #1889 #1905 #1916 #1927 #1937 #1950 #1959 #1960 #1989.
+Open issues: 46 on milestone 15 (all placed in `inventory/runs-1.7.0-v2.md`, which replaces the old run groups A1b, A3, F1, E, J, AC, L).
 
-New runs (triage 2026-11-29): `/squad #2016` → A1b `/squad #2029 #2028 #2030 #2031`; F1 `/squad #2022 #2023 #2024 #2025` (formatter, one at a time; before AC and L); `/squad #2021`. #2027 → 1.8.0, #2026 → vNext.
+Runs in progress: none.
 
-Runs in progress: none (no open pull requests on 2026-11-28).
-
-Rule applied: `sdd/specs/formatter/line-breaks.md` is shared by every formatter run (and #1291), so formatter runs go one at a time; the refactor issues stay one run (as in the roadmap) instead of the inventory's three.
-
-Start-now set (given 2026-11-28):
-- F0 refactor: `/squad #1517 #1519 #1654 #862 #1937 #1989`
-- A1 equality: `/squad #1290 #1295 #1296 #1297`
-- A2a organization: `/squad #968 #1338` (shares Core ordering/modifier utilities and Organization fix bases with #1845)
-- A2b small widenings: `/squad #973 #1298 #1300 #1350 #1452`
-- A2c RH2001: `/squad #1299`
-- A3 RH3002/RH3003: `/squad #1603 #877 #1278` (#1603 keeps `TokenSeparationUtilities.WouldMergeIntoOneToken`, else it touches LineBreakPhase files)
-- P1 formatter query: `/squad #1816 #1723`
-- A8 RH0001: `/squad #1867`
-- A9 RH2009: `/squad #1916`
-- A7 RH3106: `/squad #1602`
+Start-now set (given 2026-11-29):
+/squad #2016 · /squad #2021 · /squad #1338 · /squad #1299 · /squad #1603 #877 · /squad #1602 · /squad #1867 · /squad #1916 · /squad #1816 #1723 · /squad #2023 #2025 · /squad #2024 · /squad #1960 · /squad #1645 · /squad #1652 · /squad #1653
 
 After-merge list:
-- after P1 → `/squad #976`; after #976 → `/squad #1950` (Home.razor, PlaygroundFormatter.cs)
-- after F0 → E `/squad #1636 #1785 #1446 #1959 #1960`
-- after E and A2a → `/squad #1845`
-- after E → J `/squad #1639 #1645 #1646 #1648 #1652 #1927 #1875 #1876 #1905 #955` (#955 part 1 only)
-- after J → AC `/squad #1829 #1830 #1863 #1653`
-- after AC → L `/squad #956 #1889 #1442` (#1442 whole, item 15 included)
-- after L → `/squad #1291` (only FMT-BREAK-018/-021 left)
+- #2016 → #2029 → (#2028, #2030 in parallel); #2030 → #2031
+- #1603 #877 → #1278
+- #1338 → #1845
+- #1816 #1723 → #976 and #2022; #976 → #1950
+- `line-breaks.md` chain, one at a time: after #2023 #2025, #1960, #2024 → #1785 #1636 → #955 → #1927 → #1648 #1863 → #1646 → #1639 → #1905 → #1875 #1876 → #1829 → #1830 (also after #2024) → #1291 → #1442 → #1889 → #956
+- #1785 #1636 and #1960 → #1446 #1959 (off `line-breaks.md`, parallel to the chain)
 
-Premise notes for the runs (from the inventories): Before blocks of #1639 #1646 #1863 #1905 #1927 are stale since FMT-INDENT-034 (today = their option B); #1648, #1876, #955 partly shipped; #1829's option A is today's output (spec statement only); #1300 drop the fix clause (RH2002 has no fix); #1298 `const string E = ""` already reported; #1867 option A is cheap (`Utf8JsonReader` sees duplicate keys); #1291 struct-equality part done. Posted as comments (3A).
+Watch: #1442 may need a split by item; if #1863 is owned by `PropertyLayoutLineBreakRewriter` alone, run it alone before #1830.
 
 ## Coordinator command changes (collected; applied in one pull request to `main` at `finish`)
 
@@ -58,6 +44,7 @@ Premise notes for the runs (from the inventories): Before blocks of #1639 #1646 
 
 ## Status
 
+Status 2026-11-29 (d): batch answered — new plan (one lane, one mechanism, ≤3 issues per run); 16 runs start now.
 Status 2026-11-29 (c): batch started — no merges since (b), no runs in progress; re-planning every unstarted 1.7.0 run under the stricter grouping rule (inventory `runs-1.7.0-v2.md`).
 Status 2026-11-29 (b): triage applied — milestones/labels set on 12 issues, decision comments on #2021 #2026 #2028 #2030 #2031; command change collected: triage asks placements only.
 Status 2026-11-29 (a): triage of 14 issues without a milestone (inventory `inventory/triage-2026-11-29.md`); asked 1 (placements: 1.7.0 new run A1b `#2029 #2028 #2030 #2031` after `#2016`, new formatter run F1 `#2022 #2023 #2024 #2025` before AC and L, own runs `#2021` and `#2016`; #2027 → 1.8.0; #2026 → vNext; #2015 and #1982 stay without a milestone; 1A apply, 1B change rows), output questions 2 (#2031: 2A as today, 2B look through), 3 (#2030: 3A not reported, 3B as today), 4 (#2028: 4A reported, 4B as today), 5 (#2021: 5A keep static, 5B as today), 6 (#2026: 6A new rule, 6B not reported); recommended 1A, 2A, 3A, 4A, 5A, 6A.
@@ -69,4 +56,4 @@ Status 2026-11-28 (k, 1.6.0): finished 1.6.0, notes given.
 
 ## Next
 
-Wait for merges (at `finish`: open the pull request with the collected coordinator command changes); the maintainer runs `/coordinator batch` when new runs are needed.
+Wait for merges; on the maintainer's report run `/coordinator batch` against the after-merge list. At `finish`: open the pull request with the collected coordinator command changes.
