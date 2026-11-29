@@ -38,6 +38,8 @@
 | 4 | skeptic | F1: user-defined `+` returning `string` still flattened by RH1003 | Drop, no follow-up | Rare input class (user-defined string operator), `sdd/policy.md` Code-fix coverage / Follow-ups | Unchanged output | — |
 | 5 | skeptic | F3: SHARED-DIAG-005 transparency exists as two differing copies (RH1001, EqualityComparerArgumentUtilities); #1298 would add a third | Narrow fix in this run; unification is a follow-up | Unifying the differing copies would change RH1001/RH1002 output and lies outside the run's components | The run's own output is decided by its spec; RH1001/RH1002 unchanged | pending |
 | 7 | spec author 03 | Decision 3 widened to a conditional with two `throw` branches | Accept | Same no-value reasoning, compiles | Unreported before and after | e76c587 |
+| 8 | spec author 09 | RH1003 `string u = "a" + name + "b" + d + "c"` reported twice on `main`, once after | Accept | Unchanged RH1003-003 requires one diagnostic per chain | Brings output back to an unchanged requirement | 69c7454 |
+| 9 | spec author 09 | Cast `(string)("a" + d + "b")` | Stays unreported, as on `main` | Answer 3B named implicit uses; keeping `main` | Unchanged output | 69c7454 |
 | 6 | skeptic | RH8501-004 `Why`: mention the trimming analyzer's fix as a second source of `<Pending>`, and the Roslyn version the translation list was read from | Take it (spec author) | Keeps the list's provenance auditable | Spec wording only | e76c587 |
 
 ## Follow-up candidates
@@ -61,6 +63,7 @@
 - Done: spec checker 07 (a12fc0a): consistent, no findings. main not ahead; build green.
 - Done: auditor 08 (791e627) on audited head 7d61cac: #973 one high finding (undecided output: `dynamic`-typed chains converted to `string` no longer reported / span moves, since IsStringExpression now reads Type only); others pass.
 - Done: output question 10 answered B (answer 3).
+- Spec author 09 done (69c7454). Output question 11 asked at once (blocks a test): `string w = d + (x + y);` (A not reported / B reported as on main).
 - Repair round 1 (in progress): spec author 09 → test implementer 10 → implementer 11 → cleaner → spec checker → auditor (repair only) → validator.
 - Was: Then repair round 1: route answer to spec author (change doc + RH1003-001 coverage), test implementer (test for 'own type not string, converted to string' side, FC-003), implementer if B. Then cleaner, spec checker, auditor (repair only), validator.
 - Note: user-defined type with implicit conversion to string as chain head — rare (decision 4 class); no follow-up.
