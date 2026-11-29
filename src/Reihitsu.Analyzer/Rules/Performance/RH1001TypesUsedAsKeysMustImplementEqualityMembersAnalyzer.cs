@@ -174,9 +174,16 @@ public class RH1001TypesUsedAsKeysMustImplementEqualityMembersAnalyzer : StructE
 
             case ConditionalExpressionSyntax conditional:
                 {
-                    ExpressionSyntax[] branches = semanticModel.GetConstantValue(conditional.Condition) is { HasValue: true, Value: bool conditionValue }
-                                                      ? [conditionValue ? conditional.WhenTrue : conditional.WhenFalse]
-                                                      : [conditional.WhenTrue, conditional.WhenFalse];
+                    ExpressionSyntax[] branches;
+
+                    if (semanticModel.GetConstantValue(conditional.Condition) is { HasValue: true, Value: bool conditionValue })
+                    {
+                        branches = [conditionValue ? conditional.WhenTrue : conditional.WhenFalse];
+                    }
+                    else
+                    {
+                        branches = [conditional.WhenTrue, conditional.WhenFalse];
+                    }
 
                     return EqualityComparerArgumentUtilities.DoValueBranchesSatisfy(branches, static branch => branch, branch => HasExplicitEqualityComparerInitializer(semanticModel, branch, expectedType));
                 }
