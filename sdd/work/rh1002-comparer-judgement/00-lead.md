@@ -30,11 +30,15 @@ Blocker thoenissen/Reihitsu#1260 is closed (merged as #1359), so SHARED-DIAG-005
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | spec author 02 | One change doc per issue or grouped by cause? | Three docs grouped by cause (#1290+#1297, #1295, #1296) | several-issues.md allows one doc for issues sharing a cause | change-doc structure is internal | 47fb9c2 |
+| 2 | spec author 02 | Does a type parameter constrained to another reference-type type parameter count as a reference type for `default(T)`? | Yes | follows the maintainer's answer 2/Q4 ("known to be a reference type"); keeps today's report | covered by answer 2/Q4 | 47fb9c2 |
+| 3 | spec author 02 | Leave a `switch` whose arms all throw and `??` with a `throw` right operand unspecified | Accept | no issue names them; rare shapes | no output changes for them | 47fb9c2 |
+| 4 | spec author 02 | Spawn a fresh spec author for the full draft instead of continuing | Fresh | first agent's context growth 128k with a cold cache (above the ~50k threshold) | process only | — |
 
 ## Follow-up candidates
 
-(none yet)
+- RH1002 reports `ToImmutableHashSet`/`ToImmutableDictionary` called on a builder, which keeps the builder's own comparer — a false positive when the builder was created with a custom comparer (02-spec-author, Follow-up candidates; pre-existing, outside the run's issues).
 
 ## Open worklist / next step
 
-- Spec author (01, de01edb) handed over a shape question. Asked batch 1 (Q1–Q3 from 01 plus Q4 default(T) constraints and Q5 recursive Nullable/tuple, from its internal choices, as neighbours). Answers in (2). Next: spec author full draft.
+- Spec author (01, de01edb) handed over a shape question. Asked batch 1 (Q1–Q3 from 01 plus Q4 default(T) constraints and Q5 recursive Nullable/tuple, from its internal choices, as neighbours). Spec author 02 (47fb9c2): change doc written, no output questions. Next: skeptic.
