@@ -48,4 +48,5 @@
 - Repair round 1 worklist: test implementer 07 (tests for finding 1 shapes; finding 2), then implementer 08 (finding 1 refusal; finding 3), cleaner 09, spec checker 10, auditor 11 on the repair only, then validator.
 - Test implementer 07 (ea14f26, 9b32af0): 3 failing tests for finding 1, helper fixed.
 - Implementer 08 (ae7a638, caf8ae1): findings 1 and 3 fixed, 284 RH3002 green.
-- Next: cleaner 09.
+- Cleaner 09 (87f529a): clean.
+- Next: spec checker 10.
