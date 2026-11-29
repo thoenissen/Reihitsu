@@ -108,3 +108,11 @@ No change in this round.
 - `scripts/test.sh --project architecture`: 281 passed.
 - Fixtures: `/tmp/claude-0/-home-user-Reihitsu/053b13c2-8d7a-57e0-96ab-80d0ea3e48f9/scratchpad/fx09/` and `/tmp/claude-0/-home-user-Reihitsu/053b13c2-8d7a-57e0-96ab-80d0ea3e48f9/scratchpad/fx09b/`.
 - `main` worktree for the harness: `/tmp/claude-0/-home-user-Reihitsu/053b13c2-8d7a-57e0-96ab-80d0ea3e48f9/scratchpad/mainwt` (detached at af11578).
+
+## Addendum — answer 4 (Q11)
+
+The maintainer answered Q11 with A (`00-lead.md`, answer 4, head a59aeb1). The spec was already written on A. I made three edits:
+
+- **Change doc:** a new Decision, "A non-`string` addition stays one part inside a `dynamic` chain". A new visible-output block shows that `main` reports both `w` and `z`, and that after the change `w` is not reported and `z` still is.
+- **Spec:** RH1003-005 gains an example with `string w = d + (x + y);`, not reported, and `string z = {|RH1003:d + (x + y) + "a"|};`, reported. Tests derive from this example as well.
+- **Fixture check:** `fx09c/q.cs` compiles (`scripts/compile-fixture.sh`). On `main`, the harness reports both lines.

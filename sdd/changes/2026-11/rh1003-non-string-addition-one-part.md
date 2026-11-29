@@ -158,6 +158,45 @@ After: the same, except that `u` is reported once, on the whole chain:
         string u = {|RH1003:"a" + name + "b" + d + "c"|};
 ```
 
+An `int` addition inside a `dynamic` chain used as a `string` is one part (answer 4):
+
+```csharp
+class C
+{
+    void M(dynamic d, int x, int y)
+    {
+        string w = d + (x + y);
+        string z = d + (x + y) + "a";
+    }
+}
+```
+
+Before (`main`):
+
+```csharp
+class C
+{
+    void M(dynamic d, int x, int y)
+    {
+        string w = {|RH1003:d + (x + y)|};
+        string z = {|RH1003:d + (x + y) + "a"|};
+    }
+}
+```
+
+After: `w` is not reported, and `z` stays reported:
+
+```csharp
+class C
+{
+    void M(dynamic d, int x, int y)
+    {
+        string w = d + (x + y);
+        string z = {|RH1003:d + (x + y) + "a"|};
+    }
+}
+```
+
 Unchanged on both sides: a `dynamic` chain converted to `dynamic` or `object`, or cast explicitly, is not reported, and the `string` sub-chain of `p` heads a chain of its own:
 
 ```csharp
@@ -190,6 +229,10 @@ Decided by the maintainer in this run (answer 2A of the output-question batch, t
 Decided by the maintainer in this run (answer 3, output question 10, option B, after the audit found that judging the head by its own type alone dropped these chains): `string s = "a" + d + "b"`, `string t = "a" + name + "b" + d` (the whole chain), and `return "Hello " + d + "!"` in a method returning `string` are reported as whole chains; `dynamic x = "a" + d + "b"` and `object o = "a" + d + "b"` stay unreported, and the cases of answer 2A are unchanged. RH1003-001 therefore has two head conditions: the own type is `string`, whatever the chain is converted to (2A), or the own type is not `string` and the converted type is `string` (B). Within such a chain, a nested `dynamic` addition is flattened, as `main` did; a nested addition of another type stays one part (RH1003-005, answer 1A). An explicit cast `(string)(…)` gives the addition no converted type of `string`, so a cast `dynamic` chain stays unreported, as on `main`. `main`'s second diagnostic on a `string` sub-chain under a `dynamic` addition is dropped, because RH1003-003 already allows one diagnostic per chain.
 
 The second head condition also covers an addition of a user-defined type with an implicit conversion to `string`; its nested additions of that type are one part (RH1003-005), so `string s = foo + "a" + name`, reported on `main`, is not reported. That belongs to the user-defined-operator class the lead ruled rare (decision 4 of the run) and is not tested.
+
+### A non-`string` addition stays one part inside a `dynamic` chain
+
+Decided by the maintainer in this run (answer 4, output question 11, option A): answers 1A and 3B both bore on `string w = d + (x + y);` (`d` `dynamic`, `x` and `y` `int`), which `main` reports. RH1003-005 holds inside a `dynamic` chain too: `x + y` is computed first and adds one value, so `w` has two parts and is not reported, and `string z = d + (x + y) + "a";` has three parts and stays reported. Only a nested addition whose own type is `string` or `dynamic` is flattened.
 
 ### A requirement of its own
 
