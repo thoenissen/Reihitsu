@@ -49,4 +49,5 @@
 - Test implementer 07 (ea14f26, 9b32af0): 3 failing tests for finding 1, helper fixed.
 - Implementer 08 (ae7a638, caf8ae1): findings 1 and 3 fixed, 284 RH3002 green.
 - Cleaner 09 (87f529a): clean.
-- Next: spec checker 10.
+- Spec checker 10 (70a6e3c): consistent.
+- Next: auditor 11 on the repair only.
