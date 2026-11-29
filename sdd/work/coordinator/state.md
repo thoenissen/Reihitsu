@@ -7,6 +7,8 @@ Milestone numbers: 1.7.0 = 15, 1.8.0 = 16, 1.9.0 = 17, 1.10.0 = 18, 1.11.0 = 19,
 
 ## Decisions
 
+- 2026-11-29 · triage: 1A placements applied; #2031 A (no look-through), #2030 A (not reported), #2028 A (reported), #2021 A (keep `static`), #2026 A (new rule, vNext); #2015 and #1982 stay without a milestone.
+- 2026-11-29 · triage asks placements only; output questions and premise checks belong to the squad runs (see command changes).
 - 2026-11-28 · #1645 #1652 #1653: no close by the coordinator; they go into their runs (#1645 #1652 → joins run, #1653 → accessor run), and the squad verifies, pins with a test, or closes.
 - 2026-11-28 · #1602: narrowed to "never reported" for an anonymous method in an implicitly typed array whose other elements give no delegate type; own run.
 - 2026-11-28 · premise notes posted as comments on #955 #1291 #1298 #1300 #1639 #1645 #1646 #1648 #1652 #1653 #1829 #1863 #1867 #1876 #1905 #1927.
@@ -14,7 +16,9 @@ Milestone numbers: 1.7.0 = 15, 1.8.0 = 16, 1.9.0 = 17, 1.10.0 = 18, 1.11.0 = 19,
 
 ## Plan
 
-Open issues (52): #862 #877 #955 #956 #968 #973 #976 #1278 #1290 #1291 #1295 #1296 #1297 #1298 #1299 #1300 #1338 #1350 #1442 #1446 #1452 #1517 #1519 #1602 #1603 #1636 #1639 #1645 #1646 #1648 #1652 #1653 #1654 #1723 #1785 #1816 #1829 #1830 #1845 #1863 #1867 #1875 #1876 #1889 #1905 #1916 #1927 #1937 #1950 #1959 #1960 #1989.
+Open issues (52 + 10 from triage 2026-11-29: #2016 #2021 #2022 #2023 #2024 #2025 #2028 #2029 #2030 #2031): #862 #877 #955 #956 #968 #973 #976 #1278 #1290 #1291 #1295 #1296 #1297 #1298 #1299 #1300 #1338 #1350 #1442 #1446 #1452 #1517 #1519 #1602 #1603 #1636 #1639 #1645 #1646 #1648 #1652 #1653 #1654 #1723 #1785 #1816 #1829 #1830 #1845 #1863 #1867 #1875 #1876 #1889 #1905 #1916 #1927 #1937 #1950 #1959 #1960 #1989.
+
+New runs (triage 2026-11-29): `/squad #2016` → A1b `/squad #2029 #2028 #2030 #2031`; F1 `/squad #2022 #2023 #2024 #2025` (formatter, one at a time; before AC and L); `/squad #2021`. #2027 → 1.8.0, #2026 → vNext.
 
 Runs in progress: none (no open pull requests on 2026-11-28).
 
@@ -47,10 +51,12 @@ Premise notes for the runs (from the inventories): Before blocks of #1639 #1646 
 
 - Section 4 step 5 and section 2 step 4: the answer shows only the start-now set; drop the after-merge list from the answer (it stays in `Plan`).
 - Section 4 step 3 and section 3 step 2: the coordinator does no premise or reachability checks of its own and decides no closes; it plans order and file conflicts only. Premise checks, pinning tests, and closes belong to the squad runs.
+- Section 3 (`triage`): ask only the placement question; do not pose the output questions issues carry — the squad run asks them. Inventories for triage report placement and file sets only.
 - Delegation (section 1): planning agents report file sets and dependencies, not verdicts on issues.
 
 ## Status
 
+Status 2026-11-29 (b): triage applied — milestones/labels set on 12 issues, decision comments on #2021 #2026 #2028 #2030 #2031; command change collected: triage asks placements only.
 Status 2026-11-29 (a): triage of 14 issues without a milestone (inventory `inventory/triage-2026-11-29.md`); asked 1 (placements: 1.7.0 new run A1b `#2029 #2028 #2030 #2031` after `#2016`, new formatter run F1 `#2022 #2023 #2024 #2025` before AC and L, own runs `#2021` and `#2016`; #2027 → 1.8.0; #2026 → vNext; #2015 and #1982 stay without a milestone; 1A apply, 1B change rows), output questions 2 (#2031: 2A as today, 2B look through), 3 (#2030: 3A not reported, 3B as today), 4 (#2028: 4A reported, 4B as today), 5 (#2021: 5A keep static, 5B as today), 6 (#2026: 6A new rule, 6B not reported); recommended 1A, 2A, 3A, 4A, 5A, 6A.
 Status 2026-11-28 (d): coordinator command changes collected for `finish`.
 Status 2026-11-28 (c): answers applied (1: squads check, 2A, 3A); #1602 comment and 16 premise comments posted; `/squad #1602` added to the start-now set.
@@ -60,4 +66,4 @@ Status 2026-11-28 (k, 1.6.0): finished 1.6.0, notes given.
 
 ## Next
 
-Apply the maintainer's answer to the triage question (Status 2026-11-29 (a)): milestones and labels (#2016 gets `analyzer`), one comment per decided issue, `Decisions`, and the new runs A1b/F1/#2021/#2016 in `Plan`. Then wait for merges; `/coordinator batch` for new runs.
+Wait for merges (at `finish`: open the pull request with the collected coordinator command changes); the maintainer runs `/coordinator batch` when new runs are needed.
