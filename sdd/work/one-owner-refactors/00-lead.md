@@ -49,6 +49,10 @@ Roles: spec author (clarification only: the issues ask the specs to state the si
 | 13 | Skeptic | Sequencing of shared files (#1517/#1937 `LineBreakInitializerRewriter`, #1654/#1989 `IsOwnedGap`, #1519/#862 `AccessorListLayout`/`LineBreakDetection`) | One implementer agent for the whole run in the shared tree; no parallel worktrees | Avoid conflicts | – | – |
 | 14 | Test implementer | Keep the rewriter-level ownership tests for #1654/#1989 (`ListElementInteriorJoinOwnershipTests`) beyond decision 11 | Keep | A pipeline test cannot tell which rewriter joins a gap; the one-owner sentences of FMT-BREAK-016/041 back the assertion; asserted output is internal (single rewriter) | Rewriter-alone output is internal | 1d61757 |
 | 15 | Test implementer | `/** c */` behind `M();` with documentation comments not parsed, FMT-BREAK-029 untested | Not a follow-up; noted for the auditor only | The test implementer states it is not a defect; FMT-BREAK-029 leaves the leading-whitespace case undecided | – | – |
+| 16 | Implementer | #862 home of the helper: `SyntaxNodeUtilities.IsAutoPropertyAccessorList`/`IsAccessorWithoutBody` in Core, `ConditionalGroupUnitUtilities.IsWithoutBody` moved there | Accept | The issue's goal names Core; Core already shipped in the analyzer package; no assembly is a public API | Behavior byte-identical (tests unchanged) | 5e508e3 |
+| 17 | Implementer | Keep `LineBreakDetection.IsAutoPropertyAccessorList` as a one-line forwarder | Accept | It holds no copy of the predicate; existing `LineBreakDetectionTests` call it | – | 5e508e3 |
+| 18 | Implementer | #1654: `IsOwnedGap` excludes every equals-value `=` gap, not only parameter defaults | Accept | Matches the owner's reach (`LineBreakAssignmentRewriter`); inside a list element only a parameter default reaches it | Output unchanged | 5e508e3 |
+| 19 | Implementer | #1519: `VisitAccessorList` kept for event lists (split instead of deleted) | Accept | `EventAccessorListTargetGetsItsBracesPlaced` pins node-level event-list placement | Output unchanged | 5e508e3 |
 
 ## Follow-up candidates
 
@@ -66,4 +70,5 @@ Roles: spec author (clarification only: the issues ask the specs to state the si
 - Done: spec author (01-spec-author.md, 81353a7).
 - Done: skeptic (02-skeptic.md, 6be09c4); all six proceed, no output questions.
 - Done: test implementer (03-test-implementer.md, 1d61757); 29 intended failures (13 #1517, 6 #1654, 10 #1989).
-- Next: implementer.
+- Done: implementer (04-implementer.md, 5e508e3 + b6cfdc7); all tests pass.
+- Next: cleaner, then spec-author status-only follow-up (change doc Accepted; also FMT-INDENT-025 code owners row is for the spec checker to check), spec checker.
