@@ -26,8 +26,11 @@
 #
 # A response's context is its whole prompt: input + cache read + cache write. Every spawn carries the context of its
 # first and of its latest response, over all its prompts and tiers, and the growth between them, which the lead's
-# continue-or-spawn rule (squad/lead.md, section 4) reads as the agent's size; the Markdown table shows the growth
-# in a "Context growth" column, repeated on each tier row of a spawn.
+# continue-or-spawn rule (squad/lead.md, section 4) reads as the agent's size; the Markdown table shows the first
+# context and the growth in a "First context" and a "Context growth" column, repeated on each tier row of a spawn.
+#
+# Cache writes are recorded by lifetime: the Markdown table shows the whole cache write and its 5-minute and 1-hour
+# parts in the columns "Cache write", "Cache write 5m", and "Cache write 1h", per spawn, per tier, and in the total.
 #
 # Output is Markdown by default; --json prints every field the transcripts hold (cache writes split
 # by lifetime, thinking tokens, web search and fetch requests, effort levels, first and last message), and per
@@ -197,7 +200,9 @@ report="$(printf '%s' "$rows" | jq --arg session "$(basename "${main_file%.jsonl
         output_tokens: (map(.output_tokens) | add),
         thinking_tokens: (map(.thinking_tokens) | add),
         cache_read_tokens: (map(.cache_read_tokens) | add),
-        cache_write_tokens: (map(.cache_write_tokens) | add)
+        cache_write_tokens: (map(.cache_write_tokens) | add),
+        cache_write_5m_tokens: (map(.cache_write_5m_tokens) | add),
+        cache_write_1h_tokens: (map(.cache_write_1h_tokens) | add)
       })),
       total: {
         responses: ($spawns | sum(.responses)),
@@ -205,7 +210,9 @@ report="$(printf '%s' "$rows" | jq --arg session "$(basename "${main_file%.jsonl
         output_tokens: ($spawns | sum(.output_tokens)),
         thinking_tokens: ($spawns | sum(.thinking_tokens)),
         cache_read_tokens: ($spawns | sum(.cache_read_tokens)),
-        cache_write_tokens: ($spawns | sum(.cache_write_tokens))
+        cache_write_tokens: ($spawns | sum(.cache_write_tokens)),
+        cache_write_5m_tokens: ($spawns | sum(.cache_write_5m_tokens)),
+        cache_write_1h_tokens: ($spawns | sum(.cache_write_1h_tokens))
       }
     }')"
 
@@ -216,17 +223,17 @@ fi
 
 printf '%s' "$report" | jq -r '
   def n: if type == "number" and . < 0 then "-" + (-. | n) else tostring | [match("\\d"; "g").string] | reverse | [range(0; length; 3) as $i | .[$i:$i+3] | reverse | join("")] | reverse | join(".") end;
-  def cols: "| \(.responses | n) | \(.input_tokens | n) | \(.output_tokens | n) | \(.thinking_tokens | n) | \(.cache_read_tokens | n) | \(.cache_write_tokens | n) |";
+  def cols: "| \(.responses | n) | \(.input_tokens | n) | \(.output_tokens | n) | \(.thinking_tokens | n) | \(.cache_read_tokens | n) | \(.cache_write_tokens | n) | \(.cache_write_5m_tokens | n) | \(.cache_write_1h_tokens | n) |";
   "## Usage",
   "",
   "Session `\(.session)`. Responses counted once per message id. Models are named by tier (large, medium, small), as `.claude/agents/README.md` assigns them. Prices are not applied; compute a cost from the tokens and the tier.",
   "",
-  "| Agent | Spawn | Agent ID | Description | Tier | Effort | Prompts | Responses | Input | Output | of which thinking | Cache read | Cache write | Context growth |",
-  "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|",
-  (.spawns[] as $s | $s.models[] | "| \($s.agent) | \($s.spawn) | \($s.agent_id // "-") | \($s.description // "-") | \(.model) | \(.efforts | join(", ") | if . == "" then "-" else . end) | \($s.turns | length) \(cols) \($s.context_growth_tokens | if . == null then "-" else n end) |"),
+  "| Agent | Spawn | Agent ID | Description | Tier | Effort | Prompts | Responses | Input | Output | of which thinking | Cache read | Cache write | Cache write 5m | Cache write 1h | First context | Context growth |",
+  "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|",
+  (.spawns[] as $s | $s.models[] | "| \($s.agent) | \($s.spawn) | \($s.agent_id // "-") | \($s.description // "-") | \(.model) | \(.efforts | join(", ") | if . == "" then "-" else . end) | \($s.turns | length) \(cols) \($s.first_context_tokens | if . == null then "-" else n end) | \($s.context_growth_tokens | if . == null then "-" else n end) |"),
   "",
-  "| Tier | Responses | Input | Output | of which thinking | Cache read | Cache write |",
-  "|---|---|---|---|---|---|---|",
+  "| Tier | Responses | Input | Output | of which thinking | Cache read | Cache write | Cache write 5m | Cache write 1h |",
+  "|---|---|---|---|---|---|---|---|---|",
   (.by_model[] | "| \(.model) \(cols)"),
   "| **Total** \(.total | cols)"
 '
