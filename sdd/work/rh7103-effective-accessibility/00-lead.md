@@ -32,4 +32,5 @@
 ## Worklist / next step
 
 - 01 spec author: shape question (3 output questions). Batch 1 answered 1A, 2A, 3A.
-- Next: spec author (continued) writes the full draft: change doc, spec diff, rule pages → 02 handover; then skeptic.
+- 02 spec author: spec written (fc66801). Lane check after 02: confirmed behavior-change. Open output question for batch 2 (before test implementer): RH7103 static explicit implementation after an instance explicit implementation (02 handover; corrects the 'as today' premise of 3A). Also list for batch 2: RH7103 loses the diagnostic for a static member without modifier after an explicit implementation; rule pages RH7102/7103/7109 gain a default-accessibility sentence.
+- Next: skeptic (03), fresh. Then batch 2, then test implementer.
