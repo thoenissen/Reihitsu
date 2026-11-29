@@ -27,6 +27,7 @@
 | 2 | Spec author | Judge "no logic" from accessor syntax only | Accepted | Cheap syntactic check per policy | Internal mechanism; visible boundary is asked as output question 1 | c24faf4 || 3 | Skeptic | Partial properties: follow-up or in-run question | Ask in this run as output question 2 (shape); removed from follow-up candidates | The run's new check decides partial outcomes either way | Visible part is asked | — |
 | 4 | Skeptic | Change doc wording "auto-property" vs maintainer's "field" | Use the maintainer's wording; no input differs | Skeptic found no differing output | No output differs | — |
 | 5 | Spec author | Accept the change doc | Accepted, with amendments for 1A and 2A | Skeptic ran, maintainer answered | Visible changes answered by maintainer | — |
+| 6 | Spec author | Keep the partial-exemption paragraph on the rule page despite create-rule-doc's guidance | Keep | The page already lists its exemptions (maintainer's Q5 relies on that); 2A is a new exemption of the same kind | Content follows the maintainer's answer 2A | 353f84d |
 
 ## Follow-up candidates
 
@@ -44,4 +45,5 @@
 - Last step finished: spec author (01, change doc written, c24faf4)
 - Last: skeptic (02, proceed, 55a6abc)
 - Batch 1 answered (1A, 2A)
-- Next: fresh spec author amends spec/change doc/rule page for 1A, 2A, maintainer's wording, sets Status: Accepted; then test implementer
+- Spec author amendment done (03, 353f84d, Status: Accepted)
+- Next: test implementer
