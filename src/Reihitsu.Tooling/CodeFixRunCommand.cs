@@ -87,6 +87,60 @@ public static class CodeFixRunCommand
     }
 
     /// <summary>
+    /// Parses the value of the <c>--lang-version</c> option, which is always the argument behind it, and resolves it as
+    /// <c>reihitsu-format</c> does. This is the one parser of the option for every command in this assembly; each caller
+    /// prefixes the error with its own command name
+    /// </summary>
+    /// <param name="args">Complete argument array</param>
+    /// <param name="argumentIndex">Index of the option value</param>
+    /// <param name="specified">Whether the option was already given; set once it is parsed</param>
+    /// <param name="languageVersion">The resolved language version when the option is valid</param>
+    /// <param name="exceedingLanguageVersion">The option's value when it names a version newer than the newest supported one; otherwise, <see langword="null"/></param>
+    /// <param name="error">Argument error when parsing fails</param>
+    /// <returns><see langword="true"/> when the option is valid; otherwise, <see langword="false"/></returns>
+    internal static bool TryParseLanguageVersion(string[] args,
+                                                 ref int argumentIndex,
+                                                 ref bool specified,
+                                                 out LanguageVersion languageVersion,
+                                                 out string exceedingLanguageVersion,
+                                                 out string error)
+    {
+        languageVersion = LanguageVersionResolver.MaxSupportedLanguageVersion;
+        exceedingLanguageVersion = null;
+        error = null;
+
+        if (specified)
+        {
+            error = "--lang-version may only be specified once.";
+
+            return false;
+        }
+
+        // LanguageVersionFacts.TryParse would accept a missing value as the default version, which is why it never sees one.
+        if (argumentIndex >= args.Length)
+        {
+            error = "missing value for --lang-version.";
+
+            return false;
+        }
+
+        var value = args[argumentIndex++];
+
+        if (LanguageVersionFacts.TryParse(value, out var requestedVersion) == false)
+        {
+            error = $"invalid value for --lang-version: '{value}'. Expected a C# language version such as 12, 12.0, latest, or preview.";
+
+            return false;
+        }
+
+        languageVersion = LanguageVersionResolver.Resolve(requestedVersion);
+        exceedingLanguageVersion = LanguageVersionResolver.ExceedsMaximum(requestedVersion) ? value : null;
+        specified = true;
+
+        return true;
+    }
+
+    /// <summary>
     /// Validates the fixture run and executes every line-ending arm
     /// </summary>
     /// <param name="diagnosticId">Diagnostic ID whose code fix is exercised</param>
@@ -402,7 +456,15 @@ public static class CodeFixRunCommand
 
         if (state.PositionalOnly == false && argument == "--lang-version")
         {
-            return TryParseLanguageVersion(args, ref argumentIndex, ref options, ref state, out error);
+            if (TryParseLanguageVersion(args, ref argumentIndex, ref state.LanguageVersionSpecified, out var languageVersion, out var exceedingLanguageVersion, out error) == false)
+            {
+                return false;
+            }
+
+            options.LanguageVersion = languageVersion;
+            options.ExceedingLanguageVersion = exceedingLanguageVersion;
+
+            return true;
         }
 
         if (state.PositionalOnly == false && argument.StartsWith('-'))
@@ -449,55 +511,6 @@ public static class CodeFixRunCommand
         }
 
         state.IterationsSpecified = true;
-
-        return true;
-    }
-
-    /// <summary>
-    /// Parses the value of the <c>--lang-version</c> option, which is always the argument behind it, and resolves it as
-    /// <c>reihitsu-format</c> does
-    /// </summary>
-    /// <param name="args">Complete argument array</param>
-    /// <param name="argumentIndex">Index of the option value</param>
-    /// <param name="options">Parsed options that receive the resolved language version and the value when it names a version newer than the newest supported one</param>
-    /// <param name="state">Mutable option parsing state</param>
-    /// <param name="error">Argument error when parsing fails</param>
-    /// <returns><see langword="true"/> when the option is valid; otherwise, <see langword="false"/></returns>
-    private static bool TryParseLanguageVersion(string[] args,
-                                                ref int argumentIndex,
-                                                ref (int MaximumIterations, LanguageVersion LanguageVersion, string ExceedingLanguageVersion) options,
-                                                ref (bool IterationsSpecified, bool LanguageVersionSpecified, bool PositionalOnly, bool ShowHelp) state,
-                                                out string error)
-    {
-        error = null;
-
-        if (state.LanguageVersionSpecified)
-        {
-            error = "--lang-version may only be specified once.";
-
-            return false;
-        }
-
-        // LanguageVersionFacts.TryParse would accept a missing value as the default version, which is why it never sees one.
-        if (argumentIndex >= args.Length)
-        {
-            error = "missing value for --lang-version.";
-
-            return false;
-        }
-
-        var value = args[argumentIndex++];
-
-        if (LanguageVersionFacts.TryParse(value, out var requestedVersion) == false)
-        {
-            error = $"invalid value for --lang-version: '{value}'. Expected a C# language version such as 12, 12.0, latest, or preview.";
-
-            return false;
-        }
-
-        options.LanguageVersion = LanguageVersionResolver.Resolve(requestedVersion);
-        options.ExceedingLanguageVersion = LanguageVersionResolver.ExceedsMaximum(requestedVersion) ? value : null;
-        state.LanguageVersionSpecified = true;
 
         return true;
     }

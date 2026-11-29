@@ -52,7 +52,7 @@ Fixtures live in a temporary directory outside the repository and are deleted af
 ## Must not
 
 - Review the implementation or propose one.
-- Derive a compiler error or a Roslyn result without running it. Compile the input (`scripts/apply-fix.sh`, a focused test) or leave the claim out.
+- Derive a compiler error or a Roslyn result without running it. Compile the input (`scripts/compile-fixture.sh`, a focused test) or leave the claim out.
 - Edit any repository file other than your handover.
 - Pick one of two readings that produce different visible output — that is an output question for the maintainer. Two readings that differ only internally are an internal choice: recommend one.
 

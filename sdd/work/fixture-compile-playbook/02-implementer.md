@@ -1,5 +1,5 @@
 Role: implementer
-Commit: c6b6a6e
+Commit: c6b6a6e (round 1); lead decisions 3–5 in the section *Lead decisions 3–5* below
 Verdict: #2011: tests pass; #2013: tests pass (no tests; the existing link and note-reference tests pass)
 
 The prompt carried no intended fix or suspected cause to ignore.
@@ -86,6 +86,21 @@ _None._
 
 ### Follow-up candidates
 _None._
+
+## Lead decisions 3–5
+
+Applies to both issues (decisions 3–5 in `00-lead.md`).
+
+- **3** (`squad/roles/cleaner.md` line): kept unchanged.
+- **4** (shared `--lang-version` parser): `CodeFixRunCommand.TryParseLanguageVersion` is now `internal static` with the signature `(string[] args, ref int argumentIndex, ref bool specified, out LanguageVersion languageVersion, out string exceedingLanguageVersion, out string error)`. It is the only parser of the option in `Reihitsu.Tooling`. `CodeFixRunCommand.TryParseArgument` and `CompileFixtureCommand.TryParseArgument` both call it, and the private copy in `CompileFixtureCommand` is deleted. The parser returns its messages without a prefix, and each command adds its own (`apply-fix:` or `compile-fixture:`), so every message stays the same. RH7110 required moving the method ahead of the private members, so it now follows `ExecuteAsync`. No new type was added. Its XML summary now says it is the one parser and that each caller adds its own prefix (FC-031). `rg -n "LanguageVersionFacts.TryParse" src/Reihitsu.Tooling` finds only `CodeFixRunCommand.cs`.
+- **5** (`squad/roles/skeptic.md`, *Must not*): "Compile the input (`scripts/apply-fix.sh`, a focused test)" now reads "(`scripts/compile-fixture.sh`, a focused test)".
+
+Round delta: `git diff --shortstat` over `src` gives 2 files changed, 71 insertions(+), 100 deletions(-).
+
+Tests run:
+- `scripts/build.sh --configuration Debug`: exit 0, no warnings.
+- `scripts/test.sh --configuration Debug --project tooling`: `Passed! - Failed: 0, Passed: 287`.
+- `scripts/test.sh --configuration Debug --project architecture --filter "FullyQualifiedName~CompileFixtureWrapperExitCodeTests|FullyQualifiedName~ApplyFixWrapper|FullyQualifiedName~MarkdownLinkTests|FullyQualifiedName~SquadNoteReferenceTests"`: `Passed! - Failed: 0, Passed: 25`. A full architecture run before the move gave 281 passed, and the move does not touch any file the architecture tests read apart from C#.
 
 ## Whole run
 
