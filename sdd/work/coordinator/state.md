@@ -44,7 +44,7 @@ Watch: #1442 may need a split by item; if #1863 is owned by `PropertyLayoutLineB
 
 ## Status
 
-Status 2026-11-29 (d): batch answered — new plan (one lane, one mechanism, ≤3 issues per run); 16 runs start now.
+Status 2026-11-29 (d): batch answered — new plan (one lane, one mechanism, ≤3 issues per run); 15 runs start now.
 Status 2026-11-29 (c): batch started — no merges since (b), no runs in progress; re-planning every unstarted 1.7.0 run under the stricter grouping rule (inventory `runs-1.7.0-v2.md`).
 Status 2026-11-29 (b): triage applied — milestones/labels set on 12 issues, decision comments on #2021 #2026 #2028 #2030 #2031; command change collected: triage asks placements only.
 Status 2026-11-29 (a): triage of 14 issues without a milestone (inventory `inventory/triage-2026-11-29.md`); asked 1 (placements: 1.7.0 new run A1b `#2029 #2028 #2030 #2031` after `#2016`, new formatter run F1 `#2022 #2023 #2024 #2025` before AC and L, own runs `#2021` and `#2016`; #2027 → 1.8.0; #2026 → vNext; #2015 and #1982 stay without a milestone; 1A apply, 1B change rows), output questions 2 (#2031: 2A as today, 2B look through), 3 (#2030: 3A not reported, 3B as today), 4 (#2028: 4A reported, 4B as today), 5 (#2021: 5A keep static, 5B as today), 6 (#2026: 6A new rule, 6B not reported); recommended 1A, 2A, 3A, 4A, 5A, 6A.
