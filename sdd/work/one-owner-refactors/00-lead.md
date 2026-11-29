@@ -72,4 +72,5 @@ Roles: spec author (clarification only: the issues ask the specs to state the si
 - Done: test implementer (03-test-implementer.md, 1d61757); 29 intended failures (13 #1517, 6 #1654, 10 #1989).
 - Done: implementer (04-implementer.md, 5e508e3 + b6cfdc7); all tests pass.
 - Done: cleaner (05-cleaner.md, c90a9bc, clean); spec author status follow-up (06, dc5454c, change doc Accepted).
-- Next: spec checker (note: FMT-INDENT-025 code-owners row, implementer handover).
+- Done: spec checker (07, e463ed7, consistent). Build green.
+- Next: auditor, audit of HEAD against main af11578.
