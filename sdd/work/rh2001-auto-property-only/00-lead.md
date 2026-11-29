@@ -21,19 +21,22 @@
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 1 | Spec author | New requirements RH2001-013/014 plus broader RH2001-002 vs. rewriting RH2001-001 | New requirements, as proposed | Keeps existing test tags valid | Spec structure only | c24faf4 |
-| 2 | Spec author | Judge "no logic" from accessor syntax only | Accepted | Cheap syntactic check per policy | Internal mechanism; visible boundary is asked as output question 1 | c24faf4 |
+| 2 | Spec author | Judge "no logic" from accessor syntax only | Accepted | Cheap syntactic check per policy | Internal mechanism; visible boundary is asked as output question 1 | c24faf4 || 3 | Skeptic | Partial properties: follow-up or in-run question | Ask in this run as output question 2 (shape); removed from follow-up candidates | The run's new check decides partial outcomes either way | Visible part is asked | — |
+| 4 | Skeptic | Change doc wording "auto-property" vs maintainer's "field" | Use the maintainer's wording; no input differs | Skeptic found no differing output | No output differs | — |
 
 ## Follow-up candidates
 
-- `partial` private property whose implementing part uses trivial `field` accessors is reported today with no fix; spec author recommends never reporting partial properties (01-spec-author.md).
+(none — partial case moved into the run, decision 3)
 
 ## Open output questions (batch before test implementer)
 
-- Q1 (spec author): do `get => (field);` and `get => field!;` count as adding no logic? Recommended A: only the exact forms count, neither is reported.
+- Q1 (spec author): do `get => (field);` and `get => field!;` count as adding no logic? Recommended A: only the exact forms count, neither is reported. Skeptic adds neighbour `set => field = @value;`.
+- Q2 (skeptic, shape): trivial partial property (defining `private partial int P { get; set; }`, implementing `{ get => field; set => field = value; }`). A never report partial properties (recommended), B judge by implementing part, report once on defining part.
 - Change doc visible output changes 1, 2, 4 are covered by the #1251 Q4/Q5 answers; change 3 is unchanged behavior.
 
 ## State
 
 - Audited SHA: —
 - Last step finished: spec author (01, change doc written, c24faf4)
-- Next: skeptic
+- Last: skeptic (02, proceed, 55a6abc)
+- Next: output-question batch 1 to maintainer, then route answers to spec author, then test implementer
