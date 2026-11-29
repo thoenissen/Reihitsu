@@ -28,6 +28,7 @@
 | 4 | Skeptic | Change doc wording "auto-property" vs maintainer's "field" | Use the maintainer's wording; no input differs | Skeptic found no differing output | No output differs | — |
 | 5 | Spec author | Accept the change doc | Accepted, with amendments for 1A and 2A | Skeptic ran, maintainer answered | Visible changes answered by maintainer | — |
 | 6 | Spec author | Keep the partial-exemption paragraph on the rule page despite create-rule-doc's guidance | Keep | The page already lists its exemptions (maintainer's Q5 relies on that); 2A is a new exemption of the same kind | Content follows the maintainer's answer 2A | 353f84d |
+| 7 | Spec checker | Finding 1: rule page carries the partial exemption and the exact-`field`-forms sentence against create-rule-doc's guidance | Confirm decision 6, keep both; no repair round | The rule page's Description must say what RH2001 flags; the maintainer's Q5 answer relies on the page listing exemptions; maintainer was told about the paragraph and did not object | Page content follows answers Q4/Q5, 1A, 2A | 353f84d |
 
 ## Follow-up candidates
 
@@ -49,4 +50,5 @@
 - Test implementer done (04, 2ddb9c7 tests, 27 failing as expected)
 - Implementer done (05, 7c4e5ec production, all tests green)
 - Cleaner done (06, clean)
-- Next: spec checker
+- Spec checker done (07, one finding decided by decision 7)
+- Next: merge main if behind, build, auditor
