@@ -1,4 +1,5 @@
 using System.IO;
+using System.Linq;
 using System.Threading.Tasks;
 
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -27,9 +28,11 @@ public sealed class CompileFixtureCommandTests
     private const string UnknownTypeSource = "internal class Sample\n{\n    private Missing _field;\n}\n";
 
     /// <summary>
-    /// A type whose two fields refer to two unknown types (CS0246 at line 3 and at line 4, column 13 each)
+    /// A type with a declaration error ahead of a parse error: its field refers to an unknown type (CS0246 at line 3,
+    /// column 13), and a later field declaration lacks its semicolon (CS1002 at line 5, column 19). The compiler reports the
+    /// parse error first, so only a command that orders the errors prints them in source order
     /// </summary>
-    private const string TwoUnknownTypesSource = "internal class Sample\n{\n    private Missing _first;\n    private Other _second;\n}\n";
+    private const string DeclarationErrorBeforeParseErrorSource = "internal class Sample\n{\n    private Missing _field;\n\n    private int _x\n}\n";
 
     /// <summary>
     /// A type whose field declaration lacks its semicolon (CS1002 at line 3, column 23), so it does not parse
@@ -145,19 +148,21 @@ public sealed class CompileFixtureCommandTests
         // Arrange
         using (var fixture = new TemporaryDirectoryFixture())
         {
-            var path = fixture.CreateFile("D.cs", TwoUnknownTypesSource);
+            var path = fixture.CreateFile("D.cs", DeclarationErrorBeforeParseErrorSource);
 
             // Act
             var (exitCode, output, _) = await RunAsync([path]);
 
             // Assert
-            var first = output.IndexOf("D.cs(3,13): error CS0246: ", StringComparison.Ordinal);
-            var second = output.IndexOf("D.cs(4,13): error CS0246: ", StringComparison.Ordinal);
+            var errorLines = Normalize(output).Split('\n')
+                                              .Where(line => line.Contains(": error ", StringComparison.Ordinal))
+                                              .Select(line => line[..line.IndexOf(": error ", StringComparison.Ordinal)])
+                                              .ToArray();
 
             Assert.AreEqual(ExitCodes.CompileErrors, exitCode);
-            Assert.Contains("== D.cs == 2 error(s)\n", Normalize(output));
-            Assert.IsGreaterThanOrEqualTo(0, first);
-            Assert.IsGreaterThan(first, second);
+            Assert.Contains("== D.cs == 2 error(s)\nD.cs(3,13): error CS0246: ", Normalize(output));
+            Assert.AreSequenceEqual(new[] { "D.cs(3,13)", "D.cs(5,19)" }, errorLines);
+            Assert.Contains("D.cs(5,19): error CS1002: ", output);
         }
     }
 
@@ -227,8 +232,8 @@ public sealed class CompileFixtureCommandTests
     }
 
     /// <summary>
-    /// Verifies that a directory argument compiles every C# file below it, nested directories included, in ordinal path order
-    /// under forward-slash relative paths, ignores non-C# files, and exits non-zero when one fixture has an error
+    /// Verifies that a directory argument compiles every C# file below it, nested directories included, under forward-slash
+    /// relative paths, ignores non-C# files, and exits non-zero when one fixture has an error
     /// </summary>
     /// <returns>A task representing the asynchronous test operation</returns>
     [TestMethod]
@@ -255,6 +260,37 @@ public sealed class CompileFixtureCommandTests
             Assert.DoesNotContain("notes.txt", output);
             Assert.Contains("COMPILE-FIXTURE: 2 fixture(s) — 1 compiled, 1 with errors", output);
             Assert.AreEqual(string.Empty, error);
+        }
+    }
+
+    /// <summary>
+    /// Verifies that the fixtures of a directory are compiled and reported in ordinal path order: upper-case names sort
+    /// ahead of every lower-case one, which a culture-aware or case-insensitive order, the creation order, and its reverse
+    /// all place differently, and five names leave an unsorted file-system order little chance to match by accident
+    /// </summary>
+    /// <returns>A task representing the asynchronous test operation</returns>
+    [TestMethod]
+    public async Task ExecuteAsyncReportsTheFixturesOfADirectoryInOrdinalPathOrder()
+    {
+        // Arrange
+        using (var fixture = new TemporaryDirectoryFixture())
+        {
+            fixture.CreateFile("a.cs", CompilingSource);
+            fixture.CreateFile("c.cs", CompilingSource);
+            fixture.CreateFile("e.cs", CompilingSource);
+            fixture.CreateFile("B.cs", CompilingSource);
+            fixture.CreateFile("D.cs", CompilingSource);
+
+            // Act
+            var (exitCode, output, _) = await RunAsync([fixture.Path]);
+
+            // Assert
+            var headers = Normalize(output).Split('\n')
+                                           .Where(line => line.StartsWith("== ", StringComparison.Ordinal))
+                                           .ToArray();
+
+            Assert.AreEqual(ExitCodes.Success, exitCode);
+            Assert.AreSequenceEqual(new[] { "== B.cs == compiles", "== D.cs == compiles", "== a.cs == compiles", "== c.cs == compiles", "== e.cs == compiles" }, headers);
         }
     }
 
