@@ -29,6 +29,7 @@
 | 9 | skeptic | #877 item 4 fixture hygiene | Dropped, except fixtures the run edits anyway; `Closes #877` with the departure stated | ~100 fixtures, no assertion gain, risk of breaking implicit-use members | Test-only | |
 | 10 | skeptic | Follow-up candidate: RH3002-002 receiver list omits `typeof`/interpolated string | Dropped, no issue | Not a defect; the spec's list decides it | Nothing changes | |
 | 11 | test implementer | `await ((task))` as first `for` initializer: which pair is reported | Inner reported, outermost stays, as `NestedParenthesesAroundAwaitOperandInFirstForInitializerKeepOnePair` asserts | RH3002-004 requires one stays and one is reported; RH3002-006's clause and its Why ("where the position needs the pair, keeping the outermost one") decide the outermost stays; the fixed text is identical either way | Decided by unchanged RH3002-004/-006; fix result is the same text under both readings | |
+| 12 | implementer | Veto re-parses the pair alone or with the reported fixable pairs inside it; where the builder lives | With the inner reported pairs, innermost first; `CreateReplacement` and `IsFixable` moved to the analyzer as `internal static`, the fix calls them | Needed for decision 11; one owner of the replacement text, no new type, +137/-51 production | Fix text unchanged; all 281 RH3002 tests green | 5f66521 |
 
 ## Follow-up candidates
 
@@ -37,4 +38,5 @@
 ## State
 
 - Last step: test implementer 02 (fd9c0ac tests, 331b9b4 handover): #1603 reproduced (8 RH3002 failures, 3 Core deep tests crash the host until the bound lands).
-- Next: implementer (03).
+- Implementer 03 (5f66521 code, cc73b7a handover): all tests green in Debug.
+- Next: cleaner (04).
