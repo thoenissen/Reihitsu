@@ -19,6 +19,9 @@ None yet.
 |---|---|---|---|---|---|---|
 | 1 | Start | Do #2011 and #2013 share a mechanism, or should the batch be split (escalation 8)? | Keep one run | Both are squad tooling in the same lane, both edit `squad/roles/spec-author.md`, together they name no code fix or rule, and the tooling lane has no skeptic or spec author whose handovers would grow; a split would make two runs edit the same role file | Process and tooling only; no end-user surface | claim |
 | 2 | Test implementer | New script or an `apply-fix.sh` mode for #2011? | New command `scripts/compile-fixture.sh` / `CompileFixtureCommand`, with wrapper exit-code tests in the architecture tests next to the `apply-fix` wrapper tests | It takes one path and no diagnostic ID; its exit code 1 means "does not compile"; the issue allows either | Repository tooling only | 958bd1f |
+| 3 | Implementer | `squad/roles/cleaner.md` line pointing at the new tooling-lane cleaner skip, a file #2013 does not name | Keep | Without it the cleaner's role file contradicts `squad/lanes.md`; the line points there, keeping one statement | Process text only | c6b6a6e |
+| 4 | Implementer | `CompileFixtureCommand` copies the private `--lang-version` parser of `CodeFixRunCommand` (architecture finding: one rule in two places) | Share it in this run, without a new type: one internal parser both commands call | The narrow fix would itself be the second statement of the rule; the change stays within `src/Reihitsu.Tooling`, about 30 lines | Repository tooling only | pending |
+| 5 | Implementer | `squad/roles/skeptic.md` *Must not* names `scripts/apply-fix.sh` for compiling an input, which does not compile inputs | Adjacent fix: name `scripts/compile-fixture.sh` | One sentence, a defect, in a file the run already changes | Process text only | pending |
 
 ## Follow-up candidates
 
@@ -26,5 +29,5 @@ None yet.
 
 ## State
 
-- Last step: test implementer (`01-test-implementer.md`, 958bd1f).
-- Next: implementer (`02-implementer.md`).
+- Last step: implementer (`02-implementer.md`, ce54fdc); continued for decisions 4 and 5.
+- Next: cleaner.
