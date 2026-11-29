@@ -51,4 +51,5 @@
 - 07 cleaner: clean (1de7f59), Release build 0 warnings.
 - 08 spec checker: findings (285918a): 1 finding, code owners missing in shared/ordering-accessibility.md header and specs README row (PR-introduced, owner spec author). Repair round 1 of 3.
 - 09 spec author: repaired (bbc90e1), code owner `OrderingAccessibilityGroup`.
-- Next: spec checker (10), then auditor (11). [old:] spec author amends change doc/spec per answers + moved-fix-target gap + sets Status Accepted; then test implementer.
+- 10 spec checker: consistent (c1e2f27). main merged: already up to date. Release build green.
+- Next: auditor (11). [old:] spec author amends change doc/spec per answers + moved-fix-target gap + sets Status Accepted; then test implementer.
