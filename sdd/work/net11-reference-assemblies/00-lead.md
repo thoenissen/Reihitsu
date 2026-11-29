@@ -1,0 +1,28 @@
+# Lead — net11-reference-assemblies
+
+- Issue: thoenissen/Reihitsu#2016 — `agent-filed` (goals are proposals). Labels: analyzer, maintenance. No comments.
+- Slug: `net11-reference-assemblies`
+- Branch: `claude/serene-darwin-9uz1mn` (session-designated); draft PR #2032.
+- Lane: **tooling**. The issue's `Lane: tests` line is a proposal; the diff it asks for changes test paths (`tests/Reihitsu.Analyzer.Test/**`) and `scripts/README.md`, which the lane-check table classifies as tooling, and possibly `Directory.Packages.props` / a test `*.csproj` (tooling). Tests + tooling without production or wording is the tooling lane (rule 3).
+- Roles: implementer → cleaner → spec checker → auditor → validator. Skipped: spec author and skeptic (the tooling lane runs neither); test implementer (the "tool" here is the analyzer test infrastructure itself, which has no tests of its own; the existing analyzer tests running on the new reference set are its test, and the validator runs them).
+- Maintainer clarifications (summarized from the issue body, which states them): the maintainer chose moving the analyzer tests to .NET 11 over narrowing the fixture tooling to .NET 9. A test that passes on .NET 9 and fails on .NET 11 is a finding of the run, not a reason to keep .NET 9.
+
+## Maintainer answers
+
+_None yet._
+
+## Decisions taken
+
+| # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
+|---|---|---|---|---|---|---|
+| 1 | Claim | Lane | tooling, not the issue's `tests` | `scripts/README.md` is a tooling path | Lane is internal | claim |
+| 2 | Claim | Test implementer in the tooling lane | Skipped; the implementer makes the whole change, and a test whose expectation changes on .NET 11 goes back to the lead as a disputed test | The changed code is test infrastructure with no tests of its own; the default test run is its check | Test infrastructure is internal | claim |
+
+## Follow-up candidates
+
+_None yet._
+
+## State
+
+- Last step: claim and `00-lead.md`.
+- Next: implementer.
