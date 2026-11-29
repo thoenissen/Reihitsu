@@ -31,4 +31,5 @@ None yet.
 
 - Last step: implementer (`02-implementer.md`, ce54fdc); continued for decisions 4 and 5 (eb2a4ee).
 - Cleaner: clean (4f1be97).
-- Next: spec checker (`04-spec-checker.md`).
+- Spec checker: consistent (8e7188a). Release build green; main 7746100 is the base.
+- Next: auditor (`05-auditor.md`), base SHA 774610030c5e7c4e859db357dd72508b359e6b96.
