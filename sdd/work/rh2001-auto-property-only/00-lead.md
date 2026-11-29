@@ -48,4 +48,5 @@
 - Spec author amendment done (03, 353f84d, Status: Accepted)
 - Test implementer done (04, 2ddb9c7 tests, 27 failing as expected)
 - Implementer done (05, 7c4e5ec production, all tests green)
-- Next: cleaner
+- Cleaner done (06, clean)
+- Next: spec checker
