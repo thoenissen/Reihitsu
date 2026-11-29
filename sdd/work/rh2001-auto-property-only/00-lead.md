@@ -20,13 +20,20 @@
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Spec author | New requirements RH2001-013/014 plus broader RH2001-002 vs. rewriting RH2001-001 | New requirements, as proposed | Keeps existing test tags valid | Spec structure only | c24faf4 |
+| 2 | Spec author | Judge "no logic" from accessor syntax only | Accepted | Cheap syntactic check per policy | Internal mechanism; visible boundary is asked as output question 1 | c24faf4 |
 
 ## Follow-up candidates
 
-(none yet)
+- `partial` private property whose implementing part uses trivial `field` accessors is reported today with no fix; spec author recommends never reporting partial properties (01-spec-author.md).
+
+## Open output questions (batch before test implementer)
+
+- Q1 (spec author): do `get => (field);` and `get => field!;` count as adding no logic? Recommended A: only the exact forms count, neither is reported.
+- Change doc visible output changes 1, 2, 4 are covered by the #1251 Q4/Q5 answers; change 3 is unchanged behavior.
 
 ## State
 
 - Audited SHA: —
-- Last step finished: claim, prepare.sh (SDK 11.0.100 installed)
-- Next: spawn spec author
+- Last step finished: spec author (01, change doc written, c24faf4)
+- Next: skeptic
