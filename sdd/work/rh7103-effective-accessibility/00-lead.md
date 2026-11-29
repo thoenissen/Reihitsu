@@ -24,13 +24,17 @@
 | 2 | Claim | Scope: only RH7103, or every rule the comment names with the same cause (RH7102, RH7109, RH7110)? | The spec author and skeptic assess all four rules named in the issue and its comment; the visible changes of each are asked as output questions before tests | One cause, named in the issue thread; splitting it would leave the rules inconsistent | Scope is internal; each rule's new diagnostics are asked | — |
 | 3 | Spec author 01 | Where the grouping is specified if several rules use it | One shared spec `sdd/specs/shared/ordering-accessibility.md` (`SHARED-ORDACC`), referenced by each rule; destructors/operators get no requirement; helper merge stays an implementation question | One statement of the rule instead of four; no output changes for destructors/operators | Spec structure is internal | — |
 | 4 | Spec author 01 | Is the #926 'Q1 decision' comment a maintainer answer? | No: it carries the agent footer, so it is a proposal; asked as output questions instead | sdd/policy.md, Issue intake | Asking, not deciding | — |
+| 5 | Skeptic 03 | Architecture: analyzer and code fix of RH7102/RH7103/RH7109 each build the comparison group | Change the structure in this run: one group-key helper in `Reihitsu.Core` used by every analyzer and code fix of the four rules, which also replaces RH7109's `GetEffectiveAccessibilityGroupForReadonlyOrdering` | A narrow fix would add a second statement of the new exceptions in each fix (FC-009); stays within the run's components, well under 100 lines | Internal structure | — |
+| 6 | Skeptic 03 | Architecture: default accessibility / explicit-implementation detection is written out in five places outside Core | The run adds the decision once in Core for its own rules; moving NamingAccessibilityClassifier, DocumentationAnalysisUtilities, and RH2004 analyzer/fix onto it is a follow-up | Out of the run's components; they agree today | Internal refactoring | — |
+| 7 | Skeptic 03 | Issue goals: 'open-question line removed from non-goals' and 'Squad lane: bug fix' | Dropped (stale; superseded by triage and claimed lane); 'PR says so' widened to all four rules, lost RH7103 diagnostics, moved fix targets | agent-filed goals; nothing visible | Nothing visible changes by dropping them | — |
 
 ## Follow-up candidates
 
-(none yet)
+- Move default-accessibility and explicit-implementation checks in `NamingAccessibilityClassifier`, `DocumentationAnalysisUtilities`, and RH2004 analyzer and code fix onto the Core helper this run adds (internal refactoring) — 03-skeptic.md.
 
 ## Worklist / next step
 
 - 01 spec author: shape question (3 output questions). Batch 1 answered 1A, 2A, 3A.
 - 02 spec author: spec written (fc66801). Lane check after 02: confirmed behavior-change. Open output question for batch 2 (before test implementer): RH7103 static explicit implementation after an instance explicit implementation (02 handover; corrects the 'as today' premise of 3A). Also list for batch 2: RH7103 loses the diagnostic for a static member without modifier after an explicit implementation; rule pages RH7102/7103/7109 gain a default-accessibility sentence.
-- Next: skeptic (03), fresh. Then batch 2, then test implementer.
+- 03 skeptic: output question (e48914f). Premise reproduced. Batch 2 asked: (1) static explicit impl after instance explicit impl [02 Q1]; (2) extension block [03 Q1]; (3) partial nested type without modifier [03 Q2]; plus change-doc visible changes to confirm: moved fix targets (gap, needs change-doc amendment) and lost RH7103 diagnostic.
+- Next: after answers, spec author (fresh) amends change doc/spec per answers + moved-fix-target gap + sets Status Accepted; then test implementer.
