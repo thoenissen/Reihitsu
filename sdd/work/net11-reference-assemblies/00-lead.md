@@ -28,7 +28,7 @@ _None yet._
 
 - Remove `tests/Reihitsu.Analyzer.Test/Base/UnionSupport.cs` and its 62 users now that the .NET 11 reference assemblies declare `UnionAttribute` and `IUnion` (the four union tests and the RH7105 workaround were already cleaned up in this run); also check whether the `CompilerDiagnostics.None` settings next to `UnionSupport` in the RH8030 and RH8108 tests are still needed. Source: `01-implementer.md`, `06-auditor.md`, `07-test-implementer.md`.
 - Share the seven private copies of the trusted-platform-assemblies compilation helper in `tests/Reihitsu.Analyzer.Test` (one policy stated in seven places). Source: `06-auditor.md`.
-- Enforce the unused-using rule (IDE0005) in the build of `tests/Reihitsu.Analyzer.Test`, which has about 183 unused-directive lines today; the class recurred twice in this run because nothing reports it. Source: `13-auditor.md`.
+- Enforce the unused-using rule (IDE0005) in the build of `tests/Reihitsu.Analyzer.Test`, which has about 183 unused-directive lines today; the class recurred twice in this run because nothing reports it. Enabling `EnforceCodeStyleInBuild` also fails on 7 pre-existing IDE0053 errors (RH8031, RH8032, RH8035, RH8203, RH7103, RH7106 tests), so either fix those or enable only IDE0005. Source: `13-auditor.md`, `16-auditor.md`.
 
 ## State
 
@@ -37,4 +37,5 @@ _None yet._
 - Audit 1 at ef50ae4 against main 9be4ad2: findings (815ab77).
 - Repair round 2 done; audit 2 at 963a1cd: finding 2 (d540347).
 - Repair round 3 done; audit 3 at 77fec5e: finding 3, repeated class (71aa16e).
-- Architecture-finding repair (decision 8, no round used): cleaner; then spec checker, auditor (repair only, base 77fec5e), validator.
+- Architecture-finding repair done (08e4265); audit 4 passed (292b5eb). **Audited SHA: 2f911a7734b70c4513b83efdb0c709ff5a9411d0.**
+- Next: validator, then issue manager, note, publish.
