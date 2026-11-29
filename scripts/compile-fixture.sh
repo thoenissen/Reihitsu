@@ -7,8 +7,9 @@
 # input that has no code fix applied can be checked to compile. apply-fix.sh compiles in the same
 # ad-hoc project but keeps its default output kind, a console application. The project references
 # every assembly the running host was started with (the .NET 11 framework, Roslyn, and the Reihitsu
-# assemblies), not the .NET 9 reference assemblies of the analyzer tests, so a fixture that uses a
-# Roslyn or Reihitsu type, or a newer API, compiles here and can still fail in a test.
+# assemblies). The analyzer tests compile against the .NET 11 reference assemblies too but reference
+# neither Roslyn nor Reihitsu, so a fixture that uses a Roslyn or Reihitsu type compiles here and can
+# still fail in a test.
 # Errors, parse errors included, are printed one per line under the fixture's relative path;
 # warnings are not printed. The fixtures are only read, and paths resolve against the caller's
 # working directory.
