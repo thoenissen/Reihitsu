@@ -40,4 +40,6 @@ One issue comment under the maintainer's account records "option A" from a triag
 - Test implementer (04, tests written, c798de1): 37 new tests in RH3004UseLambdaSyntaxModifierTests.cs, existing FixOfStaticAnonymousMethodDropsTheStaticModifier rewritten to Keeps (covered by answer 1A); 30 fail on unchanged code, only for missing `static`.
 - Implementer (05, tests pass, 5efa80a/ea3fdf3): CreateLambdaExpression writes all modifiers in written order; +12/-5; analyzer 12798/12798.
 - Cleaner (06, clean, 8a8dd26): 0 format changes, Release 0 warnings.
-- Next: spec checker (07). (was: WAITING on output-question batch 1 (change doc entries 1-4). Then route answers + decision 3 + skeptic's entry-2 note + Status Accepted to the spec author; then test implementer.
+- Spec checker (07, consistent, 0b1df28): no findings.
+- Before auditor: main 9be4ad2 is ancestor (no merge); build green; no open output questions.
+- Next: auditor (08) on base 9be4ad2b9c65d558c1822536c309e10a1c84c310. (was: WAITING on output-question batch 1 (change doc entries 1-4). Then route answers + decision 3 + skeptic's entry-2 note + Status Accepted to the spec author; then test implementer.
