@@ -46,4 +46,5 @@
 - Spec checker 05 (2ccac68): consistent. origin/main not ahead; no open output questions.
 - Auditor 06 (6dbf7fc) on audited head 8421c9b, base 9be4ad2: findings 1 (high), 2 (medium), 3 (low).
 - Repair round 1 worklist: test implementer 07 (tests for finding 1 shapes; finding 2), then implementer 08 (finding 1 refusal; finding 3), cleaner 09, spec checker 10, auditor 11 on the repair only, then validator.
-- Next: test implementer 07.
+- Test implementer 07 (ea14f26, 9b32af0): 3 failing tests for finding 1, helper fixed.
+- Next: implementer 08.
