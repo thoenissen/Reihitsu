@@ -284,11 +284,11 @@ class C
 
 ### SHARED-EQUAL-005 — `default` of a type parameter
 
-A rule MUST count `default` of a type parameter, passed as a comparer, as not custom when the type parameter is known to be a reference type — constrained with `class` or `class?`, with a class type, or with another type parameter that is known to be a reference type — and as custom otherwise, such as when the type parameter has no constraint, or only the constraints `struct`, `notnull`, or an interface.
+A rule MUST count `default` of a type parameter, passed as a comparer, as not custom when the compiler knows the type parameter to be a reference type — constrained with `class` or `class?`, or with a class type, directly or through another type parameter that is itself constrained with a class type — and as custom otherwise, such as when the type parameter has no constraint, only the constraints `struct`, `notnull`, or an interface, or only another type parameter that is constrained with `class` or `class?` but with no class type.
 
 This requirement leaves a type parameter constrained with `System.Enum` unspecified: such a type parameter can be an enum, so it is not known to be a reference type, but no enum implements `IEqualityComparer<T>`, so a method that passes `default` of it as a comparer can never run.
 
-Why: `default` of a type parameter that is known to be a reference type is always `null`, which falls back to the compared type's own equality behavior. Any other type parameter can be a struct that implements `IEqualityComparer<T>`; `default` of it is then a real comparer, boxed when it is passed, and the operation compares through it, as with `default` of such a struct. The rule does not see the type argument at the place of use, so it counts such an argument as custom, as it does for any other value it cannot know.
+Why: `default` of a type parameter that the compiler knows to be a reference type is always `null`, which falls back to the compared type's own equality behavior. Any other type parameter can be a struct that implements `IEqualityComparer<T>`; `default` of it is then a real comparer, boxed when it is passed, and the operation compares through it, as with `default` of such a struct. The rule does not see the type argument at the place of use, so it counts such an argument as custom, as it does for any other value it cannot know. A type parameter constrained only with another type parameter that has the `class` constraint is such a type parameter: an interface type satisfies `class`, so the other type parameter can be `IEqualityComparer<T>`, and a struct that implements it satisfies the first; a class-type constraint, in contrast, is satisfied only by classes, also when it is reached through another type parameter.
 
 Example — RH1002:
 
@@ -309,7 +309,7 @@ class SComparer : IEqualityComparer<S>
 
 class C
 {
-    void M<TC, TN, TV, TR, TQ, TK, TU>(IEnumerable<S> items)
+    void M<TC, TN, TV, TR, TQ, TK, TU, TW>(IEnumerable<S> items)
         where TC : IEqualityComparer<S>
         where TN : notnull, IEqualityComparer<S>
         where TV : struct, IEqualityComparer<S>
@@ -317,6 +317,7 @@ class C
         where TQ : class?, IEqualityComparer<S>
         where TK : SComparer
         where TU : TR
+        where TW : TK
     {
         items.Distinct(default(TC));
         items.Distinct(default(TN));
@@ -324,7 +325,8 @@ class C
         items.{|RH1002:Distinct|}(default(TR));
         items.{|RH1002:Distinct|}(default(TQ));
         items.{|RH1002:Distinct|}(default(TK));
-        items.{|RH1002:Distinct|}(default(TU));
+        items.Distinct(default(TU));
+        items.{|RH1002:Distinct|}(default(TW));
     }
 }
 ```

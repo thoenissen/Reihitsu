@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2026-11 |
 | Affected requirements | SHARED-EQUAL-002, SHARED-EQUAL-004 (new), SHARED-EQUAL-005 (new), RH1001-003 |
 
@@ -12,7 +12,7 @@ The judgement of a comparer argument that RH1001 and RH1002 share (SHARED-EQUAL-
 
 - **Parentheses, `!`, and `throw` (thoenissen/Reihitsu#1290).** Both judgements follow SHARED-DIAG-005 at every level of the forms they name: an expression in parentheses or behind the null-forgiving operator `!` is judged as the expression inside, and a `throw` branch of a conditional expression or a `throw` arm of a `switch` expression produces no value, so the other branches or arms alone decide. Before, a `throw` branch or arm made a comparer argument custom and left a declared type reported, and parentheses or `!` around the whole argument made some forms of a non-custom comparer custom.
 - **Only a comparer of the compared type counts (thoenissen/Reihitsu#1297).** A comparer counts only when it is passed to the parameter through which the operation compares the type it compares; the value comparer of a dictionary never exempts the operation, whatever its type argument (SHARED-EQUAL-004). Before, any argument passed to any `IEqualityComparer<T>` parameter counted.
-- **`default` of a type parameter (thoenissen/Reihitsu#1290, comment).** `default(T)` passed as a comparer is `null`, so not custom, exactly when `T` is known to be a reference type: constrained with `class` or `class?`, with a class type, or with another type parameter known to be a reference type. Every other type parameter can be a struct comparer, so `default` of it counts as custom (SHARED-EQUAL-005). Before, `default` of every type parameter that is not constrained to a value type counted as `null`.
+- **`default` of a type parameter (thoenissen/Reihitsu#1290, comment).** `default(T)` passed as a comparer is `null`, so not custom, exactly when the compiler knows `T` to be a reference type: constrained with `class` or `class?`, or with a class type, directly or through another type parameter constrained with a class type. Every other type parameter can be a struct comparer, so `default` of it counts as custom (SHARED-EQUAL-005) — also a type parameter constrained only with another type parameter that has the `class` constraint, which an interface satisfies. Before, `default` of every type parameter that is not constrained to a value type counted as `null`.
 
 ## Why
 
@@ -203,13 +203,15 @@ Input:
 ```csharp
 class C
 {
-    void M<TC, TN, TV, TR, TQ, TK>(IEnumerable<S> items)
+    void M<TC, TN, TV, TR, TQ, TK, TU, TW>(IEnumerable<S> items)
         where TC : IEqualityComparer<S>
         where TN : notnull, IEqualityComparer<S>
         where TV : struct, IEqualityComparer<S>
         where TR : class, IEqualityComparer<S>
         where TQ : class?, IEqualityComparer<S>
         where TK : SComparer
+        where TU : TR
+        where TW : TK
     {
         items.Distinct(default(TC));
         items.Distinct(default(TN));
@@ -217,6 +219,8 @@ class C
         items.Distinct(default(TR));
         items.Distinct(default(TQ));
         items.Distinct(default(TK));
+        items.Distinct(default(TU));
+        items.Distinct(default(TW));
         Dictionary<S, int> map = new(default(TC));
     }
 }
@@ -231,6 +235,8 @@ items.Distinct(default(TV));
 items.{|RH1002:Distinct|}(default(TR));
 items.{|RH1002:Distinct|}(default(TQ));
 items.{|RH1002:Distinct|}(default(TK));
+items.{|RH1002:Distinct|}(default(TU));
+items.{|RH1002:Distinct|}(default(TW));
 Dictionary<{|RH1001:S|}, int> map = new(default(TC));
 ```
 
@@ -243,6 +249,8 @@ items.Distinct(default(TV));
 items.{|RH1002:Distinct|}(default(TR));
 items.{|RH1002:Distinct|}(default(TQ));
 items.{|RH1002:Distinct|}(default(TK));
+items.Distinct(default(TU));
+items.{|RH1002:Distinct|}(default(TW));
 Dictionary<S, int> map = new(default(TC));
 ```
 
@@ -260,12 +268,13 @@ Decided by principle P16 in question round 7a of thoenissen/Reihitsu#912 (thoeni
 
 Decided in round 7b (thoenissen/Reihitsu#1247 Q3) for a value comparer of another type, and by the answer 3A of this run's first batch for a value comparer whose type argument is the key type: the parameter decides what a comparer compares, not its type argument. SHARED-EQUAL-004 states it and names the value-comparer parameters of the methods the rules check.
 
-### `default(T)` is a null comparer when `T` is known to be a reference type (round 7b, 4A)
+### `default(T)` is a null comparer when the compiler knows `T` to be a reference type (round 7b, 4A; batch 3, A)
 
-Decided in round 7b (thoenissen/Reihitsu#1247 Q6): a null comparer only when `T` is a reference type, otherwise a real comparer, so neither the struct-constrained nor the unconstrained case is reported. The answer 4A of this run's first batch settles which constraints make `T` a reference type: `class`, `class?`, and a class-type constraint all count. A type parameter constrained with another type parameter that is known to be a reference type is a reference type by the same criterion; it is reported before and after this change. A type parameter constrained with `System.Enum` stays unspecified: it can be an enum, which implements no interface, so only another type parameter with the same constraints satisfies that constraint together with `IEqualityComparer<T>`, and a method declared with them can never run.
+Decided in round 7b (thoenissen/Reihitsu#1247 Q6): a null comparer only when `T` is a reference type, otherwise a real comparer, so neither the struct-constrained nor the unconstrained case is reported. The answer 4A of this run's first batch settles which constraints make `T` a reference type: `class`, `class?`, and a class-type constraint all count. The answer A of this run's third batch settles a type parameter constrained with another type parameter: it counts as a reference type only when the compiler knows it to be one. A chain that reaches a class-type constraint (`TW : TK`, `TK : SComparer`) does, and stays reported. A type parameter constrained only with another type parameter that has the `class` constraint (`TU : TR`, `TR : class, IEqualityComparer<S>`) does not: an interface satisfies `class`, so `TR` can be `IEqualityComparer<S>` and `TU` a struct that implements it, and `default(TU)` is then a real comparer. It is reported before and not after this change, like an unconstrained type parameter. A type parameter constrained with `System.Enum` stays unspecified: it can be an enum, which implements no interface, so only another type parameter with the same constraints satisfies that constraint together with `IEqualityComparer<T>`, and a method declared with them can never run.
 
 ## Alternatives considered
 
 - **Keep a `throw` branch as an unknown value** — rejected by the maintainer (P16): a `throw` produces no comparer and no collection.
 - **Judge a comparer by its type argument** — rejected by the answer 3A: a value comparer whose type argument is the key type still never compares the keys.
+- **Count a type parameter constrained with another type parameter that has the `class` constraint as a reference type** — rejected by the answer A of the third batch: the compiler does not know it to be one, and a struct comparer can satisfy it.
 - **Count only the `class` keyword as a reference-type constraint** — rejected by the answer 4A: `class?` and a class-type constraint make `default(T)` just as surely `null`.

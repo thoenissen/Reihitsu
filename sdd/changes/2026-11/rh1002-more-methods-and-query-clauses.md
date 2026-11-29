@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2026-11 |
 | Affected requirements | RH1002-001, RH1002-002, RH1002-005, RH1002-006 (new) |
 

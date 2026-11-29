@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2026-11 |
 | Affected requirements | SHARED-EQUAL-001, SHARED-EQUAL-003 (new), RH1001-001, RH1001-002, RH1001-003, RH1001-005, RH1002-001 |
 
