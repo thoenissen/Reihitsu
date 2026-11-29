@@ -14,7 +14,10 @@
 
 ## Maintainer answers
 
-(none yet in this run)
+- Batch 1 (before test implementer), maintainer answered "as recommended":
+  - Q1 → **1A**: `get => (field);`, `get => field!;`, `set => field = @value;` are NOT reported; only the exact forms (`get => field;`, `{ return field; }`, `set => field = value;`, `{ field = value; }`, accessors without a body, and `=> field;` expression body) count as no logic.
+  - Q2 → **2A**: RH2001 never reports a `partial` property.
+- Change doc accepted by the lead after the skeptic (decision 5).
 
 ## Decisions taken
 
@@ -23,6 +26,7 @@
 | 1 | Spec author | New requirements RH2001-013/014 plus broader RH2001-002 vs. rewriting RH2001-001 | New requirements, as proposed | Keeps existing test tags valid | Spec structure only | c24faf4 |
 | 2 | Spec author | Judge "no logic" from accessor syntax only | Accepted | Cheap syntactic check per policy | Internal mechanism; visible boundary is asked as output question 1 | c24faf4 || 3 | Skeptic | Partial properties: follow-up or in-run question | Ask in this run as output question 2 (shape); removed from follow-up candidates | The run's new check decides partial outcomes either way | Visible part is asked | — |
 | 4 | Skeptic | Change doc wording "auto-property" vs maintainer's "field" | Use the maintainer's wording; no input differs | Skeptic found no differing output | No output differs | — |
+| 5 | Spec author | Accept the change doc | Accepted, with amendments for 1A and 2A | Skeptic ran, maintainer answered | Visible changes answered by maintainer | — |
 
 ## Follow-up candidates
 
@@ -39,4 +43,5 @@
 - Audited SHA: —
 - Last step finished: spec author (01, change doc written, c24faf4)
 - Last: skeptic (02, proceed, 55a6abc)
-- Next: output-question batch 1 to maintainer, then route answers to spec author, then test implementer
+- Batch 1 answered (1A, 2A)
+- Next: fresh spec author amends spec/change doc/rule page for 1A, 2A, maintainer's wording, sets Status: Accepted; then test implementer
