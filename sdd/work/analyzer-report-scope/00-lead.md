@@ -64,7 +64,7 @@
 - Done: spec checker 07 (a12fc0a): consistent, no findings. main not ahead; build green.
 - Done: auditor 08 (791e627) on audited head 7d61cac: #973 one high finding (undecided output: `dynamic`-typed chains converted to `string` no longer reported / span moves, since IsStringExpression now reads Type only); others pass.
 - Done: output question 10 answered B (answer 3).
-- Spec author 09 done (69c7454). Output question 11 answered A (answer 4); spec already matches. Next: test implementer 10.
+- Spec author 09 done (69c7454, af1c439). Test implementer 10 done (a441750): 4 red. Next: implementer 11. Output question 11 answered A (answer 4); spec already matches. Next: test implementer 10.
 - Repair round 1 (in progress): spec author 09 → test implementer 10 → implementer 11 → cleaner → spec checker → auditor (repair only) → validator.
 - Was: Then repair round 1: route answer to spec author (change doc + RH1003-001 coverage), test implementer (test for 'own type not string, converted to string' side, FC-003), implementer if B. Then cleaner, spec checker, auditor (repair only), validator.
 - Note: user-defined type with implicit conversion to string as chain head — rare (decision 4 class); no follow-up.
