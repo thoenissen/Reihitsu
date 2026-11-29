@@ -7,6 +7,7 @@ Milestone numbers: 1.7.0 = 15, 1.8.0 = 16, 1.9.0 = 17, 1.10.0 = 18, 1.11.0 = 19,
 
 ## Decisions
 
+- 2026-11-29 · batch: runs must pass the lead's batch check without escalation 8 — one lane, one shared mechanism, at most 3 issues; singletons over loose bundles (A2b, A1, F0 each stopped on escalation 8 or grew too large).
 - 2026-11-29 · triage: 1A placements applied; #2031 A (no look-through), #2030 A (not reported), #2028 A (reported), #2021 A (keep `static`), #2026 A (new rule, vNext); #2015 and #1982 stay without a milestone.
 - 2026-11-29 · triage asks placements only; output questions and premise checks belong to the squad runs (see command changes).
 - 2026-11-28 · #1645 #1652 #1653: no close by the coordinator; they go into their runs (#1645 #1652 → joins run, #1653 → accessor run), and the squad verifies, pins with a test, or closes.
@@ -52,10 +53,12 @@ Premise notes for the runs (from the inventories): Before blocks of #1639 #1646 
 - Section 4 step 5 and section 2 step 4: the answer shows only the start-now set; drop the after-merge list from the answer (it stays in `Plan`).
 - Section 4 step 3 and section 3 step 2: the coordinator does no premise or reachability checks of its own and decides no closes; it plans order and file conflicts only. Premise checks, pinning tests, and closes belong to the squad runs.
 - Section 3 (`triage`): ask only the placement question; do not pose the output questions issues carry — the squad run asks them. Inventories for triage report placement and file sets only.
+- Section 6 (runs): a run passes `squad/several-issues.md` as written — one lane per issue as `squad/lead.md` section 3 picks it, one shared mechanism (component, decision, or helper; not just an area), at most 3 issues and 2–3 rules or fixes; when in doubt, singletons. The planning agent reads `squad/several-issues.md` and the latest `squad/notes/` before grouping.
 - Delegation (section 1): planning agents report file sets and dependencies, not verdicts on issues.
 
 ## Status
 
+Status 2026-11-29 (c): batch started — no merges since (b), no runs in progress; re-planning every unstarted 1.7.0 run under the stricter grouping rule (inventory `runs-1.7.0-v2.md`).
 Status 2026-11-29 (b): triage applied — milestones/labels set on 12 issues, decision comments on #2021 #2026 #2028 #2030 #2031; command change collected: triage asks placements only.
 Status 2026-11-29 (a): triage of 14 issues without a milestone (inventory `inventory/triage-2026-11-29.md`); asked 1 (placements: 1.7.0 new run A1b `#2029 #2028 #2030 #2031` after `#2016`, new formatter run F1 `#2022 #2023 #2024 #2025` before AC and L, own runs `#2021` and `#2016`; #2027 → 1.8.0; #2026 → vNext; #2015 and #1982 stay without a milestone; 1A apply, 1B change rows), output questions 2 (#2031: 2A as today, 2B look through), 3 (#2030: 3A not reported, 3B as today), 4 (#2028: 4A reported, 4B as today), 5 (#2021: 5A keep static, 5B as today), 6 (#2026: 6A new rule, 6B not reported); recommended 1A, 2A, 3A, 4A, 5A, 6A.
 Status 2026-11-28 (d): coordinator command changes collected for `finish`.
