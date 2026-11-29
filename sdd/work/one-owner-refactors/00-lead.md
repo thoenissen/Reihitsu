@@ -53,6 +53,9 @@ Roles: spec author (clarification only: the issues ask the specs to state the si
 | 17 | Implementer | Keep `LineBreakDetection.IsAutoPropertyAccessorList` as a one-line forwarder | Accept | It holds no copy of the predicate; existing `LineBreakDetectionTests` call it | – | 5e508e3 |
 | 18 | Implementer | #1654: `IsOwnedGap` excludes every equals-value `=` gap, not only parameter defaults | Accept | Matches the owner's reach (`LineBreakAssignmentRewriter`); inside a list element only a parameter default reaches it | Output unchanged | 5e508e3 |
 | 19 | Implementer | #1519: `VisitAccessorList` kept for event lists (split instead of deleted) | Accept | `EventAccessorListTargetGetsItsBracesPlaced` pins node-level event-list placement | Output unchanged | 5e508e3 |
+| 20 | Auditor | Add a rewriter-alone test pinning #1519's single owner (hint) | No | Non-blocking hint; the audited tree meets the issue's purpose and output is byte-identical to main; a new test now forces a re-audit for no output gain | Internal | – |
+| 21 | Auditor | `new C /** c */   { X = 1 }` (pre-existing on main) | Dropped, not a follow-up | A comment inside an object creation is a rare input class (policy, Code-fix coverage); output is stable and unrelated to the run | Unchanged from main | – |
+| 22 | Auditor | RH2001 fix's accessor-body check, `ArgumentAlignmentContributor.AlignDictionaryKey` | Not copies of the run's decisions; no follow-up | Auditor: different decisions/requirements | – | – |
 
 ## Follow-up candidates
 
@@ -73,4 +76,5 @@ Roles: spec author (clarification only: the issues ask the specs to state the si
 - Done: implementer (04-implementer.md, 5e508e3 + b6cfdc7); all tests pass.
 - Done: cleaner (05-cleaner.md, c90a9bc, clean); spec author status follow-up (06, dc5454c, change doc Accepted).
 - Done: spec checker (07, e463ed7, consistent). Build green.
-- Next: auditor, audit of HEAD against main af11578.
+- Done: auditor PASS (08-auditor.md, ff05bc1). **Audited SHA: df914c809c4afdd877055aa4be6adfb3c3c60dde** (main af11578).
+- Next: validator; issue manager with the 5 follow-up candidates; then note, delete sdd/work, trigger commit, publish.
