@@ -170,6 +170,7 @@ class C
         items.{|RH1002:Distinct|}(((IEqualityComparer<S>)null)!);
         items.{|RH1002:Distinct|}(flag ? null : EqualityComparer<S>.Default);
         items.{|RH1002:Distinct|}((flag ? null : EqualityComparer<S>.Default));
+        items.{|RH1002:Distinct|}((flag ? null : EqualityComparer<S>.Default)!);
         items.{|RH1002:Distinct|}(flag ? null : EqualityComparer<S>.Default!);
         items.{|RH1002:Distinct|}(flag ? null : throw new InvalidOperationException());
         items.{|RH1002:Distinct|}(true ? null : comparer);
@@ -220,6 +221,7 @@ class C
     HashSet<EqualsAndHash?> i;
     HashSet<(int, EqualsAndHash)> j;
     Dictionary<int, (int, S)> k;
+    HashSet<{|RH1001:(int, int, int, int, int, int, int, S)|}> l;
 }
 ```
 
@@ -283,6 +285,8 @@ class C
 ### SHARED-EQUAL-005 — `default` of a type parameter
 
 A rule MUST count `default` of a type parameter, passed as a comparer, as not custom when the type parameter is known to be a reference type — constrained with `class` or `class?`, with a class type, or with another type parameter that is known to be a reference type — and as custom otherwise, such as when the type parameter has no constraint, or only the constraints `struct`, `notnull`, or an interface.
+
+This requirement leaves a type parameter constrained with `System.Enum` unspecified: such a type parameter can be an enum, so it is not known to be a reference type, but no enum implements `IEqualityComparer<T>`, so a method that passes `default` of it as a comparer can never run.
 
 Why: `default` of a type parameter that is known to be a reference type is always `null`, which falls back to the compared type's own equality behavior. Any other type parameter can be a struct that implements `IEqualityComparer<T>`; `default` of it is then a real comparer, boxed when it is passed, and the operation compares through it, as with `default` of such a struct. The rule does not see the type argument at the place of use, so it counts such an argument as custom, as it does for any other value it cannot know.
 

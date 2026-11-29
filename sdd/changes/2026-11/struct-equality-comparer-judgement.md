@@ -38,6 +38,11 @@ class SComparer : IEqualityComparer<S>
 
     public int GetHashCode(S obj) => 0;
 }
+
+class Holder
+{
+    public IEqualityComparer<S> Comparer { get; set; }
+}
 ```
 
 ### RH1002 · Types used for equality comparison must implement equality members — a comparer argument that can only be `null` or throw
@@ -65,13 +70,21 @@ Unchanged: `items.Distinct(flag ? comparer : throw new InvalidOperationException
 
 ### RH1002 · Types used for equality comparison must implement equality members — a non-custom comparer argument in parentheses
 
+The class that changes is every argument whose outermost syntax is parentheses, or `!` around parentheses, holding a form of SHARED-EQUAL-002's first list that is neither a `null` constant nor always produces `EqualityComparer<T>.Default`: a conditional expression or a `switch` expression over `null` and `EqualityComparer<T>.Default`, a null-conditional access whose receiver is `null`, and an `as` conversion of `null`. The input lists each member.
+
 Input:
 
 ```csharp
-void M(IEnumerable<S> items, bool flag)
+void M(IEnumerable<S> items, bool flag, int mode)
 {
     items.Distinct((flag ? null : EqualityComparer<S>.Default));
+    items.Distinct((mode switch { 0 => null, _ => EqualityComparer<S>.Default }));
+    items.Distinct((((Holder)null)?.Comparer));
     items.Distinct((null as IEqualityComparer<S>));
+    items.Distinct((flag ? null : EqualityComparer<S>.Default)!);
+    items.Distinct((mode switch { 0 => null, _ => EqualityComparer<S>.Default })!);
+    items.Distinct((((Holder)null)?.Comparer)!);
+    items.Distinct((null as IEqualityComparer<S>)!);
 }
 ```
 
@@ -81,10 +94,16 @@ After:
 
 ```csharp
 items.{|RH1002:Distinct|}((flag ? null : EqualityComparer<S>.Default));
+items.{|RH1002:Distinct|}((mode switch { 0 => null, _ => EqualityComparer<S>.Default }));
+items.{|RH1002:Distinct|}((((Holder)null)?.Comparer));
 items.{|RH1002:Distinct|}((null as IEqualityComparer<S>));
+items.{|RH1002:Distinct|}((flag ? null : EqualityComparer<S>.Default)!);
+items.{|RH1002:Distinct|}((mode switch { 0 => null, _ => EqualityComparer<S>.Default })!);
+items.{|RH1002:Distinct|}((((Holder)null)?.Comparer)!);
+items.{|RH1002:Distinct|}((null as IEqualityComparer<S>)!);
 ```
 
-Unchanged: the same arguments without the parentheses are reported, and so is `flag ? null : EqualityComparer<S>.Default!`.
+Unchanged: the same arguments without the parentheses are reported, and so is `flag ? null : EqualityComparer<S>.Default!`. A parenthesized `null` constant, such as `((IEqualityComparer<S>)null)!`, and a parenthesized `??` expression that always produces `EqualityComparer<T>.Default`, such as `((IEqualityComparer<S>)null ?? EqualityComparer<S>.Default)`, are reported before and after.
 
 ### RH1001 · Types used as dictionary keys or in hash sets must implement equality members — a creation whose comparer argument can only be `null` or throw
 
@@ -243,7 +262,7 @@ Decided in round 7b (thoenissen/Reihitsu#1247 Q3) for a value comparer of anothe
 
 ### `default(T)` is a null comparer when `T` is known to be a reference type (round 7b, 4A)
 
-Decided in round 7b (thoenissen/Reihitsu#1247 Q6): a null comparer only when `T` is a reference type, otherwise a real comparer, so neither the struct-constrained nor the unconstrained case is reported. The answer 4A of this run's first batch settles which constraints make `T` a reference type: `class`, `class?`, and a class-type constraint all count. A type parameter constrained with another type parameter that is known to be a reference type is a reference type by the same criterion; it is reported before and after this change.
+Decided in round 7b (thoenissen/Reihitsu#1247 Q6): a null comparer only when `T` is a reference type, otherwise a real comparer, so neither the struct-constrained nor the unconstrained case is reported. The answer 4A of this run's first batch settles which constraints make `T` a reference type: `class`, `class?`, and a class-type constraint all count. A type parameter constrained with another type parameter that is known to be a reference type is a reference type by the same criterion; it is reported before and after this change. A type parameter constrained with `System.Enum` stays unspecified: it can be an enum, which implements no interface, so only another type parameter with the same constraints satisfies that constraint together with `IEqualityComparer<T>`, and a method declared with them can never run.
 
 ## Alternatives considered
 
