@@ -29,8 +29,16 @@
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | skeptic | #973 goal "the open-question non-goal is removed" | Drop the goal | No such non-goal exists on `main` (02-skeptic) | Spec text only | pending |
+| 2 | skeptic | #1300 goal "fix withheld when the interface dictates void" | Drop the goal | RH2002 has no code fix (spec, 02-skeptic) | No fix exists, nothing offered before or after | pending |
+| 3 | skeptic | SHARED-DEBUG-003: a `switch` whose arms are all `throw` | Spec sentence: stays unreported | Closes a two-reading gap; matches `main` | Unreported before and after | pending |
+| 4 | skeptic | F1: user-defined `+` returning `string` still flattened by RH1003 | Drop, no follow-up | Rare input class (user-defined string operator), `sdd/policy.md` Code-fix coverage / Follow-ups | Unchanged output | — |
+| 5 | skeptic | F3: SHARED-DIAG-005 transparency exists as two differing copies (RH1001, EqualityComparerArgumentUtilities); #1298 would add a third | Narrow fix in this run; unification is a follow-up | Unifying the differing copies would change RH1001/RH1002 output and lies outside the run's components | The run's own output is decided by its spec; RH1001/RH1002 unchanged | pending |
+| 6 | skeptic | RH8501-004 `Why`: mention the trimming analyzer's fix as a second source of `<Pending>`, and the Roslyn version the translation list was read from | Take it (spec author) | Keeps the list's provenance auditable | Spec wording only | pending |
 
 ## Follow-up candidates
+
+- F3 (02-skeptic): unify the SHARED-DIAG-005 transparency (parentheses, `!`, conditionals) used by RH1001, RH1002 (`EqualityComparerArgumentUtilities`) and now RH2006/RH2007 into one shared helper; the copies differ today.
 
 - `"" + string.Empty`, `$"{string.Empty}"`, `null ?? ""` carry no text on any path but are not reported by RH2006/RH2007 (01-spec-author).
 
@@ -39,4 +47,5 @@
 - Done: claim (draft PR #2020), prepare.sh green; spec author 01 (commit 39c9262): five Draft change docs, spec diff; lane check confirmed.
 - Open output questions from 01 (ask in the batch before the test implementer): Q1 RH2006/7 switch expression all-empty arms; Q2 RH8501 placeholder texts (A `<Pending>` + 13 Roslyn translations / B only `<Pending>` / C case-insensitive and trimmed); Q3 RH2109 title/message to "Razor @code and @functions blocks should not be used." (already written; B reverts).
 - Also to the implementer later: RH2109 analyzer class doc comment quotes the old title.
-- Next: skeptic (handover 02).
+- Done: skeptic 02 (commit 74dc7b8): all proceed; new output question S1 (RH1003 chain converted to `object`).
+- Next: ask the output-question batch (base changes of all five change docs, since their sources are agent relay comments only; Q1 switch, Q2 placeholders, Q3 RH2109 title, S1). Then route answers + decisions 1–3, 6 to the spec author, then test implementer.
