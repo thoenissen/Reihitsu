@@ -30,4 +30,4 @@ Blocker thoenissen/Reihitsu#1260 is closed (merged as #1359), so SHARED-DIAG-005
 
 ## Open worklist / next step
 
-- Claim done, `scripts/prepare.sh` green. Next: spawn spec author.
+- Spec author (01, de01edb) handed over a shape question. Asked batch 1 (Q1–Q3 from 01 plus Q4 default(T) constraints and Q5 recursive Nullable/tuple, from its internal choices, as neighbours). Waiting for the answers; then continue the spec author for the full draft.
