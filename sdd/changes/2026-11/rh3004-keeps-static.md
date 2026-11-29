@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2026-11 |
 | Affected requirements | RH3004-003 (changed), RH3004-006, RH3004-008, RH3004-009, and RH3004-011 (wording follows RH3004-003) |
 
@@ -62,6 +62,33 @@ class C
         Action<int> b = static delegate (int x) { Console.WriteLine(x); };
     }
 }
+```
+
+Before:
+
+```csharp
+        Action<int> b = (int x) =>
+                        {
+                            Console.WriteLine(x);
+                        };
+```
+
+After:
+
+```csharp
+        Action<int> b = static (int x) =>
+                               {
+                                   Console.WriteLine(x);
+                               };
+```
+
+A block the formatter already laid out stays in its column. The formatter aligns the block of a `static` anonymous method at `delegate` (FMT-INDENT-031), and the lambda's `(` takes the column `delegate` stood in, so the block keeps that column; dropping `static` would move it left by the width of `static `.
+
+```csharp
+        Action<int> b = static delegate (int x)
+                               {
+                                   Console.WriteLine(x);
+                               };
 ```
 
 Before:
@@ -161,13 +188,22 @@ The rule page `documentation/rules/RH3004.md` does not change: its example has n
 
 ## Decisions
 
+### The maintainer's answer
+
+The maintainer answered the output questions on the four visible output changes "as recommended":
+
+- Entry 1: the lambda keeps `static`.
+- Entry 2: the lambda keeps `static`, and its block aligns under `(`.
+- Entry 3: `static` and `async` keep the order they were written in.
+- Entry 4: the lambda keeps `static`, and the comment's later line keeps its column.
+
 ### `static` and `async` keep the order they were written in
 
 Both orders compile, on an anonymous method and on a lambda, and no Reihitsu rule or formatter phase orders a lambda's modifiers. The fix keeps what the author wrote and does not introduce an order of its own.
 
 ### Requirement wording
 
-RH3004-003 states the modifiers the fix carries over. RH3004-006 notes that `static` is never the anchor, which FMT-INDENT-028 already decides. RH3004-008 and RH3004-009 name `static` among the tokens an anonymous method can start with, which they already covered as "its first token". RH3004-011 places the parameter list behind the lambda's last modifier instead of only behind `async`.
+RH3004-003 states the modifiers the fix carries over. RH3004-006 names the anchor as `async`, otherwise the opening parenthesis of the parameter list, wherever `static` stands, so `static` is never the anchor, which FMT-INDENT-028 already decides. RH3004-008 and RH3004-009 name `static` among the tokens an anonymous method can start with, which they already covered as "its first token". RH3004-011 places the parameter list behind the lambda's last modifier instead of only behind `async`.
 
 ## Alternatives considered
 
