@@ -4,19 +4,22 @@
 |---|---|
 | Status | Accepted |
 | Date | 2026-11 |
-| Affected requirements | RH1003-001, RH1003-005 |
+| Affected requirements | RH1003-001, RH1003-003, RH1003-005 |
 
 ## What
 
 - RH1003-001 flattened every nested addition of a chain, whatever its type, so the operands of an `int` addition counted as separate parts. It now flattens only the nested additions whose type is `string`.
 - The new requirement RH1003-005 states that a nested addition whose own type is not `string` — an `int` addition, the `int` addition of two `char` operands, any other `+` whose result is not a string — is one part of the chain, with or without parentheses. A chain that this leaves with two parts is not reported.
 - RH1003-001 now judges the head of a chain by its own type, the result type of its `+` operator, as RH1003-005 defines it, not by the type the chain is converted to. A chain assigned to an `object` variable or passed to an `object` parameter, such as `string.Format`'s argument, was not reported; it is now reported like a chain used as a `string`.
+- A chain whose own type is not `string` but whose converted type is — a chain with a `dynamic` operand, whose own type is `dynamic`, assigned to a `string` variable, returned from a method returning `string`, or the expression body of a member of type `string` — stays a head, as on `main`, and its nested `dynamic` additions are flattened like `string` additions, so it keeps `main`'s report. A `string` sub-chain under a `dynamic` addition of such a chain is flattened into it and is not reported separately (RH1003-003); `main` reported it a second time when the chain went on after the `dynamic` operand.
 
 ## Why
 
 An addition whose type is not `string` is computed before the concatenation and contributes one value to it. Counting its operands as parts reports two-part concatenations that the rule leaves alone by design (RH1003-001: two parts are short enough to read), and the rewrite the rule page suggests would change the result: `"a" + (x + y)` appends the sum, `$"a{x}{y}"` appends both numbers. Decided as option Q1 of thoenissen/Reihitsu#931 (relayed in thoenissen/Reihitsu#973).
 
 A chain converted to `object` is the same chain as one used as a `string`: the conversion happens after the concatenation and changes neither its parts nor its cost, and passing a concatenation to a formatting or logging call that takes `object` is common code. Judging the head by its own type also gives the whole chain one definition of "type", the one RH1003-005 uses for a nested addition.
+
+A chain with a `dynamic` operand that is used as a `string` is the same concatenation as one with a `string` operand; only the binding of its `+` moves to run time. Its own type is `dynamic`, so judging the head by its own type alone would drop it; its converted type keeps it.
 
 ## Visible output changes
 
@@ -111,6 +114,65 @@ class C
 }
 ```
 
+### RH1003 · Use string interpolation instead of string concatenation — a `dynamic` chain used as a `string`
+
+Input:
+
+```csharp
+class C
+{
+    string M(dynamic d, string name, int x)
+    {
+        string s = "a" + d + "b";
+        string t = "a" + name + "b" + d;
+        string u = "a" + name + "b" + d + "c";
+        string v = x + d + "b";
+        return "Hello " + d + "!";
+    }
+
+    string N(dynamic d, string name) => name + ", " + d;
+}
+```
+
+Before (`main`):
+
+```csharp
+class C
+{
+    string M(dynamic d, string name, int x)
+    {
+        string s = {|RH1003:"a" + d + "b"|};
+        string t = {|RH1003:"a" + name + "b" + d|};
+        string u = {|RH1003:{|RH1003:"a" + name + "b"|} + d + "c"|};
+        string v = {|RH1003:x + d + "b"|};
+        return {|RH1003:"Hello " + d + "!"|};
+    }
+
+    string N(dynamic d, string name) => {|RH1003:name + ", " + d|};
+}
+```
+
+After: the same, except that `u` is reported once, on the whole chain:
+
+```csharp
+        string u = {|RH1003:"a" + name + "b" + d + "c"|};
+```
+
+Unchanged on both sides: a `dynamic` chain converted to `dynamic` or `object`, or cast explicitly, is not reported, and the `string` sub-chain of `p` heads a chain of its own:
+
+```csharp
+class C
+{
+    void M(dynamic d, string name)
+    {
+        dynamic p = {|RH1003:"a" + name + "b"|} + d;
+        dynamic q = "a" + d + "b";
+        object o = "a" + d + "b";
+        string c = (string)("a" + d + "b");
+    }
+}
+```
+
 The rule page is not changed: it describes chains of three or more parts, which stays true for both changes.
 
 ## Decisions
@@ -123,6 +185,12 @@ Decided by the maintainer for thoenissen/Reihitsu#931 Q1, and confirmed by the m
 
 Decided by the maintainer in this run (answer 2A of the output-question batch, the skeptic's question S1, option A): `object o = "a" + name + "b"` and `string.Format("{0}", "a" + name + "b")` are reported. It is the same three-part chain whatever it is assigned or passed to. The question arose because RH1003-005 defines a nested addition's type as its own type before conversion, while the analyzer judged the head by its converted type; RH1003-001 now judges the head by its own type too, so one definition of "type" holds for the whole chain.
 
+### A `dynamic` chain used as a `string` keeps `main`'s output
+
+Decided by the maintainer in this run (answer 3, output question 10, option B, after the audit found that judging the head by its own type alone dropped these chains): `string s = "a" + d + "b"`, `string t = "a" + name + "b" + d` (the whole chain), and `return "Hello " + d + "!"` in a method returning `string` are reported as whole chains; `dynamic x = "a" + d + "b"` and `object o = "a" + d + "b"` stay unreported, and the cases of answer 2A are unchanged. RH1003-001 therefore has two head conditions: the own type is `string`, whatever the chain is converted to (2A), or the own type is not `string` and the converted type is `string` (B). Within such a chain, a nested `dynamic` addition is flattened, as `main` did; a nested addition of another type stays one part (RH1003-005, answer 1A). An explicit cast `(string)(…)` gives the addition no converted type of `string`, so a cast `dynamic` chain stays unreported, as on `main`. `main`'s second diagnostic on a `string` sub-chain under a `dynamic` addition is dropped, because RH1003-003 already allows one diagnostic per chain.
+
+The second head condition also covers an addition of a user-defined type with an implicit conversion to `string`; its nested additions of that type are one part (RH1003-005), so `string s = foo + "a" + name`, reported on `main`, is not reported. That belongs to the user-defined-operator class the lead ruled rare (decision 4 of the run) and is not tested.
+
 ### A requirement of its own
 
 The rule has its own reason (the value is computed before the concatenation), so it is RH1003-005; RH1003-001 only narrows its flattening to `string` additions and points to it.
@@ -131,4 +199,5 @@ The rule has its own reason (the value is computed before the concatenation), so
 
 - **Keep flattening every addition** — rejected by the maintainer's decision; it reports two-part concatenations and suggests a rewrite that changes the result.
 - **Report only a chain used as a `string`** (today's head check by converted type) — rejected by the maintainer (option B of the skeptic's question S1, answer 2A chose A).
+- **Report no chain whose own type is not `string`** (option A of output question 10) — rejected by the maintainer (answer 3 chose B); it would drop `dynamic` chains used as a `string` that `main` reports.
 - **Judge the nested addition by its converted type** — rejected: the operand of a concatenation is converted to `object` or `string` after the addition is computed, so the conversion says nothing about whether the addition is itself a concatenation.
