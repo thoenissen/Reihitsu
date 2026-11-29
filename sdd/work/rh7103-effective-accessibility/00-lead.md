@@ -16,6 +16,9 @@
 1. (Before claim, escalation 8) The prompt named #968 and #1338, which share no mechanism. Maintainer chose **A**: split; run #968 in this session, #1338 later in a run of its own. #1338 is not part of this run.
 2. (Batch 1, shape questions from 01-spec-author.md) Maintainer answered **1A, 2A, 3A**: 1A — all four rules (RH7102, RH7103, RH7109, RH7110) group a member without a modifier by the accessibility the language gives it (private in class/struct/record/record struct/union, public in interface); the RH7110 rule page loses its 'ignored' sentence. 2A — RH7103 compares a static constructor with every instance constructor regardless of accessibility; RH7110 never compares a static constructor. 3A — explicit interface implementations take part in neither rule's comparison, as today.
 
+3. (Batch 2) Maintainer answered **1A, 2A, 3B, 4A, 5A**: 1A — a static explicit implementation after an instance explicit implementation stays reported (explicit implementations are compared with each other and with nothing else). 2A — an extension block takes part in no accessibility comparison (like a static constructor); the RH7103 diagnostic on a modifier-less nested static type after an extension block goes away. 3B — a `partial` type declaration without an accessibility modifier takes part in no accessibility comparison (also a single-part one); a non-partial nested type without modifier counts as private. 4A — the fix moves an already-reported member in front of the first instance member of its (new) group, e.g. `static int _b;` before `private int _x;` in `private int _x; int _a; static int _b;`; change doc must list this. 5A — `void I.M() {} static void N() {}` is no longer reported by RH7103.
+4. (Batch 2, remarks) The maintainer asked whether a rule requires an access modifier everywhere (yes: RH2004, with the exceptions RH2004-002..004 — no follow-up requested for that), and asked for a follow-up: an extension block should be exclusive — a type that holds extension blocks holds only extension blocks, no other members (lead's reading; stated back to the maintainer).
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -30,6 +33,7 @@
 
 ## Follow-up candidates
 
+- Maintainer-requested (batch 2 remark): extension blocks should be exclusive — a type that holds extension blocks holds only extension blocks, no other members. A new rule or a change of an existing one; carry the maintainer's request in the issue.
 - Move default-accessibility and explicit-implementation checks in `NamingAccessibilityClassifier`, `DocumentationAnalysisUtilities`, and RH2004 analyzer and code fix onto the Core helper this run adds (internal refactoring) — 03-skeptic.md.
 
 ## Worklist / next step
@@ -37,4 +41,5 @@
 - 01 spec author: shape question (3 output questions). Batch 1 answered 1A, 2A, 3A.
 - 02 spec author: spec written (fc66801). Lane check after 02: confirmed behavior-change. Open output question for batch 2 (before test implementer): RH7103 static explicit implementation after an instance explicit implementation (02 handover; corrects the 'as today' premise of 3A). Also list for batch 2: RH7103 loses the diagnostic for a static member without modifier after an explicit implementation; rule pages RH7102/7103/7109 gain a default-accessibility sentence.
 - 03 skeptic: output question (e48914f). Premise reproduced. Batch 2 asked: (1) static explicit impl after instance explicit impl [02 Q1]; (2) extension block [03 Q1]; (3) partial nested type without modifier [03 Q2]; plus change-doc visible changes to confirm: moved fix targets (gap, needs change-doc amendment) and lost RH7103 diagnostic.
-- Next: after answers, spec author (fresh) amends change doc/spec per answers + moved-fix-target gap + sets Status Accepted; then test implementer.
+- Batch 2 answered 1A 2A 3B 4A 5A.
+- Next: spec author (fresh, 04) amends change doc/spec per answers + moved-fix-target gap + sets Status Accepted; then test implementer.
