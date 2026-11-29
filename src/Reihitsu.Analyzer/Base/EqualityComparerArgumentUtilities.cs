@@ -293,8 +293,10 @@ internal static class EqualityComparerArgumentUtilities
 
     /// <summary>
     /// Determines whether the default value of a type produces <see langword="null"/> when converted to the
-    /// comparer parameter. A type parameter does so only when it is known to be a reference type, because any other
-    /// type parameter can be a struct comparer (SHARED-EQUAL-005); a non-nullable value type is boxed as a real
+    /// comparer parameter. A type parameter does so only when the compiler knows it to be a reference type
+    /// (<see cref="ITypeSymbol.IsReferenceType"/>: a <c>class</c> or <c>class?</c> constraint, or a class-type
+    /// constraint reached directly or through other type parameters), because any other type parameter can be a
+    /// struct comparer (SHARED-EQUAL-005); a non-nullable value type is boxed as a real
     /// comparer, while reference types, nullable value types, and types that cannot be resolved remain null-like
     /// </summary>
     /// <param name="type">Type of the default value</param>
@@ -304,22 +306,10 @@ internal static class EqualityComparerArgumentUtilities
         return type switch
                {
                    null => true,
-                   ITypeParameterSymbol typeParameter => IsKnownReferenceType(typeParameter),
+                   ITypeParameterSymbol typeParameter => typeParameter.IsReferenceType,
                    INamedTypeSymbol { OriginalDefinition.SpecialType: SpecialType.System_Nullable_T } => true,
                    _ => type.IsValueType == false
                };
-    }
-
-    /// <summary>
-    /// Determines whether a type parameter is known to be a reference type: constrained with <c>class</c> or
-    /// <c>class?</c>, with a class type, or with another type parameter that is known to be a reference type
-    /// </summary>
-    /// <param name="typeParameter">Type parameter</param>
-    /// <returns><see langword="true"/> if the type parameter is known to be a reference type</returns>
-    private static bool IsKnownReferenceType(ITypeParameterSymbol typeParameter)
-    {
-        return typeParameter.IsReferenceType
-               || typeParameter.ConstraintTypes.OfType<ITypeParameterSymbol>().Any(IsKnownReferenceType);
     }
 
     /// <summary>
