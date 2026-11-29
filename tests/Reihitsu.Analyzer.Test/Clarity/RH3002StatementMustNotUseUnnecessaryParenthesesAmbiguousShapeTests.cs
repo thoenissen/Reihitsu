@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
+using System.Threading;
 using System.Threading.Tasks;
 
 using Microsoft.CodeAnalysis.CSharp;
@@ -64,28 +65,38 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAmbiguousShapeTests 
     /// <summary>
     /// Assert that analyzing the code reports the expected number of diagnostics before a generous time bound. The bound
     /// is two orders of magnitude above the analysis time of the expected behavior and only guards against an analysis
-    /// whose time grows exponentially with the nesting depth, which would not finish at all.
+    /// whose time grows exponentially with the nesting depth, which would not finish at all. When the bound is exceeded,
+    /// the abandoned analysis is cancelled, so it does not keep running behind the failed test; the analysis observes
+    /// the cancellation between analyzer callbacks, not inside one
     /// </summary>
     /// <param name="code">Code</param>
     /// <param name="expectedCount">Expected number of diagnostics</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     private async Task AssertAnalyzedWithinBoundAsync(string code, int expectedCount)
     {
-        var cancellationToken = TestContext.CancellationToken;
-        var analysis = Task.Run(async () =>
-                                {
-                                    var compilation = CSharpCompilation.Create("Test", [CSharpSyntaxTree.ParseText(code, cancellationToken: cancellationToken)]);
-                                    var compilationWithAnalyzers = new CompilationWithAnalyzers(compilation, [new RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer()], (AnalyzerOptions)null);
-                                    var diagnostics = await compilationWithAnalyzers.GetAnalyzerDiagnosticsAsync(cancellationToken)
-                                                                                    .ConfigureAwait(false);
+        using (var cancellationTokenSource = CancellationTokenSource.CreateLinkedTokenSource(TestContext.CancellationToken))
+        {
+            var cancellationToken = cancellationTokenSource.Token;
+            var analysis = Task.Run(async () =>
+                                    {
+                                        var compilation = CSharpCompilation.Create("Test", [CSharpSyntaxTree.ParseText(code, cancellationToken: cancellationToken)]);
+                                        var compilationWithAnalyzers = new CompilationWithAnalyzers(compilation, [new RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer()], (AnalyzerOptions)null);
+                                        var diagnostics = await compilationWithAnalyzers.GetAnalyzerDiagnosticsAsync(cancellationToken)
+                                                                                        .ConfigureAwait(false);
 
-                                    return diagnostics.Length;
-                                },
-                                cancellationToken);
-        var completed = await Task.WhenAny(analysis, Task.Delay(TimeSpan.FromSeconds(30), cancellationToken)).ConfigureAwait(false);
+                                        return diagnostics.Length;
+                                    },
+                                    cancellationToken);
+            var completed = await Task.WhenAny(analysis, Task.Delay(TimeSpan.FromSeconds(30), cancellationToken)).ConfigureAwait(false);
 
-        Assert.AreSame(analysis, completed, "The analysis did not finish within the bound.");
-        Assert.AreEqual(expectedCount, await analysis.ConfigureAwait(false));
+            if (completed != analysis)
+            {
+                await cancellationTokenSource.CancelAsync().ConfigureAwait(false);
+            }
+
+            Assert.AreSame(analysis, completed, "The analysis did not finish within the bound.");
+            Assert.AreEqual(expectedCount, await analysis.ConfigureAwait(false));
+        }
     }
 
     #endregion // Methods
@@ -3068,6 +3079,30 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAmbiguousShapeTests 
                                  """;
 
         await Verify(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifying a pair is reported in a member that holds a binary operator chain deeper than a thread's stack holds
+    /// frames, as the parser builds it without recursion, so deciding the pair does not need one frame per level
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task ParenthesesInMemberWithDeepBinaryChainAreReported()
+    {
+        var chain = string.Join(" + ", Enumerable.Repeat("a", 100000));
+        var testCode = $$"""
+                         public class Test
+                         {
+                             public int Run(int a)
+                             {
+                                 var s = {{chain}};
+
+                                 return (s);
+                             }
+                         }
+                         """;
+
+        await AssertAnalyzedWithinBoundAsync(testCode, 1);
     }
 
     #endregion // Tests
