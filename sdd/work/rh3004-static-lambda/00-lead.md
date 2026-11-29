@@ -24,6 +24,7 @@ One issue comment under the maintainer's account records "option A" from a triag
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 1 | spec author | New requirement for `static` or widen RH3004-003? | Widen RH3004-003 in place | One requirement owns which modifiers the lambda keeps | Spec structure is internal; the visible change is asked separately | e76bd08 |
+| 3 | skeptic | RH3004-006 phrase "also behind `static`" ambiguous | Reword to "`async`, otherwise the opening parenthesis of the parameter list, wherever `static` stands" with the spec author's next follow-up | Removes a second reading; example c and FMT-INDENT-028 already decide the output | Same output under both readings | pending |
 | 2 | spec author | Claim the modifier set is complete? | No claim beyond `static` and `async` | Avoids a statement no test pins | Internal spec wording | e76bd08 |
 
 ## Follow-up candidates
@@ -33,4 +34,5 @@ One issue comment under the maintainer's account records "option A" from a triag
 ## State
 
 - Last step: spec author (01, change doc written, e76bd08).
-- Next: skeptic; then output-question batch (change doc's 4 visible changes, incl. `async static` order).
+- Skeptic (02, proceed, fed2135): no new questions, no follow-ups. Suggests adding to change-doc entry 2 that under A the block stays in the formatter's column for a static anonymous method.
+- Next: WAITING on output-question batch 1 (change doc entries 1-4). Then route answers + decision 3 + skeptic's entry-2 note + Status Accepted to the spec author; then test implementer.
