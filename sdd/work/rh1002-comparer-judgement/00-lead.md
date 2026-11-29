@@ -25,6 +25,7 @@ Blocker thoenissen/Reihitsu#1260 is closed (merged as #1359), so SHARED-DIAG-005
    - Q3 RH1002: a comparer counts only when passed to the key-comparer parameter (value comparer of type IEqualityComparer<S> does not exempt).
    - Q4: default(T) is a null comparer when T is known to be a reference type: `class`, `class?`, or a class-type constraint.
    - Q5 RH1001: Nullable<T> and tuples are looked through at every nesting level.
+3. Batch 2 (shape, from 03-skeptic #1295): anonymous types and records holding a struct without equality members — answer **A**: one case; only `Nullable<T>` and tuples are looked through, as drafted; anonymous types/record structs/record classes stay unreported. The question goes to an agent-filed follow-up.
 
 ## Decisions taken
 
@@ -41,8 +42,8 @@ Blocker thoenissen/Reihitsu#1260 is closed (merged as #1359), so SHARED-DIAG-005
 ## Follow-up candidates
 
 - RH1002 reports `ToImmutableHashSet`/`ToImmutableDictionary` called on a builder, which keeps the builder's own comparer — a false positive when the builder was created with a custom comparer (02-spec-author, Follow-up candidates; pre-existing, outside the run's issues).
-- Depends on batch 2: if the maintainer answers A to the anonymous-types/records shape question, an agent-filed follow-up carrying that question (03-skeptic, #1295 Follow-up candidates).
+- RH1001/RH1002 look through anonymous types and records that hold a struct without equality members — agent-filed follow-up carrying the shape question in output-question form (03-skeptic, #1295 Output questions / Follow-up candidates; maintainer answer 3 = A).
 
 ## Open worklist / next step
 
-- Spec author (01, de01edb) handed over a shape question. Asked batch 1 (Q1–Q3 from 01 plus Q4 default(T) constraints and Q5 recursive Nullable/tuple, from its internal choices, as neighbours). Spec author 02 (47fb9c2): change doc written, no output questions. Skeptic 03 (8db99b5): #1290 proceed, #1295 output question (shape: anonymous types/records), #1296 proceed, #1297 proceed. Spec author 04 (9728dd1): amendment done. Change docs accepted by the lead (Status set to Accepted by the spec author in its next follow-up). Batch 2 asked (shape: anonymous types/records). Waiting; then test implementer.
+- Spec author (01, de01edb) handed over a shape question. Asked batch 1 (Q1–Q3 from 01 plus Q4 default(T) constraints and Q5 recursive Nullable/tuple, from its internal choices, as neighbours). Spec author 02 (47fb9c2): change doc written, no output questions. Skeptic 03 (8db99b5): #1290 proceed, #1295 output question (shape: anonymous types/records), #1296 proceed, #1297 proceed. Spec author 04 (9728dd1): amendment done. Change docs accepted by the lead (Status set to Accepted by the spec author in its next follow-up). Batch 2 answered (3). Next: test implementer.
