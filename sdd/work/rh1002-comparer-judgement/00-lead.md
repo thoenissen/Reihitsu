@@ -19,6 +19,13 @@ Blocker thoenissen/Reihitsu#1260 is closed (merged as #1359), so SHARED-DIAG-005
 
 1. Escalation 8 (lanes differ: #1297 bug fix, the rest behavior change) — answer **A**: one run, one PR, all four issues in the behavior-change lane.
 
+2. Batch 1 (shape questions, from 01-spec-author plus two neighbours) — answers **1A 2A 3A 4A 5A**:
+   - Q1 RH1002: also report FullJoin, ImmutableHashSet.CreateBuilder, ImmutableDictionary.Create/CreateBuilder/CreateRangeWithOverwrite, FrozenSet.Create, FrozenDictionary.Create (complete list for .NET 11).
+   - Q2 RH1001: a collection expression converted to HashSet<S> is reported on its opening `[`.
+   - Q3 RH1002: a comparer counts only when passed to the key-comparer parameter (value comparer of type IEqualityComparer<S> does not exempt).
+   - Q4: default(T) is a null comparer when T is known to be a reference type: `class`, `class?`, or a class-type constraint.
+   - Q5 RH1001: Nullable<T> and tuples are looked through at every nesting level.
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -30,4 +37,4 @@ Blocker thoenissen/Reihitsu#1260 is closed (merged as #1359), so SHARED-DIAG-005
 
 ## Open worklist / next step
 
-- Spec author (01, de01edb) handed over a shape question. Asked batch 1 (Q1–Q3 from 01 plus Q4 default(T) constraints and Q5 recursive Nullable/tuple, from its internal choices, as neighbours). Waiting for the answers; then continue the spec author for the full draft.
+- Spec author (01, de01edb) handed over a shape question. Asked batch 1 (Q1–Q3 from 01 plus Q4 default(T) constraints and Q5 recursive Nullable/tuple, from its internal choices, as neighbours). Answers in (2). Next: spec author full draft.
