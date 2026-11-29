@@ -483,7 +483,7 @@ public class RH1001TypesUsedAsKeysMustImplementEqualityMembersAnalyzer : StructE
     }
 
     /// <summary>
-    /// Analyzing implicit object creations whose target collection type is referenced through an alias
+    /// Analyzing target-typed <c>new(...)</c> expressions whose target type is a checked collection type
     /// </summary>
     /// <param name="context">Context</param>
     private void OnImplicitObjectCreation(SyntaxNodeAnalysisContext context)

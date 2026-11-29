@@ -211,8 +211,8 @@ internal static class EqualityComparerArgumentUtilities
     }
 
     /// <summary>
-    /// Determines whether an operation evaluates to <see langword="null"/> after unwrapping semantics-preserving
-    /// parentheses and built-in conversions
+    /// Determines whether an operation evaluates to <see langword="null"/> after unwrapping built-in conversions,
+    /// where a <see langword="throw"/> branch or arm of a conditional or switch expression is skipped
     /// </summary>
     /// <param name="operation">Operation</param>
     /// <returns><see langword="true"/> if the operation is null-like</returns>
