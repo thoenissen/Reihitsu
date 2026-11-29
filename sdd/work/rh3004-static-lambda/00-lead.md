@@ -44,4 +44,5 @@ One issue comment under the maintainer's account records "option A" from a triag
 - Before auditor: main 9be4ad2 is ancestor (no merge); build green; no open output questions.
 - Auditor (08, pass with text cleanup, 6456e66). Audited SHA: 0bdbe9d. Finding #1: two explanatory sentences overgeneralize the `static` block anchor (RH3004.md:105, change doc :53).
 - Spec author text fix (09, f50331a): TEXT-ONLY PROOF PASS vs 0bdbe9d → no second audit. Post-audit text commit: f50331a.
-- Next: validator (10), then issue manager (1 candidate), note, publish. (was: WAITING on output-question batch 1 (change doc entries 1-4). Then route answers + decision 3 + skeptic's entry-2 note + Status Accepted to the spec author; then test implementer.
+- Issue manager (11): created #2040 (formatter comment spacing, agent-filed, output question).
+- Next: validator (10) result, then note, publish. (was: WAITING on output-question batch 1 (change doc entries 1-4). Then route answers + decision 3 + skeptic's entry-2 note + Status Accepted to the spec author; then test implementer.
