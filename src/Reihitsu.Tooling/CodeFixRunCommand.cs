@@ -6,7 +6,8 @@ using Reihitsu.Tooling.Enumerations;
 namespace Reihitsu.Tooling;
 
 /// <summary>
-/// Runs the code-fix surface of one diagnostic ID over a directory of fixtures, under both line endings
+/// Runs the code-fix surface of one diagnostic ID over a directory of fixtures, under both line endings, and owns the
+/// fixture selection and the <c>--lang-version</c> parser every command of this assembly uses
 /// </summary>
 public static class CodeFixRunCommand
 {
@@ -84,6 +85,23 @@ public static class CodeFixRunCommand
 
             return ExitCodes.Error;
         }
+    }
+
+    /// <summary>
+    /// Selects the fixtures below a directory: every C# file, nested directories included, in ordinal order of the full
+    /// path, each with its forward-slash path relative to the directory as its display path. This is the one statement of
+    /// which files of a directory are fixtures for every command in this assembly. Every C# file counts as a fixture:
+    /// unlike a project tree, a fixture directory has no generated files to skip, and silently skipping one would be
+    /// indistinguishable from a fixture that reports nothing or compiles
+    /// </summary>
+    /// <param name="fullDirectory">Absolute fixture directory</param>
+    /// <returns>The fixtures in ordinal path order, each with its full path and its display path; empty when the directory holds no C# file</returns>
+    internal static List<(string FullPath, string DisplayPath)> GetDirectoryFixtures(string fullDirectory)
+    {
+        return Directory.EnumerateFiles(fullDirectory, "*.cs", SearchOption.AllDirectories)
+                        .OrderBy(fixture => fixture, StringComparer.Ordinal)
+                        .Select(fixture => (fixture, Path.GetRelativePath(fullDirectory, fixture).Replace('\\', '/')))
+                        .ToList();
     }
 
     /// <summary>
@@ -168,11 +186,7 @@ public static class CodeFixRunCommand
             return ExitCodes.Error;
         }
 
-        // Every C# file counts as a fixture: unlike a project tree, a fixture directory has no generated files
-        // to skip, and silently skipping one would be indistinguishable from a fixture that reports nothing.
-        var fixtures = Directory.EnumerateFiles(fullDirectory, "*.cs", SearchOption.AllDirectories)
-                                .OrderBy(path => path, StringComparer.Ordinal)
-                                .ToList();
+        var fixtures = GetDirectoryFixtures(fullDirectory);
 
         if (fixtures.Count == 0)
         {
@@ -193,7 +207,7 @@ public static class CodeFixRunCommand
         await output.WriteLineAsync($"{diagnosticId} -> {target.CodeFixProvider.GetType().Name} / {analyzerNames}", cancellationToken).ConfigureAwait(false);
         await output.WriteLineAsync(cancellationToken).ConfigureAwait(false);
 
-        var results = await RunFixturesAsync(fixtures, fullDirectory, target, maximumIterations, languageVersion, output, cancellationToken).ConfigureAwait(false);
+        var results = await RunFixturesAsync(fixtures, target, maximumIterations, languageVersion, output, cancellationToken).ConfigureAwait(false);
 
         WriteSummary(output, fixtures.Count, results.Counters, results.LineEndingDrifts);
 
@@ -203,16 +217,14 @@ public static class CodeFixRunCommand
     /// <summary>
     /// Runs every fixture with both supported line endings
     /// </summary>
-    /// <param name="fixtures">Fixture paths</param>
-    /// <param name="fullDirectory">Absolute fixture directory</param>
+    /// <param name="fixtures">Fixtures, each with its full path and its display path</param>
     /// <param name="target">Resolved analyzer and code fix target</param>
     /// <param name="maximumIterations">Maximum code actions per fixture arm</param>
     /// <param name="languageVersion">Resolved C# language version of every parse and compilation</param>
     /// <param name="output">Standard output writer</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>Outcome counters and line-ending drift count</returns>
-    private static async Task<(Dictionary<FixtureOutcome, int> Counters, int LineEndingDrifts)> RunFixturesAsync(IReadOnlyCollection<string> fixtures,
-                                                                                                                 string fullDirectory,
+    private static async Task<(Dictionary<FixtureOutcome, int> Counters, int LineEndingDrifts)> RunFixturesAsync(IReadOnlyCollection<(string FullPath, string DisplayPath)> fixtures,
                                                                                                                  CodeFixTarget target,
                                                                                                                  int maximumIterations,
                                                                                                                  LanguageVersion languageVersion,
@@ -222,10 +234,9 @@ public static class CodeFixRunCommand
         var counters = new Dictionary<FixtureOutcome, int>();
         var lineEndingDrifts = 0;
 
-        foreach (var fixture in fixtures)
+        foreach (var (fixturePath, displayPath) in fixtures)
         {
-            var displayPath = Path.GetRelativePath(fullDirectory, fixture).Replace('\\', '/');
-            var source = await File.ReadAllTextAsync(fixture, cancellationToken).ConfigureAwait(false);
+            var source = await File.ReadAllTextAsync(fixturePath, cancellationToken).ConfigureAwait(false);
 
             foreach (var lineEnding in _lineEndings)
             {

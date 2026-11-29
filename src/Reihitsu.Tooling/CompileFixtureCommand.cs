@@ -91,12 +91,7 @@ public static class CompileFixtureCommand
         }
         else if (Directory.Exists(fullPath))
         {
-            // Every C# file counts as a fixture, as in the code-fix fixture runner: silently skipping one would read
-            // as a fixture that compiles.
-            fixtures = Directory.EnumerateFiles(fullPath, "*.cs", SearchOption.AllDirectories)
-                                .OrderBy(fixture => fixture, StringComparer.Ordinal)
-                                .Select(fixture => (fixture, Path.GetRelativePath(fullPath, fixture).Replace('\\', '/')))
-                                .ToList();
+            fixtures = CodeFixRunCommand.GetDirectoryFixtures(fullPath);
 
             if (fixtures.Count == 0)
             {

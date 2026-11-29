@@ -12,7 +12,8 @@ using Reihitsu.Tooling.Enumerations;
 namespace Reihitsu.Tooling;
 
 /// <summary>
-/// Runs the code-fix surface over a single fixture under a single line ending
+/// Runs the code-fix surface over a single fixture under a single line ending, and compiles a single fixture on its own,
+/// without an analyzer or a code fix
 /// </summary>
 public static class FixtureRunner
 {
