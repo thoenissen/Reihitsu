@@ -58,7 +58,7 @@ public class RH2006DebugAssertMustProvideMessageTextAnalyzer : DiagnosticAnalyze
     }
 
     /// <summary>
-    /// Determine whether the message argument is absent, <see langword="null"/>, empty, or whitespace
+    /// Determine whether the message argument is absent or has no text on any path (SHARED-DEBUG)
     /// </summary>
     /// <param name="invocationExpression">Invocation expression</param>
     /// <param name="methodSymbol">Method symbol</param>
@@ -79,7 +79,7 @@ public class RH2006DebugAssertMustProvideMessageTextAnalyzer : DiagnosticAnalyze
                                   ?? (arguments.Count > messageParameter.Ordinal ? arguments[messageParameter.Ordinal] : null);
 
         return messageArgument == null
-               || DebugMessageTextAnalysisUtilities.IsConstantMessageWithoutText(messageArgument.Expression, semanticModel, cancellationToken);
+               || DebugMessageTextAnalysisUtilities.IsMessageWithoutText(messageArgument.Expression, semanticModel, cancellationToken);
     }
 
     /// <summary>

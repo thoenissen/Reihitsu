@@ -1,4 +1,6 @@
-﻿using Microsoft.CodeAnalysis;
+﻿using System.Collections.Generic;
+
+using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
@@ -23,6 +25,32 @@ public class RH8501CodeAnalysisSuppressionMustHaveJustificationAnalyzer : Diagno
 
     #endregion // Constants
 
+    #region Fields
+
+    /// <summary>
+    /// The placeholders Roslyn's suppression code fix writes as the justification: <c>&lt;Pending&gt;</c> and its translations into
+    /// the IDE's display languages
+    /// </summary>
+    private static readonly HashSet<string> _placeholderJustifications = new(StringComparer.Ordinal)
+                                                                         {
+                                                                             "<Pending>",
+                                                                             "<Čeká>",
+                                                                             "<Ausstehend>",
+                                                                             "<pendiente>",
+                                                                             "<En attente>",
+                                                                             "<In sospeso>",
+                                                                             "<保留中>",
+                                                                             "<보류 중>",
+                                                                             "<Oczekujące>",
+                                                                             "<Pendente>",
+                                                                             "<Ожидание>",
+                                                                             "<bekleyen>",
+                                                                             "<挂起>",
+                                                                             "<暫止>"
+                                                                         };
+
+    #endregion // Fields
+
     #region Constructor
 
     /// <summary>
@@ -38,7 +66,9 @@ public class RH8501CodeAnalysisSuppressionMustHaveJustificationAnalyzer : Diagno
     #region Methods
 
     /// <summary>
-    /// Determine whether the attribute resolves to <see cref="System.Diagnostics.CodeAnalysis.SuppressMessageAttribute"/>
+    /// Determine whether the attribute resolves to <see cref="System.Diagnostics.CodeAnalysis.SuppressMessageAttribute"/> or to
+    /// <c>System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessageAttribute</c>, compared by full name, so a source-declared
+    /// copy of either type in that namespace counts too
     /// </summary>
     /// <param name="context">Context</param>
     /// <param name="attributeSyntax">Attribute syntax</param>
@@ -48,7 +78,20 @@ public class RH8501CodeAnalysisSuppressionMustHaveJustificationAnalyzer : Diagno
         var symbolInfo = context.SemanticModel.GetSymbolInfo(attributeSyntax, context.CancellationToken);
         var constructorSymbol = symbolInfo.Symbol as IMethodSymbol ?? symbolInfo.CandidateSymbols.OfType<IMethodSymbol>().FirstOrDefault();
 
-        return constructorSymbol?.ContainingType.ToDisplayString() == "System.Diagnostics.CodeAnalysis.SuppressMessageAttribute";
+        return constructorSymbol?.ContainingType.ToDisplayString() is "System.Diagnostics.CodeAnalysis.SuppressMessageAttribute"
+                                                                   or "System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessageAttribute";
+    }
+
+    /// <summary>
+    /// Determine whether the justification states no reason: it is <see langword="null"/>, empty, white space, or exactly one of
+    /// the placeholders the IDE's suppression code fix writes, compared ordinally
+    /// </summary>
+    /// <param name="justification">Constant value of the justification</param>
+    /// <returns><see langword="true"/> if the justification states no reason</returns>
+    private static bool IsJustificationWithoutReason(string justification)
+    {
+        return string.IsNullOrWhiteSpace(justification)
+               || _placeholderJustifications.Contains(justification);
     }
 
     /// <summary>
@@ -101,7 +144,7 @@ public class RH8501CodeAnalysisSuppressionMustHaveJustificationAnalyzer : Diagno
 
         if (justificationValue.HasValue == false
             || justificationValue.Value is not string justification
-            || string.IsNullOrWhiteSpace(justification))
+            || IsJustificationWithoutReason(justification))
         {
             context.ReportDiagnostic(CreateDiagnostic(attributeSyntax.Name.GetLocation()));
         }

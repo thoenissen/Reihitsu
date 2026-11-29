@@ -80,6 +80,21 @@ public class RH2109RazorCodeBlocksShouldNotBeUsedAnalyzerTests : AnalyzerTestsBa
                                                                        }
                                                                        """;
 
+    /// <summary>
+    /// Razor source of the specification example of <c>@functions</c> blocks
+    /// </summary>
+    private const string FunctionsBlocksSpecExampleSource = """
+                                                            @functions {
+                                                                private int CurrentCount;
+                                                            }
+                                                            @functions
+                                                            {
+                                                            }
+                                                            <!-- @functions { -->
+                                                            <p>@@functions { }</p>
+                                                            <div>@functions { }</div>
+                                                            """;
+
     #endregion // Constants
 
     #region Tests
@@ -631,8 +646,8 @@ public class RH2109RazorCodeBlocksShouldNotBeUsedAnalyzerTests : AnalyzerTestsBa
 
     /// <summary>
     /// Verifying a code-block line inside a C# block comment of a <c>@functions</c> block: it is reported like the
-    /// directive after the block, because C# comments and literals of a <c>@functions</c> block are read like the rest
-    /// of the file
+    /// <c>@functions</c> directive and the directive after the block, because C# comments and literals of a
+    /// <c>@functions</c> block are read like the rest of the file
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -651,6 +666,7 @@ public class RH2109RazorCodeBlocksShouldNotBeUsedAnalyzerTests : AnalyzerTestsBa
 
         await Verify(TestCode,
                      test => test.TestState.AdditionalFiles.Add(("Counter.razor", razorSource)),
+                     RazorFunctionsBlockSpan("Counter.razor", 1, 1),
                      RazorCodeBlockSpan("Counter.razor", 3, 1),
                      RazorCodeBlockSpan("Counter.razor", 6, 1));
     }
@@ -1031,7 +1047,7 @@ public class RH2109RazorCodeBlocksShouldNotBeUsedAnalyzerTests : AnalyzerTestsBa
 
     /// <summary>
     /// Verifying that an opening brace in the markup text of a templated delegate inside a <c>@functions</c> block
-    /// changes nothing, so the directive after the block is reported
+    /// changes nothing, so the <c>@functions</c> directive and the directive after the block are reported
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -1048,12 +1064,13 @@ public class RH2109RazorCodeBlocksShouldNotBeUsedAnalyzerTests : AnalyzerTestsBa
 
         await Verify(TestCode,
                      test => test.TestState.AdditionalFiles.Add(("Counter.razor", razorSource)),
+                     RazorFunctionsBlockSpan("Counter.razor", 1, 1),
                      RazorCodeBlockSpan("Counter.razor", 4, 1));
     }
 
     /// <summary>
     /// Verifying that a block comment opener in the markup text of a templated delegate inside a <c>@functions</c>
-    /// block changes nothing, so the directive after the block is reported
+    /// block changes nothing, so the <c>@functions</c> directive and the directive after the block are reported
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -1070,6 +1087,7 @@ public class RH2109RazorCodeBlocksShouldNotBeUsedAnalyzerTests : AnalyzerTestsBa
 
         await Verify(TestCode,
                      test => test.TestState.AdditionalFiles.Add(("Counter.razor", razorSource)),
+                     RazorFunctionsBlockSpan("Counter.razor", 1, 1),
                      RazorCodeBlockSpan("Counter.razor", 4, 1));
     }
 
@@ -1153,7 +1171,7 @@ public class RH2109RazorCodeBlocksShouldNotBeUsedAnalyzerTests : AnalyzerTestsBa
 
     /// <summary>
     /// Verifying that an opening brace in markup written directly in a method with a <c>__builder</c> parameter inside
-    /// a <c>@functions</c> block does not hide the directive after the block
+    /// a <c>@functions</c> block does not hide the directive after the block; both directives are reported
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -1173,12 +1191,13 @@ public class RH2109RazorCodeBlocksShouldNotBeUsedAnalyzerTests : AnalyzerTestsBa
 
         await Verify(TestCode,
                      test => test.TestState.AdditionalFiles.Add(("Counter.razor", razorSource)),
+                     RazorFunctionsBlockSpan("Counter.razor", 1, 1),
                      RazorCodeBlockSpan("Counter.razor", 7, 1));
     }
 
     /// <summary>
     /// Verifying that a block comment opener in markup written directly in a method with a <c>__builder</c> parameter
-    /// inside a <c>@functions</c> block does not hide the directive after the block
+    /// inside a <c>@functions</c> block does not hide the directive after the block; both directives are reported
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -1198,6 +1217,7 @@ public class RH2109RazorCodeBlocksShouldNotBeUsedAnalyzerTests : AnalyzerTestsBa
 
         await Verify(TestCode,
                      test => test.TestState.AdditionalFiles.Add(("Counter.razor", razorSource)),
+                     RazorFunctionsBlockSpan("Counter.razor", 1, 1),
                      RazorCodeBlockSpan("Counter.razor", 7, 1));
     }
 
@@ -1558,12 +1578,182 @@ public class RH2109RazorCodeBlocksShouldNotBeUsedAnalyzerTests : AnalyzerTestsBa
     }
 
     /// <summary>
-    /// Characterizes a <c>@functions</c> block: it is not reported. This test pins today's behavior without
-    /// stating it as intended
+    /// Verifying the specification example of <c>@functions</c> blocks: the directive with its brace on the same line and
+    /// on the next line is reported on its ten characters, while the text in an HTML comment, behind the escape
+    /// <c>@@</c>, and behind other characters on its line is not
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task VerifyFunctionsBlockIsNotReported()
+    [Requirement("RH2109-001")]
+    [Requirement("RH2109-003")]
+    public async Task VerifySpecExampleOfFunctionsBlocksIsReported()
+    {
+        await Verify(TestCode,
+                     test => test.TestState.AdditionalFiles.Add(("Counter.razor", FunctionsBlocksSpecExampleSource)),
+                     RazorFunctionsBlockSpan("Counter.razor", 1, 1),
+                     RazorFunctionsBlockSpan("Counter.razor", 4, 1));
+    }
+
+    /// <summary>
+    /// Verifying the specification example of <c>@functions</c> blocks with CRLF line endings
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH2109-001")]
+    [Requirement("RH2109-003")]
+    public async Task VerifySpecExampleOfFunctionsBlocksWithCarriageReturnLineFeedIsReported()
+    {
+        await Verify(TestCode,
+                     test => test.TestState.AdditionalFiles.Add(("Counter.razor", FunctionsBlocksSpecExampleSource.Replace("\n", "\r\n"))),
+                     RazorFunctionsBlockSpan("Counter.razor", 1, 1),
+                     RazorFunctionsBlockSpan("Counter.razor", 4, 1));
+    }
+
+    /// <summary>
+    /// Verifying that a <c>@functions</c> block without white space between the directive and its brace is reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH2109-001")]
+    [Requirement("RH2109-003")]
+    public async Task VerifyFunctionsBlockWithoutWhiteSpaceBeforeBraceIsReported()
+    {
+        const string razorSource = """
+                                   @functions{
+                                       private int CurrentCount;
+                                   }
+                                   """;
+
+        await Verify(TestCode,
+                     test => test.TestState.AdditionalFiles.Add(("Counter.razor", razorSource)),
+                     RazorFunctionsBlockSpan("Counter.razor", 1, 1));
+    }
+
+    /// <summary>
+    /// Verifying that <c>@functions</c> blocks indented with spaces and with a tab inside an element are reported on the
+    /// directive, while one behind other characters on its line is not
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH2109-001")]
+    [Requirement("RH2109-003")]
+    public async Task VerifyIndentedFunctionsBlocksAreReportedOnDirective()
+    {
+        await Verify(TestCode,
+                     test => test.TestState.AdditionalFiles.Add(("Counter.razor", "<div>@functions { int X; }</div>\n<div>\n    @functions {\n    }\n\t@functions {\n\t}\n</div>")),
+                     RazorFunctionsBlockSpan("Counter.razor", 3, 5),
+                     RazorFunctionsBlockSpan("Counter.razor", 5, 2));
+    }
+
+    /// <summary>
+    /// Verifying that a <c>@functions</c> not followed by a brace, a longer or shorter directive name, an escaped
+    /// <c>@@functions {</c> at the start of a line, and email-like text are not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH2109-001")]
+    [Requirement("SHARED-DIAG-003")]
+    public async Task VerifyFunctionsTextThatIsNoDirectiveIsNotReported()
+    {
+        const string razorSource = """
+                                   @functions
+                                   <p>Text</p>
+                                   @functionsX {
+                                   }
+                                   @function {
+                                   }
+                                   @@functions {
+                                   <p>user@functions{</p>
+                                   a@functions {
+                                   """;
+
+        await Verify(TestCode, test => test.TestState.AdditionalFiles.Add(("Counter.razor", razorSource)));
+    }
+
+    /// <summary>
+    /// Verifying that <c>@functions</c> blocks inside a multi-line Razor comment and a multi-line HTML comment are not
+    /// reported, while the directive behind the comments is
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH2109-001")]
+    [Requirement("SHARED-DIAG-003")]
+    public async Task VerifyFunctionsBlockInsideMultiLineCommentsIsNotReported()
+    {
+        const string razorSource = """
+                                   @*
+                                   @functions {
+                                   }
+                                   *@
+                                   <!--
+                                   @functions {
+                                   }
+                                   -->
+                                   @functions {
+                                   }
+                                   """;
+
+        await Verify(TestCode,
+                     test => test.TestState.AdditionalFiles.Add(("Counter.razor", razorSource)),
+                     RazorFunctionsBlockSpan("Counter.razor", 9, 1));
+    }
+
+    /// <summary>
+    /// Verifying that <c>@code</c> blocks and <c>@functions</c> blocks in one file are all reported, each on the
+    /// characters of its own directive
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH2109-001")]
+    [Requirement("RH2109-003")]
+    public async Task VerifyCodeAndFunctionsBlocksInOneFileAreAllReported()
+    {
+        const string razorSource = """
+                                   @functions {
+                                       private int First;
+                                   }
+
+                                   @code {
+                                       private int Second;
+                                   }
+
+                                   @functions {
+                                       private int Third;
+                                   }
+                                   """;
+
+        await Verify(TestCode,
+                     test => test.TestState.AdditionalFiles.Add(("Counter.razor", razorSource)),
+                     RazorFunctionsBlockSpan("Counter.razor", 1, 1),
+                     RazorCodeBlockSpan("Counter.razor", 5, 1),
+                     RazorFunctionsBlockSpan("Counter.razor", 9, 1));
+    }
+
+    /// <summary>
+    /// Verifying that a <c>@functions</c> block in a file whose extension is written in upper case is reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH2109-001")]
+    public async Task VerifyFunctionsBlockInUpperCaseRazorExtensionIsReported()
+    {
+        const string razorSource = """
+                                   @functions {
+                                   }
+                                   """;
+
+        await Verify(TestCode,
+                     test => test.TestState.AdditionalFiles.Add(("Counter.RAZOR", razorSource)),
+                     RazorFunctionsBlockSpan("Counter.RAZOR", 1, 1));
+    }
+
+    /// <summary>
+    /// Verifying that a <c>@functions</c> block in a <c>.cshtml</c> file and in a <c>.razor.cs</c> file is not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH2109-002")]
+    public async Task VerifyFunctionsBlockInOtherFilesIsNotReported()
     {
         const string razorSource = """
                                    @functions {
@@ -1571,7 +1761,65 @@ public class RH2109RazorCodeBlocksShouldNotBeUsedAnalyzerTests : AnalyzerTestsBa
                                    }
                                    """;
 
-        await Verify(TestCode, test => test.TestState.AdditionalFiles.Add(("Counter.razor", razorSource)));
+        await Verify(TestCode,
+                     test =>
+                     {
+                         test.TestState.AdditionalFiles.Add(("Index.cshtml", razorSource));
+                         test.TestState.AdditionalFiles.Add(("Counter.razor.cs", razorSource));
+                     });
+    }
+
+    /// <summary>
+    /// Verifying that a line-starting <c>@functions {</c> inside a C# block comment of a code block is read like markup and
+    /// reported, while one inside a single-line C# comment is not
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH2109-004")]
+    [Requirement("RH2109-003")]
+    public async Task VerifyFunctionsBlockLineInsideCSharpBlockCommentIsReported()
+    {
+        const string razorSource = """
+                                   @code {
+                                       /*
+                                       @functions {
+                                       */
+                                       // @functions {
+                                   }
+                                   """;
+
+        await Verify(TestCode,
+                     test => test.TestState.AdditionalFiles.Add(("Counter.razor", razorSource)),
+                     RazorCodeBlockSpan("Counter.razor", 1, 1),
+                     RazorFunctionsBlockSpan("Counter.razor", 3, 5));
+    }
+
+    /// <summary>
+    /// Verifying that a Razor comment opener that starts a line inside a C# block comment hides a later
+    /// <c>@functions</c> block up to the Razor comment closer, and that the directive behind the closer is reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH2109-004")]
+    public async Task VerifyRazorCommentOpenerLineInsideCSharpCommentHidesFunctionsBlockUpToItsCloser()
+    {
+        const string razorSource = """
+                                   @functions {
+                                       /*
+                                       @* not a Razor comment
+                                       */
+                                   }
+                                   @functions {
+                                   }
+                                   *@
+                                   @functions {
+                                   }
+                                   """;
+
+        await Verify(TestCode,
+                     test => test.TestState.AdditionalFiles.Add(("Counter.razor", razorSource)),
+                     RazorFunctionsBlockSpan("Counter.razor", 1, 1),
+                     RazorFunctionsBlockSpan("Counter.razor", 9, 1));
     }
 
     #endregion // Tests
@@ -1600,6 +1848,19 @@ public class RH2109RazorCodeBlocksShouldNotBeUsedAnalyzerTests : AnalyzerTestsBa
     private static DiagnosticResult RazorCodeBlockSpan(string path, int line, int column)
     {
         return Diagnostic(RH2109RazorCodeBlocksShouldNotBeUsedAnalyzer.DiagnosticId).WithSpan(path, line, column, line, column + 5)
+                                                                                    .WithMessage(MessageFormat);
+    }
+
+    /// <summary>
+    /// Razor functions block diagnostic covering the ten characters of the directive
+    /// </summary>
+    /// <param name="path">Path of the additional file</param>
+    /// <param name="line">Line</param>
+    /// <param name="column">Column</param>
+    /// <returns>Diagnostic</returns>
+    private static DiagnosticResult RazorFunctionsBlockSpan(string path, int line, int column)
+    {
+        return Diagnostic(RH2109RazorCodeBlocksShouldNotBeUsedAnalyzer.DiagnosticId).WithSpan(path, line, column, line, column + 10)
                                                                                     .WithMessage(MessageFormat);
     }
 

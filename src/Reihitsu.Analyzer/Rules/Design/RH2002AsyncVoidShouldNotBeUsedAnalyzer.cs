@@ -39,7 +39,7 @@ public class RH2002AsyncVoidShouldNotBeUsedAnalyzer : DiagnosticAnalyzerBase
     #region Methods
 
     /// <summary>
-    /// Analyzing all <see cref="SymbolKind.Method"/> symbols
+    /// Analyzing all <see cref="SymbolKind.Method"/> symbols: ordinary methods and explicit interface implementations
     /// </summary>
     /// <param name="context">Context</param>
     private void OnMethodSymbol(SymbolAnalysisContext context)
@@ -49,7 +49,7 @@ public class RH2002AsyncVoidShouldNotBeUsedAnalyzer : DiagnosticAnalyzerBase
             return;
         }
 
-        if (symbol.MethodKind != MethodKind.Ordinary)
+        if (symbol.MethodKind is not (MethodKind.Ordinary or MethodKind.ExplicitInterfaceImplementation))
         {
             return;
         }
