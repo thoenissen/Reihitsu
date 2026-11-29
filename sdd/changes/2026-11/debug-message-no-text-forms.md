@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2026-11 |
 | Affected requirements | SHARED-DEBUG-001, SHARED-DEBUG-002, SHARED-DEBUG-003, RH2006-001, RH2007-001 |
 
@@ -10,7 +10,7 @@
 
 - SHARED-DEBUG-001 judged a message to have no text exactly when it is a compile-time constant without text, and left `string.Empty` and a conditional or `switch` expression without text on every path out of its coverage. It now names the two new requirements as the exceptions to "a message not known at compile time has text".
 - The new requirement SHARED-DEBUG-002: the field `string.Empty`, however it is written, is a message without text.
-- The new requirement SHARED-DEBUG-003: a conditional expression both of whose branches, and a `switch` expression all of whose arms, have no text — each judged by SHARED-DEBUG-001 to SHARED-DEBUG-003 — is a message without text; a `throw` branch or arm produces no value (SHARED-DIAG-005). One branch or arm that may have text makes the message one with text. Other combinations, such as `??` or a concatenation with `string.Empty`, stay unspecified.
+- The new requirement SHARED-DEBUG-003: a conditional expression both of whose branches, and a `switch` expression all of whose arms, have no text — each judged by SHARED-DEBUG-001 to SHARED-DEBUG-003 — is a message without text; a `throw` branch or arm produces no value (SHARED-DIAG-005). One branch or arm that may have text makes the message one with text. A conditional or `switch` expression whose branches or arms are all `throw` expressions has none that decides and stays a message with text. Other combinations, such as `??` or a concatenation with `string.Empty`, stay unspecified.
 - RH2006-001 and RH2007-001 refer to all three requirements.
 - The rule pages of RH2006 and RH2007 name `string.Empty` and the conditional or `switch` expression among the messages treated as missing text.
 
@@ -87,6 +87,24 @@ class C
 
 is not reported, before and after.
 
+Unchanged as well — a conditional or `switch` expression whose branches or arms all throw produces no value at all, so none decides:
+
+```csharp
+using System;
+using System.Diagnostics;
+
+class C
+{
+    void M(bool condition, bool flag, int value)
+    {
+        Debug.Assert(condition, value switch { _ => throw new InvalidOperationException() });
+        Debug.Assert(condition, flag ? throw new InvalidOperationException() : throw new ArgumentException());
+    }
+}
+```
+
+is not reported, before and after.
+
 ### Rule pages of RH2006 and RH2007
 
 Before: "Constant `null`, empty, and whitespace-only messages are treated as missing text."
@@ -97,11 +115,15 @@ After: "Constant `null`, empty, and whitespace-only messages, `string.Empty`, an
 
 ### `string.Empty` and a conditional without text on every path are no message
 
-Option A of thoenissen/Reihitsu#1250 Q1, decided in question round 7b of thoenissen/Reihitsu#912.
+Option A of thoenissen/Reihitsu#1250 Q1, decided in question round 7b of thoenissen/Reihitsu#912, and confirmed by the maintainer in this run (answer 3A of the output-question batch): `string.Empty`, and a conditional with no text on any branch, a `throw` branch included, are reported; one branch with text or a non-constant branch is not; the rule pages change as listed above.
 
 ### The `switch` expression is included
 
-thoenissen/Reihitsu#1250 Q1 asked about a conditional "(or `switch`)" expression and SHARED-DEBUG-001's coverage sentence left out both; the relayed answer names conditionals. This doc includes the `switch` expression as the same case. Pending the maintainer's confirmation in this run.
+Decided by the maintainer in this run (answer 4A of the output-question batch, option A): a `switch` expression with no text on any arm is reported like the conditional. thoenissen/Reihitsu#1250 Q1 asked about a conditional "(or `switch`)" expression and SHARED-DEBUG-001's coverage sentence left out both; the relayed answer named conditionals only.
+
+### A conditional or `switch` expression whose branches all throw keeps today's output
+
+A conditional or `switch` expression none of whose branches or arms produces a value has none that decides, so SHARED-DEBUG-003 does not apply and the message is one whose value is not known at compile time (SHARED-DEBUG-001). It stays unreported, as it is today. The sentence closes a gap between two readings of "all of whose arms have no text" (vacuously true, or no deciding arm). Decided by the lead on the skeptic's finding; nothing visible changes.
 
 ### Two requirements
 
@@ -110,4 +132,5 @@ thoenissen/Reihitsu#1250 Q1 asked about a conditional "(or `switch`)" expression
 ## Alternatives considered
 
 - **Judge every non-constant expression by every value it can produce** (`??`, concatenations, interpolations with `string.Empty` holes) — rejected for this change: the decision names `string.Empty` and conditionals, and the other forms are left unspecified rather than decided on the way.
-- **Only conditionals, not `switch` expressions** — open as an output question of this run.
+- **Only conditionals, not `switch` expressions** — rejected by the maintainer (option B of the run's `switch` question, answer 4A chose A).
+- **Report a conditional or `switch` expression whose branches all throw** — rejected: it carries no message on any path because the call is never reached, not because a message lacks text, and it would change today's output without a decision.

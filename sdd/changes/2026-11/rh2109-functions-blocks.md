@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2026-11 |
 | Affected requirements | RH2109-001, RH2109-002, RH2109-003, RH2109-004 |
 
@@ -59,11 +59,11 @@ After: heading "RH2109 — Razor @code and @functions blocks should not be used"
 
 ### `@functions` is reported like `@code`
 
-Option A of thoenissen/Reihitsu#1256 Q4, round 7b of thoenissen/Reihitsu#912.
+Option A of thoenissen/Reihitsu#1256 Q4, round 7b of thoenissen/Reihitsu#912, confirmed by the maintainer in this run (answer 8A of the output-question batch): `@functions` is reported like `@code`, on the ten characters `@functions`, with the visible output changes listed above.
 
 ### The texts name both directives
 
-thoenissen/Reihitsu#1452 proposes the same message for both; the message "Razor @code blocks should not be used." would then name the wrong directive on a `@functions` block. Pending the maintainer's answer in this run.
+Decided by the maintainer in this run (answer 9A of the output-question batch, option A): the title becomes "Razor @code and @functions blocks should not be used.", the message the same followed by the unchanged " Move component logic to a partial class in a matching .razor.cs file.", and the rule page heading and the package README row follow the title. thoenissen/Reihitsu#1452 proposed the same message for both; the message "Razor @code blocks should not be used." would then name the wrong directive on a `@functions` block.
 
 ### RH2109-001 is widened, not joined by a new requirement
 
@@ -72,6 +72,6 @@ The reason is the same as for `@code`, so the existing requirements name both di
 ## Alternatives considered
 
 - **Keep `@functions` unreported** — rejected by the maintainer's decision.
-- **Keep the title and message** — open as an output question of this run.
-- **Title "Razor code blocks should not be used."** — rejected in the recommendation: it reads as if `@{ }` blocks were reported as well.
-- **A message with the directive as a placeholder** — rejected in the recommendation: the title cannot carry a placeholder, so it would still have to name both.
+- **Keep the title and message** — rejected by the maintainer (option B of the run's title question, answer 9A chose A).
+- **Title "Razor code blocks should not be used."** — rejected: it reads as if `@{ }` blocks were reported as well.
+- **A message with the directive as a placeholder** — rejected: the title cannot carry a placeholder, so it would still have to name both.

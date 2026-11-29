@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2026-11 |
 | Affected requirements | RH8501-001, RH8501-002, RH8501-004 |
 
@@ -17,7 +17,7 @@
 
 `UnconditionalSuppressMessage` is a suppression like `SuppressMessage` — it differs only in being kept in the compiled assembly — so a missing reason is the same gap (round 8 item 15 of thoenissen/Reihitsu#912, for thoenissen/Reihitsu#1317 Q1). The placeholder is written by a tool, not a person, and states no reason (round 8 item 16, for thoenissen/Reihitsu#1317 Q2).
 
-Roslyn's C# suppression code fix (`CSharpSuppressionCodeFixProvider` in dotnet/roslyn) writes `Justification = "<Pending>"` from the localized resource `FeaturesResources.Pending`, whose translations are `<Čeká>` (cs), `<Ausstehend>` (de), `<pendiente>` (es), `<En attente>` (fr), `<In sospeso>` (it), `<保留中>` (ja), `<보류 중>` (ko), `<Oczekujące>` (pl), `<Pendente>` (pt-BR), `<Ожидание>` (ru), `<bekleyen>` (tr), `<挂起>` (zh-Hans), and `<暫止>` (zh-Hant), as of dotnet/roslyn `main` in 2026-11.
+Roslyn's C# suppression code fix (`CSharpSuppressionCodeFixProvider` in dotnet/roslyn) writes `Justification = "<Pending>"` from the localized resource `FeaturesResources.Pending`, whose translations are `<Čeká>` (cs), `<Ausstehend>` (de), `<pendiente>` (es), `<En attente>` (fr), `<In sospeso>` (it), `<保留中>` (ja), `<보류 중>` (ko), `<Oczekujące>` (pl), `<Pendente>` (pt-BR), `<Ожидание>` (ru), `<bekleyen>` (tr), `<挂起>` (zh-Hans), and `<暫止>` (zh-Hant), read from `src/Features/Core/Portable/xlf/FeaturesResources.<language>.xlf` at dotnet/roslyn commit `e164690274becbc5c503382ad1897efc21012bf2` (`main`, 2026-11). The trimming analyzer's code fix in dotnet/runtime (`UnconditionalSuppressMessageCodeFixProvider`) writes the English `<Pending>` on `UnconditionalSuppressMessage` in every display language, so the placeholder reaches both attribute types.
 
 ## Visible output changes
 
@@ -165,23 +165,23 @@ After: "Every `SuppressMessage` and `UnconditionalSuppressMessage` attribute mus
 
 ### `UnconditionalSuppressMessage` is the rule's own gap
 
-Round 8 item 15 of thoenissen/Reihitsu#912, option a. It is the same construct — a suppression attribute — so it widens RH8501-001 instead of becoming a rule of its own.
+Round 8 item 15 of thoenissen/Reihitsu#912, option a, confirmed by the maintainer in this run (answer 6A of the output-question batch): `UnconditionalSuppressMessage` is reported exactly like `SuppressMessage`. It is the same construct — a suppression attribute — so it widens RH8501-001 instead of becoming a rule of its own.
 
 ### `<Pending>` is no justification
 
-Round 8 item 16 of thoenissen/Reihitsu#912, option a.
+Round 8 item 16 of thoenissen/Reihitsu#912, option a, confirmed by the maintainer in this run together with the placeholder list below (answer 7A).
 
 ### The translated placeholders count as well
 
-Proposed by this doc and pending the maintainer's answer in this run: the decision's reason — the placeholder is a tool's text, not a reason — holds in every display language of the IDE.
+Decided by the maintainer in this run (answer 7A of the output-question batch, option A): the placeholder is `<Pending>` or one of its 13 Roslyn translations, and the list is complete. The decision's reason — the placeholder is a tool's text, not a reason — holds in every display language of the IDE. The list is a snapshot of an external resource; RH8501-004's `Why` names the Roslyn commit it was read from, and the trimming analyzer's code fix as a second source of `<Pending>`.
 
 ### Exact match
 
-Only the whole value, compared ordinally, is a placeholder. A different case, surrounding white space, or added text was typed by a person. Pending the maintainer's answer in this run together with the translations.
+Decided by the maintainer in this run with answer 7A: only the whole value, compared ordinally, is a placeholder, with no case or white-space folding. A different case, surrounding white space, or added text was typed by a person.
 
 ## Alternatives considered
 
 - **A separate rule for `UnconditionalSuppressMessage`** — rejected by the maintainer's decision (option b of thoenissen/Reihitsu#1317 Q1).
 - **Any text counts** — rejected by the maintainer's decision (option b of thoenissen/Reihitsu#1317 Q2).
-- **Only the English `<Pending>`** — the literal reading of the decision; open as an output question of this run.
-- **Trimmed or case-insensitive comparison** — open as part of the same output question.
+- **Only the English `<Pending>`** — the literal reading of the decision; rejected by the maintainer (option B of the run's placeholder question, answer 7A chose A).
+- **Trimmed or case-insensitive comparison** — rejected by the maintainer (option C of the same question).

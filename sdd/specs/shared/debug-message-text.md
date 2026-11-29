@@ -80,7 +80,7 @@ class C
 
 ### SHARED-DEBUG-003 — A conditional without text on every path is no message
 
-A rule MUST treat a message argument as having no text when it is a conditional expression both of whose branches have no text, or a `switch` expression all of whose arms have no text, where a branch or an arm has no text when SHARED-DEBUG-001, SHARED-DEBUG-002, or this requirement says so for it as if it were the message argument. A branch or an arm that is a `throw` expression counts as producing no value (SHARED-DIAG-005), so the other branches or arms decide. A conditional or `switch` expression with one branch or arm that may have text MUST be treated as having text.
+A rule MUST treat a message argument as having no text when it is a conditional expression both of whose branches have no text, or a `switch` expression all of whose arms have no text, where a branch or an arm has no text when SHARED-DEBUG-001, SHARED-DEBUG-002, or this requirement says so for it as if it were the message argument. A branch or an arm that is a `throw` expression counts as producing no value (SHARED-DIAG-005), so the other branches or arms decide. A conditional or `switch` expression with one branch or arm that may have text MUST be treated as having text. A conditional or `switch` expression none of whose branches or arms produces a value — every one is a `throw` expression — has no branch or arm that decides, so this requirement does not apply to it and it MUST be treated as having text (SHARED-DEBUG-001: a message whose value is not known at compile time).
 
 This requirement specifies the outcome only for the conditional and `switch` expressions it names, and leaves every other message that combines values without text, such as a `??` expression or a concatenation with `string.Empty`, unspecified.
 
@@ -106,6 +106,8 @@ class C
         Debug.Assert(condition, flag ? "" : "Condition must hold.");
         Debug.Assert(condition, flag ? "" : message);
         Debug.Assert(condition, value switch { 1 => "", _ => "Condition must hold." });
+        Debug.Assert(condition, value switch { _ => throw new InvalidOperationException() });
+        Debug.Assert(condition, flag ? throw new InvalidOperationException() : throw new ArgumentException());
         Debug.Fail(flag ? "" : "Unreachable branch.");
     }
 }

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2026-11 |
 | Affected requirements | RH2002-001, RH2002-006 |
 
@@ -87,11 +87,11 @@ After: "Methods declared `async void`, explicit interface implementations includ
 
 ### Explicit implementations are reported
 
-Option A of thoenissen/Reihitsu#1252 Q1, decided in question round 7b of thoenissen/Reihitsu#912.
+Option A of thoenissen/Reihitsu#1252 Q1, decided in question round 7b of thoenissen/Reihitsu#912, and confirmed by the maintainer in this run (answer 5A of the output-question batch): `async void` explicit interface implementations are reported, `static abstract` and `static virtual` members included, with the visible output changes listed above.
 
 ### No fix to withhold
 
-thoenissen/Reihitsu#1300 also asks that the fix be withheld when the interface dictates `void`. RH2002 has no code fix (`Code fix: None`; no provider declares RH2002), so that goal is void; the non-goal *A code fix* records the reason that such a fix could not change the return type.
+thoenissen/Reihitsu#1300 also asks that the fix be withheld when the interface dictates `void`. RH2002 has no code fix (`Code fix: None`; no provider declares RH2002), so that goal is void and was dropped by the lead (nothing visible is offered before or after); the non-goal *A code fix* records the reason that such a fix could not change the return type.
 
 ### A requirement of its own
 
