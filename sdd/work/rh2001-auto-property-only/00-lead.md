@@ -30,8 +30,8 @@
 | 5 | Spec author | Accept the change doc | Accepted, with amendments for 1A and 2A | Skeptic ran, maintainer answered | Visible changes answered by maintainer | — |
 | 6 | Spec author | Keep the partial-exemption paragraph on the rule page despite create-rule-doc's guidance | Keep | The page already lists its exemptions (maintainer's Q5 relies on that); 2A is a new exemption of the same kind | Content follows the maintainer's answer 2A | 353f84d |
 | 7 | Spec checker | Finding 1: rule page carries the partial exemption and the exact-`field`-forms sentence against create-rule-doc's guidance | Confirm decision 6, keep both; no repair round | The rule page's Description must say what RH2001 flags; the maintainer's Q5 answer relies on the page listing exemptions; maintainer was told about the paragraph and did not object | Page content follows answers Q4/Q5, 1A, 2A | 353f84d |
-| 8 | Audit 1 | Finding #2 FC-015 copy also exists in the code fix's `IsSupportedPropertyShape` | Take in as adjacent fix: switch it to `SyntaxNodeUtilities.IsAccessorWithoutBody` too | One-line cleanup in the counterpart, existing code-fix tests pin it | Same decision, no output change | — |
-| 9 | Audit 1 | Departure of `(field)`/`field!` from SHARED-DIAG-005 per 1A | RH2001-013 states the departure and why; `Uses` names SHARED-DIAG-002 and -005 | Auditor option A for that part; the maintainer's 1A answer decides it | Answered by maintainer | — |
+| 8 | Audit 1 | Finding #2 FC-015 copy also exists in the code fix's `IsSupportedPropertyShape` | Take in as adjacent fix: switch it to `SyntaxNodeUtilities.IsAccessorWithoutBody` too | One-line cleanup in the counterpart, existing code-fix tests pin it | Same decision, no output change | fff7603 |
+| 9 | Audit 1 | Departure of `(field)`/`field!` from SHARED-DIAG-005 per 1A | RH2001-013 states the departure and why; `Uses` names SHARED-DIAG-002 and -005 | Auditor option A for that part; the maintainer's 1A answer decides it | Answered by maintainer | f8bc9c4 |
 
 ## Follow-up candidates
 
@@ -60,4 +60,6 @@
 - Repair 1: spec author done (09, f8bc9c4); test implementer running (10)
 - Repair 1: implementer done (11, fff7603)
 - Repair 1: cleaner (12) clean, spec checker (13) consistent
-- Next: auditor on repair 1, then validator
+- Repair audit (14) on c9c1cee: pass, findings #1–#3 closed
+- Audited SHA (final): c9c1cee323c9e3ca2051ed1a8a4345efe2dd04e1
+- Next: validator, then publish
