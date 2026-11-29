@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2026-11 |
 | Affected requirements | FMT-BREAK-029 (changed: its reach covers every line break the gap holds after the phase) |
 | Depends on | [Every phase returns a tree its text parses back to](../2026-10/phase-tree-round-trip.md) |
