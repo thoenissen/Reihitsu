@@ -43,7 +43,7 @@ public class RH7102ConstantsMustAppearBeforeFieldsCodeFixProvider : TypeMemberOr
             return false;
         }
 
-        var accessibilityGroup = OrderingDeclarationUtilities.GetAccessibilityGroup(fieldDeclaration);
+        var accessibilityGroup = OrderingDeclarationUtilities.GetOrderingAccessibilityGroup(fieldDeclaration);
         var regions = RegionDirectiveUtilities.GetTopLevelRegions(typeDeclaration);
         var regionIndex = RegionDirectiveUtilities.GetContainingRegionIndex(fieldDeclaration, regions);
 
@@ -55,7 +55,7 @@ public class RH7102ConstantsMustAppearBeforeFieldsCodeFixProvider : TypeMemberOr
             }
 
             if (currentMember is FieldDeclarationSyntax currentFieldDeclaration
-                && OrderingDeclarationUtilities.GetAccessibilityGroup(currentFieldDeclaration) == accessibilityGroup
+                && OrderingDeclarationUtilities.GetOrderingAccessibilityGroup(currentFieldDeclaration) == accessibilityGroup
                 && RegionDirectiveUtilities.GetContainingRegionIndex(currentFieldDeclaration, regions) == regionIndex
                 && currentFieldDeclaration.Modifiers.Any(SyntaxKind.ConstKeyword) == false)
             {

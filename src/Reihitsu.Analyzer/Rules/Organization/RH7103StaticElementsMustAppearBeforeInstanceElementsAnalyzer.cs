@@ -57,14 +57,17 @@ public class RH7103StaticElementsMustAppearBeforeInstanceElementsAnalyzer : Diag
 
         foreach (var memberDeclaration in typeDeclaration.Members)
         {
-            if (OrderingDeclarationUtilities.IsConst(memberDeclaration))
+            // A constant is not compared, and neither is a declaration in no accessibility group (SHARED-ORDACC-005,
+            // SHARED-ORDACC-006); constructors share one group whatever their accessibility (RH7103-009)
+            if (OrderingDeclarationUtilities.IsConst(memberDeclaration)
+                || OrderingDeclarationUtilities.TryGetStaticOrderingAccessibilityGroup(memberDeclaration, out var accessibilityGroup) == false)
             {
                 continue;
             }
 
             var group = (RegionDirectiveUtilities.GetContainingRegionIndex(memberDeclaration, regions),
                          OrderingDeclarationUtilities.GetMemberKind(memberDeclaration),
-                         OrderingDeclarationUtilities.GetAccessibilityGroup(memberDeclaration));
+                         accessibilityGroup);
 
             if (OrderingDeclarationUtilities.IsStatic(memberDeclaration))
             {

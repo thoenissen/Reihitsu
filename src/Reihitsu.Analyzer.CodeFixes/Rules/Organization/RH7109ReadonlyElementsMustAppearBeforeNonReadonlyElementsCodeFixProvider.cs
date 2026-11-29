@@ -44,7 +44,7 @@ public class RH7109ReadonlyElementsMustAppearBeforeNonReadonlyElementsCodeFixPro
             return false;
         }
 
-        var accessibilityGroup = OrderingDeclarationUtilities.GetEffectiveAccessibilityGroupForReadonlyOrdering(typeDeclaration, fieldDeclaration);
+        var accessibilityGroup = OrderingDeclarationUtilities.GetOrderingAccessibilityGroup(fieldDeclaration);
         var isStaticField = modifiers.Any(SyntaxKind.StaticKeyword);
         var regions = RegionDirectiveUtilities.GetTopLevelRegions(typeDeclaration);
         var regionIndex = RegionDirectiveUtilities.GetContainingRegionIndex(fieldDeclaration, regions);
@@ -60,7 +60,7 @@ public class RH7109ReadonlyElementsMustAppearBeforeNonReadonlyElementsCodeFixPro
                 && currentFieldDeclaration.Modifiers.Any(SyntaxKind.ConstKeyword) == false
                 && currentFieldDeclaration.Modifiers.Any(SyntaxKind.ReadOnlyKeyword) == false
                 && currentFieldDeclaration.Modifiers.Any(SyntaxKind.StaticKeyword) == isStaticField
-                && OrderingDeclarationUtilities.GetEffectiveAccessibilityGroupForReadonlyOrdering(typeDeclaration, currentFieldDeclaration) == accessibilityGroup
+                && OrderingDeclarationUtilities.GetOrderingAccessibilityGroup(currentFieldDeclaration) == accessibilityGroup
                 && RegionDirectiveUtilities.GetContainingRegionIndex(currentFieldDeclaration, regions) == regionIndex)
             {
                 targetMember = currentFieldDeclaration;
