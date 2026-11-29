@@ -41,6 +41,7 @@ One row per spec file under `sdd/specs/`. Add the row in the PR that adds the sp
 | [shared/modifier-ordering.md](shared/modifier-ordering.md) | SHARED-MODORDER | `ModifierOrderingUtilities`, `ModifierOrderingCodeFixProviderBase` |
 | [shared/nested-types.md](shared/nested-types.md) | SHARED-NESTED | `NestedTypeAnalyzerHelper` |
 | [shared/operator-spacing.md](shared/operator-spacing.md) | SHARED-OPSPACE | `OperatorSpacingCodeFixProviderBase` |
+| [shared/ordering-accessibility.md](shared/ordering-accessibility.md) | SHARED-ORDACC | — |
 | [shared/ordering-move-safety.md](shared/ordering-move-safety.md) | SHARED-ORDER | `OrderingMoveSafety`, `OrderingDeclarationUtilities`, `AccessorOrderingUtilities`, `TypeMemberOrderingCodeFixProviderBase` |
 | [shared/region-descriptions.md](shared/region-descriptions.md) | SHARED-REGDESC | `RegionDescriptionAnalyzerBase` |
 | [shared/region-directive-blank-lines.md](shared/region-directive-blank-lines.md) | SHARED-REGION | `RegionDirectiveBlankLineAnalyzerBase`, `RegionDirectiveBlankLineCodeFixProviderBase` |
