@@ -33,5 +33,5 @@
 
 ## State
 
-- Audited SHA: 7c44cfa; comment cleanup 6f6d802 proven text-only (TEXT-ONLY PROOF: PASS, base 7c44cfa). Final-diff check baseline: 6f6d802.
-- Next: validator (11), then publish.
+- Audited SHA: 7c44cfa; comment cleanup 6f6d802 proven text-only. Validator 11 (4e96f2b): pass on a79b06a.
+- Next: issue manager (12) for the Playground visualizer follow-up; then note, delete sdd/work, trigger, PR.
