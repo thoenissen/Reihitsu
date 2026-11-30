@@ -13,7 +13,7 @@
 ## Maintainer answers
 
 - Q1: Playground, generated input that also holds a hiding carrier — maintainer chose **A**: the output pane shows the input unchanged with no message box, as for any generated input (same reason as CLI and trace).
-- Q2 (asked, waiting): CLI, generated header + syntax error (CLI-007 vs CLI-008 conflict) — A: `Skipped (syntax errors)`, counted in total (today); B: `Skipped (generated)`, out of total.
+- Q2: CLI, generated header + syntax error (CLI-007 vs CLI-008 conflict) — maintainer chose **A**: as today, reported `Skipped (syntax errors)` and counted in the file total (a clarification of existing behavior).
 
 ## Decisions taken
 
@@ -40,4 +40,4 @@
 ## Worklist / next step
 
 - Skeptic done (01-skeptic.md): #1816 output question 1; #1723 proceed with changed goal.
-- Spec author done (02-spec-author.md, 4fcbfdd): change doc Draft, PLAY-009 changed, PLAY-006 clarified. Skeptic 2 done (03-skeptic.md): Q2 asked; wording fixes 8, 9. Next after Q2: spec author amendment (Q2 answer, decisions 8, 9, Status Accepted), then test implementer (inputs listed in 03-skeptic).
+- Spec author done (02-spec-author.md, 4fcbfdd): change doc Draft, PLAY-009 changed, PLAY-006 clarified. Skeptic 2 done (03-skeptic.md): Q2 asked; wording fixes 8, 9. Q2 answered A. Next: spec author amendment (Q2 answer, decisions 8, 9, Status Accepted), then test implementer (inputs listed in 03-skeptic).
