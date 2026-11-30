@@ -27,6 +27,7 @@
 | 7 | After Q1 | Answer A changes PLAY-009 (intended behavior) | Change doc required; widen lane bug-fix → behavior-change; spec author writes change doc + PLAY-009 amendment, then a fresh skeptic checks the spec diff | `sdd/README.md`, *When a change doc is required* | The one visible change is answered (Q1 = A) | — |
 | 8 | Skeptic 2 | Non-goal wording (generated + syntax error shows PLAY-006) and change-doc wording ('names' → decides which message) | Accept both; route to spec author with the Q2 answer | Wording matches PLAY-006 and observed behavior | Wording only | — |
 | 9 | Skeptic 2 | FMT-PIPE-033 sentence on CLI/Playground naming a carrier skip is loose for generated input | Take in as adjacent wording edit by the spec author | Same decision, same run, a few words | Wording only | — |
+| 10 | Implementer | Public-surface architecture test rejects the new public `DocumentSkipReason` | Widen the test's allow-list to the enum; route to test implementer | The Playground needs the reason and has no InternalsVisibleTo; alternatives (three bools, InternalsVisibleTo, nesting) reintroduce the copy or bypass the guard; the enum is the issue's own fix (decision 1) | Internal API only | — |
 | 2 | Start | GitHub MCP server unavailable in this session | Use `gh api` (REST) for PR and issue reads/writes | Only tool the harness provides | Tooling only | — |
 
 ## Follow-up candidates
@@ -43,3 +44,4 @@
 - Spec author done (02-spec-author.md, 4fcbfdd): change doc Draft, PLAY-009 changed, PLAY-006 clarified. Skeptic 2 done (03-skeptic.md): Q2 asked; wording fixes 8, 9. Q2 answered A. Next: spec author amendment (Q2 answer, decisions 8, 9, Status Accepted), then test implementer (inputs listed in 03-skeptic).
 - Spec amendment done (04-spec-author.md, bbacaa1): Q2 in CLI-008, decisions 8 and 9, change doc Accepted. Next: test implementer.
 - Test implementer done (05-test-implementer.md, 42ec84d): 4 Playground cases fail today (PLAY-009 change), 14 pass. Next: implementer.
+- Implementer done (06-implementer.md, 14131b3): all 18 tests pass; architecture public-surface test disputed → decision 10. Next: test implementer for decision 10, then cleaner.
