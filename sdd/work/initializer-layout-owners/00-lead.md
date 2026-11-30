@@ -4,7 +4,7 @@
 - Slug: `initializer-layout-owners`
 - Branch: `claude/dazzling-knuth-27moin` (designated by the session)
 - Draft PR: thoenissen/Reihitsu#2045
-- Lane: **bug-fix**
+- Lane: **behavior-change** (claimed bug-fix; widened, decision 9)
 
 ## Lane and reason
 
@@ -22,7 +22,7 @@ None: neither issue has comments.
 
 ## Maintainer answers
 
-(none yet)
+1. Output question 1 (skeptic 02, shape: brace of an empty `Items = { }` and of a member-setting `Inner = { X = 1 }` initializer assigned to a member): the maintainer chose **B** — both are laid out like `Items = { 1 }`: the opening brace joins the `=` line (`Items = {` / `Inner = {`), elements and closing brace as for the joined collection initializer. Cases the answer does not name are new questions.
 
 ## Decisions taken
 
@@ -35,6 +35,8 @@ None: neither issue has comments.
 | 6 | Skeptic | #2025: parenthesized pattern | Share only the delimiter steps through a smaller helper the list helper also calls | Skeptic internal choice 2(b): no parameter that serves one caller | Same output | – |
 | 7 | Skeptic | #2025: where the property clause's brace step runs relative to the helper | Implementer's choice; the empty multi-line clause (`o is P {⏎}`, `case P {⏎}:`) gets a test that pins today's output | Skeptic internal choice 3 | Same output, pinned by a test | – |
 | 8 | Skeptic | Architecture findings (#2023 two owners of the join; #2025 two owners of the complex element brace) | Change the structure in this run | They are the issues' own purpose, within the components the run changes, no new type, well under 100 lines | Same output | – |
+| 9 | Output questions | Lane after answer B (a visible output change) | Widen bug-fix → behavior-change; spec author writes a change doc with the visible output changes (answer B as decided, any further neighbours as new output questions), then a fresh skeptic against spec diff and change doc, then the remaining output questions | `lanes.md`: production with a change doc is behavior-change | – (lane) | – |
+| 10 | Output questions | Continue or spawn the spec author for answer B | Spawn fresh | Its cache is cold and the follow-up is a new area (change doc, wider spec diff), not a small correction | – | – |
 | 1 | Start | GitHub access: the session has no GitHub MCP server; only `gh api` (REST) is available | Read and write issues/PR through `gh api` | The environment provides no other path | Tooling only | – |
 
 ## Follow-up candidates
@@ -49,5 +51,5 @@ None: neither issue has comments.
 
 - Done: spec author (01, 89aabad): #2023 spec written (FMT-BREAK-016 names itself the owner of the `=`/`{` gap, FMT-BREAK-021 defers; new example); #2025 no spec change. Lane check: confirmed. Pushed.
 - Done: skeptic (02, 1de5019): both proceed; #2023 premise corrected (join split in two halves); one output question (shape) on empty/object initializer assigned to a member.
-- Open: output question 1 asked to the maintainer (batch before the test implementer). Waiting.
-- Next after answer: if A, spec author adds the sentence giving that gap an owner (skeptic internal choice 2), and sets nothing else; then test implementer.
+- Output question 1 answered: B. Lane widened to behavior-change.
+- Next: fresh spec author (03): change doc + spec diff for answer B; then fresh skeptic (04); then the next output batch; then test implementer.
