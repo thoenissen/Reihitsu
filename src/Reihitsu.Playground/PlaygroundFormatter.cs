@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 
 using Microsoft.CodeAnalysis;
@@ -21,7 +22,8 @@ public static class PlaygroundFormatter
     /// <summary>
     /// Parses and formats the given C# source. Input that whole-document formatting leaves alone is named by the reason the
     /// formatter's <see cref="ReihitsuFormatter.GetDocumentSkipReason"/> gives (PLAY-006, PLAY-009); generated input is shown
-    /// unchanged without a message, as the formatter returns it
+    /// unchanged without a message, as the formatter returns it. Every reason is listed, so a reason added later throws here
+    /// until the playground handles it, instead of being shown as formatted
     /// </summary>
     /// <param name="source">The C# source to format</param>
     /// <returns>The formatting result</returns>
@@ -29,20 +31,36 @@ public static class PlaygroundFormatter
     {
         var syntaxTree = Parse(source);
 
-        switch (ReihitsuFormatter.GetDocumentSkipReason(syntaxTree))
+        var reason = ReihitsuFormatter.GetDocumentSkipReason(syntaxTree);
+
+        switch (reason)
         {
             case DocumentSkipReason.SyntaxErrors:
-                return new PlaygroundFormatResult(source, false, Errors: GetSyntaxErrors(syntaxTree));
+                {
+                    return new PlaygroundFormatResult(source, false, Errors: GetSyntaxErrors(syntaxTree));
+                }
 
             case DocumentSkipReason.HiddenCode:
-                return new PlaygroundFormatResult(source, false, HoldsHiddenCode: true);
+                {
+                    return new PlaygroundFormatResult(source, false, HoldsHiddenCode: true);
+                }
+
+            case DocumentSkipReason.None:
+            case DocumentSkipReason.Generated:
+                {
+                    // Generated input goes through the formatter too, which returns it unchanged and reports nothing
+                    var result = ReihitsuFormatter.FormatSyntaxTree(syntaxTree);
+
+                    return result.Unsupported != null
+                               ? new PlaygroundFormatResult(source, false, result.Unsupported)
+                               : new PlaygroundFormatResult(result.Output.ToString(), true);
+                }
+
+            default:
+                {
+                    throw new UnreachableException($"The playground does not handle the document skip reason '{reason}'.");
+                }
         }
-
-        var result = ReihitsuFormatter.FormatSyntaxTree(syntaxTree);
-
-        return result.Unsupported != null
-                   ? new PlaygroundFormatResult(source, false, result.Unsupported)
-                   : new PlaygroundFormatResult(result.Output.ToString(), true);
     }
 
     /// <summary>

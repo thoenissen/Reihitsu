@@ -1,4 +1,5 @@
-﻿using System.Threading.Tasks;
+﻿using System.Diagnostics;
+using System.Threading.Tasks;
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -197,7 +198,8 @@ internal static class PipelineTraceCommand
     /// <summary>
     /// Validates a parsed pass and determines whether tracing must stop: whole-document formatting leaves a source with
     /// syntax errors, a generated source, and a source that holds code hidden in another build configuration unchanged, and
-    /// <see cref="ReihitsuFormatter.GetDocumentSkipReason"/> gives the first of these that applies
+    /// <see cref="ReihitsuFormatter.GetDocumentSkipReason"/> gives the first of these that applies. Every reason is listed, so a
+    /// reason added later throws here until the trace names it, instead of being traced as if it were formatted
     /// </summary>
     /// <param name="syntaxTree">Parsed source tree</param>
     /// <param name="fullPath">Absolute input path</param>
@@ -211,7 +213,9 @@ internal static class PipelineTraceCommand
                                                 TextWriter output,
                                                 TextWriter error)
     {
-        switch (ReihitsuFormatter.GetDocumentSkipReason(syntaxTree))
+        var reason = ReihitsuFormatter.GetDocumentSkipReason(syntaxTree);
+
+        switch (reason)
         {
             case DocumentSkipReason.SyntaxErrors:
                 WriteInvalidPassMessage(pass, fullPath, "syntax errors", "syntax-invalid source", output, error);
@@ -225,8 +229,11 @@ internal static class PipelineTraceCommand
                 WriteInvalidPassMessage(pass, fullPath, "code hidden in another build configuration", "source with code hidden in another build configuration", output, error);
                 break;
 
-            default:
+            case DocumentSkipReason.None:
                 return null;
+
+            default:
+                throw new UnreachableException($"The pipeline trace does not handle the document skip reason '{reason}'.");
         }
 
         return pass == 1 ? ExitCodes.Success : ExitCodes.Error;
