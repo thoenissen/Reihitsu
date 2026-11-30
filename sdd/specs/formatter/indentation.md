@@ -1417,13 +1417,13 @@ class C
 }
 ```
 
-### FMT-INDENT-023 — Initializers without a keyword align to their target or their brace
+### FMT-INDENT-023 — Initializers without a keyword align to their brace
 
-For a nested initializer assigned to a member (`Child = { … }`), the formatter MUST indent an opening brace that starts a line to the column of the assigned member, and the closing brace to the same column as the opening brace. For an array initializer of a declaration (`int[] a = { … }`), for an array initializer whose parent is another array initializer (a row `{ 1, 2 }` of a multi-dimensional array, as in `int[,] a = { { 1, 2 } }` and `new int[,] { { 1, 2 } }`), and for a complex element initializer (`{ 1, 2 }` inside a collection initializer), the closing brace MUST be indented to the column of the opening brace. An array initializer that is the initializer of an array creation inside another array initializer, such as `new[] { 5 }` in `int[][] j = { new[] { 5 } }`, is not such a row: its braces align to its `new` (FMT-INDENT-022). In every case the members that start a line MUST be indented one level deeper than the opening brace's column. Which lines the braces of an array initializer start is FMT-BREAK-046's.
+For an initializer assigned inside an object initializer (`Child = { … }`, `[0] = { … }`), whose opening brace stays on the line of the `=` (FMT-BREAK-016), for an array initializer of a declaration (`int[] a = { … }`), for an array initializer whose parent is another array initializer (a row `{ 1, 2 }` of a multi-dimensional array, as in `int[,] a = { { 1, 2 } }` and `new int[,] { { 1, 2 } }`), and for a complex element initializer (`{ 1, 2 }` inside a collection initializer), the closing brace MUST be indented to the column of the opening brace. An array initializer that is the initializer of an array creation inside another array initializer, such as `new[] { 5 }` in `int[][] j = { new[] { 5 } }`, is not such a row: its braces align to its `new` (FMT-INDENT-022). In every case the members that start a line MUST be indented one level deeper than the opening brace's column. Which lines the braces of an array initializer start is FMT-BREAK-046's.
 
-When a comment leads the line of the opening brace of a complex element initializer, the comment takes the column that line starts in, and the column of the opening brace is the column it stands in behind the comment (FMT-INDENT-030): the closing brace and the members follow that column, not the comment's. When the comment stands on a line above the brace, the brace starts its line, and its column is the column of that line. The opening brace of a row that spans several lines never stands behind a comment on its line: FMT-BREAK-046 moves it onto the line below the comment, so it starts its line, and the row is laid out from that line's column. A comment in front of the opening brace of a nested initializer assigned to a member stands behind the `=` of the assignment, and one in front of the opening brace of a declaration's array initializer stands inside the declaration; the formatter refuses both (FMT-UNSUP-020, FMT-UNSUP-004).
+When a comment leads the line of the opening brace of a complex element initializer, the comment takes the column that line starts in, and the column of the opening brace is the column it stands in behind the comment (FMT-INDENT-030): the closing brace and the members follow that column, not the comment's. When the comment stands on a line above the brace, the brace starts its line, and its column is the column of that line. The opening brace of a row that spans several lines never stands behind a comment on its line: FMT-BREAK-046 moves it onto the line below the comment, so it starts its line, and the row is laid out from that line's column. A comment in front of the opening brace of an initializer assigned inside an object initializer stands behind the `=` of the assignment, and one in front of the opening brace of a declaration's array initializer stands inside the declaration; the formatter refuses both (FMT-UNSUP-020, FMT-UNSUP-004).
 
-Why: Without a `new` keyword the target of the assignment is the closest token that owns the initializer; when the brace stays on the line of `=`, the brace itself is the anchor. A row of a multi-dimensional array has neither a keyword nor a target, like a complex element initializer, so it is laid out like one: its own opening brace is the anchor of its elements and its closing brace.
+Why: Without a `new` keyword the opening brace of an assigned initializer stays on the line of the `=`, so the brace itself is the anchor, as for a declaration's array initializer. A row of a multi-dimensional array has neither a keyword nor a target, like a complex element initializer, so it is laid out like one: its own opening brace is the anchor of its elements and its closing brace.
 
 Example:
 
@@ -1441,8 +1441,7 @@ class C
     {
         var p = new P
                 {
-                    Child =
-                    {
+                    Child = {
                     X = 2
                     }
                 };
@@ -1468,10 +1467,9 @@ class C
     {
         var p = new P
                 {
-                    Child =
-                    {
-                        X = 2
-                    }
+                    Child = {
+                                X = 2
+                            }
                 };
         int[] b = {
                       1,
