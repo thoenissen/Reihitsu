@@ -55,3 +55,4 @@
 - Repair 1 implementer done (11-implementer.md, b9dd9a3). Next: test implementer (enum pin test).
 - Repair 1 test implementer done (12-test-implementer.md, 4316510). Next: cleaner.
 - Repair 1 cleaner done (13-cleaner.md, 4274412): clean. Next: spec checker, then auditor on repair.
+- Repair 1 spec checker done (14-spec-checker.md, de4c99c): consistent. Next: auditor on repair.
