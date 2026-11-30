@@ -159,42 +159,60 @@ internal static class ConfigurationManager
                 continue;
             }
 
-            switch (propertyName)
+            if (ParseSection(ref reader, propertyName, propertySpan, configuration, errors))
             {
-                case CopyrightSectionName:
-                    {
-                        ParseCopyright(ref reader, configuration, errors);
-                    }
-                    break;
-
-                case DesignSectionName:
-                    {
-                        ParseDesign(ref reader, configuration, errors);
-                    }
-                    break;
-
-                case NamingSectionName:
-                    {
-                        ParseNaming(ref reader, configuration, errors);
-                    }
-                    break;
-
-                default:
-                    {
-                        errors.Add(CreateValidationError($"Unknown configuration section '{propertyName}'.", propertySpan));
-
-                        SkipValue(ref reader);
-                    }
-
-                    continue;
+                readSectionNames.Add(propertyName);
             }
-
-            readSectionNames.Add(propertyName);
         }
 
         ConvertErrorSpansToCharacterPositions(errors, bytes);
 
         return configuration;
+    }
+
+    /// <summary>
+    /// Parse one section of the root object
+    /// </summary>
+    /// <param name="reader">Reader positioned on the section value</param>
+    /// <param name="sectionName">Section name</param>
+    /// <param name="propertySpan">Span of the section name</param>
+    /// <param name="configuration">Configuration</param>
+    /// <param name="errors">Errors</param>
+    /// <returns><see langword="true"/> when the section is a known section; an unknown section is reported and skipped</returns>
+    private static bool ParseSection(ref Utf8JsonReader reader, string sectionName, TextSpan propertySpan, Configuration configuration, List<ConfigurationValidationError> errors)
+    {
+        switch (sectionName)
+        {
+            case CopyrightSectionName:
+                {
+                    ParseCopyright(ref reader, configuration, errors);
+                }
+
+                return true;
+
+            case DesignSectionName:
+                {
+                    ParseDesign(ref reader, configuration, errors);
+                }
+
+                return true;
+
+            case NamingSectionName:
+                {
+                    ParseNaming(ref reader, configuration, errors);
+                }
+
+                return true;
+
+            default:
+                {
+                    errors.Add(CreateValidationError($"Unknown configuration section '{sectionName}'.", propertySpan));
+
+                    SkipValue(ref reader);
+                }
+
+                return false;
+        }
     }
 
     /// <summary>
@@ -470,48 +488,68 @@ internal static class ConfigurationManager
                 continue;
             }
 
-            switch (propertyName)
+            if (ParseDesignSetting(ref reader, design, propertyName, propertySpan, errors))
             {
-                case ConfigurationCategoryDesign.MaximumMethodLinesPropertyName:
-                    {
-                        design.MaximumMethodLines = ParseLimit(ref reader, propertyName, errors);
-                    }
-                    break;
-
-                case ConfigurationCategoryDesign.MaximumTestMethodLinesPropertyName:
-                    {
-                        design.MaximumTestMethodLines = ParseLimit(ref reader, propertyName, errors);
-                    }
-                    break;
-
-                case ConfigurationCategoryDesign.MaximumTypeLinesPropertyName:
-                    {
-                        design.MaximumTypeLines = ParseLimit(ref reader, propertyName, errors);
-                    }
-                    break;
-
-                case ConfigurationCategoryDesign.MaximumTestTypeLinesPropertyName:
-                    {
-                        design.MaximumTestTypeLines = ParseLimit(ref reader, propertyName, errors);
-                    }
-                    break;
-
-                case ConfigurationCategoryDesign.MaximumMethodComplexityPropertyName:
-                    {
-                        design.MaximumMethodComplexity = ParseLimit(ref reader, propertyName, errors);
-                    }
-                    break;
-
-                default:
-                    {
-                        errors.Add(CreateValidationError($"Unknown configuration setting '{DesignSectionName}.{propertyName}'.", propertySpan));
-                        SkipValue(ref reader);
-                    }
-
-                    continue;
+                readSettingNames.Add(propertyName);
             }
+        }
+    }
 
-            readSettingNames.Add(propertyName);
+    /// <summary>
+    /// Parse one setting of the design category
+    /// </summary>
+    /// <param name="reader">Reader positioned on the setting value</param>
+    /// <param name="design">Design category</param>
+    /// <param name="propertyName">Setting name</param>
+    /// <param name="propertySpan">Span of the setting name</param>
+    /// <param name="errors">Errors</param>
+    /// <returns><see langword="true"/> when the setting is known; an unknown setting is reported and skipped</returns>
+    private static bool ParseDesignSetting(ref Utf8JsonReader reader, ConfigurationCategoryDesign design, string propertyName, TextSpan propertySpan, List<ConfigurationValidationError> errors)
+    {
+        switch (propertyName)
+        {
+            case ConfigurationCategoryDesign.MaximumMethodLinesPropertyName:
+                {
+                    design.MaximumMethodLines = ParseLimit(ref reader, propertyName, errors);
+
+                    return true;
+                }
+
+            case ConfigurationCategoryDesign.MaximumTestMethodLinesPropertyName:
+                {
+                    design.MaximumTestMethodLines = ParseLimit(ref reader, propertyName, errors);
+
+                    return true;
+                }
+
+            case ConfigurationCategoryDesign.MaximumTypeLinesPropertyName:
+                {
+                    design.MaximumTypeLines = ParseLimit(ref reader, propertyName, errors);
+
+                    return true;
+                }
+
+            case ConfigurationCategoryDesign.MaximumTestTypeLinesPropertyName:
+                {
+                    design.MaximumTestTypeLines = ParseLimit(ref reader, propertyName, errors);
+
+                    return true;
+                }
+
+            case ConfigurationCategoryDesign.MaximumMethodComplexityPropertyName:
+                {
+                    design.MaximumMethodComplexity = ParseLimit(ref reader, propertyName, errors);
+
+                    return true;
+                }
+
+            default:
+                {
+                    errors.Add(CreateValidationError($"Unknown configuration setting '{DesignSectionName}.{propertyName}'.", propertySpan));
+                    SkipValue(ref reader);
+
+                    return false;
+                }
         }
     }
 
