@@ -39,4 +39,6 @@
 - Test implementer done (6d782dd): 61 failing, 4 passing (pins). Note: it reports RH2004/RH7107 use their own private lookup copies (contrast 02-skeptic); decision 4 stands for the two modifier-ordering rules and their fix.
 - Implementer done (85b8504): all tests green (analyzer 12825, core 935, architecture 281).
 - Cleaner done (69d8252): clean, no changes.
-- Next: spec checker (07).
+- Spec checker done (d6eac3c): consistent, no findings.
+- Merged origin/main (7bc73b5, clean; one test file auto-merged), Release build green, RH7105/RH7106 tests 179/179.
+- Next: auditor (08).
