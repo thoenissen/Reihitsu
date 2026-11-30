@@ -23,6 +23,7 @@ Pre-test batch, answered `1A, 2A, 3A`:
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 7 | After audit 3 | Auditor hint: one doc-comment line is longer than its paragraph's wrap | Leave it | Cosmetic, no rule enforces it; a further edit would need another proof for no gain | Comment layout only | – |
 | 6 | Repair round 3 | Auditor #2 hint: a summary says "lambda" where "anonymous function" is exact | Route to the cleaner as a comment fix with a text-only proof | Comment accuracy | Comment only | 33042ae |
 | 5 | Repair round 3 | Auditor #3 (low): conditional and switch cases in the position walk no longer change output | Keep them | Last allowed repair round; the walk is covered by tests and removing it carries risk for no output gain | Keeping changes no output | – |
 | 4 | Repair round 3 | Auditor #2 (medium): a repair-2 test pins a pre-existing wrong "not reported" (`b ? () => delegate () { } : fs` with a `Func<Action>` branch) | Delete that test; file the probe defect as a follow-up | The code output equals `main`'s; the defect is pre-existing and also outside arrays, so a new mechanism | Output stays as on `main`; no test pins a visible value the spec contradicts | db7d4c2 |
@@ -59,4 +60,5 @@ Pre-test batch, answered `1A, 2A, 3A`:
 - Repair 3 test implementer done (db7d4c2, 9265122, `16-test-implementer.md`): test deleted, RH3106 159/159.
 - Repair 3 cleaner done (33042ae, `17-cleaner.md`): clean; text-only proof PASS; build 0 warnings.
 - Repair 3 spec checker (7ceff45, `18-spec-checker.md`): consistent.
-- Next: auditor on repair 3 (4bf23b4..HEAD), validator.
+- Repair 3 auditor (39cf216, `19-auditor.md`): **pass**. Audited SHA: 1009c92.
+- Next: validator on the final tree, then lane check, issue manager (1 candidate), note, delete sdd/work, trigger commit, PR.
