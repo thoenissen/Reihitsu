@@ -28,13 +28,11 @@ I searched the test projects (`rg "RH3106"`, `rg "new\[\] \{ delegate"`). The on
   - `…InitializesADelegateCollectionLocal…`
 - **Replaced:** `AnonymousMethodsInImplicitlyTypedArraysOfTheDeliberateGapAreReportedWithoutACodeFix` became `AnonymousMethodsInImplicitlyTypedArraysOfTheSpecificationExampleOfUsesAreNotReported`, the spec's full uses block.
 - **Removed:** `AnonymousMethodsInImplicitlyTypedArraysOfTheNotReportedShapesAreNotReported`. Every line of it is in the new uses-block test.
-- **Moved unchanged** (they already pass and still hold), into the new class:
+- **Moved verbatim** into the new class, because they already pass and still hold:
   - `AnonymousMethodsInImplicitlyTypedArraysUsedWithoutInvokingAnElementAreNotReported`
-  - `…DynamicInvoke…IsNotReported`
-  - `…ObjectLocalIsNotReported`
-  - `…DelegateLocalIsNotReported`
-
-  Of these, only `AnonymousMethodsInImplicitlyTypedArraysUsedWithoutInvokingAnElementAreNotReported` and `…DynamicInvoke…` were regenerated, with the same code.
+  - `AnonymousMethodInAnImplicitlyTypedArrayWhoseElementIsInvokedThroughDynamicInvokeIsNotReported`
+  - `AnonymousMethodInAnImplicitlyTypedArrayWhoseElementInitializesAnObjectLocalIsNotReported`
+  - `AnonymousMethodInAnImplicitlyTypedArrayWhoseElementInitializesADelegateLocalIsNotReported`
 - **Left alone, because they still hold:**
   - `AnonymousMethodInAnImplicitlyTypedArrayCreationIsNotReported`
   - `AnonymousMethodsThatTakeTheirNaturalTypeAreNotReported`
@@ -63,6 +61,10 @@ All tests are in `RH3106UnnecessaryDelegateParenthesesShouldBeRemovedArrayElemen
 | `AnonymousMethodInAnImplicitlyTypedArrayWhoseElementIsPassedAsADelegateArgumentIsNotReported` | RH3106-003 | Verify(source) | fails (RH3106 reported) |
 | `AnonymousMethodInAnImplicitlyTypedArrayThatInitializesADelegateArrayLocalIsNotReported` | RH3106-003 | Verify(source) | fails (RH3106 reported) |
 | `AnonymousMethodInAnImplicitlyTypedArrayThatInitializesADelegateCollectionLocalIsNotReported` | RH3106-003 | Verify(source) | fails (RH3106 reported) |
+| `AnonymousMethodsInImplicitlyTypedArraysUsedWithoutInvokingAnElementAreNotReported` (moved) | RH3106-003 | Verify(source) | passes |
+| `AnonymousMethodInAnImplicitlyTypedArrayWhoseElementIsInvokedThroughDynamicInvokeIsNotReported` (moved) | RH3106-003 | Verify(source) | passes |
+| `AnonymousMethodInAnImplicitlyTypedArrayWhoseElementInitializesAnObjectLocalIsNotReported` (moved) | RH3106-003 | Verify(source) | passes |
+| `AnonymousMethodInAnImplicitlyTypedArrayWhoseElementInitializesADelegateLocalIsNotReported` (moved) | RH3106-003 | Verify(source) | passes |
 | `AnonymousMethodInAnImplicitlyTypedArrayPassedToAListConstructorIsNotReported` | RH3106-003 | Verify(source) | fails (RH3106 reported) |
 | `AnonymousMethodInAnImplicitlyTypedArrayWhoseElementIsTakenThroughFirstIsNotReported` | RH3106-003 | Verify(source) | fails (RH3106 reported) |
 | `AnonymousMethodsInImplicitlyTypedArraysOfTheSpecificationExampleOfUsesAreNotReported` | RH3106-003 | Verify(source) | fails (RH3106 reported) |
@@ -128,12 +130,12 @@ Failure classes behind the rows:
   - `IEnumerable<Action> e = …` (`…DelegateCollectionLocalIsNotReported`).
 - FC-007 and FC-008: the two-anonymous-method rows (`var u`, q04, and the spec pair) go through `Verify(source, fixedSource)`. It runs the single fix iteratively, re-analyzes, and runs Fix All on both diagnostics of the original document; the fixed state must have no diagnostic left. The four-diagnostic spec pair and `GetFixAllScenario` cover Fix All across several arrays in one document.
 
-Run at 8c2b0ce (production code unchanged): 136 tests in the RH3106 classes, 98 passed and 38 failed. These are the tests marked `fails` above. Every failure is the right one, a diagnostic-count mismatch on RH3106 alone. No compiler diagnostic occurs in any fixture: `grep -oE "CS[0-9]{4}"` on the run output found none.
+Run at 8c2b0ce (production code unchanged): 140 tests in the two RH3106 classes, 102 passed and 38 failed. These are the tests marked `fails` above. Every failure is the right one, a diagnostic-count mismatch on RH3106 alone. No compiler diagnostic occurs in any fixture: `grep -oE "CS[0-9]{4}"` on the run output found none.
 
 - Not-reported tests: `expected "0" actual "1"`. The uses block gives `actual "13"` and the issue's three-line invoke test `actual "3"`. The p28 and either-block counts include the double report of p28.
 - q04 and the spec two-anonymous-methods pair: `Context: Diagnostics of fixed state … expected "0" actual "1"`, on the second list (for example `(7,53)`).
 
-The 20 tests that pass now are the cells the change leaves unchanged. They pass as the skeptic's table states.
+The 24 tests of the new class that pass now are the cells the change leaves unchanged. They pass as the skeptic's table states.
 
 ## Scenarios (bug fix)
 

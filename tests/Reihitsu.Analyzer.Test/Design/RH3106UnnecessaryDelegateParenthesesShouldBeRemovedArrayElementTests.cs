@@ -307,6 +307,101 @@ public class RH3106UnnecessaryDelegateParenthesesShouldBeRemovedArrayElementTest
     }
 
     /// <summary>
+    /// Verifies the specification example of implicitly typed array creations used without invoking an element in the
+    /// same expression: the length, an element's <c>Method</c>, and a type test on an element do not keep the anonymous
+    /// method from taking its natural type, and none is reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3106-003")]
+    public async Task AnonymousMethodsInImplicitlyTypedArraysUsedWithoutInvokingAnElementAreNotReported()
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    void M()
+                                    {
+                                        var n = new[] { delegate () { } }.Length;
+                                        var m = new[] { delegate () { } }[0].Method;
+                                        var t = new[] { delegate () { } }[0] is Action;
+                                    }
+                                }
+                                """;
+
+        await Verify(testCode);
+    }
+
+    /// <summary>
+    /// Verifies an anonymous method in an implicitly typed array creation, with an element that is the receiver of
+    /// <c>DynamicInvoke()</c>: the anonymous method takes its natural type, and nothing is reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3106-003")]
+    public async Task AnonymousMethodInAnImplicitlyTypedArrayWhoseElementIsInvokedThroughDynamicInvokeIsNotReported()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M()
+                                    {
+                                        var v = new[] { delegate () { } }[0].DynamicInvoke();
+                                    }
+                                }
+                                """;
+
+        await Verify(testCode);
+    }
+
+    /// <summary>
+    /// Verifies an anonymous method in an implicitly typed array creation, with an element that initializes a local of
+    /// type <c>object</c>: the anonymous method takes its natural type, and nothing is reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3106-003")]
+    public async Task AnonymousMethodInAnImplicitlyTypedArrayWhoseElementInitializesAnObjectLocalIsNotReported()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M()
+                                    {
+                                        object o = new[] { delegate () { } }[0];
+                                    }
+                                }
+                                """;
+
+        await Verify(testCode);
+    }
+
+    /// <summary>
+    /// Verifies an anonymous method in an implicitly typed array creation, with an element that initializes a local of
+    /// type <c>System.Delegate</c>: the anonymous method takes its natural type, and nothing is reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3106-003")]
+    public async Task AnonymousMethodInAnImplicitlyTypedArrayWhoseElementInitializesADelegateLocalIsNotReported()
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    void M()
+                                    {
+                                        Delegate d = new[] { delegate () { } }[0];
+                                    }
+                                }
+                                """;
+
+        await Verify(testCode);
+    }
+
+    /// <summary>
     /// Verifies an anonymous method in an implicitly typed array creation whose element is taken through <c>First()</c>
     /// into a local of type <c>Action</c> is not reported
     /// </summary>
