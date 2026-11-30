@@ -97,7 +97,8 @@ internal static class ConfigurationManager
     }
 
     /// <summary>
-    /// Parse configuration
+    /// Parse configuration. Only the first occurrence of a known section is read; every later occurrence is reported as
+    /// appearing more than once and skipped as a whole
     /// </summary>
     /// <param name="text">Text</param>
     /// <param name="errors">Errors</param>
@@ -132,6 +133,8 @@ internal static class ConfigurationManager
             return configuration;
         }
 
+        var readSectionNames = new HashSet<string>(StringComparer.Ordinal);
+
         while (reader.Read())
         {
             if (reader.TokenType == JsonTokenType.EndObject)
@@ -148,6 +151,13 @@ internal static class ConfigurationManager
             var propertySpan = GetPropertyNameSpan(ref reader);
 
             reader.Read();
+
+            if (readSectionNames.Contains(propertyName))
+            {
+                SkipRepeatedOccurrence(ref reader, $"The '{propertyName}' section appears more than once.", propertySpan, errors);
+
+                continue;
+            }
 
             switch (propertyName)
             {
@@ -175,8 +185,11 @@ internal static class ConfigurationManager
 
                         SkipValue(ref reader);
                     }
-                    break;
+
+                    continue;
             }
+
+            readSectionNames.Add(propertyName);
         }
 
         ConvertErrorSpansToCharacterPositions(errors, bytes);
@@ -241,7 +254,8 @@ internal static class ConfigurationManager
     }
 
     /// <summary>
-    /// Parse copyright category
+    /// Parse copyright category. Only the first occurrence of a setting is read; every later occurrence is reported as
+    /// appearing more than once and skipped. The reserved <c>fileName</c> is reported as reserved at each occurrence
     /// </summary>
     /// <param name="reader">Reader</param>
     /// <param name="configuration">Configuration</param>
@@ -259,7 +273,9 @@ internal static class ConfigurationManager
             return;
         }
 
-        configuration.Copyright ??= new ConfigurationCategoryCopyright();
+        configuration.Copyright = new ConfigurationCategoryCopyright();
+
+        var readSettingNames = new HashSet<string>(StringComparer.Ordinal);
 
         while (reader.Read())
         {
@@ -278,6 +294,22 @@ internal static class ConfigurationManager
 
             reader.Read();
 
+            if (propertyName == ConfigurationCategoryCopyright.FileNamePlaceholderName)
+            {
+                errors.Add(CreateValidationError($"The '{CopyrightSectionName}.{ConfigurationCategoryCopyright.FileNamePlaceholderName}' setting is reserved and must not be configured.", propertySpan));
+
+                SkipValue(ref reader);
+
+                continue;
+            }
+
+            if (readSettingNames.Add(propertyName) == false)
+            {
+                SkipRepeatedOccurrence(ref reader, $"The '{CopyrightSectionName}.{propertyName}' setting appears more than once.", propertySpan, errors);
+
+                continue;
+            }
+
             if (propertyName == ConfigurationCategoryCopyright.CopyrightTextPropertyName)
             {
                 ParseCopyrightText(ref reader, configuration.Copyright, errors);
@@ -285,7 +317,7 @@ internal static class ConfigurationManager
                 continue;
             }
 
-            ParseCopyrightPlaceholderValue(ref reader, configuration.Copyright, propertyName, errors, propertySpan);
+            ParseCopyrightPlaceholderValue(ref reader, configuration.Copyright, propertyName, errors);
         }
 
         ValidateCopyrightConfiguration(configuration.Copyright, errors, copyrightSectionSpan);
@@ -318,18 +350,8 @@ internal static class ConfigurationManager
     /// <param name="copyrightConfiguration">Copyright configuration</param>
     /// <param name="propertyName">Property name</param>
     /// <param name="errors">Errors</param>
-    /// <param name="propertySpan">Property span</param>
-    private static void ParseCopyrightPlaceholderValue(ref Utf8JsonReader reader, ConfigurationCategoryCopyright copyrightConfiguration, string propertyName, List<ConfigurationValidationError> errors, TextSpan propertySpan)
+    private static void ParseCopyrightPlaceholderValue(ref Utf8JsonReader reader, ConfigurationCategoryCopyright copyrightConfiguration, string propertyName, List<ConfigurationValidationError> errors)
     {
-        if (propertyName == ConfigurationCategoryCopyright.FileNamePlaceholderName)
-        {
-            errors.Add(CreateValidationError($"The '{CopyrightSectionName}.{ConfigurationCategoryCopyright.FileNamePlaceholderName}' setting is reserved and must not be configured.", propertySpan));
-
-            SkipValue(ref reader);
-
-            return;
-        }
-
         if (reader.TokenType != JsonTokenType.String)
         {
             errors.Add(CreateValidationError($"The '{CopyrightSectionName}.{propertyName}' setting must be a string.", GetCurrentValueSpan(ref reader)));
@@ -404,7 +426,8 @@ internal static class ConfigurationManager
     }
 
     /// <summary>
-    /// Parse design category
+    /// Parse design category. Only the first occurrence of a known setting is read; every later occurrence is reported as
+    /// appearing more than once and skipped, while an unknown setting is reported as unknown at each occurrence
     /// </summary>
     /// <param name="reader">Reader</param>
     /// <param name="configuration">Configuration</param>
@@ -420,7 +443,8 @@ internal static class ConfigurationManager
             return;
         }
 
-        var design = configuration.Design ??= new ConfigurationCategoryDesign();
+        var design = configuration.Design = new ConfigurationCategoryDesign();
+        var readSettingNames = new HashSet<string>(StringComparer.Ordinal);
 
         while (reader.Read())
         {
@@ -438,6 +462,13 @@ internal static class ConfigurationManager
             var propertySpan = GetPropertyNameSpan(ref reader);
 
             reader.Read();
+
+            if (readSettingNames.Contains(propertyName))
+            {
+                SkipRepeatedOccurrence(ref reader, $"The '{DesignSectionName}.{propertyName}' setting appears more than once.", propertySpan, errors);
+
+                continue;
+            }
 
             switch (propertyName)
             {
@@ -476,8 +507,11 @@ internal static class ConfigurationManager
                         errors.Add(CreateValidationError($"Unknown configuration setting '{DesignSectionName}.{propertyName}'.", propertySpan));
                         SkipValue(ref reader);
                     }
-                    break;
+
+                    continue;
             }
+
+            readSettingNames.Add(propertyName);
         }
     }
 
@@ -525,7 +559,8 @@ internal static class ConfigurationManager
     }
 
     /// <summary>
-    /// Parse naming category
+    /// Parse naming category. Only the first occurrence of a known setting is read; every later occurrence is reported as
+    /// appearing more than once and skipped, while an unknown setting is reported as unknown at each occurrence
     /// </summary>
     /// <param name="reader">Reader</param>
     /// <param name="configuration">Configuration</param>
@@ -541,7 +576,9 @@ internal static class ConfigurationManager
             return;
         }
 
-        configuration.Naming ??= new ConfigurationCategoryNaming();
+        configuration.Naming = new ConfigurationCategoryNaming();
+
+        var readSettingNames = new HashSet<string>(StringComparer.Ordinal);
 
         while (reader.Read())
         {
@@ -560,6 +597,13 @@ internal static class ConfigurationManager
 
             reader.Read();
 
+            if (readSettingNames.Contains(propertyName))
+            {
+                SkipRepeatedOccurrence(ref reader, $"The '{NamingSectionName}.{propertyName}' setting appears more than once.", propertySpan, errors);
+
+                continue;
+            }
+
             switch (propertyName)
             {
                 case AllowedNamespaceDeclarationsPropertyName:
@@ -573,8 +617,11 @@ internal static class ConfigurationManager
                         errors.Add(CreateValidationError($"Unknown configuration setting '{NamingSectionName}.{propertyName}'.", propertySpan));
                         SkipValue(ref reader);
                     }
-                    break;
+
+                    continue;
             }
+
+            readSettingNames.Add(propertyName);
         }
     }
 
@@ -617,6 +664,21 @@ internal static class ConfigurationManager
         }
 
         namingConfiguration.AllowedNamespaceDeclarations = allowedNamespaceDeclarations;
+    }
+
+    /// <summary>
+    /// Reports an occurrence of a known section or setting after its first and skips its value, so the occurrence is
+    /// neither validated nor takes effect
+    /// </summary>
+    /// <param name="reader">Reader positioned on the value of the occurrence</param>
+    /// <param name="message">Problem description</param>
+    /// <param name="propertySpan">Span of the occurrence's property name</param>
+    /// <param name="errors">Errors</param>
+    private static void SkipRepeatedOccurrence(ref Utf8JsonReader reader, string message, TextSpan propertySpan, List<ConfigurationValidationError> errors)
+    {
+        errors.Add(CreateValidationError(message, propertySpan));
+
+        SkipValue(ref reader);
     }
 
     /// <summary>
