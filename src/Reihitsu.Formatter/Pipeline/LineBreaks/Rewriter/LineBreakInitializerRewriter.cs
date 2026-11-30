@@ -82,10 +82,11 @@ internal sealed class LineBreakInitializerRewriter : CSharpSyntaxRewriter
     }
 
     /// <summary>
-    /// Determines whether an initializer stands on the right of an assignment, whatever it holds — elements, members,
-    /// entries through an index, or nothing — so that its opening brace stays on the assignment's line, where the
-    /// assignment's line-break rules put it (FMT-BREAK-016). For the formatting root, which has no parent, the root fact
-    /// the entry point captured answers instead (<see cref="IsAssignedCollectionInitializer"/>)
+    /// Determines whether an initializer stands on the right of an assignment, so that its opening brace stays on the
+    /// assignment's line, where the assignment's line-break rules put it (FMT-BREAK-016). Inside the tree this holds for
+    /// every kind of initializer, whatever it holds — elements, members, entries through an index, or nothing. The
+    /// formatting root has no parent, so for the root only the root fact the entry point captured answers, and that fact
+    /// recognizes only a collection initializer (<see cref="IsAssignedCollectionInitializer"/>)
     /// </summary>
     /// <param name="node">The initializer, as it entered the rewriter</param>
     /// <param name="rootConstruct">The facts about the construct the formatting root stands in</param>
@@ -240,8 +241,10 @@ internal sealed class LineBreakInitializerRewriter : CSharpSyntaxRewriter
     /// <remarks>
     /// The opening brace of an initializer on the right of an assignment stays where the assignment's line-break rules put
     /// it, on the line of the <c>=</c> (FMT-BREAK-016); every other initializer that is not an array initializer or a complex
-    /// element initializer gets its opening brace on a line of its own (FMT-BREAK-021). Either way its elements and its closing
-    /// brace start lines of their own. A complex element initializer is a delimited list (FMT-BREAK-022); the line of its
+    /// element initializer gets its opening brace on a line of its own (FMT-BREAK-021). Either way its elements start lines of
+    /// their own, and its closing brace is placed by the same step as every other initializer's, the gap normalizer, which puts
+    /// the line break in front of the brace and so keeps a comment that trailed the previous token on that token's line
+    /// (FMT-BREAK-001, FMT-BREAK-021). A complex element initializer is a delimited list (FMT-BREAK-022); the line of its
     /// opening brace is decided by the enclosing collection initializer, which puts every element on a line of its own
     /// </remarks>
     public override SyntaxNode VisitInitializerExpression(InitializerExpressionSyntax node)
@@ -278,18 +281,12 @@ internal sealed class LineBreakInitializerRewriter : CSharpSyntaxRewriter
             node = EnsureElementsOnSeparateLines(node, static initializer => initializer.Expressions);
         }
 
-        if (isAssignedInitializer)
+        if (isAssignedInitializer == false)
         {
-            if (node.CloseBraceToken.IsMissing == false && LineBreakTriviaUtilities.HasLeadingEndOfLine(node.CloseBraceToken) == false)
-            {
-                node = node.WithCloseBraceToken(LineBreakTriviaUtilities.PrependEndOfLine(node.CloseBraceToken, _context.EndOfLine));
-            }
-        }
-        else
-        {
-            node = _bracePlacer.EnsureBraceOnOwnLine(node, owner => owner.OpenBraceToken, (owner, token) => owner.WithOpenBraceToken(token), owner => owner.CloseBraceToken, (owner, token) => owner.WithCloseBraceToken(token));
+            node = _gapNormalizer.NormalizeGapBeforeOwnedToken(node, node.OpenBraceToken, static (owner, token) => owner.WithOpenBraceToken(token));
         }
 
+        node = _gapNormalizer.NormalizeGapBeforeOwnedToken(node, node.CloseBraceToken, static (owner, token) => owner.WithCloseBraceToken(token));
         node = _bracePlacer.EnsureFirstContentOnNewLine(node, node.OpenBraceToken);
 
         return node;
