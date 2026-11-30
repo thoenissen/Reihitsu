@@ -22,5 +22,5 @@
 
 ## State
 
-- Last step: claim pushed, `scripts/prepare.sh` green.
-- Next: spec author (01).
+- Last step: spec author 01 handed over `shape question` (87cc7d4): Q1 how initializer lambdas are judged (A judge initializer like expression-bodied property, report on name / B lambda on its own at `=>` / C not reported), Q2 constructor initializers (A stay unjudged / B judged).
+- Next: waiting for maintainer answers to Q1, Q2; then continue spec author 01 (or fresh) for the full draft.
