@@ -28,6 +28,9 @@
 | 8 | Skeptic 2 | Non-goal wording (generated + syntax error shows PLAY-006) and change-doc wording ('names' → decides which message) | Accept both; route to spec author with the Q2 answer | Wording matches PLAY-006 and observed behavior | Wording only | — |
 | 9 | Skeptic 2 | FMT-PIPE-033 sentence on CLI/Playground naming a carrier skip is loose for generated input | Take in as adjacent wording edit by the spec author | Same decision, same run, a few words | Wording only | — |
 | 10 | Implementer | Public-surface architecture test rejects the new public `DocumentSkipReason` | Widen the test's allow-list to the enum; route to test implementer | The Playground needs the reason and has no InternalsVisibleTo; alternatives (three bools, InternalsVisibleTo, nesting) reintroduce the copy or bypass the guard; the enum is the issue's own fix (decision 1) | Internal API only | — |
+| 11 | Audit 1 | Finding #1: three callers' switches treat an unknown future reason as 'format' | Repair round 1: implementer lists every reason explicitly and makes the default throw; test implementer adds a test pinning the `DocumentSkipReason` members that names the callers to update | Restores #1816's purpose (a new reason cannot silently miss a caller) | No output changes for any existing reason | — |
+| 12 | Audit 1 | Change doc filed under 2026-12 while today is 2026-11-30 | Keep 2026-12 | The PR cannot merge before CI and review finish; month of merge is likelier December | Docs path only | — |
+| 13 | Audit 1 | Hint: CLI-018 vs CLI-007 use of 'generated' | No change | Output unchanged; CLI-018 matches its literal text | Wording only | — |
 | 2 | Start | GitHub MCP server unavailable in this session | Use `gh api` (REST) for PR and issue reads/writes | Only tool the harness provides | Tooling only | — |
 
 ## Follow-up candidates
@@ -36,7 +39,7 @@
 
 ## Audited SHA
 
-(none yet)
+- Audit 1: 1f67c78262e77683b4ef82a7497803e7681f2546 (base 2857c20) — findings.
 
 ## Worklist / next step
 
@@ -48,3 +51,4 @@
 - Decision 10 done (07-test-implementer.md, 658ba93): architecture 281 pass. Next: cleaner.
 - Cleaner done (08-cleaner.md, 02162d9): clean, 0 warnings. Next: spec checker.
 - Spec checker done (09-spec-checker.md, 506e906): consistent. Branch contains origin/main. Next: auditor.
+- Auditor done (10-auditor.md, d202741): finding #1. Repair round 1 of 3: implementer, then test implementer, cleaner, spec checker, auditor (repair only), validator.
