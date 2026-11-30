@@ -1,4 +1,5 @@
 ﻿using System.Linq;
+using System.Text;
 using System.Threading;
 
 using Microsoft.CodeAnalysis;
@@ -16,6 +17,16 @@ namespace Reihitsu.Core.Test;
 [TestClass]
 public class RewriteParseUtilitiesTests
 {
+    #region Constants
+
+    /// <summary>
+    /// Number of operands of a binary chain, and of branches of an <c>else if</c> chain, in the members whose depth no
+    /// thread's stack holds one frame per level for
+    /// </summary>
+    private const int DeepChainLength = 100000;
+
+    #endregion // Constants
+
     #region Tests
 
     /// <summary>
@@ -321,9 +332,108 @@ public class RewriteParseUtilitiesTests
         Assert.IsFalse(RewriteParseUtilities.ParsesAsWritten(root, RemovePrefix(root), CancellationToken.None));
     }
 
+    /// <summary>
+    /// Verifies that the check answers for a rewrite in a member that holds a binary operator chain deeper than a thread's
+    /// stack holds frames, as the parser builds it without recursion: removing a <c>this.</c> prefix whose name keeps
+    /// its reading parses as written
+    /// </summary>
+    [TestMethod]
+    public void ParsesAsWrittenReturnsTrueForRewriteInMemberWithDeepBinaryChain()
+    {
+        var root = Parse(CreateMemberWithDeepBinaryChain("return this.b;"));
+
+        Assert.IsTrue(RewriteParseUtilities.ParsesAsWritten(root, RemovePrefix(root), CancellationToken.None));
+    }
+
+    /// <summary>
+    /// Verifies that the check answers for a rewrite in a member that holds a binary operator chain deeper than a thread's
+    /// stack holds frames: removing a <c>this.</c> prefix behind a <c>&lt;</c> that a later <c>&gt;</c> turns into a
+    /// type argument list does not parse as written
+    /// </summary>
+    [TestMethod]
+    public void ParsesAsWrittenReturnsFalseForRewriteThatReadsAsGenericNameInMemberWithDeepBinaryChain()
+    {
+        var root = Parse(CreateMemberWithDeepBinaryChain("F(a < this.b, a > (a));" + "\n        return 0;"));
+
+        Assert.IsFalse(RewriteParseUtilities.ParsesAsWritten(root, RemovePrefix(root), CancellationToken.None));
+    }
+
+    /// <summary>
+    /// Verifies that the check answers for a rewrite in a member that holds an <c>else if</c> chain deeper than a
+    /// thread's stack holds frames, as the parser builds it without recursion: removing a <c>this.</c> prefix whose name
+    /// keeps its reading parses as written
+    /// </summary>
+    [TestMethod]
+    public void ParsesAsWrittenReturnsTrueForRewriteInMemberWithDeepElseIfChain()
+    {
+        var builder = new StringBuilder();
+
+        builder.Append("""
+                       class C
+                       {
+                           int b;
+
+                           int M(int a)
+                           {
+                               if (a == 0)
+                               {
+                                   return 0;
+                               }
+                       """);
+
+        for (var branch = 1; branch < DeepChainLength; branch++)
+        {
+            builder.Append("\n        else if (a == ")
+                   .Append(branch)
+                   .Append(")\n        {\n            return ")
+                   .Append(branch)
+                   .Append(";\n        }");
+        }
+
+        builder.Append("""
+
+                               return this.b;
+                           }
+                       }
+                       """);
+
+        var root = Parse(builder.ToString());
+
+        Assert.IsTrue(RewriteParseUtilities.ParsesAsWritten(root, RemovePrefix(root), CancellationToken.None));
+    }
+
     #endregion // Tests
 
     #region Methods
+
+    /// <summary>
+    /// Creates a class whose method first assigns a chain of <see cref="DeepChainLength"/> additions to a local and then
+    /// runs the given statements
+    /// </summary>
+    /// <param name="statements">Statements behind the chain, indented as the method's statements</param>
+    /// <returns>The source text</returns>
+    private static string CreateMemberWithDeepBinaryChain(string statements)
+    {
+        var chain = string.Join(" + ", Enumerable.Repeat("a", DeepChainLength));
+
+        return $$"""
+                 class C
+                 {
+                     int b;
+
+                     int M(int a)
+                     {
+                         var s = {{chain}};
+
+                         {{statements}}
+                     }
+
+                     void F(bool x, bool y)
+                     {
+                     }
+                 }
+                 """;
+    }
 
     /// <summary>
     /// Parses the source with the given preprocessor symbols

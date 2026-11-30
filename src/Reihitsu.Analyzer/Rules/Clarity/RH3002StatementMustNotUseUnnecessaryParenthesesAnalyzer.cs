@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -9,6 +10,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 using Reihitsu.Analyzer.Base;
 using Reihitsu.Analyzer.Enumerations;
+using Reihitsu.Core;
 
 namespace Reihitsu.Analyzer.Rules.Clarity;
 
@@ -57,12 +59,61 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer : Diagnosti
     }
 
     /// <summary>
+    /// Determine whether the parentheses can be removed by the code fix: a comment or a directive inside them would be
+    /// lost, so such a pair is reported but not fixed
+    /// </summary>
+    /// <param name="parenthesizedExpression">Parenthesized expression</param>
+    /// <returns><see langword="true"/> if the code fix removes the parentheses</returns>
+    internal static bool IsFixable(ParenthesizedExpressionSyntax parenthesizedExpression)
+    {
+        return SyntaxNodeUtilities.InteriorContainsCommentOrDirective(parenthesizedExpression) == false;
+    }
+
+    /// <summary>
+    /// Create the expression replacing the parentheses. The outer trivia of the parentheses moves onto the expression,
+    /// and a single space is added on a side whose gap carries no trivia when the neighboring tokens would otherwise be
+    /// read as one token, as in <c>throw(value)</c> or <c>await (task)is string</c>. The code fix writes this
+    /// replacement, and the analyzer re-parses it before reporting the parentheses.
+    /// </summary>
+    /// <param name="parenthesizedExpression">Parenthesized expression of the original tree, which decides the neighboring tokens</param>
+    /// <param name="expression">Inner expression, which may already be rewritten</param>
+    /// <returns>The replacement expression</returns>
+    internal static ExpressionSyntax CreateReplacement(ParenthesizedExpressionSyntax parenthesizedExpression, ExpressionSyntax expression)
+    {
+        var replacement = expression.WithTriviaFrom(parenthesizedExpression);
+        var openParenToken = parenthesizedExpression.OpenParenToken;
+        var previousToken = openParenToken.GetPreviousToken();
+
+        if (openParenToken.LeadingTrivia.Count == 0
+            && previousToken.RawKind != 0
+            && previousToken.TrailingTrivia.Count == 0
+            && TokenSeparationUtilities.WouldMergeIntoOneToken(previousToken.Text, TokenSeparationUtilities.GetLexicalUnitText(replacement.GetFirstToken())))
+        {
+            replacement = replacement.WithLeadingTrivia(SyntaxFactory.Space);
+        }
+
+        var closeParenToken = parenthesizedExpression.CloseParenToken;
+        var nextToken = closeParenToken.GetNextToken();
+
+        if (closeParenToken.TrailingTrivia.Count == 0
+            && nextToken.RawKind != 0
+            && nextToken.LeadingTrivia.Count == 0
+            && TokenSeparationUtilities.WouldMergeIntoOneToken(TokenSeparationUtilities.GetLexicalUnitText(replacement.GetLastToken()), nextToken.Text))
+        {
+            replacement = replacement.WithTrailingTrivia(SyntaxFactory.Space);
+        }
+
+        return replacement;
+    }
+
+    /// <summary>
     /// Get the tokens of a node without the parentheses of the parenthesized expressions it contains
     /// </summary>
     /// <param name="node">Node</param>
     /// <param name="decisions">
-    /// Decisions already taken during the current evaluation, to leave out only the parentheses that are reported
-    /// themselves, as a Fix All removes them; or <see langword="null"/> to leave out the parentheses of every
+    /// The guards' decisions already taken during the current evaluation, to leave out only the parentheses the guards
+    /// report themselves, as a Fix All removes them; the parse check can still overrule such a decision, and a pair it
+    /// overrules is neither reported nor removed. Or <see langword="null"/> to leave out the parentheses of every
     /// parenthesized expression, as the most a sequence of fixes can remove
     /// </param>
     /// <returns>The remaining tokens</returns>
@@ -96,9 +147,10 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer : Diagnosti
     }
 
     /// <summary>
-    /// Determine whether the parentheses are reported, taking every decision at most once per evaluation. The guards
+    /// Determine whether the guards report the parentheses, taking every decision at most once per evaluation. The guards
     /// look at nested parentheses from several enclosing pairs, so without the shared decisions the same nested pair
-    /// would be decided again for each of them.
+    /// would be decided again for each of them. A pair the guards report is only reported once its removal also parses
+    /// as written, which the analysis of the syntax tree checks.
     /// </summary>
     /// <param name="parenthesizedExpression">Parenthesized expression</param>
     /// <param name="decisions">Decisions already taken for parenthesized expressions during the current evaluation</param>
@@ -571,13 +623,67 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer : Diagnosti
     }
 
     /// <summary>
-    /// Analyze parenthesized expressions
+    /// Determine whether the code still parses as written once the parentheses are removed together with every reported
+    /// pair inside them that the code fix removes, as a Fix All writes it. The guards model the parser's readings; this
+    /// check asks the parser, so a reading the guards do not model keeps the parentheses as well. Building the rewritten
+    /// root recurses once per level from the root down to the pair; for a pair nested deeper than the execution stack
+    /// allows, Roslyn's stack guard throws, and the check is refused for that pair: the guards' decision stands.
+    /// </summary>
+    /// <param name="root">Syntax root</param>
+    /// <param name="parenthesizedExpression">Parenthesized expression the guards report</param>
+    /// <param name="reportedExpressions">Parenthesized expressions inside it that are already reported</param>
+    /// <param name="cancellationToken">Cancellation token</param>
+    /// <returns><see langword="true"/> if the removal parses as written, or if the pair is nested too deeply to check</returns>
+    private static bool ParsesAsWrittenWithoutParentheses(SyntaxNode root, ParenthesizedExpressionSyntax parenthesizedExpression, HashSet<ParenthesizedExpressionSyntax> reportedExpressions, CancellationToken cancellationToken)
+    {
+        var removedExpressions = parenthesizedExpression.DescendantNodes()
+                                                        .OfType<ParenthesizedExpressionSyntax>()
+                                                        .Where(nestedExpression => reportedExpressions.Contains(nestedExpression) && IsFixable(nestedExpression))
+                                                        .Append(parenthesizedExpression);
+
+        try
+        {
+            var rewrittenRoot = root.ReplaceNodes(removedExpressions, static (original, rewritten) => CreateReplacement(original, rewritten.Expression));
+
+            return RewriteParseUtilities.ParsesAsWritten(root, rewrittenRoot, cancellationToken);
+        }
+        catch (InsufficientExecutionStackException)
+        {
+            return true;
+        }
+    }
+
+    /// <summary>
+    /// Analyze every parenthesized expression of a syntax tree, structured trivia included, with one set of decisions for
+    /// the whole tree. The guards look at nested parentheses from several enclosing pairs, so sharing the decisions decides
+    /// every pair once. The pairs are visited innermost first, so that the re-parse of a pair removes the reported pairs
+    /// inside it as well.
     /// </summary>
     /// <param name="context">Context</param>
-    private void OnParenthesizedExpression(SyntaxNodeAnalysisContext context)
+    private void OnSyntaxTree(SyntaxTreeAnalysisContext context)
     {
-        if (context.Node is ParenthesizedExpressionSyntax parenthesizedExpression
-            && ShouldReport(parenthesizedExpression, new Dictionary<ParenthesizedExpressionSyntax, bool>()))
+        var root = context.Tree.GetRoot(context.CancellationToken);
+        var parenthesizedExpressions = root.DescendantNodes(descendIntoTrivia: true)
+                                           .OfType<ParenthesizedExpressionSyntax>()
+                                           .ToList();
+        var decisions = new Dictionary<ParenthesizedExpressionSyntax, bool>();
+        var reportedExpressions = new HashSet<ParenthesizedExpressionSyntax>();
+
+        // A pair precedes every pair inside it in document order, so the reverse order visits the inner pairs first
+        for (var index = parenthesizedExpressions.Count - 1; index >= 0; index--)
+        {
+            context.CancellationToken.ThrowIfCancellationRequested();
+
+            var parenthesizedExpression = parenthesizedExpressions[index];
+
+            if (ShouldReport(parenthesizedExpression, decisions)
+                && ParsesAsWrittenWithoutParentheses(root, parenthesizedExpression, reportedExpressions, context.CancellationToken))
+            {
+                reportedExpressions.Add(parenthesizedExpression);
+            }
+        }
+
+        foreach (var parenthesizedExpression in parenthesizedExpressions.Where(reportedExpressions.Contains))
         {
             context.ReportDiagnostic(CreateDiagnostic(parenthesizedExpression.GetLocation()));
         }
@@ -592,7 +698,7 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer : Diagnosti
     {
         base.Initialize(context);
 
-        context.RegisterStructuredTriviaAction(OnParenthesizedExpression, Microsoft.CodeAnalysis.CSharp.SyntaxKind.ParenthesizedExpression);
+        context.RegisterSyntaxTreeAction(OnSyntaxTree);
     }
 
     #endregion // DiagnosticAnalyzer

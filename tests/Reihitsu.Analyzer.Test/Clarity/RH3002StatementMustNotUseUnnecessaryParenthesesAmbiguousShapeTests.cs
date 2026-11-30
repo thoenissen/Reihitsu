@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
+using System.Threading;
 using System.Threading.Tasks;
 
 using Microsoft.CodeAnalysis.CSharp;
@@ -62,30 +63,43 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAmbiguousShapeTests 
     }
 
     /// <summary>
-    /// Assert that analyzing the code reports the expected number of diagnostics before a generous time bound. The bound
+    /// Assert that analyzing the code reports the expected number of RH3002 diagnostics and no other diagnostic, such as
+    /// the AD0001 that reports an analyzer exception, before a generous time bound. The bound
     /// is two orders of magnitude above the analysis time of the expected behavior and only guards against an analysis
-    /// whose time grows exponentially with the nesting depth, which would not finish at all.
+    /// whose time grows exponentially with the nesting depth, which would not finish at all. When the bound is exceeded,
+    /// the abandoned analysis is cancelled, so it does not keep running behind the failed test; the analysis observes
+    /// the cancellation between analyzer callbacks, not inside one
     /// </summary>
     /// <param name="code">Code</param>
-    /// <param name="expectedCount">Expected number of diagnostics</param>
+    /// <param name="expectedCount">Expected number of RH3002 diagnostics</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     private async Task AssertAnalyzedWithinBoundAsync(string code, int expectedCount)
     {
-        var cancellationToken = TestContext.CancellationToken;
-        var analysis = Task.Run(async () =>
-                                {
-                                    var compilation = CSharpCompilation.Create("Test", [CSharpSyntaxTree.ParseText(code, cancellationToken: cancellationToken)]);
-                                    var compilationWithAnalyzers = new CompilationWithAnalyzers(compilation, [new RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer()], (AnalyzerOptions)null);
-                                    var diagnostics = await compilationWithAnalyzers.GetAnalyzerDiagnosticsAsync(cancellationToken)
-                                                                                    .ConfigureAwait(false);
+        using (var cancellationTokenSource = CancellationTokenSource.CreateLinkedTokenSource(TestContext.CancellationToken))
+        {
+            var cancellationToken = cancellationTokenSource.Token;
+            var analysis = Task.Run(async () =>
+                                    {
+                                        var compilation = CSharpCompilation.Create("Test", [CSharpSyntaxTree.ParseText(code, cancellationToken: cancellationToken)]);
+                                        var compilationWithAnalyzers = new CompilationWithAnalyzers(compilation, [new RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer()], (AnalyzerOptions)null);
+                                        var diagnostics = await compilationWithAnalyzers.GetAnalyzerDiagnosticsAsync(cancellationToken)
+                                                                                        .ConfigureAwait(false);
 
-                                    return diagnostics.Length;
-                                },
-                                cancellationToken);
-        var completed = await Task.WhenAny(analysis, Task.Delay(TimeSpan.FromSeconds(30), cancellationToken)).ConfigureAwait(false);
+                                        return diagnostics.Select(static diagnostic => diagnostic.Id)
+                                                          .ToList();
+                                    },
+                                    cancellationToken);
+            var completed = await Task.WhenAny(analysis, Task.Delay(TimeSpan.FromSeconds(30), cancellationToken)).ConfigureAwait(false);
 
-        Assert.AreSame(analysis, completed, "The analysis did not finish within the bound.");
-        Assert.AreEqual(expectedCount, await analysis.ConfigureAwait(false));
+            if (completed != analysis)
+            {
+                await cancellationTokenSource.CancelAsync().ConfigureAwait(false);
+            }
+
+            Assert.AreSame(analysis, completed, "The analysis did not finish within the bound.");
+            Assert.AreSequenceEqual(Enumerable.Repeat(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, expectedCount).ToList(),
+                                    await analysis.ConfigureAwait(false));
+        }
     }
 
     #endregion // Methods
@@ -3068,6 +3082,107 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAmbiguousShapeTests 
                                  """;
 
         await Verify(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifying a pair is reported in a member that holds a binary operator chain deeper than a thread's stack holds
+    /// frames, as the parser builds it without recursion, so deciding the pair does not need one frame per level
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task ParenthesesInMemberWithDeepBinaryChainAreReported()
+    {
+        var chain = string.Join(" + ", Enumerable.Repeat("a", 100000));
+        var testCode = $$"""
+                         public class Test
+                         {
+                             public int Run(int a)
+                             {
+                                 var s = {{chain}};
+
+                                 return (s);
+                             }
+                         }
+                         """;
+
+        await AssertAnalyzedWithinBoundAsync(testCode, 1);
+    }
+
+    /// <summary>
+    /// Verifying a pair is reported at the deep end of a binary operator chain deeper than a thread's stack holds frames,
+    /// so deciding the pair does not need one frame per level between the root and the pair
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3002-001")]
+    public async Task ParenthesesAtDeepEndOfBinaryChainAreReported()
+    {
+        var chain = string.Join(" + ", Enumerable.Repeat("a", 20000));
+        var testCode = $$"""
+                         public class Test
+                         {
+                             public int F(int x) => x;
+
+                             public int Run(int a)
+                             {
+                                 var s = F((a)) + {{chain}};
+
+                                 return s;
+                             }
+                         }
+                         """;
+
+        await AssertAnalyzedWithinBoundAsync(testCode, 1);
+    }
+
+    /// <summary>
+    /// Verifying a pair is reported at the deep end of a binary operator chain five times deeper than the chain of
+    /// <see cref="ParenthesesAtDeepEndOfBinaryChainAreReported"/>
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3002-001")]
+    public async Task ParenthesesAtDeepEndOfLongerBinaryChainAreReported()
+    {
+        var chain = string.Join(" + ", Enumerable.Repeat("a", 100000));
+        var testCode = $$"""
+                         public class Test
+                         {
+                             public int F(int x) => x;
+
+                             public int Run(int a)
+                             {
+                                 var s = F((a)) + {{chain}};
+
+                                 return s;
+                             }
+                         }
+                         """;
+
+        await AssertAnalyzedWithinBoundAsync(testCode, 1);
+    }
+
+    /// <summary>
+    /// Verifying a pair is reported in the last branch of an <c>else if</c> chain deeper than a thread's stack holds
+    /// frames, so deciding the pair does not need one frame per level between the root and the pair
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3002-001")]
+    public async Task ParenthesesInLastBranchOfDeepElseIfChainAreReported()
+    {
+        var branches = string.Concat(Enumerable.Range(0, 20000).Select(static index => $"if (a == {index}) {{ return a; }} else "));
+        var testCode = $$"""
+                         public class Test
+                         {
+                             public int Run(int a)
+                             {
+                                 {{branches}}{ return (a); }
+                             }
+                         }
+                         """;
+
+        await AssertAnalyzedWithinBoundAsync(testCode, 1);
     }
 
     #endregion // Tests
