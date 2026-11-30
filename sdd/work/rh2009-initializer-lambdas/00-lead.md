@@ -24,6 +24,7 @@
 | 5 | spec author 02 | Update `documentation/cognitive-complexity.md` | Yes | Its initializer sentence became wrong | Documentation follows answer 1A | 769874b |
 | 6 | spec author 02 | One judgment per variable vs one per declaration (`A = …, B = …`) | Asked the maintainer (output question); answer A = per variable, matches the draft | – | Decided by the maintainer | – |
 | 7 | skeptic 03 | RH2009-002 wording ("MUST NOT judge those RH2008-004 leaves out", "a property with an accessor list is not judged itself") contradicts RH2009-007 | Spec author makes the RH2009-007 exception explicit in RH2009-002; RH0001 wording and the rule title stay | Literal reading forbids the answered behavior | Spec wording only | c127f00 |
+| 8 | test implementer 05 | RH2009-007 tests in a new class because the existing one would exceed RH2111's 3000 lines; six private helpers repeated | Accept | Test-only split by concern, as RH2001 does; RH2111 forbids growing the class | Tests only | 9169f65 |
 
 ## Follow-up candidates
 
@@ -31,5 +32,5 @@
 
 ## State
 
-- Last step: spec author 04 (c127f00): answer A recorded, RH2009-002 wording, change doc Accepted.
-- Next: test implementer (05): tests for RH2009-007 examples; update the 3 flipping tests named in 03-skeptic.md.
+- Last step: test implementer 05 (9169f65): 22 RH2009 tests fail on missing initializer diagnostics, rest pass; architecture tests pass.
+- Next: implementer (06).
