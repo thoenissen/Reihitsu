@@ -70,6 +70,25 @@ public class PlaygroundFormatterTests
     }
 
     /// <summary>
+    /// Verifies that input whose only diagnostic is a warning is formatted, and its result equals the formatter's tree-level
+    /// output: only an error-level diagnostic stops the formatter, and the Playground decides by the same definition
+    /// </summary>
+    [TestMethod]
+    [Requirement("PLAY-006")]
+    public void FormatFormatsInputWhoseOnlyDiagnosticIsAWarning()
+    {
+        var input = "#warning w\nclass C{int x;}";
+        var expected = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken), TestContext.CancellationToken).Output.ToString();
+
+        var result = PlaygroundFormatter.Format(input);
+
+        Assert.IsTrue(result.Formatted);
+        Assert.IsNull(result.Errors);
+        Assert.AreEqual(expected, result.Text);
+        Assert.AreNotEqual(input, result.Text, "The fixture must be one the formatter changes.");
+    }
+
+    /// <summary>
     /// Verifies that the result equals the formatter's tree-level output for the same text parsed with Roslyn's default
     /// parse options
     /// </summary>
