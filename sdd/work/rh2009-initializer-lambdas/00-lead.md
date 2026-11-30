@@ -22,6 +22,7 @@
 | 4 | spec author 02 | Placement of the rule | New RH2009-007, RH2009-002/-005 point to it | Own reason, separate requirement | Spec structure only | 769874b |
 | 5 | spec author 02 | Update `documentation/cognitive-complexity.md` | Yes | Its initializer sentence became wrong | Documentation follows answer 1A | 769874b |
 | 6 | spec author 02 | One judgment per variable vs one per declaration (`A = …, B = …`) | Not decided by the lead: two readings give different output, so it goes into the output-question batch before the test implementer; the draft's reading (per variable) stays meanwhile | – | It is in question | – |
+| 7 | skeptic 03 | RH2009-002 wording ("MUST NOT judge those RH2008-004 leaves out", "a property with an accessor list is not judged itself") contradicts RH2009-007 | Spec author makes the RH2009-007 exception explicit in RH2009-002; RH0001 wording and the rule title stay | Literal reading forbids the answered behavior | Spec wording only | – |
 
 ## Follow-up candidates
 
@@ -29,6 +30,6 @@
 
 ## State
 
-- Last step: spec author 02 `spec written` (769874b): change doc `sdd/changes/2026-11/rh2009-initializer-lambdas.md` (Draft), RH2009-007 new; lane check confirmed behavior-change. Architecture tests: only RequirementCoverage for RH2009-007 fails (expected until tests).
-- Open output question for the pre-test batch: per-variable judgment (decision row 6).
-- Next: skeptic (03) on the spec diff; then output-question batch; then accept change doc.
+- Last step: skeptic 03 (5539bc0): premise real, go ahead; one output question (row 6, per-variable vs per-declaration); 3 existing tests flip under 1A (`LambdaInFieldInitializerIsNotJudged`, `LambdaOutsideEveryJudgedBodyIsNotJudged`, `LocalFunctionInsideFieldInitializerLambdaIsJudged`) — update, not duplicate.
+- Asked the maintainer the pre-test batch: question on row 6.
+- Next: on answer, spec author amendment (row 6 answer + row 7 wording + Status: Accepted), then test implementer (04).
