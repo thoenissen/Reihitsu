@@ -29,4 +29,5 @@
 ## Worklist / next step
 
 - Claim done (empty commit, draft PR thoenissen/Reihitsu#2041), `scripts/prepare.sh` passed.
-- Next: spec author.
+- Spec author done (421e526, `01-spec-author.md`): change doc written; two output questions open for the pre-test batch (accept the visible changes; which other elements give the array a delegate type).
+- Next: skeptic (fresh), then the output-question batch.
