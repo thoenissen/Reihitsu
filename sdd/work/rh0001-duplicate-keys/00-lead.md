@@ -32,3 +32,5 @@ Issue comment (agent text under the maintainer account — a proposal, not a cla
 ## Open worklist / next step
 
 - Next: spawn spec author (01).
+
+- 01 spec author: shape question (two output questions: what is reported; which occurrence takes effect). Premise confirmed by running. Asked as the first batch; waiting for the maintainer.
