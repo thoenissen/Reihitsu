@@ -63,4 +63,6 @@ None: neither issue has comments.
 - Done: spec author 03 (5cd6bd9): change doc `sdd/changes/2026-11/assigned-initializer-brace-joins.md` (Draft), FMT-BREAK-016/021, FMT-INDENT-023, RH5304 wording. Output questions raised: RH5111 reporting (open), brace written below `=` and index target (boundary checks). Lane check behavior-change: confirmed. Pushed.
 - Done: skeptic 04 (72c6b9b): #2023 one new output question (dictionary initializer / index target); #2025 proceed. Pushed.
 - Output batch 2 answered: 1A 2B 3A 4A.
-- Next: fresh spec author 05 running (change doc Decisions + spec/rule page/RH5111 spec per answers, Status Accepted), then test implementer.
+- Done: spec author 05 (5dc74b1): answers carried out; change doc Accepted; RH5111-002/004, rule page Exceptions removed; no output questions.
+- Next: test implementer 06 running; then implementer.
+- (old) spec author 05 was (change doc Decisions + spec/rule page/RH5111 spec per answers, Status Accepted), then test implementer.
