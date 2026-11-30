@@ -57,3 +57,4 @@ Issue comment (agent text under the maintainer account — a proposal, not a cla
 - 08 cleaner: clean (aea7c07), Release 0 warnings. Next: spec checker (09).
 - 09 spec checker: consistent (095359f). Next: before auditor (merge main, build), auditor (10).
 - 10 auditor: pass, no findings (40892be). Hints only, not routed. Next: validator (11), then issue manager for the follow-up candidate, note, publish.
+- 12 issue manager: follow-up filed as thoenissen/Reihitsu#2048 (14d2c68). Waiting for validator (11).
