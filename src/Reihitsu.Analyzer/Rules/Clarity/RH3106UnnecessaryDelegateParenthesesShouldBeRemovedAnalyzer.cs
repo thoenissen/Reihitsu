@@ -53,9 +53,10 @@ public class RH3106UnnecessaryDelegateParenthesesShouldBeRemovedAnalyzer : Empty
     /// still binds as before with that type, and the anonymous method then converts to that other type, where it
     /// converted to a delegate type, or still to the same type that is not a delegate type. A delegate type as its target
     /// rejects the other type or keeps it from following, and a choice among candidates picks another one or none. An
-    /// anonymous method whose position is an element of an implicitly typed array creation is decided by the elements of
-    /// that array alone, before the code around the array is bound again, because the code that consumes the array's
-    /// element type would reject the other type as a target would
+    /// anonymous method whose position is an element of an implicitly typed array creation, and whose element keeps no
+    /// delegate type of its own without the parameter list, is decided by the elements of that array alone, before the
+    /// code around the array is bound again, because the code that consumes the array's element type would reject the
+    /// other type as a target would
     /// </summary>
     /// <param name="node">Anonymous method</param>
     /// <param name="semanticModel">Semantic model</param>
@@ -88,28 +89,55 @@ public class RH3106UnnecessaryDelegateParenthesesShouldBeRemovedAnalyzer : Empty
     /// <summary>
     /// Determines whether the anonymous method takes its natural type as an element of an implicitly typed array
     /// creation: its position, passed on through parentheses, a branch of a conditional expression, an arm of a switch
-    /// expression, and the expression a lambda or anonymous method returns, is an element of the array, and the array
-    /// creation, bound alone without the anonymous method's parameter list, has no delegate type as its element type.
-    /// An implicitly typed array takes its element type from its elements alone, never from the code that uses it, so
-    /// without a delegate type from its other elements the array keeps no element type, or no delegate type, once the
-    /// list is gone, wherever the array creation or a value taken from it stands
+    /// expression, and the expression a lambda or anonymous method returns, is an element of the array; that element,
+    /// bound alone without the anonymous method's parameter list, has no delegate type; and the array creation, bound
+    /// alone without the list, has no delegate type as its element type. An element that keeps a delegate type without
+    /// the list got it from a conditional's other branch, a switch expression's other arm, or the declared or other
+    /// returned type of a lambda between it and the anonymous method, which is the anonymous method's target whatever
+    /// element type the array takes, so the code around the anonymous method decides it as anywhere else. An implicitly
+    /// typed array takes its element type from its elements alone, never from the code that uses it, so without a
+    /// delegate type from its other elements the array keeps no element type, or no delegate type, once the list is
+    /// gone, wherever the array creation or a value taken from it stands
     /// </summary>
     /// <param name="node">Anonymous method</param>
     /// <param name="semanticModel">Semantic model</param>
-    /// <returns><see langword="true"/> if the anonymous method is such an element and the array keeps no delegate element type without its parameter list</returns>
+    /// <returns><see langword="true"/> if the anonymous method is such an element and neither the element nor the array keeps a delegate type without its parameter list</returns>
     private static bool TakesNaturalTypeInImplicitlyTypedArray(AnonymousMethodExpressionSyntax node, SemanticModel semanticModel)
     {
-        var arrayCreation = GetImplicitlyTypedArrayCreation(node);
+        var arrayCreation = GetImplicitlyTypedArrayCreation(node, out var element);
 
         if (arrayCreation == null)
         {
             return false;
         }
 
-        var arrayCreationWithoutList = arrayCreation.ReplaceNode(node, node.WithParameterList(null));
-        var arrayType = semanticModel.GetSpeculativeTypeInfo(arrayCreation.SpanStart, arrayCreationWithoutList, SpeculativeBindingOption.BindAsExpression).Type as IArrayTypeSymbol;
+        var nodeWithoutList = node.WithParameterList(null);
+        var elementWithoutList = element == node
+                                     ? nodeWithoutList
+                                     : element.ReplaceNode(node, nodeWithoutList);
 
-        return IsDelegateType(arrayType?.ElementType) == false;
+        // The binder states no type for a lambda bound alone, so the element is bound as the only element of an
+        // implicitly typed array, whose element type is then the element's own type, a lambda's natural type included
+        var elementArrayWithoutList = SyntaxFactory.ImplicitArrayCreationExpression(SyntaxFactory.InitializerExpression(SyntaxKind.ArrayInitializerExpression, SyntaxFactory.SingletonSeparatedList(elementWithoutList)));
+
+        if (IsDelegateType(GetSpeculativeElementType(arrayCreation.SpanStart, elementArrayWithoutList, semanticModel)))
+        {
+            return false;
+        }
+
+        return IsDelegateType(GetSpeculativeElementType(arrayCreation.SpanStart, arrayCreation.ReplaceNode(node, nodeWithoutList), semanticModel)) == false;
+    }
+
+    /// <summary>
+    /// Gets the element type of an implicitly typed array creation bound as an expression at a position
+    /// </summary>
+    /// <param name="position">Position whose binder binds the array creation</param>
+    /// <param name="arrayCreation">Array creation</param>
+    /// <param name="semanticModel">Semantic model</param>
+    /// <returns>The element type, or <see langword="null"/> when the array creation has no array type</returns>
+    private static ITypeSymbol GetSpeculativeElementType(int position, ImplicitArrayCreationExpressionSyntax arrayCreation, SemanticModel semanticModel)
+    {
+        return (semanticModel.GetSpeculativeTypeInfo(position, arrayCreation, SpeculativeBindingOption.BindAsExpression).Type as IArrayTypeSymbol)?.ElementType;
     }
 
     /// <summary>
@@ -118,10 +146,13 @@ public class RH3106UnnecessaryDelegateParenthesesShouldBeRemovedAnalyzer : Empty
     /// its expression body or in a <see langword="return"/> statement, pass the position on; any other node ends it
     /// </summary>
     /// <param name="node">Anonymous method</param>
+    /// <param name="element">The element of the array the position reaches: the anonymous method itself, or the expression it passed its position on to</param>
     /// <returns>The array creation, or <see langword="null"/> when the position is no element of one</returns>
-    private static ImplicitArrayCreationExpressionSyntax GetImplicitlyTypedArrayCreation(AnonymousMethodExpressionSyntax node)
+    private static ImplicitArrayCreationExpressionSyntax GetImplicitlyTypedArrayCreation(AnonymousMethodExpressionSyntax node, out ExpressionSyntax element)
     {
-        SyntaxNode position = node;
+        ExpressionSyntax position = node;
+
+        element = null;
 
         while (true)
         {
@@ -155,12 +186,12 @@ public class RH3106UnnecessaryDelegateParenthesesShouldBeRemovedAnalyzer : Empty
                     {
                         var function = returnStatement.FirstAncestorOrSelf<SyntaxNode>(static ancestor => ancestor is AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax or MemberDeclarationSyntax or AccessorDeclarationSyntax);
 
-                        if (function is not AnonymousFunctionExpressionSyntax)
+                        if (function is not AnonymousFunctionExpressionSyntax anonymousFunction)
                         {
                             return null;
                         }
 
-                        position = function;
+                        position = anonymousFunction;
                     }
                     break;
 
@@ -173,6 +204,8 @@ public class RH3106UnnecessaryDelegateParenthesesShouldBeRemovedAnalyzer : Empty
                         {
                             outerInitializer = parentInitializer;
                         }
+
+                        element = position;
 
                         return outerInitializer.Parent as ImplicitArrayCreationExpressionSyntax;
                     }
