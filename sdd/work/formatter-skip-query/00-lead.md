@@ -42,3 +42,4 @@
 - Skeptic done (01-skeptic.md): #1816 output question 1; #1723 proceed with changed goal.
 - Spec author done (02-spec-author.md, 4fcbfdd): change doc Draft, PLAY-009 changed, PLAY-006 clarified. Skeptic 2 done (03-skeptic.md): Q2 asked; wording fixes 8, 9. Q2 answered A. Next: spec author amendment (Q2 answer, decisions 8, 9, Status Accepted), then test implementer (inputs listed in 03-skeptic).
 - Spec amendment done (04-spec-author.md, bbacaa1): Q2 in CLI-008, decisions 8 and 9, change doc Accepted. Next: test implementer.
+- Test implementer done (05-test-implementer.md, 42ec84d): 4 Playground cases fail today (PLAY-009 change), 14 pass. Next: implementer.
