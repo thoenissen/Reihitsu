@@ -9,18 +9,20 @@
 
 ## Maintainer answers
 
-(none yet)
+- Shape batch (questions in `01-spec-author.md`): **1A** — a field (incl. `const`), property, or event field initializer is judged like a property's expression body: its lambdas count one nesting level deeper, the existing no-nesting exception applies, the diagnostic stands on the member's name with the existing message; an initializer without a lambda is judged too. **2A** — lambdas in constructor initializers (`: base(…)`, `: this(…)`), primary-constructor base-type arguments, and top-level statements stay unjudged.
+- The maintainer additionally asked for a follow-up issue: a visualizer in `Reihitsu.Playground` that shows how the cognitive complexity is counted.
 
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | spec author | Continue spec author 01 or spawn fresh for the full draft | Fresh agent | Context growth ~73k with a cold cache, above the 50k threshold | Process choice | – |
 
 ## Follow-up candidates
 
-(none yet)
+- Playground visualizer for RH2009's cognitive-complexity counting (show the increments per structure and nesting level) — requested by the maintainer in the chat answer to the shape batch.
 
 ## State
 
-- Last step: spec author 01 handed over `shape question` (87cc7d4): Q1 how initializer lambdas are judged (A judge initializer like expression-bodied property, report on name / B lambda on its own at `=>` / C not reported), Q2 constructor initializers (A stay unjudged / B judged).
-- Next: waiting for maintainer answers to Q1, Q2; then continue spec author 01 (or fresh) for the full draft.
+- Last step: maintainer answered 1A, 2A.
+- Next: fresh spec author (02) writes the full draft (change doc + spec diff) on those answers.
