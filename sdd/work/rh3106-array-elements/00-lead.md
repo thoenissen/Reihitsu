@@ -23,13 +23,16 @@ Pre-test batch, answered `1A, 2A, 3A`:
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 6 | Repair round 3 | Auditor #2 hint: a summary says "lambda" where "anonymous function" is exact | Route to the cleaner as a comment fix with a text-only proof | Comment accuracy | Comment only | (pending) |
+| 5 | Repair round 3 | Auditor #3 (low): conditional and switch cases in the position walk no longer change output | Keep them | Last allowed repair round; the walk is covered by tests and removing it carries risk for no output gain | Keeping changes no output | – |
+| 4 | Repair round 3 | Auditor #2 (medium): a repair-2 test pins a pre-existing wrong "not reported" (`b ? () => delegate () { } : fs` with a `Func<Action>` branch) | Delete that test; file the probe defect as a follow-up | The code output equals `main`'s; the defect is pre-existing and also outside arrays, so a new mechanism | Output stays as on `main`; no test pins a visible value the spec contradicts | (pending) |
 | 3 | Repair round 1 | Cleaner for a change-doc-only repair | Skip the cleaner this round | The repair changes no C# or build file, so there is nothing to format or build | Process only | – |
 | 2 | Test implementer | Existing RH3106 test class would exceed the RH2111 line limit | Accept moving the array-element block into a new class `RH3106UnnecessaryDelegateParenthesesShouldBeRemovedArrayElementTests` | Keeps the Release build warning-free without a suppression | Test structure only | f79de22 |
 | 1 | Start | The issue comment reads as a maintainer decision but carries the agent footer | Treat it as the run's working target (a proposal); confirm the resulting visible change in the output-question batch before tests | `sdd/policy.md`, *Issue intake*: a comment with the agent footer is agent text | The visible change is asked, not decided here | – |
 
 ## Follow-up candidates
 
-(none yet)
+- From `15-auditor.md`: RH3106 does not report an empty parameter list returned by an anonymous function whose delegate target comes from a conditional's other branch or a switch's other arm, when the whole expression converts to a non-delegate type (e.g. `object x = b ? () => delegate () { } : fs;` with `Func<Action> fs`; also `Delegate x =`, cast to `object`, `Run(object)`, `new object[]`, arrays with `object`/interface elements). Same on `main`. Cause per the auditor: `TakesNaturalType` judges from the probe's converted type.
 
 ## Worklist / next step
 
@@ -51,4 +54,6 @@ Pre-test batch, answered `1A, 2A, 3A`:
 - Repair 2 implementer done (b8e3947, 185716a, `12-implementer.md`): tests pass (analyzer 12944/12944); src +142/-1 total, no new type.
 - Repair 2 cleaner done (0cf27bb, `13-cleaner.md`): clean.
 - Repair 2 spec checker (d6eab80, `14-spec-checker.md`): consistent.
-- Next: auditor on repair 2 (base df40bf7..HEAD), then validator.
+- Repair 2 auditor (4bf23b4, `15-auditor.md`, audited 16ec613): findings — #1 closed; #2 medium (delete one test); #3 low (declined, decision 5); hint (comment wording).
+- Repair round 3 (last allowed): test implementer deletes the #2 test; cleaner fixes the summary wording (text-only proof); then spec checker, auditor on the repair, validator.
+- Next: test implementer repair 3.
