@@ -9,7 +9,7 @@
 
 ## Maintainer answers
 
-(none yet)
+- Q1 (RH7105/RH7106 on enum, destructor, local function, accessors; 02-skeptic.md, Output questions): **A** — all five reported and fixed as shown; lambda not reported; a property and its accessor are reported separately (`static public int Q { readonly private get ...}` gets two RH7105 reports); rule pages get the sentence naming the checked declarations.
 
 ## Decisions taken
 
@@ -30,4 +30,5 @@
 - Audited SHA: —
 - Repair rounds: 0
 - Last step: skeptic done (13dc6ca), verdict output question. Output question 1 (skeptic's, 02-skeptic.md) asked to the maintainer.
-- Next: on the answer, spawn a fresh spec author: decisions 2, 3, the answer into change doc `Decisions`, Status Accepted. Then test implementer (with decision 4 noted for the implementer).
+- Q1 answered A.
+- Next: spawn a fresh spec author: decisions 2, 3, the answer into change doc `Decisions`, Status Accepted. Then test implementer (with decision 4 noted for the implementer).
