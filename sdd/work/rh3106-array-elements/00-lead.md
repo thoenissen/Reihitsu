@@ -23,6 +23,7 @@ Pre-test batch, answered `1A, 2A, 3A`:
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 3 | Repair round 1 | Cleaner for a change-doc-only repair | Skip the cleaner this round | The repair changes no C# or build file, so there is nothing to format or build | Process only | – |
 | 2 | Test implementer | Existing RH3106 test class would exceed the RH2111 line limit | Accept moving the array-element block into a new class `RH3106UnnecessaryDelegateParenthesesShouldBeRemovedArrayElementTests` | Keeps the Release build warning-free without a suppression | Test structure only | f79de22 |
 | 1 | Start | The issue comment reads as a maintainer decision but carries the agent footer | Treat it as the run's working target (a proposal); confirm the resulting visible change in the output-question batch before tests | `sdd/policy.md`, *Issue intake*: a comment with the agent footer is agent text | The visible change is asked, not decided here | – |
 
@@ -41,4 +42,5 @@ Pre-test batch, answered `1A, 2A, 3A`:
 - Test implementer done (f79de22, dff581e, `04-test-implementer.md`): tests written; 38 fail on the unchanged code for the right reason. No follow-up candidates.
 - Implementer done (aef3929, 5027aea, `05-implementer.md`): tests pass (analyzer 12924/12924). Production: one analyzer file, +110/-1, no new type. Noted untested shape: conditional branch inside an array element.
 - Cleaner done (6a90dff, `06-cleaner.md`): clean; removed an unused private parameter (S1172); Release build 0 warnings.
-- Next: spec checker.
+- Spec checker done (937619d, `07-spec-checker.md`): findings — 1 minor (change doc line 28 says "not built yet"). Repair round 1: spec author fixes the change doc text; cleaner skipped for this round (no C# or build file changes), then spec checker again.
+- Next: spec author repair.
