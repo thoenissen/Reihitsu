@@ -6,6 +6,7 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Text;
 
 using Reihitsu.Formatter;
+using Reihitsu.Formatter.Data.Enumerations;
 
 namespace Reihitsu.Playground;
 
@@ -18,7 +19,9 @@ public static class PlaygroundFormatter
     #region Methods
 
     /// <summary>
-    /// Parses and formats the given C# source
+    /// Parses and formats the given C# source. Input that whole-document formatting leaves alone is named by the reason the
+    /// formatter's <see cref="ReihitsuFormatter.GetDocumentSkipReason"/> gives (PLAY-006, PLAY-009); generated input is shown
+    /// unchanged without a message, as the formatter returns it
     /// </summary>
     /// <param name="source">The C# source to format</param>
     /// <returns>The formatting result</returns>
@@ -26,17 +29,13 @@ public static class PlaygroundFormatter
     {
         var syntaxTree = Parse(source);
 
-        var errors = GetSyntaxErrors(syntaxTree);
-
-        if (errors.Count > 0)
+        switch (ReihitsuFormatter.GetDocumentSkipReason(syntaxTree))
         {
-            return new PlaygroundFormatResult(source, false, Errors: errors);
-        }
+            case DocumentSkipReason.SyntaxErrors:
+                return new PlaygroundFormatResult(source, false, Errors: GetSyntaxErrors(syntaxTree));
 
-        // The formatter leaves such input as written; it is named by the formatter's own definition (PLAY-009)
-        if (ReihitsuFormatter.HoldsHidingCarrier(syntaxTree))
-        {
-            return new PlaygroundFormatResult(source, false, HoldsHiddenCode: true);
+            case DocumentSkipReason.HiddenCode:
+                return new PlaygroundFormatResult(source, false, HoldsHiddenCode: true);
         }
 
         var result = ReihitsuFormatter.FormatSyntaxTree(syntaxTree);
@@ -71,17 +70,17 @@ public static class PlaygroundFormatter
     }
 
     /// <summary>
-    /// Gets the error diagnostics of the syntax tree, ordered by the start of their span; errors at one start keep the order
-    /// the parser reports them in, because the sort is stable (PLAY-006)
+    /// Gets the syntax errors of the syntax tree by the formatter's definition (<see cref="ReihitsuFormatter.GetSyntaxErrors"/>),
+    /// ordered by the start of their span; errors at one start keep the order the parser reports them in, because the sort is
+    /// stable (PLAY-006)
     /// </summary>
     /// <param name="syntaxTree">The syntax tree to inspect</param>
     /// <returns>The errors; empty when the tree has none</returns>
     private static List<Diagnostic> GetSyntaxErrors(SyntaxTree syntaxTree)
     {
-        return syntaxTree.GetDiagnostics()
-                         .Where(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error)
-                         .OrderBy(diagnostic => diagnostic.Location.SourceSpan.Start)
-                         .ToList();
+        return ReihitsuFormatter.GetSyntaxErrors(syntaxTree)
+                                .OrderBy(diagnostic => diagnostic.Location.SourceSpan.Start)
+                                .ToList();
     }
 
     #endregion // Methods
