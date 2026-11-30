@@ -40,7 +40,7 @@ Issue comment (agent text under the maintainer account — a proposal, not a cla
 
 ## Audited SHA
 
-(none yet)
+577ec2f770452186f9c37f90199a43b9e230b970 (audit pass, no findings; base 2857c20)
 
 ## Open worklist / next step
 
@@ -56,3 +56,4 @@ Issue comment (agent text under the maintainer account — a proposal, not a cla
 - 07 implementer: tests pass (0192da2, handover 69dff75). Two RH2008 warnings in ConfigurationManager for the cleaner. Next: cleaner (08).
 - 08 cleaner: clean (aea7c07), Release 0 warnings. Next: spec checker (09).
 - 09 spec checker: consistent (095359f). Next: before auditor (merge main, build), auditor (10).
+- 10 auditor: pass, no findings (40892be). Hints only, not routed. Next: validator (11), then issue manager for the follow-up candidate, note, publish.
