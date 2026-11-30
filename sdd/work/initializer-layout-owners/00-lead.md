@@ -76,5 +76,6 @@ None: neither issue has comments.
 - Audited SHA (audit 1): 010742e1d5e34cc0cdbcf814771965455e978483 — verdict findings (#1, high, PR-introduced; #2025 none).
 - Repair round 1: test implementer 11 done (d597c41; 6 formatter tests + 1 RH5301 test fail as the finding says). Implementer 12 done (04c77e2; all tests pass). Cleaner 13 clean (0edf051). Spec checker 14 consistent (8f4fa6e). Auditor 15: pass (233bee2).
 - Audited SHA (final): 3f5f084285850445a55ce5ede69a2346e7d64742
-- Next: validator 16 running; then lane check, issue manager, note, delete sdd/work, trigger, PR, cleaner 13, spec checker 14, auditor 15 (repair only), validator.
+- Validator 16: pass (0b746d4).
+- Next: issue manager 17 running; then, issue manager, note, delete sdd/work, trigger, PR, cleaner 13, spec checker 14, auditor 15 (repair only), validator.
 - (old) spec author 05 was (change doc Decisions + spec/rule page/RH5111 spec per answers, Status Accepted), then test implementer.
