@@ -7,10 +7,11 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 namespace Reihitsu.Analyzer.Core;
 
 /// <summary>
-/// The one owner of which members the rules that judge a member's body judge, which body each of them has, and which
-/// token names it (RH2008-002, RH2008-004, RH2008-005): a method, constructor, finalizer, operator, conversion operator,
-/// local function, or accessor with a block body or an expression body, and a property or indexer with an expression
-/// body. A member without a body, and a property or indexer with an accessor list, is not judged
+/// The one owner of which members' bodies the rules that judge a member's body judge, which body each of them has, and
+/// which token names it (RH2008-002, RH2008-004, RH2008-005): a method, constructor, finalizer, operator, conversion
+/// operator, local function, or accessor with a block body or an expression body, and a property or indexer with an
+/// expression body. A member without a body, and a property or indexer with an accessor list, has no body here; RH2009
+/// judges the initializer of a field, event, or property itself (RH2009-007)
 /// </summary>
 internal static class MemberBodyUtilities
 {
