@@ -36,3 +36,4 @@ Issue comment (agent text under the maintainer account — a proposal, not a cla
 - Next: continue spec author with the answers for the full draft (02), then skeptic.
 
 - 01 spec author: shape question (two output questions: what is reported; which occurrence takes effect). Premise confirmed by running. Asked as the first batch; waiting for the maintainer.
+- 02 spec author: spec written (57e776c): RH0001-008, RH0001-009, SHARED-LIMIT-001 changed, change doc Draft, rule page. Open output questions for the batch before the test implementer: (a) `copyright.fileName` repeated; (b) repeated name inside a non-section value; (c) 2A applied to a repeated section (unknown setting inside the second section no longer reported; `"design": 1` repeat reports only the repeat) — the answer named only settings, so this is asked, not read. Next: skeptic (03).
