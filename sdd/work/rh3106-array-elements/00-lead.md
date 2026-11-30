@@ -50,4 +50,5 @@ Pre-test batch, answered `1A, 2A, 3A`:
 - Repair 2 test implementer done (8c8d51e, dd9dc90, `11-test-implementer.md`): 20 tests, 13 fail for the right reason.
 - Repair 2 implementer done (b8e3947, 185716a, `12-implementer.md`): tests pass (analyzer 12944/12944); src +142/-1 total, no new type.
 - Repair 2 cleaner done (0cf27bb, `13-cleaner.md`): clean.
-- Next: spec checker, then auditor on the repair, validator.
+- Repair 2 spec checker (d6eab80, `14-spec-checker.md`): consistent.
+- Next: auditor on repair 2 (base df40bf7..HEAD), then validator.
