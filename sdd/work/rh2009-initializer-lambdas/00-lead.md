@@ -33,5 +33,5 @@
 
 ## State
 
-- Last step: spec checker 08 (a5a13d5): consistent, no findings. main not ahead; Release build green.
-- Next: auditor (09).
+- Audited SHA: 7c44cfa (auditor 09, b77d7f2): pass, text cleanup — finding #1 (comments in `CognitiveComplexityWalker.Compute` param doc and `MemberBodyUtilities` summary).
+- Next: cleaner (10) fixes the comments; prove with `scripts/verify-text-only.sh --base 7c44cfa --head worktree`; then validator (11), publish.
