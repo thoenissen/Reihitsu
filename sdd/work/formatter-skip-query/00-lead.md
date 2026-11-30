@@ -45,3 +45,4 @@
 - Spec amendment done (04-spec-author.md, bbacaa1): Q2 in CLI-008, decisions 8 and 9, change doc Accepted. Next: test implementer.
 - Test implementer done (05-test-implementer.md, 42ec84d): 4 Playground cases fail today (PLAY-009 change), 14 pass. Next: implementer.
 - Implementer done (06-implementer.md, 14131b3): all 18 tests pass; architecture public-surface test disputed → decision 10. Next: test implementer for decision 10, then cleaner.
+- Decision 10 done (07-test-implementer.md, 658ba93): architecture 281 pass. Next: cleaner.
