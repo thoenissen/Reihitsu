@@ -1793,6 +1793,65 @@ public class RH5301ObjectInitializerShouldBeFormattedCorrectlyAnalyzerTests : Ba
         await Verify(testData, resultData, Diagnostics(RH5301ObjectInitializerShouldBeFormattedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
     }
 
+    /// <summary>
+    /// Verifies that the fix lays out an object creation whose initializer that sets members holds a documentation comment in
+    /// front of its closing brace: the opening brace stays on the line of its equals sign, the comment stays at the end of the
+    /// member's line, and the closing brace starts the next line under the opening brace
+    /// </summary>
+    /// <param name="endOfLine">The line ending of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH5301-004")]
+    [Requirement("FMT-BREAK-001")]
+    [Requirement("FMT-BREAK-021")]
+    public async Task VerifyFixKeepsADocumentationCommentInFrontOfTheClosingBraceOfAMemberSettingInitializerOnTheMemberLine(string endOfLine)
+    {
+        const string testData = """
+                                class D
+                                {
+                                    public int X { get; set; }
+
+                                    public D Inner { get; set; } = new D();
+                                }
+
+                                class C
+                                {
+                                    void M()
+                                    {
+                                        var b = {|RH5301:new D
+                                        {
+                                        Inner = { X = 1 /** d */ }
+                                        }|};
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class D
+                                 {
+                                     public int X { get; set; }
+
+                                     public D Inner { get; set; } = new D();
+                                 }
+
+                                 class C
+                                 {
+                                     void M()
+                                     {
+                                         var b = new D
+                                                 {
+                                                     Inner = {
+                                                                 X = 1 /** d */
+                                                             }
+                                                 };
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

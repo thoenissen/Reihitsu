@@ -1,4 +1,6 @@
-﻿using Microsoft.VisualStudio.TestTools.UnitTesting;
+﻿using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using Reihitsu.Formatter.Test.Helpers;
 
@@ -773,6 +775,298 @@ public class AssignedInitializerBraceJoinTests : FormatterTestsBase
 
     #endregion // Comments at the brace
 
+    #region Comments in front of the closing brace
+
+    /// <summary>
+    /// Verifies that a documentation comment behind the member of an initializer that sets members, whose brace joins the
+    /// <c>=</c>, stays at the end of the member's line and the closing brace starts the next line under the opening brace, as
+    /// written on one line and with the brace written below the <c>=</c>, in every documentation mode
+    /// </summary>
+    /// <param name="documentationMode">The documentation mode the input is parsed with</param>
+    [TestMethod]
+    [Requirement("FMT-BREAK-001")]
+    [Requirement("FMT-BREAK-021")]
+    [Requirement("FMT-INDENT-023")]
+    [DataRow(DocumentationMode.Parse, DisplayName = "Parse")]
+    [DataRow(DocumentationMode.Diagnose, DisplayName = "Diagnose")]
+    [DataRow(DocumentationMode.None, DisplayName = "None")]
+    public void DocumentationCommentBehindTheMemberOfAMemberSettingInitializerStaysOnItsLine(DocumentationMode documentationMode)
+    {
+        const string body = """
+                                    var a = new D { Inner = { X = 1 /** d */ } };
+                                    var b = new D
+                                            {
+                                                Inner =
+                                                { X = 1 /** d */ }
+                                            };
+                            """;
+        const string expectedBody = """
+                                            var a = new D
+                                                    {
+                                                        Inner = {
+                                                                    X = 1 /** d */
+                                                                }
+                                                    };
+                                            var b = new D
+                                                    {
+                                                        Inner = {
+                                                                    X = 1 /** d */
+                                                                }
+                                                    };
+                                    """;
+
+        AssertRuleResult(CreateFixture(body), CreateFixture(expectedBody), CreateParseOptions(documentationMode));
+    }
+
+    /// <summary>
+    /// Verifies that a documentation comment behind the trailing comma of an initializer that sets members, whose brace joins the
+    /// <c>=</c>, stays behind the comma and the closing brace starts the next line under the opening brace, in every
+    /// documentation mode
+    /// </summary>
+    /// <param name="documentationMode">The documentation mode the input is parsed with</param>
+    [TestMethod]
+    [Requirement("FMT-BREAK-001")]
+    [Requirement("FMT-BREAK-021")]
+    [Requirement("FMT-INDENT-023")]
+    [DataRow(DocumentationMode.Parse, DisplayName = "Parse")]
+    [DataRow(DocumentationMode.Diagnose, DisplayName = "Diagnose")]
+    [DataRow(DocumentationMode.None, DisplayName = "None")]
+    public void DocumentationCommentBehindTheTrailingCommaOfAMemberSettingInitializerStaysBehindIt(DocumentationMode documentationMode)
+    {
+        const string body = """
+                                    var a = new D { Inner = { X = 1, /** d */ } };
+                            """;
+        const string expectedBody = """
+                                            var a = new D
+                                                    {
+                                                        Inner = {
+                                                                    X = 1, /** d */
+                                                                }
+                                                    };
+                                    """;
+
+        AssertRuleResult(CreateFixture(body), CreateFixture(expectedBody), CreateParseOptions(documentationMode));
+    }
+
+    /// <summary>
+    /// Verifies that a documentation comment behind the opening brace of an empty initializer, whose brace joins the <c>=</c>,
+    /// stays on the brace's line and the closing brace starts the next line under the opening brace, in every documentation mode
+    /// </summary>
+    /// <param name="documentationMode">The documentation mode the input is parsed with</param>
+    [TestMethod]
+    [Requirement("FMT-BREAK-003")]
+    [Requirement("FMT-BREAK-021")]
+    [Requirement("FMT-INDENT-023")]
+    [DataRow(DocumentationMode.Parse, DisplayName = "Parse")]
+    [DataRow(DocumentationMode.Diagnose, DisplayName = "Diagnose")]
+    [DataRow(DocumentationMode.None, DisplayName = "None")]
+    public void DocumentationCommentInsideAnEmptyInitializerStaysBehindItsOpeningBrace(DocumentationMode documentationMode)
+    {
+        const string body = """
+                                    var a = new D { Items = { /** d */ } };
+                            """;
+        const string expectedBody = """
+                                            var a = new D
+                                                    {
+                                                        Items = { /** d */
+                                                                }
+                                                    };
+                                    """;
+
+        AssertRuleResult(CreateFixture(body), CreateFixture(expectedBody), CreateParseOptions(documentationMode));
+    }
+
+    /// <summary>
+    /// Verifies that a documentation comment behind the entry of an initializer that sets entries through an index, whose brace
+    /// joins the <c>=</c>, stays at the end of the entry's line and the closing brace starts the next line under the opening
+    /// brace, in every documentation mode
+    /// </summary>
+    /// <param name="documentationMode">The documentation mode the input is parsed with</param>
+    [TestMethod]
+    [Requirement("FMT-BREAK-001")]
+    [Requirement("FMT-BREAK-021")]
+    [Requirement("FMT-INDENT-023")]
+    [DataRow(DocumentationMode.Parse, DisplayName = "Parse")]
+    [DataRow(DocumentationMode.Diagnose, DisplayName = "Diagnose")]
+    [DataRow(DocumentationMode.None, DisplayName = "None")]
+    public void DocumentationCommentBehindTheEntryOfADictionaryInitializerStaysOnItsLine(DocumentationMode documentationMode)
+    {
+        const string body = """
+                                    var a = new E { Headers = { ["a"] = "b" /** d */ } };
+                            """;
+        const string expectedBody = """
+                                            var a = new E
+                                                    {
+                                                        Headers = {
+                                                                      ["a"] = "b" /** d */
+                                                                  }
+                                                    };
+                                    """;
+
+        AssertRuleResult(CreateEntryFixture(body), CreateEntryFixture(expectedBody), CreateParseOptions(documentationMode));
+    }
+
+    /// <summary>
+    /// Verifies that a documentation comment behind the member of an initializer that sets members and is assigned to an index,
+    /// whose brace joins the <c>=</c>, stays at the end of the member's line and both closing braces start their own lines
+    /// under their opening braces, in every documentation mode
+    /// </summary>
+    /// <param name="documentationMode">The documentation mode the input is parsed with</param>
+    [TestMethod]
+    [Requirement("FMT-BREAK-001")]
+    [Requirement("FMT-BREAK-021")]
+    [Requirement("FMT-INDENT-023")]
+    [DataRow(DocumentationMode.Parse, DisplayName = "Parse")]
+    [DataRow(DocumentationMode.Diagnose, DisplayName = "Diagnose")]
+    [DataRow(DocumentationMode.None, DisplayName = "None")]
+    public void DocumentationCommentBehindTheMemberOfAnInitializerAssignedToAnIndexStaysOnItsLine(DocumentationMode documentationMode)
+    {
+        const string body = """
+                                    var a = new E { Map = { [0] = { X = 1 /** d */ } } };
+                            """;
+        const string expectedBody = """
+                                            var a = new E
+                                                    {
+                                                        Map = {
+                                                                  [0] = {
+                                                                            X = 1 /** d */
+                                                                        }
+                                                              }
+                                                    };
+                                    """;
+
+        AssertRuleResult(CreateEntryFixture(body), CreateEntryFixture(expectedBody), CreateParseOptions(documentationMode));
+    }
+
+    /// <summary>
+    /// Verifies that a documentation comment behind the element of a collection initializer, whose brace joins the <c>=</c>,
+    /// stays at the end of the element's line, also behind a trailing comma that the formatter removes, and the closing brace
+    /// starts the next line under the opening brace, in every documentation mode
+    /// </summary>
+    /// <param name="documentationMode">The documentation mode the input is parsed with</param>
+    [TestMethod]
+    [Requirement("FMT-BREAK-001")]
+    [Requirement("FMT-BREAK-021")]
+    [Requirement("FMT-INDENT-023")]
+    [DataRow(DocumentationMode.Parse, DisplayName = "Parse")]
+    [DataRow(DocumentationMode.Diagnose, DisplayName = "Diagnose")]
+    [DataRow(DocumentationMode.None, DisplayName = "None")]
+    public void DocumentationCommentBehindTheElementOfACollectionInitializerStaysOnItsLine(DocumentationMode documentationMode)
+    {
+        const string body = """
+                                    var a = new D { Items = { 1 /** d */ } };
+                                    var b = new D { Items = { 1, /** d */ } };
+                            """;
+        const string expectedBody = """
+                                            var a = new D
+                                                    {
+                                                        Items = {
+                                                                    1 /** d */
+                                                                }
+                                                    };
+                                            var b = new D
+                                                    {
+                                                        Items = {
+                                                                    1 /** d */
+                                                                }
+                                                    };
+                                    """;
+
+        AssertRuleResult(CreateFixture(body), CreateFixture(expectedBody), CreateParseOptions(documentationMode));
+    }
+
+    /// <summary>
+    /// Verifies that a block comment and an end-of-line comment behind the member of an initializer that sets members, whose
+    /// brace joins the <c>=</c>, stay at the end of the member's line and the closing brace starts the next line under the
+    /// opening brace
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-001")]
+    [Requirement("FMT-BREAK-021")]
+    [Requirement("FMT-INDENT-023")]
+    public void BlockAndEndOfLineCommentBehindTheMemberOfAMemberSettingInitializerStayOnItsLine()
+    {
+        const string body = """
+                                    var a = new D { Inner = { X = 1 /* c */ } };
+                                    var b = new D { Inner = { X = 1 // c
+                                    } };
+                            """;
+        const string expectedBody = """
+                                            var a = new D
+                                                    {
+                                                        Inner = {
+                                                                    X = 1 /* c */
+                                                                }
+                                                    };
+                                            var b = new D
+                                                    {
+                                                        Inner = {
+                                                                    X = 1 // c
+                                                                }
+                                                    };
+                                    """;
+
+        AssertRuleResult(CreateFixture(body), CreateFixture(expectedBody));
+    }
+
+    /// <summary>
+    /// Verifies that a documentation comment in front of the closing brace of initializers that are not assigned inside an
+    /// object initializer — of an object creation, a collection creation, and a dictionary creation, behind an element, behind
+    /// a trailing comma, and alone — stays on its line and the closing brace starts the next line, in every documentation mode
+    /// </summary>
+    /// <param name="documentationMode">The documentation mode the input is parsed with</param>
+    [TestMethod]
+    [Requirement("FMT-BREAK-001")]
+    [Requirement("FMT-BREAK-003")]
+    [Requirement("FMT-BREAK-021")]
+    [DataRow(DocumentationMode.Parse, DisplayName = "Parse")]
+    [DataRow(DocumentationMode.Diagnose, DisplayName = "Diagnose")]
+    [DataRow(DocumentationMode.None, DisplayName = "None")]
+    public void DocumentationCommentInFrontOfTheClosingBraceOfACreationsInitializerStaysOnItsLine(DocumentationMode documentationMode)
+    {
+        const string body = """
+                                    var a = new D { X = 1 /** d */ };
+                                    var b = new D { X = 1, /** d */ };
+                                    var c = new D { /** d */ };
+                                    var d = new List<int> { 1 /** d */ };
+                                    var e = new List<int> { 1, /** d */ };
+                                    var f = new List<int> { /** d */ };
+                                    var g = new Dictionary<string, string> { ["a"] = "b" /** d */ };
+                            """;
+        const string expectedBody = """
+                                            var a = new D
+                                                    {
+                                                        X = 1 /** d */
+                                                    };
+                                            var b = new D
+                                                    {
+                                                        X = 1, /** d */
+                                                    };
+                                            var c = new D
+                                                    { /** d */
+                                                    };
+                                            var d = new List<int>
+                                                    {
+                                                        1 /** d */
+                                                    };
+                                            var e = new List<int>
+                                                    {
+                                                        1 /** d */
+                                                    };
+                                            var f = new List<int>
+                                                    { /** d */
+                                                    };
+                                            var g = new Dictionary<string, string>
+                                                    {
+                                                        ["a"] = "b" /** d */
+                                                    };
+                                    """;
+
+        AssertRuleResult(CreateFixture(body), CreateFixture(expectedBody), CreateParseOptions(documentationMode));
+    }
+
+    #endregion // Comments in front of the closing brace
+
     #region Methods
 
     /// <summary>
@@ -806,6 +1100,49 @@ public class AssignedInitializerBraceJoinTests : FormatterTestsBase
                      }
                  }
                  """;
+    }
+
+    /// <summary>
+    /// Places the statements into a method body; the class <c>E</c> declares the dictionaries the statements assign entries to,
+    /// and the class <c>D</c> the member an entry's initializer sets
+    /// </summary>
+    /// <param name="body">The statements, indented as statements of the method body</param>
+    /// <returns>The fixture's text</returns>
+    private static string CreateEntryFixture(string body)
+    {
+        return $$"""
+                 using System.Collections.Generic;
+
+                 class D
+                 {
+                     public int X { get; set; }
+                 }
+
+                 class E
+                 {
+                     public Dictionary<int, D> Map { get; } = new Dictionary<int, D>();
+
+                     public Dictionary<string, string> Headers { get; } = new Dictionary<string, string>();
+                 }
+
+                 class C
+                 {
+                     void M()
+                     {
+                 {{body}}
+                     }
+                 }
+                 """;
+    }
+
+    /// <summary>
+    /// Creates the parse options of the given documentation mode
+    /// </summary>
+    /// <param name="documentationMode">The documentation mode</param>
+    /// <returns>The parse options</returns>
+    private static CSharpParseOptions CreateParseOptions(DocumentationMode documentationMode)
+    {
+        return CSharpParseOptions.Default.WithDocumentationMode(documentationMode);
     }
 
     #endregion // Methods
