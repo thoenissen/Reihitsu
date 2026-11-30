@@ -29,9 +29,9 @@ Issue comment (agent text under the maintainer account — a proposal, not a cla
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 1 | skeptic | Keep the issue's separate "before" characterization test? | Drop it; the new RH0001-008/009 tests fail on `main` and the premise was confirmed by running the probes | `agent-filed` goal made redundant by the evidence | No visible output: it only removes a test | — |
-| 2 | skeptic | RH0001-002 ("all problems reported") vs RH0001-009 (later section not validated) | Spec author names RH0001-009 as the exception in its wording | Two requirements must not contradict each other | Spec wording only; the output is the one asked as question (c) | pending |
-| 5 | batch 2 | Accept the change doc | Accepted after the skeptic and amendment; spec author sets `Status: Accepted` and records batch 2 in `Decisions` | lead.md section 4 | Answers recorded | pending |
-| 3 | skeptic | Change doc lists RH8402 effects only for copyright inputs, misses three 2A consequences | Spec author completes the change doc's visible output changes; they go into the batch before the test implementer | A change doc lists every visible output change | Not decided here: the new entries are asked in the batch | pending |
+| 2 | skeptic | RH0001-002 ("all problems reported") vs RH0001-009 (later section not validated) | Spec author names RH0001-009 as the exception in its wording | Two requirements must not contradict each other | Spec wording only; the output is the one asked as question (c) | f027e01 |
+| 5 | batch 2 | Accept the change doc | Accepted after the skeptic and amendment; spec author sets `Status: Accepted` and records batch 2 in `Decisions` | lead.md section 4 | Answers recorded | f027e01 |
+| 3 | skeptic | Change doc lists RH8402 effects only for copyright inputs, misses three 2A consequences | Spec author completes the change doc's visible output changes; they go into the batch before the test implementer | A change doc lists every visible output change | Not decided here: the new entries are asked in the batch | f027e01 |
 | 4 | skeptic | Lone UTF-16 surrogate escape crashes `GetConfiguration` (AD0001) | Follow-up candidate, not an adjacent fix | Its fix puts a visible output in question (which diagnostic replaces the crash) and is outside the issue's class | — | — |
 
 ## Follow-up candidates
@@ -51,3 +51,4 @@ Issue comment (agent text under the maintainer account — a proposal, not a cla
 - 03 skeptic: proceed (06a00c8). Decisions 1-4. Next: spec author amendment (04) for decisions 2-3, then the batch before the test implementer: (a), (b), (c) with the boundary neighbour, plus every change-doc visible output change not covered by 1A/2A.
 - 04 spec author: amended (599431a). Batch 2 asked: questions (a)-(d) from 04-spec-author.md, numbered 1-4 in chat. Waiting for the maintainer.
 - Batch 2 answered 1a 2a 3a 4a. Next: spec author (05) records answers in change doc Decisions + Status Accepted; then test implementer (06).
+- 05 spec author: answers recorded, change doc Accepted (f027e01). Next: test implementer (06).
