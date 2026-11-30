@@ -29,6 +29,12 @@ None: neither issue has comments.
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 2 | Spec author | Which requirement owns the `=`/`{` gap of an assigned collection initializer (#2023) | FMT-BREAK-016 (assignment), FMT-BREAK-021 defers | FMT-BREAK-016 owns every other gap behind an assignment operator; FMT-UNSUP-020 covers that gap | Spec wording only; outputs unchanged | 89aabad |
+| 3 | Skeptic | #2023: which rewriter owns both halves of the `=`/`{` join (operator's trailing end-of-line and brace's leading end-of-lines/whitespace) | `LineBreakAssignmentRewriter` owns both; `LineBreakInitializerRewriter` keeps only the fact-driven FMT-BREAK-021 placement; the dead FC-042 guard (`ContainsUnjoinableTrivia` on that gap) is removed; the FC-031 summaries/comments are rewritten | Skeptic 02, internal choice 1(a): matches FMT-BREAK-016's other gaps; the initializer rewriter has no `=` to edit at an initializer root | Same output (skeptic experiments A/B) | – |
+| 4 | Skeptic | #2023 goal "a test pins `{` on the line below `=`" | Already pinned (coverage-first); goal changed to the unpinned cells: brace behind a blank line (spec example), plus the one-element, index-target, `new()`, nested, complex-element cells the skeptic lists | `squad/coverage-first.md` | Tests only | – |
+| 5 | Skeptic | #2025: complex element initializer's `EnsureBraceOnOwnLine` step | Drop it (second owner of FMT-BREAK-021's decision); the construct becomes a plain helper call | Skeptic internal choice 1(a); experiment C: all formatter and RH53 tests and fixtures unchanged | Same output | – |
+| 6 | Skeptic | #2025: parenthesized pattern | Share only the delimiter steps through a smaller helper the list helper also calls | Skeptic internal choice 2(b): no parameter that serves one caller | Same output | – |
+| 7 | Skeptic | #2025: where the property clause's brace step runs relative to the helper | Implementer's choice; the empty multi-line clause (`o is P {⏎}`, `case P {⏎}:`) gets a test that pins today's output | Skeptic internal choice 3 | Same output, pinned by a test | – |
+| 8 | Skeptic | Architecture findings (#2023 two owners of the join; #2025 two owners of the complex element brace) | Change the structure in this run | They are the issues' own purpose, within the components the run changes, no new type, well under 100 lines | Same output | – |
 | 1 | Start | GitHub access: the session has no GitHub MCP server; only `gh api` (REST) is available | Read and write issues/PR through `gh api` | The environment provides no other path | Tooling only | – |
 
 ## Follow-up candidates
@@ -42,4 +48,6 @@ None: neither issue has comments.
 ## Open worklist / next step
 
 - Done: spec author (01, 89aabad): #2023 spec written (FMT-BREAK-016 names itself the owner of the `=`/`{` gap, FMT-BREAK-021 defers; new example); #2025 no spec change. Lane check: confirmed. Pushed.
-- Next: skeptic running (02) — then output questions if any, then test implementer.
+- Done: skeptic (02, 1de5019): both proceed; #2023 premise corrected (join split in two halves); one output question (shape) on empty/object initializer assigned to a member.
+- Open: output question 1 asked to the maintainer (batch before the test implementer). Waiting.
+- Next after answer: if A, spec author adds the sentence giving that gap an owner (skeptic internal choice 2), and sets nothing else; then test implementer.
