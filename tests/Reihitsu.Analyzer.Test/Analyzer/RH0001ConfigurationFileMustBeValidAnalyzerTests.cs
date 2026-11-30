@@ -999,6 +999,486 @@ public class RH0001ConfigurationFileMustBeValidAnalyzerTests : AnalyzerTestsBase
         await VerifyConfiguration(configuration);
     }
 
+    /// <summary>
+    /// Verifies the first example of RH0001-008: a setting written twice in the <c>naming</c> section is reported on the
+    /// property name of the second occurrence
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-008")]
+    public async Task NamingSettingWrittenTwiceIsReportedOnSecondName()
+    {
+        await VerifyConfiguration("""{ "naming": { "allowedNamespaceDeclarations": ["A"], "allowedNamespaceDeclarations": ["B"] } }""",
+                                  InvalidConfiguration("The 'naming.allowedNamespaceDeclarations' setting appears more than once.", 1, 55, 83));
+    }
+
+    /// <summary>
+    /// Verifies that a setting written three times is reported on the second and on the third occurrence, and not on
+    /// the first
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-008")]
+    public async Task NamingSettingWrittenThreeTimesIsReportedOnEveryLaterName()
+    {
+        await VerifyConfiguration("""{ "naming": { "allowedNamespaceDeclarations": ["A"], "allowedNamespaceDeclarations": ["B"], "allowedNamespaceDeclarations": ["C"] } }""",
+                                  InvalidConfiguration("The 'naming.allowedNamespaceDeclarations' setting appears more than once.", 1, 55, 83),
+                                  InvalidConfiguration("The 'naming.allowedNamespaceDeclarations' setting appears more than once.", 1, 94, 122));
+    }
+
+    /// <summary>
+    /// Verifies that a second name written with a JSON escape that decodes to the same name is a repeated setting,
+    /// reported over the name as it is written
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-008")]
+    public async Task SettingNameWrittenWithJsonEscapeIsRepeatedSetting()
+    {
+        await VerifyConfiguration("""{ "naming": { "allowedNamespaceDeclarations": ["A"], "allowedNamespac\u0065Declarations": ["B"] } }""",
+                                  InvalidConfiguration("The 'naming.allowedNamespaceDeclarations' setting appears more than once.", 1, 55, 88));
+    }
+
+    /// <summary>
+    /// Verifies that each setting of the <c>design</c> section written twice is reported on its second property name
+    /// </summary>
+    /// <param name="settingName">Name of the setting</param>
+    /// <param name="column">Column of the second property name</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-008")]
+    [DataRow("maximumMethodLines", 42)]
+    [DataRow("maximumTestMethodLines", 46)]
+    [DataRow("maximumTypeLines", 40)]
+    [DataRow("maximumTestTypeLines", 44)]
+    [DataRow("maximumMethodComplexity", 47)]
+    public async Task DesignSettingWrittenTwiceIsReportedOnSecondName(string settingName, int column)
+    {
+        await VerifyConfiguration($$"""{ "design": { "{{settingName}}": 40, "{{settingName}}": 80 } }""",
+                                  InvalidConfiguration($"The 'design.{settingName}' setting appears more than once.", 1, column, column + settingName.Length));
+    }
+
+    /// <summary>
+    /// Verifies the first example of RH0001-009: an invalid value in the second occurrence of a setting is not
+    /// validated, so only the repeated setting is reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-008")]
+    [Requirement("RH0001-009")]
+    public async Task InvalidValueOfLaterSettingIsNotValidated()
+    {
+        await VerifyConfiguration("""{ "design": { "maximumMethodLines": 40, "maximumMethodLines": 0 } }""",
+                                  InvalidConfiguration("The 'design.maximumMethodLines' setting appears more than once.", 1, 42, 60));
+    }
+
+    /// <summary>
+    /// Verifies that an invalid value in the first occurrence of a setting is still validated when a later occurrence
+    /// holds a valid value, and that the later occurrence is reported as repeated
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-008")]
+    [Requirement("RH0001-009")]
+    public async Task InvalidValueOfFirstSettingIsValidatedNextToLaterValidValue()
+    {
+        await VerifyConfiguration("""{ "design": { "maximumMethodLines": 0, "maximumMethodLines": 40 } }""",
+                                  InvalidConfiguration("The 'design.maximumMethodLines' setting must be a whole number from 1 to 2147483647.", 1, 37),
+                                  InvalidConfiguration("The 'design.maximumMethodLines' setting appears more than once.", 1, 41, 59));
+    }
+
+    /// <summary>
+    /// Verifies that a setting written three times with three different values is reported on the second and on the
+    /// third occurrence
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-008")]
+    public async Task DesignSettingWrittenThreeTimesIsReportedOnEveryLaterName()
+    {
+        await VerifyConfiguration("""{ "design": { "maximumMethodLines": 40, "maximumMethodLines": 50, "maximumMethodLines": 80 } }""",
+                                  InvalidConfiguration("The 'design.maximumMethodLines' setting appears more than once.", 1, 42, 60),
+                                  InvalidConfiguration("The 'design.maximumMethodLines' setting appears more than once.", 1, 68, 86));
+    }
+
+    /// <summary>
+    /// Verifies that <c>copyrightText</c> written twice is reported on its second property name
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-008")]
+    public async Task CopyrightTextWrittenTwiceIsReportedOnSecondName()
+    {
+        await VerifyConfiguration("""{ "copyright": { "copyrightText": "// A", "copyrightText": "// B" } }""",
+                                  InvalidConfiguration("The 'copyright.copyrightText' setting appears more than once.", 1, 44, 57));
+    }
+
+    /// <summary>
+    /// Verifies the example of RH0001-008 with a placeholder setting written twice: it is reported on the second
+    /// <c>"company"</c>
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-008")]
+    public async Task PlaceholderSettingWrittenTwiceIsReportedOnSecondName()
+    {
+        await VerifyConfiguration("""{ "copyright": { "copyrightText": "// {company}", "company": "A", "company": "B" } }""",
+                                  InvalidConfiguration("The 'copyright.company' setting appears more than once.", 1, 68, 75));
+    }
+
+    /// <summary>
+    /// Verifies that a non-ASCII character before a repeated setting does not shift the location of its diagnostic
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-002")]
+    [Requirement("RH0001-008")]
+    public async Task NonAsciiCharacterBeforeRepeatedSettingDoesNotShiftLocation()
+    {
+        await VerifyConfiguration("""{ "copyright": { "copyrightText": "// © {company}", "company": "A", "company": "B" } }""",
+                                  InvalidConfiguration("The 'copyright.company' setting appears more than once.", 1, 70, 77));
+    }
+
+    /// <summary>
+    /// Verifies the example of RH0001-009 with <c>copyrightText</c> first written as a number: the first occurrence is
+    /// validated and leaves the setting without a value, and the later string is reported as repeated
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-008")]
+    [Requirement("RH0001-009")]
+    public async Task InvalidFirstCopyrightTextLeavesSettingWithoutValue()
+    {
+        await VerifyConfiguration("""{ "copyright": { "copyrightText": 1, "copyrightText": "// A" } }""",
+                                  InvalidConfiguration("The 'copyright.copyrightText' setting is required and must not be empty.", 1, 16),
+                                  InvalidConfiguration("The 'copyright.copyrightText' setting must be a string.", 1, 35),
+                                  InvalidConfiguration("The 'copyright.copyrightText' setting appears more than once.", 1, 39, 52));
+    }
+
+    /// <summary>
+    /// Verifies the example of RH0001-009 with the <c>naming</c> setting first written as a string: the first
+    /// occurrence is validated, and the later array is reported as repeated
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-008")]
+    [Requirement("RH0001-009")]
+    public async Task InvalidFirstNamingSettingIsValidatedNextToLaterValidValue()
+    {
+        await VerifyConfiguration("""{ "naming": { "allowedNamespaceDeclarations": "B", "allowedNamespaceDeclarations": ["B"] } }""",
+                                  InvalidConfiguration("The 'naming.allowedNamespaceDeclarations' setting must be a JSON array.", 1, 48),
+                                  InvalidConfiguration("The 'naming.allowedNamespaceDeclarations' setting appears more than once.", 1, 53, 81));
+    }
+
+    /// <summary>
+    /// Verifies the example of RH0001-008 with the <c>design</c> section written twice in the root object: it is
+    /// reported on the second <c>"design"</c>
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-008")]
+    public async Task DesignSectionWrittenTwiceIsReportedOnSecondName()
+    {
+        await VerifyConfiguration("""{ "design": { "maximumMethodLines": 40 }, "design": { "maximumTypeLines": 400 } }""",
+                                  InvalidConfiguration("The 'design' section appears more than once.", 1, 44, 50));
+    }
+
+    /// <summary>
+    /// Verifies that the <c>naming</c> section written twice in the root object is reported on the second
+    /// <c>"naming"</c>
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-008")]
+    public async Task NamingSectionWrittenTwiceIsReportedOnSecondName()
+    {
+        await VerifyConfiguration("""{ "naming": { "allowedNamespaceDeclarations": ["A"] }, "naming": { "allowedNamespaceDeclarations": ["B"] } }""",
+                                  InvalidConfiguration("The 'naming' section appears more than once.", 1, 57, 63));
+    }
+
+    /// <summary>
+    /// Verifies that the <c>copyright</c> section written twice with the same valid text is reported on the second
+    /// <c>"copyright"</c>, and nothing else
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-008")]
+    public async Task CopyrightSectionWrittenTwiceIsReportedOnSecondName()
+    {
+        await VerifyConfiguration("""{ "copyright": { "copyrightText": "// X" }, "copyright": { "copyrightText": "// X" } }""",
+                                  InvalidConfiguration("The 'copyright' section appears more than once.", 1, 46, 55));
+    }
+
+    /// <summary>
+    /// Verifies the example of RH0001-009 with the <c>copyright</c> section: the second section is not merged into the
+    /// first, so the first section's placeholder has no matching setting
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-008")]
+    [Requirement("RH0001-009")]
+    public async Task LaterCopyrightSectionIsNotMergedIntoFirst()
+    {
+        await VerifyConfiguration("""{ "copyright": { "copyrightText": "// {company}" }, "copyright": { "company": "A" } }""",
+                                  InvalidConfiguration("The placeholder 'company' used in 'copyright.copyrightText' has no matching setting in 'copyright'.", 1, 16),
+                                  InvalidConfiguration("The 'copyright' section appears more than once.", 1, 54, 63));
+    }
+
+    /// <summary>
+    /// Verifies that a section written three times is reported on the second and on the third occurrence
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-008")]
+    public async Task DesignSectionWrittenThreeTimesIsReportedOnEveryLaterName()
+    {
+        await VerifyConfiguration("""{ "design": { "maximumMethodLines": 40 }, "design": { "maximumMethodLines": 50 }, "design": { "maximumMethodLines": 80 } }""",
+                                  InvalidConfiguration("The 'design' section appears more than once.", 1, 44, 50),
+                                  InvalidConfiguration("The 'design' section appears more than once.", 1, 84, 90));
+    }
+
+    /// <summary>
+    /// Verifies the example of RH0001-009 that a later <c>design</c> section is not read: its unknown setting is not
+    /// reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-009")]
+    public async Task UnknownSettingInLaterDesignSectionIsNotReported()
+    {
+        await VerifyConfiguration("""{ "design": { "maximumMethodLines": 40 }, "design": { "maximumMethodLines": 80, "maximumTypeLines": 400, "maximumFileLines": 900 } }""",
+                                  InvalidConfiguration("The 'design' section appears more than once.", 1, 44, 50));
+    }
+
+    /// <summary>
+    /// Verifies the example of RH0001-009 that a later <c>design</c> section that is not an object is reported only as
+    /// a repeated section
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-009")]
+    public async Task LaterDesignSectionThatIsNotObjectIsReportedOnlyAsRepeated()
+    {
+        await VerifyConfiguration("""{ "design": { "maximumMethodLines": 40 }, "design": 1 }""",
+                                  InvalidConfiguration("The 'design' section appears more than once.", 1, 44, 50));
+    }
+
+    /// <summary>
+    /// Verifies the example of RH0001-009 that a setting repeated inside a later section is not reported, because the
+    /// later section is not read
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-009")]
+    public async Task SettingRepeatedInsideLaterSectionIsNotReported()
+    {
+        await VerifyConfiguration("""{ "design": { "maximumMethodLines": 40 }, "design": { "maximumTypeLines": 1, "maximumTypeLines": 2 } }""",
+                                  InvalidConfiguration("The 'design' section appears more than once.", 1, 44, 50));
+    }
+
+    /// <summary>
+    /// Verifies that a later <c>naming</c> section is not read: its unknown setting and its value of the wrong type are
+    /// not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-009")]
+    public async Task ProblemsInLaterNamingSectionAreNotReported()
+    {
+        await VerifyConfiguration("""{ "naming": { "allowedNamespaceDeclarations": ["A"] }, "naming": { "x": 1, "allowedNamespaceDeclarations": "B" } }""",
+                                  InvalidConfiguration("The 'naming' section appears more than once.", 1, 57, 63));
+    }
+
+    /// <summary>
+    /// Verifies that a later <c>copyright</c> section is not read: its value of the wrong type and its reserved setting
+    /// are not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-009")]
+    public async Task ProblemsInLaterCopyrightSectionAreNotReported()
+    {
+        await VerifyConfiguration("""{ "copyright": { "copyrightText": "// A" }, "copyright": { "copyrightText": 1, "fileName": "x" } }""",
+                                  InvalidConfiguration("The 'copyright' section appears more than once.", 1, 46, 55));
+    }
+
+    /// <summary>
+    /// Verifies the example of RH0001-009 with a first section that is not an object: it is still reported, and the
+    /// later object is reported as repeated, for every known section
+    /// </summary>
+    /// <param name="sectionName">Name of the section</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-008")]
+    [Requirement("RH0001-009")]
+    [DataRow("design")]
+    [DataRow("naming")]
+    [DataRow("copyright")]
+    public async Task FirstSectionThatIsNotObjectIsReportedNextToLaterObject(string sectionName)
+    {
+        var length = sectionName.Length;
+
+        await VerifyConfiguration($$"""{ "{{sectionName}}": 1, "{{sectionName}}": { } }""",
+                                  InvalidConfiguration($"The '{sectionName}' section must be a JSON object.", 1, 7 + length),
+                                  InvalidConfiguration($"The '{sectionName}' section appears more than once.", 1, 11 + length, 11 + length + length));
+    }
+
+    /// <summary>
+    /// Verifies that a setting repeated on lines of its own is reported on the line and column of its second name, with
+    /// LF and with CRLF line endings
+    /// </summary>
+    /// <param name="endOfLine">Line ending of the configuration file</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-008")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task SettingRepeatedOnLaterLineIsReportedOnThatLine(string endOfLine)
+    {
+        var configuration = string.Join(endOfLine,
+                                        "{",
+                                        "  \"design\": {",
+                                        "    \"maximumMethodLines\": 40,",
+                                        "    \"maximumMethodLines\": 80",
+                                        "  }",
+                                        "}",
+                                        string.Empty);
+
+        await VerifyConfiguration(configuration, InvalidConfiguration("The 'design.maximumMethodLines' setting appears more than once.", 4, 6, 24));
+    }
+
+    /// <summary>
+    /// Verifies that the same name in two different objects is not a repeated name: <c>design</c> as a placeholder
+    /// setting in <c>copyright</c> and as a section in the root object
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-008")]
+    public async Task SameNameInDifferentObjectsIsNotRepeated()
+    {
+        await VerifyConfiguration("""{ "copyright": { "copyrightText": "// {design}", "design": "A" }, "design": { "maximumMethodLines": 40 } }""");
+    }
+
+    /// <summary>
+    /// Verifies the example of RH0001-008 with an unknown setting written twice: it is reported as unknown on each
+    /// occurrence, and not as repeated, in the <c>naming</c> and in the <c>design</c> section
+    /// </summary>
+    /// <param name="sectionName">Name of the section</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-008")]
+    [DataRow("naming")]
+    [DataRow("design")]
+    public async Task UnknownSettingWrittenTwiceIsReportedOnlyAsUnknown(string sectionName)
+    {
+        var length = sectionName.Length;
+
+        await VerifyConfiguration($$"""{ "{{sectionName}}": { "x": 1, "x": 2 } }""",
+                                  InvalidConfiguration($"Unknown configuration setting '{sectionName}.x'.", 1, 10 + length),
+                                  InvalidConfiguration($"Unknown configuration setting '{sectionName}.x'.", 1, 18 + length));
+    }
+
+    /// <summary>
+    /// Verifies the example of RH0001-008 with an unknown section written twice: it is reported as unknown on each
+    /// occurrence, and not as repeated
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-008")]
+    public async Task UnknownSectionWrittenTwiceIsReportedOnlyAsUnknown()
+    {
+        await VerifyConfiguration("""{ "Copyright": { }, "Copyright": { } }""",
+                                  InvalidConfiguration("Unknown configuration section 'Copyright'.", 1, 4),
+                                  InvalidConfiguration("Unknown configuration section 'Copyright'.", 1, 22));
+    }
+
+    /// <summary>
+    /// Verifies the example of RH0001-008 that names are compared case-sensitively: a name that differs from a known
+    /// setting only in case is reported only as unknown
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-008")]
+    public async Task SettingNameDifferingInCaseIsNotRepeated()
+    {
+        await VerifyConfiguration("""{ "design": { "maximumMethodLines": 40, "MaximumMethodLines": 80 } }""",
+                                  InvalidConfiguration("Unknown configuration setting 'design.MaximumMethodLines'.", 1, 42));
+    }
+
+    /// <summary>
+    /// Verifies the example of RH0001-008 that placeholder settings differing only in case are two settings, so the
+    /// configuration is valid
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-008")]
+    public async Task PlaceholderSettingsDifferingInCaseAreValid()
+    {
+        await VerifyConfiguration("""{ "copyright": { "copyrightText": "// {company}", "company": "A", "Company": "B" } }""");
+    }
+
+    /// <summary>
+    /// Verifies the example of RH0001-008 that an entry repeated inside an array is not a repeated name
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-008")]
+    public async Task RepeatedArrayEntryIsValid()
+    {
+        await VerifyConfiguration("""{ "naming": { "allowedNamespaceDeclarations": ["A", "A"] } }""");
+    }
+
+    /// <summary>
+    /// Verifies the example of RH0001-008 that the reserved <c>fileName</c> written twice is reported as reserved on
+    /// each occurrence, and not as repeated
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-008")]
+    public async Task ReservedFileNameWrittenTwiceIsReportedOnlyAsReserved()
+    {
+        await VerifyConfiguration("""{ "copyright": { "copyrightText": "// {company} {fileName}", "company": "A", "fileName": "x", "fileName": "y" } }""",
+                                  InvalidConfiguration("The 'copyright.fileName' setting is reserved and must not be configured.", 1, 79),
+                                  InvalidConfiguration("The 'copyright.fileName' setting is reserved and must not be configured.", 1, 96));
+    }
+
+    /// <summary>
+    /// Verifies the example of RH0001-008 that a name repeated inside an unknown section is not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-008")]
+    public async Task NameRepeatedInsideUnknownSectionIsNotReported()
+    {
+        await VerifyConfiguration("""{ "Copyright": { "x": 1, "x": 2 } }""",
+                                  InvalidConfiguration("Unknown configuration section 'Copyright'.", 1, 4));
+    }
+
+    /// <summary>
+    /// Verifies the example of RH0001-008 that a name repeated inside a value of the wrong type is not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-008")]
+    public async Task NameRepeatedInsideWrongTypedValueIsNotReported()
+    {
+        await VerifyConfiguration("""{ "copyright": { "copyrightText": "// {company}", "company": { "x": 1, "x": 2 } } }""",
+                                  InvalidConfiguration("The placeholder 'company' used in 'copyright.copyrightText' has no matching setting in 'copyright'.", 1, 16),
+                                  InvalidConfiguration("The 'copyright.company' setting must be a string.", 1, 62));
+    }
+
+    /// <summary>
+    /// Verifies the example of RH0001-008 that a name repeated inside an array entry is not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-008")]
+    public async Task NameRepeatedInsideArrayEntryIsNotReported()
+    {
+        await VerifyConfiguration("""{ "naming": { "allowedNamespaceDeclarations": ["A", { "x": 1, "x": 2 }] } }""",
+                                  InvalidConfiguration("Entries in 'naming.allowedNamespaceDeclarations' must be strings.", 1, 53));
+    }
+
     #endregion // Tests
 
     #region Methods
@@ -1013,6 +1493,20 @@ public class RH0001ConfigurationFileMustBeValidAnalyzerTests : AnalyzerTestsBase
     private static DiagnosticResult InvalidConfiguration(string message, int line, int column)
     {
         return InvalidConfiguration("reihitsu.json", message, line, column);
+    }
+
+    /// <summary>
+    /// Invalid configuration diagnostic located over a span on one line
+    /// </summary>
+    /// <param name="message">Message</param>
+    /// <param name="line">Line</param>
+    /// <param name="column">Column of the first character</param>
+    /// <param name="endColumn">Column after the last character</param>
+    /// <returns>Diagnostic</returns>
+    private static DiagnosticResult InvalidConfiguration(string message, int line, int column, int endColumn)
+    {
+        return Diagnostic(RH0001ConfigurationFileMustBeValidAnalyzer.DiagnosticId).WithSpan("reihitsu.json", line, column, line, endColumn)
+                                                                                  .WithMessage(string.Format(MessageFormat, message));
     }
 
     /// <summary>
