@@ -40,4 +40,5 @@ Pre-test batch, answered `1A, 2A, 3A`:
 - Spec author amendment done (db5b277, `03-spec-author.md`): spec written, change doc Accepted, no open questions, no follow-up candidates.
 - Test implementer done (f79de22, dff581e, `04-test-implementer.md`): tests written; 38 fail on the unchanged code for the right reason. No follow-up candidates.
 - Implementer done (aef3929, 5027aea, `05-implementer.md`): tests pass (analyzer 12924/12924). Production: one analyzer file, +110/-1, no new type. Noted untested shape: conditional branch inside an array element.
-- Next: cleaner.
+- Cleaner done (6a90dff, `06-cleaner.md`): clean; removed an unused private parameter (S1172); Release build 0 warnings.
+- Next: spec checker.
