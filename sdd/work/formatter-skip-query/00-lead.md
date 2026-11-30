@@ -3,7 +3,7 @@
 - Issues: thoenissen/Reihitsu#1816 (`agent-filed`), thoenissen/Reihitsu#1723 (`agent-filed`) — goals are proposals.
 - Branch: `claude/ecstatic-darwin-kqz7sm` (session-designated). Draft PR: thoenissen/Reihitsu#2044.
 - Slug: `formatter-skip-query`
-- Lane: **bug-fix**.
+- Lane: **behavior-change** (claimed bug-fix; widened after Q1, decision 7).
   - #1816: the ordered whole-document skip checks (syntax errors, generated source, hiding carrier) are stated in several callers, and one of them already drifted; a production-only consolidation with unchanged output, no change doc.
   - #1723: the Playground keeps a private copy of the formatter's syntax-error check; same mechanism (a formatter skip decision copied by a caller), production-only, unchanged output.
   - Both share the mechanism: one formatter query owns the whole-document skip decision.
@@ -12,7 +12,7 @@
 
 ## Maintainer answers
 
-- Q1 (asked, waiting): Playground, generated input that also holds a hiding carrier — A: no message (same reason as CLI/trace); B: keep hidden-code message.
+- Q1: Playground, generated input that also holds a hiding carrier — maintainer chose **A**: the output pane shows the input unchanged with no message box, as for any generated input (same reason as CLI and trace).
 
 ## Decisions taken
 
@@ -23,6 +23,7 @@
 | 4 | Skeptic | #1723 goal: bool query vs. a definition that yields the errors | Take the skeptic's change: the Playground's skip and its error list both come from the formatter's one definition | A bool leaves the `Severity == Error` copy in place | Output unchanged for every syntax-error input | — |
 | 5 | Skeptic | #1816 goal "a test shows adding a reason reaches every caller" | Replace with per-caller tests for each reason and each pair of reasons | A test cannot add a reason | Tests only | — |
 | 6 | Skeptic | Precheck in the query; file-name generated check; reason value vs. bool | Precheck stays out of the query; file-name check stays in the CLI; the query returns a reason value | Skeptic internal choices, checked against FMT-UNSUP-002 and FMT-PIPE-033 | No output differs | — |
+| 7 | After Q1 | Answer A changes PLAY-009 (intended behavior) | Change doc required; widen lane bug-fix → behavior-change; spec author writes change doc + PLAY-009 amendment, then a fresh skeptic checks the spec diff | `sdd/README.md`, *When a change doc is required* | The one visible change is answered (Q1 = A) | — |
 | 2 | Start | GitHub MCP server unavailable in this session | Use `gh api` (REST) for PR and issue reads/writes | Only tool the harness provides | Tooling only | — |
 
 ## Follow-up candidates
@@ -36,4 +37,4 @@
 ## Worklist / next step
 
 - Skeptic done (01-skeptic.md): #1816 output question 1; #1723 proceed with changed goal.
-- Waiting on Q1. Then: under A, spec author clarifies PLAY-009 (decide lane/change doc then); then test implementer.
+- Q1 answered A. Next: spec author (change doc + PLAY-009), then fresh skeptic on the spec diff, then test implementer.
