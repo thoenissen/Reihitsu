@@ -25,7 +25,7 @@ Pre-test batch, answered `1A, 2A, 3A`:
 |---|---|---|---|---|---|---|
 | 6 | Repair round 3 | Auditor #2 hint: a summary says "lambda" where "anonymous function" is exact | Route to the cleaner as a comment fix with a text-only proof | Comment accuracy | Comment only | (pending) |
 | 5 | Repair round 3 | Auditor #3 (low): conditional and switch cases in the position walk no longer change output | Keep them | Last allowed repair round; the walk is covered by tests and removing it carries risk for no output gain | Keeping changes no output | – |
-| 4 | Repair round 3 | Auditor #2 (medium): a repair-2 test pins a pre-existing wrong "not reported" (`b ? () => delegate () { } : fs` with a `Func<Action>` branch) | Delete that test; file the probe defect as a follow-up | The code output equals `main`'s; the defect is pre-existing and also outside arrays, so a new mechanism | Output stays as on `main`; no test pins a visible value the spec contradicts | (pending) |
+| 4 | Repair round 3 | Auditor #2 (medium): a repair-2 test pins a pre-existing wrong "not reported" (`b ? () => delegate () { } : fs` with a `Func<Action>` branch) | Delete that test; file the probe defect as a follow-up | The code output equals `main`'s; the defect is pre-existing and also outside arrays, so a new mechanism | Output stays as on `main`; no test pins a visible value the spec contradicts | db7d4c2 |
 | 3 | Repair round 1 | Cleaner for a change-doc-only repair | Skip the cleaner this round | The repair changes no C# or build file, so there is nothing to format or build | Process only | – |
 | 2 | Test implementer | Existing RH3106 test class would exceed the RH2111 line limit | Accept moving the array-element block into a new class `RH3106UnnecessaryDelegateParenthesesShouldBeRemovedArrayElementTests` | Keeps the Release build warning-free without a suppression | Test structure only | f79de22 |
 | 1 | Start | The issue comment reads as a maintainer decision but carries the agent footer | Treat it as the run's working target (a proposal); confirm the resulting visible change in the output-question batch before tests | `sdd/policy.md`, *Issue intake*: a comment with the agent footer is agent text | The visible change is asked, not decided here | – |
@@ -56,4 +56,5 @@ Pre-test batch, answered `1A, 2A, 3A`:
 - Repair 2 spec checker (d6eab80, `14-spec-checker.md`): consistent.
 - Repair 2 auditor (4bf23b4, `15-auditor.md`, audited 16ec613): findings — #1 closed; #2 medium (delete one test); #3 low (declined, decision 5); hint (comment wording).
 - Repair round 3 (last allowed): test implementer deletes the #2 test; cleaner fixes the summary wording (text-only proof); then spec checker, auditor on the repair, validator.
-- Next: test implementer repair 3.
+- Repair 3 test implementer done (db7d4c2, 9265122, `16-test-implementer.md`): test deleted, RH3106 159/159.
+- Next: cleaner repair 3 (summary wording + format + build).
