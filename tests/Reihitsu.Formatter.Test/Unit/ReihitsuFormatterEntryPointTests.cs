@@ -47,6 +47,20 @@ public class ReihitsuFormatterEntryPointTests : FormatterTestsBase
     }
 
     /// <summary>
+    /// Verifies that an active <c>#warning</c> directive is not an error-level diagnostic, so the tree is formatted
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-PIPE-005")]
+    public void FormatSyntaxTreeFormatsTreeWithActiveWarningDirective()
+    {
+        var tree = CSharpSyntaxTree.ParseText("#warning w\nclass C{int x;}", cancellationToken: TestContext.CancellationToken);
+
+        var result = ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken).Output;
+
+        Assert.AreEqual("#warning w\nclass C\n{\n    int x;\n}", result.ToString());
+    }
+
+    /// <summary>
     /// Verifies the spec example: a generated-code marker inside the type does not disable formatting
     /// </summary>
     [TestMethod]

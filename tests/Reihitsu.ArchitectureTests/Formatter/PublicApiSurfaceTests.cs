@@ -35,7 +35,8 @@ public class PublicApiSurfaceTests
 
     /// <summary>
     /// No other type in the formatter assembly may be public than the entry point, the result types its formatting entry
-    /// points return (FMT-UNSUP-001), and the exception a phase refuses its input with (FMT-UNSUP-006)
+    /// points return (FMT-UNSUP-001), the reason the whole-document entry points leave a document unchanged, and the
+    /// exception a phase refuses its input with (FMT-UNSUP-006)
     /// </summary>
     [TestMethod]
     public void OnlyReihitsuFormatterItsResultTypesAndItsRefusalExceptionShouldBePublicInFormatterAssembly()
@@ -46,7 +47,7 @@ public class PublicApiSurfaceTests
                           .And()
                           .ArePublic()
                           .Should()
-                          .HaveNameMatching(@"^(ReihitsuFormatter|FormattingResult`1|UnsupportedSyntax|SyntaxNotSupportedException)$")
+                          .HaveNameMatching(@"^(ReihitsuFormatter|FormattingResult`1|UnsupportedSyntax|DocumentSkipReason|SyntaxNotSupportedException)$")
                           .Check(Assemblies.Implementation);
     }
 
