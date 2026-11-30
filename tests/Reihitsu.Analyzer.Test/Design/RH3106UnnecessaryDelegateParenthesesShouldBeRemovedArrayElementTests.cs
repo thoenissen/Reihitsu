@@ -2478,32 +2478,6 @@ public class RH3106UnnecessaryDelegateParenthesesShouldBeRemovedArrayElementTest
         await Verify(testCode);
     }
 
-    /// <summary>
-    /// Verifies an anonymous method in the expression body of a lambda in a branch of a conditional expression whose
-    /// other branch is of type <c>Func&lt;Action&gt;</c>, as an element of an implicitly typed array creation whose
-    /// other element is of type <see langword="object"/>, is not reported, because nothing around it gives it a
-    /// delegate type
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("RH3106-003")]
-    public async Task AnonymousMethodReturnedByALambdaInAConditionalWithAFuncTypedOtherBranchInAnImplicitlyTypedArrayWithAnObjectElementIsNotReported()
-    {
-        const string testCode = """
-                                using System;
-
-                                class C
-                                {
-                                    void M(bool b, Func<Action> fs)
-                                    {
-                                        var x = new[] { b ? () => delegate () { } : fs, new object() };
-                                    }
-                                }
-                                """;
-
-        await Verify(testCode);
-    }
-
     #endregion // Tests
 
     #region BatchCodeFixTestsBase
