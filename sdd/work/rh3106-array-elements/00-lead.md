@@ -30,4 +30,6 @@
 
 - Claim done (empty commit, draft PR thoenissen/Reihitsu#2041), `scripts/prepare.sh` passed.
 - Spec author done (421e526, `01-spec-author.md`): change doc written; two output questions open for the pre-test batch (accept the visible changes; which other elements give the array a delegate type).
-- Next: skeptic (fresh), then the output-question batch.
+- Skeptic done (e46e545, `02-skeptic.md`): proceed. Unlisted visible changes (typed target with two anonymous methods, lambda/anonymous-method return inside an element, nested arrays, more positions) and spec wording points; one output question (array as argument of a generic or overloaded method). No follow-up candidates.
+- Output-question batch sent to the maintainer (pre-test batch): 1 accept the not-reported change incl. the skeptic's unlisted shapes; 2 other anonymous method / lambda as the other element; 3 generic / overloaded argument.
+- Next: on the answers, a fresh spec author for the amendment (skeptic's unlisted changes and wording + the answers), then the test implementer.
