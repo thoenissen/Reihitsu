@@ -28,6 +28,7 @@ None: neither issue has comments.
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 2 | Spec author | Which requirement owns the `=`/`{` gap of an assigned collection initializer (#2023) | FMT-BREAK-016 (assignment), FMT-BREAK-021 defers | FMT-BREAK-016 owns every other gap behind an assignment operator; FMT-UNSUP-020 covers that gap | Spec wording only; outputs unchanged | 89aabad |
 | 1 | Start | GitHub access: the session has no GitHub MCP server; only `gh api` (REST) is available | Read and write issues/PR through `gh api` | The environment provides no other path | Tooling only | – |
 
 ## Follow-up candidates
@@ -40,4 +41,5 @@ None: neither issue has comments.
 
 ## Open worklist / next step
 
-- Next: spawn spec author (clarification) — then skeptic.
+- Done: spec author (01, 89aabad): #2023 spec written (FMT-BREAK-016 names itself the owner of the `=`/`{` gap, FMT-BREAK-021 defers; new example); #2025 no spec change. Lane check: confirmed. Pushed.
+- Next: skeptic running (02) — then output questions if any, then test implementer.
