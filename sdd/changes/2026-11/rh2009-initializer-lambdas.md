@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2026-11 |
 | Affected requirements | RH2009-002, RH2009-005, RH2009-006, RH2009-007 |
 | Depends on | [method-complexity-rule.md](method-complexity-rule.md) |
@@ -215,6 +215,7 @@ After: `get` is still reported, and the property is now reported on its name wit
 
 - A lambda in a constructor initializer or in a primary constructor's base-type arguments: not reported before or after (RH2009-005 example).
 - An initializer whose only nesting comes from its lambdas, such as `Sign` above: not reported before or after.
+- Two variables of one declaration whose lambdas score 9 each, `Up = value => { … }, Down = value => { … };`, without a `reihitsu.json`: not reported before or after, since each variable is judged on its own and the scores are not summed to 18.
 - A local function declared in an initializer's lambda: judged on its own before and after, and it does not count toward the field.
 
 ### Documentation
@@ -234,7 +235,12 @@ Maintainer answer 2A, in the shape batch of this run.
 
 ### Each variable of a declaration is judged on its own
 
-A declaration with several variables declares one member per variable. Each variable has its own name, which RH2009-006 needs as its location, and its own initializer. Answer 1A judges the member by its initializer, so the variables are judged one by one and their complexities are not summed. This follows from 1A and was decided by the author.
+Maintainer answer A, in the pre-test batch of this run. In a declaration with several variables (`Up = …, Down = …`), each field is judged on its own, by its own initializer, with its own score and its own diagnostic on its own name; the complexities are not summed across the declaration. Each variable has its own name, which RH2009-006 needs as its location, and its own initializer, and the same code written as two expression-bodied properties is judged the same way.
+
+Both sides of the boundary, without a `reihitsu.json` (limit 15), with two lambdas that each nest three `if` statements and score 9:
+
+- In two variables of one declaration, `Up = value => { … }, Down = value => { … };`, `Up` and `Down` have 9 each and neither is reported (RH2009-007 example).
+- In the initializer of one field, the `Handlers` dictionary, both lambdas count toward that field, which has 18 and is reported (RH2009-007 example).
 
 ### An initializer scores nothing for recursion
 
@@ -245,4 +251,5 @@ A field, an event, and a property are not a method or a local function. When a l
 - **Each lambda judged on its own, scored from nesting level 0 and reported on its `=>` with a new message** (the issue's proposal) — rejected by answer 1A. It needs a new location and a new message. It scores the same code differently from the expression-bodied property it equals. It also lets an initializer with several lambdas stay under the limit, because no lambda reaches the limit on its own.
 - **Leave initializers unjudged** — rejected by answer 1A. Complex code would keep escaping the rule by moving behind `=`.
 - **Judge constructor initializers toward their constructor** — rejected by answer 2A. A constructor initializer is not part of the body, as RH2008 decides for line counts, and a complex lambda there is rare.
+- **Judge a declaration with several variables as one, summing their scores and reporting on the first variable** — rejected by the maintainer's answer A. The diagnostic needs one name to stand on, and the same code written as two expression-bodied properties is judged one property at a time.
 - **Judge only initializers that hold a lambda** — rejected by answer 1A. The condition is the initializer, as for an expression body, not its content. An initializer without a lambda practically never reaches the limit.
