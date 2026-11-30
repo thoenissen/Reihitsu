@@ -1120,13 +1120,13 @@ The arrow of the lambda behind `Bar(` is joined by FMT-BREAK-041, not by this ru
 
 ### FMT-BREAK-016 — Assignments keep target, operator, and value together
 
-The operator of an assignment MUST stay on the line of its target, and the value MUST start on the line of the operator. This holds for every assignment operator — `=` and every compound assignment operator, such as `+=`, `-=`, `|=`, `<<=`, and `??=` — and for the `=` of a variable declarator, a property initializer, an enum member's value, a parameter's default value (FMT-PIPE-014), an anonymous-object member declarator (`new { A = 1 }`), and a `let` clause of a query (`let y = x`). A value that spans several lines starts on the operator line and keeps its own layout; a collection expression assigned to a target, and an initializer assigned inside an object initializer, keep their opening delimiter on the operator line. An initializer is assigned inside an object initializer when it is the right operand of an assignment that is an element of an object initializer, whether the assignment's target is a member (`Inner = { … }`) or an index (`[0] = { … }`), and whatever the initializer holds: a collection initializer (`Items = { 1 }`), an object initializer that sets members (`Inner = { X = 1 }`), or nothing (`Items = { }`). An initializer that belongs to an object creation behind the `=` (`Next = new D { X = 3 }`) is not one: the `new` is the value's first token and starts on the operator line, and FMT-BREAK-021 puts the creation's opening brace on a line of its own. This requirement is the one owner of the gap between the assignment operator and the opening brace of an initializer assigned inside an object initializer: it joins the brace onto the operator line, also when the author wrote the brace on a later line, and the blank lines of the gap go with the join (FMT-BREAK-030); FMT-BREAK-021, which lays out the elements and the closing brace of that initializer, leaves the gap to it. Inside a parameter list, this requirement does not decide the gap in front of a parameter's default `=`: FMT-BREAK-015 owns it and joins it as a wrap inside a list element, which gives the layout stated here. The value behind the `=` is placed by this requirement, for a parameter's default as for every equals-value clause, so a multi-line literal default starts on the `=` line (`string s = """`) although FMT-BREAK-015 does not join a multi-line literal. This requirement is the one owner of the gap behind a parameter's default `=`; FMT-BREAK-015 leaves that gap to it, whatever value stands behind the `=`.
+The operator of an assignment MUST stay on the line of its target, and the value MUST start on the line of the operator. This holds for every assignment operator — `=` and every compound assignment operator, such as `+=`, `-=`, `|=`, `<<=`, and `??=` — and for the `=` of a variable declarator, a property initializer, an enum member's value, a parameter's default value (FMT-PIPE-014), an anonymous-object member declarator (`new { A = 1 }`), and a `let` clause of a query (`let y = x`). A value that spans several lines starts on the operator line and keeps its own layout; a collection expression assigned to a target, and an initializer assigned inside an object initializer, keep their opening delimiter on the operator line. An initializer is assigned inside an object initializer when it is the right operand of an assignment that is an element of an object initializer, whether the assignment's target is a member (`Inner = { … }`) or an index (`[0] = { … }`), and whatever the initializer holds: a collection initializer (`Items = { 1 }`, `Headers = { { "a", "b" } }`), an object initializer that sets members (`Inner = { X = 1 }`) or entries through an index (`Headers = { ["a"] = "b" }`), or nothing (`Items = { }`). An initializer that belongs to an object creation behind the `=` (`Next = new D { X = 3 }`) is not one: the `new` is the value's first token and starts on the operator line, and FMT-BREAK-021 puts the creation's opening brace on a line of its own. This requirement is the one owner of the gap between the assignment operator and the opening brace of an initializer assigned inside an object initializer: it joins the brace onto the operator line, also when the author wrote the brace on a later line, and the blank lines of the gap go with the join (FMT-BREAK-030); FMT-BREAK-021, which lays out the elements and the closing brace of that initializer, leaves the gap to it. Inside a parameter list, this requirement does not decide the gap in front of a parameter's default `=`: FMT-BREAK-015 owns it and joins it as a wrap inside a list element, which gives the layout stated here. The value behind the `=` is placed by this requirement, for a parameter's default as for every equals-value clause, so a multi-line literal default starts on the `=` line (`string s = """`) although FMT-BREAK-015 does not join a multi-line literal. This requirement is the one owner of the gap behind a parameter's default `=`; FMT-BREAK-015 leaves that gap to it, whatever value stands behind the `=`.
 
 A binary operator is not an assignment operator: `a⏎+ b` is laid out by FMT-BREAK-017, while `a⏎+= b` is joined by this requirement.
 
 The join in front of and behind the `=` of an anonymous-object member declarator and of a `let` clause never meets a comment, a directive, or disabled text: the formatter refuses an input that holds one there (FMT-UNSUP-017), so FMT-BREAK-001 never has to refuse these two joins. Neither does the join behind an assignment operator — `=` and every compound operator — or behind the `=` of a variable declarator, a property initializer, an enum member, or a parameter's default value: the formatter refuses an input that holds a comment, a directive, or disabled text there (FMT-UNSUP-020), so no value behind an operator or an `=` is kept on a line of its own by one. The join in front of an assignment operator, and in front of the `=` of a variable declarator, a property initializer, or an enum member, keeps FMT-BREAK-001's refusal: a comment in front of the operator or the `=` keeps it on a line of its own.
 
-Why: Splitting the target from its value makes the reader search for what is assigned to what, whichever operator assigns it and whichever construct the `=` belongs to. RH5111 reports the same shapes for the `=` of an assignment, a declarator, a property, an enum member, and a parameter; the formatter lays out the compound assignment operators alike as well (FMT-PIPE-014). An anonymous-object member and a `let` clause name a value with `=` in the same way, so they are laid out as one syntax family with the others, as the maintainer decided; no rule reports them, which the formatter may do (P11). The opening brace of an initializer assigned inside an object initializer is the value's first token behind the operator, like the `[` of a collection expression, so this requirement decides its line, and one owner decides the gap once. Its line does not depend on what the initializer holds: an empty `{ }`, which the parser reads as an object initializer, and an initializer that sets members are laid out like a collection initializer, as the maintainer decided, so the same `{` does not move when an element is added or removed.
+Why: Splitting the target from its value makes the reader search for what is assigned to what, whichever operator assigns it and whichever construct the `=` belongs to. RH5111 reports the same shapes for the `=` of an assignment, a declarator, a property, an enum member, and a parameter; the formatter lays out the compound assignment operators alike as well (FMT-PIPE-014). An anonymous-object member and a `let` clause name a value with `=` in the same way, so they are laid out as one syntax family with the others, as the maintainer decided; no rule reports them, which the formatter may do (P11). The opening brace of an initializer assigned inside an object initializer is the value's first token behind the operator, like the `[` of a collection expression, so this requirement decides its line, and one owner decides the gap once. Its line does not depend on what the initializer holds or what its target is: an empty `{ }`, which the parser reads as an object initializer, an initializer that sets members, one that sets entries through an index, and one assigned to an index are laid out like a collection initializer, as the maintainer decided, so the same `{` does not move when an element is added or removed, and the two ways of writing the entries of a dictionary (`{ "a", "b" }` and `["a"] = "b"`) share one layout. A brace the author wrote below the `=` is joined like one written on the `=` line, as the maintainer decided, and RH5111 reports it below the `=`.
 
 Example:
 
@@ -1340,7 +1340,7 @@ class C
 }
 ```
 
-Example — an empty initializer, an initializer that sets members, and one assigned to an index join the `=` like a collection initializer, also when the author wrote the brace on a later line; the opening brace of an object creation behind the `=` starts its own line:
+Example — an empty initializer, an initializer that sets members, one that sets entries through an index, and one assigned to an index join the `=` like a collection initializer, also when the author wrote the brace on a later line; the opening brace of an object creation behind the `=` starts its own line:
 
 ```csharp
 using System.Collections.Generic;
@@ -1360,6 +1360,8 @@ class C
 
     Dictionary<int, D> Map { get; } = new Dictionary<int, D>();
 
+    Dictionary<string, string> Headers { get; } = new Dictionary<string, string>();
+
     void M()
     {
         var a = new C { Items = { }, Inner = { X = 1 }, Next = new D { X = 3 } };
@@ -1369,7 +1371,8 @@ class C
                     {
                         X = 1
                     },
-                    Map = { [0] = { X = 2 } }
+                    Map = { [0] = { X = 2 } },
+                    Headers = { ["a"] = "b" }
                 };
     }
 }
@@ -1392,6 +1395,8 @@ class C
     D Next { get; set; }
 
     Dictionary<int, D> Map { get; } = new Dictionary<int, D>();
+
+    Dictionary<string, string> Headers { get; } = new Dictionary<string, string>();
 
     void M()
     {
@@ -1416,7 +1421,10 @@ class C
                               [0] = {
                                         X = 2
                                     }
-                          }
+                          },
+                    Headers = {
+                                  ["a"] = "b"
+                              }
                 };
     }
 }
@@ -1797,7 +1805,7 @@ class C
 
 ### FMT-BREAK-021 — Object initializers are always laid out over several lines
 
-The initializer of an object creation (`new Foo { … }`, `new() { … }`), a collection initializer, an anonymous object creation, and the initializer of a `with` expression MUST put the opening brace, every element, and the closing brace on their own lines, also when the author wrote it on one line. An initializer assigned inside an object initializer (FMT-BREAK-016) — a collection initializer (`Items = { … }`), an object initializer that sets members (`Inner = { … }`, `[0] = { … }`), or an empty one — keeps its opening brace on the `=` line, where FMT-BREAK-016 keeps or joins it, and puts every element and its closing brace on their own lines; this requirement does not decide the gap in front of that brace. Array initializers (`new int[] { 1, 2 }`, `int[] f = { 1, 2 }`) keep the author's layout, apart from the lines of their braces, which FMT-BREAK-046 decides, and a comma that starts a line, which FMT-BREAK-038 moves. The commas of every initializer this requirement names are FMT-BREAK-038's.
+The initializer of an object creation (`new Foo { … }`, `new() { … }`), a collection initializer, an anonymous object creation, and the initializer of a `with` expression MUST put the opening brace, every element, and the closing brace on their own lines, also when the author wrote it on one line. An initializer assigned inside an object initializer (FMT-BREAK-016) — a collection initializer (`Items = { … }`), an object initializer that sets members or entries (`Inner = { … }`, `[0] = { … }`, `Headers = { ["a"] = … }`), or an empty one — keeps its opening brace on the `=` line, where FMT-BREAK-016 keeps or joins it, and puts every element and its closing brace on their own lines; this requirement does not decide the gap in front of that brace. Array initializers (`new int[] { 1, 2 }`, `int[] f = { 1, 2 }`) keep the author's layout, apart from the lines of their braces, which FMT-BREAK-046 decides, and a comma that starts a line, which FMT-BREAK-038 moves. The commas of every initializer this requirement names are FMT-BREAK-038's.
 
 Why: An initializer sets several independent values; one per line makes each visible and gives each its own diff line. A `with` initializer sets values the same way. Array initializers are often long lists of literal data, for which one element per line would explode the file. Moving a comma that starts a line keeps the number of lines: only the side of the comma the line break stands on changes, so the array keeps its author's line count (FMT-BREAK-038). RH5301 and RH5303 report the same shapes, apart from the `with` initializer, which no rule reports.
 
