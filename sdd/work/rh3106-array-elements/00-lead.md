@@ -44,4 +44,5 @@ Pre-test batch, answered `1A, 2A, 3A`:
 - Cleaner done (6a90dff, `06-cleaner.md`): clean; removed an unused private parameter (S1172); Release build 0 warnings.
 - Spec checker done (937619d, `07-spec-checker.md`): findings — 1 minor (change doc line 28 says "not built yet"). Repair round 1: spec author fixes the change doc text; cleaner skipped for this round (no C# or build file changes), then spec checker again.
 - Repair round 1 spec author done (a476b7b, `08-spec-author.md`).
-- Next: spec checker (fresh).
+- Spec checker after repair 1 (0e4509f, `09-spec-checker.md`): consistent. main up to date, build green.
+- Next: auditor.
