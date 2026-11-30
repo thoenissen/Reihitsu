@@ -25,7 +25,7 @@ thoenissen/Reihitsu#1602 proposed the opposite at first — report and fix such 
 
 ## Visible output changes
 
-Each "before" is the output of `scripts/apply-fix.sh RH3106` on the branch's base (2857c20). Each "after" is the behavior this change specifies; it is not built yet. No code-fix result changes: no fix was offered for any of these inputs before.
+Each "before" is the output of `scripts/apply-fix.sh RH3106` on the branch's base (2857c20). Each "after" is the output with this change. No code-fix result changes: no fix was offered for any of these inputs before.
 
 ### 1. An element whose value is invoked, converted, assigned, or passed
 
