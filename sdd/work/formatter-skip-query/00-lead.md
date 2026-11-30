@@ -37,4 +37,4 @@
 ## Worklist / next step
 
 - Skeptic done (01-skeptic.md): #1816 output question 1; #1723 proceed with changed goal.
-- Q1 answered A. Next: spec author (change doc + PLAY-009), then fresh skeptic on the spec diff, then test implementer.
+- Spec author done (02-spec-author.md, 4fcbfdd): change doc Draft, PLAY-009 changed, PLAY-006 clarified. Next: fresh skeptic on spec diff, then test implementer.
