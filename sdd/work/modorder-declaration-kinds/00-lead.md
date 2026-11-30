@@ -21,6 +21,9 @@
 | 4 | Skeptic | Architecture finding: the set of checked declarations is stated in RH7105 `Initialize`, RH7106 `Initialize`, and `OrderingDeclarationUtilities.TryGetMemberDeclaration` (shared with RH2004/RH7107), already drifted | Change the structure in this run: one statement of the declarations the two modifier-ordering rules check, used by both analyzers and by their fix's target lookup; the RH2004/RH7107 lookup keeps its behavior. Escalation 9 if it exceeds ~100 production lines or needs a new type | A narrow fix would widen three copies again (a second statement of the rule); within the components the run changes; not a rare class | Internal structure; RH2004/RH7107 outputs stay | — |
 | 5 | Skeptic | Issue's `Decision` section (P11) as premise | Dropped as premise; the change stands on its merits and on the maintainer's answer to question 1 | Agent-filed goal; formatter does not reorder modifiers | Nothing by itself; the outputs are question 1 | — |
 | 6 | Spec author (03) | The lead's question 1 showed `static public int Q { readonly private get ... }` in a struct, which does not compile (CS8657) | No re-ask: answer A's meaning (property and accessor judged and reported separately) holds; spec/change doc use the compiling `internal protected int R { get; protected private set; }` (RH7106 on both). No test uses the static/readonly shape. Tell the maintainer in the next message | The non-compiling shape cannot occur; every other output in A is unchanged | Covered by answer A ("reported separately") | 082fd0c |
+| 7 | Implementer (05) | Core public API widened (`CheckedDeclarationKinds`, `IsCheckedDeclaration`, `TryGetCheckedDeclaration`; modifier helpers take `SyntaxNode`) | Accept | Carries out decision 4; ~29 net production lines, no new type, below escalation 9 | No assembly is a library; API is internal | 85b8504 |
+| 8 | Implementer (05) | `OrderingDeclarationUtilities.TryGetMemberDeclaration` has no production caller left; only a Core test calls it; differs from before only for extension blocks (no modifiers, no rule reaches them) | Keep it, pointed at the shared list | Removing it costs a test change and another implementer pass for no behavior gain; the extension-block difference is unreachable | No caller reaches it | 85b8504 |
+| 9 | Implementer (05) | add/remove accessor kinds in the checked list | Accept | SHARED-MODORDER-001 says "every accessor declaration"; modifiers there are CS1609, so compiling code is unaffected | No compiling input changes | 85b8504 |
 
 ## Follow-up candidates
 
@@ -34,4 +37,5 @@
 - Q1 answered A.
 - Spec author amendment done (082fd0c), change doc Accepted.
 - Test implementer done (6d782dd): 61 failing, 4 passing (pins). Note: it reports RH2004/RH7107 use their own private lookup copies (contrast 02-skeptic); decision 4 stands for the two modifier-ordering rules and their fix.
-- Next: implementer (05).
+- Implementer done (85b8504): all tests green (analyzer 12825, core 935, architecture 281).
+- Next: cleaner (06).
