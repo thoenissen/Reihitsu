@@ -58,4 +58,5 @@ Pre-test batch, answered `1A, 2A, 3A`:
 - Repair round 3 (last allowed): test implementer deletes the #2 test; cleaner fixes the summary wording (text-only proof); then spec checker, auditor on the repair, validator.
 - Repair 3 test implementer done (db7d4c2, 9265122, `16-test-implementer.md`): test deleted, RH3106 159/159.
 - Repair 3 cleaner done (33042ae, `17-cleaner.md`): clean; text-only proof PASS; build 0 warnings.
-- Next: spec checker, auditor on repair 3 (4bf23b4..HEAD), validator.
+- Repair 3 spec checker (7ceff45, `18-spec-checker.md`): consistent.
+- Next: auditor on repair 3 (4bf23b4..HEAD), validator.
