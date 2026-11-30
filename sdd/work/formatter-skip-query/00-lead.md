@@ -46,3 +46,4 @@
 - Test implementer done (05-test-implementer.md, 42ec84d): 4 Playground cases fail today (PLAY-009 change), 14 pass. Next: implementer.
 - Implementer done (06-implementer.md, 14131b3): all 18 tests pass; architecture public-surface test disputed → decision 10. Next: test implementer for decision 10, then cleaner.
 - Decision 10 done (07-test-implementer.md, 658ba93): architecture 281 pass. Next: cleaner.
+- Cleaner done (08-cleaner.md, 02162d9): clean, 0 warnings. Next: spec checker.
