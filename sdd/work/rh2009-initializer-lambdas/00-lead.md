@@ -17,6 +17,11 @@
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 1 | spec author | Continue spec author 01 or spawn fresh for the full draft | Fresh agent | Context growth ~73k with a cold cache, above the 50k threshold | Process choice | – |
+| 2 | spec author 02 | Enum member values | Stay unjudged (non-goal) | Cannot hold a lambda; not asked; unjudged today | Unchanged output | 769874b |
+| 3 | spec author 02 | Recursion point in an initializer | None, stated in RH2009-007 | Matches today's expression-bodied property scoring | Follows from answer 1A (judged like a property's expression body) | 769874b |
+| 4 | spec author 02 | Placement of the rule | New RH2009-007, RH2009-002/-005 point to it | Own reason, separate requirement | Spec structure only | 769874b |
+| 5 | spec author 02 | Update `documentation/cognitive-complexity.md` | Yes | Its initializer sentence became wrong | Documentation follows answer 1A | 769874b |
+| 6 | spec author 02 | One judgment per variable vs one per declaration (`A = …, B = …`) | Not decided by the lead: two readings give different output, so it goes into the output-question batch before the test implementer; the draft's reading (per variable) stays meanwhile | – | It is in question | – |
 
 ## Follow-up candidates
 
@@ -24,5 +29,6 @@
 
 ## State
 
-- Last step: maintainer answered 1A, 2A.
-- Next: fresh spec author (02) writes the full draft (change doc + spec diff) on those answers.
+- Last step: spec author 02 `spec written` (769874b): change doc `sdd/changes/2026-11/rh2009-initializer-lambdas.md` (Draft), RH2009-007 new; lane check confirmed behavior-change. Architecture tests: only RequirementCoverage for RH2009-007 fails (expected until tests).
+- Open output question for the pre-test batch: per-variable judgment (decision row 6).
+- Next: skeptic (03) on the spec diff; then output-question batch; then accept change doc.
