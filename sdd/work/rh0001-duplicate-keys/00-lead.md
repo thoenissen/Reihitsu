@@ -53,3 +53,4 @@ Issue comment (agent text under the maintainer account — a proposal, not a cla
 - Batch 2 answered 1a 2a 3a 4a. Next: spec author (05) records answers in change doc Decisions + Status Accepted; then test implementer (06).
 - 05 spec author: answers recorded, change doc Accepted (f027e01). Next: test implementer (06).
 - 06 test implementer: tests written (abc2ec7), 48 fail on main as predicted. Next: implementer (07).
+- 07 implementer: tests pass (0192da2, handover 69dff75). Two RH2008 warnings in ConfigurationManager for the cleaner. Next: cleaner (08).
