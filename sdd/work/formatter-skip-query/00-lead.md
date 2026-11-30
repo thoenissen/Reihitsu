@@ -40,6 +40,7 @@
 ## Audited SHA
 
 - Audit 1: 1f67c78262e77683b4ef82a7497803e7681f2546 (base 2857c20) — findings.
+- Audit 2 (repair 1 only): ae2e819143083d7a112ac689af1b0b9cffd2cf44 (base 2857c20) — pass, text cleanup (finding #2: BOM + summary period in DocumentSkipReasonMembersTests.cs).
 
 ## Worklist / next step
 
@@ -56,3 +57,4 @@
 - Repair 1 test implementer done (12-test-implementer.md, 4316510). Next: cleaner.
 - Repair 1 cleaner done (13-cleaner.md, 4274412): clean. Next: spec checker, then auditor on repair.
 - Repair 1 spec checker done (14-spec-checker.md, de4c99c): consistent. Next: auditor on repair.
+- Auditor on repair done (15-auditor.md, a56e408): pass, text cleanup → cleaner, proven with verify-text-only against ae2e819. Then validator.
