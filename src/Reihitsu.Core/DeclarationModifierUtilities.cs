@@ -132,16 +132,16 @@ public static class DeclarationModifierUtilities
     /// no defining part of a partial constructor to a syntax-node action, so the type that holds it stands in; the
     /// defining part itself is therefore never judged on its own, so that it is judged once
     /// </summary>
-    /// <param name="memberDeclaration">Declaration a syntax-node action received</param>
+    /// <param name="declaration">Declaration a syntax-node action received</param>
     /// <returns>The declarations to judge</returns>
-    public static IEnumerable<MemberDeclarationSyntax> GetDeclarationsJudgedWith(MemberDeclarationSyntax memberDeclaration)
+    public static IEnumerable<SyntaxNode> GetDeclarationsJudgedWith(SyntaxNode declaration)
     {
-        if (IsDefiningPartOfPartialConstructor(memberDeclaration) == false)
+        if (IsDefiningPartOfPartialConstructor(declaration) == false)
         {
-            yield return memberDeclaration;
+            yield return declaration;
         }
 
-        if (memberDeclaration is TypeDeclarationSyntax typeDeclaration)
+        if (declaration is TypeDeclarationSyntax typeDeclaration)
         {
             foreach (var member in typeDeclaration.Members.Where(IsDefiningPartOfPartialConstructor))
             {
@@ -151,24 +151,38 @@ public static class DeclarationModifierUtilities
     }
 
     /// <summary>
-    /// Gets the modifiers for the specified declaration
+    /// Gets the modifiers for the specified declaration: a type or member declaration, a local function, or an
+    /// accessor. Any other node has no modifiers
     /// </summary>
-    /// <param name="memberDeclaration">Declaration</param>
+    /// <param name="declaration">Declaration</param>
     /// <returns>Modifiers</returns>
-    public static SyntaxTokenList GetModifiers(MemberDeclarationSyntax memberDeclaration)
+    public static SyntaxTokenList GetModifiers(SyntaxNode declaration)
     {
-        return memberDeclaration.Modifiers;
+        return declaration switch
+               {
+                   MemberDeclarationSyntax memberDeclaration => memberDeclaration.Modifiers,
+                   LocalFunctionStatementSyntax localFunction => localFunction.Modifiers,
+                   AccessorDeclarationSyntax accessorDeclaration => accessorDeclaration.Modifiers,
+                   _ => default,
+               };
     }
 
     /// <summary>
-    /// Applies the modifiers to the specified declaration
+    /// Applies the modifiers to the specified declaration: a type or member declaration, a local function, or an
+    /// accessor. Any other node is returned unchanged
     /// </summary>
-    /// <param name="memberDeclaration">Declaration</param>
+    /// <param name="declaration">Declaration</param>
     /// <param name="modifiers">Modifiers</param>
     /// <returns>Updated declaration</returns>
-    public static MemberDeclarationSyntax WithModifiers(MemberDeclarationSyntax memberDeclaration, SyntaxTokenList modifiers)
+    public static SyntaxNode WithModifiers(SyntaxNode declaration, SyntaxTokenList modifiers)
     {
-        return memberDeclaration.WithModifiers(modifiers);
+        return declaration switch
+               {
+                   MemberDeclarationSyntax memberDeclaration => memberDeclaration.WithModifiers(modifiers),
+                   LocalFunctionStatementSyntax localFunction => localFunction.WithModifiers(modifiers),
+                   AccessorDeclarationSyntax accessorDeclaration => accessorDeclaration.WithModifiers(modifiers),
+                   _ => declaration,
+               };
     }
 
     /// <summary>
@@ -353,11 +367,11 @@ public static class DeclarationModifierUtilities
     /// Determines whether a declaration is the defining part of a partial constructor: a constructor with the
     /// <c>partial</c> modifier and no body
     /// </summary>
-    /// <param name="memberDeclaration">Declaration</param>
+    /// <param name="declaration">Declaration</param>
     /// <returns><see langword="true"/> if the declaration is such a defining part</returns>
-    private static bool IsDefiningPartOfPartialConstructor(MemberDeclarationSyntax memberDeclaration)
+    private static bool IsDefiningPartOfPartialConstructor(SyntaxNode declaration)
     {
-        return memberDeclaration is ConstructorDeclarationSyntax { Body: null, ExpressionBody: null } constructorDeclaration
+        return declaration is ConstructorDeclarationSyntax { Body: null, ExpressionBody: null } constructorDeclaration
                && constructorDeclaration.Modifiers.Any(SyntaxKind.PartialKeyword);
     }
 

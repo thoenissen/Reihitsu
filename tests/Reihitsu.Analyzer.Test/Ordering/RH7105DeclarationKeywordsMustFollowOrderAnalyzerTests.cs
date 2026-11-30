@@ -1996,6 +1996,1223 @@ public class RH7105DeclarationKeywordsMustFollowOrderAnalyzerTests : BatchCodeFi
         await Verify(testCode, fixedCode, test => test.TestState.AdditionalReferences.Add(unionSupport));
     }
 
+    /// <summary>
+    /// Verifying the shared specification example: RH7105 checks an enum, a destructor, a local function, and an
+    /// accessor
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-MODORDER-001")]
+    [Requirement("RH7105-001")]
+    [Requirement("RH7105-003")]
+    public async Task EnumDestructorLocalFunctionAndAccessorAreReported()
+    {
+        const string source = """
+                              using System.Threading.Tasks;
+
+                              public class B
+                              {
+                                  public enum E
+                                  {
+                                  }
+                              }
+
+                              public class C : B
+                              {
+                                  {|RH7105:new|} public enum E
+                                  {
+                                  }
+
+                                  {|RH7105:unsafe|} extern ~C();
+
+                                  public void M()
+                                  {
+                                      {|RH7105:async|} static Task L()
+                                      {
+                                          await Task.Yield();
+                                      }
+                                  }
+                              }
+
+                              public struct S
+                              {
+                                  public int P { {|RH7105:readonly|} private get; set; }
+                              }
+                              """;
+
+        await Verify(source, AllowUnsafe);
+    }
+
+    /// <summary>
+    /// Verifying the specification example of the fix: the modifiers of an enum, a destructor, a local function, and an
+    /// accessor are written in the canonical order, one at a time and with Fix All
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7105-004")]
+    [Requirement("SHARED-MODORDER-002")]
+    public async Task EnumDestructorLocalFunctionAndAccessorAreFixed()
+    {
+        const string source = """
+                              using System.Threading.Tasks;
+
+                              public class B
+                              {
+                                  public enum E
+                                  {
+                                  }
+                              }
+
+                              public class C : B
+                              {
+                                  {|RH7105:new|} public enum E
+                                  {
+                                  }
+
+                                  {|RH7105:unsafe|} extern ~C();
+
+                                  public void M()
+                                  {
+                                      {|RH7105:async|} static Task L()
+                                      {
+                                          await Task.Yield();
+                                      }
+                                  }
+                              }
+
+                              public struct S
+                              {
+                                  public int P { {|RH7105:readonly|} private get; set; }
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   using System.Threading.Tasks;
+
+                                   public class B
+                                   {
+                                       public enum E
+                                       {
+                                       }
+                                   }
+
+                                   public class C : B
+                                   {
+                                       public new enum E
+                                       {
+                                       }
+
+                                       extern unsafe ~C();
+
+                                       public void M()
+                                       {
+                                           static async Task L()
+                                           {
+                                               await Task.Yield();
+                                           }
+                                       }
+                                   }
+
+                                   public struct S
+                                   {
+                                       public int P { private readonly get; set; }
+                                   }
+                                   """;
+
+        await Verify(source, fixedSource, test => test.SolutionTransforms.Add(ApplyAllowUnsafeToTestProject));
+    }
+
+    /// <summary>
+    /// Verifying that an enum, a destructor, local functions, and accessors whose modifiers are in the canonical order
+    /// are not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7105-002")]
+    public async Task EnumDestructorLocalFunctionAndAccessorInTheCanonicalOrderAreNotReported()
+    {
+        const string source = """
+                              using System.Threading.Tasks;
+
+                              public class B
+                              {
+                                  public enum E
+                                  {
+                                  }
+                              }
+
+                              public class C : B
+                              {
+                                  public new enum E
+                                  {
+                                  }
+
+                                  extern unsafe ~C();
+
+                                  public void M()
+                                  {
+                                      static async Task L()
+                                      {
+                                          await Task.Yield();
+                                      }
+
+                                      static extern int X();
+                                  }
+                              }
+
+                              public struct S
+                              {
+                                  public int P { private readonly get; set; }
+
+                                  public int Q { internal readonly get; set; }
+                              }
+                              """;
+
+        await Verify(source, AllowUnsafe);
+    }
+
+    /// <summary>
+    /// Verifying that the modifiers of a local function and of an accessor are fixed into the canonical order: an
+    /// <c>extern</c> local function, and a <c>readonly</c> accessor of an indexer and of a property with an
+    /// <c>internal</c> accessor
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-MODORDER-001")]
+    [Requirement("RH7105-001")]
+    [Requirement("RH7105-003")]
+    [Requirement("RH7105-004")]
+    public async Task ExternLocalFunctionAndReadonlyAccessorsAreReportedAndFixed()
+    {
+        const string source = """
+                              public struct S
+                              {
+                                  public int P { {|RH7105:readonly|} internal get; set; }
+
+                                  public int this[int index] { {|RH7105:readonly|} private get => index; set { } }
+
+                                  public void M()
+                                  {
+                                      {|RH7105:extern|} static int X();
+                                  }
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   public struct S
+                                   {
+                                       public int P { internal readonly get; set; }
+
+                                       public int this[int index] { private readonly get => index; set { } }
+
+                                       public void M()
+                                       {
+                                           static extern int X();
+                                       }
+                                   }
+                                   """;
+
+        await Verify(source, fixedSource);
+    }
+
+    /// <summary>
+    /// Verifying the shared specification example of the struct part: the accessor of <c>P</c> is reported while the
+    /// property's modifiers are in order, and the property <c>Q</c> is reported while its accessor is in order; each fix
+    /// changes only its own modifier list
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-MODORDER-001")]
+    [Requirement("RH7105-004")]
+    public async Task AccessorAndPropertyAreJudgedApart()
+    {
+        const string source = """
+                              public struct S
+                              {
+                                  public int P { {|RH7105:readonly|} private get; set; }
+
+                                  {|RH7105:static|} public int Q { get; private set; }
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   public struct S
+                                   {
+                                       public int P { private readonly get; set; }
+
+                                       public static int Q { get; private set; }
+                                   }
+                                   """;
+
+        await Verify(source, fixedSource);
+    }
+
+    /// <summary>
+    /// Verifying that a misordered property whose accessor carries two modifiers in the canonical order is reported on
+    /// the property only, and that the fix leaves the accessor's modifiers as written
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-MODORDER-001")]
+    [Requirement("RH7105-004")]
+    public async Task MisorderedPropertyWithAnAccessorInOrderIsFixedWithoutTheAccessor()
+    {
+        const string source = """
+                              public struct S
+                              {
+                                  {|RH7105:unsafe|} public int Q { private readonly get => 0; set { } }
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   public struct S
+                                   {
+                                       public unsafe int Q { private readonly get => 0; set { } }
+                                   }
+                                   """;
+
+        await Verify(source, fixedSource, test => test.SolutionTransforms.Add(ApplyAllowUnsafeToTestProject));
+    }
+
+    /// <summary>
+    /// Verifying that a property and its own accessor, both misordered, are each reported, and that the fix of each
+    /// diagnostic changes only its own modifier list
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-MODORDER-001")]
+    [Requirement("RH7105-004")]
+    public async Task MisorderedPropertyAndItsMisorderedAccessorAreEachReportedAndFixedApart()
+    {
+        const string source = """
+                              public struct S
+                              {
+                                  {|RH7105:unsafe|} public int R { {|RH7105:readonly|} private get => 0; set { } }
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   public struct S
+                                   {
+                                       public unsafe int R { private readonly get => 0; set { } }
+                                   }
+                                   """;
+
+        const string propertyFixed = """
+                                     public struct S
+                                     {
+                                         public unsafe int R { readonly private get => 0; set { } }
+                                     }
+                                     """;
+
+        const string accessorFixed = """
+                                     public struct S
+                                     {
+                                         unsafe public int R { private readonly get => 0; set { } }
+                                     }
+                                     """;
+
+        await Verify(source, fixedSource, test => test.SolutionTransforms.Add(ApplyAllowUnsafeToTestProject));
+
+        var plainSource = RemoveMarkup(source);
+
+        Assert.AreEqual(propertyFixed, await TryApplyCodeFixAtAsync(plainSource, RH7105DeclarationKeywordsMustFollowOrderAnalyzer.DiagnosticId, root => FindToken(root, SyntaxKind.UnsafeKeyword, 0).GetLocation()));
+        Assert.AreEqual(accessorFixed, await TryApplyCodeFixAtAsync(plainSource, RH7105DeclarationKeywordsMustFollowOrderAnalyzer.DiagnosticId, root => FindToken(root, SyntaxKind.ReadOnlyKeyword, 0).GetLocation()));
+    }
+
+    /// <summary>
+    /// Verifying that a misordered method and its misordered local function are each reported, that the fix of each
+    /// diagnostic changes only its own modifier list, and that both are corrected together
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-MODORDER-001")]
+    [Requirement("RH7105-004")]
+    public async Task MisorderedMethodAndItsMisorderedLocalFunctionAreEachReportedAndFixedApart()
+    {
+        const string source = """
+                              using System.Threading.Tasks;
+
+                              public class C
+                              {
+                                  {|RH7105:static|} public void M()
+                                  {
+                                      {|RH7105:async|} static Task L()
+                                      {
+                                          await Task.Yield();
+                                      }
+                                  }
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   using System.Threading.Tasks;
+
+                                   public class C
+                                   {
+                                       public static void M()
+                                       {
+                                           static async Task L()
+                                           {
+                                               await Task.Yield();
+                                           }
+                                       }
+                                   }
+                                   """;
+
+        const string methodFixed = """
+                                   using System.Threading.Tasks;
+
+                                   public class C
+                                   {
+                                       public static void M()
+                                       {
+                                           async static Task L()
+                                           {
+                                               await Task.Yield();
+                                           }
+                                       }
+                                   }
+                                   """;
+
+        const string localFunctionFixed = """
+                                          using System.Threading.Tasks;
+
+                                          public class C
+                                          {
+                                              static public void M()
+                                              {
+                                                  static async Task L()
+                                                  {
+                                                      await Task.Yield();
+                                                  }
+                                              }
+                                          }
+                                          """;
+
+        await Verify(source, fixedSource);
+
+        var plainSource = RemoveMarkup(source);
+
+        Assert.AreEqual(methodFixed, await TryApplyCodeFixAtAsync(plainSource, RH7105DeclarationKeywordsMustFollowOrderAnalyzer.DiagnosticId, root => FindToken(root, SyntaxKind.StaticKeyword, 0).GetLocation()));
+        Assert.AreEqual(localFunctionFixed, await TryApplyCodeFixAtAsync(plainSource, RH7105DeclarationKeywordsMustFollowOrderAnalyzer.DiagnosticId, root => FindToken(root, SyntaxKind.AsyncKeyword, 0).GetLocation()));
+    }
+
+    /// <summary>
+    /// Verifying that a local function nested in a local function is reported and fixed apart from the local function
+    /// that holds it, when both are misordered
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-MODORDER-001")]
+    [Requirement("RH7105-004")]
+    public async Task NestedLocalFunctionsAreEachReportedAndFixedApart()
+    {
+        const string source = """
+                              using System.Threading.Tasks;
+
+                              public class C
+                              {
+                                  public void M()
+                                  {
+                                      {|RH7105:async|} static Task Outer()
+                                      {
+                                          {|RH7105:async|} static Task Inner()
+                                          {
+                                              await Task.Yield();
+                                          }
+
+                                          await Inner();
+                                      }
+                                  }
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   using System.Threading.Tasks;
+
+                                   public class C
+                                   {
+                                       public void M()
+                                       {
+                                           static async Task Outer()
+                                           {
+                                               static async Task Inner()
+                                               {
+                                                   await Task.Yield();
+                                               }
+
+                                               await Inner();
+                                           }
+                                       }
+                                   }
+                                   """;
+
+        const string innerFixed = """
+                                  using System.Threading.Tasks;
+
+                                  public class C
+                                  {
+                                      public void M()
+                                      {
+                                          async static Task Outer()
+                                          {
+                                              static async Task Inner()
+                                              {
+                                                  await Task.Yield();
+                                              }
+
+                                              await Inner();
+                                          }
+                                      }
+                                  }
+                                  """;
+
+        const string outerFixed = """
+                                  using System.Threading.Tasks;
+
+                                  public class C
+                                  {
+                                      public void M()
+                                      {
+                                          static async Task Outer()
+                                          {
+                                              async static Task Inner()
+                                              {
+                                                  await Task.Yield();
+                                              }
+
+                                              await Inner();
+                                          }
+                                      }
+                                  }
+                                  """;
+
+        await Verify(source, fixedSource);
+
+        var plainSource = RemoveMarkup(source);
+
+        Assert.AreEqual(outerFixed, await TryApplyCodeFixAtAsync(plainSource, RH7105DeclarationKeywordsMustFollowOrderAnalyzer.DiagnosticId, root => FindToken(root, SyntaxKind.AsyncKeyword, 0).GetLocation()));
+        Assert.AreEqual(innerFixed, await TryApplyCodeFixAtAsync(plainSource, RH7105DeclarationKeywordsMustFollowOrderAnalyzer.DiagnosticId, root => FindToken(root, SyntaxKind.AsyncKeyword, 1).GetLocation()));
+    }
+
+    /// <summary>
+    /// Verifying that local functions are reported and fixed in every enclosing scope: a constructor, a property
+    /// getter, a lambda body, and a switch section
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-MODORDER-001")]
+    [Requirement("RH7105-001")]
+    [Requirement("RH7105-004")]
+    public async Task LocalFunctionsInEveryEnclosingScopeAreReportedAndFixed()
+    {
+        const string source = """
+                              using System;
+                              using System.Threading.Tasks;
+
+                              public class C
+                              {
+                                  public C()
+                                  {
+                                      {|RH7105:async|} static Task L()
+                                      {
+                                          await Task.Yield();
+                                      }
+                                  }
+
+                                  public int P
+                                  {
+                                      get
+                                      {
+                                          {|RH7105:extern|} static int X();
+
+                                          return 0;
+                                      }
+                                  }
+
+                                  public void M(int value)
+                                  {
+                                      Action a = () =>
+                                                 {
+                                                     {|RH7105:async|} static Task L()
+                                                     {
+                                                         await Task.Yield();
+                                                     }
+                                                 };
+
+                                      switch (value)
+                                      {
+                                          case 0:
+                                              {|RH7105:async|} static Task S()
+                                              {
+                                                  await Task.Yield();
+                                              }
+
+                                              break;
+                                      }
+                                  }
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   using System;
+                                   using System.Threading.Tasks;
+
+                                   public class C
+                                   {
+                                       public C()
+                                       {
+                                           static async Task L()
+                                           {
+                                               await Task.Yield();
+                                           }
+                                       }
+
+                                       public int P
+                                       {
+                                           get
+                                           {
+                                               static extern int X();
+
+                                               return 0;
+                                           }
+                                       }
+
+                                       public void M(int value)
+                                       {
+                                           Action a = () =>
+                                                      {
+                                                          static async Task L()
+                                                          {
+                                                              await Task.Yield();
+                                                          }
+                                                      };
+
+                                           switch (value)
+                                           {
+                                               case 0:
+                                                   static async Task S()
+                                                   {
+                                                       await Task.Yield();
+                                                   }
+
+                                                   break;
+                                           }
+                                       }
+                                   }
+                                   """;
+
+        await Verify(source, fixedSource);
+    }
+
+    /// <summary>
+    /// Verifying that a local function among the top-level statements is reported and fixed
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-MODORDER-001")]
+    [Requirement("RH7105-004")]
+    public async Task LocalFunctionInTopLevelStatementsIsReportedAndFixed()
+    {
+        const string source = """
+                              using System.Threading.Tasks;
+
+                              await L();
+
+                              {|RH7105:async|} static Task L()
+                              {
+                                  await Task.Yield();
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   using System.Threading.Tasks;
+
+                                   await L();
+
+                                   static async Task L()
+                                   {
+                                       await Task.Yield();
+                                   }
+                                   """;
+
+        await Verify(source,
+                     fixedSource,
+                     test =>
+                     {
+                         test.TestState.OutputKind = OutputKind.ConsoleApplication;
+                         test.FixedState.OutputKind = OutputKind.ConsoleApplication;
+                     });
+    }
+
+    /// <summary>
+    /// Verifying that accessors are reported and fixed in a record struct, on an indexer, and in an accessor list that
+    /// spans several lines
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-MODORDER-001")]
+    [Requirement("RH7105-001")]
+    [Requirement("RH7105-004")]
+    public async Task AccessorsInEveryEnclosingDeclarationAreReportedAndFixed()
+    {
+        const string source = """
+                              public record struct R
+                              {
+                                  public int P { {|RH7105:readonly|} private get; set; }
+                              }
+
+                              public struct S
+                              {
+                                  public int this[int index]
+                                  {
+                                      {|RH7105:readonly|} internal get
+                                      {
+                                          return index;
+                                      }
+
+                                      set
+                                      {
+                                      }
+                                  }
+
+                                  public int Q
+                                  {
+                                      {|RH7105:readonly|} private get;
+                                      set;
+                                  }
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   public record struct R
+                                   {
+                                       public int P { private readonly get; set; }
+                                   }
+
+                                   public struct S
+                                   {
+                                       public int this[int index]
+                                       {
+                                           internal readonly get
+                                           {
+                                               return index;
+                                           }
+
+                                           set
+                                           {
+                                           }
+                                       }
+
+                                       public int Q
+                                       {
+                                           private readonly get;
+                                           set;
+                                       }
+                                   }
+                                   """;
+
+        await Verify(source, fixedSource);
+    }
+
+    /// <summary>
+    /// Verifying that a line break between the modifiers of a local function and of an accessor, with no comment and no
+    /// directive, does not withhold the fix, which writes the modifiers each followed by a single space
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-MODORDER-002")]
+    [Requirement("RH7105-004")]
+    public async Task LineBreakBetweenTheModifiersOfALocalFunctionAndAnAccessorDoesNotWithholdTheFix()
+    {
+        const string source = """
+                              using System.Threading.Tasks;
+
+                              public struct S
+                              {
+                                  public int P
+                                  {
+                                      {|RH7105:readonly|}
+                                      private get;
+                                      set;
+                                  }
+
+                                  public void M()
+                                  {
+                                      {|RH7105:async|}
+                                      static Task L()
+                                      {
+                                          await Task.Yield();
+                                      }
+                                  }
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   using System.Threading.Tasks;
+
+                                   public struct S
+                                   {
+                                       public int P
+                                       {
+                                           private readonly get;
+                                           set;
+                                       }
+
+                                       public void M()
+                                       {
+                                           static async Task L()
+                                           {
+                                               await Task.Yield();
+                                           }
+                                       }
+                                   }
+                                   """;
+
+        await Verify(source, fixedSource);
+    }
+
+    /// <summary>
+    /// Verifying that the fix of a local function keeps the document's line endings
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH7105-004")]
+    [Requirement("SHARED-MODORDER-002")]
+    public async Task FixOfALocalFunctionKeepsTheLineEndings(string endOfLine)
+    {
+        const string source = """
+                              using System.Threading.Tasks;
+
+                              public class C
+                              {
+                                  public void M()
+                                  {
+                                      {|RH7105:async|} static Task L()
+                                      {
+                                          await Task.Yield();
+                                      }
+                                  }
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   using System.Threading.Tasks;
+
+                                   public class C
+                                   {
+                                       public void M()
+                                       {
+                                           static async Task L()
+                                           {
+                                               await Task.Yield();
+                                           }
+                                       }
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifying that the fix of an accessor in an accessor list that spans several lines keeps the document's line
+    /// endings
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH7105-004")]
+    [Requirement("SHARED-MODORDER-002")]
+    public async Task FixOfAnAccessorKeepsTheLineEndings(string endOfLine)
+    {
+        const string source = """
+                              public struct S
+                              {
+                                  public int P
+                                  {
+                                      {|RH7105:readonly|} private get;
+                                      set;
+                                  }
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   public struct S
+                                   {
+                                       public int P
+                                       {
+                                           private readonly get;
+                                           set;
+                                       }
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifying that a comment or a directive between the modifiers of a local function, or between its last modifier
+    /// and its return type, keeps the report and withholds the fix
+    /// </summary>
+    /// <param name="firstGap">Text between the two modifiers</param>
+    /// <param name="secondGap">Text between the last modifier and the return type</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow(" /* c */ ", " ", DisplayName = "Comment between the modifiers")]
+    [DataRow(" /** c */ ", " ", DisplayName = "Documentation-style comment between the modifiers")]
+    [DataRow(" // c\n        ", " ", DisplayName = "End-of-line comment after a modifier")]
+    [DataRow("\n#pragma warning disable CS1998\n        ", " ", DisplayName = "Pragma in front of the second modifier")]
+    [DataRow("\n#if X\n#endif\n        ", " ", DisplayName = "Conditional directive in front of the second modifier")]
+    [DataRow("\n#if NEVER\n        unsafe\n#endif\n        ", " ", DisplayName = "Excluded modifier in front of the second modifier")]
+    [DataRow(" ", " /* c */ ", DisplayName = "Comment in front of the return type")]
+    [DataRow(" ", "\n        // c\n        ", DisplayName = "Comment line in front of the return type")]
+    [DataRow(" ", "\n#pragma warning disable CS1998\n        ", DisplayName = "Pragma in front of the return type")]
+    [DataRow(" ", "\n#if X\n#endif\n        ", DisplayName = "Conditional directive in front of the return type")]
+    [Requirement("SHARED-MODORDER-003")]
+    [Requirement("RH7105-004")]
+    public async Task TriviaBetweenTheModifiersOfALocalFunctionKeepsTheReportAndWithholdsTheFix(string firstGap, string secondGap)
+    {
+        var source = $$"""
+                       using System.Threading.Tasks;
+
+                       public class C
+                       {
+                           public void M()
+                           {
+                               {|RH7105:async|}{{firstGap}}static{{secondGap}}Task L()
+                               {
+                                   await Task.Yield();
+                               }
+                           }
+                       }
+                       """;
+
+        await VerifyNoCodeFixIsOffered(source);
+        await VerifyNoCodeFixIsOffered(source, DocumentationMode.Parse, "X");
+    }
+
+    /// <summary>
+    /// Verifying that a comment or a directive between the modifiers of an accessor, or between its last modifier and
+    /// the accessor keyword, keeps the report and withholds the fix
+    /// </summary>
+    /// <param name="firstGap">Text between the two modifiers</param>
+    /// <param name="secondGap">Text between the last modifier and the accessor keyword</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow(" /* c */ ", " ", DisplayName = "Comment between the modifiers")]
+    [DataRow(" /** c */ ", " ", DisplayName = "Documentation-style comment between the modifiers")]
+    [DataRow(" // c\n        ", " ", DisplayName = "End-of-line comment after a modifier")]
+    [DataRow("\n#pragma warning disable CS0169\n        ", " ", DisplayName = "Pragma in front of the second modifier")]
+    [DataRow("\n#if X\n#endif\n        ", " ", DisplayName = "Conditional directive in front of the second modifier")]
+    [DataRow(" ", " /* c */ ", DisplayName = "Comment in front of the accessor keyword")]
+    [DataRow(" ", "\n        // c\n        ", DisplayName = "Comment line in front of the accessor keyword")]
+    [DataRow(" ", "\n#pragma warning disable CS0169\n        ", DisplayName = "Pragma in front of the accessor keyword")]
+    [DataRow(" ", "\n#if X\n#endif\n        ", DisplayName = "Conditional directive in front of the accessor keyword")]
+    [Requirement("SHARED-MODORDER-003")]
+    [Requirement("RH7105-004")]
+    public async Task TriviaBetweenTheModifiersOfAnAccessorKeepsTheReportAndWithholdsTheFix(string firstGap, string secondGap)
+    {
+        var source = $$"""
+                       public struct S
+                       {
+                           public int P
+                           {
+                               {|RH7105:readonly|}{{firstGap}}private{{secondGap}}get;
+                               set;
+                           }
+                       }
+                       """;
+
+        await VerifyNoCodeFixIsOffered(source);
+        await VerifyNoCodeFixIsOffered(source, DocumentationMode.Parse, "X");
+    }
+
+    /// <summary>
+    /// Verifying that a documentation comment, a comment, or an attribute list in front of the first modifier of a
+    /// local function or an accessor does not withhold the fix and stays in front of the declaration
+    /// </summary>
+    /// <param name="documentationMode">Documentation mode of the syntax tree</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow(DocumentationMode.Diagnose)]
+    [DataRow(DocumentationMode.None)]
+    [Requirement("SHARED-MODORDER-002")]
+    [Requirement("SHARED-MODORDER-003")]
+    public async Task CommentOrAttributeInFrontOfTheFirstModifierOfALocalFunctionOrAccessorStaysInFront(DocumentationMode documentationMode)
+    {
+        const string source = """
+                              using System;
+                              using System.Threading.Tasks;
+
+                              [AttributeUsage(AttributeTargets.All)]
+                              public sealed class AAttribute : Attribute
+                              {
+                              }
+
+                              public struct S
+                              {
+                                  public int P
+                                  {
+                                      // the getter
+                                      {|RH7105:readonly|} private get => 0;
+                                      set { }
+                                  }
+
+                                  public int Q
+                                  {
+                                      get => 0;
+                                      [A] {|RH7105:readonly|} private set { }
+                                  }
+
+                                  public void M()
+                                  {
+                                      /// <summary>
+                                      /// First
+                                      /// </summary>
+                                      {|RH7105:async|} static Task L1()
+                                      {
+                                          await Task.Yield();
+                                      }
+
+                                      /** <summary>Second</summary> */
+                                      {|RH7105:async|} static Task L2()
+                                      {
+                                          await Task.Yield();
+                                      }
+
+                                      [A] {|RH7105:async|} static Task L3()
+                                      {
+                                          await Task.Yield();
+                                      }
+
+                                      [A]
+                                      /** c */ {|RH7105:async|} static Task L4()
+                                      {
+                                          await Task.Yield();
+                                      }
+                                  }
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   using System;
+                                   using System.Threading.Tasks;
+
+                                   [AttributeUsage(AttributeTargets.All)]
+                                   public sealed class AAttribute : Attribute
+                                   {
+                                   }
+
+                                   public struct S
+                                   {
+                                       public int P
+                                       {
+                                           // the getter
+                                           private readonly get => 0;
+                                           set { }
+                                       }
+
+                                       public int Q
+                                       {
+                                           get => 0;
+                                           [A] private readonly set { }
+                                       }
+
+                                       public void M()
+                                       {
+                                           /// <summary>
+                                           /// First
+                                           /// </summary>
+                                           static async Task L1()
+                                           {
+                                               await Task.Yield();
+                                           }
+
+                                           /** <summary>Second</summary> */
+                                           static async Task L2()
+                                           {
+                                               await Task.Yield();
+                                           }
+
+                                           [A] static async Task L3()
+                                           {
+                                               await Task.Yield();
+                                           }
+
+                                           [A]
+                                           /** c */ static async Task L4()
+                                           {
+                                               await Task.Yield();
+                                           }
+                                       }
+                                   }
+                                   """;
+
+        await Verify(source,
+                     fixedSource,
+                     test => test.SolutionTransforms.Add((solution, projectId) => solution.GetProject(projectId)?.ParseOptions is CSharpParseOptions parseOptions
+                                                                                      ? solution.WithProjectParseOptions(projectId, parseOptions.WithDocumentationMode(documentationMode))
+                                                                                      : solution));
+    }
+
+    /// <summary>
+    /// Verifying that each part of a partial property whose accessor writes its modifiers out of order is reported and
+    /// fixed on its own, also when the other part writes them in order
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-MODORDER-001")]
+    [Requirement("SHARED-DIAG-004")]
+    [Requirement("RH7105-004")]
+    public async Task AccessorOfEachPartOfAPartialPropertyIsReportedAndFixedOnItsOwn()
+    {
+        const string source = """
+                              public partial struct S
+                              {
+                                  public partial int P { {|RH7105:readonly|} private get; set; }
+
+                                  public partial int P { {|RH7105:readonly|} private get => 0; set { } }
+
+                                  public partial int Q { private readonly get; set; }
+
+                                  public partial int Q { {|RH7105:readonly|} private get => 0; set { } }
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   public partial struct S
+                                   {
+                                       public partial int P { private readonly get; set; }
+
+                                       public partial int P { private readonly get => 0; set { } }
+
+                                       public partial int Q { private readonly get; set; }
+
+                                       public partial int Q { private readonly get => 0; set { } }
+                                   }
+                                   """;
+
+        await Verify(source, fixedSource);
+    }
+
+    /// <summary>
+    /// Verifying that the accessor of the defining part of a partial property is reported when the implementing part
+    /// lies in another file
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-MODORDER-001")]
+    [Requirement("SHARED-DIAG-004")]
+    public async Task AccessorOfTheDefiningPartOfAPartialPropertyIsReportedWhenTheImplementingPartIsInAnotherFile()
+    {
+        const string definingPart = """
+                                    public partial struct S
+                                    {
+                                        public partial int P { {|RH7105:readonly|} private get; set; }
+                                    }
+                                    """;
+
+        const string implementingPart = """
+                                        public partial struct S
+                                        {
+                                            public partial int P { private readonly get => 0; set { } }
+                                        }
+                                        """;
+
+        await Verify(definingPart, test => test.TestState.Sources.Add(("/0/Test1.cs", implementingPart)));
+    }
+
+    /// <summary>
+    /// Verifying that an enum that RH7106 has already fixed is reported by RH7105 and fixed to the order both rules
+    /// accept, and that an enum RH7105 fixes first keeps the accessibility order for RH7106
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7105-004")]
+    public async Task EnumWithACompoundAccessibilityIsFixedWithoutChangingTheAccessibilityOrder()
+    {
+        const string source = """
+                              public class B
+                              {
+                                  protected internal enum E
+                                  {
+                                  }
+
+                                  protected internal enum F
+                                  {
+                                  }
+                              }
+
+                              public class C : B
+                              {
+                                  {|RH7105:new|} protected internal enum E
+                                  {
+                                  }
+
+                                  {|RH7105:new|} internal protected enum F
+                                  {
+                                  }
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   public class B
+                                   {
+                                       protected internal enum E
+                                       {
+                                       }
+
+                                       protected internal enum F
+                                       {
+                                       }
+                                   }
+
+                                   public class C : B
+                                   {
+                                       protected internal new enum E
+                                       {
+                                       }
+
+                                       internal protected new enum F
+                                       {
+                                       }
+                                   }
+                                   """;
+
+        await Verify(source, fixedSource);
+    }
+
+    /// <summary>
+    /// Verifying the non-goals of the shared specification: the modifiers of parameters, lambda expressions, and
+    /// anonymous methods are not checked
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task ParameterAndAnonymousFunctionModifiersAreNotReported()
+    {
+        const string source = """
+                              using System;
+                              using System.Threading.Tasks;
+
+                              public static class C
+                              {
+                                  public static void M(this ref int a, scoped ref int b, ref readonly int c)
+                                  {
+                                      Func<Task> f = async static () => await Task.Yield();
+                                      Func<Task> g = async static delegate { await Task.Yield(); };
+                                  }
+                              }
+                              """;
+
+        await Verify(source);
+    }
+
     #endregion // Tests
 
     #region Methods
@@ -2043,6 +3260,20 @@ public class RH7105DeclarationKeywordsMustFollowOrderAnalyzerTests : BatchCodeFi
         return solution.GetProject(projectId)?.ParseOptions is CSharpParseOptions parseOptions
                    ? solution.WithProjectParseOptions(projectId, parseOptions.WithLanguageVersion(LanguageVersion.Preview))
                    : solution;
+    }
+
+    /// <summary>
+    /// Finds the token of the given kind at the given position among the tokens of that kind in the tree
+    /// </summary>
+    /// <param name="root">Root node</param>
+    /// <param name="kind">Kind of the token</param>
+    /// <param name="index">Zero-based position among the tokens of that kind</param>
+    /// <returns>The token</returns>
+    private static SyntaxToken FindToken(SyntaxNode root, SyntaxKind kind, int index)
+    {
+        return root.DescendantTokens()
+                   .Where(token => token.IsKind(kind))
+                   .ElementAt(index);
     }
 
     #endregion // Methods
