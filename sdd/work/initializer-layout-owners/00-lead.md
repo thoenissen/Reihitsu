@@ -23,6 +23,11 @@ None: neither issue has comments.
 ## Maintainer answers
 
 1. Output question 1 (skeptic 02, shape: brace of an empty `Items = { }` and of a member-setting `Inner = { X = 1 }` initializer assigned to a member): the maintainer chose **B** — both are laid out like `Items = { 1 }`: the opening brace joins the `=` line (`Items = {` / `Inner = {`), elements and closing brace as for the joined collection initializer. Cases the answer does not name are new questions.
+2. Batch 2 (answers as given: "1a 2b 3a 4a"):
+   - 1 → A: a dictionary initializer `Headers = { ["a"] = "b" }` and an initializer assigned to an index `[0] = { X = 1 }` inside an object initializer are laid out like `Headers = { { "a", "b" } }`: brace joins the `=` line.
+   - 2 → B: RH5111 reports an empty initializer, one that sets members, and (with 1A) a dictionary initializer and an index-target initializer whose `{` stands below the `=`; the fix joins the brace to the `=`. The rule page's Exceptions paragraph (`documentation/rules/RH5111.md`) is removed.
+   - 3 → A: a brace the author wrote below the `=` is joined too.
+   - 4 → A: RH5301, RH5111, RH5303, RH5304 fixes write the new layout.
 
 ## Decisions taken
 
@@ -39,6 +44,7 @@ None: neither issue has comments.
 | 10 | Output questions | Continue or spawn the spec author for answer B | Spawn fresh | Its cache is cold and the follow-up is a new area (change doc, wider spec diff), not a small correction | – | – |
 | 11 | Skeptic 04 | Internal choices 1–4 of 04 | Take all four: keep the assigned-collection-initializer root fact and FMT-PIPE-024 row; remove the dead "brace starts its line → member column" branch in `ObjectInitializerContributor`; leave the non-compiling `new L { 1, X = { 2 } }` out of the spec; add the dictionary initializer to FMT-BREAK-016's list if batch question 1 is answered A | Skeptic 04 recommendations; no output difference | Same output | – |
 | 12 | Output batch | Spec author 03's question 2 (brace written below `=`) | Asked as a boundary check of answer B (question 3 of the batch) | The maintainer's input for B was written on one line; a case the answer does not name is a new question | – | – |
+| 13 | Output batch 2 | Accept the change doc | Accepted; spec author sets `Status: Accepted` with its next follow-up | Skeptic 04 ran; answers recorded | – | – |
 | 1 | Start | GitHub access: the session has no GitHub MCP server; only `gh api` (REST) is available | Read and write issues/PR through `gh api` | The environment provides no other path | Tooling only | – |
 
 ## Follow-up candidates
@@ -56,5 +62,5 @@ None: neither issue has comments.
 - Output question 1 answered: B. Lane widened to behavior-change.
 - Done: spec author 03 (5cd6bd9): change doc `sdd/changes/2026-11/assigned-initializer-brace-joins.md` (Draft), FMT-BREAK-016/021, FMT-INDENT-023, RH5304 wording. Output questions raised: RH5111 reporting (open), brace written below `=` and index target (boundary checks). Lane check behavior-change: confirmed. Pushed.
 - Done: skeptic 04 (72c6b9b): #2023 one new output question (dictionary initializer / index target); #2025 proceed. Pushed.
-- Open: output batch 2 sent to the maintainer: 1 dictionary/index target (04 Q1), 2 RH5111 report (03 Q1 / 04 Q2), 3 brace written below `=` (03 Q2), 4 changed code-fix results of the change doc (confirmation). Waiting.
-- Next after answers: route to a fresh spec author (change doc Decisions + spec/rule page/RH5111 spec per answers, Status Accepted), then test implementer.
+- Output batch 2 answered: 1A 2B 3A 4A.
+- Next: fresh spec author 05 running (change doc Decisions + spec/rule page/RH5111 spec per answers, Status Accepted), then test implementer.
