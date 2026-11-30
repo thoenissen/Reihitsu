@@ -668,11 +668,12 @@ public class RH3004UseLambdaSyntaxAnalyzerTests : BatchCodeFixTestsBase<RH3004Us
     }
 
     /// <summary>
-    /// Characterizes that the fix drops the <c>static</c> modifier of a static anonymous method
+    /// Verifies the fix keeps the <c>static</c> modifier of a static anonymous method on the lambda it writes
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task FixOfStaticAnonymousMethodDropsTheStaticModifier()
+    [Requirement("RH3004-003")]
+    public async Task FixOfStaticAnonymousMethodKeepsTheStaticModifier()
     {
         const string testCode = """
                                 using System;
@@ -693,7 +694,7 @@ public class RH3004UseLambdaSyntaxAnalyzerTests : BatchCodeFixTestsBase<RH3004Us
                                  {
                                      void M()
                                      {
-                                         Func<int, int> a = (int x) => x;
+                                         Func<int, int> a = static (int x) => x;
                                      }
                                  }
                                  """;

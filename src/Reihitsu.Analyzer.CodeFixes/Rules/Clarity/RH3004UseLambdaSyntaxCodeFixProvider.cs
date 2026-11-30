@@ -77,18 +77,25 @@ public class RH3004UseLambdaSyntaxCodeFixProvider : ReihitsuCodeFixProviderBase
     }
 
     /// <summary>
-    /// Creates the lambda expression the fix replaces the anonymous method with, before the formatter lays it out
+    /// Creates the lambda expression the fix replaces the anonymous method with, before the formatter lays it out. The
+    /// lambda keeps the anonymous method's modifiers, <see langword="static"/> and <see langword="async"/>, in the order
+    /// they were written, each followed by one space, so a line break between them or before the parameter list is joined
     /// </summary>
     /// <param name="anonymousMethodExpression">Anonymous method expression with a parameter list</param>
     /// <returns>The lambda expression, with the anonymous method's leading and trailing trivia</returns>
     private static ExpressionSyntax CreateLambdaExpression(AnonymousMethodExpressionSyntax anonymousMethodExpression)
     {
-        var asyncPrefix = anonymousMethodExpression.AsyncKeyword.IsKind(SyntaxKind.AsyncKeyword)
-                              ? "async "
-                              : string.Empty;
+        var modifierPrefix = new StringBuilder();
+
+        foreach (var modifier in anonymousMethodExpression.Modifiers)
+        {
+            modifierPrefix.Append(modifier.Text)
+                          .Append(' ');
+        }
+
         var bodyText = GetExpressionBody(anonymousMethodExpression)?.ToString() ?? anonymousMethodExpression.Block.ToString();
 
-        return SyntaxFactory.ParseExpression($"{asyncPrefix}{anonymousMethodExpression.ParameterList} => {bodyText}")
+        return SyntaxFactory.ParseExpression($"{modifierPrefix}{anonymousMethodExpression.ParameterList} => {bodyText}")
                             .WithTriviaFrom(anonymousMethodExpression);
     }
 
