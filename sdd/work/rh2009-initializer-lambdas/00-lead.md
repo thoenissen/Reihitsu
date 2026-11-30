@@ -10,6 +10,7 @@
 ## Maintainer answers
 
 - Shape batch (questions in `01-spec-author.md`): **1A** — a field (incl. `const`), property, or event field initializer is judged like a property's expression body: its lambdas count one nesting level deeper, the existing no-nesting exception applies, the diagnostic stands on the member's name with the existing message; an initializer without a lambda is judged too. **2A** — lambdas in constructor initializers (`: base(…)`, `: this(…)`), primary-constructor base-type arguments, and top-level statements stay unjudged.
+- Pre-test batch (question in `03-skeptic.md`, *Output questions*): **A** — in a declaration with several variables (`Up = …, Down = …`), each field is judged on its own, with its own score and diagnostic on its own name; no summing across the declaration.
 - The maintainer additionally asked for a follow-up issue: a visualizer in `Reihitsu.Playground` that shows how the cognitive complexity is counted.
 
 ## Decisions taken
@@ -21,7 +22,7 @@
 | 3 | spec author 02 | Recursion point in an initializer | None, stated in RH2009-007 | Matches today's expression-bodied property scoring | Follows from answer 1A (judged like a property's expression body) | 769874b |
 | 4 | spec author 02 | Placement of the rule | New RH2009-007, RH2009-002/-005 point to it | Own reason, separate requirement | Spec structure only | 769874b |
 | 5 | spec author 02 | Update `documentation/cognitive-complexity.md` | Yes | Its initializer sentence became wrong | Documentation follows answer 1A | 769874b |
-| 6 | spec author 02 | One judgment per variable vs one per declaration (`A = …, B = …`) | Not decided by the lead: two readings give different output, so it goes into the output-question batch before the test implementer; the draft's reading (per variable) stays meanwhile | – | It is in question | – |
+| 6 | spec author 02 | One judgment per variable vs one per declaration (`A = …, B = …`) | Asked the maintainer (output question); answer A = per variable, matches the draft | – | Decided by the maintainer | – |
 | 7 | skeptic 03 | RH2009-002 wording ("MUST NOT judge those RH2008-004 leaves out", "a property with an accessor list is not judged itself") contradicts RH2009-007 | Spec author makes the RH2009-007 exception explicit in RH2009-002; RH0001 wording and the rule title stay | Literal reading forbids the answered behavior | Spec wording only | – |
 
 ## Follow-up candidates
@@ -30,6 +31,5 @@
 
 ## State
 
-- Last step: skeptic 03 (5539bc0): premise real, go ahead; one output question (row 6, per-variable vs per-declaration); 3 existing tests flip under 1A (`LambdaInFieldInitializerIsNotJudged`, `LambdaOutsideEveryJudgedBodyIsNotJudged`, `LocalFunctionInsideFieldInitializerLambdaIsJudged`) — update, not duplicate.
-- Asked the maintainer the pre-test batch: question on row 6.
-- Next: on answer, spec author amendment (row 6 answer + row 7 wording + Status: Accepted), then test implementer (04).
+- Last step: maintainer answered A (per variable).
+- Next: fresh spec author (04) amendment: record the answer in the change doc's Decisions, RH2009-002 wording (row 7), set Status: Accepted. Then test implementer (05).
