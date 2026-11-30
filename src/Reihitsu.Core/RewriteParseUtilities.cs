@@ -149,12 +149,41 @@ public static class RewriteParseUtilities
 
     /// <summary>
     /// Determines whether two nodes have the same kind, the same children, and the same tokens, compared by kind and
-    /// text. Trivia, and with it every comment and directive, is not compared
+    /// text. Trivia, and with it every comment and directive, is not compared. The nodes are walked with an explicit
+    /// stack rather than by recursion, because the parser builds some shapes, such as a long chain of binary operators or
+    /// of <see langword="else"/> <see langword="if"/> branches, deeper than the call stack of the calling thread holds
     /// </summary>
     /// <param name="left">Left node</param>
     /// <param name="right">Right node</param>
     /// <returns><see langword="true"/> if the nodes have the same tokens and structure; otherwise, <see langword="false"/></returns>
     private static bool HaveSameTokensAndStructure(SyntaxNode left, SyntaxNode right)
+    {
+        var pendingNodes = new Stack<(SyntaxNode Left, SyntaxNode Right)>();
+
+        pendingNodes.Push((left, right));
+
+        while (pendingNodes.Count > 0)
+        {
+            var (leftNode, rightNode) = pendingNodes.Pop();
+
+            if (HaveSameKindAndTokens(leftNode, rightNode, pendingNodes) == false)
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>
+    /// Determines whether two nodes have the same kind and the same sequence of child nodes and child tokens, compared by
+    /// kind and text, and queues every pair of child nodes for the same comparison
+    /// </summary>
+    /// <param name="left">Left node</param>
+    /// <param name="right">Right node</param>
+    /// <param name="pendingNodes">Pairs of nodes still to compare</param>
+    /// <returns><see langword="true"/> if the nodes and their direct children match; otherwise, <see langword="false"/></returns>
+    private static bool HaveSameKindAndTokens(SyntaxNode left, SyntaxNode right, Stack<(SyntaxNode Left, SyntaxNode Right)> pendingNodes)
     {
         if (left.RawKind != right.RawKind)
         {
@@ -188,9 +217,9 @@ public static class RewriteParseUtilities
                     return false;
                 }
             }
-            else if (HaveSameTokensAndStructure(leftChild.AsNode(), rightChild.AsNode()) == false)
+            else
             {
-                return false;
+                pendingNodes.Push((leftChild.AsNode(), rightChild.AsNode()));
             }
         }
 

@@ -65,7 +65,7 @@ public abstract class AnalyzerTestsBase<TAnalyzer, TCodeFix> : AnalyzerTestsBase
                    {
                        TestCode = source,
                        FixedCode = fixedSource,
-                       ReferenceAssemblies = ReferenceAssemblies.Net.Net90
+                       ReferenceAssemblies = TestReferenceAssemblies.Value
                    };
 
         test.ExpectedDiagnostics.AddRange(expected);

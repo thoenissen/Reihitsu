@@ -1,0 +1,622 @@
+﻿using System.Threading.Tasks;
+
+using Microsoft.CodeAnalysis.Testing;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+
+using Reihitsu.Analyzer.CodeFixes.Rules.Clarity;
+using Reihitsu.Analyzer.Rules.Clarity;
+using Reihitsu.Analyzer.Test.Base;
+
+namespace Reihitsu.Analyzer.Test.Clarity;
+
+/// <summary>
+/// Test methods for <see cref="RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer"/> and <see cref="RH3002StatementMustNotUseUnnecessaryParenthesesCodeFixProvider"/> on parentheses whose removal the parser would read as a declaration: the operand of an await expression in the declaration positions of a for, a using, a tuple, and a lambda, and a conditional out argument
+/// </summary>
+[TestClass]
+public class RH3002StatementMustNotUseUnnecessaryParenthesesDeclarationReadingTests : BatchCodeFixTestsBase<RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer, RH3002StatementMustNotUseUnnecessaryParenthesesCodeFixProvider>
+{
+    #region Tests
+
+    /// <summary>
+    /// Verifying parentheses around the operand of an await expression that is the first initializer of a for statement
+    /// are not reported, since without them the parser reads <c>await task</c> as the declaration of a local named
+    /// <c>task</c> of a type named <c>await</c>
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3002-004")]
+    public async Task ParenthesesAroundAwaitOperandInFirstForInitializerAreNotReported()
+    {
+        const string testCode = """
+                                using System.Threading.Tasks;
+
+                                public class Test
+                                {
+                                    public async Task Run(Task task)
+                                    {
+                                        for (await (task); ; )
+                                        {
+                                            break;
+                                        }
+                                    }
+                                }
+                                """;
+
+        await Verify(testCode);
+    }
+
+    /// <summary>
+    /// Verifying parentheses around the operand of an await expression that is the first initializer of a for statement
+    /// are not reported in a document with CRLF line endings
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3002-004")]
+    public async Task ParenthesesAroundAwaitOperandInFirstForInitializerAreNotReportedWithCarriageReturnLineFeed()
+    {
+        const string testCode = """
+                                using System.Threading.Tasks;
+
+                                public class Test
+                                {
+                                    public async Task Run(Task task)
+                                    {
+                                        for (await (task); ; )
+                                        {
+                                            break;
+                                        }
+                                    }
+                                }
+                                """;
+
+        await Verify(NormalizeToCarriageReturnLineFeed(testCode));
+    }
+
+    /// <summary>
+    /// Verifying parentheses around a field that is the operand of an await expression in the first initializer of a for
+    /// statement are not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3002-004")]
+    public async Task ParenthesesAroundAwaitedFieldInFirstForInitializerAreNotReported()
+    {
+        const string testCode = """
+                                using System.Threading.Tasks;
+
+                                public class Test
+                                {
+                                    private Task _task;
+
+                                    public async Task Run()
+                                    {
+                                        for (await (_task); ; )
+                                        {
+                                            break;
+                                        }
+                                    }
+                                }
+                                """;
+
+        await Verify(testCode);
+    }
+
+    /// <summary>
+    /// Verifying parentheses around the operand of an await expression in the first initializer of a for statement are
+    /// not reported when a comment stands between <c>await</c> and the parentheses
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3002-004")]
+    public async Task ParenthesesAroundAwaitOperandBehindCommentInFirstForInitializerAreNotReported()
+    {
+        const string testCode = """
+                                using System.Threading.Tasks;
+
+                                public class Test
+                                {
+                                    public async Task Run(Task task)
+                                    {
+                                        for (await /* c */ (task); ; )
+                                        {
+                                            break;
+                                        }
+                                    }
+                                }
+                                """;
+
+        await Verify(testCode);
+    }
+
+    /// <summary>
+    /// Verifying parentheses around the receiver of an invocation that an await expression in the first initializer of a
+    /// for statement awaits are not reported, since without them the parser reads <c>await task</c> as a declaration
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3002-004")]
+    public async Task ParenthesesAroundReceiverOfAwaitedInvocationInFirstForInitializerAreNotReported()
+    {
+        const string testCode = """
+                                using System.Threading.Tasks;
+
+                                public class Test
+                                {
+                                    public async Task Run(Task<int> task)
+                                    {
+                                        for (await (task).ConfigureAwait(false); ; )
+                                        {
+                                            break;
+                                        }
+                                    }
+                                }
+                                """;
+
+        await Verify(testCode);
+    }
+
+    /// <summary>
+    /// Verifying of two pairs around the operand of an await expression in the first initializer of a for statement, the
+    /// inner pair is reported and fixed and the outer pair stays, so the fix leaves no declaration
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3002-004")]
+    [Requirement("RH3002-006")]
+    public async Task NestedParenthesesAroundAwaitOperandInFirstForInitializerKeepOnePair()
+    {
+        const string testCode = """
+                                using System.Threading.Tasks;
+
+                                public class Test
+                                {
+                                    public async Task Run(Task task)
+                                    {
+                                        for (await ({|#0:(task)|}); ; )
+                                        {
+                                            break;
+                                        }
+                                    }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 using System.Threading.Tasks;
+
+                                 public class Test
+                                 {
+                                     public async Task Run(Task task)
+                                     {
+                                         for (await (task); ; )
+                                         {
+                                             break;
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testCode, fixedCode, Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
+    /// Verifying Fix All corrects the other pairs of a document and leaves the pair around the awaited operand of the
+    /// first initializer of a for statement unreported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3002-004")]
+    public async Task ParenthesesAroundAwaitOperandInFirstForInitializerStayWhenOtherPairsAreFixed()
+    {
+        const string testCode = """
+                                using System.Threading.Tasks;
+
+                                public class Test
+                                {
+                                    private int _i;
+                                    private int _j;
+
+                                    public async Task Run(Task task)
+                                    {
+                                        for (await (task); ; )
+                                        {
+                                            _i = {|#0:(1)|};
+                                            _j = {|#1:(2)|};
+
+                                            break;
+                                        }
+                                    }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 using System.Threading.Tasks;
+
+                                 public class Test
+                                 {
+                                     private int _i;
+                                     private int _j;
+
+                                     public async Task Run(Task task)
+                                     {
+                                         for (await (task); ; )
+                                         {
+                                             _i = 1;
+                                             _j = 2;
+
+                                             break;
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testCode, fixedCode, Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat, 2));
+    }
+
+    /// <summary>
+    /// Verifying parentheses around the operand of an await expression that is the resource of a using statement are
+    /// still reported and fixed
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3002-001")]
+    public async Task ParenthesesAroundAwaitOperandInUsingResourceAreReportedAndFixed()
+    {
+        const string testCode = """
+                                using System;
+                                using System.Threading.Tasks;
+
+                                public class Test
+                                {
+                                    public async Task Run(Task<IDisposable> resource)
+                                    {
+                                        using (await {|#0:(resource)|})
+                                        {
+                                        }
+                                    }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 using System;
+                                 using System.Threading.Tasks;
+
+                                 public class Test
+                                 {
+                                     public async Task Run(Task<IDisposable> resource)
+                                     {
+                                         using (await resource)
+                                         {
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testCode, fixedCode, Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
+    /// Verifying parentheses around the operand of an await expression that is a later initializer of a for statement
+    /// are still reported and fixed
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3002-001")]
+    public async Task ParenthesesAroundAwaitOperandInSecondForInitializerAreReportedAndFixed()
+    {
+        const string testCode = """
+                                using System.Threading.Tasks;
+
+                                public class Test
+                                {
+                                    private int _i;
+
+                                    public async Task Run(Task plain)
+                                    {
+                                        for (_i = 1, await {|#0:(plain)|}; ; )
+                                        {
+                                            break;
+                                        }
+                                    }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 using System.Threading.Tasks;
+
+                                 public class Test
+                                 {
+                                     private int _i;
+
+                                     public async Task Run(Task plain)
+                                     {
+                                         for (_i = 1, await plain; ; )
+                                         {
+                                             break;
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testCode, fixedCode, Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
+    /// Verifying parentheses around the operand of an await expression that is the incrementor of a for statement are
+    /// still reported and fixed
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3002-001")]
+    public async Task ParenthesesAroundAwaitOperandInForIncrementorAreReportedAndFixed()
+    {
+        const string testCode = """
+                                using System.Threading.Tasks;
+
+                                public class Test
+                                {
+                                    public async Task Run(Task plain)
+                                    {
+                                        for (; ; await {|#0:(plain)|})
+                                        {
+                                            break;
+                                        }
+                                    }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 using System.Threading.Tasks;
+
+                                 public class Test
+                                 {
+                                     public async Task Run(Task plain)
+                                     {
+                                         for (; ; await plain)
+                                         {
+                                             break;
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testCode, fixedCode, Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
+    /// Verifying parentheses around the operand of an await expression that is the first element of a tuple are still
+    /// reported and fixed
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3002-001")]
+    public async Task ParenthesesAroundAwaitOperandInFirstTupleElementAreReportedAndFixed()
+    {
+        const string testCode = """
+                                using System.Threading.Tasks;
+
+                                public class Test
+                                {
+                                    public async Task<(int, int)> Run(Task<int> task, int x)
+                                    {
+                                        var v = (await {|#0:(task)|}, x);
+
+                                        return v;
+                                    }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 using System.Threading.Tasks;
+
+                                 public class Test
+                                 {
+                                     public async Task<(int, int)> Run(Task<int> task, int x)
+                                     {
+                                         var v = (await task, x);
+
+                                         return v;
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testCode, fixedCode, Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
+    /// Verifying parentheses around the operand of an await expression that is the second element of a tuple are still
+    /// reported and fixed
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3002-001")]
+    public async Task ParenthesesAroundAwaitOperandInSecondTupleElementAreReportedAndFixed()
+    {
+        const string testCode = """
+                                using System.Threading.Tasks;
+
+                                public class Test
+                                {
+                                    public async Task<(int, int)> Run(Task<int> task, int x)
+                                    {
+                                        var v = (x, await {|#0:(task)|});
+
+                                        return v;
+                                    }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 using System.Threading.Tasks;
+
+                                 public class Test
+                                 {
+                                     public async Task<(int, int)> Run(Task<int> task, int x)
+                                     {
+                                         var v = (x, await task);
+
+                                         return v;
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testCode, fixedCode, Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
+    /// Verifying parentheses around the operand of an await expression that is the body of a lambda are still reported
+    /// and fixed
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3002-001")]
+    public async Task ParenthesesAroundAwaitOperandInLambdaBodyAreReportedAndFixed()
+    {
+        const string testCode = """
+                                using System;
+                                using System.Threading.Tasks;
+
+                                public class Test
+                                {
+                                    public Func<Task> Run(Task plain)
+                                    {
+                                        Func<Task> f = async () => await {|#0:(plain)|};
+
+                                        return f;
+                                    }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 using System;
+                                 using System.Threading.Tasks;
+
+                                 public class Test
+                                 {
+                                     public Func<Task> Run(Task plain)
+                                     {
+                                         Func<Task> f = async () => await plain;
+
+                                         return f;
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testCode, fixedCode, Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
+    /// Verifying parentheses around a conditional expression that is an out argument are not reported, since without
+    /// them the parser reads the argument as <c>out _a</c> followed by a conditional
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3002-004")]
+    public async Task ParenthesesAroundConditionalOutArgumentAreNotReported()
+    {
+        const string testCode = """
+                                public class Test
+                                {
+                                    private bool _a;
+                                    private int _f;
+
+                                    private void M(out int value) => value = 0;
+
+                                    public void Run()
+                                    {
+                                        M(out (_a ? _f : 1));
+                                    }
+                                }
+                                """;
+
+        await Verify(testCode, static config => config.CompilerDiagnostics = CompilerDiagnostics.None);
+    }
+
+    /// <summary>
+    /// Verifying parentheses around a ref conditional expression that is an out argument are still reported and fixed
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3002-001")]
+    public async Task ParenthesesAroundRefConditionalOutArgumentAreReportedAndFixed()
+    {
+        const string testCode = """
+                                public class Test
+                                {
+                                    private bool _a;
+                                    private int _f;
+                                    private int _g;
+
+                                    private void M(out int value) => value = 0;
+
+                                    public void Run()
+                                    {
+                                        M(out {|#0:(_a ? ref _f : ref _g)|});
+                                    }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 public class Test
+                                 {
+                                     private bool _a;
+                                     private int _f;
+                                     private int _g;
+
+                                     private void M(out int value) => value = 0;
+
+                                     public void Run()
+                                     {
+                                         M(out _a ? ref _f : ref _g);
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testCode, fixedCode, Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    #endregion // Tests
+
+    #region BatchCodeFixTestsBase
+
+    /// <inheritdoc/>
+    protected override FixAllScenario GetFixAllScenario()
+    {
+        const string testCode = """
+                                using System.Threading.Tasks;
+
+                                public class Test
+                                {
+                                    private int _i;
+
+                                    public async Task Run(Task plain)
+                                    {
+                                        for (_i = 1, await {|#0:(plain)|}; ; await {|#1:(plain)|})
+                                        {
+                                            break;
+                                        }
+                                    }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 using System.Threading.Tasks;
+
+                                 public class Test
+                                 {
+                                     private int _i;
+
+                                     public async Task Run(Task plain)
+                                     {
+                                         for (_i = 1, await plain; ; await plain)
+                                         {
+                                             break;
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        return new FixAllScenario(testCode, fixedCode, Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat, 2));
+    }
+
+    #endregion // BatchCodeFixTestsBase
+}

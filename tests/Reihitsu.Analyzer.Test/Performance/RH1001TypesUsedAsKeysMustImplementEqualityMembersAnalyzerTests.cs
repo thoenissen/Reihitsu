@@ -1700,11 +1700,7 @@ public class RH1001TypesUsedAsKeysMustImplementEqualityMembersAnalyzerTests : An
                               """;
 
         await Verify(source,
-                     test =>
-                     {
-                         test.ReferenceAssemblies = Net110ReferenceAssemblies.Value;
-                         test.SolutionTransforms.Add(CreateLanguageVersionTransform(LanguageVersion.Preview));
-                     },
+                     test => test.SolutionTransforms.Add(CreateLanguageVersionTransform(LanguageVersion.Preview)),
                      Diagnostics(RH1001TypesUsedAsKeysMustImplementEqualityMembersAnalyzer.DiagnosticId, MessageFormat, 16));
     }
 

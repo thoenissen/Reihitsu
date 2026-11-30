@@ -5,11 +5,10 @@ using Microsoft.CodeAnalysis.Testing;
 namespace Reihitsu.Analyzer.Test.Base;
 
 /// <summary>
-/// The .NET 11 reference assemblies, for tests whose source calls framework members that the .NET 9 reference
-/// assemblies the analyzer tests use by default do not contain, such as <c>Enumerable.LeftJoin</c> or
-/// <c>Enumerable.FullJoin</c>
+/// The reference assemblies every analyzer test compiles its sources against: the .NET 11 framework, the same
+/// framework the fixture tooling compiles a fixture against
 /// </summary>
-internal static class Net110ReferenceAssemblies
+internal static class TestReferenceAssemblies
 {
     #region Properties
 
