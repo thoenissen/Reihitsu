@@ -235,6 +235,95 @@ public class RH4009NamespaceNotAllowedAnalyzerTests : AnalyzerTestsBase<RH4009Na
     }
 
     /// <summary>
+    /// Verifies the example of RH0001-009 for RH4009: with the allow-list written twice, namespaces are compared with
+    /// the first list
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-009")]
+    public async Task FirstOfRepeatedAllowListsTakesEffect()
+    {
+        const string testCode = """
+                                namespace A
+                                {
+                                }
+
+                                namespace {|RH4009:B|}
+                                {
+                                }
+                                """;
+
+        await VerifyWithConfiguration(testCode, """{ "naming": { "allowedNamespaceDeclarations": ["A"], "allowedNamespaceDeclarations": ["B"] } }""");
+    }
+
+    /// <summary>
+    /// Verifies that with the allow-list written three times with three different lists, namespaces are compared with
+    /// the first list only
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-009")]
+    public async Task FirstOfThreeRepeatedAllowListsTakesEffect()
+    {
+        const string testCode = """
+                                namespace A
+                                {
+                                }
+
+                                namespace {|RH4009:B|}
+                                {
+                                }
+
+                                namespace {|RH4009:C|}
+                                {
+                                }
+                                """;
+
+        await VerifyWithConfiguration(testCode, """{ "naming": { "allowedNamespaceDeclarations": ["A"], "allowedNamespaceDeclarations": ["B"], "allowedNamespaceDeclarations": ["C"] } }""");
+    }
+
+    /// <summary>
+    /// Verifies that with the <c>naming</c> section written twice, namespaces are compared with the list of the first
+    /// section
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-009")]
+    public async Task AllowListOfFirstNamingSectionTakesEffect()
+    {
+        const string testCode = """
+                                namespace A
+                                {
+                                }
+
+                                namespace {|RH4009:B|}
+                                {
+                                }
+                                """;
+
+        await VerifyWithConfiguration(testCode, """{ "naming": { "allowedNamespaceDeclarations": ["A"] }, "naming": { "allowedNamespaceDeclarations": ["B"] } }""");
+    }
+
+    /// <summary>
+    /// Verifies the example of RH0001-009 with the allow-list first written as a string: the first occurrence leaves
+    /// RH4009 without a list, so nothing is reported, although a later occurrence holds a valid list
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-009")]
+    [Requirement("RH4009-001")]
+    public async Task InvalidFirstAllowListLeavesRuleInactive()
+    {
+        const string testCode = """
+                                namespace C
+                                {
+                                }
+                                """;
+
+        await VerifyWithConfiguration(testCode, """{ "naming": { "allowedNamespaceDeclarations": "B", "allowedNamespaceDeclarations": ["B"] } }""");
+    }
+
+    /// <summary>
     /// Verifies that a child namespace, a namespace in other casing, and a file-scoped namespace of another file are reported on the whole name, while the listed namespace is not
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -873,6 +962,17 @@ public class RH4009NamespaceNotAllowedAnalyzerTests : AnalyzerTestsBase<RH4009Na
 
                          test.TestState.AdditionalFiles.Add(("reihitsu.json", configuration));
                      });
+    }
+
+    /// <summary>
+    /// Verifies the analyzer with the given text of <c>reihitsu.json</c>
+    /// </summary>
+    /// <param name="testCode">Test code</param>
+    /// <param name="configuration">Text of the configuration file</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifyWithConfiguration(string testCode, string configuration)
+    {
+        await Verify(testCode, test => test.TestState.AdditionalFiles.Add(("reihitsu.json", configuration)));
     }
 
     #endregion // Helpers

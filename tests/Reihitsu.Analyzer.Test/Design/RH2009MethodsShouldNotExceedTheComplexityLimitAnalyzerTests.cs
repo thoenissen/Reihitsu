@@ -253,6 +253,19 @@ public class RH2009MethodsShouldNotExceedTheComplexityLimitAnalyzerTests : Analy
     }
 
     /// <summary>
+    /// Verifies that the first occurrence of a repeated complexity limit takes effect: <c>Score</c> is reported against
+    /// 10, not against the later 16
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-LIMIT-001")]
+    [Requirement("RH0001-009")]
+    public async Task FirstOccurrenceOfRepeatedComplexityLimitHoldsTheLimit()
+    {
+        await VerifyComplexity(ScoreExample, """{ "design": { "maximumMethodComplexity": 10, "maximumMethodComplexity": 16 } }""", Complexity(0, 16, 10));
+    }
+
+    /// <summary>
     /// Verifies the example of RH2009-001 in a test project: the configured limit applies to test code as to
     /// production code
     /// </summary>
