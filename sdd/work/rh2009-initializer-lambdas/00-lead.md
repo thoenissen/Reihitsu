@@ -33,5 +33,5 @@
 
 ## State
 
-- Last step: implementer 06 (f4555eb): 210 RH2009 tests pass, analyzer project 12908 pass, architecture 281 pass.
-- Next: cleaner (07).
+- Last step: cleaner 07 (b188542): clean, Release build 0 warnings.
+- Next: spec checker (08).
