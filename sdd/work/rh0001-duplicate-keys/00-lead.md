@@ -18,12 +18,19 @@ Issue comment (agent text under the maintainer account — a proposal, not a cla
   - 1A: report a name written twice in any object of the file — a setting repeated in a section and a section repeated at the root — on the second name, with "The '<section>.<setting>' setting appears more than once." / "The '<section>' section appears more than once." Neighbours as shown: unknown names keep their unknown diagnostics only, case-differing names are not repeats, repeated array entries are not reported, JSON-escaped spellings of the same name are repeats.
   - 2A: the repeated occurrence is ignored as a whole (its value is not checked); the first occurrence takes effect.
 
+- Batch 2 (questions (a)-(d) of 04-spec-author.md, asked as 1-4), answered `1a 2a 3a 4a`:
+  - (a) A: reserved `copyright.fileName` written twice keeps the reserved diagnostic at each occurrence; no "appears more than once".
+  - (b) A: a name repeated inside an unknown section, a wrong-typed value, or an array entry is not reported.
+  - (c) A: a section written a second time is ignored as a whole — only the section repeat is reported; nothing inside it is reported or takes effect.
+  - (d) A: the first occurrence takes effect even when invalid; a later valid one is ignored (defaults apply, RH4009 has no list, `copyrightText` also gets "is required and must not be empty").
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 1 | skeptic | Keep the issue's separate "before" characterization test? | Drop it; the new RH0001-008/009 tests fail on `main` and the premise was confirmed by running the probes | `agent-filed` goal made redundant by the evidence | No visible output: it only removes a test | — |
 | 2 | skeptic | RH0001-002 ("all problems reported") vs RH0001-009 (later section not validated) | Spec author names RH0001-009 as the exception in its wording | Two requirements must not contradict each other | Spec wording only; the output is the one asked as question (c) | pending |
+| 5 | batch 2 | Accept the change doc | Accepted after the skeptic and amendment; spec author sets `Status: Accepted` and records batch 2 in `Decisions` | lead.md section 4 | Answers recorded | pending |
 | 3 | skeptic | Change doc lists RH8402 effects only for copyright inputs, misses three 2A consequences | Spec author completes the change doc's visible output changes; they go into the batch before the test implementer | A change doc lists every visible output change | Not decided here: the new entries are asked in the batch | pending |
 | 4 | skeptic | Lone UTF-16 surrogate escape crashes `GetConfiguration` (AD0001) | Follow-up candidate, not an adjacent fix | Its fix puts a visible output in question (which diagnostic replaces the crash) and is outside the issue's class | — | — |
 
@@ -43,3 +50,4 @@ Issue comment (agent text under the maintainer account — a proposal, not a cla
 - 02 spec author: spec written (57e776c): RH0001-008, RH0001-009, SHARED-LIMIT-001 changed, change doc Draft, rule page. Open output questions for the batch before the test implementer: (a) `copyright.fileName` repeated; (b) repeated name inside a non-section value; (c) 2A applied to a repeated section (unknown setting inside the second section no longer reported; `"design": 1` repeat reports only the repeat) — the answer named only settings, so this is asked, not read. Next: skeptic (03).
 - 03 skeptic: proceed (06a00c8). Decisions 1-4. Next: spec author amendment (04) for decisions 2-3, then the batch before the test implementer: (a), (b), (c) with the boundary neighbour, plus every change-doc visible output change not covered by 1A/2A.
 - 04 spec author: amended (599431a). Batch 2 asked: questions (a)-(d) from 04-spec-author.md, numbered 1-4 in chat. Waiting for the maintainer.
+- Batch 2 answered 1a 2a 3a 4a. Next: spec author (05) records answers in change doc Decisions + Status Accepted; then test implementer (06).
