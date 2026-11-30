@@ -52,7 +52,7 @@ None: neither issue has comments.
 ## Follow-up candidates
 
 - RH5111's fix withholds itself when a comment stands anywhere inside a nested object initializer assignment; its guard looks at the whole assignment, wider than the `=`/`{` join it protects (narrowing it is an output question) — 10-auditor.md hint 1
-- Uncertain, also on `main`: a comment that starts the line of an initializer's `}` keeps the brace behind it — 10-auditor.md hint 3
+- Uncertain, also on `main`: a comment that starts the line of an initializer's `}` keeps the brace behind it; a `/** d */` that starts the `}` line also gets a blank line above it (assigned and non-assigned initializers alike) — 10-auditor.md hint 3, 15-auditor.md hint
 
 - (extended by 04-skeptic.md: also the misaligned dictionary initializer) No rule reports a misaligned empty or member-setting initializer assigned inside an object initializer (today and after the change) — 03-spec-author.md
 
@@ -74,5 +74,7 @@ None: neither issue has comments.
 - Done: cleaner 08: clean (0 formatted, 0 warnings).
 - Done: spec checker 09 (2c9656a): consistent. main not ahead; build green.
 - Audited SHA (audit 1): 010742e1d5e34cc0cdbcf814771965455e978483 — verdict findings (#1, high, PR-introduced; #2025 none).
-- Repair round 1: test implementer 11 done (d597c41; 6 formatter tests + 1 RH5301 test fail as the finding says). Implementer 12 done (04c77e2; all tests pass). Cleaner 13 clean (0edf051). Spec checker 14 consistent (8f4fa6e). Now: auditor 15 (repair only), cleaner 13, spec checker 14, auditor 15 (repair only), validator.
+- Repair round 1: test implementer 11 done (d597c41; 6 formatter tests + 1 RH5301 test fail as the finding says). Implementer 12 done (04c77e2; all tests pass). Cleaner 13 clean (0edf051). Spec checker 14 consistent (8f4fa6e). Auditor 15: pass (233bee2).
+- Audited SHA (final): 3f5f084285850445a55ce5ede69a2346e7d64742
+- Next: validator 16 running; then lane check, issue manager, note, delete sdd/work, trigger, PR, cleaner 13, spec checker 14, auditor 15 (repair only), validator.
 - (old) spec author 05 was (change doc Decisions + spec/rule page/RH5111 spec per answers, Status Accepted), then test implementer.
