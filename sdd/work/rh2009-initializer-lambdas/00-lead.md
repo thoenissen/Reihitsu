@@ -33,5 +33,5 @@
 
 ## State
 
-- Last step: cleaner 07 (b188542): clean, Release build 0 warnings.
-- Next: spec checker (08).
+- Last step: spec checker 08 (a5a13d5): consistent, no findings. main not ahead; Release build green.
+- Next: auditor (09).
