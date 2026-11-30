@@ -33,4 +33,5 @@
 - Last step: skeptic done (13dc6ca), verdict output question. Output question 1 (skeptic's, 02-skeptic.md) asked to the maintainer.
 - Q1 answered A.
 - Spec author amendment done (082fd0c), change doc Accepted.
-- Next: test implementer (04).
+- Test implementer done (6d782dd): 61 failing, 4 passing (pins). Note: it reports RH2004/RH7107 use their own private lookup copies (contrast 02-skeptic); decision 4 stands for the two modifier-ordering rules and their fix.
+- Next: implementer (05).
