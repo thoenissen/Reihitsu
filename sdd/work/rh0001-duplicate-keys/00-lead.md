@@ -22,10 +22,14 @@ Issue comment (agent text under the maintainer account — a proposal, not a cla
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | skeptic | Keep the issue's separate "before" characterization test? | Drop it; the new RH0001-008/009 tests fail on `main` and the premise was confirmed by running the probes | `agent-filed` goal made redundant by the evidence | No visible output: it only removes a test | — |
+| 2 | skeptic | RH0001-002 ("all problems reported") vs RH0001-009 (later section not validated) | Spec author names RH0001-009 as the exception in its wording | Two requirements must not contradict each other | Spec wording only; the output is the one asked as question (c) | pending |
+| 3 | skeptic | Change doc lists RH8402 effects only for copyright inputs, misses three 2A consequences | Spec author completes the change doc's visible output changes; they go into the batch before the test implementer | A change doc lists every visible output change | Not decided here: the new entries are asked in the batch | pending |
+| 4 | skeptic | Lone UTF-16 surrogate escape crashes `GetConfiguration` (AD0001) | Follow-up candidate, not an adjacent fix | Its fix puts a visible output in question (which diagnostic replaces the crash) and is outside the issue's class | — | — |
 
 ## Follow-up candidates
 
-(none yet)
+- A lone UTF-16 surrogate escape in `reihitsu.json` (e.g. `"x\uD800"`) makes `GetString()` throw `InvalidOperationException`, which `GetConfiguration` does not catch: RH0001, RH2008, RH4009, RH8402 fail with AD0001. Carries the skeptic's output question (recommended: report invalid JSON syntax at the escape). Source: `03-skeptic.md`.
 
 ## Audited SHA
 
@@ -37,3 +41,4 @@ Issue comment (agent text under the maintainer account — a proposal, not a cla
 
 - 01 spec author: shape question (two output questions: what is reported; which occurrence takes effect). Premise confirmed by running. Asked as the first batch; waiting for the maintainer.
 - 02 spec author: spec written (57e776c): RH0001-008, RH0001-009, SHARED-LIMIT-001 changed, change doc Draft, rule page. Open output questions for the batch before the test implementer: (a) `copyright.fileName` repeated; (b) repeated name inside a non-section value; (c) 2A applied to a repeated section (unknown setting inside the second section no longer reported; `"design": 1` repeat reports only the repeat) — the answer named only settings, so this is asked, not read. Next: skeptic (03).
+- 03 skeptic: proceed (06a00c8). Decisions 1-4. Next: spec author amendment (04) for decisions 2-3, then the batch before the test implementer: (a), (b), (c) with the boundary neighbour, plus every change-doc visible output change not covered by 1A/2A.
