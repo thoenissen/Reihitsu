@@ -239,10 +239,12 @@ public static class OrderingDeclarationUtilities
     }
 
     /// <summary>
-    /// Finds the type or member declaration associated with a modifier-based diagnostic: the nearest type or member
-    /// declaration around the reported token whose modifiers the modifier ordering rules check
-    /// (<see cref="ModifierOrderingUtilities.CheckedDeclarationKinds"/>). A diagnostic on an accessor or a local function
-    /// resolves to the member that holds it
+    /// Finds the nearest <see cref="MemberDeclarationSyntax"/> around the reported token, starting at the token's parent,
+    /// that <see cref="ModifierOrderingUtilities.IsCheckedDeclaration"/> accepts (the kinds in
+    /// <see cref="ModifierOrderingUtilities.CheckedDeclarationKinds"/>). Accessors and local functions are not
+    /// <see cref="MemberDeclarationSyntax"/> nodes, so a diagnostic on one resolves to the enclosing member that holds it;
+    /// a local function among top-level statements has no such member, because a global statement is not checked,
+    /// and the method returns <see langword="false"/>
     /// </summary>
     /// <param name="root">Root node</param>
     /// <param name="diagnostic">Diagnostic</param>
