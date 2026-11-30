@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -18,7 +18,7 @@ public sealed class DocumentSkipReasonMembersTests
     /// <summary>
     /// Verifies that the members of <see cref="DocumentSkipReason"/> and their values are still the ones every caller that
     /// maps a reason lists. Those callers switch over the reason with their own message text and throw on a value they do
-    /// not list, so a reason added later fails at run time in each of them; this test fails first and names them.
+    /// not list, so a reason added later fails at run time in each of them; this test fails first and names them
     /// </summary>
     [TestMethod]
     public void DocumentSkipReasonMembersAreTheOnesEveryCallerLists()
