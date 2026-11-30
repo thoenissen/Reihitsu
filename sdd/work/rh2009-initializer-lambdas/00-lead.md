@@ -33,5 +33,5 @@
 
 ## State
 
-- Audited SHA: 7c44cfa (auditor 09, b77d7f2): pass, text cleanup — finding #1 (comments in `CognitiveComplexityWalker.Compute` param doc and `MemberBodyUtilities` summary).
-- Next: cleaner (10) fixes the comments; prove with `scripts/verify-text-only.sh --base 7c44cfa --head worktree`; then validator (11), publish.
+- Audited SHA: 7c44cfa; comment cleanup 6f6d802 proven text-only (TEXT-ONLY PROOF: PASS, base 7c44cfa). Final-diff check baseline: 6f6d802.
+- Next: validator (11), then publish.
