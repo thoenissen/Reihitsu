@@ -61,4 +61,5 @@ Pre-test batch, answered `1A, 2A, 3A`:
 - Repair 3 cleaner done (33042ae, `17-cleaner.md`): clean; text-only proof PASS; build 0 warnings.
 - Repair 3 spec checker (7ceff45, `18-spec-checker.md`): consistent.
 - Repair 3 auditor (39cf216, `19-auditor.md`): **pass**. Audited SHA: 1009c92.
-- Next: validator on the final tree, then lane check, issue manager (1 candidate), note, delete sdd/work, trigger commit, PR.
+- Validator (ed203b0, `20-validator.md`): pass.
+- Next: issue manager (1 candidate), note, delete sdd/work, trigger commit, PR.
