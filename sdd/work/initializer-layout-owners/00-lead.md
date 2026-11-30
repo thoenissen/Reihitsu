@@ -66,5 +66,6 @@ None: neither issue has comments.
 - Done: spec author 05 (5dc74b1): answers carried out; change doc Accepted; RH5111-002/004, rule page Exceptions removed; no output questions.
 - Done: test implementer 06 (tests ea3f814, handover 65df833): formatter 12/7774 and analyzer 14/12893 fail as expected; #2025 cells pass today.
 - Done: implementer 07 (7b580b3, handover 005d284): all tests pass; src +101/-128, no new type.
-- Next: cleaner 08 running; then spec checker, merge main, build, auditor, validator.
+- Done: cleaner 08: clean (0 formatted, 0 warnings).
+- Next: spec checker 09 running; then merge main, build, auditor, validator.
 - (old) spec author 05 was (change doc Decisions + spec/rule page/RH5111 spec per answers, Status Accepted), then test implementer.
