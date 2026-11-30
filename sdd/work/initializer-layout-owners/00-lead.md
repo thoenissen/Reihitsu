@@ -45,9 +45,14 @@ None: neither issue has comments.
 | 11 | Skeptic 04 | Internal choices 1–4 of 04 | Take all four: keep the assigned-collection-initializer root fact and FMT-PIPE-024 row; remove the dead "brace starts its line → member column" branch in `ObjectInitializerContributor`; leave the non-compiling `new L { 1, X = { 2 } }` out of the spec; add the dictionary initializer to FMT-BREAK-016's list if batch question 1 is answered A | Skeptic 04 recommendations; no output difference | Same output | – |
 | 12 | Output batch | Spec author 03's question 2 (brace written below `=`) | Asked as a boundary check of answer B (question 3 of the batch) | The maintainer's input for B was written on one line; a case the answer does not name is a new question | – | – |
 | 13 | Output batch 2 | Accept the change doc | Accepted; spec author sets `Status: Accepted` with its next follow-up | Skeptic 04 ran; answers recorded | – | – |
+| 14 | Audit 1 | Finding #1 / architecture finding: the closing brace of an assigned initializer is placed by a private `PrependEndOfLine` step instead of the shared owner every other initializer uses; a `/** */` before `}` leaves its line (PR-introduced for the newly joined shapes; on `main` already for `Items = { 1 /** d */ }`) | Change the structure in this run (repair round 1): the closing brace goes through the shared owner; the collection-initializer member that fails on `main` is fixed by the same change (same code path, adjacent fix). Test implementer adds the LF/CRLF tests for the class first, then implementer; also hint 2 (summary of `IsAssignedInitializer`) to the implementer | The narrow fix would keep a second owner; no new type, no growth; the run's own purpose | Restores FMT-BREAK-001/003/021 (unchanged requirements) | – |
+| 15 | Audit 1 | Hints 1 and 3 | Follow-up candidates (below) | Outside the run's mechanism; hint 1 would be an output question | – | – |
 | 1 | Start | GitHub access: the session has no GitHub MCP server; only `gh api` (REST) is available | Read and write issues/PR through `gh api` | The environment provides no other path | Tooling only | – |
 
 ## Follow-up candidates
+
+- RH5111's fix withholds itself when a comment stands anywhere inside a nested object initializer assignment; its guard looks at the whole assignment, wider than the `=`/`{` join it protects (narrowing it is an output question) — 10-auditor.md hint 1
+- Uncertain, also on `main`: a comment that starts the line of an initializer's `}` keeps the brace behind it — 10-auditor.md hint 3
 
 - (extended by 04-skeptic.md: also the misaligned dictionary initializer) No rule reports a misaligned empty or member-setting initializer assigned inside an object initializer (today and after the change) — 03-spec-author.md
 
@@ -68,5 +73,6 @@ None: neither issue has comments.
 - Done: implementer 07 (7b580b3, handover 005d284): all tests pass; src +101/-128, no new type.
 - Done: cleaner 08: clean (0 formatted, 0 warnings).
 - Done: spec checker 09 (2c9656a): consistent. main not ahead; build green.
-- Next: auditor 10 running; then validator, publish.
+- Audited SHA (audit 1): 010742e1d5e34cc0cdbcf814771965455e978483 — verdict findings (#1, high, PR-introduced; #2025 none).
+- Repair round 1 (of 3): test implementer 11 running, then implementer 12, cleaner 13, spec checker 14, auditor 15 (repair only), validator.
 - (old) spec author 05 was (change doc Decisions + spec/rule page/RH5111 spec per answers, Status Accepted), then test implementer.
