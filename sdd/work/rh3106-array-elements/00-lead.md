@@ -36,4 +36,5 @@ Pre-test batch, answered `1A, 2A, 3A`:
 - Skeptic done (e46e545, `02-skeptic.md`): proceed. Unlisted visible changes (typed target with two anonymous methods, lambda/anonymous-method return inside an element, nested arrays, more positions) and spec wording points; one output question (array as argument of a generic or overloaded method). No follow-up candidates.
 - Output-question batch sent to the maintainer (pre-test batch): 1 accept the not-reported change incl. the skeptic's unlisted shapes; 2 other anonymous method / lambda as the other element; 3 generic / overloaded argument.
 - Answers received (1A, 2A, 3A).
-- Next: on the answers, a fresh spec author for the amendment (skeptic's unlisted changes and wording + the answers), then the test implementer.
+- Spec author amendment done (db5b277, `03-spec-author.md`): spec written, change doc Accepted, no open questions, no follow-up candidates.
+- Next: test implementer.
