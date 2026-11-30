@@ -44,4 +44,5 @@
 - Merged origin/main (7bc73b5, clean; one test file auto-merged), Release build green, RH7105/RH7106 tests 179/179.
 - Auditor passed, no findings. Hint: `TryGetMemberDeclaration` summary wrongly says a local function in top-level statements resolves to a holding member — routed to the cleaner as a comment fix (decision 10), proved with verify-text-only.
 - Comment fix 314e16c, TEXT-ONLY PROOF: PASS vs cecac95.
-- Next: validator (10).
+- Validator PASS on 21fe989 (02993a1).
+- Next: issue manager (11) for the lambda candidate, then note, delete sdd/work, trigger commit, PR.
