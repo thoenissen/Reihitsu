@@ -55,3 +55,4 @@ Issue comment (agent text under the maintainer account — a proposal, not a cla
 - 06 test implementer: tests written (abc2ec7), 48 fail on main as predicted. Next: implementer (07).
 - 07 implementer: tests pass (0192da2, handover 69dff75). Two RH2008 warnings in ConfigurationManager for the cleaner. Next: cleaner (08).
 - 08 cleaner: clean (aea7c07), Release 0 warnings. Next: spec checker (09).
+- 09 spec checker: consistent (095359f). Next: before auditor (merge main, build), auditor (10).
