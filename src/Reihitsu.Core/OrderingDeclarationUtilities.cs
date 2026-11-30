@@ -239,7 +239,10 @@ public static class OrderingDeclarationUtilities
     }
 
     /// <summary>
-    /// Finds the declaration associated with a modifier-based diagnostic
+    /// Finds the type or member declaration associated with a modifier-based diagnostic: the nearest type or member
+    /// declaration around the reported token whose modifiers the modifier ordering rules check
+    /// (<see cref="ModifierOrderingUtilities.CheckedDeclarationKinds"/>). A diagnostic on an accessor or a local function
+    /// resolves to the member that holds it
     /// </summary>
     /// <param name="root">Root node</param>
     /// <param name="diagnostic">Diagnostic</param>
@@ -251,18 +254,7 @@ public static class OrderingDeclarationUtilities
 
         memberDeclaration = diagnosticNode?.AncestorsAndSelf()
                                           .OfType<MemberDeclarationSyntax>()
-                                          .FirstOrDefault(obj => obj is BaseTypeDeclarationSyntax
-                                                                     or DelegateDeclarationSyntax
-                                                                     or FieldDeclarationSyntax
-                                                                     or ConstructorDeclarationSyntax
-                                                                     or DestructorDeclarationSyntax
-                                                                     or PropertyDeclarationSyntax
-                                                                     or EventDeclarationSyntax
-                                                                     or EventFieldDeclarationSyntax
-                                                                     or MethodDeclarationSyntax
-                                                                     or IndexerDeclarationSyntax
-                                                                     or OperatorDeclarationSyntax
-                                                                     or ConversionOperatorDeclarationSyntax);
+                                          .FirstOrDefault(ModifierOrderingUtilities.IsCheckedDeclaration);
 
         return memberDeclaration != null;
     }

@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Linq;
 
 using Microsoft.CodeAnalysis;
@@ -20,7 +21,74 @@ public static class ModifierOrderingUtilities
 
     #endregion // Constants
 
+    #region Fields
+
+    /// <summary>
+    /// Syntax kinds of the declarations whose modifier lists the modifier ordering rules check (SHARED-MODORDER-001):
+    /// every type and member declaration that carries modifiers, local functions, and accessors. The analyzers register
+    /// exactly these kinds, and the fix finds its target among them, so an accessor's modifiers are judged and fixed
+    /// apart from the property or indexer that holds the accessor
+    /// </summary>
+    public static readonly ImmutableArray<SyntaxKind> CheckedDeclarationKinds = [
+                                                                                    SyntaxKind.ClassDeclaration,
+                                                                                    SyntaxKind.StructDeclaration,
+                                                                                    SyntaxKind.InterfaceDeclaration,
+                                                                                    SyntaxKind.RecordDeclaration,
+                                                                                    SyntaxKind.RecordStructDeclaration,
+                                                                                    SyntaxKind.UnionDeclaration,
+                                                                                    SyntaxKind.EnumDeclaration,
+                                                                                    SyntaxKind.DelegateDeclaration,
+                                                                                    SyntaxKind.FieldDeclaration,
+                                                                                    SyntaxKind.ConstructorDeclaration,
+                                                                                    SyntaxKind.DestructorDeclaration,
+                                                                                    SyntaxKind.PropertyDeclaration,
+                                                                                    SyntaxKind.EventDeclaration,
+                                                                                    SyntaxKind.EventFieldDeclaration,
+                                                                                    SyntaxKind.MethodDeclaration,
+                                                                                    SyntaxKind.IndexerDeclaration,
+                                                                                    SyntaxKind.OperatorDeclaration,
+                                                                                    SyntaxKind.ConversionOperatorDeclaration,
+                                                                                    SyntaxKind.LocalFunctionStatement,
+                                                                                    SyntaxKind.GetAccessorDeclaration,
+                                                                                    SyntaxKind.SetAccessorDeclaration,
+                                                                                    SyntaxKind.InitAccessorDeclaration,
+                                                                                    SyntaxKind.AddAccessorDeclaration,
+                                                                                    SyntaxKind.RemoveAccessorDeclaration
+                                                                                ];
+
+    #endregion // Fields
+
     #region Methods
+
+    /// <summary>
+    /// Checks whether the node is a declaration whose modifier list the modifier ordering rules check
+    /// (<see cref="CheckedDeclarationKinds"/>)
+    /// </summary>
+    /// <param name="node">Node</param>
+    /// <returns><see langword="true"/> if the rules check the node's modifiers</returns>
+    public static bool IsCheckedDeclaration(SyntaxNode node)
+    {
+        return CheckedDeclarationKinds.Contains(node.Kind());
+    }
+
+    /// <summary>
+    /// Finds the checked declaration whose modifier a modifier ordering diagnostic reports: the nearest declaration
+    /// around the reported token whose kind is one of <see cref="CheckedDeclarationKinds"/>. A modifier of an accessor
+    /// or a local function resolves to the accessor or the local function, not to the declaration that holds it
+    /// </summary>
+    /// <param name="root">Root node</param>
+    /// <param name="diagnostic">Diagnostic</param>
+    /// <param name="declaration">Declaration</param>
+    /// <returns><see langword="true"/> if a declaration was found</returns>
+    public static bool TryGetCheckedDeclaration(SyntaxNode root, Diagnostic diagnostic, out SyntaxNode declaration)
+    {
+        var diagnosticNode = root.FindToken(diagnostic.Location.SourceSpan.Start).Parent;
+
+        declaration = diagnosticNode?.AncestorsAndSelf()
+                                    .FirstOrDefault(IsCheckedDeclaration);
+
+        return declaration != null;
+    }
 
     /// <summary>
     /// Tries to find the token that violates RH7105
