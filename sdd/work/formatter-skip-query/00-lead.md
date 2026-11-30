@@ -13,6 +13,7 @@
 ## Maintainer answers
 
 - Q1: Playground, generated input that also holds a hiding carrier — maintainer chose **A**: the output pane shows the input unchanged with no message box, as for any generated input (same reason as CLI and trace).
+- Q2 (asked, waiting): CLI, generated header + syntax error (CLI-007 vs CLI-008 conflict) — A: `Skipped (syntax errors)`, counted in total (today); B: `Skipped (generated)`, out of total.
 
 ## Decisions taken
 
@@ -24,6 +25,8 @@
 | 5 | Skeptic | #1816 goal "a test shows adding a reason reaches every caller" | Replace with per-caller tests for each reason and each pair of reasons | A test cannot add a reason | Tests only | — |
 | 6 | Skeptic | Precheck in the query; file-name generated check; reason value vs. bool | Precheck stays out of the query; file-name check stays in the CLI; the query returns a reason value | Skeptic internal choices, checked against FMT-UNSUP-002 and FMT-PIPE-033 | No output differs | — |
 | 7 | After Q1 | Answer A changes PLAY-009 (intended behavior) | Change doc required; widen lane bug-fix → behavior-change; spec author writes change doc + PLAY-009 amendment, then a fresh skeptic checks the spec diff | `sdd/README.md`, *When a change doc is required* | The one visible change is answered (Q1 = A) | — |
+| 8 | Skeptic 2 | Non-goal wording (generated + syntax error shows PLAY-006) and change-doc wording ('names' → decides which message) | Accept both; route to spec author with the Q2 answer | Wording matches PLAY-006 and observed behavior | Wording only | — |
+| 9 | Skeptic 2 | FMT-PIPE-033 sentence on CLI/Playground naming a carrier skip is loose for generated input | Take in as adjacent wording edit by the spec author | Same decision, same run, a few words | Wording only | — |
 | 2 | Start | GitHub MCP server unavailable in this session | Use `gh api` (REST) for PR and issue reads/writes | Only tool the harness provides | Tooling only | — |
 
 ## Follow-up candidates
@@ -37,4 +40,4 @@
 ## Worklist / next step
 
 - Skeptic done (01-skeptic.md): #1816 output question 1; #1723 proceed with changed goal.
-- Spec author done (02-spec-author.md, 4fcbfdd): change doc Draft, PLAY-009 changed, PLAY-006 clarified. Next: fresh skeptic on spec diff, then test implementer.
+- Spec author done (02-spec-author.md, 4fcbfdd): change doc Draft, PLAY-009 changed, PLAY-006 clarified. Skeptic 2 done (03-skeptic.md): Q2 asked; wording fixes 8, 9. Next after Q2: spec author amendment (Q2 answer, decisions 8, 9, Status Accepted), then test implementer (inputs listed in 03-skeptic).
