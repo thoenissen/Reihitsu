@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2026-11 |
 | Affected requirements | SHARED-MODORDER-001, RH7105-004, RH7106-004 |
 
@@ -14,7 +14,7 @@ The order each rule enforces does not change, and each part of a partial declara
 
 ## Why
 
-An enum, a destructor, a local function, and an accessor each carry a modifier list, the construct both rules name, and both rules skipped them only because their list of declaration kinds left them out. This is the rule's own gap in the sense of [The formatter may do more than the analyzers (P11)](../../README.md#the-formatter-may-do-more-than-the-analyzers-p11), decided as such on thoenissen/Reihitsu#1338: a declaration written `new public enum E` or `async static void L()` reads differently from its neighbours for the same reason a misordered method does.
+An enum, a destructor, a local function, and an accessor each carry a modifier list, and the rule pages state what the two rules check in those terms: RH7105 enforces an order for "declaration modifiers", and RH7106 the keyword order of compound accessibility modifiers, without excluding any declaration. Both rules skipped these four kinds only because their list of declaration kinds left them out. SHARED-MODORDER-001 gives the reason the list exists: a reader compares a declaration's modifier list with the modifier lists around it, so a declaration written `new public enum E`, `async static Task L()`, or `readonly private get` reads differently from its neighbours for the same reason a misordered method does. Checking these kinds makes the rules hold for every declaration whose modifiers C# lets a user write in more than one order, parameters and anonymous functions aside (see *Decisions*).
 
 ## Visible output changes
 
@@ -172,15 +172,21 @@ Rule pages: the description of `documentation/rules/RH7105.md` and of `documenta
 
 ## Decisions
 
+### The maintainer chose to report all four kinds
+
+Asked with the inputs above, the maintainer chose to report and fix the enum, the destructor, the local function, and both accessor cases as shown; a lambda stays unreported; a property and its own accessor are judged and reported separately, so when both are misordered each gets its own diagnostic (the judged-apart example of SHARED-MODORDER-001 shows it with `internal protected int R { get; protected private set; }`); and both rule pages gain the sentence naming the checked declarations. The alternatives offered were to keep today's behavior, and to check enums, destructors, and local functions but not accessors.
+
 ### An accessor's modifiers are judged apart from its property's
 
 The modifiers in front of `get`, `set`, or `init` form their own list; the property's or indexer's modifiers form another. Each list is judged and fixed on its own, so a property and one of its accessors can each carry a diagnostic. C# writes the two lists apart, so neither rule has a reason to compare across them.
 
 ### Parameters and anonymous functions stay out
 
-A parameter's modifiers are not checked: C# fixes the order of several of them (`scoped ref`, `ref readonly`; `ref scoped` reports CS9349 and `readonly ref` reports CS9190), so the RH7105 order would produce code that does not compile, and a parameter is not one of the declarations the rules name. A lambda expression or anonymous method is an expression, not a declaration, so its modifiers (`async static () => …`) are not checked either; under P11 a different construct gets its own rule rather than widening these two. Both are non-goals of `shared/modifier-ordering.md`.
+A parameter's modifiers are not checked: C# fixes the order of several of them (`scoped ref`, `ref readonly`; `ref scoped` reports CS9349 and `readonly ref` reports CS9190), so the RH7105 order would produce code that does not compile, and a parameter is not one of the declarations the rules name. A lambda expression or anonymous method is an expression, not a declaration, so its modifiers (`async static () => …`) are not checked either; a different construct would get its own rule rather than widening these two. Both are non-goals of `shared/modifier-ordering.md`.
 
 ## Alternatives considered
 
 - **Judge an accessor's modifiers together with its property's** — rejected: the two lists stand at different places in the source, and a combined list has no order a fix could write.
 - **Check the modifiers of parameters too** — rejected: the RH7105 order contradicts the order C# requires for several parameter modifiers.
+- **Keep today's behavior** — rejected: the maintainer chose to report all four kinds; `async static` local functions are written in practice, and the rules would keep skipping declarations whose modifiers they name.
+- **Check enums, destructors, and local functions, but not accessors** — rejected: the maintainer chose to report all four kinds; an accessor's modifier list can be misordered like any other.

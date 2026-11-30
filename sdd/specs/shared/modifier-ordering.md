@@ -162,6 +162,8 @@ public class C
     public int A { get; internal {|RH7106:protected|} set; }
 
     internal {|RH7106:protected|} int B { get; private set; }
+
+    internal {|RH7106:protected|} int R { get; protected {|RH7106:private|} set; }
 }
 
 public struct S
@@ -172,7 +174,7 @@ public struct S
 }
 ```
 
-The `set` accessor of `A` is reported while the property's `public` is in order; the property `B` is reported while its `private set` is in order; the same holds for RH7105 on `P` and `Q`.
+The `set` accessor of `A` is reported while the property's `public` is in order; the property `B` is reported while its `private set` is in order; the same holds for RH7105 on `P` and `Q`. The property `R` and its own `set` accessor are both misordered, and each is reported.
 
 ### SHARED-MODORDER-002 — The fix writes the modifiers in its rule's order
 
