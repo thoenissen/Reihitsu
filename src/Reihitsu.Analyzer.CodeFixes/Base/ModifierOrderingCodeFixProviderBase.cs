@@ -7,7 +7,6 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CodeActions;
 using Microsoft.CodeAnalysis.CodeFixes;
 using Microsoft.CodeAnalysis.CSharp;
-using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 using Reihitsu.Core;
 
@@ -83,17 +82,17 @@ public abstract class ModifierOrderingCodeFixProviderBase : ReihitsuCodeFixProvi
     }
 
     /// <summary>
-    /// Creates the member declaration the fix writes: the declaration with its modifiers in order. The guard of
+    /// Creates the declaration the fix writes: the declaration with its modifiers in order. The guard of
     /// RegisterCodeFixesCoreAsync leaves no comment or directive between the modifiers or behind the last of them, so the
     /// rewrite writes each modifier with a single space behind it and leaves the token behind the modifiers as it is
     /// (SHARED-MODORDER-002)
     /// </summary>
-    /// <param name="memberDeclaration">Member declaration</param>
-    /// <param name="updatedDeclaration">The updated member declaration</param>
+    /// <param name="declaration">Declaration: a type or member declaration, a local function, or an accessor</param>
+    /// <param name="updatedDeclaration">The updated declaration</param>
     /// <returns><see langword="true"/> if the modifiers can be written in order; otherwise, <see langword="false"/></returns>
-    private bool TryCreateUpdatedDeclaration(MemberDeclarationSyntax memberDeclaration, out MemberDeclarationSyntax updatedDeclaration)
+    private bool TryCreateUpdatedDeclaration(SyntaxNode declaration, out SyntaxNode updatedDeclaration)
     {
-        var originalModifiers = DeclarationModifierUtilities.GetModifiers(memberDeclaration);
+        var originalModifiers = DeclarationModifierUtilities.GetModifiers(declaration);
 
         if (originalModifiers.Count == 0
             || ModifierOrderingUtilities.TryWriteModifiersInOrder(originalModifiers, originalModifiers[originalModifiers.Count - 1].GetNextToken(), GetUpdatedModifiers(originalModifiers), out var updatedModifiers, out _) == false)
@@ -103,7 +102,7 @@ public abstract class ModifierOrderingCodeFixProviderBase : ReihitsuCodeFixProvi
             return false;
         }
 
-        updatedDeclaration = DeclarationModifierUtilities.WithModifiers(memberDeclaration, updatedModifiers);
+        updatedDeclaration = DeclarationModifierUtilities.WithModifiers(declaration, updatedModifiers);
 
         return true;
     }
@@ -113,10 +112,10 @@ public abstract class ModifierOrderingCodeFixProviderBase : ReihitsuCodeFixProvi
     /// (SHARED-FIX-006)
     /// </summary>
     /// <param name="document">Document</param>
-    /// <param name="memberDeclaration">Declaration</param>
+    /// <param name="declaration">Declaration</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The updated document</returns>
-    private async Task<Document> ApplyCodeFixAsync(Document document, MemberDeclarationSyntax memberDeclaration, CancellationToken cancellationToken)
+    private async Task<Document> ApplyCodeFixAsync(Document document, SyntaxNode declaration, CancellationToken cancellationToken)
     {
         var root = await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
 
@@ -125,12 +124,12 @@ public abstract class ModifierOrderingCodeFixProviderBase : ReihitsuCodeFixProvi
             return document;
         }
 
-        if (TryCreateUpdatedDeclaration(memberDeclaration, out var updatedDeclaration) == false)
+        if (TryCreateUpdatedDeclaration(declaration, out var updatedDeclaration) == false)
         {
             return document;
         }
 
-        return document.WithSyntaxRoot(root.ReplaceNode(memberDeclaration, updatedDeclaration));
+        return document.WithSyntaxRoot(root.ReplaceNode(declaration, updatedDeclaration));
     }
 
     #endregion // Methods
@@ -159,11 +158,13 @@ public abstract class ModifierOrderingCodeFixProviderBase : ReihitsuCodeFixProvi
         {
             foreach (var diagnostic in context.Diagnostics)
             {
-                if (OrderingDeclarationUtilities.TryGetMemberDeclaration(root, diagnostic, out var memberDeclaration)
-                    && ReorderingWouldDropCommentOrDirective(DeclarationModifierUtilities.GetModifiers(memberDeclaration)) == false)
+                // The fix targets the declaration that carries the reported modifier, so an accessor's or a local
+                // function's modifiers are rewritten apart from the declaration that holds it (SHARED-MODORDER-001)
+                if (ModifierOrderingUtilities.TryGetCheckedDeclaration(root, diagnostic, out var declaration)
+                    && ReorderingWouldDropCommentOrDirective(DeclarationModifierUtilities.GetModifiers(declaration)) == false)
                 {
                     context.RegisterCodeFix(CodeAction.Create(_title,
-                                                              token => ApplyCodeFixAsync(context.Document, memberDeclaration, token),
+                                                              token => ApplyCodeFixAsync(context.Document, declaration, token),
                                                               GetType().Name),
                                             diagnostic);
                 }

@@ -4,11 +4,11 @@ Rule [RH2009](rules/RH2009.md) reports a method whose body is harder to follow t
 
 ## What is scored
 
-Every method is scored on its own, and so are constructors, finalizers, operators, conversion operators, local functions, the accessors of properties, indexers, and events, and properties and indexers written with `=>`. The score of a property with `get` and `set` accessors is not a sum: each accessor is scored and reported on its own. Scores are not added up per type, file, or project.
+Every method is scored on its own, and so are constructors, finalizers, operators, conversion operators, local functions, the accessors of properties, indexers, and events, properties and indexers written with `=>`, and the initializers of fields (`const` fields included), properties, and events. Each field of a declaration that declares several, such as `A = …, B = …`, is scored on its own. The score of a property with `get` and `set` accessors is not a sum: each accessor is scored and reported on its own. Scores are not added up per type, file, or project.
 
 The score starts at 0 for every body. The declaration itself — its name, parameters, attributes, and a constructor's `: base(…)` or `: this(…)` call — adds nothing.
 
-Lambdas and anonymous methods are part of the body that contains them. A lambda in a field, property, or event initializer belongs to no method and is not scored.
+Lambdas and anonymous methods are part of the body that contains them. A lambda in the initializer of a field, property, or event is part of that initializer, which is scored like a property written with `=>`. A lambda in a constructor's `: base(…)` or `: this(…)` call belongs to no scored body and is not scored.
 
 ## Three kinds of points
 

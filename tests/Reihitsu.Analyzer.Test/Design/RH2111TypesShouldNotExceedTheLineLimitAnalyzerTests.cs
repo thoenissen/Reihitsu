@@ -202,6 +202,38 @@ public class RH2111TypesShouldNotExceedTheLineLimitAnalyzerTests : AnalyzerTests
     }
 
     /// <summary>
+    /// Verifies the examples of RH0001-009 that a later <c>design</c> section is not merged into the first, so a limit
+    /// only the later section sets keeps the default of 1500 and neither type is reported
+    /// </summary>
+    /// <param name="configuration">Configuration whose later section sets the type limit</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-LIMIT-001")]
+    [Requirement("RH0001-009")]
+    [DataRow("""{ "design": { "maximumMethodLines": 40 }, "design": { "maximumTypeLines": 2 } }""")]
+    [DataRow("""{ "design": { "maximumMethodLines": 40 }, "design": { "maximumTypeLines": 1, "maximumTypeLines": 2 } }""")]
+    public async Task LimitOfLaterDesignSectionDoesNotTakeEffect(string configuration)
+    {
+        await VerifyLines(TwoAndThreeLineTypes.Replace("{|#0:D|}", "D"), configuration);
+    }
+
+    /// <summary>
+    /// Verifies the example of RH0001-009 with a setting repeated inside the first section: its first value, 1, is the
+    /// limit, so both types are reported against it
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-LIMIT-001")]
+    [Requirement("RH0001-009")]
+    public async Task FirstOccurrenceOfRepeatedTypeLimitHoldsTheLimit()
+    {
+        await VerifyLines(TwoAndThreeLineTypes.Replace("class C", "class {|#1:C|}"),
+                          """{ "design": { "maximumTypeLines": 1, "maximumTypeLines": 2 } }""",
+                          LineLimit(0, 3, 1),
+                          LineLimit(1, 2, 1));
+    }
+
+    /// <summary>
     /// Verifies the last example of RH2111-001: without a configuration file, the types of RH2111-002 lie below both
     /// defaults and are not reported
     /// </summary>

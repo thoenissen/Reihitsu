@@ -5,7 +5,7 @@
 | ID prefix | SHARED-LIMIT |
 | Status | Active |
 | Code owners | `ConfiguredLimitUtilities` |
-| Uses | RH0001-001, RH0001-003, RH0001-007 |
+| Uses | RH0001-001, RH0001-003, RH0001-007, RH0001-009 |
 
 This spec covers the rules that measure a declaration, compare the measure with a limit taken from the `design` section of the `reihitsu.json` configuration file, and report the declaration when the measure exceeds the limit: RH2008 and RH2111, which count lines of code (SHARED-LINES), and RH2009, which computes a cognitive complexity. It states when a setting's default applies and how the measure is compared with the limit. Each rule that uses this spec states what it measures, which setting holds its limit — or, for a rule with separate limits for test code, which setting applies to which code — and that setting's default.
 
@@ -19,7 +19,7 @@ This spec covers the rules that measure a declaration, compare the measure with 
 
 ### SHARED-LIMIT-001 — A setting without a valid value keeps its default
 
-A rule MUST take the limit from its setting when the setting has a valid value (RH0001-007), and MUST use the setting's default value whenever it has none: when there is no configuration file (RH0001-001), when the file holds no `design` section or the section does not hold the setting, when RH0001 reports a problem with the setting's value (RH0001-007), when the file is empty or cannot be parsed (RH0001-003), and when it cannot be read. A problem RH0001 reports elsewhere in the configuration file MUST NOT keep a valid setting from taking effect.
+A rule MUST take the limit from its setting when the setting has a valid value (RH0001-007), and MUST use the setting's default value whenever it has none: when there is no configuration file (RH0001-001), when the file holds no `design` section or the section does not hold the setting, when RH0001 reports a problem with the setting's value (RH0001-007), when the file is empty or cannot be parsed (RH0001-003), and when it cannot be read. A problem RH0001 reports elsewhere in the configuration file MUST NOT keep a valid setting from taking effect. When the setting or its section is written more than once, the setting's value is the one of its first occurrence in the first `design` section (RH0001-009); a later occurrence, which RH0001 reports as appearing more than once, is a problem elsewhere.
 
 Why: A setting without a valid value has nothing the rule could trust, so the rule keeps to the documented default rather than going silent, and RH0001 reports the setting or the file. A problem in another section or another setting does not change the value of a valid setting.
 
@@ -37,7 +37,7 @@ class C
 }
 ```
 
-is reported with `{ "design": { "maximumMethodLines": 2 } }`, and with `{ "design": { "maximumMethodLines": 2 }, "formatting": 1 }`, although RH0001 reports the unknown section `formatting`. Without a `reihitsu.json`, with `{ "design": { } }`, with `{ "design": { "maximumMethodLines": 0 } }`, with `{ "design": { "maximumMethodLines": "2" } }`, with an empty `reihitsu.json`, and with `{ } junk`, the default of 60 lines applies and `N` is not reported.
+is reported with `{ "design": { "maximumMethodLines": 2 } }`, and with `{ "design": { "maximumMethodLines": 2 }, "formatting": 1 }`, although RH0001 reports the unknown section `formatting`. Without a `reihitsu.json`, with `{ "design": { } }`, with `{ "design": { "maximumMethodLines": 0 } }`, with `{ "design": { "maximumMethodLines": "2" } }`, with an empty `reihitsu.json`, and with `{ } junk`, the default of 60 lines applies and `N` is not reported. With `{ "design": { "maximumMethodLines": 2, "maximumMethodLines": 0 } }` and with `{ "design": { "maximumMethodLines": 2 }, "design": { "maximumMethodLines": 80 } }`, `N` is reported against the limit 2; with `{ "design": { "maximumMethodLines": 0, "maximumMethodLines": 2 } }`, the default of 60 lines applies and `N` is not reported.
 
 ### SHARED-LIMIT-002 — A declaration is reported when its measure is greater than its limit
 
