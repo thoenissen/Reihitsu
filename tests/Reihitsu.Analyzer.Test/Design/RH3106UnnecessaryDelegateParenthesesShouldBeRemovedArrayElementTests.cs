@@ -1790,6 +1790,720 @@ public class RH3106UnnecessaryDelegateParenthesesShouldBeRemovedArrayElementTest
         await Verify(testCode, fixedCode);
     }
 
+    /// <summary>
+    /// Verifies an empty parameter list of an anonymous method in a branch of a conditional expression whose other
+    /// branch is of type <c>Action</c>, as an element of an implicitly typed array creation whose other element is of
+    /// type <see langword="object"/>, is reported and removed, because the other branch gives the anonymous method the
+    /// delegate type <c>Action</c>, whatever the array's element type
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3106-001")]
+    [Requirement("RH3106-003")]
+    public async Task AnonymousMethodInAConditionalWithADelegateTypedOtherBranchInAnImplicitlyTypedArrayWithAnObjectElementIsReportedAndFixed()
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    void M(bool b, Action s)
+                                    {
+                                        var x = new[] { b ? delegate {|RH3106:()|} { } : s, new object() };
+                                    }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     void M(bool b, Action s)
+                                     {
+                                         var x = new[] { b ? delegate { } : s, new object() };
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies an empty parameter list of an anonymous method in a branch of a conditional expression whose other
+    /// branch is of type <c>Action</c>, as an element of an implicitly typed array creation whose other element is of
+    /// type <see cref="System.Delegate"/>, is reported and removed, because the other branch gives the anonymous method
+    /// the delegate type <c>Action</c>, whatever the array's element type
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3106-001")]
+    [Requirement("RH3106-003")]
+    public async Task AnonymousMethodInAConditionalWithADelegateTypedOtherBranchInAnImplicitlyTypedArrayWithADelegateElementIsReportedAndFixed()
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    void M(bool b, Action s, Delegate d)
+                                    {
+                                        var x = new[] { b ? delegate {|RH3106:()|} { } : s, d };
+                                    }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     void M(bool b, Action s, Delegate d)
+                                     {
+                                         var x = new[] { b ? delegate { } : s, d };
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies an empty parameter list of an anonymous method in a branch of a conditional expression whose other
+    /// branch is of type <c>Action</c>, as an element of an implicitly typed array creation whose other element is of
+    /// the interface type <see cref="System.ICloneable"/>, is reported and removed, because the other branch gives the
+    /// anonymous method the delegate type <c>Action</c>, whatever the array's element type
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3106-001")]
+    [Requirement("RH3106-003")]
+    public async Task AnonymousMethodInAConditionalWithADelegateTypedOtherBranchInAnImplicitlyTypedArrayWithAnInterfaceElementIsReportedAndFixed()
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    void M(bool b, Action s, ICloneable k)
+                                    {
+                                        var x = new[] { b ? delegate {|RH3106:()|} { } : s, k };
+                                    }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     void M(bool b, Action s, ICloneable k)
+                                     {
+                                         var x = new[] { b ? delegate { } : s, k };
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies an empty parameter list of an anonymous method in a branch of a parenthesized conditional expression
+    /// whose other branch is of type <c>Action</c>, as an element of an implicitly typed array creation whose other
+    /// element is of type <see langword="object"/>, is reported and removed, because the other branch gives the
+    /// anonymous method the delegate type <c>Action</c>, whatever the array's element type
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3106-001")]
+    [Requirement("RH3106-003")]
+    public async Task AnonymousMethodInAParenthesizedConditionalWithADelegateTypedOtherBranchInAnImplicitlyTypedArrayWithAnObjectElementIsReportedAndFixed()
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    void M(bool b, Action s)
+                                    {
+                                        var x = new[] { (b ? delegate {|RH3106:()|} { } : s), new object() };
+                                    }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     void M(bool b, Action s)
+                                     {
+                                         var x = new[] { (b ? delegate { } : s), new object() };
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies an empty parameter list of an anonymous method in a branch of a conditional expression whose other
+    /// branch is of type <c>Action</c>, as an element of an implicitly typed array creation of <see langword="object"/>
+    /// elements whose element initializes a local of type <see langword="object"/>, is reported and removed, because
+    /// the other branch gives the anonymous method the delegate type <c>Action</c>, whatever the array's element type
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3106-001")]
+    [Requirement("RH3106-003")]
+    public async Task AnonymousMethodInAConditionalWithADelegateTypedOtherBranchInAnImplicitlyTypedArrayWhoseElementInitializesAnObjectLocalIsReportedAndFixed()
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    void M(bool b, Action s)
+                                    {
+                                        object o = new[] { b ? delegate {|RH3106:()|} { } : s, new object() }[0];
+                                    }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     void M(bool b, Action s)
+                                     {
+                                         object o = new[] { b ? delegate { } : s, new object() }[0];
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies an empty parameter list of an anonymous method in a branch of a conditional expression whose other
+    /// branch is of type <c>Action</c>, as the only element of an implicitly typed array creation, is reported and
+    /// removed, because the other branch gives the anonymous method the delegate type <c>Action</c>, whatever the
+    /// array's element type
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3106-001")]
+    [Requirement("RH3106-003")]
+    public async Task AnonymousMethodInAConditionalWithADelegateTypedOtherBranchInAnImplicitlyTypedArrayOfOneElementIsReportedAndFixed()
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    void M(bool b, Action s)
+                                    {
+                                        var x = new[] { b ? delegate {|RH3106:()|} { } : s };
+                                    }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     void M(bool b, Action s)
+                                     {
+                                         var x = new[] { b ? delegate { } : s };
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies an empty parameter list of an anonymous method in an arm of a switch expression whose other arm is of
+    /// type <c>Action</c>, as an element of an implicitly typed array creation whose other element is of type <see
+    /// langword="object"/>, is reported and removed, because the other arm gives the anonymous method the delegate type
+    /// <c>Action</c>, whatever the array's element type
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3106-001")]
+    [Requirement("RH3106-003")]
+    public async Task AnonymousMethodInASwitchArmWithADelegateTypedOtherArmInAnImplicitlyTypedArrayWithAnObjectElementIsReportedAndFixed()
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    void M(int i, Action s)
+                                    {
+                                        var x = new[] { i switch { 0 => delegate {|RH3106:()|} { }, _ => s }, new object() };
+                                    }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     void M(int i, Action s)
+                                     {
+                                         var x = new[] { i switch { 0 => delegate { }, _ => s }, new object() };
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies an empty parameter list of an anonymous method in an arm of a switch expression whose other arm is of
+    /// type <c>Action</c>, as an element of an implicitly typed array creation whose other element is of type <see
+    /// cref="System.Delegate"/>, is reported and removed, because the other arm gives the anonymous method the delegate
+    /// type <c>Action</c>, whatever the array's element type
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3106-001")]
+    [Requirement("RH3106-003")]
+    public async Task AnonymousMethodInASwitchArmWithADelegateTypedOtherArmInAnImplicitlyTypedArrayWithADelegateElementIsReportedAndFixed()
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    void M(int i, Action s, Delegate d)
+                                    {
+                                        var x = new[] { i switch { 0 => delegate {|RH3106:()|} { }, _ => s }, d };
+                                    }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     void M(int i, Action s, Delegate d)
+                                     {
+                                         var x = new[] { i switch { 0 => delegate { }, _ => s }, d };
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies an empty parameter list of an anonymous method in an arm of a switch expression whose other arm is of
+    /// type <c>Action</c>, as the only element of an implicitly typed array creation, is reported and removed, because
+    /// the other arm gives the anonymous method the delegate type <c>Action</c>, whatever the array's element type
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3106-001")]
+    [Requirement("RH3106-003")]
+    public async Task AnonymousMethodInASwitchArmWithADelegateTypedOtherArmInAnImplicitlyTypedArrayOfOneElementIsReportedAndFixed()
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    void M(int i, Action s)
+                                    {
+                                        var x = new[] { i switch { 0 => delegate {|RH3106:()|} { }, _ => s } };
+                                    }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     void M(int i, Action s)
+                                     {
+                                         var x = new[] { i switch { 0 => delegate { }, _ => s } };
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies an empty parameter list of an anonymous method in the expression body of a lambda that declares the
+    /// return type <c>Action</c>, as an element of an implicitly typed array creation whose other element is of type
+    /// <see langword="object"/>, is reported and removed, because the lambda's declared return type gives the anonymous
+    /// method the delegate type <c>Action</c> as its target, whatever the array's element type
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3106-001")]
+    [Requirement("RH3106-003")]
+    public async Task AnonymousMethodReturnedByALambdaWithADeclaredReturnTypeInAnImplicitlyTypedArrayWithAnObjectElementIsReportedAndFixed()
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    void M()
+                                    {
+                                        var x = new[] { Action () => delegate {|RH3106:()|} { }, new object() };
+                                    }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     void M()
+                                     {
+                                         var x = new[] { Action () => delegate { }, new object() };
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies an empty parameter list of an anonymous method in the expression body of a lambda that declares the
+    /// return type <c>Action</c>, as an element of an implicitly typed array creation whose other element is of type
+    /// <see cref="System.Delegate"/>, is reported and removed, because the lambda's declared return type gives the
+    /// anonymous method the delegate type <c>Action</c> as its target, whatever the array's element type
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3106-001")]
+    [Requirement("RH3106-003")]
+    public async Task AnonymousMethodReturnedByALambdaWithADeclaredReturnTypeInAnImplicitlyTypedArrayWithADelegateElementIsReportedAndFixed()
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    void M(Delegate d)
+                                    {
+                                        var x = new[] { Action () => delegate {|RH3106:()|} { }, d };
+                                    }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     void M(Delegate d)
+                                     {
+                                         var x = new[] { Action () => delegate { }, d };
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies an empty parameter list of an anonymous method in a <see langword="return"/> statement of a
+    /// block-bodied lambda that declares the return type <c>Action</c>, as an element of an implicitly typed array
+    /// creation whose other element is of type <see langword="object"/>, is reported and removed, because the lambda's
+    /// declared return type gives the anonymous method the delegate type <c>Action</c> as its target, whatever the
+    /// array's element type
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3106-001")]
+    [Requirement("RH3106-003")]
+    public async Task AnonymousMethodReturnedByABlockBodiedLambdaWithADeclaredReturnTypeInAnImplicitlyTypedArrayWithAnObjectElementIsReportedAndFixed()
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    void M()
+                                    {
+                                        var x = new[] { Action () => { return delegate {|RH3106:()|} { }; }, new object() };
+                                    }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     void M()
+                                     {
+                                         var x = new[] { Action () => { return delegate { }; }, new object() };
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies an empty parameter list of an anonymous method in a <see langword="return"/> statement of a lambda
+    /// whose other <see langword="return"/> statement returns a value of type <c>Action</c>, as an element of an
+    /// implicitly typed array creation whose other element is of type <see langword="object"/>, is reported and
+    /// removed, because the other <see langword="return"/> statement gives the lambda the return type <c>Action</c>,
+    /// the anonymous method's target, whatever the array's element type
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3106-001")]
+    [Requirement("RH3106-003")]
+    public async Task AnonymousMethodReturnedByALambdaWithADelegateTypedOtherReturnInAnImplicitlyTypedArrayWithAnObjectElementIsReportedAndFixed()
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    void M(bool b, Action s)
+                                    {
+                                        var x = new[] { () => { if (b) { return s; } return delegate {|RH3106:()|} { }; }, new object() };
+                                    }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     void M(bool b, Action s)
+                                     {
+                                         var x = new[] { () => { if (b) { return s; } return delegate { }; }, new object() };
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies an empty parameter list of an anonymous method in a <see langword="return"/> statement of a lambda
+    /// whose other <see langword="return"/> statement returns a value of type <c>Action</c>, as an element of an
+    /// implicitly typed array creation whose other element is of type <see cref="System.Delegate"/>, is reported and
+    /// removed, because the other <see langword="return"/> statement gives the lambda the return type <c>Action</c>,
+    /// the anonymous method's target, whatever the array's element type
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3106-001")]
+    [Requirement("RH3106-003")]
+    public async Task AnonymousMethodReturnedByALambdaWithADelegateTypedOtherReturnInAnImplicitlyTypedArrayWithADelegateElementIsReportedAndFixed()
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    void M(bool b, Action s, Delegate d)
+                                    {
+                                        var x = new[] { () => { if (b) { return s; } return delegate {|RH3106:()|} { }; }, d };
+                                    }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     void M(bool b, Action s, Delegate d)
+                                     {
+                                         var x = new[] { () => { if (b) { return s; } return delegate { }; }, d };
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies an empty parameter list of an anonymous method in a branch of a conditional expression whose other
+    /// branch is of type <c>Action</c>, as the expression body of a lambda that is an element of an implicitly typed
+    /// array creation whose other element is of type <see langword="object"/>, is reported and removed, because the
+    /// other branch gives the anonymous method the delegate type <c>Action</c>, whatever the array's element type
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3106-001")]
+    [Requirement("RH3106-003")]
+    public async Task AnonymousMethodInAConditionalReturnedByALambdaInAnImplicitlyTypedArrayWithAnObjectElementIsReportedAndFixed()
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    void M(bool b, Action s)
+                                    {
+                                        var x = new[] { () => b ? delegate {|RH3106:()|} { } : s, new object() };
+                                    }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     void M(bool b, Action s)
+                                     {
+                                         var x = new[] { () => b ? delegate { } : s, new object() };
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies an anonymous method in a branch of a conditional expression whose other branch is <see
+    /// langword="null"/>, as an element of an implicitly typed array creation whose other element is of type <see
+    /// langword="object"/>, is not reported, because nothing around it gives it a delegate type
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3106-003")]
+    public async Task AnonymousMethodInAConditionalWithANullOtherBranchInAnImplicitlyTypedArrayWithAnObjectElementIsNotReported()
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    void M(bool b)
+                                    {
+                                        var x = new[] { b ? delegate () { } : null, new object() };
+                                    }
+                                }
+                                """;
+
+        await Verify(testCode);
+    }
+
+    /// <summary>
+    /// Verifies an anonymous method in the only arm of a switch expression, as an element of an implicitly typed array
+    /// creation whose other element is of type <see langword="object"/>, is not reported, because nothing around it
+    /// gives it a delegate type
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3106-003")]
+    public async Task AnonymousMethodInTheOnlySwitchArmInAnImplicitlyTypedArrayWithAnObjectElementIsNotReported()
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    void M(int i)
+                                    {
+                                        var x = new[] { i switch { _ => delegate () { } }, new object() };
+                                    }
+                                }
+                                """;
+
+        await Verify(testCode);
+    }
+
+    /// <summary>
+    /// Verifies an anonymous method in the expression body of a lambda that declares no return type, as an element of
+    /// an implicitly typed array creation whose other element is of type <see langword="object"/>, is not reported,
+    /// because nothing around it gives it a delegate type
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3106-003")]
+    public async Task AnonymousMethodReturnedByALambdaWithoutADeclaredReturnTypeInAnImplicitlyTypedArrayWithAnObjectElementIsNotReported()
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    void M()
+                                    {
+                                        var x = new[] { () => delegate () { }, new object() };
+                                    }
+                                }
+                                """;
+
+        await Verify(testCode);
+    }
+
+    /// <summary>
+    /// Verifies an anonymous method in a <see langword="return"/> statement of a lambda whose other <see
+    /// langword="return"/> statement returns <see langword="null"/>, as an element of an implicitly typed array
+    /// creation whose other element is of type <see langword="object"/>, is not reported, because nothing around it
+    /// gives it a delegate type
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3106-003")]
+    public async Task AnonymousMethodReturnedByALambdaWithANullOtherReturnInAnImplicitlyTypedArrayWithAnObjectElementIsNotReported()
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    void M(bool b)
+                                    {
+                                        var x = new[] { () => { if (b) { return null; } return delegate () { }; }, new object() };
+                                    }
+                                }
+                                """;
+
+        await Verify(testCode);
+    }
+
+    /// <summary>
+    /// Verifies an anonymous method in the expression body of a lambda in a branch of a conditional expression whose
+    /// other branch is of type <c>Func&lt;Action&gt;</c>, as an element of an implicitly typed array creation whose
+    /// other element is of type <see langword="object"/>, is not reported, because nothing around it gives it a
+    /// delegate type
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3106-003")]
+    public async Task AnonymousMethodReturnedByALambdaInAConditionalWithAFuncTypedOtherBranchInAnImplicitlyTypedArrayWithAnObjectElementIsNotReported()
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    void M(bool b, Func<Action> fs)
+                                    {
+                                        var x = new[] { b ? () => delegate () { } : fs, new object() };
+                                    }
+                                }
+                                """;
+
+        await Verify(testCode);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase
