@@ -20,6 +20,7 @@
 | 3 | Skeptic | Extend the "judged apart" example with a property and its own accessor both misordered | Yes | Lets a test pin the stated case directly | Spec example; the output it shows is part of question 1 | — |
 | 4 | Skeptic | Architecture finding: the set of checked declarations is stated in RH7105 `Initialize`, RH7106 `Initialize`, and `OrderingDeclarationUtilities.TryGetMemberDeclaration` (shared with RH2004/RH7107), already drifted | Change the structure in this run: one statement of the declarations the two modifier-ordering rules check, used by both analyzers and by their fix's target lookup; the RH2004/RH7107 lookup keeps its behavior. Escalation 9 if it exceeds ~100 production lines or needs a new type | A narrow fix would widen three copies again (a second statement of the rule); within the components the run changes; not a rare class | Internal structure; RH2004/RH7107 outputs stay | — |
 | 5 | Skeptic | Issue's `Decision` section (P11) as premise | Dropped as premise; the change stands on its merits and on the maintainer's answer to question 1 | Agent-filed goal; formatter does not reorder modifiers | Nothing by itself; the outputs are question 1 | — |
+| 6 | Spec author (03) | The lead's question 1 showed `static public int Q { readonly private get ... }` in a struct, which does not compile (CS8657) | No re-ask: answer A's meaning (property and accessor judged and reported separately) holds; spec/change doc use the compiling `internal protected int R { get; protected private set; }` (RH7106 on both). No test uses the static/readonly shape. Tell the maintainer in the next message | The non-compiling shape cannot occur; every other output in A is unchanged | Covered by answer A ("reported separately") | 082fd0c |
 
 ## Follow-up candidates
 
@@ -31,4 +32,5 @@
 - Repair rounds: 0
 - Last step: skeptic done (13dc6ca), verdict output question. Output question 1 (skeptic's, 02-skeptic.md) asked to the maintainer.
 - Q1 answered A.
-- Next: spawn a fresh spec author: decisions 2, 3, the answer into change doc `Decisions`, Status Accepted. Then test implementer (with decision 4 noted for the implementer).
+- Spec author amendment done (082fd0c), change doc Accepted.
+- Next: test implementer (04).
