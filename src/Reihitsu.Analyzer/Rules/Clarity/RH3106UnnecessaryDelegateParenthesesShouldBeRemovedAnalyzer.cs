@@ -63,7 +63,7 @@ public class RH3106UnnecessaryDelegateParenthesesShouldBeRemovedAnalyzer : Empty
     /// <returns><see langword="true"/> if the anonymous method takes its natural type</returns>
     private static bool TakesNaturalType(AnonymousMethodExpressionSyntax node, SemanticModel semanticModel, CancellationToken cancellationToken)
     {
-        if (TakesNaturalTypeInImplicitlyTypedArray(node, semanticModel, cancellationToken))
+        if (TakesNaturalTypeInImplicitlyTypedArray(node, semanticModel))
         {
             return true;
         }
@@ -96,9 +96,8 @@ public class RH3106UnnecessaryDelegateParenthesesShouldBeRemovedAnalyzer : Empty
     /// </summary>
     /// <param name="node">Anonymous method</param>
     /// <param name="semanticModel">Semantic model</param>
-    /// <param name="cancellationToken">Cancellation token</param>
     /// <returns><see langword="true"/> if the anonymous method is such an element and the array keeps no delegate element type without its parameter list</returns>
-    private static bool TakesNaturalTypeInImplicitlyTypedArray(AnonymousMethodExpressionSyntax node, SemanticModel semanticModel, CancellationToken cancellationToken)
+    private static bool TakesNaturalTypeInImplicitlyTypedArray(AnonymousMethodExpressionSyntax node, SemanticModel semanticModel)
     {
         var arrayCreation = GetImplicitlyTypedArrayCreation(node);
 
