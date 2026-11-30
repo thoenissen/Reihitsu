@@ -1,0 +1,32 @@
+# Lead — rh3106-array-elements
+
+- Issue: thoenissen/Reihitsu#1602 — RH3106: array elements are decided by the target their value reaches. Label `agent-filed`: its goals are proposals.
+- Slug: `rh3106-array-elements`
+- Branch: `claude/nice-hamilton-56juhl` (designated by the session). Draft PR: thoenissen/Reihitsu#2041.
+- Base: `origin/main` at `2857c20`.
+- Lane: **behavior change**. Reason: the issue asks for changed analyzer behavior (which anonymous methods in implicitly typed array creations RH3106 reports), removing the deliberate gap that RH3106-003 records; that changes a requirement and production code. Roles: spec author → skeptic → test implementer → implementer → cleaner → spec checker → auditor → validator; issue manager before publishing if follow-up candidates exist. None skipped.
+- GitHub access: the GitHub MCP tools are not available in this session. Roles read the issue with `gh api repos/thoenissen/Reihitsu/issues/1602` and `gh api repos/thoenissen/Reihitsu/issues/1602/comments` (read-only).
+
+## Clarifications on the issue (summarized)
+
+- The single issue comment (2026-11-28, under the maintainer's account, headed as a maintainer decision from 1.7.0 planning, but carrying the agent footer — so by `sdd/policy.md`, *Issue intake*, it is treated as agent text, a proposal) narrows the issue: an anonymous method that is an element of an implicitly typed array creation, none of whose other elements gives a delegate type, is never reported, because without its parentheses the array has no element type (CS0826). Example: `new[] { delegate () { } }[0]();` is no longer reported. The original goal "delegate-typed ones are reported and fixed" is dropped. The run is a run of its own.
+- Because the comment is a proposal, the visible output change it implies (diagnostics that are reported today stop being reported) goes to the maintainer with the change doc's visible output changes before the test implementer.
+
+## Maintainer answers
+
+(none yet)
+
+## Decisions taken
+
+| # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
+|---|---|---|---|---|---|---|
+| 1 | Start | The issue comment reads as a maintainer decision but carries the agent footer | Treat it as the run's working target (a proposal); confirm the resulting visible change in the output-question batch before tests | `sdd/policy.md`, *Issue intake*: a comment with the agent footer is agent text | The visible change is asked, not decided here | – |
+
+## Follow-up candidates
+
+(none yet)
+
+## Worklist / next step
+
+- Claim done (empty commit, draft PR thoenissen/Reihitsu#2041), `scripts/prepare.sh` passed.
+- Next: spec author.
