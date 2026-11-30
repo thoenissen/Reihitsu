@@ -41,7 +41,7 @@ None: neither issue has comments.
 
 ## Follow-up candidates
 
-(none yet)
+- No rule reports a misaligned empty or member-setting initializer assigned inside an object initializer (today and after the change) — 03-spec-author.md
 
 ## Audited SHA
 
@@ -52,4 +52,5 @@ None: neither issue has comments.
 - Done: spec author (01, 89aabad): #2023 spec written (FMT-BREAK-016 names itself the owner of the `=`/`{` gap, FMT-BREAK-021 defers; new example); #2025 no spec change. Lane check: confirmed. Pushed.
 - Done: skeptic (02, 1de5019): both proceed; #2023 premise corrected (join split in two halves); one output question (shape) on empty/object initializer assigned to a member.
 - Output question 1 answered: B. Lane widened to behavior-change.
-- Next: fresh spec author (03): change doc + spec diff for answer B; then fresh skeptic (04); then the next output batch; then test implementer.
+- Done: spec author 03 (5cd6bd9): change doc `sdd/changes/2026-11/assigned-initializer-brace-joins.md` (Draft), FMT-BREAK-016/021, FMT-INDENT-023, RH5304 wording. Output questions raised: RH5111 reporting (open), brace written below `=` and index target (boundary checks). Lane check behavior-change: confirmed. Pushed.
+- Next: fresh skeptic 04 running; then one batch: change doc's visible output changes + 03's questions 1-3 + skeptic's; then test implementer.
