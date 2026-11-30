@@ -1,7 +1,6 @@
 ﻿using System.Threading;
 using System.Threading.Tasks;
 
-using Microsoft.CodeAnalysis.Testing;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using Reihitsu.Analyzer.CodeFixes.Rules.Design;
@@ -86,7 +85,7 @@ public class CodeFixInteractionTests
                                {
                                    TestCode = PublicField,
                                    FixedCode = RemoveMarkup(PrivateField, RH4106PrivateFieldCasingAnalyzer.DiagnosticId),
-                                   ReferenceAssemblies = ReferenceAssemblies.Net.Net90
+                                   ReferenceAssemblies = TestReferenceAssemblies.Value
                                };
 
         await accessibilityFix.RunAsync(CancellationToken.None);
@@ -95,7 +94,7 @@ public class CodeFixInteractionTests
                         {
                             TestCode = PrivateField,
                             FixedCode = RenamedPrivateField,
-                            ReferenceAssemblies = ReferenceAssemblies.Net.Net90
+                            ReferenceAssemblies = TestReferenceAssemblies.Value
                         };
 
         await namingFix.RunAsync(CancellationToken.None);
@@ -103,7 +102,7 @@ public class CodeFixInteractionTests
         var accessibilityCheck = new CSharpAnalyzerVerifierTest<RH2005FieldsMustBePrivateAnalyzer>
                                  {
                                      TestCode = RenamedPrivateField,
-                                     ReferenceAssemblies = ReferenceAssemblies.Net.Net90
+                                     ReferenceAssemblies = TestReferenceAssemblies.Value
                                  };
 
         await accessibilityCheck.RunAsync(CancellationToken.None);

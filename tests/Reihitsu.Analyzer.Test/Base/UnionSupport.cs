@@ -6,10 +6,9 @@ using Microsoft.CodeAnalysis;
 namespace Reihitsu.Analyzer.Test.Base;
 
 /// <summary>
-/// Lets a test project compile C# union declarations. The analyzer tests compile against the .NET 9 reference
-/// assemblies, which lack the runtime support types the compiler requires for a union (CS0518, CS0656). This class
-/// declares those types in a referenced assembly, so a union compiles without any diagnostic, and the declarations stay
-/// outside the test's own source, where no rule reports them
+/// Declares the runtime support types of a C# union declaration, <c>IUnion</c> and <c>UnionAttribute</c>, in an assembly
+/// a test can reference, outside the test's own source, where no rule reports them. The .NET 11 reference assemblies the
+/// analyzer tests compile against declare both types themselves, so a union compiles without this reference as well
 /// </summary>
 internal static class UnionSupport
 {
