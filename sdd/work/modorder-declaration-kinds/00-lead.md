@@ -24,6 +24,7 @@
 | 7 | Implementer (05) | Core public API widened (`CheckedDeclarationKinds`, `IsCheckedDeclaration`, `TryGetCheckedDeclaration`; modifier helpers take `SyntaxNode`) | Accept | Carries out decision 4; ~29 net production lines, no new type, below escalation 9 | No assembly is a library; API is internal | 85b8504 |
 | 8 | Implementer (05) | `OrderingDeclarationUtilities.TryGetMemberDeclaration` has no production caller left; only a Core test calls it; differs from before only for extension blocks (no modifiers, no rule reaches them) | Keep it, pointed at the shared list | Removing it costs a test change and another implementer pass for no behavior gain; the extension-block difference is unreachable | No caller reaches it | 85b8504 |
 | 9 | Implementer (05) | add/remove accessor kinds in the checked list | Accept | SHARED-MODORDER-001 says "every accessor declaration"; modifiers there are CS1609, so compiling code is unaffected | No compiling input changes | 85b8504 |
+| 10 | Auditor (08) | Hint: `TryGetMemberDeclaration` doc summary wrong for a local function in top-level statements | Fix the comment (cleaner), prove text-only against cecac95, no second audit | Inaccurate doc comment the run wrote | Comment only | — |
 
 ## Follow-up candidates
 
@@ -31,7 +32,7 @@
 
 ## State
 
-- Audited SHA: —
+- Audited SHA: cecac95 (base 2857c20), auditor passed (0b31e36)
 - Repair rounds: 0
 - Last step: skeptic done (13dc6ca), verdict output question. Output question 1 (skeptic's, 02-skeptic.md) asked to the maintainer.
 - Q1 answered A.
@@ -41,4 +42,5 @@
 - Cleaner done (69d8252): clean, no changes.
 - Spec checker done (d6eac3c): consistent, no findings.
 - Merged origin/main (7bc73b5, clean; one test file auto-merged), Release build green, RH7105/RH7106 tests 179/179.
-- Next: auditor (08).
+- Auditor passed, no findings. Hint: `TryGetMemberDeclaration` summary wrongly says a local function in top-level statements resolves to a holding member — routed to the cleaner as a comment fix (decision 10), proved with verify-text-only.
+- Next: cleaner comment fix (09), then validator (10).
