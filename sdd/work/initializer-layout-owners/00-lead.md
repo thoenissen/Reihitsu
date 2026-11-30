@@ -37,11 +37,13 @@ None: neither issue has comments.
 | 8 | Skeptic | Architecture findings (#2023 two owners of the join; #2025 two owners of the complex element brace) | Change the structure in this run | They are the issues' own purpose, within the components the run changes, no new type, well under 100 lines | Same output | – |
 | 9 | Output questions | Lane after answer B (a visible output change) | Widen bug-fix → behavior-change; spec author writes a change doc with the visible output changes (answer B as decided, any further neighbours as new output questions), then a fresh skeptic against spec diff and change doc, then the remaining output questions | `lanes.md`: production with a change doc is behavior-change | – (lane) | – |
 | 10 | Output questions | Continue or spawn the spec author for answer B | Spawn fresh | Its cache is cold and the follow-up is a new area (change doc, wider spec diff), not a small correction | – | – |
+| 11 | Skeptic 04 | Internal choices 1–4 of 04 | Take all four: keep the assigned-collection-initializer root fact and FMT-PIPE-024 row; remove the dead "brace starts its line → member column" branch in `ObjectInitializerContributor`; leave the non-compiling `new L { 1, X = { 2 } }` out of the spec; add the dictionary initializer to FMT-BREAK-016's list if batch question 1 is answered A | Skeptic 04 recommendations; no output difference | Same output | – |
+| 12 | Output batch | Spec author 03's question 2 (brace written below `=`) | Asked as a boundary check of answer B (question 3 of the batch) | The maintainer's input for B was written on one line; a case the answer does not name is a new question | – | – |
 | 1 | Start | GitHub access: the session has no GitHub MCP server; only `gh api` (REST) is available | Read and write issues/PR through `gh api` | The environment provides no other path | Tooling only | – |
 
 ## Follow-up candidates
 
-- No rule reports a misaligned empty or member-setting initializer assigned inside an object initializer (today and after the change) — 03-spec-author.md
+- (extended by 04-skeptic.md: also the misaligned dictionary initializer) No rule reports a misaligned empty or member-setting initializer assigned inside an object initializer (today and after the change) — 03-spec-author.md
 
 ## Audited SHA
 
@@ -53,4 +55,6 @@ None: neither issue has comments.
 - Done: skeptic (02, 1de5019): both proceed; #2023 premise corrected (join split in two halves); one output question (shape) on empty/object initializer assigned to a member.
 - Output question 1 answered: B. Lane widened to behavior-change.
 - Done: spec author 03 (5cd6bd9): change doc `sdd/changes/2026-11/assigned-initializer-brace-joins.md` (Draft), FMT-BREAK-016/021, FMT-INDENT-023, RH5304 wording. Output questions raised: RH5111 reporting (open), brace written below `=` and index target (boundary checks). Lane check behavior-change: confirmed. Pushed.
-- Next: fresh skeptic 04 running; then one batch: change doc's visible output changes + 03's questions 1-3 + skeptic's; then test implementer.
+- Done: skeptic 04 (72c6b9b): #2023 one new output question (dictionary initializer / index target); #2025 proceed. Pushed.
+- Open: output batch 2 sent to the maintainer: 1 dictionary/index target (04 Q1), 2 RH5111 report (03 Q1 / 04 Q2), 3 brace written below `=` (03 Q2), 4 changed code-fix results of the change doc (confirmation). Waiting.
+- Next after answers: route to a fresh spec author (change doc Decisions + spec/rule page/RH5111 spec per answers, Status Accepted), then test implementer.
