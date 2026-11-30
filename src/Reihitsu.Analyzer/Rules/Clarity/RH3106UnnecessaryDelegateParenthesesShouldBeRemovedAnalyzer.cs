@@ -93,8 +93,8 @@ public class RH3106UnnecessaryDelegateParenthesesShouldBeRemovedAnalyzer : Empty
     /// bound alone without the anonymous method's parameter list, has no delegate type; and the array creation, bound
     /// alone without the list, has no delegate type as its element type. An element that keeps a delegate type without
     /// the list got it from a conditional's other branch, a switch expression's other arm, or the declared or other
-    /// returned type of a lambda between it and the anonymous method, which is the anonymous method's target whatever
-    /// element type the array takes, so the code around the anonymous method decides it as anywhere else. An implicitly
+    /// returned type of an anonymous function between it and the anonymous method, which is the anonymous method's
+    /// target whatever element type the array takes, so the code around the anonymous method decides it as anywhere else. An implicitly
     /// typed array takes its element type from its elements alone, never from the code that uses it, so without a
     /// delegate type from its other elements the array keeps no element type, or no delegate type, once the list is
     /// gone, wherever the array creation or a value taken from it stands
