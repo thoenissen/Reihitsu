@@ -67,5 +67,6 @@ None: neither issue has comments.
 - Done: test implementer 06 (tests ea3f814, handover 65df833): formatter 12/7774 and analyzer 14/12893 fail as expected; #2025 cells pass today.
 - Done: implementer 07 (7b580b3, handover 005d284): all tests pass; src +101/-128, no new type.
 - Done: cleaner 08: clean (0 formatted, 0 warnings).
-- Next: spec checker 09 running; then merge main, build, auditor, validator.
+- Done: spec checker 09 (2c9656a): consistent. main not ahead; build green.
+- Next: auditor 10 running; then validator, publish.
 - (old) spec author 05 was (change doc Decisions + spec/rule page/RH5111 spec per answers, Status Accepted), then test implementer.
