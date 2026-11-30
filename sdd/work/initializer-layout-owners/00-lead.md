@@ -74,5 +74,5 @@ None: neither issue has comments.
 - Done: cleaner 08: clean (0 formatted, 0 warnings).
 - Done: spec checker 09 (2c9656a): consistent. main not ahead; build green.
 - Audited SHA (audit 1): 010742e1d5e34cc0cdbcf814771965455e978483 — verdict findings (#1, high, PR-introduced; #2025 none).
-- Repair round 1 (of 3): test implementer 11 running, then implementer 12, cleaner 13, spec checker 14, auditor 15 (repair only), validator.
+- Repair round 1: test implementer 11 done (d597c41; 6 formatter tests + 1 RH5301 test fail as the finding says). Now: implementer 12, cleaner 13, spec checker 14, auditor 15 (repair only), validator.
 - (old) spec author 05 was (change doc Decisions + spec/rule page/RH5111 spec per answers, Status Accepted), then test implementer.
