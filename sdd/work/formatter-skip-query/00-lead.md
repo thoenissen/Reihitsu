@@ -58,3 +58,4 @@
 - Repair 1 cleaner done (13-cleaner.md, 4274412): clean. Next: spec checker, then auditor on repair.
 - Repair 1 spec checker done (14-spec-checker.md, de4c99c): consistent. Next: auditor on repair.
 - Auditor on repair done (15-auditor.md, a56e408): pass, text cleanup → cleaner, proven with verify-text-only against ae2e819. Then validator.
+- Text cleanup done (16-cleaner.md, 8e77efb): TEXT-ONLY PROOF PASS vs ae2e819, no further audit. Next: validator.
