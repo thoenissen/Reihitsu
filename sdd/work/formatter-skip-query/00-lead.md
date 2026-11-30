@@ -12,18 +12,22 @@
 
 ## Maintainer answers
 
-(none yet)
+- Q1 (asked, waiting): Playground, generated input that also holds a hiding carrier — A: no message (same reason as CLI/trace); B: keep hidden-code message.
 
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 1 | Start | #1816 says the shape of a new public formatter member is an owner decision | Decided by the lead, not escalated | No assembly is a public API (`maintainer.md`); code implementing the issue's own fix, a new type included, is not escalation 9 | The API is internal; the issues require unchanged CLI, trace, and Playground output | — |
+| 3 | Skeptic | Playground not listed as a visible surface in `maintainer.md` | Treat it as visible: output question 1 goes to the maintainer | Its spec defines user-visible behavior and PLAY-009 decides this precedence explicitly | — | — |
+| 4 | Skeptic | #1723 goal: bool query vs. a definition that yields the errors | Take the skeptic's change: the Playground's skip and its error list both come from the formatter's one definition | A bool leaves the `Severity == Error` copy in place | Output unchanged for every syntax-error input | — |
+| 5 | Skeptic | #1816 goal "a test shows adding a reason reaches every caller" | Replace with per-caller tests for each reason and each pair of reasons | A test cannot add a reason | Tests only | — |
+| 6 | Skeptic | Precheck in the query; file-name generated check; reason value vs. bool | Precheck stays out of the query; file-name check stays in the CLI; the query returns a reason value | Skeptic internal choices, checked against FMT-UNSUP-002 and FMT-PIPE-033 | No output differs | — |
 | 2 | Start | GitHub MCP server unavailable in this session | Use `gh api` (REST) for PR and issue reads/writes | Only tool the harness provides | Tooling only | — |
 
 ## Follow-up candidates
 
-(none yet)
+- Under answer A: a note on thoenissen/Reihitsu#976 that its generated-input message also covers generated + carrier input (01-skeptic). Extend, not new.
 
 ## Audited SHA
 
@@ -31,4 +35,5 @@
 
 ## Worklist / next step
 
-- Next: spawn the skeptic.
+- Skeptic done (01-skeptic.md): #1816 output question 1; #1723 proceed with changed goal.
+- Waiting on Q1. Then: under A, spec author clarifies PLAY-009 (decide lane/change doc then); then test implementer.
