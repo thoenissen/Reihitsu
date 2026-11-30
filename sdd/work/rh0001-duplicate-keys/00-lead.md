@@ -14,7 +14,9 @@ Issue comment (agent text under the maintainer account — a proposal, not a cla
 
 ## Maintainer answers
 
-(none yet)
+- Batch 1 (shape question from 01-spec-author.md), answered `1A, 2A`:
+  - 1A: report a name written twice in any object of the file — a setting repeated in a section and a section repeated at the root — on the second name, with "The '<section>.<setting>' setting appears more than once." / "The '<section>' section appears more than once." Neighbours as shown: unknown names keep their unknown diagnostics only, case-differing names are not repeats, repeated array entries are not reported, JSON-escaped spellings of the same name are repeats.
+  - 2A: the repeated occurrence is ignored as a whole (its value is not checked); the first occurrence takes effect.
 
 ## Decisions taken
 
@@ -31,6 +33,6 @@ Issue comment (agent text under the maintainer account — a proposal, not a cla
 
 ## Open worklist / next step
 
-- Next: spawn spec author (01).
+- Next: continue spec author with the answers for the full draft (02), then skeptic.
 
 - 01 spec author: shape question (two output questions: what is reported; which occurrence takes effect). Premise confirmed by running. Asked as the first batch; waiting for the maintainer.
