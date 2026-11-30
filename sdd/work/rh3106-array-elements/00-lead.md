@@ -48,4 +48,5 @@ Pre-test batch, answered `1A, 2A, 3A`:
 - Auditor (72155ea, `10-auditor.md`, audited df40bf7, base 2857c20): findings — #1 high, PR-introduced: an element with its own delegate type (conditional/switch with delegate branch, lambda with declared or fixed return) in an array of object/Delegate/interface element type is no longer reported; main reports and fixes it. Same requirement (RH3106-003); nothing visible in question (restores main).
 - Repair round 2: test implementer (tests per family + null-branch case), then implementer, cleaner, spec checker, auditor on the repair, validator.
 - Repair 2 test implementer done (8c8d51e, dd9dc90, `11-test-implementer.md`): 20 tests, 13 fail for the right reason.
-- Next: implementer repair.
+- Repair 2 implementer done (b8e3947, 185716a, `12-implementer.md`): tests pass (analyzer 12944/12944); src +142/-1 total, no new type.
+- Next: cleaner, then spec checker, auditor on the repair, validator.
