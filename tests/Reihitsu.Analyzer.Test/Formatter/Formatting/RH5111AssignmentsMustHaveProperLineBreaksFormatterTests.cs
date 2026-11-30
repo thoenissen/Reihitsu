@@ -181,5 +181,58 @@ public class RH5111AssignmentsMustHaveProperLineBreaksFormatterTests : Formatter
                               Diagnostics(RH5111AssignmentsMustHaveProperLineBreaksAnalyzer.DiagnosticId, MessageFormat));
     }
 
+    /// <summary>
+    /// Verifies that the formatter joins the opening brace of an initializer that sets members, written below the equals sign of
+    /// its assignment inside an object initializer, to the equals sign, which clears the diagnostic
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5111-002")]
+    [Requirement("FMT-BREAK-016")]
+    public async Task VerifyFormatterJoinsTheBraceOfAMemberSettingInitializerBelowTheEqualsSign()
+    {
+        const string input = """
+                             internal class Example
+                             {
+                                 internal Example Inner { get; set; }
+
+                                 internal int X { get; set; }
+
+                                 internal void Method()
+                                 {
+                                     var value = new Example
+                                                 {
+                                                     Inner =
+                                                     {
+                                                         X = 1
+                                                     }
+                                                 };
+                                 }
+                             }
+                             """;
+        const string fixedData = """
+                                 internal class Example
+                                 {
+                                     internal Example Inner { get; set; }
+
+                                     internal int X { get; set; }
+
+                                     internal void Method()
+                                     {
+                                         var value = new Example
+                                                     {
+                                                         Inner = {
+                                                                     X = 1
+                                                                 }
+                                                     };
+                                     }
+                                 }
+                                 """;
+
+        await VerifyFormatter(input,
+                              fixedData,
+                              ExpectedDiagnostic(RH5111AssignmentsMustHaveProperLineBreaksAnalyzer.DiagnosticId, 11, 25, 14, 26, MessageFormat));
+    }
+
     #endregion // Tests
 }

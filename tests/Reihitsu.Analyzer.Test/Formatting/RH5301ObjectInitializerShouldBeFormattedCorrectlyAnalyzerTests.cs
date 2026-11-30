@@ -1733,6 +1733,66 @@ public class RH5301ObjectInitializerShouldBeFormattedCorrectlyAnalyzerTests : Ba
         await Verify(testCode, test => test.SolutionTransforms.Add(CreateLanguageVersionTransform(LanguageVersion.CSharp10)));
     }
 
+    /// <summary>
+    /// Verifies the code-fix result of the change that joins every assigned initializer: the fix lays out the object creation,
+    /// and the initializer that sets members inside it keeps its opening brace on the line of its equals sign, with its member one
+    /// level deeper than the brace and its closing brace under it
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5301-004")]
+    [Requirement("FMT-BREAK-016")]
+    public async Task VerifyFixKeepsTheBraceOfAMemberSettingInitializerOnItsEqualsLine()
+    {
+        const string testData = """
+                                using System.Collections.Generic;
+
+                                class D
+                                {
+                                    public int X { get; set; }
+
+                                    public D Inner { get; set; } = new D();
+
+                                    public List<D> All { get; } = new List<D>();
+                                }
+
+                                class C
+                                {
+                                    void M()
+                                    {
+                                        var b = {|#0:new D { Inner = { X = 1 } }|};
+                                    }
+                                }
+                                """;
+        const string resultData = """
+                                  using System.Collections.Generic;
+
+                                  class D
+                                  {
+                                      public int X { get; set; }
+
+                                      public D Inner { get; set; } = new D();
+
+                                      public List<D> All { get; } = new List<D>();
+                                  }
+
+                                  class C
+                                  {
+                                      void M()
+                                      {
+                                          var b = new D
+                                                  {
+                                                      Inner = {
+                                                                  X = 1
+                                                              }
+                                                  };
+                                      }
+                                  }
+                                  """;
+
+        await Verify(testData, resultData, Diagnostics(RH5301ObjectInitializerShouldBeFormattedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

@@ -970,13 +970,15 @@ public class RH5111AssignmentsMustHaveProperLineBreaksAnalyzerTests : BatchCodeF
     }
 
     /// <summary>
-    /// Verifying no diagnostics for an object-initializer member whose value is a nested initializer expression on
-    /// the next line, because the formatter never collapses that shape onto the operator line.
+    /// Verifying that an object-initializer member whose value is an initializer that sets members, with its opening brace
+    /// on the line below the equals sign, is reported, and that the fix joins the brace to the equals sign and lays out the
+    /// members and the closing brace from it, while the object creation around it stays as written
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5111-002")]
-    public async Task VerifyNoDiagnosticsForNestedInitializerMemberValue()
+    [Requirement("RH5111-004")]
+    public async Task VerifyMemberSettingInitializerBelowTheEqualsSignIsReportedAndFixed()
     {
         const string testData = """
                                 namespace TestNamespace
@@ -987,10 +989,10 @@ public class RH5111AssignmentsMustHaveProperLineBreaksAnalyzerTests : BatchCodeF
                                         {
                                             var value = new Parent
                                             {
-                                                Child =
+                                                {|#0:Child =
                                                 {
                                                     Name = "test"
-                                                }
+                                                }|}
                                             };
                                         }
                                     }
@@ -1006,8 +1008,35 @@ public class RH5111AssignmentsMustHaveProperLineBreaksAnalyzerTests : BatchCodeF
                                     }
                                 }
                                 """;
+        const string fixedData = """
+                                 namespace TestNamespace
+                                 {
+                                     class TestClass
+                                     {
+                                         public void TestMethod()
+                                         {
+                                             var value = new Parent
+                                             {
+                                                 Child = {
+                                                             Name = "test"
+                                                         }
+                                             };
+                                         }
+                                     }
 
-        await Verify(testData);
+                                     class ChildData
+                                     {
+                                         public string Name { get; set; }
+                                     }
+
+                                     class Parent
+                                     {
+                                         public ChildData Child { get; } = new ChildData();
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testData, fixedData, Diagnostics(RH5111AssignmentsMustHaveProperLineBreaksAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -1339,7 +1368,7 @@ public class RH5111AssignmentsMustHaveProperLineBreaksAnalyzerTests : BatchCodeF
 
     /// <summary>
     /// Verifying that an object-initializer member whose collection initializer starts a line below the equals sign is
-    /// reported, unlike a nested object initializer
+    /// reported
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
