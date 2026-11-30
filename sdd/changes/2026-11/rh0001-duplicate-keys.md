@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2026-11 |
 | Affected requirements | RH0001-008 (new), RH0001-009 (new), SHARED-LIMIT-001 (changed), RH0001-002 (clarified: RH0001-009 is its exception), RH0001-007 (`Why:` clarified) |
 
@@ -131,7 +131,7 @@ RH8402 and its code fix, with a repeated name in any section — also in `design
 - Before: RH0001 reports nothing; RH8402 reports every file that does not start with `// X`, and its code fix inserts the header.
 - After: "The 'design.maximumMethodLines' setting appears more than once." on the second `"maximumMethodLines"`; RH8402 reports nothing and no code fix is offered, as with every other problem RH0001 reports. The same holds for `{ "copyright": { "copyrightText": "// X" }, "copyright": { "copyrightText": "// X" } }`.
 
-Unchanged neighbours: `{ "naming": { "x": 1, "x": 2 } }` reports "Unknown configuration setting 'naming.x'." on each `"x"`; `{ "Copyright": {}, "Copyright": {} }` reports "Unknown configuration section 'Copyright'." on each `"Copyright"`; `{ "design": { "maximumMethodLines": 40, "MaximumMethodLines": 80 } }` reports only the unknown setting `design.MaximumMethodLines`; `{ "copyright": { "copyrightText": "// {company}", "company": "A", "Company": "B" } }` and `{ "naming": { "allowedNamespaceDeclarations": ["A", "A"] } }` are valid.
+Unchanged neighbours: `{ "naming": { "x": 1, "x": 2 } }` reports "Unknown configuration setting 'naming.x'." on each `"x"`; `{ "Copyright": {}, "Copyright": {} }` reports "Unknown configuration section 'Copyright'." on each `"Copyright"`; `{ "design": { "maximumMethodLines": 40, "MaximumMethodLines": 80 } }` reports only the unknown setting `design.MaximumMethodLines`; `{ "copyright": { "copyrightText": "// {company}", "company": "A", "Company": "B" } }` and `{ "naming": { "allowedNamespaceDeclarations": ["A", "A"] } }` are valid. The reserved `copyright.fileName` written twice keeps "The 'copyright.fileName' setting is reserved and must not be configured." on each `"fileName"`, and nothing else. A name repeated inside an object that is not a section the analyzer reads keeps only today's diagnostics: `{ "Copyright": { "x": 1, "x": 2 } }` reports only the unknown section; `{ "copyright": { "copyrightText": "// {company}", "company": { "x": 1, "x": 2 } } }` reports only that `copyright.company` must be a string and that the placeholder `company` has no matching setting; `{ "naming": { "allowedNamespaceDeclarations": ["A", { "x": 1, "x": 2 }] } }` reports only that the entries must be strings.
 
 The rule page `documentation/rules/RH0001.md` states that each section, and each property within a section, is written once, that only the first takes effect, and how to fix a repeated one.
 
@@ -145,7 +145,28 @@ The maintainer chose to report both a setting repeated in a section and a sectio
 
 The maintainer chose that a repeated occurrence is ignored as a whole — its value is not validated — and that the first occurrence takes effect. RH0001-009 applies this to sections as well: a later section's settings are neither validated nor merged.
 
+### The reserved `copyright.fileName` keeps its own diagnostic
+
+The maintainer chose (batch 2, question a) that `copyright.fileName` written twice is reported as reserved at each occurrence and not as appearing more than once: like an unknown name, it takes effect at no occurrence (RH0001-008).
+
+### Names inside an object that is not a read section are not compared
+
+The maintainer chose (batch 2, question b) that a name repeated inside an unknown section, inside a value reported as not of its expected type, or inside an array entry is not reported; only the root object and the section objects RH0001-009 reads are checked for repeated names (RH0001-008).
+
+### A section written again is ignored as a whole
+
+The maintainer chose (batch 2, question c) that a later occurrence of a section is ignored as a whole: only the repeated section is reported, nothing inside it — an unknown setting, a value of the wrong type, a setting repeated inside it — is reported or takes effect, and it is not merged into the first section, so each setting the first section does not hold keeps its default (RH0001-009, SHARED-LIMIT-001).
+
+### The first occurrence takes effect even when it is invalid
+
+The maintainer chose (batch 2, question d) that the first occurrence takes effect also when it is invalid and a later one is valid: the later one is ignored, so a `design` limit keeps its default, RH4009 has no list, and a `copyrightText` that is not a string also gets "is required and must not be empty" (RH0001-009).
+
 ## Alternatives considered
+
+- **Report `copyright.fileName` written twice as reserved on the first and as appearing more than once on the second** — rejected: a reserved name takes effect at no occurrence, the same as an unknown name.
+- **Report a name repeated inside an unknown section, a wrong-typed value, or an array entry** — rejected: the value is already reported, or ignored, as a whole.
+- **Validate a later section without letting it take effect, or merge it with the first section winning** — rejected: a repeated section would then behave unlike a repeated setting, and the user would have to fix problems in a copy that has no effect.
+- **Let the first valid occurrence take effect when the first is invalid** — rejected: "the first occurrence counts" is one rule a user can predict, and every repeat diagnostic then marks an occurrence without effect.
 
 - **Report only a setting written twice; let sections merge** — rejected: a merged section is what made RH0001 report a configured placeholder as missing, and one rule for every object in the file is simpler to state and to learn.
 - **Report nothing; the later value wins, as most JSON readers do** — rejected: the user cannot tell from the file which value the rules use, and today's winner was not even consistent across sections and values.
