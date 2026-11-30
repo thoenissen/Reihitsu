@@ -4,7 +4,7 @@
 |---|---|
 | Status | Draft |
 | Date | 2026-11 |
-| Affected requirements | RH0001-008 (new), RH0001-009 (new), SHARED-LIMIT-001 (changed), RH0001-007 (`Why:` clarified) |
+| Affected requirements | RH0001-008 (new), RH0001-009 (new), SHARED-LIMIT-001 (changed), RH0001-002 (clarified: RH0001-009 is its exception), RH0001-007 (`Why:` clarified) |
 
 ## What
 
@@ -74,6 +74,13 @@ A later section with its own problems:
 - Before: "The 'design' section must be a JSON object." on `1`.
 - After: only "The 'design' section appears more than once." on the second `"design"`.
 
+```json
+{ "design": { "maximumMethodLines": 40 }, "design": { "maximumTypeLines": 1, "maximumTypeLines": 2 } }
+```
+
+- Before: not reported; the sections merge, RH2008 uses 40 and RH2111 uses 2.
+- After: only "The 'design' section appears more than once." on the second `"design"`, not the repeated setting inside it; RH2008 uses 40 and RH2111 its default of 1500.
+
 A `copyright` section written twice:
 
 ```json
@@ -91,6 +98,38 @@ A placeholder setting written twice:
 
 - Before: not reported; RH8402 expects the header `// B`.
 - After: "The 'copyright.company' setting appears more than once." on the second `"company"`; RH8402 reports nothing, because RH0001 reports a problem.
+
+A first occurrence that is invalid, followed by a valid one — the first still takes effect, so the setting or section keeps no value:
+
+```json
+{ "design": 1, "design": { "maximumMethodLines": 2 } }
+```
+
+- Before: "The 'design' section must be a JSON object." on `1`; RH2008 uses 2.
+- After: the same on `1`, and "The 'design' section appears more than once." on the second `"design"`; RH2008 uses its default of 60, so a method body of three lines is no longer reported.
+
+```json
+{ "naming": { "allowedNamespaceDeclarations": "B", "allowedNamespaceDeclarations": ["B"] } }
+```
+
+- Before: "The 'naming.allowedNamespaceDeclarations' setting must be a JSON array." on `"B"`; RH4009 compares namespaces with `["B"]`.
+- After: the same on `"B"`, and "The 'naming.allowedNamespaceDeclarations' setting appears more than once." on the second `"allowedNamespaceDeclarations"`; RH4009 has no list and reports nothing.
+
+```json
+{ "copyright": { "copyrightText": 1, "copyrightText": "// A" } }
+```
+
+- Before: "The 'copyright.copyrightText' setting must be a string." on `1`.
+- After: the same on `1`, "The 'copyright.copyrightText' setting is required and must not be empty." on the section, and "The 'copyright.copyrightText' setting appears more than once." on the second `"copyrightText"`. RH8402 reports nothing, before and after, because RH0001 reports a problem.
+
+RH8402 and its code fix, with a repeated name in any section — also in `design` or `naming`, and also when both occurrences are equal:
+
+```json
+{ "copyright": { "copyrightText": "// X" }, "design": { "maximumMethodLines": 40, "maximumMethodLines": 80 } }
+```
+
+- Before: RH0001 reports nothing; RH8402 reports every file that does not start with `// X`, and its code fix inserts the header.
+- After: "The 'design.maximumMethodLines' setting appears more than once." on the second `"maximumMethodLines"`; RH8402 reports nothing and no code fix is offered, as with every other problem RH0001 reports. The same holds for `{ "copyright": { "copyrightText": "// X" }, "copyright": { "copyrightText": "// X" } }`.
 
 Unchanged neighbours: `{ "naming": { "x": 1, "x": 2 } }` reports "Unknown configuration setting 'naming.x'." on each `"x"`; `{ "Copyright": {}, "Copyright": {} }` reports "Unknown configuration section 'Copyright'." on each `"Copyright"`; `{ "design": { "maximumMethodLines": 40, "MaximumMethodLines": 80 } }` reports only the unknown setting `design.MaximumMethodLines`; `{ "copyright": { "copyrightText": "// {company}", "company": "A", "Company": "B" } }` and `{ "naming": { "allowedNamespaceDeclarations": ["A", "A"] } }` are valid.
 
