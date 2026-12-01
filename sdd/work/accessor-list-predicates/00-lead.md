@@ -33,6 +33,6 @@ None yet.
 
 ## State
 
-- Last step finished: decisions 8 and 9 carried out (`04-test-implementer.md`, `05-implementer.md`).
-- Next step: cleaner.
+- Last step finished: cleaner (clean), spec checker (consistent, `07-spec-checker.md`). No output questions are open; main is merged in (no new commits).
+- Next step: auditor.
 - Audited SHA: —
