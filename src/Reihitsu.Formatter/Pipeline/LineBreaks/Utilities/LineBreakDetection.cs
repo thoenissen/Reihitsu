@@ -40,17 +40,6 @@ internal static class LineBreakDetection
     }
 
     /// <summary>
-    /// Determines whether an accessor list belongs to an auto-property (all accessors have neither a body nor an expression
-    /// body), by the test the analyzers and the formatter share (<see cref="SyntaxNodeUtilities.IsAutoPropertyAccessorList"/>)
-    /// </summary>
-    /// <param name="accessorList">The accessor list to inspect</param>
-    /// <returns><see langword="true"/> if the accessor list is part of an auto-property; otherwise, <see langword="false"/></returns>
-    public static bool IsAutoPropertyAccessorList(AccessorListSyntax accessorList)
-    {
-        return SyntaxNodeUtilities.IsAutoPropertyAccessorList(accessorList);
-    }
-
-    /// <summary>
     /// Determines whether a syntax node spans multiple lines. This is a deliberate exception to
     /// <see cref="SyntaxNodeUtilities.IsSingleLine"/>: that helper treats a detached node (no
     /// <see cref="SyntaxNode.SyntaxTree"/>) as not single-line unconditionally, whereas the fallback
