@@ -2316,7 +2316,9 @@ union V<T, S>(T, S)
 
 The accessor list of a property or indexer whose accessors are all auto accessors without bodies, comments, or directives MUST be on one line together with the declaration (`int P { get; set; }`), also when an initializer follows. An accessor list with an attribute on an accessor MUST stay on its line when the declaration is on one line and MUST otherwise be laid out over several lines; the spaces inside a list on one line are decided by FMT-SPACE-022.
 
-Why: An auto-property is a single declaration; spreading `get;` and `set;` over four lines adds height without information. RH5408 reports the same shape.
+An accessor without a body or an expression body counts as an auto accessor here wherever the member is declared: the `get;` and `set;` of an interface member and of an abstract member are laid out as those of an auto-property. The declaration is judged on the lines this phase gives it, not on the lines it was written on: a line break inside the declaration that the phase joins — such as one in front of an indexer's opening bracket or in front of its closing bracket (FMT-BREAK-011) — does not keep the accessor list off the declaration's line, and the list joins the line the joined declaration ends on, whether it was written on that line or over several lines.
+
+Why: An auto-property is a single declaration; spreading `get;` and `set;` over four lines adds height without information. RH5408 reports the same shape. An interface or abstract member's accessors are written exactly like an auto-property's and read the same way. A wrap that the phase removes no longer shows in the output, so it must not change how the accessor list is laid out: the same indexer written without the wrap gets the one-line list.
 
 Example:
 
@@ -2339,6 +2341,53 @@ class C
     int P { get; set; } = 5;
 
     int Q { get; set; }
+}
+```
+
+Example — interface indexers whose declaration was wrapped in front of the opening bracket or the closing bracket of their parameter list: FMT-BREAK-011 joins the brackets, and the accessor list stays on, or joins, the declaration's line:
+
+```csharp
+interface I
+{
+    int this
+        [int a] { get; }
+
+    int this
+        [string a]
+    {
+        get;
+    }
+
+    int this[long a
+        ] { get; }
+}
+```
+
+```csharp
+interface I
+{
+    int this[int a] { get; }
+
+    int this[string a] { get; }
+
+    int this[long a] { get; }
+}
+```
+
+Example — the same holds for an abstract indexer:
+
+```csharp
+abstract class C
+{
+    public abstract int this
+        [int a] { get; set; }
+}
+```
+
+```csharp
+abstract class C
+{
+    public abstract int this[int a] { get; set; }
 }
 ```
 
