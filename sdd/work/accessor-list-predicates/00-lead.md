@@ -22,6 +22,7 @@ None yet.
 | 4 | skeptic | Name of the composite | Name it for what it tests (an auto accessor list with no comment or directive inside), not "the formatter keeps the list on one line" | The formatter keeps a list on one line only when further conditions hold; a name that promises the layout would be a trap | Naming only | 3618413 |
 | 5 | skeptic | Home of the shared answers | Core holds only what the formatter shares with the analyzers (M1, M2, M3 and M4 if the formatter's statement folds in). Decisions shared only by the RH5408 analyzer and its fix (M5, the eligibility as a whole) live as `internal static` members of the analyzer, which the fix calls | The fix already reaches analyzer internals for RH7304, RH7306 and RH6002 | Internal API only | 3618413 |
 | 6 | skeptic | The goal "no remark says mirrors / must stay in step" | Applies to the three remarks about these predicates (`AccessorListLayout`, the RH5408 fix, `AttributeTargetUtilities`); other "mirrors" remarks stay as they are | Those remarks concern unrelated decisions | Comments only | 3618413 |
+| 7 | test implementer | Remove the forwarding alias `LineBreakDetection.IsAutoPropertyAccessorList` (M6)? | Keep it; it is out of scope | It is already one statement that forwards to Core, and removing it would move existing tests for no gain | Internal only | ea19411 |
 
 ## Follow-up candidates
 
@@ -30,6 +31,6 @@ None yet.
 
 ## State
 
-- Last step finished: skeptic (`01-skeptic.md`, verdict proceed; no output questions).
-- Next step: test implementer.
+- Last step finished: test implementer (`02-test-implementer.md`, tests written; the Core tests need three owners in `SyntaxNodeUtilities`). Lane check confirmed bug-fix.
+- Next step: implementer.
 - Audited SHA: —
