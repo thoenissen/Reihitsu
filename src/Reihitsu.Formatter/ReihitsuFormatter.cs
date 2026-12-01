@@ -542,9 +542,7 @@ public static class ReihitsuFormatter
     /// tokens such as the closing brace of a block wrapped around a body (FMT-STRUCT-001), the comments that token still
     /// carries stay where they are, and only the rest of the trivia, the line break that keeps the code behind the target on
     /// its line among it, is written behind the result's last token, with the line that trivia ends ended as the phases end
-    /// every other line of the target. When the phases removed the original last token, the semicolon behind a declaration's
-    /// closing brace (FMT-STRUCT-031), the trivia they left behind the result's last token stays instead, ended as that
-    /// semicolon's line was. The mark on the original last token is removed
+    /// every other line of the target. The mark on the original last token is removed
     /// </summary>
     /// <param name="formattedTarget">The formatted target</param>
     /// <param name="originalLastToken">The target's last token as it stands in the document</param>
@@ -557,12 +555,7 @@ public static class ReihitsuFormatter
         var markedTokens = formattedTarget.GetAnnotatedTokens(lastTokenAnnotation).ToList();
         var trailingTrivia = originalLastToken.TrailingTrivia;
 
-        if (markedTokens.Count == 0
-            && DeclarationClosingBraceSemicolonRemovalTransform.IsSemicolonBehindClosingBrace(originalLastToken))
-        {
-            trailingTrivia = WriteBackBehindRemovedSemicolon(formattedLastToken.TrailingTrivia, originalLastToken.TrailingTrivia);
-        }
-        else if (formattedLastToken.HasAnnotation(lastTokenAnnotation) == false)
+        if (formattedLastToken.HasAnnotation(lastTokenAnnotation) == false)
         {
             var keptCommentCount = markedTokens.Sum(static token => token.TrailingTrivia.Count(SyntaxTriviaUtilities.IsCommentTrivia));
 
@@ -580,27 +573,6 @@ public static class ReihitsuFormatter
                                                             ? unmarkedToken.WithTrailingTrivia(trailingTrivia)
                                                             : unmarkedToken;
                                              });
-    }
-
-    /// <summary>
-    /// Builds the trailing trivia written back behind a target whose last token, the semicolon behind a declaration's closing
-    /// brace, the structural phase removed (FMT-STRUCT-031). That phase gave the closing brace every comment, directive, and
-    /// disabled text that stood around the semicolon, so the trivia the phases left behind the brace stays, and the line it
-    /// ends is ended as the semicolon's line was ended in the document
-    /// </summary>
-    /// <param name="formattedTrailingTrivia">The trailing trivia of the formatted target's last token</param>
-    /// <param name="originalTrailingTrivia">The trailing trivia of the removed semicolon in the document</param>
-    /// <returns>The trailing trivia to write back</returns>
-    private static SyntaxTriviaList WriteBackBehindRemovedSemicolon(SyntaxTriviaList formattedTrailingTrivia, SyntaxTriviaList originalTrailingTrivia)
-    {
-        if (originalTrailingTrivia.Count == 0
-            || originalTrailingTrivia[originalTrailingTrivia.Count - 1].IsKind(SyntaxKind.EndOfLineTrivia) == false
-            || (formattedTrailingTrivia.Count > 0 && formattedTrailingTrivia[formattedTrailingTrivia.Count - 1].IsKind(SyntaxKind.EndOfLineTrivia)))
-        {
-            return formattedTrailingTrivia;
-        }
-
-        return formattedTrailingTrivia.Add(originalTrailingTrivia[originalTrailingTrivia.Count - 1]);
     }
 
     /// <summary>

@@ -28,11 +28,6 @@ internal sealed class DeclarationClosingBraceSemicolonRemovalTransform : CSharpS
     private readonly CancellationToken _cancellationToken;
 
     /// <summary>
-    /// The node the rewriter was started on; a token behind it is not visited
-    /// </summary>
-    private SyntaxNode _root;
-
-    /// <summary>
     /// Trivia between a closing brace and the token behind its removed semicolon that a parse of the text without the semicolon
     /// gives the next token as leading trivia; it leads the next visited token
     /// </summary>
@@ -61,7 +56,7 @@ internal sealed class DeclarationClosingBraceSemicolonRemovalTransform : CSharpS
     /// </summary>
     /// <param name="token">The token to check</param>
     /// <returns><see langword="true"/> if the token is such a semicolon; otherwise, <see langword="false"/></returns>
-    internal static bool IsSemicolonBehindClosingBrace(SyntaxToken token)
+    private static bool IsSemicolonBehindClosingBrace(SyntaxToken token)
     {
         if (token.IsKind(SyntaxKind.SemicolonToken) == false
             || token.IsMissing)
@@ -206,34 +201,8 @@ internal sealed class DeclarationClosingBraceSemicolonRemovalTransform : CSharpS
     }
 
     /// <summary>
-    /// Determines whether the token is visited by this rewriter, that is, whether it lies inside the node the rewriter was
-    /// started on
-    /// </summary>
-    /// <param name="token">The token to check</param>
-    /// <returns><see langword="true"/> if the token is visited; otherwise, <see langword="false"/></returns>
-    private bool IsVisited(SyntaxToken token)
-    {
-        if (token.IsKind(SyntaxKind.None) || _root == null)
-        {
-            return false;
-        }
-
-        for (var node = token.Parent; node != null; node = node.Parent)
-        {
-            if (node == _root)
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    /// <summary>
     /// Gives the closing brace in front of a removed semicolon the trivia a parse of the text without the semicolon gives it,
-    /// and keeps the rest for the token behind the semicolon. When that token is not visited, because the semicolon is the
-    /// last token of the node the rewriter was started on, the rest trails the brace, so no comment, directive, or disabled
-    /// text is lost
+    /// and keeps the rest for the token behind the semicolon
     /// </summary>
     /// <param name="closeBrace">The closing brace as visited</param>
     /// <param name="semicolon">The semicolon behind the brace</param>
@@ -241,12 +210,6 @@ internal sealed class DeclarationClosingBraceSemicolonRemovalTransform : CSharpS
     private SyntaxToken RemoveSemicolonBehind(SyntaxToken closeBrace, SyntaxToken semicolon)
     {
         var remainingTrivia = BuildRemainingTrivia(closeBrace, semicolon);
-
-        if (IsVisited(semicolon.GetNextToken(includeZeroWidth: true)) == false)
-        {
-            return closeBrace.WithTrailingTrivia(remainingTrivia);
-        }
-
         var trailingCount = CountTrailingTrivia(remainingTrivia);
 
         _pendingLeadingTrivia = SyntaxFactory.TriviaList(remainingTrivia.GetRange(trailingCount, remainingTrivia.Count - trailingCount));
@@ -255,18 +218,6 @@ internal sealed class DeclarationClosingBraceSemicolonRemovalTransform : CSharpS
     }
 
     #endregion // Methods
-
-    #region CSharpSyntaxVisitor
-
-    /// <inheritdoc/>
-    public override SyntaxNode Visit(SyntaxNode node)
-    {
-        _root ??= node;
-
-        return base.Visit(node);
-    }
-
-    #endregion // CSharpSyntaxVisitor
 
     #region CSharpSyntaxRewriter
 

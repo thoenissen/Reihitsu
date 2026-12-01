@@ -12,6 +12,7 @@ using Microsoft.CodeAnalysis.Text;
 using Reihitsu.Analyzer.CodeFixes.Base;
 using Reihitsu.Analyzer.CodeFixes.Core;
 using Reihitsu.Analyzer.Rules.Layout;
+using Reihitsu.Core;
 using Reihitsu.Formatter;
 
 namespace Reihitsu.Analyzer.CodeFixes.Rules.Layout;
@@ -93,8 +94,13 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineCodeFixProvider :
 
         foreach (var diagnostic in context.Diagnostics)
         {
+            // No fix is offered for a type declaration with a comment, a directive, or disabled text in front of its own
+            // semicolon: once formatting removes the semicolon, that trivia lies behind the declaration, outside the code
+            // the fix formats (RH5110-005).
             if (FindDeclaration(root, diagnostic.Location.SourceSpan) is { } declaration
-                && ReihitsuFormatter.FindUnsupportedSyntax(declaration) != null)
+                && (ReihitsuFormatter.FindUnsupportedSyntax(declaration) != null
+                    || (declaration is BaseTypeDeclarationSyntax typeDeclaration
+                        && EmptyTypeDeclarationSemicolonAnalysisUtilities.HasMeaningfulTriviaInFrontOfSemicolon(typeDeclaration))))
             {
                 continue;
             }

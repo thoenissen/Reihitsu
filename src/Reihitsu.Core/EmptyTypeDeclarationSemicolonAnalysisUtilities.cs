@@ -108,9 +108,22 @@ public static class EmptyTypeDeclarationSemicolonAnalysisUtilities
                || ContainsNonFormattingTrivia(typeDeclaration.OpenBraceToken.LeadingTrivia)
                || ContainsNonFormattingTrivia(typeDeclaration.OpenBraceToken.TrailingTrivia)
                || ContainsNonFormattingTrivia(typeDeclaration.CloseBraceToken.LeadingTrivia)
-               || (typeDeclaration.SemicolonToken.IsKind(SyntaxKind.SemicolonToken)
-                   && (ContainsNonFormattingTrivia(typeDeclaration.CloseBraceToken.TrailingTrivia)
-                       || ContainsNonFormattingTrivia(typeDeclaration.SemicolonToken.LeadingTrivia)));
+               || HasMeaningfulTriviaInFrontOfSemicolon(typeDeclaration);
+    }
+
+    /// <summary>
+    /// Determines whether a declaration owns a semicolon behind its closing brace and a comment, a directive, or disabled
+    /// text lies between that brace and that semicolon, in the brace's trailing trivia or the semicolon's leading trivia.
+    /// The empty-type fixes keep their braces for such a gap (SHARED-EMPTY-005), and the fixes that format a type
+    /// declaration or an enum are withheld for it (RH5110-005, RH5404-004)
+    /// </summary>
+    /// <param name="declaration">Type declaration, enum, or extension block</param>
+    /// <returns><see langword="true"/> if such trivia lies in front of the declaration's own semicolon; otherwise, <see langword="false"/></returns>
+    public static bool HasMeaningfulTriviaInFrontOfSemicolon(BaseTypeDeclarationSyntax declaration)
+    {
+        return declaration.SemicolonToken.IsKind(SyntaxKind.SemicolonToken)
+               && (ContainsNonFormattingTrivia(declaration.CloseBraceToken.TrailingTrivia)
+                   || ContainsNonFormattingTrivia(declaration.SemicolonToken.LeadingTrivia));
     }
 
     /// <summary>
