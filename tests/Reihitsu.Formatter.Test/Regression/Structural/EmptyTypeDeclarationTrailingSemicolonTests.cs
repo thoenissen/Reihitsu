@@ -1,5 +1,3 @@
-using System;
-
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -9,9 +7,9 @@ using Reihitsu.Formatter.Test.Helpers;
 namespace Reihitsu.Formatter.Test.Regression.Structural;
 
 /// <summary>
-/// Full-pipeline tests for an empty type declaration followed by a semicolon behind its closing brace: the braces and that
-/// semicolon become one semicolon behind the header, unless a comment, directive, or disabled text between the closing brace
-/// and the semicolon keeps the braces
+/// Full-pipeline tests for an empty type declaration followed by a semicolon behind its closing brace: the semicolon goes,
+/// whatever lies between it and the closing brace, and the braces become one semicolon behind the header where the
+/// declaration's kind and C# version allow it
 /// </summary>
 [TestClass]
 public class EmptyTypeDeclarationTrailingSemicolonTests : FormatterTestsBase
@@ -153,19 +151,24 @@ public class EmptyTypeDeclarationTrailingSemicolonTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that under C# 11, below the version of semicolon class declarations, an empty class followed by a semicolon
-    /// keeps its braces and its semicolon
+    /// keeps its braces and loses the semicolon
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-STRUCT-017")]
-    public void EmptyClassFollowedByASemicolonKeepsItsBracesUnderCSharp11()
+    [Requirement("FMT-STRUCT-031")]
+    public void EmptyClassFollowedByASemicolonKeepsItsBracesAndLosesTheSemicolonUnderCSharp11()
     {
         const string input = """
                              class A
                              {
                              };
                              """;
+        const string expected = """
+                                class A
+                                {
+                                }
+                                """;
 
-        AssertRuleResult(input, null, new CSharpParseOptions(LanguageVersion.CSharp11));
+        AssertRuleResult(input, expected, new CSharpParseOptions(LanguageVersion.CSharp11));
     }
 
     /// <summary>
@@ -189,12 +192,13 @@ public class EmptyTypeDeclarationTrailingSemicolonTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a line comment behind the closing brace, with the semicolon on the next line, keeps the braces, the
-    /// comment, and the semicolon in their order, and that the output is stable
+    /// Verifies that a line comment behind the closing brace, with the semicolon on the next line, does not keep the braces:
+    /// the semicolon goes, and the comment follows the new semicolon
     /// </summary>
     [TestMethod]
     [Requirement("FMT-STRUCT-018")]
-    public void LineCommentBetweenClosingBraceAndSemicolonKeepsTheBraces()
+    [Requirement("FMT-STRUCT-031")]
+    public void LineCommentBetweenClosingBraceAndSemicolonFollowsTheNewSemicolon()
     {
         const string input = """
                              class A
@@ -202,17 +206,21 @@ public class EmptyTypeDeclarationTrailingSemicolonTests : FormatterTestsBase
                              } // note
                              ;
                              """;
+        const string expected = """
+                                class A; // note
+                                """;
 
-        AssertBracesAndTriviaAreKept(input, "classA{}//note;");
+        AssertRuleResult(input, expected);
     }
 
     /// <summary>
-    /// Verifies that a comment on a line of its own between the closing brace and the semicolon keeps the braces, the
-    /// comment, and the semicolon in their order, and that the output is stable
+    /// Verifies that a comment on a line of its own between the closing brace and the semicolon does not keep the braces: the
+    /// semicolon goes, and the comment stays on a line of its own behind the new semicolon
     /// </summary>
     [TestMethod]
     [Requirement("FMT-STRUCT-018")]
-    public void CommentOnItsOwnLineBetweenClosingBraceAndSemicolonKeepsTheBraces()
+    [Requirement("FMT-STRUCT-031")]
+    public void CommentOnItsOwnLineBetweenClosingBraceAndSemicolonStaysBehindTheNewSemicolon()
     {
         const string input = """
                              class A
@@ -221,17 +229,23 @@ public class EmptyTypeDeclarationTrailingSemicolonTests : FormatterTestsBase
                              // note
                              ;
                              """;
+        const string expected = """
+                                class A;
 
-        AssertBracesAndTriviaAreKept(input, "classA{}//note;");
+                                // note
+                                """;
+
+        AssertRuleResult(input, expected);
     }
 
     /// <summary>
-    /// Verifies that an empty <c>#if</c> block between the closing brace and the semicolon keeps the braces, the directives,
-    /// and the semicolon in their order, and that the output is stable
+    /// Verifies that an empty <c>#if</c> block between the closing brace and the semicolon does not keep the braces: the
+    /// semicolon goes, and the directives stay behind the new semicolon
     /// </summary>
     [TestMethod]
     [Requirement("FMT-STRUCT-018")]
-    public void DirectiveBetweenClosingBraceAndSemicolonKeepsTheBraces()
+    [Requirement("FMT-STRUCT-031")]
+    public void DirectiveBetweenClosingBraceAndSemicolonStaysBehindTheNewSemicolon()
     {
         const string input = """
                              class A
@@ -241,17 +255,23 @@ public class EmptyTypeDeclarationTrailingSemicolonTests : FormatterTestsBase
                              #endif
                              ;
                              """;
+        const string expected = """
+                                class A;
+                                #if X
+                                #endif
+                                """;
 
-        AssertBracesAndTriviaAreKept(input, "classA{}#ifX#endif;");
+        AssertRuleResult(input, expected);
     }
 
     /// <summary>
-    /// Verifies that code a conditional directive excludes between the closing brace and the semicolon keeps the braces, the
-    /// disabled text, and the semicolon in their order, and that the output is stable
+    /// Verifies that code a conditional directive excludes between the closing brace and the semicolon does not keep the
+    /// braces: the semicolon goes, and the disabled text stays as written behind the new semicolon
     /// </summary>
     [TestMethod]
     [Requirement("FMT-STRUCT-018")]
-    public void DisabledTextBetweenClosingBraceAndSemicolonKeepsTheBraces()
+    [Requirement("FMT-STRUCT-031")]
+    public void DisabledTextBetweenClosingBraceAndSemicolonStaysBehindTheNewSemicolon()
     {
         const string input = """
                              class A
@@ -262,54 +282,41 @@ public class EmptyTypeDeclarationTrailingSemicolonTests : FormatterTestsBase
                              #endif
                              ;
                              """;
+        const string expected = """
+                                class A;
+                                #if X
+                                class B;
+                                #endif
+                                """;
 
-        AssertBracesAndTriviaAreKept(input, "classA{}#ifXclassB;#endif;");
+        AssertRuleResult(input, expected);
     }
 
     /// <summary>
-    /// Verifies that a delimited documentation comment between the closing brace and the semicolon keeps the braces, the
-    /// comment, and the semicolon, whether the documentation mode parses it as documentation or as a comment
+    /// Verifies that a delimited documentation comment between the closing brace and the semicolon does not keep the braces,
+    /// whether the documentation mode parses it as documentation or as a comment: the semicolon goes, and the comment follows
+    /// the new semicolon
     /// </summary>
     /// <param name="documentationMode">Documentation mode of the syntax tree</param>
     [TestMethod]
     [Requirement("FMT-STRUCT-018")]
+    [Requirement("FMT-STRUCT-031")]
     [DataRow(DocumentationMode.None)]
     [DataRow(DocumentationMode.Parse)]
     [DataRow(DocumentationMode.Diagnose)]
-    public void DocumentationCommentBetweenClosingBraceAndSemicolonKeepsTheBraces(DocumentationMode documentationMode)
+    public void DocumentationCommentBetweenClosingBraceAndSemicolonFollowsTheNewSemicolon(DocumentationMode documentationMode)
     {
         const string input = """
                              class A
                              {
                              } /** note */;
                              """;
+        const string expected = """
+                                class A; /** note */
+                                """;
 
-        AssertRuleResult(input, null, CSharpParseOptions.Default.WithDocumentationMode(documentationMode));
+        AssertRuleResult(input, expected, CSharpParseOptions.Default.WithDocumentationMode(documentationMode));
     }
 
     #endregion // Tests
-
-    #region Methods
-
-    /// <summary>
-    /// Formats the input under LF and CRLF line endings and verifies that its text without whitespace and line breaks is the
-    /// given text, so the braces, the trivia between them and the semicolon, and the semicolon stay in their order, and that a
-    /// second pass leaves the output unchanged. The columns of the kept semicolon are not decided by FMT-STRUCT-018
-    /// </summary>
-    /// <param name="input">The input source text</param>
-    /// <param name="expectedWithoutWhitespace">The expected output with every whitespace character removed</param>
-    private static void AssertBracesAndTriviaAreKept(string input, string expectedWithoutWhitespace)
-    {
-        foreach (var endOfLine in _lineEndings)
-        {
-            var output = FormatWithPipeline(input, endOfLine);
-            var withoutWhitespace = string.Concat(output.Split([' ', '\r', '\n'], StringSplitOptions.RemoveEmptyEntries));
-
-            Assert.AreEqual(expectedWithoutWhitespace, withoutWhitespace, $"The braces, the trivia, and the semicolon must stay under {DescribeLineEnding(endOfLine)} line endings:{Environment.NewLine}{output}");
-        }
-
-        AssertSecondPassIsStable(input);
-    }
-
-    #endregion // Methods
 }

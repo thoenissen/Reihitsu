@@ -1172,6 +1172,191 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzerTests : B
         await Verify(testCode, test => test.SolutionTransforms.Add(CreateLanguageVersionTransform(LanguageVersion.CSharp10)));
     }
 
+    /// <summary>
+    /// Verifies the change doc's RH5110 example: fixing a class whose semicolon stands on a line of its own behind its closing
+    /// brace also removes that semicolon, as whole-document formatting removes it
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5110-003")]
+    [Requirement("FMT-STRUCT-031")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyFixRemovesTheSemicolonOnALineOfItsOwnBehindTheClass(string endOfLine)
+    {
+        const string testData = """
+                                class C<T> {|RH5110:where|} T : class
+                                {
+                                    T _x;
+                                }
+                                ;
+                                """;
+        const string fixedData = """
+                                 class C<T>
+                                     where T : class
+                                 {
+                                     T _x;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that fixing a one-line class whose semicolon stands on its brace's line removes that semicolon, as
+    /// whole-document formatting removes it
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5110-003")]
+    [Requirement("FMT-STRUCT-031")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyFixRemovesTheSemicolonOnTheBraceLineOfAOneLineClass(string endOfLine)
+    {
+        const string testData = """
+                                class C<T> {|RH5110:where|} T : class { T _x; };
+                                """;
+        const string fixedData = """
+                                 class C<T>
+                                     where T : class
+                                 {
+                                     T _x;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the change doc's RH5110 example with a comment between the closing brace and the semicolon: fixing both
+    /// classes in one document removes each semicolon, the comment on a line of its own stays behind the nested class in the
+    /// brace's column with the blank line above it, and the line comment stays behind the brace
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5110-003")]
+    [Requirement("FMT-STRUCT-031")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyFixRemovesTheSemicolonBehindACommentAndKeepsTheComment(string endOfLine)
+    {
+        const string testData = """
+                                namespace N
+                                {
+                                    class C<T> {|RH5110:where|} T : class
+                                    {
+                                        T _x;
+                                    }
+                                    // c
+                                    ;
+                                }
+
+                                class D<T> {|RH5110:where|} T : class
+                                {
+                                    T _x;
+                                } // c
+                                ;
+                                """;
+        const string fixedData = """
+                                 namespace N
+                                 {
+                                     class C<T>
+                                         where T : class
+                                     {
+                                         T _x;
+                                     }
+
+                                     // c
+                                 }
+
+                                 class D<T>
+                                     where T : class
+                                 {
+                                     T _x;
+                                 } // c
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that fixing a nested class whose comment on a line of its own stands between its closing brace and its
+    /// semicolon removes the semicolon and keeps the comment, as whole-document formatting gives it
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5110-003")]
+    [Requirement("FMT-STRUCT-031")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyFixOfOneClassRemovesTheSemicolonBehindAnOwnLineComment(string endOfLine)
+    {
+        const string testData = """
+                                namespace N
+                                {
+                                    class C<T> {|RH5110:where|} T : class
+                                    {
+                                        T _x;
+                                    }
+                                    // c
+                                    ;
+                                }
+                                """;
+        const string fixedData = """
+                                 namespace N
+                                 {
+                                     class C<T>
+                                         where T : class
+                                     {
+                                         T _x;
+                                     }
+
+                                     // c
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that fixing a class nested in another class removes the semicolon on a line of its own behind the nested
+    /// class's closing brace
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5110-003")]
+    [Requirement("FMT-STRUCT-031")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyFixOfNestedClassRemovesItsSemicolon(string endOfLine)
+    {
+        const string testData = """
+                                class O
+                                {
+                                    class I<T> {|RH5110:where|} T : class { T _x; }
+                                    ;
+                                }
+                                """;
+        const string fixedData = """
+                                 class O
+                                 {
+                                     class I<T>
+                                         where T : class
+                                     {
+                                         T _x;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

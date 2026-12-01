@@ -1055,6 +1055,112 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
         await Verify(testCode, fixedCode, test => test.TestState.AdditionalReferences.Add(unionSupport));
     }
 
+    /// <summary>
+    /// Verifies the change doc's RH5404 example: fixing a one-line class that holds a class with members and a semicolon behind
+    /// its braces lays out both and removes the nested class's semicolon
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5404-003")]
+    [Requirement("FMT-STRUCT-031")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyFixRemovesTheSemicolonBehindANestedClassWithMembers(string endOfLine)
+    {
+        const string testData = """
+                                class {|RH5404:H|} { class I { int _x; }; }
+                                """;
+        const string fixedData = """
+                                 class H
+                                 {
+                                     class I
+                                     {
+                                         int _x;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the change doc's RH5404 example of enums that own a semicolon: fixing both one-line enums of one document lays
+    /// them out and removes each semicolon, and the comment behind the second one stays behind its closing brace
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5404-003")]
+    [Requirement("FMT-STRUCT-031")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyFixRemovesTheSemicolonBehindOneLineEnums(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    enum {|RH5404:E|} { A, B };
+                                }
+
+                                class D
+                                {
+                                    enum {|RH5404:E|} { A, B }; // note
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     enum E
+                                     {
+                                         A, B
+                                     }
+                                 }
+
+                                 class D
+                                 {
+                                     enum E
+                                     {
+                                         A, B
+                                     } // note
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that fixing a one-line enum whose semicolon stands on a line of its own removes that semicolon
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5404-003")]
+    [Requirement("FMT-STRUCT-031")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyFixRemovesTheSemicolonOnALineOfItsOwnBehindAnEnum(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    enum {|RH5404:E|} { A }
+                                    ;
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     enum E
+                                     {
+                                         A
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

@@ -139,5 +139,30 @@ public class RH5412EmptyClassesShouldUseSemicolonDeclarationsFormatterTests : Fo
         Assert.AreEqual(input, actual);
     }
 
+    /// <summary>
+    /// Verifies that the formatter converts an empty class with a comment between its closing brace and the semicolon behind
+    /// it, which the code fix leaves to the author, so formatting clears the diagnostic
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-STRUCT-031")]
+    [Requirement("SHARED-EMPTY-005")]
+    public async Task VerifyFormatterFixesEmptyClassWithCommentBetweenClosingBraceAndSemicolon()
+    {
+        const string input = """
+                             internal class {|#0:Example|}
+                             {
+                             } // note
+                             ;
+                             """;
+        const string fixedData = """
+                                 internal class Example; // note
+                                 """;
+
+        await VerifyFormatter(input,
+                              fixedData,
+                              Diagnostics(RH5412EmptyClassesShouldUseSemicolonDeclarationsAnalyzer.DiagnosticId, MessageFormat));
+    }
+
     #endregion // Tests
 }
