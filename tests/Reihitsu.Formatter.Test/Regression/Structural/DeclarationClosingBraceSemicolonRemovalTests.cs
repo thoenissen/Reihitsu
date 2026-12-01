@@ -1154,9 +1154,9 @@ public class DeclarationClosingBraceSemicolonRemovalTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the example of FMT-STRUCT-031 for code or a comment behind a semicolon on its line: behind a <c>//</c> comment or
-    /// a directive it follows on the next line, never on the comment's or the directive's line, and behind a <c>/* */</c>
-    /// comment it follows on that comment's line
+    /// Verifies the example of FMT-STRUCT-031 for code or a comment behind a semicolon on its line: behind a comment or a
+    /// directive that ends its line — a <c>//</c> comment, a directive, or a <c>/* */</c> comment on a line of its own — it
+    /// follows on the next line, never on the comment's or the directive's line
     /// </summary>
     [TestMethod]
     [Requirement("FMT-STRUCT-031")]
@@ -1214,7 +1214,9 @@ public class DeclarationClosingBraceSemicolonRemovalTests : FormatterTestsBase
                                 {
                                     int _x;
                                 }
-                                /* g */ class E
+
+                                /* g */
+                                class E
                                 {
                                     int _x;
                                 }
@@ -1394,6 +1396,274 @@ public class DeclarationClosingBraceSemicolonRemovalTests : FormatterTestsBase
              DisplayName = "comment, whitespace behind the semicolon")]
     public void SpecificationExampleOfTheSemicolonAtTheEndOfTheFileLeavesTheFinalLineBreakToCleanup(string input, string expected)
     {
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies the cells of FMT-STRUCT-031 for a delimited comment that ends its line in front of the semicolon: exactly one
+    /// line break stays behind it, so what stood behind the semicolon on its line follows on the next line, a blank line in
+    /// front of the semicolon goes with it, a blank line behind the semicolon's line stays, and at the end of the file the
+    /// output is the one of the same file without the semicolon
+    /// </summary>
+    /// <param name="input">The two classes with the comment and the semicolon</param>
+    /// <param name="expected">The two classes without the semicolon</param>
+    [TestMethod]
+    [Requirement("FMT-STRUCT-031")]
+    [DataRow("class C\n{\n    int _x;\n}\n/* g */\n; // h\nclass D\n{\n    int _y;\n}",
+             "class C\n{\n    int _x;\n}\n\n/* g */\n// h\nclass D\n{\n    int _y;\n}",
+             DisplayName = "line comment behind the semicolon")]
+    [DataRow("class C\n{\n    int _x;\n}\n/* g */\n\n; class D\n{\n    int _y;\n}",
+             "class C\n{\n    int _x;\n}\n\n/* g */\nclass D\n{\n    int _y;\n}",
+             DisplayName = "blank line in front of the semicolon")]
+    [DataRow("class C\n{\n    int _x;\n}\n/* g */\n;   \n\nclass D\n{\n    int _y;\n}",
+             "class C\n{\n    int _x;\n}\n\n/* g */\n\nclass D\n{\n    int _y;\n}",
+             DisplayName = "blank line behind the semicolon's line")]
+    [DataRow("class C\n{\n    int _x;\n}\n/* g */\n;   \nclass D\n{\n    int _y;\n}",
+             "class C\n{\n    int _x;\n}\n\n/* g */\nclass D\n{\n    int _y;\n}",
+             DisplayName = "whitespace behind the semicolon")]
+    [DataRow("class C\n{\n    int _x;\n}\n/* a */ /* b */\n; class D\n{\n    int _y;\n}",
+             "class C\n{\n    int _x;\n}\n\n/* a */ /* b */\nclass D\n{\n    int _y;\n}",
+             DisplayName = "two comments on one line")]
+    [DataRow("class C\n{\n    int _x;\n}\n// a\n/* b */\n; class D\n{\n    int _y;\n}",
+             "class C\n{\n    int _x;\n}\n\n// a\n/* b */\nclass D\n{\n    int _y;\n}",
+             DisplayName = "line comment above the comment")]
+    [DataRow("class C\n{\n    int _x;\n} /* d */\n; // f\nclass D\n{\n    int _y;\n}",
+             "class C\n{\n    int _x;\n} /* d */\n\n// f\nclass D\n{\n    int _y;\n}",
+             DisplayName = "comment behind the brace, line comment behind the semicolon")]
+    [DataRow("namespace N;\n\nclass C\n{\n    int _x;\n}\n/* g */\n; class D\n{\n    int _y;\n}",
+             "namespace N;\n\nclass C\n{\n    int _x;\n}\n\n/* g */\nclass D\n{\n    int _y;\n}",
+             DisplayName = "file-scoped namespace")]
+    [DataRow("class C\n{\n    int _x;\n}\n/* g */\n;",
+             "class C\n{\n    int _x;\n}\n\n/* g */",
+             DisplayName = "end of the file, without a final line break")]
+    [DataRow("class C\n{\n    int _x;\n}\n/* g */\n;\n",
+             "class C\n{\n    int _x;\n}\n\n/* g */",
+             DisplayName = "end of the file, with a final line break")]
+    public void DelimitedCommentThatEndsItsLineKeepsOneLineBreakInFrontOfTheSemicolon(string input, string expected)
+    {
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies the other side of the delimited comment that ends its line: a delimited comment that ends on the semicolon's
+    /// line has no line break behind it, so what stood behind the semicolon follows on that line
+    /// </summary>
+    /// <param name="input">The two classes with the comment and the semicolon</param>
+    /// <param name="expected">The two classes without the semicolon</param>
+    [TestMethod]
+    [Requirement("FMT-STRUCT-031")]
+    [DataRow("class C\n{\n    int _x;\n}\n/* a\n   b */ ; class D\n{\n    int _y;\n}",
+             "class C\n{\n    int _x;\n}\n/* a\n   b */ class D\n{\n    int _y;\n}",
+             DisplayName = "comment on several lines ending on the semicolon's line")]
+    [DataRow("class C\n{\n    int _x;\n}\n/* g */ ; // h\nclass D\n{\n    int _y;\n}",
+             "class C\n{\n    int _x;\n}\n\n/* g */ // h\nclass D\n{\n    int _y;\n}",
+             DisplayName = "line comment behind a comment on the semicolon's line")]
+    public void DelimitedCommentThatEndsOnTheSemicolonsLineKeepsWhatFollowsTheSemicolonOnItsLine(string input, string expected)
+    {
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that a class behind the semicolon on its line follows a <c>/** */</c> comment on a line of its own in front of
+    /// the semicolon on the next line in every documentation mode, so the class is not joined to the comment's line
+    /// </summary>
+    /// <param name="documentationMode">Documentation mode of the syntax tree</param>
+    [TestMethod]
+    [Requirement("FMT-STRUCT-031")]
+    [DataRow(DocumentationMode.None)]
+    [DataRow(DocumentationMode.Parse)]
+    [DataRow(DocumentationMode.Diagnose)]
+    public void ClassBehindTheSemicolonFollowsADelimitedDocumentationCommentOnItsOwnLineOnTheNextLine(DocumentationMode documentationMode)
+    {
+        const string input = """
+                             class C
+                             {
+                                 int _x;
+                             }
+                             /** c */
+                             ; class D
+                             {
+                                 int _y;
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    int _x;
+                                }
+
+                                /** c */
+                                class D
+                                {
+                                    int _y;
+                                }
+                                """;
+
+        AssertRuleResult(input, expected, CSharpParseOptions.Default.WithDocumentationMode(documentationMode));
+    }
+
+    /// <summary>
+    /// Verifies that a class behind the semicolon on its line follows a <c>/* */</c> comment on a line of its own in front of
+    /// the semicolon on the next line, indented at its level, when the declarations are nested in a namespace
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-STRUCT-031")]
+    public void ClassBehindTheSemicolonFollowsADelimitedCommentOnTheNextLineInsideANamespace()
+    {
+        const string input = """
+                             namespace N
+                             {
+                                 class C
+                                 {
+                                     int _x;
+                                 }
+                                 /* g */
+                                 ; class D
+                                 {
+                                     int _y;
+                                 }
+                             }
+                             """;
+        const string expected = """
+                                namespace N
+                                {
+                                    class C
+                                    {
+                                        int _x;
+                                    }
+
+                                    /* g */
+                                    class D
+                                    {
+                                        int _y;
+                                    }
+                                }
+                                """;
+
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies the FMT-STRUCT-031 example of both sides of a delimited comment that ends its line: a comment on several lines,
+    /// a documentation comment, a comment behind the closing brace, and a comment followed by a <c>//</c> comment on the
+    /// semicolon's line keep their line, and a comment on the semicolon's line keeps what stood behind the semicolon on its line
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-STRUCT-031")]
+    public void SpecificationExampleOfBothSidesOfADelimitedCommentThatEndsItsLine()
+    {
+        const string input = """
+                             class A
+                             {
+                                 int _x;
+                             }
+                             /* a
+                                b */
+                             ; class B
+                             {
+                                 int _x;
+                             }
+                             /** c */
+                             ; class C
+                             {
+                                 int _x;
+                             } /* d */
+                             ; class D
+                             {
+                                 int _x;
+                             }
+                             /* e */
+                             ; // f
+                             class E
+                             {
+                                 int _x;
+                             }
+                             /* g */ ; class F
+                             {
+                                 int _x;
+                             }
+                             """;
+        const string expected = """
+                                class A
+                                {
+                                    int _x;
+                                }
+
+                                /* a
+                                   b */
+                                class B
+                                {
+                                    int _x;
+                                }
+
+                                /** c */
+                                class C
+                                {
+                                    int _x;
+                                } /* d */
+                                class D
+                                {
+                                    int _x;
+                                }
+
+                                /* e */
+                                // f
+                                class E
+                                {
+                                    int _x;
+                                }
+                                /* g */ class F
+                                {
+                                    int _x;
+                                }
+                                """;
+
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies the FMT-STRUCT-031 example of an empty type behind a delimited comment that ends its line, at top level and
+    /// inside a namespace: the comment keeps its line, and FMT-STRUCT-017 then converts both types
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-STRUCT-031")]
+    public void SpecificationExampleOfEmptyTypeBehindADelimitedCommentThatEndsItsLine()
+    {
+        const string input = """
+                             class A
+                             {
+                             }
+                             /* g */
+                             ; class B
+                             {
+                             }
+
+                             namespace N
+                             {
+                                 class C
+                                 {
+                                 }
+                                 /* h */
+                                 ; class D
+                                 {
+                                 }
+                             }
+                             """;
+        const string expected = """
+                                class A;
+
+                                /* g */
+                                class B;
+
+                                namespace N
+                                {
+                                    class C;
+
+                                    /* h */
+                                    class D;
+                                }
+                                """;
+
         AssertRuleResult(input, expected);
     }
 
