@@ -2,6 +2,7 @@
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
+using Reihitsu.Core;
 using Reihitsu.Formatter.Pipeline.LineBreaks.Utilities;
 
 namespace Reihitsu.Formatter.Test.Unit.LineBreaks;
@@ -33,7 +34,7 @@ public class LineBreakDetectionTests
         var accessorList = ParseAccessorList("class C { int P { get; set; } }");
 
         // Act
-        var result = LineBreakDetection.IsAutoPropertyAccessorList(accessorList);
+        var result = SyntaxNodeUtilities.IsAutoPropertyAccessorList(accessorList);
 
         // Assert
         Assert.IsTrue(result, "An accessor list with only auto-accessors should be detected as an auto-property.");
@@ -49,7 +50,7 @@ public class LineBreakDetectionTests
         var accessorList = ParseAccessorList("class C { int P { get { return 0; } } }");
 
         // Act
-        var result = LineBreakDetection.IsAutoPropertyAccessorList(accessorList);
+        var result = SyntaxNodeUtilities.IsAutoPropertyAccessorList(accessorList);
 
         // Assert
         Assert.IsFalse(result, "An accessor list with a body accessor should not be detected as an auto-property.");

@@ -875,6 +875,235 @@ public class SyntaxNodeUtilitiesTests
         Assert.AreEqual("public", token.ValueText);
     }
 
+    /// <summary>
+    /// Verifies that a declaration on one line can be joined: its signature is on one line and nothing blocks the gap in
+    /// front of the opening brace
+    /// </summary>
+    [TestMethod]
+    [Requirement("RH5408-001")]
+    public void CanJoinSignatureOntoAccessorListReturnsTrueForSingleLineDeclaration()
+    {
+        Assert.IsTrue(SyntaxNodeUtilities.CanJoinSignatureOntoAccessorList(GetBasePropertyDeclaration("public int Value { get; set; }")));
+    }
+
+    /// <summary>
+    /// Verifies that a signature on one line can be joined onto an opening brace on the next line
+    /// </summary>
+    [TestMethod]
+    [Requirement("RH5408-001")]
+    public void CanJoinSignatureOntoAccessorListReturnsTrueForOpeningBraceOnNextLine()
+    {
+        Assert.IsTrue(SyntaxNodeUtilities.CanJoinSignatureOntoAccessorList(GetBasePropertyDeclaration("""
+                                                                                                      public int Value
+                                                                                                      {
+                                                                                                          get;
+                                                                                                      }
+                                                                                                      """)));
+    }
+
+    /// <summary>
+    /// Verifies that a signature on one line can be joined onto an opening brace on the next line under CRLF line endings
+    /// </summary>
+    [TestMethod]
+    [Requirement("RH5408-001")]
+    public void CanJoinSignatureOntoAccessorListReturnsTrueForOpeningBraceOnNextLineWithCrLf()
+    {
+        Assert.IsTrue(SyntaxNodeUtilities.CanJoinSignatureOntoAccessorList(GetBasePropertyDeclaration("public int Value\r\n{\r\n    get;\r\n}")));
+    }
+
+    /// <summary>
+    /// Verifies that the declaration's own attribute list on a line of its own is not part of the signature, so the
+    /// signature behind it can still be joined
+    /// </summary>
+    [TestMethod]
+    [Requirement("RH5408-001")]
+    public void CanJoinSignatureOntoAccessorListIgnoresPropertyAttributeOnOwnLine()
+    {
+        Assert.IsTrue(SyntaxNodeUtilities.CanJoinSignatureOntoAccessorList(GetBasePropertyDeclaration("""
+                                                                                                      [Obsolete]
+                                                                                                      public int Value
+                                                                                                      {
+                                                                                                          get;
+                                                                                                      }
+                                                                                                      """)));
+    }
+
+    /// <summary>
+    /// Verifies that a comment inside the accessor list is not part of this test; the interior of the list is judged by
+    /// <see cref="SyntaxNodeUtilities.IsAutoPropertyAccessorListWithoutInteriorCommentOrDirective"/>
+    /// </summary>
+    [TestMethod]
+    public void CanJoinSignatureOntoAccessorListIgnoresCommentInsideAccessorList()
+    {
+        Assert.IsTrue(SyntaxNodeUtilities.CanJoinSignatureOntoAccessorList(GetBasePropertyDeclaration("public int Value { get; /* note */ set; }")));
+    }
+
+    /// <summary>
+    /// Verifies that the signature of an event with an accessor list can be joined as well, since the test judges the
+    /// signature and not the kind of declaration
+    /// </summary>
+    [TestMethod]
+    public void CanJoinSignatureOntoAccessorListReturnsTrueForEventDeclaration()
+    {
+        Assert.IsTrue(SyntaxNodeUtilities.CanJoinSignatureOntoAccessorList(GetBasePropertyDeclaration("""
+                                                                                                      public event Action Changed
+                                                                                                      {
+                                                                                                          add { }
+                                                                                                          remove { }
+                                                                                                      }
+                                                                                                      """)));
+    }
+
+    /// <summary>
+    /// Verifies that a declaration without an accessor list cannot be joined onto one
+    /// </summary>
+    [TestMethod]
+    public void CanJoinSignatureOntoAccessorListReturnsFalseWithoutAccessorList()
+    {
+        Assert.IsFalse(SyntaxNodeUtilities.CanJoinSignatureOntoAccessorList(GetBasePropertyDeclaration("public int Value => 1;")));
+    }
+
+    /// <summary>
+    /// Verifies that a signature wrapped behind its modifier cannot be joined
+    /// </summary>
+    [TestMethod]
+    [Requirement("RH5408-002")]
+    public void CanJoinSignatureOntoAccessorListReturnsFalseForSignatureWrappedBehindModifier()
+    {
+        Assert.IsFalse(SyntaxNodeUtilities.CanJoinSignatureOntoAccessorList(GetBasePropertyDeclaration("""
+                                                                                                       public
+                                                                                                           int Value
+                                                                                                       {
+                                                                                                           get;
+                                                                                                       }
+                                                                                                       """)));
+    }
+
+    /// <summary>
+    /// Verifies that a signature wrapped behind its modifier cannot be joined under CRLF line endings
+    /// </summary>
+    [TestMethod]
+    [Requirement("RH5408-002")]
+    public void CanJoinSignatureOntoAccessorListReturnsFalseForSignatureWrappedBehindModifierWithCrLf()
+    {
+        Assert.IsFalse(SyntaxNodeUtilities.CanJoinSignatureOntoAccessorList(GetBasePropertyDeclaration("public\r\n    int Value\r\n{\r\n    get;\r\n}")));
+    }
+
+    /// <summary>
+    /// Verifies that a signature without modifiers, wrapped behind its type, cannot be joined: the signature starts at the
+    /// type
+    /// </summary>
+    [TestMethod]
+    [Requirement("RH5408-002")]
+    public void CanJoinSignatureOntoAccessorListReturnsFalseForSignatureWrappedBehindTypeWithoutModifiers()
+    {
+        Assert.IsFalse(SyntaxNodeUtilities.CanJoinSignatureOntoAccessorList(GetBasePropertyDeclaration("""
+                                                                                                       int
+                                                                                                           Value { get; }
+                                                                                                       """)));
+    }
+
+    /// <summary>
+    /// Verifies that an indexer whose parameter list wraps cannot be joined: the signature ends at the token in front of
+    /// the opening brace
+    /// </summary>
+    [TestMethod]
+    [Requirement("RH5408-002")]
+    public void CanJoinSignatureOntoAccessorListReturnsFalseForIndexerWithWrappedParameterList()
+    {
+        Assert.IsFalse(SyntaxNodeUtilities.CanJoinSignatureOntoAccessorList(GetBasePropertyDeclaration("""
+                                                                                                       public abstract int this[int first,
+                                                                                                                                int second] { get; }
+                                                                                                       """)));
+    }
+
+    /// <summary>
+    /// Verifies that an end-of-line comment behind the signature, in front of an opening brace on the next line, blocks
+    /// the join
+    /// </summary>
+    [TestMethod]
+    [Requirement("RH5408-003")]
+    public void CanJoinSignatureOntoAccessorListReturnsFalseForLineCommentBehindSignature()
+    {
+        Assert.IsFalse(SyntaxNodeUtilities.CanJoinSignatureOntoAccessorList(GetBasePropertyDeclaration("""
+                                                                                                       public int Value // note
+                                                                                                       {
+                                                                                                           get;
+                                                                                                       }
+                                                                                                       """)));
+    }
+
+    /// <summary>
+    /// Verifies that a block comment between the signature and an opening brace on the same line blocks the join
+    /// </summary>
+    [TestMethod]
+    [Requirement("RH5408-003")]
+    public void CanJoinSignatureOntoAccessorListReturnsFalseForBlockCommentInFrontOfOpeningBraceOnSameLine()
+    {
+        Assert.IsFalse(SyntaxNodeUtilities.CanJoinSignatureOntoAccessorList(GetBasePropertyDeclaration("public int Value /* note */ { get; }")));
+    }
+
+    /// <summary>
+    /// Verifies that a comment on a line of its own in front of the opening brace, in the brace's leading trivia, blocks
+    /// the join
+    /// </summary>
+    [TestMethod]
+    [Requirement("RH5408-003")]
+    public void CanJoinSignatureOntoAccessorListReturnsFalseForCommentOnOwnLineInFrontOfOpeningBrace()
+    {
+        Assert.IsFalse(SyntaxNodeUtilities.CanJoinSignatureOntoAccessorList(GetBasePropertyDeclaration("""
+                                                                                                       public int Value
+                                                                                                       // note
+                                                                                                       {
+                                                                                                           get;
+                                                                                                       }
+                                                                                                       """)));
+    }
+
+    /// <summary>
+    /// Verifies that a delimited documentation comment in front of the opening brace blocks the join
+    /// </summary>
+    [TestMethod]
+    [Requirement("RH5408-003")]
+    public void CanJoinSignatureOntoAccessorListReturnsFalseForDelimitedDocumentationCommentInFrontOfOpeningBrace()
+    {
+        Assert.IsFalse(SyntaxNodeUtilities.CanJoinSignatureOntoAccessorList(GetBasePropertyDeclaration("public int Value /** <summary>Note</summary> */ { get; }")));
+    }
+
+    /// <summary>
+    /// Verifies that a conditional directive with disabled text in front of the opening brace blocks the join
+    /// </summary>
+    [TestMethod]
+    [Requirement("RH5408-003")]
+    public void CanJoinSignatureOntoAccessorListReturnsFalseForConditionalDirectiveInFrontOfOpeningBrace()
+    {
+        Assert.IsFalse(SyntaxNodeUtilities.CanJoinSignatureOntoAccessorList(GetBasePropertyDeclaration("""
+                                                                                                       public int Value
+                                                                                                       #if false
+                                                                                                           = 1
+                                                                                                       #endif
+                                                                                                       {
+                                                                                                           get;
+                                                                                                       }
+                                                                                                       """)));
+    }
+
+    /// <summary>
+    /// Verifies that a pragma directive in front of the opening brace blocks the join
+    /// </summary>
+    [TestMethod]
+    [Requirement("RH5408-003")]
+    public void CanJoinSignatureOntoAccessorListReturnsFalseForPragmaDirectiveInFrontOfOpeningBrace()
+    {
+        Assert.IsFalse(SyntaxNodeUtilities.CanJoinSignatureOntoAccessorList(GetBasePropertyDeclaration("""
+                                                                                                       public int Value
+                                                                                                       #pragma warning disable CS0618
+                                                                                                       {
+                                                                                                           get;
+                                                                                                       }
+                                                                                                       """)));
+    }
+
     #endregion // Tests
 
     #region Methods
