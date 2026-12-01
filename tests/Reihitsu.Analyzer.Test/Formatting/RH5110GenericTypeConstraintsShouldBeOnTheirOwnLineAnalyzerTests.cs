@@ -1497,6 +1497,133 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzerTests : B
         await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies the other side of the condition: a class without braces has no semicolon behind a closing brace, so a comment on
+    /// a line of its own in front of its semicolon does not withhold the fix, which moves the constraint and keeps the comment and
+    /// the semicolon
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5110-003")]
+    [Requirement("RH5110-005")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyFixIsOfferedForAClassWithoutBracesWithACommentInFrontOfItsSemicolon(string endOfLine)
+    {
+        const string testData = """
+                                class C<T> {|RH5110:where|} T : class
+                                // c
+                                ;
+                                """;
+        const string fixedData = """
+                                 class C<T>
+                                     where T : class
+
+                                     // c
+                                     ;
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the other side of the condition inside a namespace: a class without braces with a comment on a line of its own
+    /// in front of its semicolon is fixed
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5110-003")]
+    [Requirement("RH5110-005")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyFixIsOfferedForANestedClassWithoutBracesWithACommentInFrontOfItsSemicolon(string endOfLine)
+    {
+        const string testData = """
+                                namespace N
+                                {
+                                    class C<T> {|RH5110:where|} T : class
+                                    // c
+                                    ;
+                                }
+                                """;
+        const string fixedData = """
+                                 namespace N
+                                 {
+                                     class C<T>
+                                         where T : class
+
+                                         // c
+                                         ;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the other side of the condition: a record without braces has no semicolon behind a closing brace, so a directive
+    /// in front of its semicolon does not withhold the fix, which moves the constraint and keeps the directives on their lines
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5110-003")]
+    [Requirement("RH5110-005")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyFixIsOfferedForARecordWithoutBracesWithADirectiveInFrontOfItsSemicolon(string endOfLine)
+    {
+        const string testData = """
+                                record R<T>(T A) {|RH5110:where|} T : class
+                                #if X
+                                #endif
+                                ;
+                                """;
+        const string fixedData = """
+                                 record R<T>(T A)
+                                     where T : class
+                                 #if X
+                                 #endif
+                                     ;
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the other side of the condition: a class without braces has no semicolon behind a closing brace, so disabled text
+    /// in front of its semicolon does not withhold the fix, which moves the constraint and leaves the disabled text as written
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5110-003")]
+    [Requirement("RH5110-005")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyFixIsOfferedForAClassWithoutBracesWithDisabledTextInFrontOfItsSemicolon(string endOfLine)
+    {
+        const string testData = """
+                                class C<T> {|RH5110:where|} T : class
+                                #if X
+                                class G { }
+                                #endif
+                                ;
+                                """;
+        const string fixedData = """
+                                 class C<T>
+                                     where T : class
+                                 #if X
+                                 class G { }
+                                 #endif
+                                     ;
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

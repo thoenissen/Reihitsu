@@ -259,6 +259,7 @@ public class EmptyTypeDeclarationTrailingSemicolonTests : FormatterTestsBase
                                 class A;
                                 #if X
                                 #endif
+
                                 """;
 
         AssertRuleResult(input, expected);
@@ -287,6 +288,7 @@ public class EmptyTypeDeclarationTrailingSemicolonTests : FormatterTestsBase
                                 #if X
                                 class B;
                                 #endif
+
                                 """;
 
         AssertRuleResult(input, expected);
