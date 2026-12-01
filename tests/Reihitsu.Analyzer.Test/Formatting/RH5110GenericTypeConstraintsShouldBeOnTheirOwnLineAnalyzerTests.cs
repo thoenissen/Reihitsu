@@ -1217,13 +1217,19 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzerTests : B
     public async Task VerifyFixRemovesTheSemicolonOnTheBraceLineOfAOneLineClass(string endOfLine)
     {
         const string testData = """
-                                class C<T> {|RH5110:where|} T : class { T _x; };
+                                namespace N
+                                {
+                                    class C<T> {|RH5110:where|} T : class { T _x; };
+                                }
                                 """;
         const string fixedData = """
-                                 class C<T>
-                                     where T : class
+                                 namespace N
                                  {
-                                     T _x;
+                                     class C<T>
+                                         where T : class
+                                     {
+                                         T _x;
+                                     }
                                  }
                                  """;
 
@@ -1231,18 +1237,16 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzerTests : B
     }
 
     /// <summary>
-    /// Verifies the change doc's RH5110 example with a comment between the closing brace and the semicolon: fixing both
-    /// classes in one document removes each semicolon, the comment on a line of its own stays behind the nested class in the
-    /// brace's column with the blank line above it, and the line comment stays behind the brace
+    /// Verifies the change doc's RH5110 example with a comment between the closing brace and the semicolon: both classes are
+    /// reported, and no code fix is offered for either, since a comment stands in front of each class's own semicolon
     /// </summary>
-    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <param name="endOfLine">Line break of the source</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH5110-003")]
-    [Requirement("FMT-STRUCT-031")]
+    [Requirement("RH5110-005")]
     [DataRow("\n", DisplayName = "LF")]
     [DataRow("\r\n", DisplayName = "CRLF")]
-    public async Task VerifyFixRemovesTheSemicolonBehindACommentAndKeepsTheComment(string endOfLine)
+    public async Task VerifyNoFixIsOfferedForClassesWithACommentInFrontOfTheirSemicolon(string endOfLine)
     {
         const string testData = """
                                 namespace N
@@ -1261,40 +1265,21 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzerTests : B
                                 } // c
                                 ;
                                 """;
-        const string fixedData = """
-                                 namespace N
-                                 {
-                                     class C<T>
-                                         where T : class
-                                     {
-                                         T _x;
-                                     }
 
-                                     // c
-                                 }
-
-                                 class D<T>
-                                     where T : class
-                                 {
-                                     T _x;
-                                 } // c
-                                 """;
-
-        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, endOfLine));
     }
 
     /// <summary>
-    /// Verifies that fixing a nested class whose comment on a line of its own stands between its closing brace and its
-    /// semicolon removes the semicolon and keeps the comment, as whole-document formatting gives it
+    /// Verifies the specification example of a comment on a line of its own between a class's closing brace and its semicolon:
+    /// the class is reported, and no code fix is offered
     /// </summary>
-    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <param name="endOfLine">Line break of the source</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH5110-003")]
-    [Requirement("FMT-STRUCT-031")]
+    [Requirement("RH5110-005")]
     [DataRow("\n", DisplayName = "LF")]
     [DataRow("\r\n", DisplayName = "CRLF")]
-    public async Task VerifyFixOfOneClassRemovesTheSemicolonBehindAnOwnLineComment(string endOfLine)
+    public async Task VerifySpecificationExampleOfOwnLineCommentInFrontOfTheSemicolonIsReportedWithoutCodeFix(string endOfLine)
     {
         const string testData = """
                                 namespace N
@@ -1307,13 +1292,168 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzerTests : B
                                     ;
                                 }
                                 """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the specification example of a line comment behind a class's closing brace with the semicolon on the next
+    /// line: the class is reported, and no code fix is offered
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5110-005")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifySpecificationExampleOfLineCommentBehindTheBraceIsReportedWithoutCodeFix(string endOfLine)
+    {
+        const string testData = """
+                                class D<T> {|RH5110:where|} T : class
+                                {
+                                    T _x;
+                                } // c
+                                ;
+                                """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the specification example of a block comment between a class's closing brace and its semicolon on the same
+    /// line: the class is reported, and no code fix is offered
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5110-005")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifySpecificationExampleOfBlockCommentInFrontOfTheSemicolonIsReportedWithoutCodeFix(string endOfLine)
+    {
+        const string testData = """
+                                class E<T> {|RH5110:where|} T : class
+                                {
+                                    T _x;
+                                } /* c */;
+                                """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the specification example of a directive between a class's closing brace and its semicolon: the class is
+    /// reported, and no code fix is offered
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5110-005")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifySpecificationExampleOfDirectiveInFrontOfTheSemicolonIsReportedWithoutCodeFix(string endOfLine)
+    {
+        const string testData = """
+                                class F<T> {|RH5110:where|} T : class
+                                {
+                                    T _x;
+                                }
+                                #if X
+                                #endif
+                                ;
+                                """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that disabled text between a class's closing brace and its semicolon withholds the fix: the class is reported,
+    /// and no code fix is offered
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5110-005")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyDisabledTextInFrontOfTheSemicolonIsReportedWithoutCodeFix(string endOfLine)
+    {
+        const string testData = """
+                                class F<T> {|RH5110:where|} T : class
+                                {
+                                    T _x;
+                                }
+                                #if X
+                                class G { }
+                                #endif
+                                ;
+                                """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the specification example of the other side of the condition: a comment behind the class's semicolon does not
+    /// withhold the fix, which removes the semicolon and leaves the comment behind the closing brace
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5110-003")]
+    [Requirement("RH5110-005")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifySpecificationExampleOfCommentBehindTheSemicolonIsFixed(string endOfLine)
+    {
+        const string testData = """
+                                class D<T> {|RH5110:where|} T : class
+                                {
+                                    T _x;
+                                }; // c
+                                """;
         const string fixedData = """
-                                 namespace N
+                                 class D<T>
+                                     where T : class
                                  {
-                                     class C<T>
-                                         where T : class
+                                     T _x;
+                                 } // c
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the specification example of the other side of the condition: a comment on a line of its own in front of the
+    /// semicolon of a class nested inside the fixed class does not withhold the fix, which removes that semicolon and keeps the
+    /// comment with the blank line above it, as whole-document formatting gives it
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5110-003")]
+    [Requirement("RH5110-005")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifySpecificationExampleOfCommentInFrontOfTheSemicolonOfANestedClassIsFixed(string endOfLine)
+    {
+        const string testData = """
+                                class O<T> {|RH5110:where|} T : class
+                                {
+                                    class I
+                                    {
+                                        int _x;
+                                    }
+                                    // c
+                                    ;
+                                }
+                                """;
+        const string fixedData = """
+                                 class O<T>
+                                     where T : class
+                                 {
+                                     class I
                                      {
-                                         T _x;
+                                         int _x;
                                      }
 
                                      // c

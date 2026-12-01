@@ -1,4 +1,3 @@
-using System;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -13,7 +12,7 @@ namespace Reihitsu.Formatter.Test.Unit;
 
 /// <summary>
 /// Tests that the node-level entry points remove the semicolon behind the closing brace of a type declaration they are given
-/// as target, as whole-document formatting removes it (FMT-STRUCT-016, FMT-STRUCT-031)
+/// as target, or of one nested in it, as whole-document formatting removes it (FMT-STRUCT-016, FMT-STRUCT-031)
 /// </summary>
 [TestClass]
 public class ReihitsuFormatterNodeClosingBraceSemicolonTests : FormatterTestsBase
@@ -31,8 +30,8 @@ public class ReihitsuFormatterNodeClosingBraceSemicolonTests : FormatterTestsBas
     {
         const string expectedDocument = "class O\n{\n    class I\n    {\n        int _x;\n    }\n}";
 
-        await AssertFormatsTarget("class O\n{\n    class I\n    {\n        int _x;\n    }\n    ;\n}", expectedDocument);
-        await AssertFormatsNode("class O\n{\n    class I\n    {\n        int _x;\n    }\n    ;\n}", "    class I\n    {\n        int _x;\n    }");
+        await AssertFormatsTarget("class O\n{\n    class I\n    {\n        int _x;\n    }\n    ;\n}", "I", expectedDocument);
+        await AssertFormatsNode("class O\n{\n    class I\n    {\n        int _x;\n    }\n    ;\n}", "I", "    class I\n    {\n        int _x;\n    }");
     }
 
     /// <summary>
@@ -46,47 +45,40 @@ public class ReihitsuFormatterNodeClosingBraceSemicolonTests : FormatterTestsBas
     {
         const string expectedDocument = "class O\n{\n    class I\n    {\n        int _x;\n    }\n}";
 
-        await AssertFormatsTarget("class O\n{\n    class I\n    {\n        int _x;\n    };\n}", expectedDocument);
-        await AssertFormatsNode("class O\n{\n    class I\n    {\n        int _x;\n    };\n}", "    class I\n    {\n        int _x;\n    }");
+        await AssertFormatsTarget("class O\n{\n    class I\n    {\n        int _x;\n    };\n}", "I", expectedDocument);
+        await AssertFormatsNode("class O\n{\n    class I\n    {\n        int _x;\n    };\n}", "I", "    class I\n    {\n        int _x;\n    }");
     }
 
     /// <summary>
-    /// Verifies that a line comment behind the closing brace of a nested class given as target stays behind the brace when the
-    /// semicolon on the next line goes, through both node-level entry points
+    /// Verifies that a line comment behind the closing brace of a nested class stays behind the brace when the semicolon on the
+    /// next line goes, where the target is the enclosing class, so a token of the target follows the semicolon, through both
+    /// node-level entry points
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
     [TestMethod]
     [Requirement("FMT-STRUCT-031")]
-    public async Task LineCommentBehindTheBraceOfATargetStaysWhenTheSemicolonGoes()
+    public async Task LineCommentBehindTheBraceOfANestedClassInsideTheTargetStaysWhenTheSemicolonGoes()
     {
-        const string input = "class O\n{\n    class I\n    {\n        int _x;\n    } // c\n    ;\n}";
+        const string input = "namespace N\n{\n    class O\n    {\n        class I\n        {\n            int _x;\n        } // c\n        ;\n    }\n}";
 
-        await AssertFormatsTarget(input, "class O\n{\n    class I\n    {\n        int _x;\n    } // c\n}");
-        await AssertFormatsNode(input, "    class I\n    {\n        int _x;\n    } // c");
+        await AssertFormatsTarget(input, "O", "namespace N\n{\n    class O\n    {\n        class I\n        {\n            int _x;\n        } // c\n    }\n}");
+        await AssertFormatsNode(input, "O", "    class O\n    {\n        class I\n        {\n            int _x;\n        } // c\n    }");
     }
 
     /// <summary>
-    /// Verifies that a comment on a line of its own between the closing brace of a nested class given as target and its
-    /// semicolon stays, with the blank line above it and in the brace's column, as whole-document formatting gives it, and that
-    /// the node <see cref="ReihitsuFormatter.FormatNode"/> returns still holds the comment, which the target held
+    /// Verifies that a comment on a line of its own between the closing brace of a nested class and its semicolon stays, with
+    /// the blank line above it, when the semicolon goes, where the target is the enclosing class, so a token of the target
+    /// follows the semicolon, through both node-level entry points
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
     [TestMethod]
     [Requirement("FMT-STRUCT-031")]
-    public async Task OwnLineCommentBetweenTheBraceOfATargetAndItsSemicolonStaysWhenTheSemicolonGoes()
+    public async Task OwnLineCommentInFrontOfTheSemicolonOfANestedClassInsideTheTargetStaysWhenTheSemicolonGoes()
     {
-        const string input = "class O\n{\n    class I\n    {\n        int _x;\n    }\n    // c\n    ;\n}";
+        const string input = "namespace N\n{\n    class O\n    {\n        class I\n        {\n            int _x;\n        }\n        // c\n        ;\n    }\n}";
 
-        await AssertFormatsTarget(input, "class O\n{\n    class I\n    {\n        int _x;\n    }\n\n    // c\n}");
-
-        foreach (var endOfLine in _lineEndings)
-        {
-            var root = await CreateDocument(NormalizeLineEndings(input, endOfLine)).GetSyntaxRootAsync(TestContext.CancellationToken);
-            var formattedNode = ReihitsuFormatter.FormatNode(SelectInnerClass(root), cancellationToken: TestContext.CancellationToken).Output.ToFullString();
-
-            Assert.AreEqual(1, CountOccurrences(formattedNode, "// c"), $"The node FormatNode returns must keep the comment the target held under {DescribeLineEnding(endOfLine)} line endings:{Environment.NewLine}{formattedNode}");
-            Assert.AreEqual(1, CountOccurrences(formattedNode, ";"), $"Only the field's semicolon may remain in the node FormatNode returns under {DescribeLineEnding(endOfLine)} line endings:{Environment.NewLine}{formattedNode}");
-        }
+        await AssertFormatsTarget(input, "O", "namespace N\n{\n    class O\n    {\n        class I\n        {\n            int _x;\n        }\n\n        // c\n    }\n}");
+        await AssertFormatsNode(input, "O", "    class O\n    {\n        class I\n        {\n            int _x;\n        }\n\n        // c\n    }");
     }
 
     #endregion // Tests
@@ -94,33 +86,14 @@ public class ReihitsuFormatterNodeClosingBraceSemicolonTests : FormatterTestsBas
     #region Methods
 
     /// <summary>
-    /// Selects the class <c>I</c> nested in the document's class
+    /// Selects the class with the given name in the document
     /// </summary>
     /// <param name="root">The document's root</param>
-    /// <returns>The nested class</returns>
-    private static SyntaxNode SelectInnerClass(SyntaxNode root)
+    /// <param name="name">Name of the class</param>
+    /// <returns>The class</returns>
+    private static SyntaxNode SelectClass(SyntaxNode root, string name)
     {
-        return root.DescendantNodes().OfType<ClassDeclarationSyntax>().Single(declaration => declaration.Identifier.Text == "I");
-    }
-
-    /// <summary>
-    /// Counts the occurrences of a text in another text
-    /// </summary>
-    /// <param name="text">The text to search</param>
-    /// <param name="value">The text to count</param>
-    /// <returns>The number of occurrences</returns>
-    private static int CountOccurrences(string text, string value)
-    {
-        var count = 0;
-        var index = text.IndexOf(value, StringComparison.Ordinal);
-
-        while (index >= 0)
-        {
-            count++;
-            index = text.IndexOf(value, index + value.Length, StringComparison.Ordinal);
-        }
-
-        return count;
+        return root.DescendantNodes().OfType<ClassDeclarationSyntax>().Single(declaration => declaration.Identifier.Text == name);
     }
 
     /// <summary>
@@ -137,57 +110,60 @@ public class ReihitsuFormatterNodeClosingBraceSemicolonTests : FormatterTestsBas
     }
 
     /// <summary>
-    /// Formats the nested class <c>I</c> under LF and CRLF line endings through
+    /// Formats the class with the given name under LF and CRLF line endings through
     /// <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync"/>, asserting the document's text after one pass and that a
     /// second pass leaves it unchanged
     /// </summary>
     /// <param name="inputWithLf">Input with LF line endings</param>
+    /// <param name="className">Name of the target class</param>
     /// <param name="expectedDocumentWithLf">Expected document with LF line endings</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    private async Task AssertFormatsTarget(string inputWithLf, string expectedDocumentWithLf)
+    private async Task AssertFormatsTarget(string inputWithLf, string className, string expectedDocumentWithLf)
     {
         foreach (var endOfLine in _lineEndings)
         {
             var description = $"under {DescribeLineEnding(endOfLine)} line endings";
             var expected = NormalizeLineEndings(expectedDocumentWithLf, endOfLine);
-            var firstPass = await FormatInDocument(NormalizeLineEndings(inputWithLf, endOfLine));
+            var firstPass = await FormatInDocument(NormalizeLineEndings(inputWithLf, endOfLine), className);
 
             Assert.AreEqual(expected, firstPass, $"Unexpected first pass of FormatNodeInDocumentAsync {description}.");
 
-            var secondPass = await FormatInDocument(firstPass);
+            var secondPass = await FormatInDocument(firstPass, className);
 
             Assert.AreEqual(expected, secondPass, $"The second pass of FormatNodeInDocumentAsync must not change the output {description}.");
         }
     }
 
     /// <summary>
-    /// Formats the nested class <c>I</c> under LF and CRLF line endings through <see cref="ReihitsuFormatter.FormatNode"/> on the
+    /// Formats the class with the given name under LF and CRLF line endings through <see cref="ReihitsuFormatter.FormatNode"/> on the
     /// attached target, asserting the node's text
     /// </summary>
     /// <param name="inputWithLf">Input with LF line endings</param>
+    /// <param name="className">Name of the target class</param>
     /// <param name="expectedNodeWithLf">Expected text of the node, with LF line endings</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    private async Task AssertFormatsNode(string inputWithLf, string expectedNodeWithLf)
+    private async Task AssertFormatsNode(string inputWithLf, string className, string expectedNodeWithLf)
     {
         foreach (var endOfLine in _lineEndings)
         {
             var root = await CreateDocument(NormalizeLineEndings(inputWithLf, endOfLine)).GetSyntaxRootAsync(TestContext.CancellationToken);
-            var formattedNode = ReihitsuFormatter.FormatNode(SelectInnerClass(root), cancellationToken: TestContext.CancellationToken).Output;
+            var formattedNode = ReihitsuFormatter.FormatNode(SelectClass(root, className), cancellationToken: TestContext.CancellationToken).Output;
 
             Assert.AreEqual(NormalizeLineEndings(expectedNodeWithLf, endOfLine), formattedNode.ToFullString(), $"Unexpected result of FormatNode on the attached target under {DescribeLineEnding(endOfLine)} line endings.");
         }
     }
 
     /// <summary>
-    /// Formats the nested class <c>I</c> of the given text through <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync"/>
+    /// Formats the class with the given name in the given text through <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync"/>
     /// </summary>
     /// <param name="text">Document text</param>
+    /// <param name="className">Name of the target class</param>
     /// <returns>The document's text after formatting</returns>
-    private async Task<string> FormatInDocument(string text)
+    private async Task<string> FormatInDocument(string text, string className)
     {
         var document = CreateDocument(text);
         var root = await document.GetSyntaxRootAsync(TestContext.CancellationToken);
-        var result = (await ReihitsuFormatter.FormatNodeInDocumentAsync(document, SelectInnerClass(root), TestContext.CancellationToken)).Output;
+        var result = (await ReihitsuFormatter.FormatNodeInDocumentAsync(document, SelectClass(root, className), TestContext.CancellationToken)).Output;
 
         return (await result.GetTextAsync(TestContext.CancellationToken)).ToString();
     }
