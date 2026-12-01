@@ -27,6 +27,8 @@ None yet.
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 1 | Claim | Lane | tests | FMT-BREAK-016 already specifies the requested output; the run checks and pins it | An unchanged requirement decides the output | claim |
+| 2 | Skeptic | Issue goals: change doc, option B, #953 reference | Dropped; keep a regression test with the idempotency check; link with `Closes #1645` | Behavior shipped under `sdd/changes/2026-11/continuation-join.md` (maintainer chose option A there); issue purpose met | Output unchanged, decided by FMT-BREAK-016 and an earlier maintainer answer | 57dde64 |
+| 3 | Skeptic | Where the tests go | Skeptic's recommendation: a focused new test class for the joins, `#pragma` rows in `UnsupportedJoinedGapCommentTests` | Keeps the new inputs together and the refusal rows with their siblings | Tests only | test implementer |
 
 ## Follow-up candidates
 
@@ -34,5 +36,5 @@ None yet.
 
 ## State
 
-- Last step: claim pushed, draft PR open, SDK installed.
-- Next: skeptic.
+- Last step: skeptic `01-skeptic.md` (proceed; behavior exists, 29 cells hold, inputs to cover listed).
+- Next: test implementer.
