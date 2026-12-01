@@ -26,6 +26,8 @@
 - Collection expression wrapped only inside an element gets one element per line while an array initializer is joined (`int[] a = [x⏎+= 1, y]` vs `new[] { x⏎+= 1, y }`); `02-skeptic.md` follow-up 2, carries its output question.
 - Shared cause of both: a line-break rewriter decides a container's layout before a later rewriter of the same phase joins a wrap inside one of its elements.
 
+- Filed by the issue manager (08): thoenissen/Reihitsu#2060 (member access), thoenissen/Reihitsu#2061 (collection expression).
+
 ## Worklist / next step
 
 - Done: spec author (01, commit 3506251, FMT-BREAK-047 added, FMT-BREAK-012 pointer). Lane check tests: OK.
