@@ -53,11 +53,12 @@ internal sealed class DeclarationClosingBraceSemicolonRemovalTransform : CSharpS
     /// <summary>
     /// Builds the trivia that stands between the closing brace and the token behind the semicolon once the semicolon is gone.
     /// The whitespace and line breaks directly in front of the semicolon go with it, back to the brace or to the comment,
-    /// directive, or disabled text nearest in front of it, and what stood behind the semicolon on its line then follows. A
-    /// single-line comment and a directive run to the line break that ends their line, so exactly one line break stays behind
-    /// one that is nearest in front of the semicolon: what stood behind the semicolon follows on the next line, and with
-    /// nothing but whitespace behind the semicolon on its line, that whitespace and the line break that ended the line go
-    /// too. Whether the file ends with a line break is left to the cleanup phase
+    /// directive, or disabled text nearest in front of it, and what stood behind the semicolon on its line then follows. When
+    /// the comment or directive nearest in front of the semicolon ends its line — a directive always does, a comment does when
+    /// a line break lies between it and the semicolon —, exactly one line break stays behind it: what stood behind the
+    /// semicolon follows on the next line, and with nothing but whitespace and a line break behind the semicolon on its line,
+    /// that whitespace and line break go too. A comment that ends on the semicolon's line keeps what stood behind the
+    /// semicolon on its line. Whether the file ends with a line break is left to the cleanup phase
     /// </summary>
     /// <param name="closeBrace">The closing brace</param>
     /// <param name="semicolon">The semicolon behind it</param>
@@ -77,9 +78,10 @@ internal sealed class DeclarationClosingBraceSemicolonRemovalTransform : CSharpS
             var lastContent = inFront[lastContentIndex];
             var endsAtLineBreak = SyntaxTriviaUtilities.EndsWithLineBreak(lastContent);
 
-            if (lastContent.IsKind(SyntaxKind.SingleLineCommentTrivia))
+            if (endsAtLineBreak == false)
             {
-                // The line break that ends the comment's line is its own trivia; it stays, so nothing joins the comment
+                // A comment that ends its line before the semicolon's line keeps the line break behind it as its own trivia,
+                // so nothing joins the comment's line
                 var lineBreakIndex = inFront.FindIndex(lastContentIndex + 1, static trivia => trivia.IsKind(SyntaxKind.EndOfLineTrivia));
 
                 if (lineBreakIndex >= 0)
