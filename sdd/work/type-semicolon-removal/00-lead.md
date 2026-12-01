@@ -34,4 +34,6 @@ Lead's handling: the spec author drafts on the comment's proposal; since the com
 ## Worklist / next step
 
 - Claim pushed; PR #2056 draft; prepare.sh OK.
-- Next: spawn spec author.
+- Spec author done (c108330, `01-spec-author.md`): FMT-STRUCT-031/-032 new, FMT-STRUCT-018 changed, FMT-INDENT-039 new; change doc `sdd/changes/2026-12/type-semicolon-removal.md` (Draft). Lane check confirmed behavior-change. Output questions Q1–Q4 in the handover + confirm proposal. No follow-up candidates (RH5404 gap is #1959).
+- Skeptic spawned (handover `02-skeptic.md`).
+- Next: output-question batch (proposal confirmation + Q1–Q4 + skeptic's), then test implementer.
