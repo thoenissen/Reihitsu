@@ -44,6 +44,7 @@ Watch: #1442 may need a split by item; if #1863 is owned by `PropertyLayoutLineB
 
 ## Status
 
+Status 2026-12-01 (a): triage of 20 issues without a milestone (inventory `inventory/triage-2026-12-01.md`; #2015 #1982 stay unplaced); asked 1 (placements: 1.7.0 own runs #2037, #2038, #2048, #2049, #2050; #2058 and run `#2060 #2061` on the `line-breaks.md` chain (#2058 after #1830 #1442; #2060 #2061 after #956 #1442); 1.8.0: #2039 (after #2037 #2038), `#1552 #2059`, #2063, #2066; 1.9.0: `#1556 #2040`, #2051, #2065; 1.10.0: `#1271 #2052`, #2062, #2064; vNext: #2046, #2047; 1A apply, 1B change rows); recommended 1A. Agent reports the whole 2026-11-29 start-now set merged: `/coordinator batch` is due after the answer.
 Status 2026-11-29 (d): batch answered — new plan (one lane, one mechanism, ≤3 issues per run); 15 runs start now.
 Status 2026-11-29 (c): batch started — no merges since (b), no runs in progress; re-planning every unstarted 1.7.0 run under the stricter grouping rule (inventory `runs-1.7.0-v2.md`).
 Status 2026-11-29 (b): triage applied — milestones/labels set on 12 issues, decision comments on #2021 #2026 #2028 #2030 #2031; command change collected: triage asks placements only.
@@ -56,4 +57,4 @@ Status 2026-11-28 (k, 1.6.0): finished 1.6.0, notes given.
 
 ## Next
 
-Wait for merges; on the maintainer's report run `/coordinator batch` against the after-merge list. At `finish`: open the pull request with the collected coordinator command changes.
+Apply the maintainer's answer to triage question 1 (2026-12-01): set milestones, post comments only where a decision was taken (#2039 moved off its source milestone theme, the pairs #1552/#2059, #1556/#2040, #1271/#2052 noted as joined runs), record in `Decisions`, add 1.7.0 issues to `Plan`. Then `/coordinator batch`. At `finish`: open the pull request with the collected coordinator command changes.
