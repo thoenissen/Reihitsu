@@ -9,7 +9,7 @@
 
 ## Maintainer answers
 
-(none yet)
+- Escalation 10 (comment, directive, or disabled text in front of an assignment operator inside an argument): answered **A** — do not declare the shape unsupported; the formatter keeps the wrap and the list stays one argument per line, as on `main`. No follow-up.
 
 ## Decisions taken
 
@@ -29,5 +29,5 @@
 
 - Done: spec author (01, commit 3506251, FMT-BREAK-047 added, FMT-BREAK-012 pointer). Lane check tests: OK.
 - Done: skeptic (02, commit 128a6c2): proceed, no output questions; names a declarable shape (comment/directive/disabled text in front of an assignment operator), recommends not declaring.
-- Waiting: escalation 10 asked to the maintainer (batch before the test implementer).
-- Next after the answer: fresh spec author for amendments 1–5 (and the declaration if chosen), then test implementer.
+- Escalation 10 answered A.
+- Next: fresh spec author (03) for amendments 1–5, then test implementer.
