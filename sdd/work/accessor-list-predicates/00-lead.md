@@ -42,5 +42,6 @@ None yet.
 - Repair round 1: test implementer done (438f381), cleaner done (2e36199).
 - Spec checker after round 1: consistent (`11-spec-checker.md`). Audit of the repair (`12-auditor.md`): pass, text cleanup; finding 4 (comment only).
 - Decision 13 carried out (e970e6c, `13-cleaner.md`); TEXT-ONLY PROOF: PASS against b6b1b31.
-- Next step: validator on the final tree.
+- Validator: PASS on 30abfdc (`14-validator.md`). LANE CHECK: confirmed bug-fix on the head.
+- Next step: issue manager for follow-up candidates 1 and 2, then the note, deleting sdd/work, the trigger commit, and the PR.
 - Audited SHA: b6b1b31 (base e660290), passed with a comment finding (audit 1 was 3a00962, findings)
