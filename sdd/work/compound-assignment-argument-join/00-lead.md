@@ -33,4 +33,5 @@
 - Escalation 10 answered A.
 - Done: spec author (03, commit 22f2799): amendments 1–5 applied, outputs today's.
 - Done: test implementer (04, commit 4916589): 26 tests in `AssignmentInsideArgumentListTests`, all green on existing code; architecture 282/282. Lane check tests: confirmed.
-- Next: cleaner (05), then spec checker (06), then validator (07).
+- Done: cleaner (05, commit 965f595): clean, Release 0 warnings.
+- Next: spec checker (06), then validator (07).
