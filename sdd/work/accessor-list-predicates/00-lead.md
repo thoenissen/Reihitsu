@@ -28,7 +28,7 @@ None yet.
 | 10 | auditor | Finding 1: the formatter test `SingleLineAutoPropertyWithCommentInsideAccessorAttributeListIsLaidOut` pins a layout FMT-BREAK-027 leaves unspecified | Repair round 1: the test implementer deletes the test, and asks no output question | The cell this run needs is covered by the Core unit tests of the shared check. The layout is follow-up candidate 2's open question and belongs there, not in a test of this run | Removing a test changes no output; the layout stays undecided, as on `main` | 438f381, 2e36199 |
 | 11 | auditor | Finding 2: the summaries of `GetSignatureStartToken` and `CanJoinSignatureOntoAccessorList` promise event support | Repair round 1: the cleaner narrows both summaries to properties and indexers (doc comment only) | No caller passes an event | Comment only | 438f381, 2e36199 |
 | 12 | auditor | Finding 3: the two repointed `IsAutoPropertyAccessorList` tests sit in the formatter test project | Repair round 1: the test implementer moves them to `SyntaxNodeUtilitiesTests` in Core, with assertions unchanged | A Core member's tests belong in the Core test project | Tests only | 438f381, 2e36199 |
-| 13 | auditor (repair) | Finding 4 repeats the class of finding 2: a test summary promises that events are judged the same way | Treated by its cause, not by the single cell: the cleaner rewords the test summary to state what the test pins, and checks every comment and doc comment the PR adds or changes for a promise about events. The fix is comment-only and is proven with `scripts/verify-text-only.sh` against the audited SHA, so no repair round and no re-audit are needed (lead.md, section 7) | No component decides anything in a comment, and no caller passes an event, so this is not an architecture finding | Comment only | pending |
+| 13 | auditor (repair) | Finding 4 repeats the class of finding 2: a test summary promises that events are judged the same way | Treated by its cause, not by the single cell: the cleaner rewords the test summary to state what the test pins, and checks every comment and doc comment the PR adds or changes for a promise about events. The fix is comment-only and is proven with `scripts/verify-text-only.sh` against the audited SHA, so no repair round and no re-audit are needed (lead.md, section 7) | No component decides anything in a comment, and no caller passes an event, so this is not an architecture finding | Comment only | e970e6c |
 
 ## Follow-up candidates
 
@@ -41,5 +41,6 @@ None yet.
 - Audit 1 (`08-auditor.md`): findings 1–3. Repair round 1 of 3 is open: test implementer (findings 1 and 3), then the cleaner (finding 2 and formatting), then the spec checker, the auditor on the repair only, and the validator.
 - Repair round 1: test implementer done (438f381), cleaner done (2e36199).
 - Spec checker after round 1: consistent (`11-spec-checker.md`). Audit of the repair (`12-auditor.md`): pass, text cleanup; finding 4 (comment only).
-- Next step: the cleaner rewords the comments (decision 13), text-only proof against b6b1b31, then the validator.
+- Decision 13 carried out (e970e6c, `13-cleaner.md`); TEXT-ONLY PROOF: PASS against b6b1b31.
+- Next step: validator on the final tree.
 - Audited SHA: b6b1b31 (base e660290), passed with a comment finding (audit 1 was 3a00962, findings)
