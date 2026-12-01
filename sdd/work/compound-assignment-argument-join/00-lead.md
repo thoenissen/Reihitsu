@@ -32,4 +32,5 @@
 - Done: skeptic (02, commit 128a6c2): proceed, no output questions; names a declarable shape (comment/directive/disabled text in front of an assignment operator), recommends not declaring.
 - Escalation 10 answered A.
 - Done: spec author (03, commit 22f2799): amendments 1–5 applied, outputs today's.
-- Next: test implementer (04).
+- Done: test implementer (04, commit 4916589): 26 tests in `AssignmentInsideArgumentListTests`, all green on existing code; architecture 282/282. Lane check tests: confirmed.
+- Next: cleaner (05), then spec checker (06), then validator (07).
