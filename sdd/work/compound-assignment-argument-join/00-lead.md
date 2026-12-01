@@ -16,12 +16,18 @@
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 1 | spec author | Scope of the new requirement: assignment joins only, or every join inside a list element | Assignment joins only (FMT-BREAK-047) | Covers the issue; the general rule would put the member-access case in question and leave the tests lane | It states the output `main` already writes for the issue's case | 3506251 |
+| 2 | skeptic | Ask the issue's own A/B output question? | Not asked; the run pins option A | `main` already writes A, under LF and CRLF, stable; nothing changes for a user; the goal of an agent-filed issue is a proposal | The output stays `main`'s; the PR states it in Review notes so the maintainer can overrule | — |
+| 3 | skeptic | Skeptic's spec amendments 1–5 (owner wording in the FMT-BREAK-012 pointer, nested self-laid-out constructs, primary-constructor base list and FMT-BREAK-014 element access, refer instead of restate, directives/disabled text in the trivia bullet) | Accept all; route to the spec author after the escalation 10 answer | Wording that matches the code; a test derived from the current sentence would fail | Each states today's output | — |
 
 ## Follow-up candidates
 
-- Member access split inside one argument (`M(e.⏎B, y)`, `M(e⏎.B, y)`) is joined but the list stays multi-line (`M(e.B,⏎  y)`); carries the output question as drafted in `01-spec-author.md` (recommended `M(e.B, y);`).
+- Member access split inside one argument (`M(e.⏎B, y)`, `M(e⏎.B, y)`) is joined but the list stays multi-line (`M(e.B,⏎  y)`); carries the output question as drafted in `01-spec-author.md` (recommended `M(e.B, y);`). Extended by `02-skeptic.md` follow-up 1 (`M(e⏎?.B, y)`, `M(x = e.⏎B, y)`, `M(x =⏎e⏎.B, y)`).
+- Collection expression wrapped only inside an element gets one element per line while an array initializer is joined (`int[] a = [x⏎+= 1, y]` vs `new[] { x⏎+= 1, y }`); `02-skeptic.md` follow-up 2, carries its output question.
+- Shared cause of both: a line-break rewriter decides a container's layout before a later rewriter of the same phase joins a wrap inside one of its elements.
 
 ## Worklist / next step
 
 - Done: spec author (01, commit 3506251, FMT-BREAK-047 added, FMT-BREAK-012 pointer). Lane check tests: OK.
-- Next: skeptic (02), then the output-question batch (issue's question with its neighbours) before the test implementer.
+- Done: skeptic (02, commit 128a6c2): proceed, no output questions; names a declarable shape (comment/directive/disabled text in front of an assignment operator), recommends not declaring.
+- Waiting: escalation 10 asked to the maintainer (batch before the test implementer).
+- Next after the answer: fresh spec author for amendments 1–5 (and the declaration if chosen), then test implementer.
