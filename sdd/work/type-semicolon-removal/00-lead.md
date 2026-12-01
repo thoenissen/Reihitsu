@@ -29,13 +29,20 @@ Batch 1 (questions 1–8, see worklist for numbering), answers summarized:
 6. Remove the `;`, keep the blank line before the comment.
 7. A (brace column) but asks whether the `;` can be removed too.
 8. Asks whether the `;` can be removed here too (i.e., no declaration needed).
-Reading: maintainer states a new rule — the `;` is always removed, whatever trivia stands between brace and `;`. Per asking-the-maintainer *A new rule is confirmed*, sent a confirmation question with concrete inputs (incl. empty-type cases that change FMT-STRUCT-018). WAITING.
+Reading: maintainer states a new rule — the `;` is always removed, whatever trivia stands between brace and `;`. Per asking-the-maintainer *A new rule is confirmed*, sent a confirmation question with concrete inputs (incl. empty-type cases that change FMT-STRUCT-018).
+
+Batch 2 (confirmation), answers:
+9. A — the `;` behind a type's/enum's/extension block's/namespace's closing brace is ALWAYS removed, whatever stands between brace and `;` (comment, directive, disabled text). Confirmed on shown outputs: `}⏎// c⏎;` → `}⏎⏎// c`; `}⏎#if X⏎#endif⏎;` → `}⏎#if X⏎#endif`; `}⏎    /* c */ ;` (in namespace) → `}⏎⏎    /* c */`; and `}⏎#if !X⏎;⏎#endif` → `}⏎#if !X⏎#endif` (the empty group stays; disabled text is never touched; directives keep their lines and order). Maintainer asked whether the directive case is dangerous; lead explained it is semantically safe in every configuration, maintainer then chose 9A.
+10. A — an empty type with trivia between `}` and `;` loses the `;` and then is converted like the same code without `;`: `class C⏎{⏎}⏎// c⏎;` → `class C;⏎⏎// c`; `class C⏎{⏎} // c⏎;` → `class C; // c`. The output equals main's output for the same code without the `;`. This changes FMT-STRUCT-018's keep-the-`;` clause.
+Consequences: no kept case remains → the draft's FMT-STRUCT-032 (guard) and FMT-INDENT-039 (column of kept `;`) are dropped; question 8 (declare unsupported) is moot (nothing to declare). Questions 6/7 resolved by 9A.
 
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
-| 1 | skeptic | One owner for the brace–semicolon gap check (FMT-STRUCT-018/-032) | Use one Core predicate over brace and semicolon tokens, generalized from `HasMeaningfulBodyTrivia`'s last clause | FC-015, avoids a copy | internal structure | (implementer) |
+| 1 | skeptic | One owner for the brace–semicolon gap check (FMT-STRUCT-018/-032) | Moot after answer 9A/10A: no gap guard remains for the `;`. Whether FMT-STRUCT-018's remaining clauses still need it is the spec author's/implementer's to show | — | internal | — |
+| 3 | answers | Blank line between types (Q3/Q4) | Not in this run; follow-up issue | maintainer said 'you decide', A now + follow-up | maintainer chose A | — |
+| 4 | answers | Spec author follow-up: continue or fresh | Fresh | prior agent ~159k tokens, cache cold | process | — |
 | 2 | skeptic | PR citing FMT-BREAK-009 | Do not cite it | the change does not apply it | PR text only | — |
 
 ## Follow-up candidates
@@ -50,4 +57,4 @@ Reading: maintainer states a new rule — the `;` is always removed, whatever tr
 - Spec author done (c108330, `01-spec-author.md`): FMT-STRUCT-031/-032 new, FMT-STRUCT-018 changed, FMT-INDENT-039 new; change doc `sdd/changes/2026-12/type-semicolon-removal.md` (Draft). Lane check confirmed behavior-change. Output questions Q1–Q4 in the handover + confirm proposal. No follow-up candidates (RH5404 gap is #1959).
 - Skeptic done (e37d7ee, `02-skeptic.md`): premise reproduced, callers CLI/RH5110/RH5404; change doc misses RH5404-on-enum and RH5110-kept-case outputs (route to spec author with the answers); new questions S1–S3; escalation 10 recommended not to declare.
 - Output-question batch sent to maintainer (questions 1–8: 1=S1 remove/join/unindent, 2=Q1 ext blocks+namespaces, 3=Q2 blank line between types, 4=Q3 blank line before own-line `;`, 5=Q4 trailing brace comment, 6=S2 blank line above comment, 7=S3 `/* c */ ;`, 8=esc.10 declare unsupported). WAITING for answers.
-- Next after answers: continue/spawn spec author with answers + change-doc gaps + Status Accepted; then test implementer.
+- Answers complete. Next: fresh spec author (prior agent large/cold) to rewrite spec + change doc on the answers, add skeptic's change-doc gaps (RH5404 on enum; RH5110 kept-case now removal), set Status Accepted. Then test implementer.
