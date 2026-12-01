@@ -15,11 +15,13 @@
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | spec author | Scope of the new requirement: assignment joins only, or every join inside a list element | Assignment joins only (FMT-BREAK-047) | Covers the issue; the general rule would put the member-access case in question and leave the tests lane | It states the output `main` already writes for the issue's case | 3506251 |
 
 ## Follow-up candidates
 
-(none yet)
+- Member access split inside one argument (`M(e.⏎B, y)`, `M(e⏎.B, y)`) is joined but the list stays multi-line (`M(e.B,⏎  y)`); carries the output question as drafted in `01-spec-author.md` (recommended `M(e.B, y);`).
 
 ## Worklist / next step
 
-- Next: spec author (01).
+- Done: spec author (01, commit 3506251, FMT-BREAK-047 added, FMT-BREAK-012 pointer). Lane check tests: OK.
+- Next: skeptic (02), then the output-question batch (issue's question with its neighbours) before the test implementer.
