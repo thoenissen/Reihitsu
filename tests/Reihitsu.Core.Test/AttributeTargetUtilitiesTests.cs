@@ -493,6 +493,41 @@ public class AttributeTargetUtilitiesTests
         Assert.IsFalse(AttributeTargetUtilities.IsAttributeListOnInlineAutoPropertyAccessor(GetAttributeList(source, 0)));
     }
 
+    /// <summary>
+    /// Verifies the inline auto-property accessor predicate for a single-line auto-property whose accessor attribute
+    /// list holds a comment between its brackets: the comment is inside the accessor list
+    /// </summary>
+    [TestMethod]
+    [Requirement("SHARED-ATTR-006")]
+    public void IsAttributeListOnInlineAutoPropertyAccessorReturnsFalseForCommentInsideAccessorAttributeList()
+    {
+        const string source = """
+                              internal class Sample
+                              {
+                                  public int Value { [System.Obsolete /* c */] get; set; }
+                              }
+                              """;
+
+        Assert.IsFalse(AttributeTargetUtilities.IsAttributeListOnInlineAutoPropertyAccessor(GetAttributeList(source, 0)));
+    }
+
+    /// <summary>
+    /// Verifies the inline auto-property accessor predicate for an accessor of a single-line event whose accessors have
+    /// no bodies; the predicate accepts every property-like owner
+    /// </summary>
+    [TestMethod]
+    public void IsAttributeListOnInlineAutoPropertyAccessorReturnsTrueForBodylessEventAccessor()
+    {
+        const string source = """
+                              internal class Sample
+                              {
+                                  public event System.Action Changed { [System.Obsolete] add; remove; }
+                              }
+                              """;
+
+        Assert.IsTrue(AttributeTargetUtilities.IsAttributeListOnInlineAutoPropertyAccessor(GetAttributeList(source, 0)));
+    }
+
     #endregion // Tests
 
     #region Methods
