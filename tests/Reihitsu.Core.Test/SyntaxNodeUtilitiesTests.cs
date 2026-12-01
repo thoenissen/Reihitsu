@@ -535,6 +535,346 @@ public class SyntaxNodeUtilitiesTests
         Assert.IsFalse(SyntaxNodeUtilities.IsIndexArgumentList(GetBracketedArgumentList("public fixed int b[3];")));
     }
 
+    /// <summary>
+    /// Verifies that an accessor list whose accessors carry no attribute list has no attributed accessor
+    /// </summary>
+    [TestMethod]
+    [Requirement("RH5408-002")]
+    [Requirement("FMT-BREAK-024")]
+    public void HasAttributedAccessorReturnsFalseWithoutAccessorAttributes()
+    {
+        Assert.IsFalse(SyntaxNodeUtilities.HasAttributedAccessor(GetAccessorList("public int Value { get; set; }")));
+    }
+
+    /// <summary>
+    /// Verifies that an attribute list of the property itself does not count as an attributed accessor
+    /// </summary>
+    [TestMethod]
+    [Requirement("RH5408-002")]
+    [Requirement("FMT-BREAK-024")]
+    public void HasAttributedAccessorIgnoresPropertyAttributeList()
+    {
+        Assert.IsFalse(SyntaxNodeUtilities.HasAttributedAccessor(GetAccessorList("""
+                                                                                 [Obsolete]
+                                                                                 public int Value { get; set; }
+                                                                                 """)));
+    }
+
+    /// <summary>
+    /// Verifies that an attribute list on the first accessor makes the list hold an attributed accessor
+    /// </summary>
+    [TestMethod]
+    [Requirement("RH5408-002")]
+    [Requirement("FMT-BREAK-024")]
+    public void HasAttributedAccessorReturnsTrueForAttributedFirstAccessor()
+    {
+        Assert.IsTrue(SyntaxNodeUtilities.HasAttributedAccessor(GetAccessorList("public int Value { [Obsolete] get; set; }")));
+    }
+
+    /// <summary>
+    /// Verifies that an attribute list on the second accessor alone makes the list hold an attributed accessor
+    /// </summary>
+    [TestMethod]
+    [Requirement("RH5408-002")]
+    [Requirement("FMT-BREAK-024")]
+    public void HasAttributedAccessorReturnsTrueForAttributedSecondAccessor()
+    {
+        Assert.IsTrue(SyntaxNodeUtilities.HasAttributedAccessor(GetAccessorList("""
+                                                                                public int Value
+                                                                                {
+                                                                                    get;
+                                                                                    [Obsolete]
+                                                                                    set;
+                                                                                }
+                                                                                """)));
+    }
+
+    /// <summary>
+    /// Verifies that attribute lists on both accessors make the list hold an attributed accessor
+    /// </summary>
+    [TestMethod]
+    [Requirement("RH5408-002")]
+    [Requirement("FMT-BREAK-024")]
+    public void HasAttributedAccessorReturnsTrueForBothAccessorsAttributed()
+    {
+        Assert.IsTrue(SyntaxNodeUtilities.HasAttributedAccessor(GetAccessorList("public int Value { [Obsolete] get; [Obsolete] set; }")));
+    }
+
+    /// <summary>
+    /// Verifies that an attributed accessor with a body still counts, so the answer does not depend on the accessor
+    /// bodies
+    /// </summary>
+    [TestMethod]
+    public void HasAttributedAccessorReturnsTrueForAttributedAccessorWithBody()
+    {
+        Assert.IsTrue(SyntaxNodeUtilities.HasAttributedAccessor(GetAccessorList("public int Value { [Obsolete] get => 1; }")));
+    }
+
+    /// <summary>
+    /// Verifies that a single-line auto accessor list without trivia inside it is an auto accessor list without an
+    /// interior comment or directive
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-024")]
+    [Requirement("SHARED-ATTR-006")]
+    public void IsAutoPropertyAccessorListWithoutInteriorCommentOrDirectiveReturnsTrueForSingleLineAutoList()
+    {
+        Assert.IsTrue(SyntaxNodeUtilities.IsAutoPropertyAccessorListWithoutInteriorCommentOrDirective(GetAccessorList("public int Value { get; set; }")));
+    }
+
+    /// <summary>
+    /// Verifies that an auto accessor list over several lines still qualifies: the predicate judges the accessors and
+    /// the trivia inside the list, not the lines the list spans
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-024")]
+    public void IsAutoPropertyAccessorListWithoutInteriorCommentOrDirectiveReturnsTrueForMultiLineAutoList()
+    {
+        Assert.IsTrue(SyntaxNodeUtilities.IsAutoPropertyAccessorListWithoutInteriorCommentOrDirective(GetAccessorList("""
+                                                                                                                      public int Value
+                                                                                                                      {
+                                                                                                                          get;
+                                                                                                                          private set;
+                                                                                                                      }
+                                                                                                                      """)));
+    }
+
+    /// <summary>
+    /// Verifies that an attributed auto accessor does not disqualify the list: attributes are a separate question
+    /// </summary>
+    [TestMethod]
+    [Requirement("SHARED-ATTR-006")]
+    public void IsAutoPropertyAccessorListWithoutInteriorCommentOrDirectiveReturnsTrueForAttributedAutoAccessor()
+    {
+        Assert.IsTrue(SyntaxNodeUtilities.IsAutoPropertyAccessorListWithoutInteriorCommentOrDirective(GetAccessorList("public int Value { [Obsolete] get; set; }")));
+    }
+
+    /// <summary>
+    /// Verifies that a comment behind the closing brace sits outside the list and does not count
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-024")]
+    [Requirement("SHARED-ATTR-006")]
+    public void IsAutoPropertyAccessorListWithoutInteriorCommentOrDirectiveIgnoresCommentBehindClosingBrace()
+    {
+        Assert.IsTrue(SyntaxNodeUtilities.IsAutoPropertyAccessorListWithoutInteriorCommentOrDirective(GetAccessorList("public int Value { get; set; } // note")));
+    }
+
+    /// <summary>
+    /// Verifies that a comment in front of the opening brace sits outside the list and does not count; that gap
+    /// belongs to the signature join, not to the list
+    /// </summary>
+    [TestMethod]
+    public void IsAutoPropertyAccessorListWithoutInteriorCommentOrDirectiveIgnoresCommentInFrontOfOpeningBrace()
+    {
+        Assert.IsTrue(SyntaxNodeUtilities.IsAutoPropertyAccessorListWithoutInteriorCommentOrDirective(GetAccessorList("""
+                                                                                                                      public int Value // note
+                                                                                                                      {
+                                                                                                                          get;
+                                                                                                                      }
+                                                                                                                      """)));
+    }
+
+    /// <summary>
+    /// Verifies that an event accessor list without bodies qualifies as well, since the predicate judges the list
+    /// and not its owner
+    /// </summary>
+    [TestMethod]
+    public void IsAutoPropertyAccessorListWithoutInteriorCommentOrDirectiveReturnsTrueForEventAccessorList()
+    {
+        Assert.IsTrue(SyntaxNodeUtilities.IsAutoPropertyAccessorListWithoutInteriorCommentOrDirective(GetAccessorList("public event Action Changed { add; remove; }")));
+    }
+
+    /// <summary>
+    /// Verifies that an accessor with a block body disqualifies the list
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-024")]
+    [Requirement("SHARED-ATTR-006")]
+    public void IsAutoPropertyAccessorListWithoutInteriorCommentOrDirectiveReturnsFalseForBlockBody()
+    {
+        Assert.IsFalse(SyntaxNodeUtilities.IsAutoPropertyAccessorListWithoutInteriorCommentOrDirective(GetAccessorList("public int Value { get { return 1; } }")));
+    }
+
+    /// <summary>
+    /// Verifies that an expression body on the second accessor disqualifies the list
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-024")]
+    [Requirement("SHARED-ATTR-006")]
+    public void IsAutoPropertyAccessorListWithoutInteriorCommentOrDirectiveReturnsFalseForExpressionBodyOnSecondAccessor()
+    {
+        Assert.IsFalse(SyntaxNodeUtilities.IsAutoPropertyAccessorListWithoutInteriorCommentOrDirective(GetAccessorList("public int Value { get; set => _ = value; }")));
+    }
+
+    /// <summary>
+    /// Verifies that a block comment between the accessors disqualifies the list
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-024")]
+    [Requirement("SHARED-ATTR-006")]
+    public void IsAutoPropertyAccessorListWithoutInteriorCommentOrDirectiveReturnsFalseForBlockCommentBetweenAccessors()
+    {
+        Assert.IsFalse(SyntaxNodeUtilities.IsAutoPropertyAccessorListWithoutInteriorCommentOrDirective(GetAccessorList("public int Value { get; /* note */ set; }")));
+    }
+
+    /// <summary>
+    /// Verifies that a line comment on a line of its own inside the list disqualifies the list
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-024")]
+    public void IsAutoPropertyAccessorListWithoutInteriorCommentOrDirectiveReturnsFalseForLineCommentOnOwnLine()
+    {
+        Assert.IsFalse(SyntaxNodeUtilities.IsAutoPropertyAccessorListWithoutInteriorCommentOrDirective(GetAccessorList("""
+                                                                                                                       public int Value
+                                                                                                                       {
+                                                                                                                           // note
+                                                                                                                           get;
+                                                                                                                       }
+                                                                                                                       """)));
+    }
+
+    /// <summary>
+    /// Verifies that a line comment behind the opening brace, in its trailing trivia, counts as inside the list
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-024")]
+    public void IsAutoPropertyAccessorListWithoutInteriorCommentOrDirectiveReturnsFalseForCommentBehindOpeningBrace()
+    {
+        Assert.IsFalse(SyntaxNodeUtilities.IsAutoPropertyAccessorListWithoutInteriorCommentOrDirective(GetAccessorList("""
+                                                                                                                       public int Value
+                                                                                                                       { // note
+                                                                                                                           get;
+                                                                                                                       }
+                                                                                                                       """)));
+    }
+
+    /// <summary>
+    /// Verifies that a documentation comment inside the list disqualifies the list
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-024")]
+    public void IsAutoPropertyAccessorListWithoutInteriorCommentOrDirectiveReturnsFalseForDocumentationComment()
+    {
+        Assert.IsFalse(SyntaxNodeUtilities.IsAutoPropertyAccessorListWithoutInteriorCommentOrDirective(GetAccessorList("""
+                                                                                                                       public int Value
+                                                                                                                       {
+                                                                                                                           /// <summary>Getter</summary>
+                                                                                                                           get;
+                                                                                                                       }
+                                                                                                                       """)));
+    }
+
+    /// <summary>
+    /// Verifies that a delimited documentation comment inside the list disqualifies the list
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-024")]
+    public void IsAutoPropertyAccessorListWithoutInteriorCommentOrDirectiveReturnsFalseForDelimitedDocumentationComment()
+    {
+        Assert.IsFalse(SyntaxNodeUtilities.IsAutoPropertyAccessorListWithoutInteriorCommentOrDirective(GetAccessorList("public int Value { get; /** <summary>Setter</summary> */ set; }")));
+    }
+
+    /// <summary>
+    /// Verifies that a conditional directive whose group holds disabled text disqualifies the list, so the guard covers
+    /// directives and not only comments
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-024")]
+    public void IsAutoPropertyAccessorListWithoutInteriorCommentOrDirectiveReturnsFalseForConditionalDirective()
+    {
+        Assert.IsFalse(SyntaxNodeUtilities.IsAutoPropertyAccessorListWithoutInteriorCommentOrDirective(GetAccessorList("""
+                                                                                                                       public int Value
+                                                                                                                       {
+                                                                                                                           get;
+                                                                                                                       #if NEVER_DEFINED
+                                                                                                                           set;
+                                                                                                                       #endif
+                                                                                                                       }
+                                                                                                                       """)));
+    }
+
+    /// <summary>
+    /// Verifies that a pragma directive inside the list disqualifies the list
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-024")]
+    public void IsAutoPropertyAccessorListWithoutInteriorCommentOrDirectiveReturnsFalseForPragmaDirective()
+    {
+        Assert.IsFalse(SyntaxNodeUtilities.IsAutoPropertyAccessorListWithoutInteriorCommentOrDirective(GetAccessorList("""
+                                                                                                                       public int Value
+                                                                                                                       {
+                                                                                                                       #pragma warning disable CS0618
+                                                                                                                           get;
+                                                                                                                       #pragma warning restore CS0618
+                                                                                                                           set;
+                                                                                                                       }
+                                                                                                                       """)));
+    }
+
+    /// <summary>
+    /// Verifies that a comment between the brackets of an accessor's attribute list is inside the accessor list and
+    /// disqualifies it
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-024")]
+    [Requirement("SHARED-ATTR-006")]
+    public void IsAutoPropertyAccessorListWithoutInteriorCommentOrDirectiveReturnsFalseForCommentInsideAccessorAttributeList()
+    {
+        Assert.IsFalse(SyntaxNodeUtilities.IsAutoPropertyAccessorListWithoutInteriorCommentOrDirective(GetAccessorList("public int Value { [Obsolete /* c */] get; set; }")));
+    }
+
+    /// <summary>
+    /// Verifies that the signature of a property starts at its first modifier, behind its own attribute lists
+    /// </summary>
+    [TestMethod]
+    [Requirement("RH5408-001")]
+    public void GetSignatureStartTokenReturnsFirstModifierBehindPropertyAttributes()
+    {
+        var declaration = GetBasePropertyDeclaration("""
+                                                     [Obsolete]
+                                                     public static int Value { get; set; }
+                                                     """);
+
+        var token = SyntaxNodeUtilities.GetSignatureStartToken(declaration);
+
+        Assert.AreEqual(declaration.Modifiers[0], token);
+    }
+
+    /// <summary>
+    /// Verifies that the signature of a property without modifiers starts at the first token of its type, behind its
+    /// own attribute lists
+    /// </summary>
+    [TestMethod]
+    [Requirement("RH5408-001")]
+    public void GetSignatureStartTokenReturnsFirstTypeTokenWithoutModifiers()
+    {
+        var declaration = GetBasePropertyDeclaration("""
+                                                     [Obsolete]
+                                                     System.Int32 Value { get; set; }
+                                                     """);
+
+        var token = SyntaxNodeUtilities.GetSignatureStartToken(declaration);
+
+        Assert.AreEqual(declaration.Type.GetFirstToken(), token);
+        Assert.AreEqual("System", token.ValueText);
+    }
+
+    /// <summary>
+    /// Verifies that the signature of an indexer starts at its first modifier
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-024")]
+    public void GetSignatureStartTokenReturnsFirstModifierOfIndexer()
+    {
+        var declaration = GetBasePropertyDeclaration("public abstract int this[int index] { get; }");
+
+        var token = SyntaxNodeUtilities.GetSignatureStartToken(declaration);
+
+        Assert.AreEqual(declaration.Modifiers[0], token);
+        Assert.AreEqual("public", token.ValueText);
+    }
+
     #endregion // Tests
 
     #region Methods
@@ -649,6 +989,44 @@ public class SyntaxNodeUtilitiesTests
                                    .OfType<MethodDeclarationSyntax>()
                                    .First()
                                    .ParameterList;
+    }
+
+    /// <summary>
+    /// Parses the member declaration inside a wrapping class and returns its single accessor list
+    /// </summary>
+    /// <param name="member">Member declaration source text</param>
+    /// <returns>The accessor list</returns>
+    private static AccessorListSyntax GetAccessorList(string member)
+    {
+        return CoreSyntaxTestHelper.GetSingleNode<AccessorListSyntax>(WrapMember(member));
+    }
+
+    /// <summary>
+    /// Parses the member declaration inside a wrapping class and returns its single property, indexer, or event
+    /// declaration
+    /// </summary>
+    /// <param name="member">Member declaration source text</param>
+    /// <returns>The declaration</returns>
+    private static BasePropertyDeclarationSyntax GetBasePropertyDeclaration(string member)
+    {
+        return CoreSyntaxTestHelper.GetSingleNode<BasePropertyDeclarationSyntax>(WrapMember(member));
+    }
+
+    /// <summary>
+    /// Wraps a member declaration in a class
+    /// </summary>
+    /// <param name="member">Member declaration source text</param>
+    /// <returns>The source text</returns>
+    private static string WrapMember(string member)
+    {
+        return $$"""
+                 using System;
+
+                 internal abstract class TestClass
+                 {
+                 {{member}}
+                 }
+                 """;
     }
 
     #endregion // Methods
