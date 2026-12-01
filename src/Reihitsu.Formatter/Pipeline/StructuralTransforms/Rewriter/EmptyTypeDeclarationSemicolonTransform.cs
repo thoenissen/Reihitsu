@@ -45,20 +45,16 @@ internal sealed class EmptyTypeDeclarationSemicolonTransform : CSharpSyntaxRewri
     #region Methods
 
     /// <summary>
-    /// Creates the declaration's one semicolon. It keeps the trailing trivia of the semicolon that followed the
-    /// removed close brace, or of the close brace when no semicolon followed it; the whitespace and line breaks
-    /// between the close brace and a following semicolon go with them (FMT-STRUCT-017)
+    /// Creates the declaration's one semicolon. It keeps the trailing trivia of the removed close brace; a semicolon that
+    /// followed the brace is already removed by <see cref="DeclarationClosingBraceSemicolonRemovalTransform"/>, which gave the
+    /// brace what stood behind that semicolon on its line (FMT-STRUCT-017, FMT-STRUCT-031)
     /// </summary>
     /// <param name="declaration">Declaration whose braces are removed</param>
     /// <returns>The replacement semicolon token</returns>
     private static SyntaxToken CreateSemicolonToken(TypeDeclarationSyntax declaration)
     {
-        var trailingTrivia = declaration.SemicolonToken.IsKind(SyntaxKind.SemicolonToken)
-                                 ? declaration.SemicolonToken.TrailingTrivia
-                                 : declaration.CloseBraceToken.TrailingTrivia;
-
         // Built with explicit trivia, so the created token carries no elastic trivia (FMT-STRUCT-026)
-        return SyntaxFactory.Token(default, SyntaxKind.SemicolonToken, trailingTrivia);
+        return SyntaxFactory.Token(default, SyntaxKind.SemicolonToken, declaration.CloseBraceToken.TrailingTrivia);
     }
 
     /// <summary>
@@ -73,7 +69,7 @@ internal sealed class EmptyTypeDeclarationSemicolonTransform : CSharpSyntaxRewri
     }
 
     /// <summary>
-    /// Converts the declaration from brace form to semicolon form, replacing a semicolon that followed the braces
+    /// Converts the declaration from brace form to semicolon form
     /// </summary>
     /// <typeparam name="TDeclaration">Declaration type</typeparam>
     /// <param name="declaration">Declaration</param>
