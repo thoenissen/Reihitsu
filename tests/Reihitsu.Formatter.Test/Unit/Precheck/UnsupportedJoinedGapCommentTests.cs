@@ -316,6 +316,8 @@ public class UnsupportedJoinedGapCommentTests : FormatterTestsBase
     [DataRow(WithCommentReason, "        var w = new R() // c\n            with { };", "// c", DisplayName = "With, line comment")]
     [DataRow(AnonymousMemberEqualsCommentReason, "        var w = new { A /* c */ = 1 };", "/* c */", DisplayName = "In front of the equals of an anonymous-object member")]
     [DataRow(AnonymousMemberEqualsCommentReason, "        var w = new { A = // c\n            1 };", "// c", DisplayName = "Behind the equals of an anonymous-object member")]
+    [DataRow(AnonymousMemberEqualsCommentReason, "        var w = new { A\n#pragma warning disable CS0168\n            = 1 };", "#pragma warning disable CS0168", DisplayName = "Pragma directive in front of the equals of an anonymous-object member")]
+    [DataRow(AnonymousMemberEqualsCommentReason, "        var w = new { A =\n#pragma warning disable CS0168\n            1 };", "#pragma warning disable CS0168", DisplayName = "Pragma directive behind the equals of an anonymous-object member")]
     [DataRow(LetClauseEqualsCommentReason, "        var q = from v in a\n                let u /* c */ = v\n                select u;", "/* c */", DisplayName = "In front of the equals of a let clause")]
     [DataRow(LetClauseEqualsCommentReason, "        var q = from v in a\n                let u = // c\n                    v\n                select u;", "// c", DisplayName = "Behind the equals of a let clause")]
     [DataRow(ModifierCommentReason, "        static // c\n            int Local()\n        {\n            return 1;\n        }", "// c", DisplayName = "Modifier of a local function")]
