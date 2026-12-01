@@ -1914,7 +1914,7 @@ The formatter MUST remove the semicolon token that follows the closing brace of 
 
 - **What goes with it.** The whitespace and line breaks directly in front of the semicolon go with it, blank lines included: back to the closing brace, or back to the comment, directive, or disabled text nearest in front of it. What stood behind the semicolon on its line — whitespace, code, a comment, and the line break that ended the line — then follows the brace or that comment, directive, or disabled text. The blank lines behind the semicolon's line stay in front of the next token.
 - **What stays.** Every comment, directive, and disabled text between the brace and the semicolon stays where it was written, in its order, behind the same closing brace. A directive keeps its line, and a conditional group that held only the semicolon stays, empty.
-- **A line that ends at a line break.** A single-line comment (`//` or `///`) and a directive run to the line break that ends their line. When one of them is the nearest in front of the semicolon, exactly one line break stays behind it: what stood behind the semicolon on its line follows on the next line, never on the comment's or the directive's line, and with nothing behind the semicolon that one line break ends the line as the semicolon's line break did. A `/* */` comment ends at its `*/`, so what stood behind the semicolon follows on its line.
+- **A comment or directive that ends its line.** When the comment or directive nearest in front of the semicolon ends before the semicolon's line — a line break lies between it and the semicolon —, exactly one line break stays behind it: what stood behind the semicolon on its line follows on the next line, never on the comment's or the directive's line, and with nothing behind the semicolon that one line break ends the line as the semicolon's line break did. This holds for every comment kind: a single-line comment (`//`, `///`) and a directive always run to the line break that ends their line, and a delimited comment (`/* */`, `/** */`, on one line or several) ends its line when the semicolon stands on a later line, whether the comment stands on a line of its own or behind the closing brace. A delimited comment that ends on the semicolon's line (`/* c */ ;`, `} /* note */;`) has no line break behind it, so what stood behind the semicolon follows on its line. Disabled text is never the nearest: a directive always follows it.
 - **The end of the file.** Whether the file ends with a line break is not this requirement's: FMT-CLEAN-005 and FMT-CLEAN-007 decide it for the output, as for the same file without the semicolon. A semicolon that ends the file gives the same output whether or not a line break followed it.
 
 The conditions decide:
@@ -1924,7 +1924,7 @@ The conditions decide:
 - **An empty type.** An empty type loses the semicolon too, and FMT-STRUCT-017 then converts it as it converts the same declaration written without the semicolon; what lies between the closing brace and the semicolon does not keep its braces (FMT-STRUCT-018).
 - **Inside the formatted node.** At a node-level entry point, the requirement decides a semicolon that has a token of the formatted node behind it. When the semicolon is the formatted node's last token — the formatted node is the declaration that owns it — and a comment, a directive, or disabled text lies between the closing brace and the semicolon, in the brace's trailing trivia or the semicolon's leading trivia, no caller passes that node: every code fix that formats such a declaration is withheld for it (RH5110-005, RH5404-004, SHARED-EMPTY-005), so this requirement does not decide that case. With only whitespace and line breaks between the brace and the semicolon, the node-level result is the one this requirement states. Whole-document formatting decides every such semicolon, as stated above.
 
-Why: The declaration ends at its closing brace; the semicolon behind it declares nothing, and on a line of its own it reads like an empty statement. The compiler accepts it as the declaration's own token, so removing it changes nothing the code compiles to (FMT-PIPE-003), in any configuration: a conditional group keeps its directives and its other code. The maintainer decided that the semicolon goes whatever lies between it and the brace. Every comment between the brace and the semicolon keeps its place behind the same closing brace, so FMT-STRUCT-024 does not refuse the removal; a comment on a line of its own then stands in front of whatever follows, as it would had the author not written the semicolon. Code or a comment joined to the line of a `//` comment would become part of that comment, and text joined to a directive's line would become part of the directive — a `#warning` message, a `#pragma` argument — so either would change the code (FMT-PIPE-003); the one line break behind such a comment or directive keeps it as it was. The file's final line break is the cleanup phase's decision for every file, so the removal leaves it to FMT-CLEAN-005 and FMT-CLEAN-007 instead of deciding it for one shape. The line breaks in front of the semicolon go with it, as they go when FMT-STRUCT-017 drops such a semicolon with the braces; the transform writes no blank line of its own (FMT-STRUCT-026), and the blank line above a comment on its own line is FMT-BLANK-011's. No analyzer rule reports the semicolon: the formatter does more than the analyzers here.
+Why: The declaration ends at its closing brace; the semicolon behind it declares nothing, and on a line of its own it reads like an empty statement. The compiler accepts it as the declaration's own token, so removing it changes nothing the code compiles to (FMT-PIPE-003), in any configuration: a conditional group keeps its directives and its other code. The maintainer decided that the semicolon goes whatever lies between it and the brace. Every comment between the brace and the semicolon keeps its place behind the same closing brace, so FMT-STRUCT-024 does not refuse the removal; a comment on a line of its own then stands in front of whatever follows, as it would had the author not written the semicolon. Code or a comment joined to the line of a `//` comment would become part of that comment, and text joined to a directive's line would become part of the directive — a `#warning` message, a `#pragma` argument — so either would change the code (FMT-PIPE-003); the one line break behind such a comment or directive keeps it as it was. A delimited comment that ends its line keeps its line the same way: the maintainer decided that it is laid out as without the semicolon, so a comment the author wrote on a line of its own does not take the next declaration onto its line. The file's final line break is the cleanup phase's decision for every file, so the removal leaves it to FMT-CLEAN-005 and FMT-CLEAN-007 instead of deciding it for one shape. The line breaks in front of the semicolon go with it, as they go when FMT-STRUCT-017 drops such a semicolon with the braces; the transform writes no blank line of its own (FMT-STRUCT-026), and the blank line above a comment on its own line is FMT-BLANK-011's. No analyzer rule reports the semicolon: the formatter does more than the analyzers here.
 
 Example:
 
@@ -2210,7 +2210,7 @@ namespace N
 }
 ```
 
-Example — code or a comment behind a semicolon on its line follows a `//` comment or a directive on the next line, and follows a `/* */` comment on its line. The blank line above `// c` and above `// d` is FMT-BLANK-011's:
+Example — code or a comment behind a semicolon on its line follows a comment or a directive that ends its line on the next line. The blank line above `// c`, `// d`, and `/* g */` is FMT-BLANK-011's:
 
 ```csharp
 class A
@@ -2265,9 +2265,118 @@ class D
 {
     int _x;
 }
-/* g */ class E
+
+/* g */
+class E
 {
     int _x;
+}
+```
+
+Example — both sides of a delimited comment that ends its line: a comment on several lines, a documentation comment, a comment behind the closing brace, and a comment followed by a `//` comment on the semicolon's line keep their line, and a comment on the semicolon's line keeps what stood behind the semicolon on its line. `/** c */` then documents `C`, as it would without the semicolon:
+
+```csharp
+class A
+{
+    int _x;
+}
+/* a
+   b */
+; class B
+{
+    int _x;
+}
+/** c */
+; class C
+{
+    int _x;
+} /* d */
+; class D
+{
+    int _x;
+}
+/* e */
+; // f
+class E
+{
+    int _x;
+}
+/* g */ ; class F
+{
+    int _x;
+}
+```
+
+```csharp
+class A
+{
+    int _x;
+}
+
+/* a
+   b */
+class B
+{
+    int _x;
+}
+
+/** c */
+class C
+{
+    int _x;
+} /* d */
+class D
+{
+    int _x;
+}
+
+/* e */
+// f
+class E
+{
+    int _x;
+}
+/* g */ class F
+{
+    int _x;
+}
+```
+
+Example — the same for an empty type, at top level and inside a namespace (FMT-STRUCT-017 then converts both types):
+
+```csharp
+class A
+{
+}
+/* g */
+; class B
+{
+}
+
+namespace N
+{
+    class C
+    {
+    }
+    /* h */
+    ; class D
+    {
+    }
+}
+```
+
+```csharp
+class A;
+
+/* g */
+class B;
+
+namespace N
+{
+    class C;
+
+    /* h */
+    class D;
 }
 ```
 

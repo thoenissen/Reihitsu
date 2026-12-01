@@ -13,7 +13,7 @@ C# allows a semicolon behind the closing brace of a type declaration, an enum, a
 
 Now:
 
-- **FMT-STRUCT-031** — the structural-transform phase removes the semicolon, on the brace's line or on a line of its own, whatever lies between the brace and the semicolon. The output is the output of the same code without the semicolon: the whitespace and line breaks directly in front of the semicolon go with it, back to the brace or to the comment, directive, or disabled text nearest in front of it; what stood behind the semicolon on its line follows — on the next line behind a `//` or `///` comment or a directive, which run to the end of their line, so exactly one line break stays behind such a comment or directive; the blank lines behind the semicolon's line stay. Whether the file ends with a line break stays FMT-CLEAN-005's and FMT-CLEAN-007's. Every comment, directive, and disabled text between the brace and the semicolon stays where it was written; a conditional group that held only the semicolon stays, empty. A semicolon that the tree's preprocessor symbols exclude is disabled text and stays.
+- **FMT-STRUCT-031** — the structural-transform phase removes the semicolon, on the brace's line or on a line of its own, whatever lies between the brace and the semicolon. The output is the output of the same code without the semicolon: the whitespace and line breaks directly in front of the semicolon go with it, back to the brace or to the comment, directive, or disabled text nearest in front of it; what stood behind the semicolon on its line follows — on the next line behind a comment or directive that ends before the semicolon's line, so exactly one line break stays behind it: always behind a `//` or `///` comment and a directive, and behind a `/* */` or `/** */` comment when the semicolon stands on a later line; on its line behind a delimited comment that ends on the semicolon's line. The blank lines behind the semicolon's line stay. Whether the file ends with a line break stays FMT-CLEAN-005's and FMT-CLEAN-007's. Every comment, directive, and disabled text between the brace and the semicolon stays where it was written; a conditional group that held only the semicolon stays, empty. A semicolon that the tree's preprocessor symbols exclude is disabled text and stays.
 - **FMT-STRUCT-018** — trivia between the closing brace and the semicolon of an empty type no longer keeps its braces: the semicolon goes, and FMT-STRUCT-017 converts the declaration as it converts it without the semicolon. Trivia inside the body or around the header still keeps the braces; such a type loses its semicolon and keeps its braces.
 - **FMT-STRUCT-017** — restated on FMT-STRUCT-031: a semicolon behind the braces of an empty type is removed by FMT-STRUCT-031, and the declaration is converted as it is without it. Its output for the inputs it covered does not change.
 - **SHARED-EMPTY-005** — restated so it no longer depends on FMT-STRUCT-018's dropped clause: the empty-type code fixes stay withheld where a comment, directive, or disabled text lies between the closing brace and the semicolon. Nothing the fixes do changes.
@@ -23,7 +23,7 @@ No analyzer rule reports the semicolon (P11): the formatter does more than the a
 
 ## Why
 
-Issue thoenissen/Reihitsu#1960 reports the indented semicolon. The maintainer decided to remove it (question 1), behind every declaration that owns one (question 2), and whatever stands between the brace and the semicolon (question 9); an empty type that loses it is converted as the same code without it (question 10). See *Decisions*.
+Issue thoenissen/Reihitsu#1960 reports the indented semicolon. The maintainer decided to remove it (question 1), behind every declaration that owns one (question 2), and whatever stands between the brace and the semicolon (question 9); an empty type that loses it is converted as the same code without it (question 10); a comment on a line of its own keeps its line, whatever its kind (question 12). See *Decisions*.
 
 The semicolon says nothing: the declaration ends at its closing brace. Joining it to the brace (`};`) would keep a token that a C# author rarely writes on purpose and that the formatter already drops for empty types (FMT-STRUCT-017); keeping it on its own line keeps the line that looks like an empty statement. Removing it follows the trailing-comma removals (FMT-STRUCT-019, FMT-STRUCT-020), which drop a separator the grammar allows and the code does not need. It is safe in every build configuration: directives keep their lines and order, disabled text is not touched, and only the declaration's own token goes.
 
@@ -534,6 +534,53 @@ namespace N
 }
 ```
 
+### A delimited comment on a line of its own, with code behind the semicolon
+
+```csharp
+class D
+{
+    int _x;
+}
+/* g */
+; class E
+{
+    int _x;
+}
+```
+
+Before:
+
+```csharp
+class D
+{
+    int _x;
+}
+
+    /* g */
+    ;
+class E
+{
+    int _x;
+}
+```
+
+After:
+
+```csharp
+class D
+{
+    int _x;
+}
+
+/* g */
+class E
+{
+    int _x;
+}
+```
+
+The comment keeps its own line, as a `//` comment does, and the blank line above it is FMT-BLANK-011's: the output of the same code without the semicolon. The same holds for `/** g */`, for a comment on several lines, for a `//` comment behind the semicolon (`/* g */⏎; // h` gives `⏎/* g */⏎// h`), for an empty type in front (`class C⏎{⏎}⏎/* g */⏎; class E⏎{⏎}` gives `class C;⏎⏎/* g */⏎class E;`), and inside a namespace. A comment behind the closing brace (`} /* g */⏎; class E`) keeps its line the same way. A comment on the semicolon's line keeps what stood behind the semicolon on its line: `/* g */ ; class E` gives `/* g */ class E`.
+
 ### An empty type with trivia between the closing brace and the semicolon
 
 The semicolon goes, and the type is converted as the same code without the semicolon is converted today:
@@ -813,7 +860,7 @@ No rule page changes: no rule reports the semicolon, and no rule's fix changes w
 
 ## Decisions
 
-The maintainer answered eleven output questions in three batches; the numbers are those of the run.
+The maintainer answered twelve output questions in four batches; the numbers are those of the run.
 
 ### The semicolon is removed (question 1)
 
@@ -841,6 +888,10 @@ An empty type with trivia between `}` and `;` loses the semicolon and is then co
 
 With the semicolon gone, a documentation comment between the closing brace and the semicolon stands in front of the declaration behind it and documents it, as it would without the semicolon: `} /** c */;⏎class D` gives `}⏎⏎/** c */⏎class D`, which is the output for the same code without the semicolon. The maintainer chose this over keeping the semicolon for a documentation comment; no exception is made for documentation comments.
 
+### A comment on a line of its own keeps its line (question 12)
+
+A `/* */` or `/** */` comment, on one line or several, that stands on a line of its own in front of the semicolon, with code or a comment behind the semicolon on its line, keeps its line: `}⏎/* g */⏎; class E` gives `}⏎⏎/* g */⏎class E`, the output of the same code without the semicolon, as for a `//` comment. The maintainer chose this over joining what stood behind the semicolon onto the comment's line (`}⏎/* g */ class E`), for an empty type in front and inside a namespace too. So the rule is stated by its cause: exactly one line break stays behind the comment or directive nearest in front of the semicolon whenever that comment or directive ends before the semicolon's line, whatever its kind.
+
 ### The fixes that format such a declaration are withheld
 
 This is not a maintainer answer: it withholds a fix for a rare input class (`sdd/policy.md`, *Code-fix coverage*). A code fix formats only its declaration (FMT-PIPE-010). Once the declaration's own semicolon is removed, a comment, a directive, or disabled text that stood between its closing brace and the semicolon lies behind the declaration, outside the code the fix formats, and only whole-document formatting decides its layout, such as the blank line above a comment on its own line (FMT-BLANK-011). Laying out that gap for one declaration would predict what later phases do outside it. So the RH5110 and RH5404 fixes are withheld for that input (RH5110-005, RH5404-004), as the empty-type fixes already are (SHARED-EMPTY-005), and FMT-STRUCT-031 leaves the node-level result for it undecided, since no caller passes such a node. Whole-document formatting does not change.
@@ -850,6 +901,7 @@ This is not a maintainer answer: it withholds a fix for a rare input class (`sdd
 - **Join the semicolon to the brace (`};`)** — rejected by the maintainer (question 1): it keeps a token that declares nothing, and the formatter already drops it for empty types.
 - **Keep the semicolon on its own line, not indented** — rejected by the maintainer (question 1): the line still reads as an empty statement.
 - **Keep the semicolon where a comment, a directive, or disabled text lies between it and the brace, in the brace's column** — the first draft, after the issue comment's proposal; rejected by the maintainer (questions 5 and 9).
+- **Join what stood behind the semicolon onto the line of a delimited comment in front of it (`}⏎/* g */ class E`)** — rejected by the maintainer (question 12): the comment the author wrote on a line of its own would take the next declaration onto its line, unlike a `//` comment and unlike the same code without the semicolon.
 - **Declare trivia between the brace and the semicolon unsupported** — moot once every such semicolon is removed (question 8).
 - **Insert a blank line between the two types when the semicolon goes** — rejected for this change (questions 3 and 4); a blank line between type declarations is a general rule of its own.
 - **Offer the empty-type fixes where trivia lies between the closing brace and the semicolon** — not part of this change; the fixes' results stay as they are.
