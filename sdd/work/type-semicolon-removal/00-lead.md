@@ -61,5 +61,6 @@ Consequences: no kept case remains → the draft's FMT-STRUCT-032 (guard) and FM
 - Output-question batch sent to maintainer (questions 1–8: 1=S1 remove/join/unindent, 2=Q1 ext blocks+namespaces, 3=Q2 blank line between types, 4=Q3 blank line before own-line `;`, 5=Q4 trailing brace comment, 6=S2 blank line above comment, 7=S3 `/* c */ ;`, 8=esc.10 declare unsupported). WAITING for answers.
 - Spec author round 2 done (95640f5, `03-spec-author.md`): FMT-STRUCT-031 rewritten, -032/INDENT-039 retired, FMT-STRUCT-018/-017, SHARED-EMPTY-005 adjusted; change doc Accepted. Lane check confirmed. Raised D1 (doc comment `} /** c */;⏎class D` → `}⏎⏎/** c */⏎class D`, documents D; verified main does the same without `;`). D1 asked as question 11 → answered A.
 - OPEN: record answer 11 in the change doc's `Decisions` (spec author; bundle with the spec checker's worklist).
-- Test implementer spawned (handover `04-test-implementer.md`).
+- Test implementer done (adbfd4c, `04-test-implementer.md`): formatter 56 fail / analyzer 17 fail as intended, architecture green. Note: DocumentationMode.None gives `} /** c */⏎class D` (pre-existing difference, same as main without `;`).
+- Implementer spawned (handover `05-implementer.md`).
 - (old) Answers complete. Next: fresh spec author (prior agent large/cold) to rewrite spec + change doc on the answers, add skeptic's change-doc gaps (RH5404 on enum; RH5110 kept-case now removal), set Status Accepted. Then test implementer.
