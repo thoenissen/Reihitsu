@@ -18,11 +18,12 @@ None yet.
 |---|---|---|---|---|---|---|
 | 1 | Lane | Behavior change (issue's proposal) or tests | Tests | `main` already gives option A | Output unchanged; pinned as it is | claim |
 | 2 | Lane | Change doc required? | No | No behavior changes | Same | — |
+| 3 | Spec author | New requirement or clarify FMT-BREAK-024 | Clarify FMT-BREAK-024 (no new ID), as the spec author proposed | The accessor-list layout already belongs to FMT-BREAK-024; one owner | States today's output | 1570f16 |
 
 ## Follow-up candidates
 
-None yet.
+- An auto accessor list behind a declaration that stays over several lines (`int this[int a,⏎int b] { get; }`, `int⏎P { get; }`): no requirement decides whether the list stays on the last line; today it is expanded. Carries an open output question with readings A/B — `01-spec-author.md`.
 
 ## Worklist / next step
 
-- Next: spawn spec author.
+- Spec author done (1570f16, spec written). Next: skeptic.
