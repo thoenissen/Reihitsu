@@ -17,7 +17,8 @@
 |---|---|---|---|---|---|---|
 | 1 | spec author | Scope of the new requirement: assignment joins only, or every join inside a list element | Assignment joins only (FMT-BREAK-047) | Covers the issue; the general rule would put the member-access case in question and leave the tests lane | It states the output `main` already writes for the issue's case | 3506251 |
 | 2 | skeptic | Ask the issue's own A/B output question? | Not asked; the run pins option A | `main` already writes A, under LF and CRLF, stable; nothing changes for a user; the goal of an agent-filed issue is a proposal | The output stays `main`'s; the PR states it in Review notes so the maintainer can overrule | — |
-| 3 | skeptic | Skeptic's spec amendments 1–5 (owner wording in the FMT-BREAK-012 pointer, nested self-laid-out constructs, primary-constructor base list and FMT-BREAK-014 element access, refer instead of restate, directives/disabled text in the trivia bullet) | Accept all; route to the spec author after the escalation 10 answer | Wording that matches the code; a test derived from the current sentence would fail | Each states today's output | — |
+| 3 | skeptic | Skeptic's spec amendments 1–5 (owner wording in the FMT-BREAK-012 pointer, nested self-laid-out constructs, primary-constructor base list and FMT-BREAK-014 element access, refer instead of restate, directives/disabled text in the trivia bullet) | Accept all; route to the spec author after the escalation 10 answer | Wording that matches the code; a test derived from the current sentence would fail | Each states today's output | 22f2799 |
+| 4 | spec author (03) | Element access in FMT-BREAK-047's scope; nested-construct limit stated by cause with collection and switch expressions as examples | Accepted | Matches the code; one statement of the rule | Today's outputs | 22f2799 |
 
 ## Follow-up candidates
 
@@ -30,4 +31,5 @@
 - Done: spec author (01, commit 3506251, FMT-BREAK-047 added, FMT-BREAK-012 pointer). Lane check tests: OK.
 - Done: skeptic (02, commit 128a6c2): proceed, no output questions; names a declarable shape (comment/directive/disabled text in front of an assignment operator), recommends not declaring.
 - Escalation 10 answered A.
-- Next: fresh spec author (03) for amendments 1–5, then test implementer.
+- Done: spec author (03, commit 22f2799): amendments 1–5 applied, outputs today's.
+- Next: test implementer (04).
