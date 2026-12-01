@@ -5,7 +5,7 @@
 | ID prefix | FMT-STRUCT |
 | Status | Active |
 | Code owners | `StructuralTransformPhase`, `ConfigurableStructuralTransforms`, `ControlFlowBraceTransform`, `ExpressionBodiedMethodTransform`, `ExpressionBodiedConstructorTransform`, `ExpressionBodiedOperatorTransform`, `ExpressionBodiedConversionTransform`, `ExpressionBodiedFinalizerTransform`, `ExpressionBodiedLocalFunctionTransform`, `ExpressionBodiedTransformUtilities`, `ExpressionBodyToBlockConverter`, `AccessorExpressionBodyTransform`, `GetOnlyMemberExpressionBodyTransform`, `EmptyTypeDeclarationSemicolonTransform`, `EnumTrailingCommaRemovalTransform`, `InitializerTrailingCommaRemovalTransform`, `TrailingCommaRemovalUtilities`, `FieldDeclarationSplitTransform`, `AttributeListSplitTransform`, `AttributeListMergeTransform`, `AttributeListShapeUtilities` |
-| Uses | FMT-BLANK-011, FMT-BREAK-013, FMT-BREAK-014, FMT-BREAK-027, FMT-BREAK-032, FMT-BREAK-041, FMT-BREAK-046, FMT-INDENT-034, FMT-INDENT-039, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-003, FMT-PIPE-004, FMT-PIPE-008, FMT-PIPE-011, FMT-PIPE-013, FMT-PIPE-021, FMT-PIPE-029, FMT-PIPE-034, FMT-SPACE-003, FMT-SPACE-004, FMT-SPACE-008, FMT-SPACE-012, FMT-SPACE-017, FMT-UNSUP-004, FMT-UNSUP-009, FMT-UNSUP-010, FMT-UNSUP-012, FMT-UNSUP-013, FMT-UNSUP-023, SHARED-ATTR-013, SHARED-BODY-001, SHARED-DIAG-010, SHARED-DOC-004, SHARED-GETONLY-007, SHARED-TRAIL-004 |
+| Uses | FMT-BLANK-011, FMT-BREAK-013, FMT-BREAK-014, FMT-BREAK-027, FMT-BREAK-032, FMT-BREAK-041, FMT-BREAK-046, FMT-INDENT-034, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-003, FMT-PIPE-004, FMT-PIPE-008, FMT-PIPE-011, FMT-PIPE-013, FMT-PIPE-021, FMT-PIPE-029, FMT-PIPE-034, FMT-SPACE-003, FMT-SPACE-004, FMT-SPACE-008, FMT-SPACE-012, FMT-SPACE-017, FMT-UNSUP-004, FMT-UNSUP-009, FMT-UNSUP-010, FMT-UNSUP-012, FMT-UNSUP-013, FMT-UNSUP-023, SHARED-ATTR-013, SHARED-BODY-001, SHARED-DIAG-010, SHARED-DOC-004, SHARED-EMPTY-005, SHARED-GETONLY-007, SHARED-TRAIL-004 |
 
 This spec covers the phase that rewrites syntax shape before any layout is decided, right after the tabs in whitespace are replaced (FMT-PIPE-001): braces for `if`/`else` bodies, block bodies for expression-bodied functions, expression bodies for simple accessors and get-only members, semicolon declarations for empty types, removal of the semicolon behind a declaration's closing brace (FMT-STRUCT-031), removal of trailing commas, one field per declaration, one attribute per list on declarations (FMT-STRUCT-028), and the merge of attribute lists that name one target (FMT-STRUCT-029). Every rewrite produces equivalent code (FMT-PIPE-003) and is refused for a construct whose comments, directives, or disabled text it could not carry over (FMT-PIPE-002). The RH7101 code fix splits a field by formatting it with its type as context (FMT-PIPE-029), so the field split, laid out by the phases after this one, is also that fix's output.
 
@@ -17,6 +17,8 @@ This spec covers the phase that rewrites syntax shape before any layout is decid
 - Expression-bodied properties, indexers, accessors, and lambdas. They are never turned into block bodies.
 - Trailing commas in object initializers, anonymous object creations, collection expressions, switch expressions, and list patterns.
 - Splitting event field declarations or local variable declarations with several declarators.
+- A semicolon behind anything other than the closing brace of a type declaration, an enum, an extension block, or a block-scoped namespace: an empty statement behind a block or a local function is a statement of its own, and a declaration without a body keeps its semicolon.
+- A blank line between two type declarations. Removing the semicolon between them writes none (FMT-STRUCT-031).
 - Which language version applies — FMT-PIPE-008 decides it; this spec only names the version each transform needs.
 - Where an attribute list stands — FMT-BREAK owns the placement of every attribute list, and the shape of the attribute lists of accessors, which follows the layout of their accessor list.
 
@@ -813,7 +815,7 @@ Why: Accessor and get-only member shapes are a separate decision a code fix did 
 
 ### FMT-STRUCT-017 — Empty types use a semicolon declaration
 
-The formatter MUST replace the empty brace body of a class, struct, or interface with a semicolon from C# 12 on, of a record class from C# 9 on, of a record struct from C# 10 on, and of a union declaration from C# 15 on, also when a semicolon follows the closing brace. Such a semicolon MUST be removed with the braces, so the declaration ends with exactly one semicolon; a comment that followed it on its line MUST follow the new semicolon. An empty enum MUST keep its braces.
+The formatter MUST replace the empty brace body of a class, struct, or interface with a semicolon from C# 12 on, of a record class from C# 9 on, of a record struct from C# 10 on, and of a union declaration from C# 15 on, also when a semicolon follows the closing brace. Such a semicolon is removed by FMT-STRUCT-031, and the declaration MUST be converted as the same declaration written without it, so it ends with exactly one semicolon; a comment that followed the removed semicolon on its line MUST follow the new semicolon. An empty enum MUST keep its braces.
 
 Why: `class C;` says "no members" without two lines of braces; the analyzer rules RH5412 to RH5416 and RH5418 report the braced form. Each kind is gated by the version that allows its semicolon form (FMT-PIPE-008); an enum has no such form. A semicolon behind the closing brace leaves the body in place — the compiler accepts it as the declaration's end — and behind the new semicolon it would be a second one, which does not compile. A union declaration has a semicolon form from the version that introduces it, C# 15, and its case-type list already says what the type holds, so an empty body adds nothing to it either.
 
@@ -913,9 +915,9 @@ class D; // note
 
 ### FMT-STRUCT-018 — An empty body with trivia keeps its braces
 
-The formatter MUST keep the braces of an empty type declaration when anything other than whitespace and line breaks lies after the declaration header, before or after the opening brace, before the closing brace, or between the closing brace and a semicolon that follows it. A semicolon behind the kept closing brace stays only when FMT-STRUCT-032 keeps it; otherwise FMT-STRUCT-031 removes it.
+The formatter MUST keep the braces of an empty type declaration when anything other than whitespace and line breaks lies after the declaration header, before or after the opening brace, or before the closing brace. What lies behind the closing brace, between it and a semicolon that follows it included, MUST NOT keep the braces: FMT-STRUCT-031 removes that semicolon, and FMT-STRUCT-017 converts the declaration as it converts it without the semicolon.
 
-Why: The braces are the only place such a comment or directive can stay; removing them would delete it. The decision is `EmptyTypeDeclarationSemicolonAnalysisUtilities.CanConvertSafely` in `Reihitsu.Core`, which the analyzer code fixes use too.
+Why: The braces are the only place such a comment or directive can stay; removing them would delete it. A comment, directive, or disabled text behind the closing brace is not inside the declaration: once the semicolon is gone it stands behind the declaration's end, where it stays when the braces become a semicolon, as behind an empty type written without the semicolon. The maintainer decided that the semicolon goes and the type is converted there too. The analyzer code fixes keep the braces in the same places and are also withheld where something lies between the closing brace and the semicolon (SHARED-EMPTY-005).
 
 Example:
 
@@ -934,13 +936,21 @@ class Directive
 #if DEBUG
 #endif
 }
+```
 
+is left unchanged.
+
+Example — a comment between the closing brace and a semicolon does not keep the braces:
+
+```csharp
 class Behind
 {
 } /* note */;
 ```
 
-is left unchanged.
+```csharp
+class Behind; /* note */
+```
 
 ### FMT-STRUCT-019 — Enums have no trailing comma
 
@@ -1900,14 +1910,18 @@ class C
 
 ### FMT-STRUCT-031 — A semicolon behind a declaration's closing brace is removed
 
-The formatter MUST remove the semicolon token that follows the closing brace of a type declaration — a class, struct, interface, record, record struct, union, or extension block —, of an enum, or of a block-scoped namespace, when nothing but whitespace and line breaks lies between the brace and the semicolon. This holds whether the semicolon stands on the brace's line or on a line of its own, whatever the declaration holds, and in every C# version. With the semicolon go the whitespace and line breaks between the brace and the semicolon, blank lines included. The semicolon's trailing trivia replaces the closing brace's: a comment behind the semicolon on its line stays behind the closing brace, on the brace's line, and the line break that ended the semicolon's line ends the brace's line; the blank lines behind the semicolon's line stay in front of the next token.
+The formatter MUST remove the semicolon token that follows the closing brace of a type declaration — a class, struct, interface, record, record struct, union, or extension block —, of an enum, or of a block-scoped namespace. This holds whether the semicolon stands on the brace's line or on a line of its own, whatever the declaration holds, whatever lies between the brace and the semicolon, and in every C# version. The output is the output of the same code without the semicolon, where the semicolon's text is removed as follows:
+
+- **What goes with it.** The whitespace and line breaks directly in front of the semicolon go with it, blank lines included: back to the closing brace, or back to the comment, directive, or disabled text nearest in front of it, the line break that ends a directive's line or a single-line comment included. What stood behind the semicolon on its line — whitespace, a comment, and the line break that ended the line — then follows the brace or that comment, directive, or disabled text. The blank lines behind the semicolon's line stay in front of the next token.
+- **What stays.** Every comment, directive, and disabled text between the brace and the semicolon stays where it was written, in its order, behind the same closing brace. A directive keeps its line, and a conditional group that held only the semicolon stays, empty.
 
 The conditions decide:
 
-- **Behind the closing brace.** The semicolon is the declaration's semicolon token and a closing brace stands in front of it. The semicolon of a declaration without a body — `class C;`, `record R(int A);`, a file-scoped `namespace N;` — has no closing brace in front of it and stays. A semicolon that FMT-STRUCT-017 removes with the braces of an empty type is that requirement's, which writes the one semicolon of the converted declaration.
-- **Nothing but whitespace and line breaks between.** A comment, a directive, or disabled text between the brace and the semicolon keeps the semicolon (FMT-STRUCT-032).
+- **Behind the closing brace.** The semicolon is the declaration's own semicolon token, and the declaration has braces. The semicolon of a declaration without a body — `class C;`, `record R(int A);`, a file-scoped `namespace N;` — has no closing brace in front of it and stays.
+- **A token, not disabled text.** A semicolon inside a conditional group that the syntax tree's preprocessor symbols exclude is disabled text, not a token, and stays as written (FMT-PIPE-002). Parsed without a symbol `X`, a semicolon behind `#if X` stays, and one behind `#if !X` is removed.
+- **An empty type.** An empty type loses the semicolon too, and FMT-STRUCT-017 then converts it as it converts the same declaration written without the semicolon; what lies between the closing brace and the semicolon does not keep its braces (FMT-STRUCT-018).
 
-Why: The declaration ends at its closing brace; the semicolon behind it declares nothing, and on a line of its own it reads like an empty statement. The compiler accepts it as the declaration's own token, so removing it changes nothing the code compiles to (FMT-PIPE-003). Its comments stay on the line they were written on, next to the end of the same declaration. The line breaks in front of the semicolon go with it, as they go when FMT-STRUCT-017 drops such a semicolon with the braces; the transform writes no blank line of its own (FMT-STRUCT-026). No analyzer rule reports the semicolon: the formatter does more than the analyzers here.
+Why: The declaration ends at its closing brace; the semicolon behind it declares nothing, and on a line of its own it reads like an empty statement. The compiler accepts it as the declaration's own token, so removing it changes nothing the code compiles to (FMT-PIPE-003), in any configuration: a conditional group keeps its directives and its other code. The maintainer decided that the semicolon goes whatever lies between it and the brace. Every comment between the brace and the semicolon keeps its place behind the same closing brace, so FMT-STRUCT-024 does not refuse the removal; a comment on a line of its own then stands in front of whatever follows, as it would had the author not written the semicolon. The line breaks in front of the semicolon go with it, as they go when FMT-STRUCT-017 drops such a semicolon with the braces; the transform writes no blank line of its own (FMT-STRUCT-026), and the blank line above a comment on its own line is FMT-BLANK-011's. No analyzer rule reports the semicolon: the formatter does more than the analyzers here.
 
 Example:
 
@@ -2075,69 +2089,178 @@ class C
 }
 ```
 
+Example — a comment, a directive, or disabled text between the closing brace and the semicolon stays, and the semicolon goes. Parsed without a symbol `X`, `E`'s semicolon is a token; the blank line above `// c` and above `// about G` is FMT-BLANK-011's, and `// about G` then stands in front of `G`:
+
+```csharp
+class A
+{
+    int _x;
+}
+// c
+;
+
+class B
+{
+    int _x;
+} // c
+;
+
+class C
+{
+    int _x;
+}
+#if X
+#endif
+;
+
+class D
+{
+    int _x;
+} /* note */;
+
+class E
+{
+    int _x;
+}
+#if !X
+;
+#endif
+
+class F
+{
+    int _x;
+}
+// about G
+;
+class G
+{
+    int _x;
+}
+```
+
+```csharp
+class A
+{
+    int _x;
+}
+
+// c
+
+class B
+{
+    int _x;
+} // c
+
+class C
+{
+    int _x;
+}
+#if X
+#endif
+
+class D
+{
+    int _x;
+} /* note */
+
+class E
+{
+    int _x;
+}
+#if !X
+#endif
+
+class F
+{
+    int _x;
+}
+
+// about G
+class G
+{
+    int _x;
+}
+```
+
+Example — a comment on the semicolon's line in front of it, inside a namespace:
+
+```csharp
+namespace N
+{
+    class A
+    {
+        int _x;
+    }
+    /* c */ ;
+}
+```
+
+```csharp
+namespace N
+{
+    class A
+    {
+        int _x;
+    }
+
+    /* c */
+}
+```
+
+Example — parsed without a symbol `X`, a semicolon in the group of `#if X` is disabled text and stays:
+
+```csharp
+class A
+{
+    int _x;
+}
+#if X
+;
+#endif
+```
+
+is left unchanged.
+
+Example — an empty type with a comment, a directive, or disabled text between the closing brace and the semicolon loses the semicolon and is converted as it is without it (FMT-STRUCT-017):
+
+```csharp
+class A
+{
+}
+// c
+;
+
+class B
+{
+} // c
+;
+
+class C
+{
+} /* note */;
+
+class D
+{
+}
+#if X
+#endif
+;
+```
+
+```csharp
+class A;
+
+// c
+
+class B; // c
+
+class C; /* note */
+
+class D;
+#if X
+#endif
+```
+
 ### FMT-STRUCT-032 — Trivia between the closing brace and the semicolon keeps the semicolon
 
-The formatter MUST keep the semicolon behind the closing brace of a declaration that FMT-STRUCT-031 names when anything other than whitespace and line breaks lies between the brace and the semicolon: in the closing brace's trailing trivia or in the semicolon's leading trivia, such as a comment behind the brace on its line, a comment on a line of its own, a directive, or disabled text. The semicolon then stays on the line it is written on; FMT-INDENT-039 decides its column when it starts its line.
-
-Why: Removing the semicolon would leave a comment on its own line, or a directive's group, in front of the next declaration, as if it led that one (FMT-STRUCT-024). The input is rare, so the check stays the cheap one FMT-STRUCT-018 makes for the braces of an empty type, which reads the same gap: a comment that only trails the brace keeps the semicolon too, for empty types and for types with members alike.
-
-Example:
-
-```csharp
-class A
-{
-    int _x;
-}
-// c
-;
-
-class B
-{
-    int _x;
-} // c
-;
-
-class C
-{
-    int _x;
-}
-#if X
-#endif
-;
-
-class D
-{
-    int _x;
-} /* note */;
-```
-
-keeps every semicolon. The final output puts the blank line of FMT-BLANK-011 above `// c` and changes nothing else:
-
-```csharp
-class A
-{
-    int _x;
-}
-
-// c
-;
-
-class B
-{
-    int _x;
-} // c
-;
-
-class C
-{
-    int _x;
-}
-#if X
-#endif
-;
-
-class D
-{
-    int _x;
-} /* note */;
-```
+Status: Retired in the change that added it — the maintainer decided that the semicolon behind a declaration's closing brace is removed whatever lies between the brace and the semicolon (FMT-STRUCT-031), so no comment, directive, or disabled text keeps it.
