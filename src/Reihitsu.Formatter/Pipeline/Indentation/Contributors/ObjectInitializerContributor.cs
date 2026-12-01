@@ -129,29 +129,14 @@ internal sealed class ObjectInitializerContributor : ILayoutContributor
                 }
                 break;
 
-            case InitializerExpressionSyntax { Parent: AssignmentExpressionSyntax assignment } initializer:
-                {
-                    // A brace that starts its line takes the column of the assigned member; the members and the
-                    // closing brace then follow the brace where it stands
-                    if (LayoutComputer.IsFirstOnLine(initializer.OpenBraceToken))
-                    {
-                        var memberColumn = LayoutComputer.GetAdjustedColumn(assignment.Left.GetFirstToken(), model);
-
-                        LayoutComputer.SetIfFirstOnLine(initializer.OpenBraceToken, memberColumn, ObjectInitializerSource, model);
-                    }
-
-                    var anchorColumn = LayoutComputer.GetAdjustedColumn(initializer.OpenBraceToken, model);
-
-                    AlignInitializerToColumn(anchorColumn, initializer, model, alignOpenBrace: false);
-                }
-                break;
-
-            case InitializerExpressionSyntax initializer when initializer.Parent is EqualsValueClauseSyntax
+            case InitializerExpressionSyntax initializer when initializer.Parent is AssignmentExpressionSyntax
+                                                              || initializer.Parent is EqualsValueClauseSyntax
                                                               || initializer.IsKind(SyntaxKind.ComplexElementInitializerExpression)
                                                               || IsRow(initializer):
                 {
-                    // A declaration's array initializer, a complex element initializer, and a row of a multi-dimensional
-                    // array are anchored to their own opening brace (FMT-INDENT-023)
+                    // An initializer assigned inside an object initializer, whose opening brace stands on the line of the
+                    // = (FMT-BREAK-016), a declaration's array initializer, a complex element initializer, and a row of a
+                    // multi-dimensional array are anchored to their own opening brace (FMT-INDENT-023)
                     var anchorColumn = LayoutComputer.GetAdjustedColumn(initializer.OpenBraceToken, model);
 
                     AlignInitializerToColumn(anchorColumn, initializer, model, alignOpenBrace: false);

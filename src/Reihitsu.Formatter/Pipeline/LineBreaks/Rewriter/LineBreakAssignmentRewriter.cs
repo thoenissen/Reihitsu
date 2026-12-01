@@ -62,46 +62,31 @@ internal sealed class LineBreakAssignmentRewriter : CSharpSyntaxRewriter
     }
 
     /// <summary>
-    /// Keeps a collection initializer on the same line as the assignment operator. The gap behind the operator holds no comment,
-    /// directive, or disabled text: the precheck refuses an input that holds one there (FMT-UNSUP-020)
+    /// Keeps the opening delimiter of a collection expression, and the opening brace of an initializer of any kind — one
+    /// with elements, members, entries through an index, or none — on the same line as the assignment operator
+    /// (FMT-BREAK-016). This is the one owner of that gap: it removes both the line break behind the operator and the line
+    /// breaks and indentation in front of the delimiter, blank lines included, and writes the minimal separator. The gap
+    /// holds no comment, directive, or disabled text: the precheck refuses an input that holds one there (FMT-UNSUP-020)
     /// </summary>
     /// <param name="node">The assignment expression to normalize</param>
     /// <returns>The updated assignment expression</returns>
-    private static AssignmentExpressionSyntax NormalizeCollectionInitializerAssignment(AssignmentExpressionSyntax node)
+    private static AssignmentExpressionSyntax NormalizeDelimitedValueAssignment(AssignmentExpressionSyntax node)
     {
-        if (node.Right is not InitializerExpressionSyntax initializer
-            || initializer.IsKind(SyntaxKind.CollectionInitializerExpression) == false
-            || LineBreakTriviaUtilities.HasTrailingEndOfLine(node.OperatorToken) == false)
-        {
-            return node;
-        }
-
-        return node.WithOperatorToken(node.OperatorToken.WithTrailingTrivia(LineBreakTriviaUtilities.RemoveTrailingEndOfLineTrivia(node.OperatorToken.TrailingTrivia)));
-    }
-
-    /// <summary>
-    /// Keeps a collection expression on the same line as the assignment operator. The gap behind the operator holds no comment,
-    /// directive, or disabled text: the precheck refuses an input that holds one there (FMT-UNSUP-020)
-    /// </summary>
-    /// <param name="node">The assignment expression to normalize</param>
-    /// <returns>The updated assignment expression</returns>
-    private static AssignmentExpressionSyntax NormalizeCollectionExpressionAssignment(AssignmentExpressionSyntax node)
-    {
-        if (node.Right is not CollectionExpressionSyntax
+        if (node.Right is not (CollectionExpressionSyntax or InitializerExpressionSyntax)
             || LineBreakTriviaUtilities.HasTrailingEndOfLine(node.OperatorToken) == false)
         {
             return node;
         }
 
         var operatorToken = node.OperatorToken;
-        var openBracket = node.Right.GetFirstToken();
-        var newOperatorToken = NormalizeTrailingTriviaToSameLine(operatorToken, openBracket);
-        var newOpenBracket = LineBreakTriviaUtilities.RemoveLeadingEndOfLineAndWhitespace(openBracket);
+        var openDelimiter = node.Right.GetFirstToken();
+        var newOperatorToken = NormalizeTrailingTriviaToSameLine(operatorToken, openDelimiter);
+        var newOpenDelimiter = LineBreakTriviaUtilities.RemoveLeadingEndOfLineAndWhitespace(openDelimiter);
 
-        return node.ReplaceTokens([operatorToken, openBracket],
+        return node.ReplaceTokens([operatorToken, openDelimiter],
                                   (original, _) => original == operatorToken
                                                        ? newOperatorToken
-                                                       : newOpenBracket);
+                                                       : newOpenDelimiter);
     }
 
     /// <summary>
@@ -371,8 +356,7 @@ internal sealed class LineBreakAssignmentRewriter : CSharpSyntaxRewriter
             return null;
         }
 
-        node = NormalizeCollectionInitializerAssignment(node);
-        node = NormalizeCollectionExpressionAssignment(node);
+        node = NormalizeDelimitedValueAssignment(node);
         node = NormalizeAssignmentOperatorPlacement(node);
 
         return NormalizeAssignmentValuePlacement(node);
