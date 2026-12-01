@@ -301,7 +301,7 @@ public static class SyntaxNodeUtilities
     }
 
     /// <summary>
-    /// Gets the first token of a property, indexer, or event declaration's signature, skipping the declaration's attribute
+    /// Gets the first token of a property or indexer declaration's signature, skipping the declaration's attribute
     /// lists: its first modifier, or the first token of its type when it has none
     /// </summary>
     /// <param name="declaration">The declaration to inspect</param>
@@ -314,7 +314,7 @@ public static class SyntaxNodeUtilities
     }
 
     /// <summary>
-    /// Determines whether the signature of a property, indexer, or event declaration can be joined onto the line of its
+    /// Determines whether the signature of a property or indexer declaration can be joined onto the line of its
     /// accessor list's opening brace: the signature, from <see cref="GetSignatureStartToken"/> through the token in front of
     /// the opening brace, occupies a single line, and the gap in front of the opening brace holds no trivia a join cannot
     /// cross (<see cref="SyntaxTriviaUtilities.WouldJoinAcrossUnjoinableTrivia"/>). Trivia inside the accessor list is not
