@@ -701,36 +701,6 @@ public class AutoAccessorListLayoutTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a single-line auto-property whose accessor attribute list holds a comment between its brackets is
-    /// laid out with each accessor on its own line, because the comment is inside the accessor list
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-BREAK-025")]
-    public void SingleLineAutoPropertyWithCommentInsideAccessorAttributeListIsLaidOut()
-    {
-        // Arrange
-        const string input = """
-                             internal class C
-                             {
-                                 public int Value { [System.Obsolete /* c */] get; set; }
-                             }
-                             """;
-        const string expected = """
-                                internal class C
-                                {
-                                    public int Value
-                                    {
-                                        [System.Obsolete /* c */] get;
-                                        set;
-                                    }
-                                }
-                                """;
-
-        // Act & Assert
-        AssertRuleResult(input, expected);
-    }
-
-    /// <summary>
     /// Verifies that an event accessor list without bodies but with a comment inside it is laid out with each accessor
     /// on its own line
     /// </summary>

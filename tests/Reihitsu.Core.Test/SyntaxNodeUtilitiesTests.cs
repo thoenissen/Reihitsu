@@ -536,6 +536,38 @@ public class SyntaxNodeUtilitiesTests
     }
 
     /// <summary>
+    /// Verifies that an accessor list with only auto-accessors is recognized as an auto-property
+    /// </summary>
+    [TestMethod]
+    public void IsAutoPropertyAccessorListReturnsTrueForAutoProperty()
+    {
+        // Arrange
+        var accessorList = CoreSyntaxTestHelper.GetSingleNode<AccessorListSyntax>("class C { int P { get; set; } }");
+
+        // Act
+        var result = SyntaxNodeUtilities.IsAutoPropertyAccessorList(accessorList);
+
+        // Assert
+        Assert.IsTrue(result, "An accessor list with only auto-accessors should be detected as an auto-property.");
+    }
+
+    /// <summary>
+    /// Verifies that an accessor list with a body is not recognized as an auto-property
+    /// </summary>
+    [TestMethod]
+    public void IsAutoPropertyAccessorListReturnsFalseWhenAccessorHasBody()
+    {
+        // Arrange
+        var accessorList = CoreSyntaxTestHelper.GetSingleNode<AccessorListSyntax>("class C { int P { get { return 0; } } }");
+
+        // Act
+        var result = SyntaxNodeUtilities.IsAutoPropertyAccessorList(accessorList);
+
+        // Assert
+        Assert.IsFalse(result, "An accessor list with a body accessor should not be detected as an auto-property.");
+    }
+
+    /// <summary>
     /// Verifies that an accessor list whose accessors carry no attribute list has no attributed accessor
     /// </summary>
     [TestMethod]
