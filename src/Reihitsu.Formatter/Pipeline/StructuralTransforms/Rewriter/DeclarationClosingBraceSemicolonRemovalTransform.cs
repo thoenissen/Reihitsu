@@ -51,46 +51,13 @@ internal sealed class DeclarationClosingBraceSemicolonRemovalTransform : CSharpS
     #region Methods
 
     /// <summary>
-    /// Determines whether a token is the semicolon behind the closing brace of a type declaration, an enum, an extension block,
-    /// or a block-scoped namespace. A semicolon in disabled text is no token and never reaches this check
-    /// </summary>
-    /// <param name="token">The token to check</param>
-    /// <returns><see langword="true"/> if the token is such a semicolon; otherwise, <see langword="false"/></returns>
-    private static bool IsSemicolonBehindClosingBrace(SyntaxToken token)
-    {
-        if (token.IsKind(SyntaxKind.SemicolonToken) == false
-            || token.IsMissing)
-        {
-            return false;
-        }
-
-        return token.Parent switch
-               {
-                   BaseTypeDeclarationSyntax declaration => declaration.SemicolonToken == token && IsPresentCloseBrace(declaration.CloseBraceToken),
-                   NamespaceDeclarationSyntax declaration => declaration.SemicolonToken == token && IsPresentCloseBrace(declaration.CloseBraceToken),
-                   _ => false
-               };
-    }
-
-    /// <summary>
-    /// Determines whether a closing brace is written in the text
-    /// </summary>
-    /// <param name="token">The closing brace token of a declaration</param>
-    /// <returns><see langword="true"/> if the brace is present; otherwise, <see langword="false"/></returns>
-    private static bool IsPresentCloseBrace(SyntaxToken token)
-    {
-        return token.IsKind(SyntaxKind.CloseBraceToken)
-               && token.IsMissing == false;
-    }
-
-    /// <summary>
     /// Builds the trivia that stands between the closing brace and the token behind the semicolon once the semicolon is gone.
     /// The whitespace and line breaks directly in front of the semicolon go with it, back to the brace or to the comment,
-    /// directive, or disabled text nearest in front of it. What stood behind the semicolon on its line then follows: when that
-    /// comment, directive, or disabled text carries the line break that ends its line, the whitespace and line break that ended
-    /// the semicolon's line go too, and when a single-line comment would otherwise run into code or a comment behind the
-    /// semicolon, the line break that ended the comment's line stays. A semicolon that ends the file takes the line break
-    /// that ends a directive's line in front of it along
+    /// directive, or disabled text nearest in front of it, and what stood behind the semicolon on its line then follows. A
+    /// single-line comment and a directive run to the line break that ends their line, so exactly one line break stays behind
+    /// one that is nearest in front of the semicolon: what stood behind the semicolon follows on the next line, and with
+    /// nothing but whitespace behind the semicolon on its line, that whitespace and the line break that ended the line go
+    /// too. Whether the file ends with a line break is left to the cleanup phase
     /// </summary>
     /// <param name="closeBrace">The closing brace</param>
     /// <param name="semicolon">The semicolon behind it</param>
@@ -102,62 +69,39 @@ internal sealed class DeclarationClosingBraceSemicolonRemovalTransform : CSharpS
         inFront.AddRange(semicolon.LeadingTrivia);
 
         var lastContentIndex = inFront.FindLastIndex(static trivia => IsWhitespaceOrLineBreak(trivia) == false);
-        var removedLineBreak = inFront.FindIndex(lastContentIndex + 1, static trivia => trivia.IsKind(SyntaxKind.EndOfLineTrivia));
         var result = inFront.GetRange(0, lastContentIndex + 1);
         var behind = new List<SyntaxTrivia>(semicolon.TrailingTrivia);
-        var firstBehindIndex = behind.FindIndex(static trivia => trivia.IsKind(SyntaxKind.WhitespaceTrivia) == false);
-        var lineEndsBehind = firstBehindIndex >= 0 && behind[firstBehindIndex].IsKind(SyntaxKind.EndOfLineTrivia);
 
         if (lastContentIndex >= 0)
         {
             var lastContent = inFront[lastContentIndex];
+            var endsAtLineBreak = SyntaxTriviaUtilities.EndsWithLineBreak(lastContent);
 
-            if (SyntaxTriviaUtilities.EndsWithLineBreak(lastContent))
+            if (lastContent.IsKind(SyntaxKind.SingleLineCommentTrivia))
             {
-                if (lineEndsBehind)
+                // The line break that ends the comment's line is its own trivia; it stays, so nothing joins the comment
+                var lineBreakIndex = inFront.FindIndex(lastContentIndex + 1, static trivia => trivia.IsKind(SyntaxKind.EndOfLineTrivia));
+
+                if (lineBreakIndex >= 0)
                 {
-                    behind.RemoveRange(0, firstBehindIndex + 1);
-                }
-                else if (firstBehindIndex < 0
-                         && lastContent.GetStructure() is DirectiveTriviaSyntax directive
-                         && semicolon.GetNextToken(includeZeroWidth: true).IsKind(SyntaxKind.EndOfFileToken))
-                {
-                    // The semicolon ends the file, so the line break that ends the directive's line is the last one in
-                    // front of it and goes with it
-                    result[lastContentIndex] = RemoveEndingLineBreak(directive);
-                    behind.Clear();
+                    result.Add(inFront[lineBreakIndex]);
+                    endsAtLineBreak = true;
                 }
             }
-            else if (lastContent.IsKind(SyntaxKind.SingleLineCommentTrivia)
-                     && lineEndsBehind == false
-                     && removedLineBreak >= 0)
+
+            var firstBehindIndex = behind.FindIndex(static trivia => trivia.IsKind(SyntaxKind.WhitespaceTrivia) == false);
+
+            if (endsAtLineBreak
+                && firstBehindIndex >= 0
+                && behind[firstBehindIndex].IsKind(SyntaxKind.EndOfLineTrivia))
             {
-                result.Add(inFront[removedLineBreak]);
+                behind.RemoveRange(0, firstBehindIndex + 1);
             }
         }
 
         result.AddRange(behind);
 
         return result;
-    }
-
-    /// <summary>
-    /// Removes the line break that ends a directive's line, which Roslyn files into the directive's own structure
-    /// </summary>
-    /// <param name="directive">The directive</param>
-    /// <returns>The directive trivia without the line break that ends its line</returns>
-    private static SyntaxTrivia RemoveEndingLineBreak(DirectiveTriviaSyntax directive)
-    {
-        var endOfDirective = directive.EndOfDirectiveToken;
-        var trailingTrivia = endOfDirective.TrailingTrivia;
-
-        if (trailingTrivia.Count > 0
-            && trailingTrivia[trailingTrivia.Count - 1].IsKind(SyntaxKind.EndOfLineTrivia))
-        {
-            trailingTrivia = trailingTrivia.RemoveAt(trailingTrivia.Count - 1);
-        }
-
-        return SyntaxFactory.Trivia(directive.ReplaceToken(endOfDirective, endOfDirective.WithTrailingTrivia(trailingTrivia)));
     }
 
     /// <summary>
@@ -226,7 +170,7 @@ internal sealed class DeclarationClosingBraceSemicolonRemovalTransform : CSharpS
     {
         _cancellationToken.ThrowIfCancellationRequested();
 
-        if (IsSemicolonBehindClosingBrace(token))
+        if (EmptyTypeDeclarationSemicolonAnalysisUtilities.IsSemicolonBehindClosingBrace(token))
         {
             return default;
         }
@@ -243,7 +187,7 @@ internal sealed class DeclarationClosingBraceSemicolonRemovalTransform : CSharpS
         {
             var nextToken = token.GetNextToken();
 
-            if (IsSemicolonBehindClosingBrace(nextToken))
+            if (EmptyTypeDeclarationSemicolonAnalysisUtilities.IsSemicolonBehindClosingBrace(nextToken))
             {
                 visitedToken = RemoveSemicolonBehind(visitedToken, nextToken);
             }
