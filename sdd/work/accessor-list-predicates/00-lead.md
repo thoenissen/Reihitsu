@@ -25,6 +25,9 @@ None yet.
 | 7 | test implementer | Remove the forwarding alias `LineBreakDetection.IsAutoPropertyAccessorList` (M6)? | Keep it; it is out of scope | It is already one statement that forwards to Core, and removing it would move existing tests for no gain | Internal only | ea19411 |
 | 8 | implementer | The alias `LineBreakDetection.IsAutoPropertyAccessorList` lost its last production caller in this run | Overrides decision 7. Remove the alias. The test implementer first points the two `LineBreakDetectionTests` cases at the Core owner `SyntaxNodeUtilities.IsAutoPropertyAccessorList`, with their assertions unchanged; then the implementer deletes the alias | Production code this PR leaves without a caller is a cleanup the run causes | Internal only | bbef561, 1cf2d98 |
 | 9 | implementer | `CanJoinSignatureOntoAccessorList` (M4) is a new public Core owner with no direct unit test | The test implementer adds direct Core unit tests for it, in the same spawn as decision 8 | Coverage-first is met indirectly, but a shared owner's own tests prove single ownership without relying on one consumer's pipeline (lesson of run #2017) | Tests only | bbef561 |
+| 10 | auditor | Finding 1: the formatter test `SingleLineAutoPropertyWithCommentInsideAccessorAttributeListIsLaidOut` pins a layout FMT-BREAK-027 leaves unspecified | Repair round 1: the test implementer deletes the test, and asks no output question | The cell this run needs is covered by the Core unit tests of the shared check. The layout is follow-up candidate 2's open question and belongs there, not in a test of this run | Removing a test changes no output; the layout stays undecided, as on `main` | pending |
+| 11 | auditor | Finding 2: the summaries of `GetSignatureStartToken` and `CanJoinSignatureOntoAccessorList` promise event support | Repair round 1: the cleaner narrows both summaries to properties and indexers (doc comment only) | No caller passes an event | Comment only | pending |
+| 12 | auditor | Finding 3: the two repointed `IsAutoPropertyAccessorList` tests sit in the formatter test project | Repair round 1: the test implementer moves them to `SyntaxNodeUtilitiesTests` in Core, with assertions unchanged | A Core member's tests belong in the Core test project | Tests only | pending |
 
 ## Follow-up candidates
 
@@ -34,5 +37,6 @@ None yet.
 ## State
 
 - Last step finished: cleaner (clean), spec checker (consistent, `07-spec-checker.md`). No output questions are open; main is merged in (no new commits).
-- Next step: auditor.
-- Audited SHA: —
+- Audit 1 (`08-auditor.md`): findings 1–3. Repair round 1 of 3 is open: test implementer (findings 1 and 3), then the cleaner (finding 2 and formatting), then the spec checker, the auditor on the repair only, and the validator.
+- Next step: repair round 1, test implementer.
+- Audited SHA: 3a00962 (base e660290), findings
