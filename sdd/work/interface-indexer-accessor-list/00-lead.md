@@ -19,11 +19,16 @@ None yet.
 | 1 | Lane | Behavior change (issue's proposal) or tests | Tests | `main` already gives option A | Output unchanged; pinned as it is | claim |
 | 2 | Lane | Change doc required? | No | No behavior changes | Same | — |
 | 3 | Spec author | New requirement or clarify FMT-BREAK-024 | Clarify FMT-BREAK-024 (no new ID), as the spec author proposed | The accessor-list layout already belongs to FMT-BREAK-024; one owner | States today's output | 1570f16 |
+| 4 | Skeptic | FC-010 class (indexer accessor list expanded in pass 1, collapsed in pass 2 when the only wrap is joined by a later LineBreakPhase rewriter: attribute list wrapped from its parameter, wrapped member access in a default value) — adjacent fix or follow-up | Follow-up, filed as a `bug`, named first under Review notes | Pre-existing on `main`; fixing needs production code and a rewriter-order change outside the tests lane; rare inputs, converges in pass 2 | The run changes no output; `main`'s output is left as it is | — |
+| 5 | Skeptic | `shape` question: does the clarification's "judged on the lines this phase gives it" also cover the attributed-accessor sentence of FMT-BREAK-024 (`b01`, `b02`, `f01`)? | Not asked in this run: the clarification is scoped to the auto-accessor sentence (the issue's case); the attributed-accessor reading becomes a follow-up carrying the skeptic's question with readings A/B | Attributed accessors and attributes inside the parameter list are outside the issue; reading A would change `b02` and need production code | Today's outputs stay; nothing pinned for `b01`/`b02`/`f01` | pending |
+| 6 | Skeptic | Comment or directive between `this` and `[` | Follow-up with the spec author's open question | Not the issue's shape (a plain wrap) | Not pinned | — |
 
 ## Follow-up candidates
 
-- An auto accessor list behind a declaration that stays over several lines (`int this[int a,⏎int b] { get; }`, `int⏎P { get; }`): no requirement decides whether the list stays on the last line; today it is expanded. Carries an open output question with readings A/B — `01-spec-author.md`.
+- An auto accessor list behind a declaration that stays over several lines (`int this[int a,⏎int b] { get; }`, `int⏎P { get; }`): no requirement decides whether the list stays on the last line; today it is expanded. Carries an open output question with readings A/B — `01-spec-author.md`; extended with the members in `02-skeptic.md`, follow-up 2 (incl. comment/directive between `this` and `[`).
+- Formatter bug (FC-010; FMT-PIPE-004, FMT-BREAK-024): indexer accessor list expanded in pass 1, collapsed in pass 2 — `02-skeptic.md`, follow-up 1, *Breaking inputs*. Safety rail on `main` (idempotency): file as `bug`, name first in Review notes.
+- Attributed-accessor reading of FMT-BREAK-024 for a joined declaration (`b01`, `b02`, `f01`) — the skeptic's `shape` question with readings A/B, `02-skeptic.md`, *Output questions*.
 
 ## Worklist / next step
 
-- Spec author done (1570f16, spec written). Next: skeptic.
+- Spec author done (1570f16). Skeptic done (cc60c0a, output question → decision 5). Next: spec author amendment (scope the clarification to the auto-accessor sentence), then test implementer.
