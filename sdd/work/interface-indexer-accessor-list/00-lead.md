@@ -31,4 +31,4 @@ None yet.
 
 ## Worklist / next step
 
-- Spec author done (1570f16). Skeptic done (cc60c0a, output question → decision 5). Spec amendment done (cecad89, `03-spec-author.md`). No output questions open before the test implementer. Next: test implementer.
+- Spec author done (1570f16). Skeptic done (cc60c0a, output question → decision 5). Spec amendment done (cecad89, `03-spec-author.md`). No output questions open before the test implementer. Test implementer done (ab6292c, 16 tests in `WrappedIndexerAccessorListLayoutTests`, green on unchanged code). Next: cleaner, spec checker, validator.
