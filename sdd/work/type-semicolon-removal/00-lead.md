@@ -20,7 +20,16 @@ Lead's handling: the spec author drafts on the comment's proposal; since the com
 
 ## Maintainer answers
 
-(none yet)
+Batch 1 (questions 1–8, see worklist for numbering), answers summarized:
+1. A — remove the `;` behind the closing brace (own line and `};`), incl. empty types kept braced, nested types, RH5110/RH5404 results.
+2. A — extension blocks and block-scoped namespaces included.
+3. A for this change (no blank line inserted between types); the maintainer says types should really be separated by a blank line — file a follow-up for inserting a blank line between types (lead decided: follow-up, per maintainer's "you decide").
+4. Same as 3 (A; blank line between types is the follow-up).
+5. B — `} // c⏎;` and `} /* note */;`: remove the `;`, comment stays.
+6. Remove the `;`, keep the blank line before the comment.
+7. A (brace column) but asks whether the `;` can be removed too.
+8. Asks whether the `;` can be removed here too (i.e., no declaration needed).
+Reading: maintainer states a new rule — the `;` is always removed, whatever trivia stands between brace and `;`. Per asking-the-maintainer *A new rule is confirmed*, sent a confirmation question with concrete inputs (incl. empty-type cases that change FMT-STRUCT-018). WAITING.
 
 ## Decisions taken
 
@@ -32,6 +41,7 @@ Lead's handling: the spec author drafts on the comment's proposal; since the com
 ## Follow-up candidates
 
 - New rule reporting the `;` behind a type/enum/extension/namespace closing brace — only if maintainer confirms removal (question 1 A). Source: `02-skeptic.md`.
+- Formatter: insert a blank line between two adjacent type declarations (maintainer's answer to questions 3/4). Source: maintainer answer, batch 1.
 - #1959 expected output `};` becomes `}` — existing issue, no new issue (issue manager may comment/extend). Source: `01-spec-author.md`, `02-skeptic.md`.
 
 ## Worklist / next step
