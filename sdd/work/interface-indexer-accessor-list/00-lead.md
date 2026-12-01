@@ -20,7 +20,7 @@ None yet.
 | 2 | Lane | Change doc required? | No | No behavior changes | Same | — |
 | 3 | Spec author | New requirement or clarify FMT-BREAK-024 | Clarify FMT-BREAK-024 (no new ID), as the spec author proposed | The accessor-list layout already belongs to FMT-BREAK-024; one owner | States today's output | 1570f16 |
 | 4 | Skeptic | FC-010 class (indexer accessor list expanded in pass 1, collapsed in pass 2 when the only wrap is joined by a later LineBreakPhase rewriter: attribute list wrapped from its parameter, wrapped member access in a default value) — adjacent fix or follow-up | Follow-up, filed as a `bug`, named first under Review notes | Pre-existing on `main`; fixing needs production code and a rewriter-order change outside the tests lane; rare inputs, converges in pass 2 | The run changes no output; `main`'s output is left as it is | — |
-| 5 | Skeptic | `shape` question: does the clarification's "judged on the lines this phase gives it" also cover the attributed-accessor sentence of FMT-BREAK-024 (`b01`, `b02`, `f01`)? | Not asked in this run: the clarification is scoped to the auto-accessor sentence (the issue's case); the attributed-accessor reading becomes a follow-up carrying the skeptic's question with readings A/B | Attributed accessors and attributes inside the parameter list are outside the issue; reading A would change `b02` and need production code | Today's outputs stay; nothing pinned for `b01`/`b02`/`f01` | pending |
+| 5 | Skeptic | `shape` question: does the clarification's "judged on the lines this phase gives it" also cover the attributed-accessor sentence of FMT-BREAK-024 (`b01`, `b02`, `f01`)? | Not asked in this run: the clarification is scoped to the auto-accessor sentence (the issue's case); the attributed-accessor reading becomes a follow-up carrying the skeptic's question with readings A/B | Attributed accessors and attributes inside the parameter list are outside the issue; reading A would change `b02` and need production code | Today's outputs stay; nothing pinned for `b01`/`b02`/`f01` | cecad89 |
 | 6 | Skeptic | Comment or directive between `this` and `[` | Follow-up with the spec author's open question | Not the issue's shape (a plain wrap) | Not pinned | — |
 
 ## Follow-up candidates
@@ -31,4 +31,4 @@ None yet.
 
 ## Worklist / next step
 
-- Spec author done (1570f16). Skeptic done (cc60c0a, output question → decision 5). Next: spec author amendment (scope the clarification to the auto-accessor sentence), then test implementer.
+- Spec author done (1570f16). Skeptic done (cc60c0a, output question → decision 5). Spec amendment done (cecad89, `03-spec-author.md`). No output questions open before the test implementer. Next: test implementer.
