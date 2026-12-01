@@ -4,7 +4,7 @@
 |---|---|
 | Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | FMT-STRUCT-031 (new), FMT-STRUCT-017, FMT-STRUCT-018, FMT-STRUCT-032 (issued and retired in this change), FMT-INDENT-039 (issued and retired in this change), SHARED-EMPTY-005 (restated; the code fix does not change) |
+| Affected requirements | FMT-STRUCT-031 (new), FMT-STRUCT-017, FMT-STRUCT-018, FMT-STRUCT-032 (issued and retired in this change), FMT-INDENT-039 (issued and retired in this change), SHARED-EMPTY-005 (restated; the code fix does not change), RH5110-005 (new), RH5404-004 (new) |
 | Depends on | [An empty type body followed by a semicolon is reported and converted](../2026-11/empty-type-stray-semicolon.md) |
 
 ## What
@@ -17,6 +17,7 @@ Now:
 - **FMT-STRUCT-018** — trivia between the closing brace and the semicolon of an empty type no longer keeps its braces: the semicolon goes, and FMT-STRUCT-017 converts the declaration as it converts it without the semicolon. Trivia inside the body or around the header still keeps the braces; such a type loses its semicolon and keeps its braces.
 - **FMT-STRUCT-017** — restated on FMT-STRUCT-031: a semicolon behind the braces of an empty type is removed by FMT-STRUCT-031, and the declaration is converted as it is without it. Its output for the inputs it covered does not change.
 - **SHARED-EMPTY-005** — restated so it no longer depends on FMT-STRUCT-018's dropped clause: the empty-type code fixes stay withheld where a comment, directive, or disabled text lies between the closing brace and the semicolon. Nothing the fixes do changes.
+- **RH5110-005, RH5404-004** — the RH5110 and RH5404 fixes, which format a type declaration through the formatter and so remove its semicolon, are withheld where a comment, a directive, or disabled text lies between the closing brace and the semicolon of the declaration they format, the same gap that withholds the empty-type fixes. FMT-STRUCT-031 states that no caller passes such a node to a node-level entry point, so it does not decide that case there. Whole-document formatting is not affected.
 
 No analyzer rule reports the semicolon (P11): the formatter does more than the analyzers here, and no rule is added.
 
@@ -608,7 +609,7 @@ RH5412 to RH5416 and RH5418 still report these declarations and still offer no c
 
 ### Code fixes that format a type declaration
 
-The structural transforms apply through every entry point (FMT-STRUCT-016), so a code fix that formats a type declaration through the formatter removes its semicolon too, and that of every type nested in it. Its result is the one whole-document formatting gives the declaration.
+The structural transforms apply through every entry point (FMT-STRUCT-016), so a code fix that formats a type declaration through the formatter removes its semicolon too, and that of every type nested in it. Its result is the one whole-document formatting gives the declaration. Where a comment, a directive, or disabled text lies between the closing brace and the semicolon of the declaration the fix formats, the fix is withheld (RH5110-005, RH5404-004): once the semicolon is gone, that trivia lies outside the formatted declaration.
 
 RH5110 (Generic type constraints should be on their own line):
 
@@ -686,7 +687,7 @@ class D<T>
     ;
 ```
 
-After:
+After: both classes are still reported, and no code fix is offered for either (RH5110-005). The same holds for `} /* c */;` and for a directive between the brace and the semicolon. Formatting the document removes both semicolons and lays out the constraint clauses:
 
 ```csharp
 namespace N
@@ -706,6 +707,8 @@ class D<T>
     T _x;
 } // c
 ```
+
+A comment behind the semicolon, or in front of the semicolon of a type nested inside the formatted declaration, does not withhold the fix: `class D<T> where T : class⏎{⏎    T _x;⏎}; // c` gives `class D<T>⏎    where T : class⏎{⏎    T _x;⏎} // c` (before: `}; // c`).
 
 RH5404 (Element must not be on a single line), on the outer type of `class H { class I { int _x; }; }`:
 
@@ -787,13 +790,30 @@ class D
 }
 ```
 
+RH5404 on an enum with a comment between its closing brace and its semicolon:
+
+```csharp
+enum E { A, B } /* c */;
+```
+
+Before:
+
+```csharp
+enum E
+{
+    A, B
+} /* c */;
+```
+
+After: the enum is still reported, and no code fix is offered (RH5404-004). Formatting the document gives `enum E⏎{⏎    A, B⏎} /* c */`.
+
 The attribute placement and list-shape fixes of class, struct, interface, and enum attributes (RH5505 to RH5510, RH5521, RH5522) leave the semicolon of the declaration they fix as it stands today; their results do not change. The empty-type fixes (RH5412 to RH5416, RH5418) already write one semicolon (SHARED-EMPTY-005) and stay withheld where trivia lies between the closing brace and the semicolon; their results do not change.
 
 No rule page changes: no rule reports the semicolon, and no rule's fix changes what it is for.
 
 ## Decisions
 
-The maintainer answered ten output questions in two batches; the numbers are those of the run.
+The maintainer answered eleven output questions in three batches; the numbers are those of the run.
 
 ### The semicolon is removed (question 1)
 
@@ -817,6 +837,14 @@ With no case left in which the semicolon stays, the drafted guard (FMT-STRUCT-03
 
 An empty type with trivia between `}` and `;` loses the semicolon and is then converted as the same code without the semicolon: `class C⏎{⏎}⏎// c⏎;` gives `class C;⏎⏎// c`, and `class C⏎{⏎} // c⏎;` gives `class C; // c`. That drops FMT-STRUCT-018's clause that kept the braces for trivia in that gap. The empty-type code fixes keep withholding there (SHARED-EMPTY-005): the maintainer's answer covers the formatter's output, and whether the fixes follow it is a decision of its own.
 
+### A documentation comment in the gap documents the next declaration (question 11)
+
+With the semicolon gone, a documentation comment between the closing brace and the semicolon stands in front of the declaration behind it and documents it, as it would without the semicolon: `} /** c */;⏎class D` gives `}⏎⏎/** c */⏎class D`, which is the output for the same code without the semicolon. The maintainer chose this over keeping the semicolon for a documentation comment; no exception is made for documentation comments.
+
+### The fixes that format such a declaration are withheld
+
+This is not a maintainer answer: it withholds a fix for a rare input class (`sdd/policy.md`, *Code-fix coverage*). A code fix formats only its declaration (FMT-PIPE-010). Once the declaration's own semicolon is removed, a comment, a directive, or disabled text that stood between its closing brace and the semicolon lies behind the declaration, outside the code the fix formats, and only whole-document formatting decides its layout, such as the blank line above a comment on its own line (FMT-BLANK-011). Laying out that gap for one declaration would predict what later phases do outside it. So the RH5110 and RH5404 fixes are withheld for that input (RH5110-005, RH5404-004), as the empty-type fixes already are (SHARED-EMPTY-005), and FMT-STRUCT-031 leaves the node-level result for it undecided, since no caller passes such a node. Whole-document formatting does not change.
+
 ## Alternatives considered
 
 - **Join the semicolon to the brace (`};`)** — rejected by the maintainer (question 1): it keeps a token that declares nothing, and the formatter already drops it for empty types.
@@ -825,4 +853,5 @@ An empty type with trivia between `}` and `;` loses the semicolon and is then co
 - **Declare trivia between the brace and the semicolon unsupported** — moot once every such semicolon is removed (question 8).
 - **Insert a blank line between the two types when the semicolon goes** — rejected for this change (questions 3 and 4); a blank line between type declarations is a general rule of its own.
 - **Offer the empty-type fixes where trivia lies between the closing brace and the semicolon** — not part of this change; the fixes' results stay as they are.
+- **Let the RH5110 and RH5404 fixes remove the semicolon where a comment, a directive, or disabled text lies in front of it** — rejected: the fix would either leave that trivia without the layout whole-document formatting gives it, such as the blank line above an own-line comment, or have to predict that layout for code outside the declaration it formats; the input is rare, and the fixes are withheld for it.
 - **An analyzer rule that reports the semicolon** — not part of this change (P11); a new rule is a separate decision.
