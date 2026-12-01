@@ -758,7 +758,7 @@ class C
 
 An argument list, a parameter list — the bracketed parameter list of an indexer included (FMT-BREAK-011) — and an attribute argument list MUST either have all its elements on one line or put every element on its own line. Which of the two a list gets is decided by its elements alone, with lines counted as SHARED-BLANK-008 counts them:
 
-- A list is **multi-line** when two of its elements start on different lines — a line break in front of a comma separates the elements on either side of it — or when an element spans several lines (FMT-BREAK-013). A multi-line list MUST become one element per line, with the first element on the line of the opening parenthesis or bracket, unless a comment, a directive, or disabled text holds it off that line (third bullet).
+- A list is **multi-line** when two of its elements start on different lines — a line break in front of a comma separates the elements on either side of it — or when an element spans several lines (FMT-BREAK-013). Whether an element spans several lines is judged once the wraps inside it that FMT-BREAK-015 joins, and the line breaks around an assignment operator inside it that FMT-BREAK-016 joins (FMT-BREAK-047), are joined. A multi-line list MUST become one element per line, with the first element on the line of the opening parenthesis or bracket, unless a comment, a directive, or disabled text holds it off that line (third bullet).
 - A list whose elements all start on one line, none of them spanning lines, is **single-line**, also when a line break stands behind its opening parenthesis or bracket. Its elements MUST stay on that line, and its first element MUST join the line of the opening parenthesis or bracket. A line break in front of the closing parenthesis of an argument list stays (Non-goals); the closing parenthesis or bracket of a parameter list is FMT-BREAK-011's.
 - A first element that a comment, a preprocessor directive, or disabled text keeps off the line of the opening parenthesis or bracket — one of them stands between the opening delimiter and the element's first token, and a line break separates the two — cannot join that line (FMT-BREAK-001). It MUST stay at the start of its own line, and the list is then **multi-line**, also when all its elements start on that one line: every element MUST start its own line, and the first element stays where it is. Whether a line break separates them is decided as SHARED-BLANK-008 counts line breaks: in `Foo( /* a⏎ b */ 1, 2)` the line break is inside the text of the comment, the first element is on the opening line, and the list stays single-line; in `Foo( // c⏎1, 2)` and `Foo(⏎/* c */⏎1, 2)` the first element is held, and the list becomes one element per line. A line break behind the opening delimiter with no comment, directive, or disabled text in the gap (`Foo(⏎1, 2)`) holds nothing, and the list is joined.
 
@@ -1004,7 +1004,7 @@ class C
 
 ### FMT-BREAK-014 — Indexer arguments and angle-bracket lists are joined
 
-A wrapped bracketed argument list that holds an index, type argument list, type parameter list, and function-pointer parameter list MUST be joined onto one line, unless an element itself spans several lines. The join only rewrites the gaps between the delimiters and the elements, so a comment behind the closing delimiter does not block it.
+A wrapped bracketed argument list that holds an index, type argument list, type parameter list, and function-pointer parameter list MUST be joined onto one line, unless an element itself spans several lines. Whether an element of a bracketed argument list spans several lines is judged once the line breaks around an assignment operator inside it that FMT-BREAK-016 joins are joined (FMT-BREAK-047). The join only rewrites the gaps between the delimiters and the elements, so a comment behind the closing delimiter does not block it.
 
 A bracketed argument list holds an index when its parent in the syntax tree is an `ElementAccessExpressionSyntax` (`m[1, 2]`, also behind a null-forgiving operator, `d![1, 2]`), the `ElementBindingExpressionSyntax` of a conditional element access (the `[1, 2]` of `c?[1, 2]`), or an `ImplicitElementAccessSyntax` (`[1, 2] = 3` in an object or dictionary initializer). Which of the three it is MUST NOT change whether the list is joined: `m[1,⏎2]`, `d![1,⏎2]`, and `c?[1,⏎2]` all become one line. The bracketed argument list of a fixed-size buffer's declarator (`fixed int b[3];`, parent `VariableDeclaratorSyntax`) holds a size, not an index, and this requirement does not decide it. For a conditional element access, this requirement owns the gaps from the list's `[` to its `]`; the gap in front of the `?` and the gap between the `?` and the `[` are FMT-BREAK-040's.
 
@@ -1426,6 +1426,218 @@ class C
                                   ["a"] = "b"
                               }
                 };
+    }
+}
+```
+
+### FMT-BREAK-047 — An assignment joined inside an argument does not wrap its argument list
+
+A line break that FMT-BREAK-016 joins inside an argument of an argument list — in front of or behind the operator of an assignment expression, `=` or a compound assignment operator such as `+=` or `??=` — MUST NOT make the list multi-line (FMT-BREAK-012). The list is laid out on the lines its arguments have once that join is made: when no line break is left between two arguments and no argument spans several lines, the list is single-line, and its arguments MUST stay on one line. This holds for every `ArgumentListSyntax` alike, whichever node owns it: a call, an object creation, an implicit object creation (`new(x⏎+= 1, y)`), a `base` or `this` constructor initializer, and the base type of a type with a primary constructor (`class D(int x, int y) : B(x⏎+= 1, y);`). It holds for the bracketed argument list of an element access as well, with FMT-BREAK-014 deciding that list instead of FMT-BREAK-012: whether an element spans several lines is judged once the join is made, so `this[x⏎+= 1,⏎y]` becomes `this[x += 1, y]`, and a list with an element that a comment in front of the operator keeps spanning two lines is not joined.
+
+The join leaves the argument on one line wherever the assignment stands in the argument's expression — as that expression (`M(x⏎+= 1, y)`), inside parentheses, in a lambda's expression body, in a branch of a conditional expression, or inside the argument list of a nested call (`M(Length(s⏎??= "a"), y)`) — unless a construct between the argument and the assignment lays out its own lines. Such a construct's lines are decided by its own requirement, and when it spans several lines, the argument does, and FMT-BREAK-013 makes the list multi-line. A collection expression is one: FMT-BREAK-022 judges it on the lines it is written on, so a wrap inside one of its elements makes it one element per line although the join removes that wrap, and `M([x⏎+= 1, y], y)` becomes one argument per line with the collection expression one element per line. A switch expression is another: its braces start their own lines (FMT-BREAK-008), whether or not the join is made.
+
+The condition is the line break that remains once the join is made, on either side:
+
+- A line break the join removes counts for nothing: `M(x⏎+= 1, y)` and `M(x +=⏎1, y)` become `M(x += 1, y)`.
+- A line break the join leaves between two arguments is decided by FMT-BREAK-012: `M(x⏎+= 1,⏎y)` becomes `M(x += 1,⏎y)`.
+- A line break the join leaves inside the argument is decided by FMT-BREAK-013. The join leaves one when a comment, a directive, or disabled text stands in front of the operator, which keeps the operator on its own line (FMT-BREAK-016, FMT-BREAK-001), and when the value spans several lines, which starts on the operator line and keeps its own lines (FMT-BREAK-016).
+
+This requirement decides only the line breaks FMT-BREAK-016 joins around the operator of an assignment expression; the wraps inside a list element that FMT-BREAK-015 joins are its own, and a wrapped binary operator keeps its wrap (FMT-BREAK-017), so its list stays multi-line, as FMT-BREAK-015's example shows.
+
+Why: FMT-BREAK-012 asks whether the arguments of a list are on one line, and a wrap that only split an assignment inside one argument never separated two arguments. Once FMT-BREAK-016 joins it, the argument is on one line, and keeping the list wrapped would lay out a one-line list as multi-line because of a line break that no longer exists. A compound assignment is laid out as an assignment with `=` is (FMT-PIPE-014), and the wraps FMT-BREAK-015 joins inside a list element already leave their list one line; a wrap around an assignment operator is handled alike, so the same argument list does not get two layouts depending on which owner joined the wrap inside it.
+
+Example — a wrap in front of or behind an assignment operator inside an argument, also inside a nested call, leaves its list on one line:
+
+```csharp
+class C
+{
+    void M(int a, int b)
+    {
+    }
+
+    int Length(string s)
+    {
+        return s.Length;
+    }
+
+    void N(int x, int y, string s)
+    {
+        M(x
+            += 1, y);
+        M(x +=
+            1, y);
+        M(y, x
+            = 2);
+        M(Length(s
+                 ??= "a"), y);
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(int a, int b)
+    {
+    }
+
+    int Length(string s)
+    {
+        return s.Length;
+    }
+
+    void N(int x, int y, string s)
+    {
+        M(x += 1, y);
+        M(x += 1, y);
+        M(y, x = 2);
+        M(Length(s ??= "a"), y);
+    }
+}
+```
+
+Example — a line break between two arguments, a comment or a directive in front of the operator, a value that spans several lines, and a collection expression wrapped inside an element keep the list one argument per line:
+
+```csharp
+class C
+{
+    void M(int a, int b)
+    {
+    }
+
+    void M(int[] a, int b)
+    {
+    }
+
+    int Add(int a, int b)
+    {
+        return a + b;
+    }
+
+    void N(int x, int y)
+    {
+        M(x
+            += 1,
+          y);
+        M(x // c
+            += 1, y);
+        M(x
+#if DEBUG
+#endif
+            += 1, y);
+        M(x +=
+            Add(y,
+                2), y);
+        M([x
+            += 1, y], y);
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(int a, int b)
+    {
+    }
+
+    void M(int[] a, int b)
+    {
+    }
+
+    int Add(int a, int b)
+    {
+        return a + b;
+    }
+
+    void N(int x, int y)
+    {
+        M(x += 1,
+          y);
+        M(x // c
+          += 1,
+          y);
+        M(x
+#if DEBUG
+#endif
+          += 1,
+          y);
+        M(x += Add(y,
+                   2),
+          y);
+        M([
+              x += 1,
+              y
+          ],
+          y);
+    }
+}
+```
+
+Example — the argument list of an object creation, an implicit object creation, a constructor initializer, and a primary constructor's base type, and the bracketed argument list of an element access, are judged once the join is made; a comment in front of the operator keeps an element of an element access spanning two lines (FMT-BREAK-014):
+
+```csharp
+class B
+{
+    public B(int a, int b)
+    {
+    }
+}
+
+class D(int x, int y) : B(x
+    += 1, y);
+
+class E : B
+{
+    public E(int x, int y)
+        : base(x
+            += 1, y)
+    {
+    }
+
+    int this[int a, int b] => a + b;
+
+    void N(int x, int y)
+    {
+        var d = new B(x
+            += 1, y);
+        B e = new(x
+            += 1, y);
+        var i = this[x
+            += 1,
+            y];
+        var k = this[x // c
+            += 1, y];
+    }
+}
+```
+
+```csharp
+class B
+{
+    public B(int a, int b)
+    {
+    }
+}
+
+class D(int x, int y) : B(x += 1, y);
+
+class E : B
+{
+    public E(int x, int y)
+        : base(x += 1, y)
+    {
+    }
+
+    int this[int a, int b] => a + b;
+
+    void N(int x, int y)
+    {
+        var d = new B(x += 1, y);
+        B e = new(x += 1, y);
+        var i = this[x += 1, y];
+        var k = this[x // c
+                     += 1, y];
     }
 }
 ```
