@@ -49,6 +49,7 @@ Consequences: no kept case remains → the draft's FMT-STRUCT-032 (guard) and FM
 
 - New rule reporting the `;` behind a type/enum/extension/namespace closing brace — only if maintainer confirms removal (question 1 A). Source: `02-skeptic.md`.
 - Formatter: insert a blank line between two adjacent type declarations (maintainer's answer to questions 3/4). Source: maintainer answer, batch 1.
+- Empty-type code fixes RH5412–RH5416, RH5418 are still withheld when trivia lies between brace and `;`, while the formatter now converts those types; letting the fix follow (e.g. `class A; // note`) is a visible change. Source: `03-spec-author.md`.
 - #1959 expected output `};` becomes `}` — existing issue, no new issue (issue manager may comment/extend). Source: `01-spec-author.md`, `02-skeptic.md`.
 
 ## Worklist / next step
@@ -57,4 +58,5 @@ Consequences: no kept case remains → the draft's FMT-STRUCT-032 (guard) and FM
 - Spec author done (c108330, `01-spec-author.md`): FMT-STRUCT-031/-032 new, FMT-STRUCT-018 changed, FMT-INDENT-039 new; change doc `sdd/changes/2026-12/type-semicolon-removal.md` (Draft). Lane check confirmed behavior-change. Output questions Q1–Q4 in the handover + confirm proposal. No follow-up candidates (RH5404 gap is #1959).
 - Skeptic done (e37d7ee, `02-skeptic.md`): premise reproduced, callers CLI/RH5110/RH5404; change doc misses RH5404-on-enum and RH5110-kept-case outputs (route to spec author with the answers); new questions S1–S3; escalation 10 recommended not to declare.
 - Output-question batch sent to maintainer (questions 1–8: 1=S1 remove/join/unindent, 2=Q1 ext blocks+namespaces, 3=Q2 blank line between types, 4=Q3 blank line before own-line `;`, 5=Q4 trailing brace comment, 6=S2 blank line above comment, 7=S3 `/* c */ ;`, 8=esc.10 declare unsupported). WAITING for answers.
-- Answers complete. Next: fresh spec author (prior agent large/cold) to rewrite spec + change doc on the answers, add skeptic's change-doc gaps (RH5404 on enum; RH5110 kept-case now removal), set Status Accepted. Then test implementer.
+- Spec author round 2 done (95640f5, `03-spec-author.md`): FMT-STRUCT-031 rewritten, -032/INDENT-039 retired, FMT-STRUCT-018/-017, SHARED-EMPTY-005 adjusted; change doc Accepted. Lane check confirmed. Raised D1 (doc comment `} /** c */;⏎class D` → `}⏎⏎/** c */⏎class D`, documents D; verified main does the same without `;`). D1 asked as question 11 at once (blocks a test cell). WAITING.
+- (old) Answers complete. Next: fresh spec author (prior agent large/cold) to rewrite spec + change doc on the answers, add skeptic's change-doc gaps (RH5404 on enum; RH5110 kept-case now removal), set Status Accepted. Then test implementer.
