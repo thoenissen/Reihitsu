@@ -26,14 +26,18 @@ Lead's handling: the spec author drafts on the comment's proposal; since the com
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | skeptic | One owner for the brace–semicolon gap check (FMT-STRUCT-018/-032) | Use one Core predicate over brace and semicolon tokens, generalized from `HasMeaningfulBodyTrivia`'s last clause | FC-015, avoids a copy | internal structure | (implementer) |
+| 2 | skeptic | PR citing FMT-BREAK-009 | Do not cite it | the change does not apply it | PR text only | — |
 
 ## Follow-up candidates
 
-(none yet)
+- New rule reporting the `;` behind a type/enum/extension/namespace closing brace — only if maintainer confirms removal (question 1 A). Source: `02-skeptic.md`.
+- #1959 expected output `};` becomes `}` — existing issue, no new issue (issue manager may comment/extend). Source: `01-spec-author.md`, `02-skeptic.md`.
 
 ## Worklist / next step
 
 - Claim pushed; PR #2056 draft; prepare.sh OK.
 - Spec author done (c108330, `01-spec-author.md`): FMT-STRUCT-031/-032 new, FMT-STRUCT-018 changed, FMT-INDENT-039 new; change doc `sdd/changes/2026-12/type-semicolon-removal.md` (Draft). Lane check confirmed behavior-change. Output questions Q1–Q4 in the handover + confirm proposal. No follow-up candidates (RH5404 gap is #1959).
-- Skeptic spawned (handover `02-skeptic.md`).
-- Next: output-question batch (proposal confirmation + Q1–Q4 + skeptic's), then test implementer.
+- Skeptic done (e37d7ee, `02-skeptic.md`): premise reproduced, callers CLI/RH5110/RH5404; change doc misses RH5404-on-enum and RH5110-kept-case outputs (route to spec author with the answers); new questions S1–S3; escalation 10 recommended not to declare.
+- Output-question batch sent to maintainer (questions 1–8: 1=S1 remove/join/unindent, 2=Q1 ext blocks+namespaces, 3=Q2 blank line between types, 4=Q3 blank line before own-line `;`, 5=Q4 trailing brace comment, 6=S2 blank line above comment, 7=S3 `/* c */ ;`, 8=esc.10 declare unsupported). WAITING for answers.
+- Next after answers: continue/spawn spec author with answers + change-doc gaps + Status Accepted; then test implementer.
