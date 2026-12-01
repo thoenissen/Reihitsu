@@ -23,6 +23,8 @@ None yet.
 | 5 | skeptic | Home of the shared answers | Core holds only what the formatter shares with the analyzers (M1, M2, M3 and M4 if the formatter's statement folds in). Decisions shared only by the RH5408 analyzer and its fix (M5, the eligibility as a whole) live as `internal static` members of the analyzer, which the fix calls | The fix already reaches analyzer internals for RH7304, RH7306 and RH6002 | Internal API only | 3618413 |
 | 6 | skeptic | The goal "no remark says mirrors / must stay in step" | Applies to the three remarks about these predicates (`AccessorListLayout`, the RH5408 fix, `AttributeTargetUtilities`); other "mirrors" remarks stay as they are | Those remarks concern unrelated decisions | Comments only | 3618413 |
 | 7 | test implementer | Remove the forwarding alias `LineBreakDetection.IsAutoPropertyAccessorList` (M6)? | Keep it; it is out of scope | It is already one statement that forwards to Core, and removing it would move existing tests for no gain | Internal only | ea19411 |
+| 8 | implementer | The alias `LineBreakDetection.IsAutoPropertyAccessorList` lost its last production caller in this run | Overrides decision 7. Remove the alias. The test implementer first points the two `LineBreakDetectionTests` cases at the Core owner `SyntaxNodeUtilities.IsAutoPropertyAccessorList`, with their assertions unchanged; then the implementer deletes the alias | Production code this PR leaves without a caller is a cleanup the run causes | Internal only | pending |
+| 9 | implementer | `CanJoinSignatureOntoAccessorList` (M4) is a new public Core owner with no direct unit test | The test implementer adds direct Core unit tests for it, in the same spawn as decision 8 | Coverage-first is met indirectly, but a shared owner's own tests prove single ownership without relying on one consumer's pipeline (lesson of run #2017) | Tests only | pending |
 
 ## Follow-up candidates
 
@@ -31,6 +33,6 @@ None yet.
 
 ## State
 
-- Last step finished: test implementer (`02-test-implementer.md`, tests written; the Core tests need three owners in `SyntaxNodeUtilities`). Lane check confirmed bug-fix.
-- Next step: implementer.
+- Last step finished: implementer (`03-implementer.md`, tests pass, f7064d2). Lane check confirmed bug-fix.
+- Next step: test implementer (fresh) for decisions 8 and 9, then the implementer removes the alias, then the cleaner.
 - Audited SHA: —
