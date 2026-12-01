@@ -708,8 +708,8 @@ public class SyntaxNodeUtilitiesTests
     }
 
     /// <summary>
-    /// Verifies that an event accessor list without bodies qualifies as well, since the predicate judges the list
-    /// and not its owner
+    /// Verifies that the predicate returns true for the bodiless accessor list of an event declaration;
+    /// it pins the current result for that input and does not state how event declarations are laid out
     /// </summary>
     [TestMethod]
     public void IsAutoPropertyAccessorListWithoutInteriorCommentOrDirectiveReturnsTrueForEventAccessorList()
@@ -971,8 +971,8 @@ public class SyntaxNodeUtilitiesTests
     }
 
     /// <summary>
-    /// Verifies that the signature of an event with an accessor list can be joined as well, since the test judges the
-    /// signature and not the kind of declaration
+    /// Verifies that the signature test returns true for the signature of an event declaration whose accessors have bodies;
+    /// it pins the current result for that input and does not state how event declarations are laid out
     /// </summary>
     [TestMethod]
     public void CanJoinSignatureOntoAccessorListReturnsTrueForEventDeclaration()
