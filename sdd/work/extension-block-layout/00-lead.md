@@ -28,6 +28,8 @@ None. All comments on both issues carry the agent footer and are proposals. Summ
 | 4 | Spec author | Agent-footer comments on #1373/#1221 citing #912 answers | Not treated as maintainer answers; changes 1, 5, 6 are asked as output questions | `sdd/policy.md`, *Issue intake* | – | – |
 | 5 | Spec author | Extension block named per requirement rather than declared a "type" globally | Accepted | Narrower spec wording | Spec wording is internal | 33f0232 |
 | 6 | Spec author | thoenissen/Reihitsu#1446 (formatter half met) | Not added to the run; mentioned under the PR's Review notes as partly addressed | Prompt did not name it | – | – |
+| 7 | Skeptic | Architecture finding: separate lists of type-layout kinds drifted (IsBracedTypeDeclaration, GetConstraintClauseAdapter, RH5110 registrations) | Fix narrowly within the run's components; no structural follow-up | #1788 already chose the remedy (`TypeDeclarationKindsTests` pins the kind set); RH5110 must keep an explicit list until #1844 is answered | Structure is internal; no output differs between narrow and structural | – |
+| 8 | Skeptic | #1636 goal "derive the owner set once" | Dropped, like row 2 | Same reasons as row 7 | Structure is internal | – |
 
 ## Follow-up candidates
 
@@ -37,4 +39,5 @@ None. All comments on both issues carry the agent footer and are proposals. Summ
 
 - Audited SHA: –
 - Last step finished: spec author (01, change doc Draft, 7 visible output changes; empty-block shape A/B open)
-- Next step: skeptic, then output-question batch before test implementer
+- Last: skeptic (02, proceed, no new question)
+- Next step: output-question batch 1 (changes 1–6 of change doc; Q3 empty block A/B) sent to maintainer; waiting. Then route answers to spec author (Status: Accepted), then test implementer
