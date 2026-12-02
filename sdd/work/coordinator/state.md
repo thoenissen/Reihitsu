@@ -18,24 +18,21 @@ Milestone numbers: 1.7.0 = 15, 1.8.0 = 16, 1.9.0 = 17, 1.10.0 = 18, 1.11.0 = 19,
 
 ## Plan
 
-Open issues: 46 on milestone 15 (all placed in `inventory/runs-1.7.0-v2.md`, which replaces the old run groups A1b, A3, F1, E, J, AC, L).
-
-New in 1.7.0 (triage 2026-12-01): own runs #2037, #2038, #2048, #2049, #2050; on the `line-breaks.md` chain: #2058 after #1830 and #1442, `#2060 #2061` after #956 and #1442. The 2026-11-29 start-now set is reported merged; `batch` re-derives the plan.
+Open issues: 38 on milestone 15. Merged since 2026-11-29: the whole start-now set of 2026-11-29 (#2032 #2033 #2034 #2035 #2036 #2041 #2042 #2043 #2044 #2045 #2053 #2054 #2055 #2056 #2057).
 
 Runs in progress: none known.
 
-Start-now set (given 2026-11-29):
-/squad #2016 · /squad #2021 · /squad #1338 · /squad #1299 · /squad #1603 #877 · /squad #1602 · /squad #1867 · /squad #1916 · /squad #1816 #1723 · /squad #2023 #2025 · /squad #2024 · /squad #1960 · /squad #1645 · /squad #1652 · /squad #1653
+Start-now set (given 2026-12-02):
+/squad #1785 #1636 · /squad #2029 · /squad #1278 · /squad #1845 · /squad #976 · /squad #2038 · /squad #2048 · /squad #2049 · /squad #2050
 
 After-merge list:
-- #2016 → #2029 → (#2028, #2030 in parallel); #2030 → #2031
-- #1603 #877 → #1278
-- #1338 → #1845
-- #1816 #1723 → #976 and #2022; #976 → #1950
-- `line-breaks.md` chain, one at a time: after #2023 #2025, #1960, #2024 → #1785 #1636 → #955 → #1927 → #1648 #1863 → #1646 → #1639 → #1905 → #1875 #1876 → #1829 → #1830 (also after #2024) → #1291 → #1442 → #1889 → #956
-- #1785 #1636 and #1960 → #1446 #1959 (off `line-breaks.md`, parallel to the chain)
+- #2029 → (#2028, #2030 in parallel); #2030 → #2031
+- #976 → #1950
+- #1785 #1636 → #1446 #1959 (RH5404 tests, extension-block braces)
+- #2037 (UnionSupport users include RH7101–RH7110, RH5110, RH5404 tests) → after #1845, #1785 #1636, and #1446 #1959
+- `line-breaks.md` chain, one at a time: #1785 #1636 → #2022 (FMT-BREAK-029) → #955 → #1927 → #1648 #1863 → #1646 → #1639 → #1905 → #1875 #1876 → #1829 → #1830 → #1291 → #1442 → #2058 (after #1830, #1442) → #1889 → #956 → #2060 #2061 (after #956, #1442)
 
-Watch: #1442 may need a split by item; if #1863 is owned by `PropertyLayoutLineBreakRewriter` alone, run it alone before #1830.
+Watch: #1442 may need a split by item; if #1863 is owned by `PropertyLayoutLineBreakRewriter` alone, run it alone before #1830. #2061 moves to 1.8.0 if its run finds no shared mechanism with #2060.
 
 ## Coordinator command changes (collected; applied in one pull request to `main` at `finish`)
 
@@ -47,6 +44,7 @@ Watch: #1442 may need a split by item; if #1863 is owned by `PropertyLayoutLineB
 
 ## Status
 
+Status 2026-12-02 (b): batch answered — all 15 runs of 2026-11-29 merged; 9 runs start now; #2022 joins the `line-breaks.md` chain behind #1785 #1636; #2037 waits for #1845, #1785 #1636, #1446 #1959 (shared test files).
 Status 2026-12-02 (a): triage applied (1A) — milestones set on 20 issues, decision comments on 12; nothing left without a milestone except #2015 #1982.
 Status 2026-12-01 (a): triage of 20 issues without a milestone (inventory `inventory/triage-2026-12-01.md`; #2015 #1982 stay unplaced); asked 1 (placements: 1.7.0 own runs #2037, #2038, #2048, #2049, #2050; #2058 and run `#2060 #2061` on the `line-breaks.md` chain (#2058 after #1830 #1442; #2060 #2061 after #956 #1442); 1.8.0: #2039 (after #2037 #2038), `#1552 #2059`, #2063, #2066; 1.9.0: `#1556 #2040`, #2051, #2065; 1.10.0: `#1271 #2052`, #2062, #2064; vNext: #2046, #2047; 1A apply, 1B change rows); recommended 1A. Agent reports the whole 2026-11-29 start-now set merged: `/coordinator batch` is due after the answer.
 Status 2026-11-29 (d): batch answered — new plan (one lane, one mechanism, ≤3 issues per run); 15 runs start now.
@@ -61,4 +59,4 @@ Status 2026-11-28 (k, 1.6.0): finished 1.6.0, notes given.
 
 ## Next
 
-`/coordinator batch` — the whole 2026-11-29 start-now set has merged; re-derive the 1.7.0 plan including the issues added by triage 2026-12-01. At `finish`: open the pull request with the collected coordinator command changes.
+Wait for merges; on the maintainer's report run `/coordinator batch` against the after-merge list. At `finish`: open the pull request with the collected coordinator command changes.
