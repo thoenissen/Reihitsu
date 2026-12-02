@@ -23,6 +23,11 @@ None. All comments on both issues carry the agent footer and are proposals. Summ
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 1 | Claim | GitHub access for roles | No `mcp__github__*` tools exist in this session; roles read issues with `gh api` REST (read-only) | Session environment offers only `gh api` | Tooling only | – |
+| 2 | Spec author | #1785 goal "the kind set has one owner" | Dropped | Internal structure; the issue's own agent comment states a single set is not achievable; PR states the difference | Structure is internal | 33f0232 |
+| 3 | Spec author | One change doc for both issues | Accepted | One cause (extension block missing from the type-like owner lists) | Change-doc layout is internal | 33f0232 |
+| 4 | Spec author | Agent-footer comments on #1373/#1221 citing #912 answers | Not treated as maintainer answers; changes 1, 5, 6 are asked as output questions | `sdd/policy.md`, *Issue intake* | – | – |
+| 5 | Spec author | Extension block named per requirement rather than declared a "type" globally | Accepted | Narrower spec wording | Spec wording is internal | 33f0232 |
+| 6 | Spec author | thoenissen/Reihitsu#1446 (formatter half met) | Not added to the run; mentioned under the PR's Review notes as partly addressed | Prompt did not name it | – | – |
 
 ## Follow-up candidates
 
@@ -31,5 +36,5 @@ None. All comments on both issues carry the agent footer and are proposals. Summ
 ## State
 
 - Audited SHA: –
-- Last step finished: claim, prepare.sh green
-- Next step: spec author
+- Last step finished: spec author (01, change doc Draft, 7 visible output changes; empty-block shape A/B open)
+- Next step: skeptic, then output-question batch before test implementer
