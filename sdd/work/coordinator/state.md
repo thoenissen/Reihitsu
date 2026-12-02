@@ -7,6 +7,7 @@ Milestone numbers: 1.7.0 = 15, 1.8.0 = 16, 1.9.0 = 17, 1.10.0 = 18, 1.11.0 = 19,
 
 ## Decisions
 
+- 2026-12-02 · triage 2026-12-01: 1A placements applied — 1.7.0: #2037 #2038 #2048 #2049 #2050, #2058 (chain, after #1830 #1442), `#2060 #2061` (chain, after #956 #1442; #2061 → 1.8.0 if no shared mechanism); 1.8.0: #2039 (after #2037 #2038), `#1552 #2059`, #2063, #2066; 1.9.0: `#1556 #2040`, #2051, #2065; 1.10.0: `#1271 #2052`, #2062, #2064; vNext: #2046, #2047. Comments posted on #2039 #2040 #2047 #2052 #2058 #2059 #2060 #2061 #2062 #2063 #2064 #2066.
 - 2026-11-29 · batch: runs must pass the lead's batch check without escalation 8 — one lane, one shared mechanism, at most 3 issues; singletons over loose bundles (A2b, A1, F0 each stopped on escalation 8 or grew too large).
 - 2026-11-29 · triage: 1A placements applied; #2031 A (no look-through), #2030 A (not reported), #2028 A (reported), #2021 A (keep `static`), #2026 A (new rule, vNext); #2015 and #1982 stay without a milestone.
 - 2026-11-29 · triage asks placements only; output questions and premise checks belong to the squad runs (see command changes).
@@ -19,7 +20,9 @@ Milestone numbers: 1.7.0 = 15, 1.8.0 = 16, 1.9.0 = 17, 1.10.0 = 18, 1.11.0 = 19,
 
 Open issues: 46 on milestone 15 (all placed in `inventory/runs-1.7.0-v2.md`, which replaces the old run groups A1b, A3, F1, E, J, AC, L).
 
-Runs in progress: none.
+New in 1.7.0 (triage 2026-12-01): own runs #2037, #2038, #2048, #2049, #2050; on the `line-breaks.md` chain: #2058 after #1830 and #1442, `#2060 #2061` after #956 and #1442. The 2026-11-29 start-now set is reported merged; `batch` re-derives the plan.
+
+Runs in progress: none known.
 
 Start-now set (given 2026-11-29):
 /squad #2016 · /squad #2021 · /squad #1338 · /squad #1299 · /squad #1603 #877 · /squad #1602 · /squad #1867 · /squad #1916 · /squad #1816 #1723 · /squad #2023 #2025 · /squad #2024 · /squad #1960 · /squad #1645 · /squad #1652 · /squad #1653
@@ -44,6 +47,7 @@ Watch: #1442 may need a split by item; if #1863 is owned by `PropertyLayoutLineB
 
 ## Status
 
+Status 2026-12-02 (a): triage applied (1A) — milestones set on 20 issues, decision comments on 12; nothing left without a milestone except #2015 #1982.
 Status 2026-12-01 (a): triage of 20 issues without a milestone (inventory `inventory/triage-2026-12-01.md`; #2015 #1982 stay unplaced); asked 1 (placements: 1.7.0 own runs #2037, #2038, #2048, #2049, #2050; #2058 and run `#2060 #2061` on the `line-breaks.md` chain (#2058 after #1830 #1442; #2060 #2061 after #956 #1442); 1.8.0: #2039 (after #2037 #2038), `#1552 #2059`, #2063, #2066; 1.9.0: `#1556 #2040`, #2051, #2065; 1.10.0: `#1271 #2052`, #2062, #2064; vNext: #2046, #2047; 1A apply, 1B change rows); recommended 1A. Agent reports the whole 2026-11-29 start-now set merged: `/coordinator batch` is due after the answer.
 Status 2026-11-29 (d): batch answered — new plan (one lane, one mechanism, ≤3 issues per run); 15 runs start now.
 Status 2026-11-29 (c): batch started — no merges since (b), no runs in progress; re-planning every unstarted 1.7.0 run under the stricter grouping rule (inventory `runs-1.7.0-v2.md`).
@@ -57,4 +61,4 @@ Status 2026-11-28 (k, 1.6.0): finished 1.6.0, notes given.
 
 ## Next
 
-Apply the maintainer's answer to triage question 1 (2026-12-01): set milestones, post comments only where a decision was taken (#2039 moved off its source milestone theme, the pairs #1552/#2059, #1556/#2040, #1271/#2052 noted as joined runs), record in `Decisions`, add 1.7.0 issues to `Plan`. Then `/coordinator batch`. At `finish`: open the pull request with the collected coordinator command changes.
+`/coordinator batch` — the whole 2026-11-29 start-now set has merged; re-derive the 1.7.0 plan including the issues added by triage 2026-12-01. At `finish`: open the pull request with the collected coordinator command changes.
