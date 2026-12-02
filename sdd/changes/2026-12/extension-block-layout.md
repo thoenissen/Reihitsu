@@ -1,0 +1,276 @@
+# An extension block's braces, members, and constraint clauses start their own lines
+
+| | |
+|---|---|
+| Status | Draft |
+| Date | 2026-12 |
+| Affected requirements | FMT-BREAK-002, FMT-BREAK-023, RH5110-001, RH5110-003, RH5404-003; clarified: FMT-BREAK-007 |
+
+## What
+
+A C# 14 extension block (`extension(int value) { … }`) gets the line breaks a class gets:
+
+- **FMT-BREAK-002** — its opening and closing braces start their own lines, and the first token behind its opening brace starts a new line. An empty extension block spans two lines (`{⏎}`), as FMT-BREAK-002 already states for every empty body.
+- **FMT-BREAK-023** — each of its `where` clauses starts its own line. The column of that line is FMT-INDENT-017's, which already applies to every `where` clause that starts a line, and the layout inside the clause is FMT-BREAK-037's and FMT-INDENT-032's, which already name extension blocks.
+- **RH5110-001, RH5110-003** — RH5110 reports a constraint clause of an extension block that does not start its own line one level deeper than the `extension` keyword, and its fix formats the extension block through the formatter, as it formats a type.
+- **RH5404-003** — the RH5404 fix, which is withheld for an extension block today, is offered for it and formats it through the formatter: braces and members on their own lines. The diagnostic, which RH5404-001 and RH5404-002 already state for an extension block, does not change.
+
+Clarification that changes no output: **FMT-BREAK-007** names the body of an extension block among the member lists whose members start their own lines; the formatter does so today.
+
+Not changed: FMT-STRUCT-017 does not name the extension block, so an empty extension block keeps its braces and does not become `extension(int value);` (output change 3). The rule page of RH5110 names no declaration kinds and does not change; the rule page of RH5404 loses its sentence that extension blocks have to be expanded by hand.
+
+## Why
+
+Issues thoenissen/Reihitsu#1785 and thoenissen/Reihitsu#1636 report that an extension block keeps the layout it was written with: the braces stay on the header line and behind the last member, while the members between them are moved onto their own lines (FMT-BREAK-007), and a `where` clause stays on the header line. Every other declaration with a brace body and constraint clauses — class, struct, interface, record, record struct, union — gets braces and `where` clauses on their own lines. FMT-BREAK-002 and FMT-BREAK-023 name types, and whether an extension block is one was undecided, so the formatter's output for an extension block is unspecified today.
+
+An extension block is written and read like a nested type: a header, an optional constraint clause, and a body of members. Its members already start their own lines and its regions are treated as a nested type's ([region-column-nested-rows.md](../2026-11/region-column-nested-rows.md), *An extension block is treated like a nested type*); the layout inside its constraint clauses is already a type's ([constraint-clause-wrap.md](../2026-11/constraint-clause-wrap.md), entry 12, which left the position of the `where` keyword to this change). Only the braces and the line of the `where` keyword still differ, which leaves glued output such as `value * 2; }` behind.
+
+RH5110 names generic constraint clauses, and an extension block's clause is one in the same form as a type's, so not reporting it is the rule's own gap ([P11](../../README.md#the-formatter-may-do-more-than-the-analyzers-p11)), not a new construct. RH5404 already reports an extension block written on one line; its fix was withheld only because the formatter did not place the block's braces (RH5404-003, *Why*), which this change makes it do.
+
+## Visible output changes
+
+All outputs are the CLI's (`scripts/format.sh`) or the code-fix runner's (`scripts/apply-fix.sh`), which parse as the newest C# version. "Before" is today's `main`.
+
+### 1. The braces of an extension block start their own lines
+
+```csharp
+// input
+static class E
+{
+    extension(string s) { public int Len => s.Length; }
+
+    extension(int value) {
+        public int Twice => value * 2;
+        public int Thrice => value * 3; }
+}
+```
+
+```csharp
+// before
+static class E
+{
+    extension(string s) {
+        public int Len => s.Length; }
+
+    extension(int value) {
+        public int Twice => value * 2;
+        public int Thrice => value * 3; }
+}
+```
+
+```csharp
+// after
+static class E
+{
+    extension(string s)
+    {
+        public int Len => s.Length;
+    }
+
+    extension(int value)
+    {
+        public int Twice => value * 2;
+        public int Thrice => value * 3;
+    }
+}
+```
+
+### 2. Each `where` clause of an extension block starts its own line
+
+```csharp
+// input
+static class E
+{
+    extension<T>(T value)where T : class { public T Get => value; }
+
+    extension<T, U>((T, U) pair) where T : class where U : struct
+    {
+        public T First => pair.Item1;
+    }
+}
+```
+
+```csharp
+// before
+static class E
+{
+    extension<T>(T value)where T : class {
+        public T Get => value; }
+
+    extension<T, U>((T, U) pair) where T : class where U : struct
+    {
+        public T First => pair.Item1;
+    }
+}
+```
+
+```csharp
+// after
+static class E
+{
+    extension<T>(T value)
+        where T : class
+    {
+        public T Get => value;
+    }
+
+    extension<T, U>((T, U) pair)
+        where T : class
+        where U : struct
+    {
+        public T First => pair.Item1;
+    }
+}
+```
+
+### 3. An empty extension block spans two lines
+
+```csharp
+// input
+static class E
+{
+    extension(long value) { }
+}
+```
+
+```csharp
+// before
+static class E
+{
+    extension(long value) { }
+}
+```
+
+```csharp
+// after, A (recommended): the braces start their own lines (FMT-BREAK-002), as an empty enum's do
+static class E
+{
+    extension(long value)
+    {
+    }
+}
+```
+
+```csharp
+// after, B: the empty body becomes a semicolon, as a class's does (FMT-STRUCT-017)
+static class E
+{
+    extension(long value);
+}
+```
+
+Why A: no rule reports an empty extension block the way RH5412 to RH5416 and RH5418 report the braced form of an empty type, so B would be a formatter-only rewrite into a form no rule asks for, while A is what FMT-BREAK-002 gives every empty body that keeps its braces. The issues ask for the braces and members only.
+
+### 4. RH5110 reports a constraint clause of an extension block and fixes it
+
+```csharp
+// input
+static class E
+{
+    extension<T, U>((T, U) pair) where T : class where U : struct
+    {
+        public T First => pair.Item1;
+    }
+}
+```
+
+Before: not reported.
+
+After: reported on the first `where` (`extension<T, U>((T, U) pair) {|RH5110:where|} T : class where U : struct`); the fix gives
+
+```csharp
+static class E
+{
+    extension<T, U>((T, U) pair)
+        where T : class
+        where U : struct
+    {
+        public T First => pair.Item1;
+    }
+}
+```
+
+A clause that starts its own line in another column than four spaces right of `extension` is reported too, and one in that column is not, as for a type (RH5110-001).
+
+### 5. The RH5404 fix is offered for an extension block
+
+```csharp
+// input
+static class X
+{
+    extension(int value) { public int Doubled => value * 2; public int Tripled => value * 3; }
+
+    extension(long value) { }
+}
+```
+
+Before: both blocks are reported at `extension`; no code fix is offered.
+
+After: both blocks are reported, as before; the fix gives
+
+```csharp
+static class X
+{
+    extension(int value)
+    {
+        public int Doubled => value * 2;
+        public int Tripled => value * 3;
+    }
+
+    extension(long value)
+    {
+    }
+}
+```
+
+The empty block's result follows the answer to change 3; under B it is `extension(long value);`.
+
+### 6. The RH5404 fix of a type lays out the extension blocks inside it
+
+The fix formats the reported type through the formatter, so an extension block inside it gets the layout of change 1. This is a consequence of change 1, not a decision of its own.
+
+```csharp
+// input
+static class X { extension(int value) { public int Doubled => value * 2; public int Tripled => value * 3; } }
+```
+
+```csharp
+// before (the fix on X)
+static class X
+{
+    extension(int value) {
+        public int Doubled => value * 2;
+        public int Tripled => value * 3; }
+}
+```
+
+```csharp
+// after (the fix on X)
+static class X
+{
+    extension(int value)
+    {
+        public int Doubled => value * 2;
+        public int Tripled => value * 3;
+    }
+}
+```
+
+### 7. The RH5404 rule page
+
+The sentence of *How to fix it* that says the code fix applies the change "except for extension blocks, which have to be expanded by hand" loses that exception, and the members of an extension block are named with those that the fix puts on a line of their own.
+
+## Decisions
+
+### An extension block is named in each requirement it follows
+
+FMT-BREAK-002, FMT-BREAK-007, FMT-BREAK-023, RH5110-001, and RH5404-003 name the extension block explicitly, next to the union. Unlike the union ([union-declaration-layout.md](../2026-11/union-declaration-layout.md)), an extension block is not a type, so it is not read into every rule that names types: a requirement covers it only where it says so. FMT-STRUCT-017, which turns an empty type body into a semicolon, does not name it (change 3).
+
+### The indentation and the layout inside a clause need no change
+
+FMT-INDENT-017 places every `where` clause that starts a line one level deeper than its declaration's first line, whatever owns it, and FMT-INDENT-032 and FMT-BREAK-037 already name the extension block. The formatter applies them to an extension block today, as `extension<T>(T[] values)⏎    where T : struct` shows, whose clause moves to column 8.
+
+## Alternatives considered
+
+- **Leave the extension block as written (option B of both issues)** — not recommended: the block keeps braces glued to its header and to its last member, a layout no other declaration with a body keeps, and RH5404 keeps reporting a one-line block that only a hand edit can fix.
+- **Read the extension block as a type in every requirement that names types** — rejected: it would extend FMT-STRUCT-017 and the empty-type rules to a declaration the issues do not ask about, without an answer for each.
