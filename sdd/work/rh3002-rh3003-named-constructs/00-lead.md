@@ -49,6 +49,7 @@ Batch 3 (from 05-test-implementer.md, blocked tests): maintainer answered A - `(
 | 5 | Skeptic | Spec corrections: restore deleted RH3002-001 `throw (c ? …)` negative example; coverage sentence for unspecified positions; explicit named attribute args, deconstruction/await foreach | Route to spec author | Skeptic recommendations, internal spec wording | Spec wording only | – |
 | 6 | Spec author 04 | Directive condition and 2147483648 exception as separate requirements RH3002-011/-012; suffixed literals (`-(2147483648L)`) stay reported | Accepted | Each has its own reason; suffix keeps the type | Requirement structure internal; suffix case follows from rule definition | 8afad7f |
 | 7 | Spec author 06 | Batch-3 question showed line-1 end result `M(G < A, (B > 7))`; unchanged RH3002-001/-004 already reduce it to `M(G < A, B > 7)` (as on main) | Spec and change doc use `M(G < A, B > 7)`; maintainer informed in chat | Follows from unchanged requirements; main already does this for that second-pass input | Decided by unchanged requirements | d9ac7cc |
+| 8 | Implementer 08 | 3 test methods call `VerifyCodeFixWithEndOfLine` with several diagnostics; its single-fix assertion cannot pass | Test is wrong in structure, not in asserted output; route to test implementer to restructure (one diagnostic per call, or Fix All for line endings) keeping the asserted outputs | Helper applies only the first fix | Asserted visible outputs unchanged | – |
 | 1 | Claim | GitHub access: playbook says GitHub MCP server, but this session exposes no `mcp__github__*` tools to the lead | Lead uses `gh api` (REST) for reading issues and managing the PR, as the session's environment instructs | Only working route | Tooling only | – |
 
 ## Follow-up candidates
@@ -66,4 +67,5 @@ Batch 3 (from 05-test-implementer.md, blocked tests): maintainer answered A - `(
 - Spec author 04 (8afad7f): spec written, change doc Accepted. Architecture test EveryRequirementOfAnEnforcedSpecIsCovered fails until tests tag RH3002-011/-012 (expected).
 - Test implementer 05 (c37d09d, 17387b3): tests written; 47 new tests fail as intended. Output question (escalation 1, blocks 11 AmbiguousShape tests): `(7)` in `M((G < A), (B > (7)))` - asked at once as batch 3. Answered A.
 - Spec author 06 (d9ac7cc) and test implementer 07 (409a234) done: 11 tests updated, new class GenericReadingTests (RH2111 size split).
-- Next: implementer (handovers 03, 04, 05, 06, 07).
+- Implementer 08 (eafcf28): code done, 406/412; 6 runs disputed (decision 8).
+- Next: test implementer fix (09), then cleaner.
