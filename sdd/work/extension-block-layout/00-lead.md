@@ -79,4 +79,5 @@ None. All comments on both issues carry the agent footer and are proposals. Summ
 - Implementer 24 done (1da9d86; all pass but one disputed test)
 - Test implementer 25 done (f4d4294, 189/189)
 - Cleaner 26 clean (63eae45; finding 3 repaired, text-only proof PASS)
-- Next step: spec checker 27, then auditor 28
+- Spec checker 27 consistent (dd7bf32); Release build green
+- Next step: auditor 28 (architecture round only)
