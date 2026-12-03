@@ -41,4 +41,5 @@ None. All comments on both issues carry the agent footer and are proposals. Summ
 - Last step finished: spec author (01, change doc Draft, 7 visible output changes; empty-block shape A/B open)
 - Last: skeptic (02, proceed, no new question)
 - Batch 1 answered (all A)
-- Next step: spec author follow-up (record answers in change doc Decisions, Status: Accepted), then test implementer
+- Last: spec author 03 (answers recorded, Status: Accepted, 1fc4f02)
+- Next step: test implementer
