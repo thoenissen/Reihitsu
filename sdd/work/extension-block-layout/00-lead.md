@@ -74,4 +74,5 @@ None. All comments on both issues carry the agent footer and are proposals. Summ
 - Test implementer 21 done (2041e9c; 30 fail as intended, 4 expose decision 16)
 - Widening (decision 16): spec author 22 → test implementer 23 → implementer 24 → cleaner 25 (+ auditor finding 3) → spec checker 26 → auditor 27
 - Spec author 22 done (2180e68)
-- Next step: test implementer 23
+- Test implementer 23 done (0ce1e62; 51 fail as intended)
+- Next step: implementer 24
