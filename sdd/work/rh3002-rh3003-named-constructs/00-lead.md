@@ -36,10 +36,13 @@ Batch 1 (shape questions, from 01-spec-author.md plus RH3003 Q4): maintainer ans
 |---|---|---|---|---|---|---|
 | 2 | Spec author | Continue or spawn fresh for the full draft | Fresh agent (81k-token first spawn, cache cold while waiting) | Lead playbook table: large agent | Process only | – |
 | 3 | Spec author | Issue goal "rule pages updated" | Dropped: rule pages unchanged, their wording already covers the new cases | agent-filed goal; recorded in change doc Decisions | Rule page text unchanged | 931c010 |
+| 4 | Skeptic | `-(2147483648)` / `-(0x80000000)`: report or not | Not reported (skeptic option A); spec excludes a unary-minus operand whose content is the literal 2147483648 | The parentheses change the literal's type, so they are not unnecessary; RH3002's own definition (parentheses that do not change meaning) decides; rare input class | Decided by the rule's unchanged definition | – |
+| 5 | Skeptic | Spec corrections: restore deleted RH3002-001 `throw (c ? …)` negative example; coverage sentence for unspecified positions; explicit named attribute args, deconstruction/await foreach | Route to spec author | Skeptic recommendations, internal spec wording | Spec wording only | – |
 | 1 | Claim | GitHub access: playbook says GitHub MCP server, but this session exposes no `mcp__github__*` tools to the lead | Lead uses `gh api` (REST) for reading issues and managing the PR, as the session's environment instructs | Only working route | Tooling only | – |
 
 ## Follow-up candidates
 
+- From 03-skeptic.md: RH3002's other delimited positions and the `?:` condition `(c) ? a : b` (merge with the next item).
 - RH3002 does not report other operator positions: operand of prefix `&`, `*`, `^`; range operands; the expression before `switch` or `with` (02-spec-author.md).
 
 ## Progress
@@ -47,4 +50,6 @@ Batch 1 (shape questions, from 01-spec-author.md plus RH3003 Q4): maintainer ans
 - Claim pushed, draft PR #2069 open, SDK prepared.
 - Spec author 01: shape question (3 RH3002 scope questions); RH3003 case-label `when` change asked in the same batch as Q4.
 - Batch 1 answered (all A). Spec author 02: change doc written (931c010), 3 open output questions (operand forms incl. await; as/is left operand; ?. / ?[] receivers) for batch 2.
-- Next: skeptic (fresh), then batch 2 before test implementer.
+- Skeptic 03 (fd84cf3): premise real; output questions (int edge literal -> decided #4; #if conditions -> batch 2).
+- Batch 2 sent: Q1 operand around added forms (incl await), Q2 as/is left operand, Q3 ?./?[] receiver, Q4 #if operands. Waiting.
+- Then: spec author (fresh) with answers + decisions 4, 5 + set Accepted; then test implementer.
