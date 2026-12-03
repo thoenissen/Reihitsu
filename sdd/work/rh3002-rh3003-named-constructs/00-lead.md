@@ -35,14 +35,16 @@ Batch 1 (shape questions, from 01-spec-author.md plus RH3003 Q4): maintainer ans
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 2 | Spec author | Continue or spawn fresh for the full draft | Fresh agent (81k-token first spawn, cache cold while waiting) | Lead playbook table: large agent | Process only | – |
+| 3 | Spec author | Issue goal "rule pages updated" | Dropped: rule pages unchanged, their wording already covers the new cases | agent-filed goal; recorded in change doc Decisions | Rule page text unchanged | 931c010 |
 | 1 | Claim | GitHub access: playbook says GitHub MCP server, but this session exposes no `mcp__github__*` tools to the lead | Lead uses `gh api` (REST) for reading issues and managing the PR, as the session's environment instructs | Only working route | Tooling only | – |
 
 ## Follow-up candidates
 
-_None yet._
+- RH3002 does not report other operator positions: operand of prefix `&`, `*`, `^`; range operands; the expression before `switch` or `with` (02-spec-author.md).
 
 ## Progress
 
 - Claim pushed, draft PR #2069 open, SDK prepared.
 - Spec author 01: shape question (3 RH3002 scope questions); RH3003 case-label `when` change asked in the same batch as Q4.
-- Batch 1 answered (all A). Next: fresh spec author for full draft.
+- Batch 1 answered (all A). Spec author 02: change doc written (931c010), 3 open output questions (operand forms incl. await; as/is left operand; ?. / ?[] receivers) for batch 2.
+- Next: skeptic (fresh), then batch 2 before test implementer.
