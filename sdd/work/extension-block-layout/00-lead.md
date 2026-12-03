@@ -45,4 +45,5 @@ None. All comments on both issues carry the agent footer and are proposals. Summ
 - Last: spec author 03 (answers recorded, Status: Accepted, 1fc4f02)
 - Last: test implementer 04 (tests be784d4, 62 new failing as intended)
 - Last: spec author 05 (RH5404-004 names extension block, 5c4b468)
-- Next step: test implementer 06 (one not-reported test), then implementer
+- Last: test implementer 06 (RH5404-004 test, ea51bbd)
+- Next step: implementer
