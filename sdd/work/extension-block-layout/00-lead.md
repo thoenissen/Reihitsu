@@ -40,6 +40,8 @@ None. All comments on both issues carry the agent footer and are proposals. Summ
 | 16 | Test implementer 21 | RH5110 fix leaves `private int _a; /* c */ internal void Method<T>() where T : class` (and the extension-block variant) on the shared line, against SHARED-FIX-007 | Widen the refusal by its cause instead of repairing the layout: RH5110-006 refuses whenever comment text (whichever token owns it) or the declaration's own label is what stands directly in front of the first token on its line; a first token directly behind another token (`int _a; void P<U>()`, `{ class`, `case 1: void F`) stays reported and fixed. Routed spec author 22 → test implementer 23 → implementer 24 → cleaner → spec checker → auditor | Rare input class (comment between two declarations on one line); `lead.md`: a finding on a rare input class widens the refusal, never more reasoning | Not reporting for a rare input class puts nothing in question | – |
 | 17 | Spec author 22 | RH5110 fix keeps a declaration behind `{` or a `case` label on its line (no comment) and lays out from its first token; document formatting then moves it (no cycle: neither result is reported) | Dropped, not a follow-up; reported side keeps today's fix | Rare input class: a member on its type's brace line already violates other Reihitsu layout rules (RH5404, brace placement), and `case 1: void F<T>()` is a rare shape; the fix converges | Nothing visible changes from main for method/case; extension block follows the same path | – |
 | 18 | Implementer 24 | `VerifyFormattedClassBehindTheLastLineOfAMultiLineCommentIsNotReported` expects an empty class kept braced | Test is wrong; route to test implementer 25 to keep the test's purpose with an input FMT-STRUCT-017 does not rewrite | Unchanged FMT-STRUCT-017 decides the output | An unchanged requirement decides the output | – |
+| 19 | Auditor 28 | Finding 4: RH5110-006 claims SHARED-FIX-007 for every token in front other than the own label; the fix keeps the declaration on its line behind a statement, a using directive, a file-scoped namespace header, `{`, `case`/`default` | Repair round 3 (text): spec author restates the bullet so SHARED-FIX-007 is claimed only where the token in front ends a member, and records the in-place fix result for the other tokens as a decision. Decision 17 extends to the whole class: kept as today, dropped as a follow-up | Rare input class (a declaration sharing its line with a non-member token violates other layout rules); fix converges, no loop; method/statement cells unchanged from main | Nothing visible changes; spec now states existing behavior | – |
+| 20 | Auditor 28 | Finding 5: `TryGetCommentDecision` summary does not name the `EndsLine` exclusion | Repair round 3: cleaner fixes the summary, text-only proof | Comment only | Comment only | – |
 
 ## Follow-up candidates
 
@@ -47,7 +49,7 @@ None. All comments on both issues carry the agent footer and are proposals. Summ
 
 ## State
 
-- Audited SHA: 4efbb10 (findings); earlier 3975633 (findings)
+- Audited SHA: 2114feb (findings 4, 5); earlier 4efbb10, 3975633 (findings)
 - Last step finished: spec author (01, change doc Draft, 7 visible output changes; empty-block shape A/B open)
 - Last: skeptic (02, proceed, no new question)
 - Batch 1 answered (all A)
@@ -80,4 +82,6 @@ None. All comments on both issues carry the agent footer and are proposals. Summ
 - Test implementer 25 done (f4d4294, 189/189)
 - Cleaner 26 clean (63eae45; finding 3 repaired, text-only proof PASS)
 - Spec checker 27 consistent (dd7bf32); Release build green
-- Next step: auditor 28 (architecture round only)
+- Auditor 28 (0589720): #1785 pass; #1636 findings 4 (spec, medium) and 5 (comment, low); 1–3 closed
+- Repair round 3: spec author 29 → cleaner 30 → spec checker 31 → auditor 32 (repair only)
+- Next step: spec author 29
