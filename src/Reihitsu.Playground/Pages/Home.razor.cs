@@ -33,7 +33,7 @@ public partial class Home
     private RenderFragment _outputContent;
 
     /// <summary>
-    /// The lines of the message describing why the input could not be formatted; empty when the last format succeeded
+    /// The lines of the message describing why the input was left unchanged; empty when the last format formatted it
     /// </summary>
     private List<string> _messageLines = [];
 
@@ -101,6 +101,12 @@ public partial class Home
         {
             _messageLines = [CreateUnsupportedMessage(result.Unsupported)];
             marks = [PlaygroundHighlighter.GetMarkSpan(result.Unsupported.Location.SourceSpan, _input)];
+        }
+        else if (result.IsGenerated)
+        {
+            // The formatter reports no location for generated input, so nothing is marked (PLAY-014)
+            _messageLines = ["The input is marked as generated and was left unchanged."];
+            marks = [];
         }
         else if (result.HoldsHiddenCode)
         {
