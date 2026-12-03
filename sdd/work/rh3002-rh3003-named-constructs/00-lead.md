@@ -70,4 +70,5 @@ Batch 3 (from 05-test-implementer.md, blocked tests): maintainer answered A - `(
 - Implementer 08 (eafcf28): code done, 406/412; 6 runs disputed (decision 8).
 - Test implementer 09 (10da5b6): new helper VerifyEachCodeFixWithEndOfLine; 412/412 RH3002/RH3003 pass.
 - Cleaner 10 (269e5e6): clean, 0 warnings.
-- Next: spec checker.
+- Spec checker 11 (2457252): consistent, no findings. main not moved.
+- Next: build, auditor.
