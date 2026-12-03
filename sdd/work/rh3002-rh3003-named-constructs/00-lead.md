@@ -39,4 +39,5 @@ _None yet._
 ## Progress
 
 - Claim pushed, draft PR #2069 open, SDK prepared.
-- Next: spawn spec author.
+- Spec author 01: shape question (3 RH3002 scope questions); RH3003 case-label `when` change asked in the same batch as Q4.
+- Waiting: first output-question batch (Q1-Q4) sent to maintainer. Next: continue spec author (or fresh) with the answers for full draft.
