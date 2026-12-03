@@ -92,4 +92,5 @@ None. All comments on both issues carry the agent footer and are proposals. Summ
 - Spec checker 31 consistent (975fe2c); text-only proof vs 2114feb PASS
 - Auditor 32 (d176143): 1–5 closed; #6 repeats #4 → architecture finding (decision 22)
 - Spec author 33 done (d10c3eb)
-- Next step: spec checker 34 → auditor 35
+- Spec checker 34 consistent (e7c3ee0)
+- Next step: auditor 35 (round since d176143 only)
