@@ -38,4 +38,5 @@ Repair rounds: 1 (audit 1), 2 (CI timeout), 3 (this worklist) — last allowed r
 - Implementer 01 (ee9060c, abb9673): quadratic GetFirstToken walk replaced; chain 11.3 s -> 130 ms; all tests pass.
 - Cleaner 02 clean. Auditor 03 (2e32ccd): findings #4, #5 -> decisions 2, 3. Validator 04 running in parallel (on f2461aa).
 - Test implementer 05 (c58a297), implementer 06 (2b6fafb, dcd3f39): `<` scan linear; test disputed -> decision 6.
-- Next: test implementer 07 -> cleaner 07b -> auditor 08 -> validator 09 -> issue manager 10 -> delete folder, push., then delete this folder and push.
+- Test implementer 07 (f049757): `<` test on literal operands, new `>` chain test; both fail before 2b6fafb, pass at head; analyzer 13305/13305.
+- Next: cleaner 08 -> auditor 08 -> validator 09 -> issue manager 10 -> delete folder, push., then delete this folder and push.
