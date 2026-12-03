@@ -186,11 +186,11 @@ internal static class RH3002TypeArgumentListUtilities
     }
 
     /// <summary>
-    /// Determine whether the parentheses are an operand that a <c>&lt;</c> and a later <c>&gt;</c> of the same range could
+    /// Determine whether the parentheses are an operand that a <c>&lt;</c> and a later <c>&gt;</c> of the same span could
     /// make part of a type argument list, as <c>F(a &lt; (b), (c) &gt; (d + 1))</c> becomes the generic invocation
     /// <c>F(a&lt;b, c&gt;(d + 1))</c> once both operand pairs are gone, although each pair can go alone. The check reads the
     /// cause only: the parentheses are, or start, the left or the right operand of a <c>&lt;</c> or the left operand of a
-    /// <c>&gt;</c>, a <c>&lt;</c> stands in front of a <c>&gt;</c> in that operator's range, and the token directly behind
+    /// <c>&gt;</c>, a <c>&lt;</c> stands in front of a <c>&gt;</c> in that operator's span, and the token directly behind
     /// that <c>&gt;</c> is one that keeps a type argument list and starts its right operand: <c>(</c>, <c>[</c>, <c>&amp;</c>,
     /// or <c>^</c>.
     /// </summary>
@@ -230,25 +230,30 @@ internal static class RH3002TypeArgumentListUtilities
     }
 
     /// <summary>
-    /// Determine whether the range of an operator holds an operator of the opposite kind that could form the other bracket
+    /// Determine whether the span of an operator holds an operator of the opposite kind that could form the other bracket
     /// of a type argument list: a later <c>&gt;</c> followed by a joining token for a <c>&lt;</c>, or an earlier <c>&lt;</c>
-    /// for a <c>&gt;</c>
+    /// for a <c>&gt;</c>. Two operators are of the same span when the same statement, member or accessor declaration, or
+    /// attribute is the innermost one that holds them, and the same pair of brackets is the innermost one around them. The
+    /// tokens between the operators are not read.
     /// </summary>
     /// <param name="binaryExpression">Binary <c>&lt;</c> or <c>&gt;</c> expression</param>
     /// <param name="oppositeKind">Kind of the opposite operator's expression</param>
-    /// <returns><see langword="true"/> if such an operator stands in the same range</returns>
+    /// <returns><see langword="true"/> if such an operator stands in the same span</returns>
     private static bool HasJoiningOperator(BinaryExpressionSyntax binaryExpression, SyntaxKind oppositeKind)
     {
-        var range = GetOperatorRange(binaryExpression);
         var position = binaryExpression.OperatorToken.SpanStart;
+        var holder = GetSpanHolder(binaryExpression.OperatorToken);
+        var opener = GetInnermostOpeningBracket(binaryExpression.OperatorToken, holder, out var bracketOwner);
 
-        return range.DescendantNodesAndSelf()
-                    .OfType<BinaryExpressionSyntax>()
-                    .Any(oppositeExpression => oppositeExpression.IsKind(oppositeKind)
-                                               && (oppositeKind == SyntaxKind.GreaterThanExpression
-                                                       ? oppositeExpression.OperatorToken.SpanStart > position && IsFollowedByJoiningToken(oppositeExpression)
-                                                       : oppositeExpression.OperatorToken.SpanStart < position)
-                                               && GetOperatorRange(oppositeExpression) == range);
+        // Both operators of one span stand inside the node that owns their innermost bracket pair, or inside their holder
+        return bracketOwner.DescendantNodesAndSelf()
+                           .OfType<BinaryExpressionSyntax>()
+                           .Any(oppositeExpression => oppositeExpression.IsKind(oppositeKind)
+                                                      && (oppositeKind == SyntaxKind.GreaterThanExpression
+                                                              ? oppositeExpression.OperatorToken.SpanStart > position && IsFollowedByJoiningToken(oppositeExpression)
+                                                              : oppositeExpression.OperatorToken.SpanStart < position)
+                                                      && GetSpanHolder(oppositeExpression.OperatorToken) == holder
+                                                      && GetInnermostOpeningBracket(oppositeExpression.OperatorToken, holder, out _) == opener);
     }
 
     /// <summary>
@@ -267,27 +272,92 @@ internal static class RH3002TypeArgumentListUtilities
     }
 
     /// <summary>
-    /// Get the range of a <c>&lt;</c> or <c>&gt;</c> operator: the outermost expression that holds it, or, when that
-    /// expression is an argument of an argument list, a bracketed argument list, or an attribute argument list, or an
-    /// element of a tuple, that whole list
+    /// Get the holder of an operator's span: the innermost statement, member or accessor declaration, or attribute that
+    /// holds the operator, or the root of the tree when none does
     /// </summary>
-    /// <param name="binaryExpression">Binary expression</param>
-    /// <returns>The node spanning the range</returns>
-    private static SyntaxNode GetOperatorRange(BinaryExpressionSyntax binaryExpression)
+    /// <param name="operatorToken">Operator token</param>
+    /// <returns>The holding node</returns>
+    private static SyntaxNode GetSpanHolder(SyntaxToken operatorToken)
     {
-        SyntaxNode node = binaryExpression;
+        SyntaxNode holder = null;
 
-        while (node.Parent is ExpressionSyntax parent)
+        foreach (var node in operatorToken.Parent.AncestorsAndSelf())
         {
-            node = parent;
+            holder = node;
+
+            if (node is StatementSyntax or MemberDeclarationSyntax or AccessorDeclarationSyntax or AttributeSyntax)
+            {
+                break;
+            }
         }
 
-        return node.Parent switch
-               {
-                   ArgumentSyntax { Parent: BaseArgumentListSyntax or TupleExpressionSyntax } argument => argument.Parent,
-                   AttributeArgumentSyntax { Parent: AttributeArgumentListSyntax } attributeArgument => attributeArgument.Parent,
-                   _ => node
-               };
+        return holder;
+    }
+
+    /// <summary>
+    /// Get the opening token of the innermost pair of <c>(</c> and <c>)</c>, <c>[</c> and <c>]</c>, or <c>{</c> and
+    /// <c>}</c> around an operator, within its span holder. The parentheses of a parenthesized expression are not such a
+    /// pair, because the fixes may remove them.
+    /// </summary>
+    /// <param name="operatorToken">Operator token</param>
+    /// <param name="holder">Span holder of the operator</param>
+    /// <param name="bracketOwner">The node that owns the pair, or the holder when no pair within it stands around the operator</param>
+    /// <returns>The opening token, or <see langword="default"/> when no pair within the holder stands around the operator</returns>
+    private static SyntaxToken GetInnermostOpeningBracket(SyntaxToken operatorToken, SyntaxNode holder, out SyntaxNode bracketOwner)
+    {
+        foreach (var node in operatorToken.Parent.AncestorsAndSelf())
+        {
+            if (node is not ParenthesizedExpressionSyntax)
+            {
+                var opener = GetEnclosingOpeningBracket(node, operatorToken.SpanStart);
+
+                if (opener != default)
+                {
+                    bracketOwner = node;
+
+                    return opener;
+                }
+            }
+
+            if (node == holder)
+            {
+                break;
+            }
+        }
+
+        bracketOwner = holder;
+
+        return default;
+    }
+
+    /// <summary>
+    /// Get the opening bracket among a node's own tokens that is still open at a position
+    /// </summary>
+    /// <param name="node">Node</param>
+    /// <param name="position">Position</param>
+    /// <returns>The opening token, or <see langword="default"/> when no own pair of the node is open at the position</returns>
+    private static SyntaxToken GetEnclosingOpeningBracket(SyntaxNode node, int position)
+    {
+        var opener = default(SyntaxToken);
+
+        foreach (var token in node.ChildTokens())
+        {
+            if (token.SpanStart >= position)
+            {
+                break;
+            }
+
+            if (token.Kind() is SyntaxKind.OpenParenToken or SyntaxKind.OpenBracketToken or SyntaxKind.OpenBraceToken)
+            {
+                opener = token;
+            }
+            else if (token.Kind() is SyntaxKind.CloseParenToken or SyntaxKind.CloseBracketToken or SyntaxKind.CloseBraceToken)
+            {
+                opener = default;
+            }
+        }
+
+        return opener;
     }
 
     /// <summary>
