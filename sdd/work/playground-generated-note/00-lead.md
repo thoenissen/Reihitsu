@@ -37,6 +37,6 @@ Batch 1 (before the test implementer), answered "1A, 2A, 3A":
 ## State
 
 - Audited SHA: —
-- Last step finished: spec author follow-up (03, Accepted, 310fb3a).
+- Last step finished: test implementer (04, tests written, 8c31f7e; 23 playground tests red for the issue reason).
 - Batch 1 answered (1A, 2A, 3A).
-- Next step: test implementer.
+- Next step: implementer.
