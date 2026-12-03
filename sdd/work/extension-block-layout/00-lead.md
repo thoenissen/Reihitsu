@@ -58,4 +58,5 @@ None. All comments on both issues carry the agent footer and are proposals. Summ
 - Auditor 13 (a9c1e40): #1785 pass; #1636 one finding
 - Repair round 2: spec author 14 → test implementer 15 → implementer 16 → cleaner 17 → spec checker 18 → auditor 19 (repair only)
 - Spec author 14 done (03fa4df, RH5110-006 new)
-- Next step: test implementer 15
+- Test implementer 15 done (ed8c772, 18 failing as intended)
+- Next step: implementer 16
