@@ -5,9 +5,9 @@
 | ID prefix | SHARED-ORDACC |
 | Status | Active |
 | Code owners | `OrderingAccessibilityGroup` |
-| Uses | RH7103-009, RH7110-005 |
+| Uses | RH7103-009, RH7103-010, RH7110-005, RH7110-006 |
 
-This spec covers which accessibility a member counts with when an ordering rule compares the members of a type by accessibility. It applies to RH7102 (constants before fields), RH7103 (static before instance), RH7109 (readonly before non-readonly), and RH7110 (accessibility order). Which members each rule compares, and what it reports, is that rule's own spec, except for the two declarations that no ordering rule compares at all: an extension block (SHARED-ORDACC-005) and a `partial` type declaration without a stated accessibility (SHARED-ORDACC-006).
+This spec covers which accessibility a member counts with when an ordering rule compares the members of a type, or of an extension block, by accessibility. It applies to RH7102 (constants before fields), RH7103 (static before instance), RH7109 (readonly before non-readonly), and RH7110 (accessibility order). Which members each rule compares, and what it reports, is that rule's own spec, except for the two declarations that no ordering rule compares at all: an extension block (SHARED-ORDACC-005) and a `partial` type declaration without a stated accessibility (SHARED-ORDACC-006).
 
 ## Non-goals
 
@@ -39,12 +39,12 @@ class C
 
 An ordering rule MUST put a member whose modifiers state no accessibility into the group of the accessibility C# gives it, decided by the kind of type declaration that directly contains it:
 
-- `private`, when the member is declared directly in a class, struct, record, record struct, or union;
+- `private`, when the member is declared directly in a class, struct, record, record struct, union, or extension block;
 - `public`, when the member is declared directly in an interface.
 
 This holds for every member kind the rule compares, a `partial` method and a nested type declaration without the `partial` modifier included. A static constructor (SHARED-ORDACC-003), an explicit interface implementation (SHARED-ORDACC-004), an extension block (SHARED-ORDACC-005), and a `partial` type declaration (SHARED-ORDACC-006) do not count with a default accessibility.
 
-Why: `int _a;` and `private int _c;` are both private, and `void Run();` in an interface is as public as `public static void Create()`. A rule that keeps a member without a modifier apart from members that state the same accessibility asks for an order C# does not see. C# makes a member of a class, struct, record, record struct, or union private and a member of an interface public, also when the member is a type nested in the interface. A type nested in an interface is an ordinary type declaration whose own members default to private.
+Why: `int _a;` and `private int _c;` are both private, and `void Run();` in an interface is as public as `public static void Create()`. A rule that keeps a member without a modifier apart from members that state the same accessibility asks for an order C# does not see. C# makes a member of a class, struct, record, record struct, union, or extension block private and a member of an interface public, also when the member is a type nested in the interface. A type nested in an interface is an ordinary type declaration whose own members default to private. A member of an extension block without a modifier cannot be called from outside the class that contains the block.
 
 Example — a field without a modifier in a class, and a method without a modifier in an interface, for RH7103:
 
@@ -85,6 +85,22 @@ interface I
         void Run()
         {
         }
+    }
+}
+```
+
+Example — a method without a modifier in an extension block is private, so `Thrice` is in its group and the public `Half` follows both, for RH7110:
+
+```csharp
+public static class E
+{
+    extension(int value)
+    {
+        int Twice() => value * 2;
+
+        private int Thrice() => value * 3;
+
+        public int {|RH7110:Half|}() => value / 2;
     }
 }
 ```
@@ -182,6 +198,8 @@ class C : I, J
 ### SHARED-ORDACC-005 — An extension block is not compared
 
 An ordering rule MUST NOT put an extension block into an accessibility group, and MUST NOT compare it with any member: it is not reported, and it makes no later member reported.
+
+The members inside an extension block are not members of the containing type: they are compared only with each other, as RH7103-010 and RH7110-006 state.
 
 Why: An extension block cannot state an accessibility; each member inside it states its own. It is neither a static nor an instance member of its class, and counting it as `private` would ask for every public nested type in front of the extension blocks, a request no code fix could meet.
 
