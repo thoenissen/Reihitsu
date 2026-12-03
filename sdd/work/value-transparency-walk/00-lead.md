@@ -40,4 +40,5 @@
 - Repair round 1 worklist: (1) test implementer drops `[Requirement("RH1001-003")]` from the two RH1001 tests that answer B decides; (2) spec author lists `ValueTransparencyUtilities` as code owner of sdd/specs/shared/diagnostics.md and its row in sdd/specs/README.md.
 - Repairs done: 07-test-implementer (tags dropped, 24f0d77), 08-spec-author (owner listed, 3b03631).
 - Cleaner (09, clean) and spec checker (10, consistent) done after repair.
-- Next: auditor on the repair only (previous audit 45eeef2), then validator.
+- Repair audit (11) pass. Audited SHA 263811bf770c4f9a6dd638aef031f04a0562455e.
+- Next: validator.
