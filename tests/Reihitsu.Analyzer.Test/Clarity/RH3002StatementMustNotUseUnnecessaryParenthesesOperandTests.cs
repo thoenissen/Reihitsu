@@ -629,7 +629,7 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesOperandTests : Batch
                                  }
                                  """;
 
-        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+        await VerifyEachCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }
 
     /// <summary>
@@ -718,7 +718,7 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesOperandTests : Batch
                                  }
                                  """;
 
-        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+        await VerifyEachCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }
 
     /// <summary>

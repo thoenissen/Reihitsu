@@ -133,6 +133,41 @@ public abstract class AnalyzerTestsBase<TAnalyzer, TCodeFix> : AnalyzerTestsBase
     }
 
     /// <summary>
+    /// Verifies the diagnostics marked in the source and the result of the code fix with every line break of both texts
+    /// written as <paramref name="endOfLine"/>, and asserts that applying the fix once per marked diagnostic, each time to
+    /// the raw result of the previous fix, returns exactly the expected text, line endings included. Used where the source
+    /// marks several diagnostics, which a single fix cannot all remove
+    /// </summary>
+    /// <param name="source">The source text with markup for every expected diagnostic</param>
+    /// <param name="fixedSource">The expected fixed source text, without markup</param>
+    /// <param name="endOfLine">Line break of both texts</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    protected static async Task VerifyEachCodeFixWithEndOfLine(string source, string fixedSource, string endOfLine)
+    {
+        var sourceWithEndOfLine = source.Replace("\r\n", "\n").Replace("\n", endOfLine);
+        var fixedSourceWithEndOfLine = fixedSource.Replace("\r\n", "\n").Replace("\n", endOfLine);
+
+        await Verify(sourceWithEndOfLine, fixedSourceWithEndOfLine);
+
+        TestFileMarkupParser.GetSpans(sourceWithEndOfLine, out var currentSource, out ImmutableDictionary<string, ImmutableArray<TextSpan>> spans);
+
+        var diagnosticCount = spans.Values.Sum(item => item.Length);
+
+        Assert.IsGreaterThan(1, diagnosticCount, "The source must mark several diagnostics; use VerifyCodeFixWithEndOfLine for one.");
+
+        for (var fixIndex = 0; fixIndex < diagnosticCount; fixIndex++)
+        {
+            currentSource = await ApplyCodeFixAsync(currentSource).ConfigureAwait(false);
+
+            var otherLineBreaks = currentSource.Replace(endOfLine, string.Empty);
+
+            Assert.IsFalse(otherLineBreaks.Contains('\r') || otherLineBreaks.Contains('\n'), $"Fix {fixIndex + 1} must keep the line ending of the document.");
+        }
+
+        Assert.AreEqual(fixedSourceWithEndOfLine, currentSource);
+    }
+
+    /// <summary>
     /// Formats the provided code with the formatter, so a test can compare a code fix result with what the formatter
     /// produces for the same code
     /// </summary>

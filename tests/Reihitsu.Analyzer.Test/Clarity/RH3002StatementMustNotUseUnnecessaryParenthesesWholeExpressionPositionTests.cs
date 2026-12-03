@@ -600,7 +600,7 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesWholeExpressionPosit
                                  }
                                  """;
 
-        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+        await VerifyEachCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }
 
     /// <summary>
