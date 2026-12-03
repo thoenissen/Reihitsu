@@ -31,4 +31,6 @@
 
 - Last step finished: spec author handover 01 (shape question).
 - Batch 1 answered (1A, 2A, 3A).
-- Next step: spec author full draft (change doc, spec diff, docs), then skeptic.
+- Spec author full draft done: 02-spec-author.md (commit 7168c25). Lane check confirmed behavior-change.
+- Open output question for batch 2: region scope inside an extension block (change doc entry 5, 02-spec-author.md *Decision for you*) — not covered by batch 1 answers, so it is a new question.
+- Next step: skeptic on the spec diff, then batch 2 output questions before the test implementer.
