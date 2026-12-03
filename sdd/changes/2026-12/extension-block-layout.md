@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2026-12 |
 | Affected requirements | FMT-BREAK-002, FMT-BREAK-023, RH5110-001, RH5110-003, RH5404-003; clarified: FMT-BREAK-007 |
 
@@ -142,7 +142,7 @@ static class E
 ```
 
 ```csharp
-// after, A (recommended): the braces start their own lines (FMT-BREAK-002), as an empty enum's do
+// after: the braces start their own lines (FMT-BREAK-002), as an empty enum's do
 static class E
 {
     extension(long value)
@@ -151,15 +151,7 @@ static class E
 }
 ```
 
-```csharp
-// after, B: the empty body becomes a semicolon, as a class's does (FMT-STRUCT-017)
-static class E
-{
-    extension(long value);
-}
-```
-
-Why A: no rule reports an empty extension block the way RH5412 to RH5416 and RH5418 report the braced form of an empty type, so B would be a formatter-only rewrite into a form no rule asks for, while A is what FMT-BREAK-002 gives every empty body that keeps its braces. The issues ask for the braces and members only.
+The block keeps its braces and does not become `extension(long value);` (see *Decisions*, *An empty extension block keeps its braces*).
 
 ### 4. RH5110 reports a constraint clause of an extension block and fixes it
 
@@ -223,7 +215,7 @@ static class X
 }
 ```
 
-The empty block's result follows the answer to change 3; under B it is `extension(long value);`.
+The empty block keeps its braces, on two lines, as in change 3.
 
 ### 6. The RH5404 fix of a type lays out the extension blocks inside it
 
@@ -262,6 +254,12 @@ The sentence of *How to fix it* that says the code fix applies the change "excep
 
 ## Decisions
 
+The maintainer answered visible output changes 1 to 6 with A each ("1A 2A 3A 4A 5A 6A"): the braces of an extension block start their own lines (1); each `where` clause of an extension block starts its own line, one level deeper (2); an empty extension block keeps its braces, on two lines (3); RH5110 reports and fixes an extension block's constraint clauses (4); the RH5404 fix is offered for an extension block, and the rule page loses its exception (5, 7); the RH5404 fix of a type lays out the extension blocks inside it (6).
+
+### An empty extension block keeps its braces (maintainer, change 3, answer A)
+
+The maintainer chose the two-line braced form over the semicolon form `extension(long value);`. No rule reports an empty extension block the way RH5412 to RH5416 and RH5418 report the braced form of an empty type, so the semicolon form would be a formatter-only rewrite into a form no rule asks for, while the braced form is what FMT-BREAK-002 gives every empty body that keeps its braces. FMT-STRUCT-017 therefore does not name the extension block.
+
 ### An extension block is named in each requirement it follows
 
 FMT-BREAK-002, FMT-BREAK-007, FMT-BREAK-023, RH5110-001, and RH5404-003 name the extension block explicitly, next to the union. Unlike the union ([union-declaration-layout.md](../2026-11/union-declaration-layout.md)), an extension block is not a type, so it is not read into every rule that names types: a requirement covers it only where it says so. FMT-STRUCT-017, which turns an empty type body into a semicolon, does not name it (change 3).
@@ -272,5 +270,6 @@ FMT-INDENT-017 places every `where` clause that starts a line one level deeper t
 
 ## Alternatives considered
 
-- **Leave the extension block as written (option B of both issues)** — not recommended: the block keeps braces glued to its header and to its last member, a layout no other declaration with a body keeps, and RH5404 keeps reporting a one-line block that only a hand edit can fix.
+- **Leave the extension block as written (option B of both issues)** — rejected by the maintainer's answer to changes 1 and 5: the block keeps braces glued to its header and to its last member, a layout no other declaration with a body keeps, and RH5404 keeps reporting a one-line block that only a hand edit can fix.
+- **Turn an empty extension block into `extension(long value);` (option B of change 3)** — rejected by the maintainer's answer: FMT-STRUCT-017 would gain the extension block for a form no rule asks for. The semicolon form compiles in every language version that has extension blocks (C# 14 and later), so it would have needed no version gate of its own.
 - **Read the extension block as a type in every requirement that names types** — rejected: it would extend FMT-STRUCT-017 and the empty-type rules to a declaration the issues do not ask about, without an answer for each.
