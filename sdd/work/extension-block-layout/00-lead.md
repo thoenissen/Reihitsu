@@ -97,4 +97,5 @@ None. All comments on both issues carry the agent footer and are proposals. Summ
 - Spec author 33 done (d10c3eb)
 - Spec checker 34 consistent (e7c3ee0)
 - Auditor 35 (31d2dee): both issues pass; findings 1–6 closed
-- Next step: validator 36 on final tree, then issue manager, note, publish
+- Issue manager 37 (4f5cab1): created thoenissen/Reihitsu#2074; extended thoenissen/Reihitsu#1775 (comment) — duplicate search split the merged candidate
+- Next step: validator 36 result, then note, publish
