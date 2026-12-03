@@ -2041,7 +2041,6 @@ public class RH1001TypesUsedAsKeysMustImplementEqualityMembersAnalyzerTests : An
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH1001-003")]
     public async Task VerifyDeclarationWithBranchThatNeverProducesAValueIsReported()
     {
         const string source = """
@@ -2080,7 +2079,6 @@ public class RH1001TypesUsedAsKeysMustImplementEqualityMembersAnalyzerTests : An
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH1001-003")]
     public async Task VerifyDeclarationWhoseInitialValueNeverProducesAValueIsReported()
     {
         const string source = """
