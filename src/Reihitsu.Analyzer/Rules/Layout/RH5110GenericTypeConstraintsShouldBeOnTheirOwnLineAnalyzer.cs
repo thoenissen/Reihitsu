@@ -40,10 +40,70 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzer : Diagno
     #region Methods
 
     /// <summary>
+    /// Determines whether the first token of a declaration does not start its line and what stands directly in front of it
+    /// on that line, with only whitespace between, is comment text or the colon of the declaration's own label
+    /// (RH5110-006). The comment text may be owned by the first token's leading trivia or by the trailing trivia of the
+    /// token in front of it, or be the last line of a multi-line comment that ends on that line
+    /// </summary>
+    /// <param name="declaration">Declaration</param>
+    /// <param name="firstToken">First token of the declaration</param>
+    /// <returns><see langword="true"/> if comment text or the declaration's own label stands directly in front of its first token</returns>
+    private static bool IsDirectlyBehindCommentOrOwnLabel(SyntaxNode declaration, SyntaxToken firstToken)
+    {
+        if (SyntaxTokenPositionUtilities.StartsLine(firstToken))
+        {
+            return false;
+        }
+
+        var previousToken = SyntaxTokenNavigationUtilities.GetPreviousToken(firstToken);
+
+        if (TryGetCommentDecision(firstToken.LeadingTrivia, out var isBehindComment)
+            || (previousToken.IsKind(SyntaxKind.None) == false
+                && TryGetCommentDecision(previousToken.TrailingTrivia, out isBehindComment)))
+        {
+            return isBehindComment;
+        }
+
+        return declaration.Parent is LabeledStatementSyntax labeledStatement
+               && labeledStatement.Statement == declaration
+               && previousToken == labeledStatement.ColonToken;
+    }
+
+    /// <summary>
+    /// Decides from the end of a trivia list whether comment text is the last content in it: whitespace is skipped, a
+    /// comment decides <see langword="true"/>, and any other trivia decides <see langword="false"/>
+    /// </summary>
+    /// <param name="triviaList">Trivia list</param>
+    /// <param name="isComment">Whether the last content of the list is comment text</param>
+    /// <returns><see langword="true"/> if the list holds content other than whitespace, so the decision is taken</returns>
+    private static bool TryGetCommentDecision(SyntaxTriviaList triviaList, out bool isComment)
+    {
+        for (var triviaIndex = triviaList.Count - 1; triviaIndex >= 0; triviaIndex--)
+        {
+            var trivia = triviaList[triviaIndex];
+
+            if (trivia.IsKind(SyntaxKind.WhitespaceTrivia))
+            {
+                continue;
+            }
+
+            isComment = SyntaxTriviaUtilities.IsCommentTrivia(trivia)
+                        && SyntaxTriviaUtilities.EndsLine(trivia) == false;
+
+            return true;
+        }
+
+        isComment = false;
+
+        return false;
+    }
+
+    /// <summary>
     /// Analyzes constraint clauses for a declaration. The clauses of a declaration inside an interpolation that cannot
     /// hold a line break are not reported, because they cannot start their own lines there (RH5110-004). The clauses of a
-    /// declaration whose first token has a comment in front of it on its line are not reported either, because the expected
-    /// column is measured from that token while the formatter indents the clauses from the line's start (RH5110-006)
+    /// declaration directly behind comment text or its own label on its line are not reported either, because the expected
+    /// column is measured from its first token while formatting may keep the declaration behind that text and indent the
+    /// clauses from the line's start (RH5110-006)
     /// </summary>
     /// <param name="context">Context</param>
     /// <param name="declaration">Declaration</param>
@@ -54,7 +114,7 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzer : Diagno
 
         if (constraintClauses.Count == 0
             || StringInterpolationUtilities.IsInsideSingleLineInterpolation(declaration)
-            || CommentPositionUtilities.TryGetLineStartComment(firstToken, true, out _))
+            || IsDirectlyBehindCommentOrOwnLabel(declaration, firstToken))
         {
             return;
         }
