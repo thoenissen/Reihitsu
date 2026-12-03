@@ -617,7 +617,8 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
 
     /// <summary>
     /// Verifies that the fix of a type on one line that holds an extension block on one line, applied once, lays out the block
-    /// inside the type as well, and leaves nothing for the rule to report
+    /// inside the type as well, and leaves nothing for the rule to report. The source ends with a line break, so the line ending
+    /// of the fix is the one FMT-PIPE-007 detects in the source rather than the platform's fallback
     /// </summary>
     /// <param name="endOfLine">Line break of the source and the expected result</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -641,7 +642,7 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
                                  }
                                  """;
 
-        var fixedSource = await TryApplyCodeFixAtAsync(ConvertEndOfLine(source, endOfLine),
+        var fixedSource = await TryApplyCodeFixAtAsync(source + endOfLine,
                                                        RH5404ElementMustNotBeOnSingleLineAnalyzer.DiagnosticId,
                                                        root => root.DescendantNodes()
                                                                    .OfType<ClassDeclarationSyntax>()
@@ -649,7 +650,7 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
                                                                    .Identifier
                                                                    .GetLocation());
 
-        Assert.AreEqual(ConvertEndOfLine(fixedData, endOfLine), fixedSource);
+        Assert.AreEqual(ConvertEndOfLine(fixedData, endOfLine) + endOfLine, fixedSource);
 
         await Verify(fixedSource);
     }
