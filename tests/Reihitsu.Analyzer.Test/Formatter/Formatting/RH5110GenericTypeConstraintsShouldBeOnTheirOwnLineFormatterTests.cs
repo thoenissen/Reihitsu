@@ -92,5 +92,38 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineFormatterTests : 
         await VerifyFormatter(testData);
     }
 
+    /// <summary>
+    /// Verifies that the formatter moves the clauses of an extension block onto their own lines, so the rule no longer reports
+    /// them, and keeps that output on a second pass
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-BREAK-023")]
+    public async Task VerifyFormatterFixesExtensionBlockViolation()
+    {
+        const string input = """
+                             static class E
+                             {
+                                 extension<T, U>((T, U) pair) {|RH5110:where|} T : class where U : struct
+                                 {
+                                     public T First => pair.Item1;
+                                 }
+                             }
+                             """;
+        const string fixedData = """
+                                 static class E
+                                 {
+                                     extension<T, U>((T, U) pair)
+                                         where T : class
+                                         where U : struct
+                                     {
+                                         public T First => pair.Item1;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyFormatter(input, fixedData);
+    }
+
     #endregion // Tests
 }

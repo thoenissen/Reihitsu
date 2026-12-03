@@ -1011,6 +1011,331 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzerTests : B
     }
 
     /// <summary>
+    /// Verifies the extension-block example of RH5110-001: a clause on the header line and a clause in the column of
+    /// <c>extension</c> are reported, and a clause four spaces right of <c>extension</c> is not
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5110-001")]
+    public async Task VerifySpecificationExampleOfExtensionBlocksIsReported()
+    {
+        const string testCode = """
+                                static class E
+                                {
+                                    extension<T>(T value) {|RH5110:where|} T : class
+                                    {
+                                        public T Get => value;
+                                    }
+
+                                    extension<T>(T[] values)
+                                    {|RH5110:where|} T : struct
+                                    {
+                                        public int Count => values.Length;
+                                    }
+
+                                    extension<T>(T? value)
+                                        where T : struct
+                                    {
+                                        public bool Has => value.HasValue;
+                                    }
+                                }
+                                """;
+
+        await Verify(testCode);
+    }
+
+    /// <summary>
+    /// Verifies that fixing the extension blocks of the RH5110-001 example moves each reported clause four spaces right of
+    /// <c>extension</c> and leaves the block whose clause already stands there unchanged
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5110-003")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyExtensionBlockConstraintClausesAreFixed(string endOfLine)
+    {
+        const string testCode = """
+                                static class E
+                                {
+                                    extension<T>(T value) {|RH5110:where|} T : class
+                                    {
+                                        public T Get => value;
+                                    }
+
+                                    extension<T>(T[] values)
+                                    {|RH5110:where|} T : struct
+                                    {
+                                        public int Count => values.Length;
+                                    }
+
+                                    extension<T>(T? value)
+                                        where T : struct
+                                    {
+                                        public bool Has => value.HasValue;
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 static class E
+                                 {
+                                     extension<T>(T value)
+                                         where T : class
+                                     {
+                                         public T Get => value;
+                                     }
+
+                                     extension<T>(T[] values)
+                                         where T : struct
+                                     {
+                                         public int Count => values.Length;
+                                     }
+
+                                     extension<T>(T? value)
+                                         where T : struct
+                                     {
+                                         public bool Has => value.HasValue;
+                                     }
+                                 }
+                                 """;
+
+        await Verify(ConvertEndOfLine(testCode, endOfLine), ConvertEndOfLine(fixedCode, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the extension-block example of RH5110-003: an extension block with two clauses on its header line is reported
+    /// once, on the first clause, and the fix puts each clause on its own line in one pass
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5110-002")]
+    [Requirement("RH5110-003")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifySpecificationExampleOfAnExtensionBlockIsFixed(string endOfLine)
+    {
+        const string testCode = """
+                                static class E
+                                {
+                                    extension<T, U>((T, U) pair) {|RH5110:where|} T : class where U : struct
+                                    {
+                                        public T First => pair.Item1;
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 static class E
+                                 {
+                                     extension<T, U>((T, U) pair)
+                                         where T : class
+                                         where U : struct
+                                     {
+                                         public T First => pair.Item1;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a clause of an extension block that starts its own line deeper than four spaces right of <c>extension</c>
+    /// is reported and moved to that column
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5110-001")]
+    [Requirement("RH5110-003")]
+    public async Task VerifyExtensionBlockConstraintClauseTooDeepIsReportedAndFixed()
+    {
+        const string testCode = """
+                                static class E
+                                {
+                                    extension<T>(T value)
+                                            {|RH5110:where|} T : class
+                                    {
+                                        public T Get => value;
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 static class E
+                                 {
+                                     extension<T>(T value)
+                                         where T : class
+                                     {
+                                         public T Get => value;
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies that the clause of an extension block declared with a semicolon is reported on its header line and moved onto
+    /// its own line in front of the semicolon
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5110-001")]
+    [Requirement("RH5110-003")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyConstraintClauseOfASemicolonExtensionBlockIsReportedAndFixed(string endOfLine)
+    {
+        const string testCode = """
+                                static class E
+                                {
+                                    extension<T>(T value) {|RH5110:where|} T : class;
+                                }
+                                """;
+        const string fixedCode = """
+                                 static class E
+                                 {
+                                     extension<T>(T value)
+                                         where T : class;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that an extension block's clause behind a comment that starts its line is judged by the comment's column: in
+    /// the column four spaces right of <c>extension</c> it is not reported, in the column of <c>extension</c> it is
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5110-001")]
+    [Requirement("SHARED-COMMENT-011")]
+    public async Task VerifyExtensionBlockConstraintClauseBehindALeadingCommentIsJudgedByTheCommentColumn()
+    {
+        const string testCode = """
+                                static class E
+                                {
+                                    extension<T>(T value)
+                                        /* c */ where T : class
+                                    {
+                                        public T Get => value;
+                                    }
+
+                                    extension<T>(T[] values)
+                                    /* c */ {|RH5110:where|} T : struct
+                                    {
+                                        public int Count => values.Length;
+                                    }
+                                }
+                                """;
+
+        await Verify(testCode);
+    }
+
+    /// <summary>
+    /// Verifies that Fix All on an extension block whose clause is on its header line and a method inside it whose clause is on
+    /// its header line moves both clauses, each four spaces right of its declaration's first token
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5110-003")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyFixAllMovesTheClausesOfAnExtensionBlockAndOfAMethodInsideIt(string endOfLine)
+    {
+        const string testCode = """
+                                static class E
+                                {
+                                    extension<T>(T value) {|RH5110:where|} T : class
+                                    {
+                                        public void M<U>() {|RH5110:where|} U : T
+                                        {
+                                        }
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 static class E
+                                 {
+                                     extension<T>(T value)
+                                         where T : class
+                                     {
+                                         public void M<U>()
+                                             where U : T
+                                         {
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await Verify(ConvertEndOfLine(testCode, endOfLine), ConvertEndOfLine(fixedCode, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that a block comment between an extension block's closing brace and its semicolon withholds the fix: the block
+    /// is reported, and no code fix is offered
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5110-005")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyBlockCommentInFrontOfTheSemicolonOfAnExtensionBlockIsReportedWithoutCodeFix(string endOfLine)
+    {
+        const string testData = """
+                                static class E
+                                {
+                                    extension<T>(T value) {|RH5110:where|} T : class
+                                    {
+                                        public T Get => value;
+                                    } /* c */;
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the other side of the condition for an extension block: a comment behind its semicolon does not withhold the
+    /// fix, which moves the clause, removes the semicolon, and leaves the comment behind the closing brace
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5110-003")]
+    [Requirement("RH5110-005")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyCommentBehindTheSemicolonOfAnExtensionBlockDoesNotWithholdTheFix(string endOfLine)
+    {
+        const string testData = """
+                                static class E
+                                {
+                                    extension<T>(T value) {|RH5110:where|} T : class
+                                    {
+                                        public T Get => value;
+                                    }; // c
+                                }
+                                """;
+        const string fixedData = """
+                                 static class E
+                                 {
+                                     extension<T>(T value)
+                                         where T : class
+                                     {
+                                         public T Get => value;
+                                     } // c
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
     /// Verifies that a field declaration with several declarators and a directive between them in the constrained type withholds
     /// the fix: the fix formats the declaration that owns the constraint clause, which the formatter refuses
     /// </summary>

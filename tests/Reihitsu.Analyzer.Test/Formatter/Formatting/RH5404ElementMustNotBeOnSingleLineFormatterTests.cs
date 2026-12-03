@@ -95,5 +95,39 @@ public class RH5404ElementMustNotBeOnSingleLineFormatterTests : FormatterTestsBa
                               Diagnostics(RH5404ElementMustNotBeOnSingleLineAnalyzer.DiagnosticId, MessageFormat));
     }
 
+    /// <summary>
+    /// Verifies that the formatter lays out an extension block with members and an empty one written on one line, so the rule no
+    /// longer reports them, and keeps that output on a second pass
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-BREAK-002")]
+    public async Task VerifyFormatterFixesExtensionBlockViolations()
+    {
+        const string input = """
+                             static class X
+                             {
+                                 {|RH5404:extension|}(int value) { public int Doubled => value * 2; }
+
+                                 {|RH5404:extension|}(long value) { }
+                             }
+                             """;
+        const string fixedData = """
+                                 static class X
+                                 {
+                                     extension(int value)
+                                     {
+                                         public int Doubled => value * 2;
+                                     }
+
+                                     extension(long value)
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifyFormatter(input, fixedData);
+    }
+
     #endregion // Tests
 }

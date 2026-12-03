@@ -339,37 +339,51 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
     }
 
     /// <summary>
-    /// Verifies that a single-line extension block is reported on its <c>extension</c> keyword, and that no code fix is
-    /// offered for it
+    /// Verifies that a single-line extension block is reported on its <c>extension</c> keyword, and that the code fix lays it
+    /// out with its braces and its member on lines of their own
     /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5404-001")]
     [Requirement("RH5404-002")]
     [Requirement("RH5404-003")]
-    public async Task VerifySingleLineExtensionBlockIsFlagged()
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifySingleLineExtensionBlockIsFlaggedAndFixed(string endOfLine)
     {
         const string testData = """
                                 internal static class Extensions
                                 {
-                                    {|#0:extension|}(int value) { public int Doubled => value * 2; }
+                                    {|RH5404:extension|}(int value) { public int Doubled => value * 2; }
                                 }
                                 """;
+        const string fixedData = """
+                                 internal static class Extensions
+                                 {
+                                     extension(int value)
+                                     {
+                                         public int Doubled => value * 2;
+                                     }
+                                 }
+                                 """;
 
-        await Verify(testData, Diagnostics(RH5404ElementMustNotBeOnSingleLineAnalyzer.DiagnosticId, MessageFormat));
-        await VerifyNoCodeFixIsOffered(testData.Replace("{|#0:extension|}", "{|RH5404:extension|}"));
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
     /// <summary>
-    /// Verifies that an empty single-line extension block is reported on its <c>extension</c> keyword, and that no code
-    /// fix is offered for it
+    /// Verifies that an empty single-line extension block is reported on its <c>extension</c> keyword, and that the code fix
+    /// gives it its braces on two lines instead of a semicolon declaration
     /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5404-001")]
     [Requirement("RH5404-002")]
     [Requirement("RH5404-003")]
-    public async Task VerifyEmptySingleLineExtensionBlockIsReportedOnItsKeywordWithoutCodeFix()
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyEmptySingleLineExtensionBlockIsFixedToBracesOnTwoLines(string endOfLine)
     {
         const string testData = """
                                 internal static class Extensions
@@ -377,19 +391,27 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
                                     {|RH5404:extension|}(int value) { }
                                 }
                                 """;
+        const string fixedData = """
+                                 internal static class Extensions
+                                 {
+                                     extension(int value)
+                                     {
+                                     }
+                                 }
+                                 """;
 
-        await VerifyNoCodeFixIsOffered(testData);
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
     /// <summary>
-    /// Verifies that a generic single-line extension block is reported on its <c>extension</c> keyword, and that no code
-    /// fix is offered for it
+    /// Verifies that a generic single-line extension block is reported on its <c>extension</c> keyword and laid out by the code
+    /// fix
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5404-002")]
     [Requirement("RH5404-003")]
-    public async Task VerifyGenericSingleLineExtensionBlockIsReportedOnItsKeywordWithoutCodeFix()
+    public async Task VerifyGenericSingleLineExtensionBlockIsReportedOnItsKeywordAndFixed()
     {
         const string testData = """
                                 internal static class Extensions
@@ -397,19 +419,28 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
                                     {|RH5404:extension|}<T>(T[] values) { public int Count2 => values.Length * 2; }
                                 }
                                 """;
+        const string fixedData = """
+                                 internal static class Extensions
+                                 {
+                                     extension<T>(T[] values)
+                                     {
+                                         public int Count2 => values.Length * 2;
+                                     }
+                                 }
+                                 """;
 
-        await VerifyNoCodeFixIsOffered(testData);
+        await Verify(testData, fixedData);
     }
 
     /// <summary>
-    /// Verifies that a single-line extension block in a file whose first type is another declaration is reported on its
-    /// own keyword, and that no code fix is offered, so no other type of the file is changed
+    /// Verifies that a single-line extension block in a file whose first type is another declaration is reported on its own
+    /// keyword, and that the code fix lays out only the block, so no other type of the file is changed
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5404-002")]
     [Requirement("RH5404-003")]
-    public async Task VerifySingleLineExtensionBlockBehindAnotherTypeIsReportedOnItsKeywordWithoutCodeFix()
+    public async Task VerifySingleLineExtensionBlockBehindAnotherTypeIsReportedOnItsKeywordAndFixed()
     {
         const string testData = """
                                 internal class A
@@ -421,19 +452,32 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
                                     {|RH5404:extension|}(int value) { public int Doubled => value * 2; }
                                 }
                                 """;
+        const string fixedData = """
+                                 internal class A
+                                 {
+                                 }
 
-        await VerifyNoCodeFixIsOffered(testData);
+                                 internal static class X
+                                 {
+                                     extension(int value)
+                                     {
+                                         public int Doubled => value * 2;
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testData, fixedData);
     }
 
     /// <summary>
-    /// Verifies that a single-line extension block in a file that starts with a using directive is reported on its
-    /// keyword, and that no code fix is offered
+    /// Verifies that a single-line extension block in a file that starts with a using directive is reported on its keyword and
+    /// laid out by the code fix
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5404-002")]
     [Requirement("RH5404-003")]
-    public async Task VerifySingleLineExtensionBlockBehindAUsingDirectiveIsReportedOnItsKeywordWithoutCodeFix()
+    public async Task VerifySingleLineExtensionBlockBehindAUsingDirectiveIsReportedOnItsKeywordAndFixed()
     {
         const string testData = """
                                 using System;
@@ -443,33 +487,57 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
                                     {|RH5404:extension|}(int value) { public int Doubled => Math.Abs(value) * 2; }
                                 }
                                 """;
+        const string fixedData = """
+                                 using System;
 
-        await VerifyNoCodeFixIsOffered(testData);
+                                 internal static class X
+                                 {
+                                     extension(int value)
+                                     {
+                                         public int Doubled => Math.Abs(value) * 2;
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testData, fixedData);
     }
 
     /// <summary>
-    /// Verifies the requirement's example: in a type on one line holding an extension block on one line, the type is
-    /// reported on its name and the block on its <c>extension</c> keyword; the type's fix is offered and the block gets
-    /// none
+    /// Verifies the requirement's example: in a type on one line holding an extension block on one line, the type is reported
+    /// on its name and the block on its <c>extension</c> keyword; a fix is offered for each, and fixing them all lays out both,
+    /// the empty block with its braces on two lines
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5404-002")]
     [Requirement("RH5404-003")]
-    public async Task VerifySingleLineTypeHoldingASingleLineExtensionBlockKeepsItsFixWhileTheBlockGetsNone()
+    public async Task VerifySingleLineTypeHoldingASingleLineExtensionBlockAndTheBlockBothGetAFix()
     {
         const string testData = """
                                 class {|RH5404:A|} { class {|RH5404:B|} { } }
 
                                 static class {|RH5404:X|} { {|RH5404:extension|}(int value) { } }
                                 """;
+        const string fixedData = """
+                                 class A
+                                 {
+                                     class B;
+                                 }
+
+                                 static class X
+                                 {
+                                     extension(int value)
+                                     {
+                                     }
+                                 }
+                                 """;
         const string source = """
                               class A { class B { } }
 
                               static class X { extension(int value) { } }
                               """;
 
-        await Verify(testData);
+        await Verify(testData, fixedData);
 
         var typeActions = await GetCodeFixActionsAsync(source,
                                                        RH5404ElementMustNotBeOnSingleLineAnalyzer.DiagnosticId,
@@ -487,7 +555,170 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
                                                                     .GetLocation());
 
         Assert.IsNotEmpty(typeActions, "The fix of the type holding the extension block must be offered.");
-        Assert.IsEmpty(blockActions, "No fix may be offered for the extension block.");
+        Assert.IsNotEmpty(blockActions, "The fix of the extension block must be offered.");
+    }
+
+    /// <summary>
+    /// Verifies the RH5404-003 example of extension blocks, one with members and one empty: both are reported, and fixing them
+    /// lays out the first with its members on their own lines and gives the empty one its braces on two lines
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5404-003")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifySpecificationExampleOfExtensionBlocksIsFixed(string endOfLine)
+    {
+        const string testData = """
+                                static class X
+                                {
+                                    {|RH5404:extension|}(int value) { public int Doubled => value * 2; public int Tripled => value * 3; }
+
+                                    {|RH5404:extension|}(long value) { }
+                                }
+                                """;
+        const string fixedData = """
+                                 static class X
+                                 {
+                                     extension(int value)
+                                     {
+                                         public int Doubled => value * 2;
+                                         public int Tripled => value * 3;
+                                     }
+
+                                     extension(long value)
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await Verify(ConvertEndOfLine(testData, endOfLine), ConvertEndOfLine(fixedData, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that the fix of a type on one line that holds an extension block on one line, applied once, lays out the block
+    /// inside the type as well, and leaves nothing for the rule to report
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5404-003")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyFixOfATypeLaysOutTheExtensionBlockInsideIt(string endOfLine)
+    {
+        const string source = """
+                              static class X { extension(int value) { public int Doubled => value * 2; public int Tripled => value * 3; } }
+                              """;
+        const string fixedData = """
+                                 static class X
+                                 {
+                                     extension(int value)
+                                     {
+                                         public int Doubled => value * 2;
+                                         public int Tripled => value * 3;
+                                     }
+                                 }
+                                 """;
+
+        var fixedSource = await TryApplyCodeFixAtAsync(ConvertEndOfLine(source, endOfLine),
+                                                       RH5404ElementMustNotBeOnSingleLineAnalyzer.DiagnosticId,
+                                                       root => root.DescendantNodes()
+                                                                   .OfType<ClassDeclarationSyntax>()
+                                                                   .Single()
+                                                                   .Identifier
+                                                                   .GetLocation());
+
+        Assert.AreEqual(ConvertEndOfLine(fixedData, endOfLine), fixedSource);
+
+        await Verify(fixedSource);
+    }
+
+    /// <summary>
+    /// Verifies that the fix of an extension block whose header carries a block comment in front of the opening brace is
+    /// offered, keeps the comment on the header line, and gives the brace its own line in one pass
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5404-003")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyFixOfAnExtensionBlockWithACommentInFrontOfItsOpeningBraceKeepsTheComment(string endOfLine)
+    {
+        const string testData = """
+                                static class X
+                                {
+                                    {|RH5404:extension|}(int value) /* c */ { public int D => value; }
+                                }
+                                """;
+        const string fixedData = """
+                                 static class X
+                                 {
+                                     extension(int value) /* c */
+                                     {
+                                         public int D => value;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix of an empty extension block that holds a block comment is offered, keeps the comment behind the
+    /// opening brace, and gives the closing brace its own line in one pass
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5404-003")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyFixOfAnEmptyExtensionBlockHoldingACommentKeepsTheComment(string endOfLine)
+    {
+        const string testData = """
+                                static class X
+                                {
+                                    {|RH5404:extension|}(long value) { /* c */ }
+                                }
+                                """;
+        const string fixedData = """
+                                 static class X
+                                 {
+                                     extension(long value)
+                                     { /* c */
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix of a one-line extension block on the header line of a class whose braces stand on different lines
+    /// is offered and, applied once, leaves nothing for the rule to report
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyFixOfAnExtensionBlockOnTheHeaderLineOfItsClassConvergesInOnePass(string endOfLine)
+    {
+        const string testData = """
+                                static class X { {|RH5404:extension|}(int value) { public int D => value; }
+                                }
+                                """;
+
+        await Verify(ConvertEndOfLine(testData, endOfLine));
+
+        var fixedSource = await ApplyCodeFixAsync(ConvertEndOfLine(RemoveMarkup(testData), endOfLine));
+
+        Assert.AreNotEqual(ConvertEndOfLine(RemoveMarkup(testData), endOfLine), fixedSource, "The fix must change the document.");
+
+        await Verify(fixedSource);
     }
 
     /// <summary>
