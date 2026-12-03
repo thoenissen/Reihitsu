@@ -53,4 +53,5 @@ None. All comments on both issues carry the agent footer and are proposals. Summ
 - Last: spec checker 10 (one finding: change doc omits RH5404-004 clarification)
 - Repair round 1: spec author 11 (change doc names RH5404-004); cleaner skipped (change doc only, no C# or build file); then spec checker 12
 - Spec author 11 done (225f0ce)
-- Next step: spec checker 12 (fresh), then pre-audit steps and auditor
+- Spec checker 12: consistent (07b518d). main not ahead; Release build green
+- Next step: auditor on 07b518d, base main 2cd52bd
