@@ -11,7 +11,7 @@ namespace Reihitsu.Analyzer.Rules.Clarity;
 /// <summary>
 /// Guards of <see cref="RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer"/> that keep parentheses whose removal
 /// would make the parser read a type: a cast, or a type argument list that detaches from its name or joins across
-/// arguments; and the scanner that reads whether a token sequence has the shape of a type
+/// arguments or operands; and the scanner that reads whether a token sequence has the shape of a type
 /// </summary>
 internal static class RH3002TypeArgumentListUtilities
 {
@@ -137,23 +137,25 @@ internal static class RH3002TypeArgumentListUtilities
 
     /// <summary>
     /// Determine whether removing the parentheses of an argument could join it with neighboring arguments into one
-    /// generic name, as <c>M((g &lt; a), (b &gt; (7)))</c> becomes <c>M(g&lt;a, b&gt;(7))</c> once both pairs are gone. Within a
-    /// span of an opening argument, type shaped arguments, and a closing argument, the closing argument keeps its pair:
-    /// it is not reported whenever an opening argument precedes it, whatever the parentheses of the preceding arguments.
-    /// The opening and the continuing arguments are not reported only when the closing argument has no parentheses that
-    /// keep the span apart.
+    /// generic name, as <c>M((g &lt; a), (b &gt; (7)))</c> becomes <c>M(g&lt;a, b&gt;(7))</c> once both pairs are gone. This
+    /// holds for the arguments of an argument list, a bracketed argument list, or an attribute argument list, and for the
+    /// elements of a tuple. Within a span of an opening argument, type shaped arguments, and a closing argument, the
+    /// closing argument keeps its pair: it is not reported whenever an opening argument precedes it, whatever the
+    /// parentheses of the preceding arguments. The opening and the continuing arguments are not reported only when the
+    /// closing argument has no parentheses that keep the span apart.
     /// </summary>
     /// <param name="parenthesizedExpression">Parenthesized expression</param>
     /// <returns><see langword="true"/> if the argument could become part of a generic name</returns>
     internal static bool WouldJoinTypeArgumentListAcrossArguments(ParenthesizedExpressionSyntax parenthesizedExpression)
     {
-        if (parenthesizedExpression.Parent is not ArgumentSyntax argument
-            || GetArguments(argument) is not { } arguments)
+        if (parenthesizedExpression.Parent is not (ArgumentSyntax or AttributeArgumentSyntax)
+            || GetArguments(parenthesizedExpression.Parent) is not { } arguments)
         {
             return false;
         }
 
-        var index = arguments.IndexOf(argument);
+        var argument = parenthesizedExpression.Parent;
+        var index = IndexOf(arguments, argument);
 
         if (ClosesPrecedingTypeArgumentList(arguments, index))
         {
@@ -171,7 +173,7 @@ internal static class RH3002TypeArgumentListUtilities
         {
             if (CanCloseTypeArgumentList(arguments[nextIndex], declarationEnd))
             {
-                return arguments[nextIndex].Expression is not ParenthesizedExpressionSyntax;
+                return GetArgumentExpression(arguments[nextIndex]) is not ParenthesizedExpressionSyntax;
             }
 
             if (CanContinueTypeArgumentList(arguments[nextIndex]) == false)
@@ -184,13 +186,118 @@ internal static class RH3002TypeArgumentListUtilities
     }
 
     /// <summary>
+    /// Determine whether the parentheses are an operand that a <c>&lt;</c> and a later <c>&gt;</c> of the same range could
+    /// make part of a type argument list, as <c>F(a &lt; (b), (c) &gt; (d + 1))</c> becomes the generic invocation
+    /// <c>F(a&lt;b, c&gt;(d + 1))</c> once both operand pairs are gone, although each pair can go alone. The check reads the
+    /// cause only: the parentheses are, or start, the left or the right operand of a <c>&lt;</c> or the left operand of a
+    /// <c>&gt;</c>, a <c>&lt;</c> stands in front of a <c>&gt;</c> in that operator's range, and the token directly behind
+    /// that <c>&gt;</c> is one that keeps a type argument list and starts its right operand: <c>(</c>, <c>[</c>, <c>&amp;</c>,
+    /// or <c>^</c>.
+    /// </summary>
+    /// <param name="parenthesizedExpression">Parenthesized expression</param>
+    /// <returns><see langword="true"/> if a <c>&lt;</c> and a later <c>&gt;</c> could join around the parentheses</returns>
+    internal static bool WouldJoinTypeArgumentListAcrossOperands(ParenthesizedExpressionSyntax parenthesizedExpression)
+    {
+        var openParenToken = parenthesizedExpression.OpenParenToken;
+
+        for (SyntaxNode node = parenthesizedExpression; node.Parent is ExpressionSyntax parent; node = parent)
+        {
+            if (parent is BinaryExpressionSyntax binaryExpression)
+            {
+                if (binaryExpression.IsKind(SyntaxKind.LessThanExpression)
+                    && HasJoiningOperator(binaryExpression, SyntaxKind.GreaterThanExpression))
+                {
+                    return true;
+                }
+
+                if (binaryExpression.IsKind(SyntaxKind.GreaterThanExpression)
+                    && binaryExpression.Left == node
+                    && IsFollowedByJoiningToken(binaryExpression)
+                    && HasJoiningOperator(binaryExpression, SyntaxKind.LessThanExpression))
+                {
+                    return true;
+                }
+            }
+
+            // Only an operand whose first token is the opening parenthesis is continued by the operators around it
+            if (parent.GetFirstToken() != openParenToken)
+            {
+                break;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Determine whether the range of an operator holds an operator of the opposite kind that could form the other bracket
+    /// of a type argument list: a later <c>&gt;</c> followed by a joining token for a <c>&lt;</c>, or an earlier <c>&lt;</c>
+    /// for a <c>&gt;</c>
+    /// </summary>
+    /// <param name="binaryExpression">Binary <c>&lt;</c> or <c>&gt;</c> expression</param>
+    /// <param name="oppositeKind">Kind of the opposite operator's expression</param>
+    /// <returns><see langword="true"/> if such an operator stands in the same range</returns>
+    private static bool HasJoiningOperator(BinaryExpressionSyntax binaryExpression, SyntaxKind oppositeKind)
+    {
+        var range = GetOperatorRange(binaryExpression);
+        var position = binaryExpression.OperatorToken.SpanStart;
+
+        return range.DescendantNodesAndSelf()
+                    .OfType<BinaryExpressionSyntax>()
+                    .Any(oppositeExpression => oppositeExpression.IsKind(oppositeKind)
+                                               && (oppositeKind == SyntaxKind.GreaterThanExpression
+                                                       ? oppositeExpression.OperatorToken.SpanStart > position && IsFollowedByJoiningToken(oppositeExpression)
+                                                       : oppositeExpression.OperatorToken.SpanStart < position)
+                                               && GetOperatorRange(oppositeExpression) == range);
+    }
+
+    /// <summary>
+    /// Determine whether the token directly behind a <c>&gt;</c> keeps a type argument list in front of it and starts the
+    /// right operand: <c>(</c>, <c>[</c>, <c>&amp;</c>, or <c>^</c>. These are the tokens <see cref="IsTypeArgumentListFollower"/>
+    /// accepts that can begin an operand.
+    /// </summary>
+    /// <param name="binaryExpression">Binary <c>&gt;</c> expression</param>
+    /// <returns><see langword="true"/> if the token behind the <c>&gt;</c> could follow a type argument list</returns>
+    private static bool IsFollowedByJoiningToken(BinaryExpressionSyntax binaryExpression)
+    {
+        return binaryExpression.OperatorToken.GetNextToken().Kind() is SyntaxKind.OpenParenToken
+                                                                    or SyntaxKind.OpenBracketToken
+                                                                    or SyntaxKind.AmpersandToken
+                                                                    or SyntaxKind.CaretToken;
+    }
+
+    /// <summary>
+    /// Get the range of a <c>&lt;</c> or <c>&gt;</c> operator: the outermost expression that holds it, or, when that
+    /// expression is an argument of an argument list, a bracketed argument list, or an attribute argument list, or an
+    /// element of a tuple, that whole list
+    /// </summary>
+    /// <param name="binaryExpression">Binary expression</param>
+    /// <returns>The node spanning the range</returns>
+    private static SyntaxNode GetOperatorRange(BinaryExpressionSyntax binaryExpression)
+    {
+        SyntaxNode node = binaryExpression;
+
+        while (node.Parent is ExpressionSyntax parent)
+        {
+            node = parent;
+        }
+
+        return node.Parent switch
+               {
+                   ArgumentSyntax { Parent: BaseArgumentListSyntax or TupleExpressionSyntax } argument => argument.Parent,
+                   AttributeArgumentSyntax { Parent: AttributeArgumentListSyntax } attributeArgument => attributeArgument.Parent,
+                   _ => node
+               };
+    }
+
+    /// <summary>
     /// Determine whether an opening argument precedes an argument with only type shaped arguments between them
     /// </summary>
     /// <param name="arguments">Arguments of the list</param>
     /// <param name="index">Position of the argument</param>
     /// <param name="declarationEnd">The predicate of the opening argument for the token kind that may follow its declared identifier</param>
     /// <returns><see langword="true"/> if such an opening argument precedes the argument</returns>
-    private static bool IsPrecededByOpeningArgument(SeparatedSyntaxList<ArgumentSyntax> arguments, int index, out Func<SyntaxKind, bool> declarationEnd)
+    private static bool IsPrecededByOpeningArgument(IReadOnlyList<SyntaxNode> arguments, int index, out Func<SyntaxKind, bool> declarationEnd)
     {
         declarationEnd = null;
 
@@ -211,17 +318,65 @@ internal static class RH3002TypeArgumentListUtilities
     }
 
     /// <summary>
-    /// Get the arguments of the argument list or the tuple an argument belongs to
+    /// Get the arguments of the argument list, the attribute argument list, or the tuple an argument belongs to
     /// </summary>
-    /// <param name="argument">Argument</param>
-    /// <returns>The arguments, or <see langword="null"/> when the argument belongs to neither</returns>
-    private static SeparatedSyntaxList<ArgumentSyntax>? GetArguments(ArgumentSyntax argument)
+    /// <param name="argument">Argument or attribute argument</param>
+    /// <returns>The arguments, or <see langword="null"/> when the argument belongs to none of them</returns>
+    private static IReadOnlyList<SyntaxNode> GetArguments(SyntaxNode argument)
     {
         return argument.Parent switch
                {
                    BaseArgumentListSyntax argumentList => argumentList.Arguments,
                    TupleExpressionSyntax tupleExpression => tupleExpression.Arguments,
+                   AttributeArgumentListSyntax attributeArgumentList => attributeArgumentList.Arguments,
                    _ => null
+               };
+    }
+
+    /// <summary>
+    /// Get the position of an argument in its list
+    /// </summary>
+    /// <param name="arguments">Arguments of the list</param>
+    /// <param name="argument">Argument</param>
+    /// <returns>The position of the argument</returns>
+    private static int IndexOf(IReadOnlyList<SyntaxNode> arguments, SyntaxNode argument)
+    {
+        for (var index = 0; index < arguments.Count; index++)
+        {
+            if (arguments[index] == argument)
+            {
+                return index;
+            }
+        }
+
+        return -1;
+    }
+
+    /// <summary>
+    /// Get the expression of an argument or an attribute argument
+    /// </summary>
+    /// <param name="argument">Argument or attribute argument</param>
+    /// <returns>The expression</returns>
+    private static ExpressionSyntax GetArgumentExpression(SyntaxNode argument)
+    {
+        return argument is AttributeArgumentSyntax attributeArgument
+                   ? attributeArgument.Expression
+                   : ((ArgumentSyntax)argument).Expression;
+    }
+
+    /// <summary>
+    /// Determine whether an argument is positional: without a name and, for an argument, without <see langword="ref"/>,
+    /// <see langword="out"/>, or <see langword="in"/>
+    /// </summary>
+    /// <param name="argument">Argument or attribute argument</param>
+    /// <returns><see langword="true"/> if the argument is positional</returns>
+    private static bool IsPositionalArgument(SyntaxNode argument)
+    {
+        return argument switch
+               {
+                   ArgumentSyntax plainArgument => plainArgument.NameColon == null && plainArgument.RefKindKeyword.IsKind(SyntaxKind.None),
+                   AttributeArgumentSyntax attributeArgument => attributeArgument.NameColon == null && attributeArgument.NameEquals == null,
+                   _ => false
                };
     }
 
@@ -232,7 +387,7 @@ internal static class RH3002TypeArgumentListUtilities
     /// <param name="arguments">Arguments of the list</param>
     /// <param name="index">Position of the argument</param>
     /// <returns><see langword="true"/> if the argument can close such a span</returns>
-    private static bool ClosesPrecedingTypeArgumentList(SeparatedSyntaxList<ArgumentSyntax> arguments, int index)
+    private static bool ClosesPrecedingTypeArgumentList(IReadOnlyList<SyntaxNode> arguments, int index)
     {
         for (var previousIndex = index - 1; previousIndex >= 0; previousIndex--)
         {
@@ -437,16 +592,16 @@ internal static class RH3002TypeArgumentListUtilities
     /// Determine whether the argument, once its parentheses are gone, ends in <c>name &lt; type</c>, so that it can open a
     /// type argument list that a following argument closes
     /// </summary>
-    /// <param name="argument">Argument</param>
+    /// <param name="argument">Argument or attribute argument</param>
     /// <param name="declarationEnd">
     /// When the name stands where the parser also reads a declaration, a predicate for the token kind that may follow an
     /// identifier after the type argument list so that the identifier is read as the declared variable; otherwise
     /// <see langword="null"/>
     /// </param>
     /// <returns><see langword="true"/> if the argument can open a type argument list</returns>
-    private static bool CanOpenTypeArgumentList(ArgumentSyntax argument, out Func<SyntaxKind, bool> declarationEnd)
+    private static bool CanOpenTypeArgumentList(SyntaxNode argument, out Func<SyntaxKind, bool> declarationEnd)
     {
-        var unparenthesizedExpression = RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.GetUnparenthesizedExpression(argument.Expression);
+        var unparenthesizedExpression = RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.GetUnparenthesizedExpression(GetArgumentExpression(argument));
 
         for (var expression = unparenthesizedExpression; expression != null; expression = GetTrailingOperand(expression))
         {
@@ -472,14 +627,14 @@ internal static class RH3002TypeArgumentListUtilities
     /// a pattern combinator and after <see langword="out"/>, the identifier alone is enough; at the start of a tuple
     /// element, it has to end the element, and the first element of a tuple has to be followed by another one.
     /// </summary>
-    /// <param name="argument">Argument containing the name</param>
+    /// <param name="argument">Argument or attribute argument containing the name</param>
     /// <param name="unparenthesizedExpression">Expression of the argument without its parentheses</param>
     /// <param name="lastNameToken">Last identifier of the name</param>
     /// <returns>
     /// A predicate for the token kind that may follow the declared identifier, or <see langword="null"/> if the
     /// name does not stand at the start of a declaration
     /// </returns>
-    private static Func<SyntaxKind, bool> GetDeclarationEnd(ArgumentSyntax argument, ExpressionSyntax unparenthesizedExpression, SyntaxToken lastNameToken)
+    private static Func<SyntaxKind, bool> GetDeclarationEnd(SyntaxNode argument, ExpressionSyntax unparenthesizedExpression, SyntaxToken lastNameToken)
     {
         var name = GetWholeName(lastNameToken.Parent);
 
@@ -503,7 +658,8 @@ internal static class RH3002TypeArgumentListUtilities
             return null;
         }
 
-        if (argument.RefKindKeyword.IsKind(SyntaxKind.OutKeyword))
+        if (argument is ArgumentSyntax outArgument
+            && outArgument.RefKindKeyword.IsKind(SyntaxKind.OutKeyword))
         {
             return static _ => true;
         }
@@ -538,16 +694,14 @@ internal static class RH3002TypeArgumentListUtilities
 
     /// <summary>
     /// Determine whether the argument, once its parentheses are gone, can continue a type argument list that a preceding
-    /// argument opened: an unnamed type shaped argument without <see langword="ref"/>, <see langword="out"/>, or
-    /// <see langword="in"/>
+    /// argument opened: a positional type shaped argument
     /// </summary>
-    /// <param name="argument">Argument</param>
+    /// <param name="argument">Argument or attribute argument</param>
     /// <returns><see langword="true"/> if the argument can continue a type argument list</returns>
-    private static bool CanContinueTypeArgumentList(ArgumentSyntax argument)
+    private static bool CanContinueTypeArgumentList(SyntaxNode argument)
     {
-        return argument.NameColon == null
-               && argument.RefKindKeyword.IsKind(SyntaxKind.None)
-               && IsTypeShaped(argument.Expression);
+        return IsPositionalArgument(argument)
+               && IsTypeShaped(GetArgumentExpression(argument));
     }
 
     /// <summary>
@@ -573,21 +727,20 @@ internal static class RH3002TypeArgumentListUtilities
     /// that both keeps a type argument list and starts an operand, or by an identifier that ends a declaration the
     /// opening argument starts, so that it closes a type argument list that a preceding argument opened
     /// </summary>
-    /// <param name="argument">Argument</param>
+    /// <param name="argument">Argument or attribute argument</param>
     /// <param name="declarationEnd">
     /// The predicate the opening argument provides when it stands where the parser reads a declaration, so that an
     /// identifier followed by an accepted token also closes the type argument list; otherwise <see langword="null"/>
     /// </param>
     /// <returns><see langword="true"/> if the argument can close a type argument list</returns>
-    private static bool CanCloseTypeArgumentList(ArgumentSyntax argument, Func<SyntaxKind, bool> declarationEnd)
+    private static bool CanCloseTypeArgumentList(SyntaxNode argument, Func<SyntaxKind, bool> declarationEnd)
     {
-        if (argument.NameColon != null
-            || argument.RefKindKeyword.IsKind(SyntaxKind.None) == false)
+        if (IsPositionalArgument(argument) == false)
         {
             return false;
         }
 
-        for (var expression = RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.GetUnparenthesizedExpression(argument.Expression); expression != null; expression = GetLeadingOperand(expression))
+        for (var expression = RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.GetUnparenthesizedExpression(GetArgumentExpression(argument)); expression != null; expression = GetLeadingOperand(expression))
         {
             if (expression is BinaryExpressionSyntax binaryExpression
                 && binaryExpression.IsKind(SyntaxKind.GreaterThanExpression)
@@ -595,9 +748,7 @@ internal static class RH3002TypeArgumentListUtilities
             {
                 var nextToken = binaryExpression.OperatorToken.GetNextToken();
 
-                if ((IsTypeArgumentListFollower(nextToken)
-                     && (SyntaxFacts.IsPrefixUnaryExpressionOperatorToken(nextToken.Kind())
-                         || nextToken.Kind() is SyntaxKind.OpenParenToken or SyntaxKind.OpenBracketToken))
+                if (IsFollowedByJoiningToken(binaryExpression)
                     || (declarationEnd != null
                         && nextToken.IsKind(SyntaxKind.IdentifierToken)
                         && declarationEnd(GetTokenAfterParentheses(nextToken).Kind())))

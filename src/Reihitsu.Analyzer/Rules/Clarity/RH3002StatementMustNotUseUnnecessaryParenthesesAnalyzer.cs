@@ -413,8 +413,8 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer : Diagnosti
     /// </summary>
     /// <param name="expressionSyntax">Expression syntax</param>
     /// <param name="decisions">Decisions already taken for parenthesized expressions during the current evaluation</param>
-    /// <returns><see langword="true"/> if the expression is safe</returns>
-    private static bool IsSafeChainExpression(ExpressionSyntax expressionSyntax, Dictionary<ParenthesizedExpressionSyntax, bool> decisions)
+    /// <returns><see langword="true"/> if the expression is a primary expression, or kept by a nested pair that stays</returns>
+    private static bool IsPrimaryContent(ExpressionSyntax expressionSyntax, Dictionary<ParenthesizedExpressionSyntax, bool> decisions)
     {
         // An expression needing one pair keeps its outer pair unreported and only the redundant inner pairs are
         // reported. Fix All therefore never removes the last pair
@@ -592,12 +592,15 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer : Diagnosti
 
         // Parentheses stay whenever the parser would read the code around them differently once they are gone: as a cast,
         // as a local declaration, as a member initializer, or as a generic name. These checks apply to every parent,
-        // because the reading depends on the tokens before and after the parentheses rather than on the parent alone
+        // because the reading depends on the tokens before and after the parentheses rather than on the parent alone.
+        // Operands around a < and a later > stay as well, because removing several of them together, as Fix All does,
+        // could join the two operators into a type argument list even when each pair can go alone
         if (WouldLeaveCast(parenthesizedExpression)
             || WouldStartDeclaration(parenthesizedExpression, decisions)
             || WouldStartMemberInitializer(parenthesizedExpression, decisions)
             || RH3002TypeArgumentListUtilities.WouldDetachTypeArgumentList(parenthesizedExpression, decisions)
-            || RH3002TypeArgumentListUtilities.WouldJoinTypeArgumentListAcrossArguments(parenthesizedExpression))
+            || RH3002TypeArgumentListUtilities.WouldJoinTypeArgumentListAcrossArguments(parenthesizedExpression)
+            || RH3002TypeArgumentListUtilities.WouldJoinTypeArgumentListAcrossOperands(parenthesizedExpression))
         {
             return false;
         }
@@ -613,7 +616,7 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer : Diagnosti
 
         return IsWholeExpressionPosition(parenthesizedExpression)
                || (IsOperandOrReceiverPosition(parenthesizedExpression)
-                   && IsSafeChainExpression(innerExpression, decisions)
+                   && IsPrimaryContent(innerExpression, decisions)
                    && KeepsNegatedLiteralALong(parenthesizedExpression) == false);
     }
 
