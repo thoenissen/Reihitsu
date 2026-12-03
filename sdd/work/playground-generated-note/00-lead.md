@@ -37,6 +37,6 @@ Batch 1 (before the test implementer), answered "1A, 2A, 3A":
 ## State
 
 - Audited SHA: —
-- Last step finished: cleaner (06, clean, 56c05a7).
+- Last step finished: spec checker (07, consistent, 47118bf); main merged (up to date); Release build green.
 - Batch 1 answered (1A, 2A, 3A).
-- Next step: spec checker, then auditor.
+- Next step: auditor.
