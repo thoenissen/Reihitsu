@@ -37,6 +37,6 @@ Batch 1 (before the test implementer), answered "1A, 2A, 3A":
 ## State
 
 - Audited SHA: —
-- Last step finished: implementer (05, tests pass, 485f9f0).
+- Last step finished: cleaner (06, clean, 56c05a7).
 - Batch 1 answered (1A, 2A, 3A).
-- Next step: cleaner, then spec checker.
+- Next step: spec checker, then auditor.
