@@ -22,6 +22,7 @@
 | 4 | skeptic | One walk over syntax and IOperation vs shared decisions | Share the decisions (`DoValueBranchesSatisfy` etc.), each rule enumerates its own branches | Bridging syntax and operations would add parameters for every rule | Internal structure | |
 | 5 | skeptic | RH2001 onto the shared helpers? | No | Its spec departs from SHARED-DIAG-005 on purpose | Unchanged | |
 | 6 | skeptic | Share constant-condition selection between RH1001 and RH1002 | Leave as is unless free; never into the Debug path | Optional cleanup, both agree | Unchanged | |
+| 7 | auditor | Owner-list finding 2 is labelled "new mechanism" | Repair in this run (repair round 1) | The missing owner entry exists only because this PR adds the type | Spec text only | |
 
 ## Follow-up candidates
 
@@ -35,4 +36,6 @@
 - Implementer done (03, tests pass; new ValueTransparencyUtilities in Analyzer.Core; net -87 lines).
 - Cleaner done (04, clean).
 - Spec checker done (05, consistent). main 2cd52bd, branch up to date, build green.
-- Next: auditor (base 2cd52bd).
+- Auditor done (06, findings: 2 low). Audited SHA 45eeef2.
+- Repair round 1 worklist: (1) test implementer drops `[Requirement("RH1001-003")]` from the two RH1001 tests that answer B decides; (2) spec author lists `ValueTransparencyUtilities` as code owner of sdd/specs/shared/diagnostics.md and its row in sdd/specs/README.md.
+- Next: after repairs, cleaner, spec checker, auditor (repair only), validator.
