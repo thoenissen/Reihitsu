@@ -4,7 +4,7 @@
 |---|---|
 | Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | FMT-BREAK-002, FMT-BREAK-023, RH5110-001, RH5110-003, RH5404-003; clarified: FMT-BREAK-007, RH5404-004 |
+| Affected requirements | FMT-BREAK-002, FMT-BREAK-023, RH5110-001, RH5110-003, RH5110-006, RH5404-003; clarified: FMT-BREAK-007, RH5404-004 |
 
 ## What
 
@@ -13,6 +13,7 @@ A C# 14 extension block (`extension(int value) { … }`) gets the line breaks a 
 - **FMT-BREAK-002** — its opening and closing braces start their own lines, and the first token behind its opening brace starts a new line. An empty extension block spans two lines (`{⏎}`), as FMT-BREAK-002 already states for every empty body.
 - **FMT-BREAK-023** — each of its `where` clauses starts its own line. The column of that line is FMT-INDENT-017's, which already applies to every `where` clause that starts a line, and the layout inside the clause is FMT-BREAK-037's and FMT-INDENT-032's, which already name extension blocks.
 - **RH5110-001, RH5110-003** — RH5110 reports a constraint clause of an extension block that does not start its own line one level deeper than the `extension` keyword, and its fix formats the extension block through the formatter, as it formats a type.
+- **RH5110-006** — RH5110 does not report a declaration with a comment in front of its first token on that token's line, for every declaration kind it reports; see *Decisions*, *RH5110 does not report a declaration behind a comment on its line*.
 - **RH5404-003** — the RH5404 fix, which is withheld for an extension block today, is offered for it and formats it through the formatter: braces and members on their own lines. The diagnostic, which RH5404-001 and RH5404-002 already state for an extension block, does not change.
 
 Clarifications that change no output:
@@ -266,6 +267,24 @@ The maintainer chose the two-line braced form over the semicolon form `extension
 ### An extension block is named in each requirement it follows
 
 FMT-BREAK-002, FMT-BREAK-007, FMT-BREAK-023, RH5110-001, RH5404-003, and RH5404-004 name the extension block explicitly, next to the union. Unlike the union ([union-declaration-layout.md](../2026-11/union-declaration-layout.md)), an extension block is not a type, so it is not read into every rule that names types: a requirement covers it only where it says so. FMT-STRUCT-017, which turns an empty type body into a semicolon, does not name it (change 3).
+
+### RH5110 does not report a declaration behind a comment on its line
+
+RH5110 measures the column of a `where` line from the declaration's first token, and the formatter from the declaration's first line (FMT-INDENT-017). When a comment stands in front of the first token on that token's line, the two differ: the formatter's output is reported, and the fix, which formats the declaration, changes nothing on its second application. Adding the extension block to RH5110 (RH5110-001) extends this to it:
+
+```csharp
+static class E
+{
+    /* c */ extension<T>(T value) where T : class
+    {
+        public T Get => value;
+    }
+}
+```
+
+Formatting gives `    /* c */ extension<T>(T value)⏎        where T : class`, with the clause in column 8, and RH5110 would expect column 16 and report it again. The same holds today for every other kind RH5110 reports — a class, a method, a local function — behind such a comment.
+
+RH5110-006 refuses the class by its cause, for every declaration kind RH5110 reports: a comment in the leading trivia of the declaration's first token, with no line break between it and the token. Such a declaration is not reported, so for those kinds an input like `/* c */ class C<T> where T : class` is no longer reported. A comment above the first token, behind it, or in front of a later token keeps the report. The input is rare, and not reporting a rare input class puts no output in question, so this is not listed under *Visible output changes*. A refusal for the extension block alone was rejected, because it would state the rule's column a second time for one kind; reporting without a fix was rejected, because the formatter's own output would stay reported.
 
 ### The indentation and the layout inside a clause need no change
 
