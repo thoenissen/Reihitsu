@@ -3300,20 +3300,22 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAmbiguousShapeTests 
 
     /// <summary>
     /// Verifying a pair around the leftmost operand of a long chain of user-defined <c>&lt;</c> operators, in which no
-    /// <c>&gt;</c> stands, is reported, so the time to decide the pair grows no faster than the depth of the chain
+    /// <c>&gt;</c> stands, is reported, so the time to decide the pair grows no faster than the depth of the chain. The
+    /// operands after the pair are literals, so no <c>identifier &lt;</c> stands in the chain and parsing the code takes
+    /// no measurable part of the bound
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH3002-002")]
     public async Task ParenthesesAroundTheOperandAtTheDeepEndOfALessThanChainAreReported()
     {
-        var chain = string.Join(" < ", Enumerable.Repeat("a", 20000));
+        var chain = string.Join(" < ", Enumerable.Repeat("1", 20000));
         var testCode = $$"""
                          public class Item
                          {
-                             public static Item operator <(Item left, Item right) => left;
+                             public static Item operator <(Item left, int right) => left;
 
-                             public static Item operator >(Item left, Item right) => right;
+                             public static Item operator >(Item left, int right) => left;
                          }
 
                          public class Test
@@ -3321,6 +3323,40 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAmbiguousShapeTests 
                              public Item Run(Item a)
                              {
                                  var s = (a) < {{chain}};
+
+                                 return s;
+                             }
+                         }
+                         """;
+
+        await AssertAnalyzedWithinBoundAsync(testCode, 1);
+    }
+
+    /// <summary>
+    /// Verifying the pair around the leftmost operand of a long chain of user-defined <c>&gt;</c> operators, in which
+    /// every <c>&gt;</c> is followed by an opening parenthesis, is reported, so the time to decide the pair grows no
+    /// faster than the depth of the chain. The operands after the pair are casts, so their parentheses are no pairs the
+    /// rule reports and the pair is the only diagnostic
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3002-002")]
+    public async Task ParenthesesAroundTheOperandAtTheDeepEndOfAGreaterThanChainAreReported()
+    {
+        var chain = string.Join(" > ", Enumerable.Repeat("(Item)a", 20000));
+        var testCode = $$"""
+                         public class Item
+                         {
+                             public static Item operator <(Item left, Item right) => left;
+
+                             public static Item operator >(Item left, Item right) => left;
+                         }
+
+                         public class Test
+                         {
+                             public Item Run(Item a)
+                             {
+                                 var s = (a) > {{chain}};
 
                                  return s;
                              }
