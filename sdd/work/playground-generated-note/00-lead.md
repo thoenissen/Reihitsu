@@ -15,7 +15,11 @@
 
 ## Maintainer answers
 
-(none yet)
+Batch 1 (before the test implementer), answered "1A, 2A, 3A":
+- Q1 (generated input): A — the output shows the input unchanged and the message box says "The input is marked as generated and was left unchanged." (Not B, a wording naming the marker; not C, no message.)
+- Q2 (generated input already formatted): A — the same message is shown also when formatting would change nothing.
+- Q3 (generated input holding a shape the formatter refuses as unsupported): A — the generated message is shown, no unsupported-syntax message, no mark.
+- Shown as unchanged neighbours: generated input with a syntax error keeps the syntax-error message; a marker not at the start of the input does not count.
 
 ## Decisions taken
 
@@ -34,5 +38,5 @@
 
 - Audited SHA: —
 - Last step finished: skeptic (02, proceed, d9aaed5).
-- Waiting: output-question batch 1 (Q1 message+wording, Q2 already formatted, Q3 unsupported shape) sent to the maintainer.
+- Batch 1 answered (1A, 2A, 3A).
 - Next step: route answers + decision 3 to the spec author (fresh or continue), spec author sets Accepted; then test implementer.
