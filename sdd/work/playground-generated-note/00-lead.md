@@ -36,7 +36,7 @@ Batch 1 (before the test implementer), answered "1A, 2A, 3A":
 
 ## State
 
-- Audited SHA: —
-- Last step finished: spec checker (07, consistent, 47118bf); main merged (up to date); Release build green.
+- Audited SHA: 54e0a6def4035484dfd7beedf8a30441aae96e0d (pass, 08-auditor b4c0181).
+- Last step finished: auditor (08, pass).
 - Batch 1 answered (1A, 2A, 3A).
-- Next step: auditor.
+- Next step: validator; then note, delete sdd/work, trigger commit, PR. PR must state the dropped "wording in resources" goal.
