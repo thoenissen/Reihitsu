@@ -35,6 +35,7 @@ Batch 2 (from 02-spec-author.md Q1-Q3 and 03-skeptic.md Q2): maintainer answered
 - B2-2A: left operand of `as` and `is` reported, whatever follows `is`.
 - B2-3A: receiver of `?.` and `?[]` reported around the same forms as `.`/`[]`; `(s?.Length)?.ToString()` stays.
 - B2-4A: operand pairs inside a `#if` condition reported as in code, no fix offered; the directive's own outer `#if (DEBUG)` pair stays unreported.
+- B2-4A follow-up (asked separately): `#elif` conditions treated exactly like `#if` - Yes. 04-spec-author.md's RH3002-011 already covers `#elif`; no spec change needed.
 
 ## Decisions taken
 
@@ -44,6 +45,7 @@ Batch 2 (from 02-spec-author.md Q1-Q3 and 03-skeptic.md Q2): maintainer answered
 | 3 | Spec author | Issue goal "rule pages updated" | Dropped: rule pages unchanged, their wording already covers the new cases | agent-filed goal; recorded in change doc Decisions | Rule page text unchanged | 931c010 |
 | 4 | Skeptic | `-(2147483648)` / `-(0x80000000)`: report or not | Not reported (skeptic option A); spec excludes a unary-minus operand whose content is the literal 2147483648 | The parentheses change the literal's type, so they are not unnecessary; RH3002's own definition (parentheses that do not change meaning) decides; rare input class | Decided by the rule's unchanged definition | – |
 | 5 | Skeptic | Spec corrections: restore deleted RH3002-001 `throw (c ? …)` negative example; coverage sentence for unspecified positions; explicit named attribute args, deconstruction/await foreach | Route to spec author | Skeptic recommendations, internal spec wording | Spec wording only | – |
+| 6 | Spec author 04 | Directive condition and 2147483648 exception as separate requirements RH3002-011/-012; suffixed literals (`-(2147483648L)`) stay reported | Accepted | Each has its own reason; suffix keeps the type | Requirement structure internal; suffix case follows from rule definition | 8afad7f |
 | 1 | Claim | GitHub access: playbook says GitHub MCP server, but this session exposes no `mcp__github__*` tools to the lead | Lead uses `gh api` (REST) for reading issues and managing the PR, as the session's environment instructs | Only working route | Tooling only | – |
 
 ## Follow-up candidates
@@ -58,4 +60,5 @@ Batch 2 (from 02-spec-author.md Q1-Q3 and 03-skeptic.md Q2): maintainer answered
 - Batch 1 answered (all A). Spec author 02: change doc written (931c010), 3 open output questions (operand forms incl. await; as/is left operand; ?. / ?[] receivers) for batch 2.
 - Skeptic 03 (fd84cf3): premise real; output questions (int edge literal -> decided #4; #if conditions -> batch 2).
 - Batch 2 answered (all A).
-- Then: spec author (fresh) with answers + decisions 4, 5 + set Accepted; then test implementer.
+- Spec author 04 (8afad7f): spec written, change doc Accepted. Architecture test EveryRequirementOfAnEnforcedSpecIsCovered fails until tests tag RH3002-011/-012 (expected).
+- Next: test implementer.
