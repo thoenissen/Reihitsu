@@ -16,6 +16,12 @@
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | skeptic | Issue names three walks; RH1001/RH1002 already share helpers since 8a916e7 | Goal becomes: the Debug walk (`DebugMessageTextAnalysisUtilities`) uses the existing SHARED-DIAG-005 owner | Premise partly stale (01-skeptic.md) | Refactor; outputs only change via output question 1 | |
+| 2 | skeptic | Shared walk should also visit casts and follow constant conditions? | No: drop both from the shared walk; they stay rule-specific to the comparer rules (SHARED-EQUAL-002, RH1001-003) | Not part of SHARED-DIAG-005; would change Debug outputs no spec decides / against SHARED-DEBUG-003 | Dropping keeps today's outputs | |
+| 3 | skeptic | Where the shared owner lives | One new static class in `Reihitsu.Analyzer.Core` holding the SHARED-DIAG-005 helpers | Name states the principle; issue's own fix, not escalation 9 | Internal structure | |
+| 4 | skeptic | One walk over syntax and IOperation vs shared decisions | Share the decisions (`DoValueBranchesSatisfy` etc.), each rule enumerates its own branches | Bridging syntax and operations would add parameters for every rule | Internal structure | |
+| 5 | skeptic | RH2001 onto the shared helpers? | No | Its spec departs from SHARED-DIAG-005 on purpose | Unchanged | |
+| 6 | skeptic | Share constant-condition selection between RH1001 and RH1002 | Leave as is unless free; never into the Debug path | Optional cleanup, both agree | Unchanged | |
 
 ## Follow-up candidates
 
@@ -23,5 +29,6 @@
 
 ## State
 
-- Last step finished: claim, prepare.sh green.
-- Next: spawn skeptic.
+- Last step finished: skeptic (01-skeptic.md, verdict proceed narrower; architecture finding = the run itself).
+- Open: output question 1 (shape; nested all-throw conditional/switch branch), asked in chat before the test implementer.
+- Next: on the answer, spawn test implementer (no spec author unless answer A needs spec change).
