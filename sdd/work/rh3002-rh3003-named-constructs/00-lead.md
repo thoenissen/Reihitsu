@@ -20,7 +20,18 @@ Job `build-and-test`/sonarcloud run 47212432246, job 144633074158. One test fail
 |---|---|---|---|---|---|---|
 | 1 | CI | Is the failure the PR's? | Yes: the test and the analyzer path it measures are new in this PR. Route to implementer as CI repair (counts as repair round 2 of the run). The test's bound is not to be relaxed | PR-introduced | Performance only | – |
 
+| 2 | CI audit (03) | Finding #4 (medium, PR-introduced): left-end deep-chain test cannot catch a quadratic regression | Repair: test implementer adds a 100000-operand left-end twin | Same requirement, PR-introduced | Test only | – |
+| 3 | CI audit (03) | Finding #5 (low, PR-introduced): `<` chain still quadratic in `WouldJoinTypeArgumentListAcrossOperands` (10000 operands: 47.5 s vs main 3.4 s) | Repair in this round: test implementer adds a time-bounded `<`-chain test (user-defined operators), implementer removes the quadratic scan without changing what is reported | PR-introduced regression vs main; small | Performance only | – |
+| 4 | CI audit (03) | Pre-existing: per-pair re-parse in `ParsesAsWrittenWithoutParentheses` grows superlinearly with thousands of reported pairs per member | Follow-up candidate | Predates the PR; mechanism change out of scope | – | – |
+
+Repair rounds: 1 (audit 1), 2 (CI timeout), 3 (this worklist) — last allowed round.
+
+## Follow-up candidates
+
+- RH3002: time grows superlinearly with the number of reported pairs per member, since `ParsesAsWrittenWithoutParentheses` rebuilds the root and re-parses the enclosing member per pair (5000 operand pairs in one statement: 116 s; 2000 statement pairs: 9.9 s at head, 8.5 s on main) (03-auditor.md).
+
 ## Progress
 
 - Implementer 01 (ee9060c, abb9673): quadratic GetFirstToken walk replaced; chain 11.3 s -> 130 ms; all tests pass.
-- Next: cleaner (02) -> auditor (03, repair only, compiled change after audit) -> validator (04), then delete this folder and push.
+- Cleaner 02 clean. Auditor 03 (2e32ccd): findings #4, #5 -> decisions 2, 3. Validator 04 running in parallel (on f2461aa).
+- Next: test implementer 05 -> implementer 06 -> cleaner 07 -> auditor 08 -> validator 09 -> issue manager 10 -> delete folder, push., then delete this folder and push.
