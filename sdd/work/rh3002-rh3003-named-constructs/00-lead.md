@@ -22,4 +22,5 @@ Job `build-and-test`/sonarcloud run 47212432246, job 144633074158. One test fail
 
 ## Progress
 
-- Next: implementer (01) -> cleaner (02) -> validator (03), then delete this folder and push.
+- Implementer 01 (ee9060c, abb9673): quadratic GetFirstToken walk replaced; chain 11.3 s -> 130 ms; all tests pass.
+- Next: cleaner (02) -> auditor (03, repair only, compiled change after audit) -> validator (04), then delete this folder and push.
