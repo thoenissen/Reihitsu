@@ -54,6 +54,8 @@ Batch 3 (from 05-test-implementer.md, blocked tests): maintainer answered A - `(
 | 10 | Audit 1 | Finding #2 (low): rename `IsSafeChainExpression` | Route to implementer with decision 9 (repair round 1) | PR-introduced naming | Internal | – |
 | 11 | Audit 1 | `-(2147483648)` not reported vs answer 2A wording | Keep decision 4: the spec's unchanged scope sentence (parentheses that change neither meaning nor parsing) demands it | Auditor concurs | Unchanged requirement decides | – |
 | 12 | Spec author 13 | Refusal scope: receiver pairs at the operand start included; trigger = token after `>` is `(`, `[`, `&`, `^`; placed in RH3002-004; `F(a < (s).Length, (s).Length > (d + 1))` no longer reported (main reports both, Fix All breaks the build there) | Accepted | Refusal by cause covering the class; main's output there is a broken Fix All | Rare-class refusal under decision 9; RH3002-004 already demands one pair stays | 1651700 |
+| 13 | Audit 2 | Finding #3 repeats #1's class (Fix All writes a generic invocation in a collection expression, `orderby`, array size; range stated by node kinds) | Architecture finding: refuse the whole class by its cause, stated by tokens instead of list node kinds - the `<` and the later `>` stand inside the same innermost pair of parentheses, brackets or braces, within the same statement, declaration, or attribute (auditor's suggestion); spec wording "outermost expression" corrected. Over-refusal of rare shapes such as `if (a < (b) && (c) > (d + 1))` accepted. Not a repair round. Escalation 10 not applicable (analyzer report, RH3002 fix does not format) | Enumerating list kinds missed cells; a token-based range covers the class | Rare-class refusal; RH3002-004 already keeps one pair | – |
+| 14 | Audit 2 | Hint: the refusal leaves a diagnostic unreported, against the letter of answers 2A / B2-1A | Covered by decisions 9/12 (rare class; RH3002-004 already demands one pair stays); named in PR Review notes so the maintainer can overrule | Auditor counted it covered | Rare-class refusal | – |
 | 1 | Claim | GitHub access: playbook says GitHub MCP server, but this session exposes no `mcp__github__*` tools to the lead | Lead uses `gh api` (REST) for reading issues and managing the PR, as the session's environment instructs | Only working route | Tooling only | – |
 
 ## Follow-up candidates
@@ -82,4 +84,5 @@ Batch 3 (from 05-test-implementer.md, blocked tests): maintainer answered A - `(
 - Test implementer 14 (324c5f4): 38 tests, 29 fail as intended.
 - Implementer 15 (99129d4): tests pass; full analyzer 13277/13277; self-hosting rows 50/50.
 - Cleaner 16 (627392a) clean; spec checker 17 (8e91ce9) consistent.
-- Next: auditor 18 (repair only) -> validator. -> implementer 15 -> cleaner -> spec checker -> auditor (repair only) -> validator.
+- Audit 2 on fa52f0f (18-auditor.md, 14b55c0): #1, #2 closed; #3 repeats #1's class -> decision 13.
+- Next: spec author 19 -> test implementer 20 -> implementer 21 -> cleaner 22 -> spec checker 23 -> auditor 24 -> validator. Repair rounds used: 1 (decision 13 is not a round). -> implementer 15 -> cleaner -> spec checker -> auditor (repair only) -> validator.
