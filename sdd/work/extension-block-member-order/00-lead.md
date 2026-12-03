@@ -23,8 +23,8 @@
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 1 | spec author | Keep RH7102, RH7104, RH7105, RH7106, RH7109 in scope? | Drop them; the run covers RH7103 and RH7110 only | RH7102/RH7109 need fields (CS9282 in a block), RH7104 needs `partial` (CS0267); RH7105/RH7106 already report and fix block members on `main` (run by the spec author, 01-spec-author.md) | No compiling input changes output for these five rules; the issue is agent-filed | — |
-| 2 | skeptic | Define an extension block's top-level regions by restating the rule in SHARED-ORDER-004, or by reference to SHARED-TYPEREGION-006? | By reference to SHARED-TYPEREGION-006, block in place of the type, without widening TYPEREGION-006 for the region rules (03-skeptic.md, internal choice 1) | One rule stated once (findings.md); the restatement decided rare shapes the type definition leaves open | Spec wording only; same outputs for the cases shown | — |
-| 3 | skeptic | State that a region between a block's members belongs to the block, not the containing type? | Yes, one sentence in SHARED-ORDER-004 (03-skeptic.md, internal choice 2) | Closes a spec gap; matches what Core already does | Code already behaves so; nothing changes | — |
+| 2 | skeptic | Define an extension block's top-level regions by restating the rule in SHARED-ORDER-004, or by reference to SHARED-TYPEREGION-006? | By reference to SHARED-TYPEREGION-006, block in place of the type, without widening TYPEREGION-006 for the region rules (03-skeptic.md, internal choice 1) | One rule stated once (findings.md); the restatement decided rare shapes the type definition leaves open | Spec wording only; same outputs for the cases shown | bbc94f2 |
+| 3 | skeptic | State that a region between a block's members belongs to the block, not the containing type? | Yes, one sentence in SHARED-ORDER-004 (03-skeptic.md, internal choice 2) | Closes a spec gap; matches what Core already does | Code already behaves so; nothing changes | bbc94f2 |
 | 4 | skeptic | Stale doc comment of `RegionDirectiveUtilities.GetOwningTypeDeclaration` (FC-031)? | Adjacent fix, comment-only, routed to the cleaner, proven with verify-text-only | Small, in a component the run depends on; no behavior change | Comment only | — |
 
 ## Follow-up candidates
@@ -41,4 +41,5 @@
 - Skeptic done: 03-skeptic.md, verdict proceed. Open fact for the test implementer: whether the RH7103 fix is offered for a block member (first example of RH7103-010 settles it).
 - Batch 2 asked: region scope inside a block (03-skeptic.md question 1, A recommended).
 - Batch 2 answered: A.
-- Next step: spec author amendment (decisions 2, 3, the answer; Status: Accepted), then test implementer.
+- Spec author amendment done: 04-spec-author.md (bbc94f2), change doc Accepted. Decisions 2, 3 carried out (commit bbc94f2).
+- Next step: test implementer (05), then implementer.
