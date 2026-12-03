@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2026-12 |
 | Affected requirements | RH7103-010 (new), RH7110-006 (new), RH7103-001, RH7103-004, RH7110-001, RH7110-003, SHARED-ORDACC-002, SHARED-ORDACC-005, SHARED-ORDER-004 |
 
@@ -13,7 +13,7 @@ RH7103 (static before instance) and RH7110 (accessibility order) compare the mem
 - **RH7103-010**: a static member of an extension block that follows an instance member of the same group in the same block is reported. The code fix moves it in front of the first such instance member, as RH7103-006 states for a type. The groups are the ones a type has: member kind (RH7103-002), accessibility (RH7103-003), and top-level region (RH7103-004).
 - **RH7110-006**: a member of an extension block whose accessibility comes earlier in the accessibility order than that of an earlier member of the same group in the same block is reported, with no fix, as RH7110-001 states for a type.
 - **SHARED-ORDACC-002**: a member of an extension block without an accessibility modifier counts as `private`. C# gives it that accessibility: such a member cannot be called from outside the containing class (CS1061).
-- **SHARED-ORDER-004**: the region scope covers an extension block. Each top-level region of the block is checked on its own, and the block's top-level regions are the region pairs directly between its members.
+- **SHARED-ORDER-004**: the region scope covers an extension block. Each top-level region of the block is checked on its own, and the block's top-level regions are the ones SHARED-TYPEREGION-006 states for a type, with the block in place of the type. A region between a block's members belongs to the block, not to the containing type, and a region of the containing type around the whole block does not divide the block's members.
 - **SHARED-ORDACC-005**: unchanged in what it decides. The block itself is still compared with no member of its containing type. The requirement now points to RH7103-010 and RH7110-006 for the members inside it.
 
 A block's members are compared only with members of the same block. They are not compared with the containing type's own members, nor with the members of another extension block, even one with the same receiver.
@@ -27,7 +27,7 @@ No formatter output changes: the formatter does not judge member order. The RH71
 
 ## Why
 
-Issue thoenissen/Reihitsu#1845 found that a block's members are never ordered, although the same members in a class are. A reader meets a block's static members (`int.Zero()`) and instance members (`3.Twice()`), and its public and private members, in the same way as a type's. RH7105 and RH7106 already treat them as members. The maintainer decided that RH7103 and RH7110 check them as in a class (questions 1 and 2), and only within one block (question 3). See *Decisions*.
+Issue thoenissen/Reihitsu#1845 found that a block's members are never ordered, although the same members in a class are. A reader meets a block's static members (`int.Zero()`) and instance members (`3.Twice()`), and its public and private members, in the same way as a type's. RH7105 and RH7106 already treat them as members. The maintainer decided that RH7103 and RH7110 check them as in a class (questions 1 and 2), only within one block (question 3), and one top-level region of the block at a time (question 4). See *Decisions*.
 
 ## Visible output changes
 
@@ -184,7 +184,45 @@ public static class E
 
 Before and after: not reported. Without the two regions, RH7110 would report `Zero` and `Thrice`, which follow the private `Twice`.
 
-### 6. Rule pages
+### 6. RH7103 — a region of the class around the whole block
+
+```csharp
+public static class E
+{
+    #region Extensions
+
+    extension(int value)
+    {
+        public int Twice() => value * 2;
+
+        public static int Zero() => 0;
+    }
+
+    #endregion
+}
+```
+
+Before: not reported.
+
+After: `Zero` is reported, and the fix gives:
+
+```csharp
+public static class E
+{
+    #region Extensions
+
+    extension(int value)
+    {
+        public static int Zero() => 0;
+
+        public int Twice() => value * 2;
+    }
+
+    #endregion
+}
+```
+
+### 7. Rule pages
 
 The pages of RH7103 and RH7110 state that the members of an extension block are compared with each other and with nothing else. They also add the extension block to the places where a member without a modifier counts as `private`.
 
@@ -202,9 +240,11 @@ A member that follows a member later in the accessibility order, in one block, i
 
 A block's members are not compared with another block's members or with the containing type's members (entry 4). Each block is its own declaration with its own receiver, and a member cannot move between blocks without changing its receiver.
 
-### The region scope applies inside a block as in a type
+### Each top-level region inside a block is checked on its own (question 4, answer A)
 
-Entry 5 follows from answers 1 and 2: the block is checked as a class is, and a class is checked one top-level region at a time (SHARED-ORDER-004).
+The block is checked as a class is, and a class is checked one top-level region at a time (SHARED-ORDER-004), so the members of two top-level regions of one block are not compared (entry 5). A region of the containing type around the whole block does not divide the block's members (entry 6): that region belongs to the containing type, and a region between the block's members belongs to the block.
+
+The block's top-level regions are defined by reference to SHARED-TYPEREGION-006, with the block in place of the type, not by a second statement of the rule. SHARED-TYPEREGION-006 itself is not widened: the region rules (RH7305, RH7311, and the others) do not change in this run.
 
 ### The other rules the issue names are not changed
 
@@ -215,4 +255,7 @@ RH7102, RH7104, RH7105, RH7106, and RH7109 are dropped from the issue's scope. F
 - **Leave the blocks unchecked**: rejected by the maintainer (questions 1 and 2, answer B).
 - **Compare all blocks of a class as one list**: rejected by the maintainer (question 3, answer B). RH7103 would report a member that its fix cannot move.
 - **State the block's default accessibility in each rule's spec**: rejected. SHARED-ORDACC-002 already owns the default accessibility of every containing kind for every ordering rule.
+- **Ignore the regions inside a block**: rejected by the maintainer (question 4, answer B). RH7110 would report `Zero` and `Thrice` in entry 5, across the outline the author chose inside the block.
+- **State the block's top-level regions in SHARED-ORDER-004 on their own**: rejected. A second statement of the rule in SHARED-TYPEREGION-006 had already drifted from it in its conditions.
+- **Add the extension block to SHARED-TYPEREGION-006**: rejected. That spec is shared by the region rules, which this change does not touch.
 - **Register the extension block in RH7102, RH7104, RH7109 as well**: rejected. That would add code that only non-compiling input reaches.
