@@ -52,4 +52,5 @@ None. All comments on both issues carry the agent footer and are proposals. Summ
 - Last: cleaner 09 (clean, 503ecfa)
 - Last: spec checker 10 (one finding: change doc omits RH5404-004 clarification)
 - Repair round 1: spec author 11 (change doc names RH5404-004); cleaner skipped (change doc only, no C# or build file); then spec checker 12
-- Next step: repair round 1
+- Spec author 11 done (225f0ce)
+- Next step: spec checker 12 (fresh), then pre-audit steps and auditor
