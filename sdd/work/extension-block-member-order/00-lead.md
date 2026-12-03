@@ -47,4 +47,5 @@
 - Implementer done: 06-implementer.md (e8703c1 production, 93210b3 handover). Verdict test disputed (decision 5).
 - Test correction done: 07-test-implementer.md (08c8d50). 38/38 extension-block tests pass.
 - Cleaner done: 08-cleaner.md (b2bb0a6), 0 warnings, text-only proof PASS for the comment.
-- Next step: spec checker (09), then merge main if behind, build, auditor (10).
+- Spec checker done: 09-spec-checker.md (f45e0b0), consistent, no findings. Branch not behind origin/main; Release build green.
+- Next step: auditor (10).
