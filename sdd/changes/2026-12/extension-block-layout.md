@@ -13,7 +13,7 @@ A C# 14 extension block (`extension(int value) { … }`) gets the line breaks a 
 - **FMT-BREAK-002** — its opening and closing braces start their own lines, and the first token behind its opening brace starts a new line. An empty extension block spans two lines (`{⏎}`), as FMT-BREAK-002 already states for every empty body.
 - **FMT-BREAK-023** — each of its `where` clauses starts its own line. The column of that line is FMT-INDENT-017's, which already applies to every `where` clause that starts a line, and the layout inside the clause is FMT-BREAK-037's and FMT-INDENT-032's, which already name extension blocks.
 - **RH5110-001, RH5110-003** — RH5110 reports a constraint clause of an extension block that does not start its own line one level deeper than the `extension` keyword, and its fix formats the extension block through the formatter, as it formats a type.
-- **RH5110-006** — RH5110 does not report a declaration with a comment in front of its first token on that token's line, for every declaration kind it reports; see *Decisions*, *RH5110 does not report a declaration behind a comment on its line*.
+- **RH5110-006** — RH5110 does not report a declaration whose first token does not start its line and stands behind only comment text or its own label, for every declaration kind it reports; see *Decisions*, *RH5110 does not report a declaration behind comment text or its label on its line*.
 - **RH5404-003** — the RH5404 fix, which is withheld for an extension block today, is offered for it and formats it through the formatter: braces and members on their own lines. The diagnostic, which RH5404-001 and RH5404-002 already state for an extension block, does not change.
 
 Clarifications that change no output:
@@ -268,7 +268,7 @@ The maintainer chose the two-line braced form over the semicolon form `extension
 
 FMT-BREAK-002, FMT-BREAK-007, FMT-BREAK-023, RH5110-001, RH5404-003, and RH5404-004 name the extension block explicitly, next to the union. Unlike the union ([union-declaration-layout.md](../2026-11/union-declaration-layout.md)), an extension block is not a type, so it is not read into every rule that names types: a requirement covers it only where it says so. FMT-STRUCT-017, which turns an empty type body into a semicolon, does not name it (change 3).
 
-### RH5110 does not report a declaration behind a comment on its line
+### RH5110 does not report a declaration behind comment text or its label on its line
 
 RH5110 measures the column of a `where` line from the declaration's first token, and the formatter from the declaration's first line (FMT-INDENT-017). When a comment stands in front of the first token on that token's line, the two differ: the formatter's output is reported, and the fix, which formats the declaration, changes nothing on its second application. Adding the extension block to RH5110 (RH5110-001) extends this to it:
 
@@ -282,9 +282,31 @@ static class E
 }
 ```
 
-Formatting gives `    /* c */ extension<T>(T value)⏎        where T : class`, with the clause in column 8, and RH5110 would expect column 16 and report it again. The same holds today for every other kind RH5110 reports — a class, a method, a local function — behind such a comment.
+Formatting gives `    /* c */ extension<T>(T value)⏎        where T : class`, with the clause in column 8, and RH5110 would expect column 16 and report it again. The same holds today for every other kind RH5110 reports — a class, a method, a local function — behind such a comment. It is one member of a wider class: the two columns differ whenever the first token does not start its line and what stands in front of it there stays after formatting. Two more members show it, the last line of a multi-line comment that the token in front owns, and a label in front of a local function:
 
-RH5110-006 refuses the class by its cause, for every declaration kind RH5110 reports: a comment in the leading trivia of the declaration's first token, with no line break between it and the token. Such a declaration is not reported, so for those kinds an input like `/* c */ class C<T> where T : class` is no longer reported. A comment above the first token, behind it, or in front of a later token keeps the report. The input is rare, and not reporting a rare input class puts no output in question, so this is not listed under *Visible output changes*. A refusal for the extension block alone was rejected, because it would state the rule's column a second time for one kind; reporting without a fix was rejected, because the formatter's own output would stay reported.
+```csharp
+static class E
+{
+    static int _a; /* x
+       y */ extension<T>(T value) where T : class
+    {
+        public T Get => value;
+    }
+}
+
+class C
+{
+    void M()
+    {
+        L: void F<T>() where T : class { }
+        goto L;
+    }
+}
+```
+
+Formatting leaves `y */` in front of `extension` and `L:` in front of `void`, and places each clause one level deeper than the start of that line; RH5110 reports that output, its fix moves the clause and the body to the first token's column, and formatting the document moves them back.
+
+RH5110-006 refuses the whole class by its cause, for every declaration kind RH5110 reports, with a check on what the syntax tree holds: the declaration's first token does not start its line, and either no token stands in front of it on that line — the token in front ends on an earlier line, so only comment text stands there, whichever token owns it — or the declaration is the statement of a labeled statement. Such a declaration is not reported, so an input like `/* c */ class C<T> where T : class` or a labeled generic local function is no longer reported. A declaration behind another token on its line keeps the report: the end of another member or statement, an opening brace, or a `case` label, which formatting breaks away, so that `private int _a; public void M<T>() where T : class` stays reported and fixed (SHARED-FIX-007). A comment above the first token, behind it, or in front of a later token keeps the report too. The input is rare, and not reporting a rare input class puts no output in question, so this is not listed under *Visible output changes*. A refusal for the extension block alone was rejected, because it would state the rule's column a second time for one kind; a refusal listing the shapes found so far — a comment in the first token's leading trivia — was rejected, because the audit found the next members of the class outside such a list; reporting without a fix was rejected, because the formatter's own output would stay reported; anchoring RH5110's column at the start of the declaration's line, as the formatter does, was rejected, because it would make RH5110 predict which line breaks the formatter writes in front of the declaration.
 
 ### The indentation and the layout inside a clause need no change
 
