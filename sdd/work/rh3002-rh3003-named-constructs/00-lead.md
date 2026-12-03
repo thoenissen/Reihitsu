@@ -81,4 +81,5 @@ Batch 3 (from 05-test-implementer.md, blocked tests): maintainer answered A - `(
 - Spec author 13 (1651700): refusal in RH3002-004.
 - Test implementer 14 (324c5f4): 38 tests, 29 fail as intended.
 - Implementer 15 (99129d4): tests pass; full analyzer 13277/13277; self-hosting rows 50/50.
-- Next: cleaner 16 -> spec checker 17 -> auditor 18 (repair only) -> validator. -> implementer 15 -> cleaner -> spec checker -> auditor (repair only) -> validator.
+- Cleaner 16 (627392a) clean; spec checker 17 (8e91ce9) consistent.
+- Next: auditor 18 (repair only) -> validator. -> implementer 15 -> cleaner -> spec checker -> auditor (repair only) -> validator.
