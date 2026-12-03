@@ -23,6 +23,8 @@
 |---|---|---|---|---|---|---|
 | 1 | Spec author | The issue asks for the wording to live in the resources; the Playground has no resource file | Keep the text as a literal next to the other Playground messages, stated in the spec | The Playground's other three messages follow this pattern; adding a resource file only for one message adds machinery | Where the text is stored is internal; the text itself is an output question | b97fd32 |
 | 2 | Spec author | Requirement ID and placement | PLAY-015, after PLAY-014 | Next free ID; IDs are internal | Spec structure is internal | b97fd32 |
+| 3 | Skeptic | PLAY-015's disappearance sentence misses generated input with a syntax error | Reword to "disappears on the next format that does not show it"; route to the spec author with the maintainer's answers | Skeptic's 02 finding; the visible outcome is already fixed by the "PLAY-006 instead" sentence | Wording only; the outcome is unchanged | pending |
+| 4 | Skeptic | The #934 comment the issue cites carries the agent footer, so it is not a maintainer decision | Ask change 1 (message and wording) as an open output question; the change doc's Decisions entry is rewritten from the maintainer's answer | `sdd/policy.md`, Issue intake | It is asked, not decided | — |
 
 ## Follow-up candidates
 
@@ -31,5 +33,6 @@
 ## State
 
 - Audited SHA: —
-- Last step finished: spec author (01, change doc written, Draft).
-- Next step: skeptic; then output questions batch (change doc's visible output changes 1-4).
+- Last step finished: skeptic (02, proceed, d9aaed5).
+- Waiting: output-question batch 1 (Q1 message+wording, Q2 already formatted, Q3 unsupported shape) sent to the maintainer.
+- Next step: route answers + decision 3 to the spec author (fresh or continue), spec author sets Accepted; then test implementer.
