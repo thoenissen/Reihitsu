@@ -38,7 +38,9 @@ public class RH3003UseStringEmptyForEmptyStringsAnalyzer : DiagnosticAnalyzerBas
     #region Methods
 
     /// <summary>
-    /// Determine whether the context should be skipped
+    /// Determine whether the context should be skipped because it requires a constant. The pattern of a
+    /// <see langword="case"/> label requires one, but its <see langword="when"/> clause does not, so only a literal
+    /// outside that clause, or inside a pattern within it, is skipped.
     /// </summary>
     /// <param name="literalExpression">Literal expression</param>
     /// <returns><see langword="true"/> if the literal should be skipped</returns>
@@ -47,8 +49,9 @@ public class RH3003UseStringEmptyForEmptyStringsAnalyzer : DiagnosticAnalyzerBas
         if (literalExpression.Ancestors().Any(ancestor => ancestor is AttributeArgumentSyntax
                                                                    or ConstantPatternSyntax
                                                                    or CaseSwitchLabelSyntax
-                                                                   or CasePatternSwitchLabelSyntax
-                                                                   or GotoStatementSyntax))
+                                                                   or GotoStatementSyntax
+                                                          || (ancestor is CasePatternSwitchLabelSyntax casePatternSwitchLabel
+                                                              && casePatternSwitchLabel.WhenClause?.Span.Contains(literalExpression.Span) != true)))
         {
             return true;
         }
