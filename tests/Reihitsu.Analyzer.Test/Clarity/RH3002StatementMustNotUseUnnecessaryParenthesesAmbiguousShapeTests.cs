@@ -3273,6 +3273,64 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAmbiguousShapeTests 
     }
 
     /// <summary>
+    /// Verifying a pair around the leftmost operand of a binary operator chain five times deeper than the chain of
+    /// <see cref="ParenthesesAroundTheOperandAtTheDeepEndOfABinaryChainAreReported"/> is reported, so the time to decide
+    /// the pair grows no faster than the depth of the chain
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3002-002")]
+    public async Task ParenthesesAroundTheOperandAtTheDeepEndOfALongerBinaryChainAreReported()
+    {
+        var chain = string.Join(" + ", Enumerable.Repeat("a", 100000));
+        var testCode = $$"""
+                         public class Test
+                         {
+                             public int Run(int a)
+                             {
+                                 var s = (a) + {{chain}};
+
+                                 return s;
+                             }
+                         }
+                         """;
+
+        await AssertAnalyzedWithinBoundAsync(testCode, 1);
+    }
+
+    /// <summary>
+    /// Verifying a pair around the leftmost operand of a long chain of user-defined <c>&lt;</c> operators, in which no
+    /// <c>&gt;</c> stands, is reported, so the time to decide the pair grows no faster than the depth of the chain
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3002-002")]
+    public async Task ParenthesesAroundTheOperandAtTheDeepEndOfALessThanChainAreReported()
+    {
+        var chain = string.Join(" < ", Enumerable.Repeat("a", 20000));
+        var testCode = $$"""
+                         public class Item
+                         {
+                             public static Item operator <(Item left, Item right) => left;
+
+                             public static Item operator >(Item left, Item right) => right;
+                         }
+
+                         public class Test
+                         {
+                             public Item Run(Item a)
+                             {
+                                 var s = (a) < {{chain}};
+
+                                 return s;
+                             }
+                         }
+                         """;
+
+        await AssertAnalyzedWithinBoundAsync(testCode, 1);
+    }
+
+    /// <summary>
     /// Verifying a pair is reported in the last branch of an <c>else if</c> chain deeper than a thread's stack holds
     /// frames, so deciding the pair does not need one frame per level between the root and the pair
     /// </summary>
