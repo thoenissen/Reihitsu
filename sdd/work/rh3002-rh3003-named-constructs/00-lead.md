@@ -89,4 +89,4 @@ Batch 3 (from 05-test-implementer.md, blocked tests): maintainer answered A - `(
 - Spec author 19 (8934b1e): span by tokens.
 - Test implementer 20 (5bf4bae): span tests; 15 fail as intended.
 - Implementer 21 (1ca20d7): all pass (analyzer 13302, self-hosting rows 53).
-- Next: -> cleaner 22 -> spec checker 23 -> auditor 24 -> validator. Repair rounds used: 1 (decision 13 is not a round). -> implementer 15 -> cleaner -> spec checker -> auditor (repair only) -> validator.
+- Next: cleaner 22 -> spec checker 23 -> auditor 24 (repair only) -> validator. Repair rounds used: 1 (decision 13 is not a round).
