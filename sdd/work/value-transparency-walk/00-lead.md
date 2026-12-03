@@ -34,4 +34,5 @@
 - Test implementer done (02, reproduced: 7 failing RH2006/RH2007 tests).
 - Implementer done (03, tests pass; new ValueTransparencyUtilities in Analyzer.Core; net -87 lines).
 - Cleaner done (04, clean).
-- Next: spec checker.
+- Spec checker done (05, consistent). main 2cd52bd, branch up to date, build green.
+- Next: auditor (base 2cd52bd).
