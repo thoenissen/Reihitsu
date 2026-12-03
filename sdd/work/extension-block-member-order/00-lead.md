@@ -15,7 +15,7 @@
 
 ## Maintainer answers
 
-(none yet)
+- Batch 1 (shape, questions 1–3 of 01-spec-author.md): **1A, 2A, 3A**. RH7103 reports and fixes static-before-instance inside an extension block as in a class, a member without modifier counting as private; RH7110 reports accessibility order inside an extension block as in a class (no fix); members are compared only within the same extension block — not across blocks, not with the containing type's own members.
 
 ## Decisions taken
 
@@ -30,4 +30,5 @@
 ## State
 
 - Last step finished: spec author handover 01 (shape question).
-- Next step: first output-question batch (questions 1–3 of 01-spec-author.md) asked in chat at once; wait for the answer, then continue the spec author with it for the full draft, then the skeptic.
+- Batch 1 answered (1A, 2A, 3A).
+- Next step: spec author full draft (change doc, spec diff, docs), then skeptic.
