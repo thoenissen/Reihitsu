@@ -4,7 +4,7 @@
 |---|---|
 | Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | RH3002-001, RH3002-002, RH3002-006, RH3002-011 (new), RH3002-012 (new), RH3003-001, RH3003-002 |
+| Affected requirements | RH3002-001, RH3002-002, RH3002-004, RH3002-006, RH3002-011 (new), RH3002-012 (new), RH3003-001, RH3003-002 |
 
 ## What
 
@@ -12,6 +12,7 @@ RH3002 reports unnecessary parentheses in more positions, and RH3003 reports `""
 
 - **RH3002-001** — a pair around a whole expression is reported also in these positions: an attribute argument, positional or named; the condition of an `if`, `while`, `do`, or `for` statement; the expression of a `switch`, `lock`, or `yield return` statement; the collection after `in` of a `foreach` statement, its deconstructing form and `await foreach` included; the expression body of a lambda; the expression of a switch-expression arm; and the condition of the `when` clause of a switch-expression arm, a `case` label, or a `catch` clause. The expression of an interpolation, a branch of a conditional expression, and an initializer element stay unreported, now stated. Every other whole-expression position stays unspecified, and the requirement says so.
 - **RH3002-002** — the content check that today decides a pair in front of `.`, `(`, `[`, and after `await` now also decides a pair that is the receiver of a conditional access (`?.`, `?[]`), either operand of a binary operator, the left operand of `is` (whatever pattern follows) or `as`, or the operand of a prefix `!`, `-`, `+`, `~`, `++`, or `--`. The contents it accepts gain `typeof(…)`, `default(…)`, `sizeof(…)`, `checked(…)`, `unchecked(…)`, an interpolated string, and an anonymous object creation, in every one of these positions, the operand of `await` included. A pair around any other content still stays, and the operand of a cast is none of these positions. Every other operator position stays unspecified, and the requirement says so.
+- **RH3002-004** — a pair RH3002-002 now reports behind the `>` of a would-be generic name, such as `(7)` in `M((G < A), (B > (7)))`, is reported like any operand. The pair kept for the generic reading stays only while that pair is there; once the fix removes it, the kept pair is reported in the next pass. The rule that decides between two pairs does not change.
 - **RH3002-006** — the rule of nested pairs applies to the new operand positions as it applies to receivers: around a cast, the innermost pair stays; around content that needs a pair, the outermost stays.
 - **RH3002-011** (new) — in the condition of an `#if` or `#elif` directive, a pair that is an operand of `!`, `&&`, `||`, `==`, or `!=` is reported as in code, and no fix is offered there; the pair around the directive's whole condition, `#if (DEBUG)`, stays unreported. Today only a pair directly inside another pair is reported there.
 - **RH3002-012** (new) — the pair around the literal 2147483648 without a suffix, as the operand of a prefix `-`, is not reported, because removing it changes the literal's type.
@@ -501,6 +502,79 @@ class C
 }
 ```
 
+### RH3002 — an operand behind the `>` of a would-be generic name
+
+Input:
+
+```csharp
+class C
+{
+    int G;
+    int A;
+    int B;
+
+    void M(bool x, bool y)
+    {
+    }
+
+    void Run(int a, int b, int c, int d)
+    {
+        M((G < A), (B > (A + 1)));
+        M((G < A), (B > (7)));
+        M((G < A), B > (7));
+        M(a < (b), c > (d));
+    }
+}
+```
+
+Before: only `(G < A)` on the first two lines is reported; the fix gives `M(G < A, (B > (A + 1)))` and `M(G < A, (B > (7)))`.
+
+After:
+
+```csharp
+class C
+{
+    int G;
+    int A;
+    int B;
+
+    void M(bool x, bool y)
+    {
+    }
+
+    void Run(int a, int b, int c, int d)
+    {
+        M({|RH3002:(G < A)|}, (B > (A + 1)));
+        M({|RH3002:(G < A)|}, (B > {|RH3002:(7)|}));
+        M((G < A), B > {|RH3002:(7)|});
+        M(a < (b), c > {|RH3002:(d)|});
+    }
+}
+```
+
+After the code fix, in two passes: the first gives `M(G < A, (B > 7))`, `M((G < A), B > 7)`, and `M(a < (b), c > d)`, whose remaining pairs no longer keep a generic reading and are reported in the second:
+
+```csharp
+class C
+{
+    int G;
+    int A;
+    int B;
+
+    void M(bool x, bool y)
+    {
+    }
+
+    void Run(int a, int b, int c, int d)
+    {
+        M(G < A, (B > (A + 1)));
+        M(G < A, B > 7);
+        M(G < A, B > 7);
+        M(a < b, c > d);
+    }
+}
+```
+
 ### RH3003 — `""` in the `when` clause of a `case` label
 
 Input:
@@ -701,6 +775,10 @@ The maintainer answered the four further questions as recommended:
 3. The receiver of `?.` and `?[]` is reported around the same contents as the receiver of `.` and `[]`: `(s)?.Length`, `(xs)?[0]`, and `(default(T))?.ToString()` are reported, and `(s?.Length)?.ToString()` stays, because its content is itself a conditional access.
 4. In the condition of a directive, an operand pair is reported as in code, with no fix offered, as for `#if ((DEBUG))` today; the pair around the directive's whole condition, `#if (DEBUG)`, stays unreported (RH3002-011).
 
+### An operand behind the `>` of a would-be generic name (maintainer, batch 3)
+
+The maintainer answered A: `(7)` in `M((G < A), (B > (7)))` and `M((G < A), B > (7))` is reported like any operand of RH3002-002, and RH3002-004 does not exempt it; the skeptic's `F(a < (b), c > (d))` follows the same answer, so `(d)` is reported and `(b)` stays in the first pass. RH3002-004 itself is unchanged: it decides on the code as it stands, so the pair it keeps for the generic reading is reported once the pair behind `>` is gone. The question as asked gave `M(G < A, (B > 7))` as the end of the first line; the unchanged RH3002-001 and RH3002-004 already report the pair in `M(G < A, (B > 7))` on `main` (`scripts/apply-fix.sh`), so the fixes end in `M(G < A, B > 7)`, as on the second line. Keeping `(B > 7)` would need an exception in RH3002-004 that the answer does not ask for.
+
 ### The negated literal 2147483648 (RH3002-012)
 
 `-(2147483648)` is a `long`, and `-2147483648` an `int`: C# gives the literal 2147483648 without a suffix the `int` meaning only directly behind a unary minus. Removing the pair changes the value's type, can pick another overload, and turns `-(-(2147483648))` into code that does not compile. RH3002 names parentheses that change neither meaning nor parsing, so these are not reported; this follows from the rule's own definition, which is unchanged. The exception is drawn by its cause, the literal's value without a suffix in any notation, so `-(1)`, `-(2147483648L)`, and `a - (2147483648)` are reported. Reporting the pair but withholding its fix was rejected: the diagnostic would ask for a removal that changes the code.
@@ -730,5 +808,6 @@ Both rule pages already describe the rules in general terms that cover the new c
 - **A separate requirement for operands** — rejected: it would restate RH3002-002's content list and its reason.
 - **Operands and the `await` operand around the batch-1 contents only**, **`as` and `is` left unreported**, **no receiver of `?.` or `?[]` reported** — rejected by the maintainer's answers to batch 2: one list of contents for one reason, and `(o) is null` and `(s)?.Length` group nothing.
 - **Nothing new reported in a directive's condition** — rejected by the maintainer's answer: the rule already reports `#if ((DEBUG))`, and an operand pair there is as redundant as in code.
+- **Leave `(7)` unreported behind the `>` of a would-be generic name** — rejected by the maintainer's answer to batch 3: it would add an exception to the operand rule to keep a pair that RH3002-004 keeps only because of `(7)` itself.
 - **Report `-(2147483648)` and withhold the fix** — rejected: the parentheses change the literal's type, so a diagnostic asking for their removal would be wrong.
 - **Leave every numeric literal under a unary `-` unreported** — rejected: it would keep `-(1)` unreported to cover one value.
