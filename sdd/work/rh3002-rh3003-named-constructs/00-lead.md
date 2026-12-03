@@ -79,4 +79,5 @@ Batch 3 (from 05-test-implementer.md, blocked tests): maintainer answered A - `(
 - Spec checker 11 (2457252): consistent, no findings. main not moved.
 - Audit 1 on b91b67d (12-auditor.md, a496ffc): findings - #1 high architecture (decision 9), #2 low rename (decision 10).
 - Spec author 13 (1651700): refusal in RH3002-004.
-- Next: test implementer 14 -> implementer 15 -> cleaner -> spec checker -> auditor (repair only) -> validator.
+- Test implementer 14 (324c5f4): 38 tests, 29 fail as intended.
+- Next: -> implementer 15 -> cleaner -> spec checker -> auditor (repair only) -> validator.
