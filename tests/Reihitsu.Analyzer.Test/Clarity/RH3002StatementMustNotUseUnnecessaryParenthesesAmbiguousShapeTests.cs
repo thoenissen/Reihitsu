@@ -3163,6 +3163,31 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAmbiguousShapeTests 
     }
 
     /// <summary>
+    /// Verifying a pair around the leftmost operand of a binary operator chain deeper than a thread's stack holds frames is
+    /// reported, so deciding an operand pair at the deep end of the chain does not need one frame per level
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3002-002")]
+    public async Task ParenthesesAroundTheOperandAtTheDeepEndOfABinaryChainAreReported()
+    {
+        var chain = string.Join(" + ", Enumerable.Repeat("a", 20000));
+        var testCode = $$"""
+                         public class Test
+                         {
+                             public int Run(int a)
+                             {
+                                 var s = (a) + {{chain}};
+
+                                 return s;
+                             }
+                         }
+                         """;
+
+        await AssertAnalyzedWithinBoundAsync(testCode, 1);
+    }
+
+    /// <summary>
     /// Verifying a pair is reported in the last branch of an <c>else if</c> chain deeper than a thread's stack holds
     /// frames, so deciding the pair does not need one frame per level between the root and the pair
     /// </summary>
