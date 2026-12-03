@@ -31,6 +31,7 @@ None. All comments on both issues carry the agent footer and are proposals. Summ
 | 7 | Skeptic | Architecture finding: separate lists of type-layout kinds drifted (IsBracedTypeDeclaration, GetConstraintClauseAdapter, RH5110 registrations) | Fix narrowly within the run's components; no structural follow-up | #1788 already chose the remedy (`TypeDeclarationKindsTests` pins the kind set); RH5110 must keep an explicit list until #1844 is answered | Structure is internal; no output differs between narrow and structural | – |
 | 8 | Skeptic | #1636 goal "derive the owner set once" | Dropped, like row 2 | Same reasons as row 7 | Structure is internal | – |
 | 9 | Test implementer | RH5404 on `extension(...) { ... };` (block followed by `;`) is not reported, while RH5404-001 says MUST and RH5404-004 omits the extension block | Adjacent fix: RH5404-004 names the extension block (spec follows today's code), plus one not-reported test | Rare input, spec-only alignment with existing behavior, a few lines, same spec the run changes | The analyzer's output is unchanged; spec now states it | – |
+| 10 | Implementer | CRLF row of `VerifyFixOfATypeLaysOutTheExtensionBlockInsideIt` expects CRLF from a source with no line break | Test is wrong; route to test implementer | Unchanged FMT-PIPE-007 decides the line ending (falls back to `Environment.NewLine`) | An unchanged requirement decides the output | – |
 
 ## Follow-up candidates
 
@@ -46,4 +47,5 @@ None. All comments on both issues carry the agent footer and are proposals. Summ
 - Last: test implementer 04 (tests be784d4, 62 new failing as intended)
 - Last: spec author 05 (RH5404-004 names extension block, 5c4b468)
 - Last: test implementer 06 (RH5404-004 test, ea51bbd)
-- Next step: implementer
+- Last: implementer 07 (df8f0cd production; all pass but disputed CRLF row)
+- Next step: test implementer 08 (fix CRLF row), then cleaner
