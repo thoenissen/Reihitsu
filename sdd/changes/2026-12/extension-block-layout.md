@@ -4,7 +4,7 @@
 |---|---|
 | Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | FMT-BREAK-002, FMT-BREAK-023, RH5110-001, RH5110-003, RH5404-003; clarified: FMT-BREAK-007 |
+| Affected requirements | FMT-BREAK-002, FMT-BREAK-023, RH5110-001, RH5110-003, RH5404-003; clarified: FMT-BREAK-007, RH5404-004 |
 
 ## What
 
@@ -15,7 +15,10 @@ A C# 14 extension block (`extension(int value) { … }`) gets the line breaks a 
 - **RH5110-001, RH5110-003** — RH5110 reports a constraint clause of an extension block that does not start its own line one level deeper than the `extension` keyword, and its fix formats the extension block through the formatter, as it formats a type.
 - **RH5404-003** — the RH5404 fix, which is withheld for an extension block today, is offered for it and formats it through the formatter: braces and members on their own lines. The diagnostic, which RH5404-001 and RH5404-002 already state for an extension block, does not change.
 
-Clarification that changes no output: **FMT-BREAK-007** names the body of an extension block among the member lists whose members start their own lines; the formatter does so today.
+Clarifications that change no output:
+
+- **FMT-BREAK-007** names the body of an extension block among the member lists whose members start their own lines; the formatter does so today.
+- **RH5404-004** names the extension block among the declarations that are not reported when their closing brace is followed by a semicolon (`extension(int value) { … };`), the exception to RH5404-001 for those kinds; the analyzer does so today.
 
 Not changed: FMT-STRUCT-017 does not name the extension block, so an empty extension block keeps its braces and does not become `extension(int value);` (output change 3). The rule page of RH5110 names no declaration kinds and does not change; the rule page of RH5404 loses its sentence that extension blocks have to be expanded by hand.
 
@@ -262,7 +265,7 @@ The maintainer chose the two-line braced form over the semicolon form `extension
 
 ### An extension block is named in each requirement it follows
 
-FMT-BREAK-002, FMT-BREAK-007, FMT-BREAK-023, RH5110-001, and RH5404-003 name the extension block explicitly, next to the union. Unlike the union ([union-declaration-layout.md](../2026-11/union-declaration-layout.md)), an extension block is not a type, so it is not read into every rule that names types: a requirement covers it only where it says so. FMT-STRUCT-017, which turns an empty type body into a semicolon, does not name it (change 3).
+FMT-BREAK-002, FMT-BREAK-007, FMT-BREAK-023, RH5110-001, RH5404-003, and RH5404-004 name the extension block explicitly, next to the union. Unlike the union ([union-declaration-layout.md](../2026-11/union-declaration-layout.md)), an extension block is not a type, so it is not read into every rule that names types: a requirement covers it only where it says so. FMT-STRUCT-017, which turns an empty type body into a semicolon, does not name it (change 3).
 
 ### The indentation and the layout inside a clause need no change
 
