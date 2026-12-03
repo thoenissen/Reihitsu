@@ -44,4 +44,5 @@ None. All comments on both issues carry the agent footer and are proposals. Summ
 - Batch 1 answered (all A)
 - Last: spec author 03 (answers recorded, Status: Accepted, 1fc4f02)
 - Last: test implementer 04 (tests be784d4, 62 new failing as intended)
-- Next step: spec author (RH5404-004 adjacent fix) + test implementer (one test) in parallel, then implementer
+- Last: spec author 05 (RH5404-004 names extension block, 5c4b468)
+- Next step: test implementer 06 (one not-reported test), then implementer
