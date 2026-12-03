@@ -404,6 +404,25 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
     }
 
     /// <summary>
+    /// Verifies that a single-line extension block whose closing brace is followed by a semicolon is not reported, like a
+    /// class, struct, interface, record, record struct, or union
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5404-004")]
+    public async Task VerifySingleLineExtensionBlockFollowedByASemicolonIsNotReported()
+    {
+        const string testData = """
+                                static class X
+                                {
+                                    extension(int value) { public int Doubled => value * 2; };
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
     /// Verifies that a generic single-line extension block is reported on its <c>extension</c> keyword and laid out by the code
     /// fix
     /// </summary>
