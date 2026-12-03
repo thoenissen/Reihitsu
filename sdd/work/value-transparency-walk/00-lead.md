@@ -31,4 +31,5 @@
 
 - Last step finished: skeptic (01-skeptic.md, verdict proceed narrower; architecture finding = the run itself).
 - Output question 1 answered (B).
-- Next: test implementer (spec author skipped: answer B needs no spec change).
+- Test implementer done (02, reproduced: 7 failing RH2006/RH2007 tests).
+- Next: implementer.
