@@ -24,12 +24,17 @@ Roles: spec author → skeptic → test implementer → implementer → cleaner 
 
 ## Maintainer answers
 
-_None yet._
+Batch 1 (shape questions, from 01-spec-author.md plus RH3003 Q4): maintainer answered "as recommended" = 1A, 2A, 3A, 4A.
+- 1A: RH3002 reports whole-expression positions: attribute argument; condition of if/while/do-while/for; switch statement expression, lock, foreach `in`; yield return; lambda expression body; switch-expression arm; `when` of switch arm, case label, catch. Complete list. Interpolation hole, conditional branches, initializer elements stay unreported.
+- 2A: operands of binary operators and of prefix unary operators (! - + ~ ++ --) reported when content is the already-accepted primary kinds; `a + (a * b)` and `(int)(a)` stay unreported.
+- 3A: receiver contents additionally typeof, default, sizeof, checked, unchecked, interpolated string, anonymous object creation. Complete. `s!`, `a++`, array creations unreported; `(s?.Length)` must stay.
+- 4A: RH3003 reports `""` in a case label's `when` clause; label value/pattern stays exempt.
 
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 2 | Spec author | Continue or spawn fresh for the full draft | Fresh agent (81k-token first spawn, cache cold while waiting) | Lead playbook table: large agent | Process only | – |
 | 1 | Claim | GitHub access: playbook says GitHub MCP server, but this session exposes no `mcp__github__*` tools to the lead | Lead uses `gh api` (REST) for reading issues and managing the PR, as the session's environment instructs | Only working route | Tooling only | – |
 
 ## Follow-up candidates
@@ -40,4 +45,4 @@ _None yet._
 
 - Claim pushed, draft PR #2069 open, SDK prepared.
 - Spec author 01: shape question (3 RH3002 scope questions); RH3003 case-label `when` change asked in the same batch as Q4.
-- Waiting: first output-question batch (Q1-Q4) sent to maintainer. Next: continue spec author (or fresh) with the answers for full draft.
+- Batch 1 answered (all A). Next: fresh spec author for full draft.
