@@ -39,6 +39,7 @@ None. All comments on both issues carry the agent footer and are proposals. Summ
 | 15 | Spec author 20 | Restate RH5110-006 in place vs retire and add a new ID | Restate in place | The ID came in with this run and never shipped | Spec ID handling is internal | bab79e8 |
 | 16 | Test implementer 21 | RH5110 fix leaves `private int _a; /* c */ internal void Method<T>() where T : class` (and the extension-block variant) on the shared line, against SHARED-FIX-007 | Widen the refusal by its cause instead of repairing the layout: RH5110-006 refuses whenever comment text (whichever token owns it) or the declaration's own label is what stands directly in front of the first token on its line; a first token directly behind another token (`int _a; void P<U>()`, `{ class`, `case 1: void F`) stays reported and fixed. Routed spec author 22 → test implementer 23 → implementer 24 → cleaner → spec checker → auditor | Rare input class (comment between two declarations on one line); `lead.md`: a finding on a rare input class widens the refusal, never more reasoning | Not reporting for a rare input class puts nothing in question | – |
 | 17 | Spec author 22 | RH5110 fix keeps a declaration behind `{` or a `case` label on its line (no comment) and lays out from its first token; document formatting then moves it (no cycle: neither result is reported) | Dropped, not a follow-up; reported side keeps today's fix | Rare input class: a member on its type's brace line already violates other Reihitsu layout rules (RH5404, brace placement), and `case 1: void F<T>()` is a rare shape; the fix converges | Nothing visible changes from main for method/case; extension block follows the same path | – |
+| 18 | Implementer 24 | `VerifyFormattedClassBehindTheLastLineOfAMultiLineCommentIsNotReported` expects an empty class kept braced | Test is wrong; route to test implementer 25 to keep the test's purpose with an input FMT-STRUCT-017 does not rewrite | Unchanged FMT-STRUCT-017 decides the output | An unchanged requirement decides the output | – |
 
 ## Follow-up candidates
 
@@ -75,4 +76,5 @@ None. All comments on both issues carry the agent footer and are proposals. Summ
 - Widening (decision 16): spec author 22 → test implementer 23 → implementer 24 → cleaner 25 (+ auditor finding 3) → spec checker 26 → auditor 27
 - Spec author 22 done (2180e68)
 - Test implementer 23 done (0ce1e62; 51 fail as intended)
-- Next step: implementer 24
+- Implementer 24 done (1da9d86; all pass but one disputed test)
+- Next step: test implementer 25 (fix disputed test), then cleaner 26 (+ auditor 19 finding 3)
