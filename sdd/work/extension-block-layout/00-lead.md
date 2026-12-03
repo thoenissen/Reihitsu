@@ -45,14 +45,17 @@ None. All comments on both issues carry the agent footer and are proposals. Summ
 | 21 | Spec author 29 | SHARED-FIX-007 claim also needs "the line begins with a member of the same list" | Accepted; no new tests (no example added; the decision records existing behavior) | Without it the claim is false again (`class O { private int _a; void M<T>()`, top-level `var x = 1; int F<T>()`) | Spec wording of existing behavior | b234529 |
 | 22 | Auditor 32 | Finding 6 repeats 4: RH5110-006 restates the shared-line split rule (owned by `BlankLineCodeFixUtilities.FormatMemberOnLinesOfItsOwnAsync`, stated in RH3202-002 / RH5417-003) as token lists, which drift — architecture finding | Remove the restatement: RH5110-006 states only RH5110's own condition and, for the fix result on the reported side, references the requirement(s) that already state the split, with no token lists; change doc's Decisions paragraph and the *Why* follow. Routed spec author 33 → spec checker 34 → auditor 35; text only; not a repair round | One statement of a rule (`findings.md`, *Architecture findings*); a reference cannot drift | Spec text only; no compiled change | – |
 | 23 | Spec author 33 | Keep the RH5110-specific sentence that applies the cited rule to any member list and counts a top-level statement as a member of the file's list | Kept | It names a list, not token kinds, and without it the citation leaves the top-level cells unstated | Spec text | d10c3eb |
+| 24 | Auditor 35 | Hint: change doc's list of tokens in front ("end of another member or statement, an opening brace, or a `case` label") could be read as complete | Not changed | A hint, not a finding; the general claim it illustrates is correct and the spec (the normative text) cites the rule; keeps the audited tree final | Change-doc text is internal | – |
+| 25 | Auditor 35 | Shared-line helper leaves a sibling member behind a comment on the changed member's last line (pre-existing on main, RH5110 and RH3202) | Follow-up candidate naming the structural cause, merged with the `MemberLineStartRewriter` candidate (same decision: whether a member shares/starts its line across a comment, owned in several places) | Structural cause unrelated to the run's mechanism (`findings.md`) | – | – |
 
 ## Follow-up candidates
 
 - `MemberLineStartRewriter` decides whether a member starts its line with its own gap test instead of the shared SHARED-COMMENT-012 check (`SyntaxTokenPositionUtilities.StartsLine`), so `int _a; /* x` ⏎ `y */ int _b;` keeps `int _b;` behind `*/` against SHARED-COMMENT-012 / FMT-BREAK-007. Source: `19-auditor.md`.
+- Same structural decision, second symptom: `BlankLineCodeFixUtilities.FormatMemberOnLinesOfItsOwnAsync` (`SharesLineWithSiblingMember`, whitespace gap only) leaves a sibling member behind a comment on the fixed member's last line (`... } /* c */ private int _b;` after RH5110; `internal int M() => 1; /* c */ private int _b;` after RH3202), against SHARED-FIX-007 *Shared line* and RH3202-002 / RH5417-003 as written; `SharesLineWithSiblingMemberAcrossComment` (SHARED-GETONLY-008) and RH7101-004 decide the comment gap differently. Results converge; inputs rare. Source: `35-auditor.md`. File together with the item above as one issue about the several owners of the shares-a-line-across-a-comment decision.
 
 ## State
 
-- Audited SHA: dae4061 (finding 6); 2114feb (findings 4, 5); earlier 4efbb10, 3975633 (findings)
+- Audited SHA: 9ad64c9 (pass; handover commit 31d2dee); earlier dae4061 (finding 6); 2114feb (findings 4, 5); earlier 4efbb10, 3975633 (findings)
 - Last step finished: spec author (01, change doc Draft, 7 visible output changes; empty-block shape A/B open)
 - Last: skeptic (02, proceed, no new question)
 - Batch 1 answered (all A)
@@ -93,4 +96,5 @@ None. All comments on both issues carry the agent footer and are proposals. Summ
 - Auditor 32 (d176143): 1–5 closed; #6 repeats #4 → architecture finding (decision 22)
 - Spec author 33 done (d10c3eb)
 - Spec checker 34 consistent (e7c3ee0)
-- Next step: auditor 35 (round since d176143 only)
+- Auditor 35 (31d2dee): both issues pass; findings 1–6 closed
+- Next step: validator 36 on final tree, then issue manager, note, publish
