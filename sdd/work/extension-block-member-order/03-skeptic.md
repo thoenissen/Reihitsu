@@ -308,3 +308,96 @@ None in code. The two components that place a member's regions, the analyzers an
 
    Under B, an instance operator before a static operator in a class or a block would start being reported.
 2. **SHARED-TYPEREGION-006 does not define the top-level regions of a type whose nested extension block holds a region, and its ownership sentence leaves the extension block out.** It is low priority and only a spec gap for the region rules (RH7305, RH7311, …). The code gives the block's regions to the block, and the output does not look wrong. If the lead takes internal choice 2, the ordering-rule side is closed in this run.
+
+## Fixtures quoted
+
+These are the candidate fixtures whose results are stated above and are not quoted elsewhere in this handover. `/tmp/skp` is deleted. Each one compiles, and each gives `no-diagnostic` for RH7103 on `main`, except `cand/07`, whose `E` side is fixed today as row 12 states.
+
+`cand/04` (RH7110, indexers):
+```csharp
+public static class E
+{
+    extension(int value)
+    {
+        private int this[int i] => value + i;
+
+        public int this[string s] => value + s.Length;
+    }
+}
+```
+
+`cand/06` (nested region):
+```csharp
+public static class E
+{
+    extension(int value)
+    {
+        #region Members
+
+        public int Twice() => value * 2;
+
+        #region Factories
+
+        public static int Zero() => 0;
+
+        #endregion
+
+        #endregion
+    }
+}
+```
+
+`cand/07` (Fix All, `E` and block):
+```csharp
+public static class E
+{
+    class Options
+    {
+    }
+
+    extension(int value)
+    {
+        public int Twice() => value * 2;
+
+        public static int Zero() => 0;
+    }
+
+    static class Cache
+    {
+    }
+}
+```
+
+`cand/08` (documentation comments): the issue input with `/// <summary>E</summary>` on `E`, `/// <summary>Extensions</summary>` and `/// <param name="value">Value</param>` on the block, and `/// <summary>…</summary>` plus `/// <returns>…</returns>` on each of `Twice` and `Zero`.
+
+`cand/09` (generic block):
+```csharp
+using System.Collections.Generic;
+
+public static class E
+{
+    extension<T>(List<T> list)
+    {
+        public bool IsEmpty() => list.Count == 0;
+
+        public static List<T> Create() => new();
+    }
+}
+```
+
+`cand/10` (conditional member in the crossed span):
+```csharp
+public static class E
+{
+    extension(int value)
+    {
+        public int Twice() => value * 2;
+
+#if DEBUG
+        public int Debug() => value;
+#endif
+
+        public static int Zero() => 0;
+    }
+}
+```
