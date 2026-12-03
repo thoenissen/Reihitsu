@@ -37,6 +37,8 @@ Batch 2 (from 02-spec-author.md Q1-Q3 and 03-skeptic.md Q2): maintainer answered
 - B2-4A: operand pairs inside a `#if` condition reported as in code, no fix offered; the directive's own outer `#if (DEBUG)` pair stays unreported.
 - B2-4A follow-up (asked separately): `#elif` conditions treated exactly like `#if` - Yes. 04-spec-author.md's RH3002-011 already covers `#elif`; no spec change needed.
 
+Batch 3 (from 05-test-implementer.md, blocked tests): maintainer answered A - `(7)` in `M((G < A), (B > (7)))` and `M((G < A), B > (7))` is reported like any operand; after removal, `(G < A)` becomes reportable on the next pass; end result `M(G < A, (B > 7))` / `M(G < A, B > 7)`. RH3002-004 example markup to be updated; the skeptic's cell `F(a < (b), c > (d))` follows the same answer.
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -61,5 +63,5 @@ Batch 2 (from 02-spec-author.md Q1-Q3 and 03-skeptic.md Q2): maintainer answered
 - Skeptic 03 (fd84cf3): premise real; output questions (int edge literal -> decided #4; #if conditions -> batch 2).
 - Batch 2 answered (all A).
 - Spec author 04 (8afad7f): spec written, change doc Accepted. Architecture test EveryRequirementOfAnEnforcedSpecIsCovered fails until tests tag RH3002-011/-012 (expected).
-- Test implementer 05 (c37d09d, 17387b3): tests written; 47 new tests fail as intended. Output question (escalation 1, blocks 11 AmbiguousShape tests): `(7)` in `M((G < A), (B > (7)))` - asked at once as batch 3. Waiting.
+- Test implementer 05 (c37d09d, 17387b3): tests written; 47 new tests fail as intended. Output question (escalation 1, blocks 11 AmbiguousShape tests): `(7)` in `M((G < A), (B > (7)))` - asked at once as batch 3. Answered A.
 - Next after answer: route to spec author (RH3002-004 example) and test implementer (11 tests), then implementer.
