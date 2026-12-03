@@ -21,6 +21,7 @@
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | spec author | Keep RH7102, RH7104, RH7105, RH7106, RH7109 in scope? | Drop them; the run covers RH7103 and RH7110 only | RH7102/RH7109 need fields (CS9282 in a block), RH7104 needs `partial` (CS0267); RH7105/RH7106 already report and fix block members on `main` (run by the spec author, 01-spec-author.md) | No compiling input changes output for these five rules; the issue is agent-filed | — |
 
 ## Follow-up candidates
 
@@ -28,5 +29,5 @@
 
 ## State
 
-- Last step finished: claim, `scripts/prepare.sh` green.
-- Next step: spawn spec author.
+- Last step finished: spec author handover 01 (shape question).
+- Next step: first output-question batch (questions 1–3 of 01-spec-author.md) asked in chat at once; wait for the answer, then continue the spec author with it for the full draft, then the skeptic.
