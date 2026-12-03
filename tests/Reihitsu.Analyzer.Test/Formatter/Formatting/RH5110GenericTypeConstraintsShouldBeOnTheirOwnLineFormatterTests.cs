@@ -203,5 +203,116 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineFormatterTests : 
         await VerifyFormatter(testData);
     }
 
+    /// <summary>
+    /// Verifies that the formatter's layout of an extension block behind the last line of a multi-line comment that the field in
+    /// front owns, with the clause one level deeper than that line, stays as written and is not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5110-006")]
+    public async Task VerifyFormattedExtensionBlockBehindTheLastLineOfAMultiLineCommentIsNotReported()
+    {
+        const string testData = """
+                                static class E
+                                {
+                                    static int _b; /* x
+                                    y */ extension<T>(T value)
+                                        where T : class
+                                    {
+                                        public T Get => value;
+                                    }
+                                }
+                                """;
+
+        await VerifyFormatter(testData);
+    }
+
+    /// <summary>
+    /// Verifies that the formatter's layout of a method behind the last line of a multi-line comment that the field in front
+    /// owns, with the clause one level deeper than that line, stays as written and is not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5110-006")]
+    public async Task VerifyFormattedMethodBehindTheLastLineOfAMultiLineCommentIsNotReported()
+    {
+        const string testData = """
+                                internal class Container
+                                {
+                                    private int _a; /* x
+                                    y */ internal void Method<T>()
+                                        where T : class
+                                    {
+                                    }
+                                }
+                                """;
+
+        await VerifyFormatter(testData);
+    }
+
+    /// <summary>
+    /// Verifies that the formatter's layout of a nested class behind the last line of a multi-line comment that the field in
+    /// front owns, with the clause one level deeper than that line, stays as written and is not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5110-006")]
+    public async Task VerifyFormattedClassBehindTheLastLineOfAMultiLineCommentIsNotReported()
+    {
+        const string testData = """
+                                internal class Container
+                                {
+                                    private int _a; /* x
+                                    y */ internal class Example<T>
+                                        where T : class
+                                    {
+                                    }
+                                }
+                                """;
+
+        await VerifyFormatter(testData);
+    }
+
+    /// <summary>
+    /// Verifies that the formatter moves the clause of a local function behind its own label one level deeper than the label's
+    /// line, and that neither the input nor the output is reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5110-006")]
+    [Requirement("FMT-BREAK-023")]
+    public async Task VerifyFormatterOutputOfALocalFunctionBehindItsLabelIsNotReported()
+    {
+        const string input = """
+                             internal class Container
+                             {
+                                 internal void Method()
+                                 {
+                                     L: void Local<T>() where T : class
+                                     {
+                                     }
+
+                                     goto L;
+                                 }
+                             }
+                             """;
+        const string fixedData = """
+                                 internal class Container
+                                 {
+                                     internal void Method()
+                                     {
+                                         L: void Local<T>()
+                                             where T : class
+                                         {
+                                         }
+
+                                         goto L;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyFormatter(input, fixedData);
+    }
+
     #endregion // Tests
 }
