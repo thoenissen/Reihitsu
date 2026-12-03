@@ -32,6 +32,7 @@ None. All comments on both issues carry the agent footer and are proposals. Summ
 | 8 | Skeptic | #1636 goal "derive the owner set once" | Dropped, like row 2 | Same reasons as row 7 | Structure is internal | – |
 | 9 | Test implementer | RH5404 on `extension(...) { ... };` (block followed by `;`) is not reported, while RH5404-001 says MUST and RH5404-004 omits the extension block | Adjacent fix: RH5404-004 names the extension block (spec follows today's code), plus one not-reported test | Rare input, spec-only alignment with existing behavior, a few lines, same spec the run changes | The analyzer's output is unchanged; spec now states it | – |
 | 10 | Implementer | CRLF row of `VerifyFixOfATypeLaysOutTheExtensionBlockInsideIt` expects CRLF from a source with no line break | Test is wrong; route to test implementer | Unchanged FMT-PIPE-007 decides the line ending (falls back to `Environment.NewLine`) | An unchanged requirement decides the output | – |
+| 11 | Auditor 13 | Finding 1 (RH5110 column vs FMT-INDENT-017 when a comment stands in front of the declaration's first token on its line; no-progress fix) | Repair round 2: refuse the class by its cause for every owner RH5110 registers (RH5110 does not report a constraint clause whose declaration has a comment in front of its first token on that line), not for the extension block alone; spec author states it in RH5110 spec, tests both sides, implementer builds it | Rare input class (comment in front of a declaration's first token); refusal by cause avoids a second policy (FC-015); the defect is a convergence break the run would introduce for extension blocks. Escalation 10 not raised: declaring the shape would delete no special case | Not reporting for a rare input class puts nothing in question (`maintainer.md`); PR names the class under Review notes | – |
 
 ## Follow-up candidates
 
@@ -39,7 +40,7 @@ None. All comments on both issues carry the agent footer and are proposals. Summ
 
 ## State
 
-- Audited SHA: –
+- Audited SHA: 3975633 (findings)
 - Last step finished: spec author (01, change doc Draft, 7 visible output changes; empty-block shape A/B open)
 - Last: skeptic (02, proceed, no new question)
 - Batch 1 answered (all A)
@@ -54,4 +55,6 @@ None. All comments on both issues carry the agent footer and are proposals. Summ
 - Repair round 1: spec author 11 (change doc names RH5404-004); cleaner skipped (change doc only, no C# or build file); then spec checker 12
 - Spec author 11 done (225f0ce)
 - Spec checker 12: consistent (07b518d). main not ahead; Release build green
-- Next step: auditor on 07b518d, base main 2cd52bd
+- Auditor 13 (a9c1e40): #1785 pass; #1636 one finding
+- Repair round 2: spec author 14 → test implementer 15 → implementer 16 → cleaner 17 → spec checker 18 → auditor 19 (repair only)
+- Next step: spec author 14
