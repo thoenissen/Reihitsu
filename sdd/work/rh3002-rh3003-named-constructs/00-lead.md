@@ -69,4 +69,5 @@ Batch 3 (from 05-test-implementer.md, blocked tests): maintainer answered A - `(
 - Spec author 06 (d9ac7cc) and test implementer 07 (409a234) done: 11 tests updated, new class GenericReadingTests (RH2111 size split).
 - Implementer 08 (eafcf28): code done, 406/412; 6 runs disputed (decision 8).
 - Test implementer 09 (10da5b6): new helper VerifyEachCodeFixWithEndOfLine; 412/412 RH3002/RH3003 pass.
-- Next: cleaner.
+- Cleaner 10 (269e5e6): clean, 0 warnings.
+- Next: spec checker.
