@@ -10,7 +10,7 @@
 
 ## Maintainer answers
 
-(none yet)
+- Output question 1 (nested all-throw conditional/`switch` as a branch of a conditional/`switch`): **B** — it is a value the rule cannot judge. RH2006/RH2007 stop reporting such input; RH1001/RH1002 stay as today. Matches SHARED-DEBUG-003 as written; no spec change needed.
 
 ## Decisions taken
 
@@ -30,5 +30,5 @@
 ## State
 
 - Last step finished: skeptic (01-skeptic.md, verdict proceed narrower; architecture finding = the run itself).
-- Open: output question 1 (shape; nested all-throw conditional/switch branch), asked in chat before the test implementer.
-- Next: on the answer, spawn test implementer (no spec author unless answer A needs spec change).
+- Output question 1 answered (B).
+- Next: test implementer (spec author skipped: answer B needs no spec change).
