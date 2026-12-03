@@ -145,8 +145,8 @@ public static class RegionDirectiveUtilities
     }
 
     /// <summary>
-    /// Gets the declaration a region directive belongs to: the innermost class, struct, interface, record, record struct,
-    /// enum, or extension block declaration whose span holds the directive
+    /// Gets the declaration a region directive belongs to: the innermost base type declaration (class, struct, interface,
+    /// record, record struct, union, enum, or extension block) whose span holds the directive
     /// </summary>
     /// <param name="directiveTrivia">Directive trivia</param>
     /// <returns>The declaration, or <see langword="null"/> when no type declaration holds the directive</returns>
