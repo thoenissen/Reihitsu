@@ -36,6 +36,7 @@ None. All comments on both issues carry the agent footer and are proposals. Summ
 | 12 | Auditor 19 | Finding 2 repeats finding 1's class (RH5110 anchors the `where` column at the first token, the formatter at the line start) — architecture finding | Refuse the whole class by its cause, not the cells: RH5110 does not report when the declaration's first token does not start its line and what stands in front of it on that line is something the formatter keeps there (comment in its leading trivia, the tail of a multi-line comment owned by the previous token, a label). A token the formatter breaks away (SHARED-FIX-007, `private int _a; public void M<T>()`) stays reported. Routed like a repair (spec author → test implementer → implementer → cleaner → spec checker → auditor); does not use up a repair round. No escalation 10: declaring a shape would delete no special case | `findings.md`, *A repeated class is an architecture signal*; the class is rare (labels on generic local functions, multi-line comments ending on a declaration's line) | Not reporting for a rare input class puts nothing in question; PR names the class under Review notes | – |
 | 13 | Auditor 19 | Finding 3 (stale remark in `MemberLineStartRewriter.EnsureMembersStartOnSeparateLines`) | Routed to the cleaner in the same round | Comment only, PR-introduced | Comment only | – |
 | 14 | Auditor 19 | `MemberLineStartRewriter` leaves a member behind a multi-line comment's `*/` on that line (SHARED-COMMENT-012, FMT-BREAK-007), structural cause: own gap test instead of the shared line-start check | Follow-up candidate, naming the structural cause | Pre-existing on main, unrelated to the run's mechanism | – | – |
+| 15 | Spec author 20 | Restate RH5110-006 in place vs retire and add a new ID | Restate in place | The ID came in with this run and never shipped | Spec ID handling is internal | bab79e8 |
 
 ## Follow-up candidates
 
@@ -67,4 +68,5 @@ None. All comments on both issues carry the agent footer and are proposals. Summ
 - Spec checker 18 consistent (acb6916); main not ahead; Release build green
 - Auditor 19 (c114f0d): #1 closed; #2 repeats class → architecture finding (decision 12); #3 comment → cleaner
 - Architecture round (not counted): spec author 20 → test implementer 21 → implementer 22 → cleaner 23 (+ finding 3) → spec checker 24 → auditor 25
-- Next step: spec author 20
+- Spec author 20 done (bab79e8, RH5110-006 by cause: (a) nothing but comment text in front on its line, (b) labeled statement)
+- Next step: test implementer 21
