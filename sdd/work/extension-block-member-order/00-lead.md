@@ -42,4 +42,5 @@
 - Batch 2 asked: region scope inside a block (03-skeptic.md question 1, A recommended).
 - Batch 2 answered: A.
 - Spec author amendment done: 04-spec-author.md (bbc94f2), change doc Accepted. Decisions 2, 3 carried out (commit bbc94f2).
-- Next step: test implementer (05), then implementer.
+- Test implementer done: 05-test-implementer.md (fa4af7a tests, f7ef602 handover). 23 failing as expected, 14 passing; architecture tests green.
+- Next step: implementer (06), then cleaner (with decision 4 comment fix).
