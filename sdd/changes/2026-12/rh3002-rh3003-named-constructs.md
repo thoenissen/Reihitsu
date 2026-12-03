@@ -12,7 +12,7 @@ RH3002 reports unnecessary parentheses in more positions, and RH3003 reports `""
 
 - **RH3002-001** — a pair around a whole expression is reported also in these positions: an attribute argument, positional or named; the condition of an `if`, `while`, `do`, or `for` statement; the expression of a `switch`, `lock`, or `yield return` statement; the collection after `in` of a `foreach` statement, its deconstructing form and `await foreach` included; the expression body of a lambda; the expression of a switch-expression arm; and the condition of the `when` clause of a switch-expression arm, a `case` label, or a `catch` clause. The expression of an interpolation, a branch of a conditional expression, and an initializer element stay unreported, now stated. Every other whole-expression position stays unspecified, and the requirement says so.
 - **RH3002-002** — the content check that today decides a pair in front of `.`, `(`, `[`, and after `await` now also decides a pair that is the receiver of a conditional access (`?.`, `?[]`), either operand of a binary operator, the left operand of `is` (whatever pattern follows) or `as`, or the operand of a prefix `!`, `-`, `+`, `~`, `++`, or `--`. The contents it accepts gain `typeof(…)`, `default(…)`, `sizeof(…)`, `checked(…)`, `unchecked(…)`, an interpolated string, and an anonymous object creation, in every one of these positions, the operand of `await` included. A pair around any other content still stays, and the operand of a cast is none of these positions. Every other operator position stays unspecified, and the requirement says so.
-- **RH3002-004** — a pair RH3002-002 now reports behind the `>` of a would-be generic name, such as `(7)` in `M((G < A), (B > (7)))`, is reported like any operand. The pair kept for the generic reading stays only while that pair is there; once the fix removes it, the kept pair is reported in the next pass. The rule that decides between two pairs does not change.
+- **RH3002-004** — a pair RH3002-002 now reports behind the `>` of a would-be generic name, such as `(7)` in `M((G < A), (B > (7)))`, is reported like any operand. The pair kept for the generic reading stays only while that pair is there; once the fix removes it, the kept pair is reported in the next pass. The rule that decides between two argument pairs does not change, and now also decides between two attribute arguments. A new paragraph keeps every pair that is, or begins, an operand of a `<` or the left operand of a `>`, when that `<` stands in front of that `>` in one list or expression and the token behind the `>` is `(`, `[`, `&`, or `^`: two such pairs can each go alone and still join into a generic name when Fix All removes both, as in `F(a < (b), (c) > (d + 1))`.
 - **RH3002-006** — the rule of nested pairs applies to the new operand positions as it applies to receivers: around a cast, the innermost pair stays; around content that needs a pair, the outermost stays.
 - **RH3002-011** (new) — in the condition of an `#if` or `#elif` directive, a pair that is an operand of `!`, `&&`, `||`, `==`, or `!=` is reported as in code, and no fix is offered there; the pair around the directive's whole condition, `#if (DEBUG)`, stays unreported. Today only a pair directly inside another pair is reported there.
 - **RH3002-012** (new) — the pair around the literal 2147483648 without a suffix, as the operand of a prefix `-`, is not reported, because removing it changes the literal's type.
@@ -575,6 +575,90 @@ class C
 }
 ```
 
+### RH3002 — pairs that a `<` and a later `>` could join into a generic name
+
+Input:
+
+```csharp
+using System;
+
+class A : Attribute
+{
+    public A(bool x, bool y)
+    {
+    }
+}
+
+class C
+{
+    const int G = 1;
+    const int X = 2;
+    const int B = 3;
+    const int Y = 4;
+
+    int a;
+    int b;
+    int c;
+    int d;
+
+    void F(bool x, bool y)
+    {
+    }
+
+    [A((G < X), (B > (Y + 1)))]
+    void M(string s)
+    {
+        F(a < (b), (c) > (d + 1));
+        F(a < (s).Length, (s).Length > (d + 1));
+        F((a < b), (c) > (d + 1));
+        F(a < (b), (c > (d + 1)));
+    }
+}
+```
+
+Before: on `main`, attribute arguments and operands are not reported. Each `(s)` is reported as a receiver, because removing it alone keeps the reading; Fix All removes both and writes `F(a < s.Length, s.Length > (d + 1))`, a generic invocation that does not compile, while a fix at a time stops after the first. `(a < b)` and `(c > (d + 1))` stay as arguments that could join.
+
+After:
+
+```csharp
+using System;
+
+class A : Attribute
+{
+    public A(bool x, bool y)
+    {
+    }
+}
+
+class C
+{
+    const int G = 1;
+    const int X = 2;
+    const int B = 3;
+    const int Y = 4;
+
+    int a;
+    int b;
+    int c;
+    int d;
+
+    void F(bool x, bool y)
+    {
+    }
+
+    [A({|RH3002:(G < X)|}, (B > (Y + 1)))]
+    void M(string s)
+    {
+        F(a < (b), (c) > (d + 1));
+        F(a < (s).Length, (s).Length > (d + 1));
+        F((a < b), (c) > (d + 1));
+        F(a < (b), (c > (d + 1)));
+    }
+}
+```
+
+After the code fix, only the attribute changes: `[A(G < X, (B > (Y + 1)))]`.
+
 ### RH3003 — `""` in the `when` clause of a `case` label
 
 Input:
@@ -779,6 +863,12 @@ The maintainer answered the four further questions as recommended:
 
 The maintainer answered A: `(7)` in `M((G < A), (B > (7)))` and `M((G < A), B > (7))` is reported like any operand of RH3002-002, and RH3002-004 does not exempt it; the skeptic's `F(a < (b), c > (d))` follows the same answer, so `(d)` is reported and `(b)` stays in the first pass. RH3002-004 itself is unchanged: it decides on the code as it stands, so the pair it keeps for the generic reading is reported once the pair behind `>` is gone. The question as asked gave `M(G < A, (B > 7))` as the end of the first line; the unchanged RH3002-001 and RH3002-004 already report the pair in `M(G < A, (B > 7))` on `main` (`scripts/apply-fix.sh`), so the fixes end in `M(G < A, B > 7)`, as on the second line. Keeping `(B > 7)` would need an exception in RH3002-004 that the answer does not ask for.
 
+### Pairs that a `<` and a later `>` could join (RH3002-004, lead, audit 1)
+
+The audit found that two pairs which each keep the parser's reading when removed alone can join into a generic name when Fix All removes both: `F(a < (b), (c) > (d + 1))` became `F(a < b, c > (d + 1))`, the generic invocation `a<b, c>(d + 1)`, in invocations, object creations, element accesses, tuples, attributes, and a single `<` … `>` chain. The class is refused by its cause, a cheap syntactic check, instead of by reading the code after every combination of removals: a pair that is, or begins, the left or right operand of a `<` or the left operand of a `>` is not reported while that `<` stands in front of that `>` in the same range and the token behind the `>` is `(`, `[`, `&`, or `^`, the tokens that can begin an operand and keep `<` … `>` a type argument list (checked by compiling each). The range is the outermost expression holding the operator, widened to the whole list when that expression is an argument, an attribute argument, or a tuple element, so an argument list, a bracketed argument list, a block, or a statement end between the operators ends it. Two arguments, attribute arguments included, keep the rule RH3002-004 already states for arguments, judged as if every pair inside them were gone; together with the new paragraph, both pairs of a would-be generic name can stay, as in `F((a < b), (c) > (d + 1))`.
+
+The token behind the `>` keeps the maintainer's answer to batch 3: in `M(a < (b), c > (d))`, `(d)` is reported and `(b)` stays in the first pass, because `(` follows the `>`; once `(d)` is gone, `(b)` is reported and the fixes still end in `M(a < b, c > d)`. Nothing the maintainer answered changes. The only output that changes from `main` is a receiver pair that begins such an operand, such as `(s)` in `F(a < (s).Length, (s).Length > (d + 1))`: `main` reports both and its Fix All writes code that does not compile; the rule now reports neither. Shapes like these are seldom written (`sdd/policy.md`, *Code-fix coverage*).
+
 ### The negated literal 2147483648 (RH3002-012)
 
 `-(2147483648)` is a `long`, and `-2147483648` an `int`: C# gives the literal 2147483648 without a suffix the `int` meaning only directly behind a unary minus. Removing the pair changes the value's type, can pick another overload, and turns `-(-(2147483648))` into code that does not compile. RH3002 names parentheses that change neither meaning nor parsing, so these are not reported; this follows from the rule's own definition, which is unchanged. The exception is drawn by its cause, the literal's value without a suffix in any notation, so `-(1)`, `-(2147483648L)`, and `a - (2147483648)` are reported. Reporting the pair but withholding its fix was rejected: the diagnostic would ask for a removal that changes the code.
@@ -809,5 +899,8 @@ Both rule pages already describe the rules in general terms that cover the new c
 - **Operands and the `await` operand around the batch-1 contents only**, **`as` and `is` left unreported**, **no receiver of `?.` or `?[]` reported** — rejected by the maintainer's answers to batch 2: one list of contents for one reason, and `(o) is null` and `(s)?.Length` group nothing.
 - **Nothing new reported in a directive's condition** — rejected by the maintainer's answer: the rule already reports `#if ((DEBUG))`, and an operand pair there is as redundant as in code.
 - **Leave `(7)` unreported behind the `>` of a would-be generic name** — rejected by the maintainer's answer to batch 3: it would add an exception to the operand rule to keep a pair that RH3002-004 keeps only because of `(7)` itself.
+- **Have the parse check also remove the pairs already reported in the same list** (the audit's first option) — rejected: it reads the parser's answer for one combination of removals, which the pairs visited later still change, and a refusal by cause ends the class with one syntactic check.
+- **Refuse every operand pair of a `<` or a `>` that has the opposite operator in its list, whatever follows the `>`** — rejected: it would keep `(b)` in `M(a < (b), c > d)` for good, against the maintainer's answer to batch 3.
+- **Refuse operand pairs only, not a receiver pair that begins an operand** — rejected: `(s)` in `a < (s).Length, (s).Length > (d + 1)` joins the same way, so the class would stay open.
 - **Report `-(2147483648)` and withhold the fix** — rejected: the parentheses change the literal's type, so a diagnostic asking for their removal would be wrong.
 - **Leave every numeric literal under a unary `-` unreported** — rejected: it would keep `-(1)` unreported to cover one value.
