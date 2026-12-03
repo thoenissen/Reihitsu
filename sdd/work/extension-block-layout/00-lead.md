@@ -43,6 +43,7 @@ None. All comments on both issues carry the agent footer and are proposals. Summ
 | 19 | Auditor 28 | Finding 4: RH5110-006 claims SHARED-FIX-007 for every token in front other than the own label; the fix keeps the declaration on its line behind a statement, a using directive, a file-scoped namespace header, `{`, `case`/`default` | Repair round 3 (text): spec author restates the bullet so SHARED-FIX-007 is claimed only where the token in front ends a member, and records the in-place fix result for the other tokens as a decision. Decision 17 extends to the whole class: kept as today, dropped as a follow-up | Rare input class (a declaration sharing its line with a non-member token violates other layout rules); fix converges, no loop; method/statement cells unchanged from main | Nothing visible changes; spec now states existing behavior | – |
 | 20 | Auditor 28 | Finding 5: `TryGetCommentDecision` summary does not name the `EndsLine` exclusion | Repair round 3: cleaner fixes the summary, text-only proof | Comment only | Comment only | – |
 | 21 | Spec author 29 | SHARED-FIX-007 claim also needs "the line begins with a member of the same list" | Accepted; no new tests (no example added; the decision records existing behavior) | Without it the claim is false again (`class O { private int _a; void M<T>()`, top-level `var x = 1; int F<T>()`) | Spec wording of existing behavior | b234529 |
+| 22 | Auditor 32 | Finding 6 repeats 4: RH5110-006 restates the shared-line split rule (owned by `BlankLineCodeFixUtilities.FormatMemberOnLinesOfItsOwnAsync`, stated in RH3202-002 / RH5417-003) as token lists, which drift — architecture finding | Remove the restatement: RH5110-006 states only RH5110's own condition and, for the fix result on the reported side, references the requirement(s) that already state the split, with no token lists; change doc's Decisions paragraph and the *Why* follow. Routed spec author 33 → spec checker 34 → auditor 35; text only; not a repair round | One statement of a rule (`findings.md`, *Architecture findings*); a reference cannot drift | Spec text only; no compiled change | – |
 
 ## Follow-up candidates
 
@@ -50,7 +51,7 @@ None. All comments on both issues carry the agent footer and are proposals. Summ
 
 ## State
 
-- Audited SHA: 2114feb (findings 4, 5); earlier 4efbb10, 3975633 (findings)
+- Audited SHA: dae4061 (finding 6); 2114feb (findings 4, 5); earlier 4efbb10, 3975633 (findings)
 - Last step finished: spec author (01, change doc Draft, 7 visible output changes; empty-block shape A/B open)
 - Last: skeptic (02, proceed, no new question)
 - Batch 1 answered (all A)
@@ -88,4 +89,5 @@ None. All comments on both issues carry the agent footer and are proposals. Summ
 - Spec author 29 done (b234529)
 - Cleaner 30 clean (eae042a)
 - Spec checker 31 consistent (975fe2c); text-only proof vs 2114feb PASS
-- Next step: auditor 32 (round 3 only)
+- Auditor 32 (d176143): 1–5 closed; #6 repeats #4 → architecture finding (decision 22)
+- Next step: spec author 33 → spec checker 34 → auditor 35
