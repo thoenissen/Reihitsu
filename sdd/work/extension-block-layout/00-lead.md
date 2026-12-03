@@ -50,4 +50,6 @@ None. All comments on both issues carry the agent footer and are proposals. Summ
 - Last: implementer 07 (df8f0cd production; all pass but disputed CRLF row)
 - Last: test implementer 08 (CRLF row fixed, df18571)
 - Last: cleaner 09 (clean, 503ecfa)
-- Next step: spec checker
+- Last: spec checker 10 (one finding: change doc omits RH5404-004 clarification)
+- Repair round 1: spec author 11 (change doc names RH5404-004); cleaner skipped (change doc only, no C# or build file); then spec checker 12
+- Next step: repair round 1
