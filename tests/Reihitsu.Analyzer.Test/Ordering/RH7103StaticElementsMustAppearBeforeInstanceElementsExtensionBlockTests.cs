@@ -540,7 +540,8 @@ public class RH7103StaticElementsMustAppearBeforeInstanceElementsExtensionBlockT
 
     /// <summary>
     /// Verifies the other side of the block's region boundary: a static method in the same region of the block as the
-    /// instance method is reported and moved within the region
+    /// instance method is reported and moved within the region, when the region's opening directive stands in front of
+    /// a static method that precedes the instance method and so lies outside the crossed span
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -555,6 +556,8 @@ public class RH7103StaticElementsMustAppearBeforeInstanceElementsExtensionBlockT
                                   extension(int value)
                                   {
                                       #region Members
+
+                                      public static int One() => 1;
 
                                       public int Twice() => value * 2;
 
@@ -572,6 +575,8 @@ public class RH7103StaticElementsMustAppearBeforeInstanceElementsExtensionBlockT
                                        {
                                            #region Members
 
+                                           public static int One() => 1;
+
                                            public static int Zero() => 0;
 
                                            public int Twice() => value * 2;
@@ -582,6 +587,37 @@ public class RH7103StaticElementsMustAppearBeforeInstanceElementsExtensionBlockT
                                    """;
 
         await Verify(source, fixedSource);
+    }
+
+    /// <summary>
+    /// Verifies that a static method in the same region of the block as the instance method is reported, and that no fix
+    /// is offered when the region's opening directive stands in front of the instance method: the directive lies in the
+    /// crossed span and its partner outside it
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ORDER-004")]
+    [Requirement("RH7103-004")]
+    [Requirement("RH7103-010")]
+    public async Task StaticMethodInTheSameRegionOfTheExtensionBlockIsReportedWithoutFixWhenTheRegionOpensInFrontOfTheTarget()
+    {
+        const string source = """
+                              public static class E
+                              {
+                                  extension(int value)
+                                  {
+                                      #region Members
+
+                                      public int Twice() => value * 2;
+
+                                      public static int {|RH7103:Zero|}() => 0;
+
+                                      #endregion
+                                  }
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(source);
     }
 
     /// <summary>
