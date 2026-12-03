@@ -30,6 +30,7 @@ None. All comments on both issues carry the agent footer and are proposals. Summ
 | 6 | Spec author | thoenissen/Reihitsu#1446 (formatter half met) | Not added to the run; mentioned under the PR's Review notes as partly addressed | Prompt did not name it | – | – |
 | 7 | Skeptic | Architecture finding: separate lists of type-layout kinds drifted (IsBracedTypeDeclaration, GetConstraintClauseAdapter, RH5110 registrations) | Fix narrowly within the run's components; no structural follow-up | #1788 already chose the remedy (`TypeDeclarationKindsTests` pins the kind set); RH5110 must keep an explicit list until #1844 is answered | Structure is internal; no output differs between narrow and structural | – |
 | 8 | Skeptic | #1636 goal "derive the owner set once" | Dropped, like row 2 | Same reasons as row 7 | Structure is internal | – |
+| 9 | Test implementer | RH5404 on `extension(...) { ... };` (block followed by `;`) is not reported, while RH5404-001 says MUST and RH5404-004 omits the extension block | Adjacent fix: RH5404-004 names the extension block (spec follows today's code), plus one not-reported test | Rare input, spec-only alignment with existing behavior, a few lines, same spec the run changes | The analyzer's output is unchanged; spec now states it | – |
 
 ## Follow-up candidates
 
@@ -42,4 +43,5 @@ None. All comments on both issues carry the agent footer and are proposals. Summ
 - Last: skeptic (02, proceed, no new question)
 - Batch 1 answered (all A)
 - Last: spec author 03 (answers recorded, Status: Accepted, 1fc4f02)
-- Next step: test implementer
+- Last: test implementer 04 (tests be784d4, 62 new failing as intended)
+- Next step: spec author (RH5404-004 adjacent fix) + test implementer (one test) in parallel, then implementer
