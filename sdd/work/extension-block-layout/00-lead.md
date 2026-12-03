@@ -37,6 +37,7 @@ None. All comments on both issues carry the agent footer and are proposals. Summ
 | 13 | Auditor 19 | Finding 3 (stale remark in `MemberLineStartRewriter.EnsureMembersStartOnSeparateLines`) | Routed to the cleaner in the same round | Comment only, PR-introduced | Comment only | – |
 | 14 | Auditor 19 | `MemberLineStartRewriter` leaves a member behind a multi-line comment's `*/` on that line (SHARED-COMMENT-012, FMT-BREAK-007), structural cause: own gap test instead of the shared line-start check | Follow-up candidate, naming the structural cause | Pre-existing on main, unrelated to the run's mechanism | – | – |
 | 15 | Spec author 20 | Restate RH5110-006 in place vs retire and add a new ID | Restate in place | The ID came in with this run and never shipped | Spec ID handling is internal | bab79e8 |
+| 16 | Test implementer 21 | RH5110 fix leaves `private int _a; /* c */ internal void Method<T>() where T : class` (and the extension-block variant) on the shared line, against SHARED-FIX-007 | Widen the refusal by its cause instead of repairing the layout: RH5110-006 refuses whenever comment text (whichever token owns it) or the declaration's own label is what stands directly in front of the first token on its line; a first token directly behind another token (`int _a; void P<U>()`, `{ class`, `case 1: void F`) stays reported and fixed. Routed spec author 22 → test implementer 23 → implementer 24 → cleaner → spec checker → auditor | Rare input class (comment between two declarations on one line); `lead.md`: a finding on a rare input class widens the refusal, never more reasoning | Not reporting for a rare input class puts nothing in question | – |
 
 ## Follow-up candidates
 
@@ -69,4 +70,6 @@ None. All comments on both issues carry the agent footer and are proposals. Summ
 - Auditor 19 (c114f0d): #1 closed; #2 repeats class → architecture finding (decision 12); #3 comment → cleaner
 - Architecture round (not counted): spec author 20 → test implementer 21 → implementer 22 → cleaner 23 (+ finding 3) → spec checker 24 → auditor 25
 - Spec author 20 done (bab79e8, RH5110-006 by cause: (a) nothing but comment text in front on its line, (b) labeled statement)
-- Next step: test implementer 21
+- Test implementer 21 done (2041e9c; 30 fail as intended, 4 expose decision 16)
+- Widening (decision 16): spec author 22 → test implementer 23 → implementer 24 → cleaner 25 (+ auditor finding 3) → spec checker 26 → auditor 27
+- Next step: spec author 22
