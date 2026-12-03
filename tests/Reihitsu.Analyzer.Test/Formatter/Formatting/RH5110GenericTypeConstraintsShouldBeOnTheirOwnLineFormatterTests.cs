@@ -314,5 +314,87 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineFormatterTests : 
         await VerifyFormatter(input, fixedData);
     }
 
+    /// <summary>
+    /// Verifies that the formatter moves the clause of a local function behind its own label and a block comment one level
+    /// deeper than that line, and that neither the input nor the output is reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5110-006")]
+    [Requirement("FMT-BREAK-023")]
+    public async Task VerifyFormatterOutputOfALocalFunctionBehindItsLabelAndABlockCommentIsNotReported()
+    {
+        const string input = """
+                             internal class Container
+                             {
+                                 internal void Method()
+                                 {
+                                     L: /* c */ void Local<T>() where T : class
+                                     {
+                                     }
+
+                                     goto L;
+                                 }
+                             }
+                             """;
+        const string fixedData = """
+                                 internal class Container
+                                 {
+                                     internal void Method()
+                                     {
+                                         L: /* c */ void Local<T>()
+                                             where T : class
+                                         {
+                                         }
+
+                                         goto L;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyFormatter(input, fixedData);
+    }
+
+    /// <summary>
+    /// Verifies that the formatter moves the clause of a local function behind its own label, with a block comment in front of
+    /// that label, one level deeper than that line, and that neither the input nor the output is reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5110-006")]
+    [Requirement("FMT-BREAK-023")]
+    public async Task VerifyFormatterOutputOfALocalFunctionBehindItsLabelBehindABlockCommentIsNotReported()
+    {
+        const string input = """
+                             internal class Container
+                             {
+                                 internal void Method()
+                                 {
+                                     /* c */ L: void Local<T>() where T : class
+                                     {
+                                     }
+
+                                     goto L;
+                                 }
+                             }
+                             """;
+        const string fixedData = """
+                                 internal class Container
+                                 {
+                                     internal void Method()
+                                     {
+                                         /* c */ L: void Local<T>()
+                                             where T : class
+                                         {
+                                         }
+
+                                         goto L;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyFormatter(input, fixedData);
+    }
+
     #endregion // Tests
 }

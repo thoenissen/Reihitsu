@@ -1952,7 +1952,8 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzerTests : B
     /// <summary>
     /// Verifies the first example of RH5110-006: a class behind a comment that starts its line, a method behind a documentation
     /// comment, a method and an extension block behind the last line of a multi-line comment that the token in front owns, a
-    /// local function behind its label, and an extension block behind a comment are not reported
+    /// local function behind its label, an extension block behind a comment, and a method and an extension block behind a field
+    /// and a comment on their line are not reported
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -1980,6 +1981,10 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzerTests : B
 
                                         goto L;
                                     }
+
+                                    int _b; /* e */ void P<U>() where U : struct
+                                    {
+                                    }
                                 }
 
                                 static class E
@@ -1993,6 +1998,11 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzerTests : B
                                        y */ extension<T>(T[] values) where T : class
                                     {
                                         public int Count => values.Length;
+                                    }
+
+                                    static int _c; /* z */ extension<T>(T? value) where T : struct
+                                    {
+                                        public bool Has => value.HasValue;
                                     }
                                 }
                                 """;
@@ -2239,8 +2249,8 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzerTests : B
 
     /// <summary>
     /// Verifies the second example of RH5110-006: a comment behind the first token, a comment in front of a token that is not the
-    /// first, a field in front of the first token on its line, and a comment on the line above the first token do not stop the
-    /// report, and the fix lays out every declaration
+    /// first, a field directly in front of the first token on its line, also behind a comment earlier on that line, and a comment
+    /// on the line above the first token do not stop the report, and the fix lays out every declaration
     /// </summary>
     /// <param name="endOfLine">Line break of the source and the expected result</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -2266,6 +2276,10 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzerTests : B
                                     }
 
                                     int _a; void P<U>() {|RH5110:where|} U : struct
+                                    {
+                                    }
+
+                                    /* f */ int _b; void Q<U>() {|RH5110:where|} U : struct
                                     {
                                     }
                                 }
@@ -2298,6 +2312,12 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzerTests : B
 
                                      int _a;
                                      void P<U>()
+                                         where U : struct
+                                     {
+                                     }
+
+                                     /* f */ int _b;
+                                     void Q<U>()
                                          where U : struct
                                      {
                                      }
@@ -2879,41 +2899,6 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzerTests : B
     }
 
     /// <summary>
-    /// Verifies that a method behind a field and a block comment on its line is reported and fixed: a token in front of the
-    /// first token on its line stops nothing, also where a comment stands between them, and the method gets a line of its own
-    /// </summary>
-    /// <param name="endOfLine">Line break of the source and the expected result</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("RH5110-006")]
-    [Requirement("RH5110-003")]
-    [DataRow("\n", DisplayName = "LF")]
-    [DataRow("\r\n", DisplayName = "CRLF")]
-    public async Task VerifyMethodBehindAFieldAndABlockCommentOnItsLineIsReportedAndFixed(string endOfLine)
-    {
-        const string testCode = """
-                                internal class Container
-                                {
-                                    private int _a; /* c */ internal void Method<T>() {|RH5110:where|} T : class
-                                    {
-                                    }
-                                }
-                                """;
-        const string fixedCode = """
-                                 internal class Container
-                                 {
-                                     private int _a; /* c */
-                                     internal void Method<T>()
-                                         where T : class
-                                     {
-                                     }
-                                 }
-                                 """;
-
-        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
-    }
-
-    /// <summary>
     /// Verifies that an extension block behind a field on its line is reported and fixed, and the extension block gets a line
     /// of its own
     /// </summary>
@@ -2951,43 +2936,6 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzerTests : B
     }
 
     /// <summary>
-    /// Verifies that an extension block behind a field and a block comment on its line is reported and fixed, and the extension
-    /// block gets a line of its own
-    /// </summary>
-    /// <param name="endOfLine">Line break of the source and the expected result</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("RH5110-006")]
-    [Requirement("RH5110-003")]
-    [DataRow("\n", DisplayName = "LF")]
-    [DataRow("\r\n", DisplayName = "CRLF")]
-    public async Task VerifyExtensionBlockBehindAFieldAndABlockCommentOnItsLineIsReportedAndFixed(string endOfLine)
-    {
-        const string testCode = """
-                                static class E
-                                {
-                                    static int _b; /* c */ extension<T>(T value) {|RH5110:where|} T : class
-                                    {
-                                        public T Get => value;
-                                    }
-                                }
-                                """;
-        const string fixedCode = """
-                                 static class E
-                                 {
-                                     static int _b; /* c */
-                                     extension<T>(T value)
-                                         where T : class
-                                     {
-                                         public T Get => value;
-                                     }
-                                 }
-                                 """;
-
-        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
-    }
-
-    /// <summary>
     /// Verifies that a method behind a field on the last line of a multi-line comment is reported: the token in front of its
     /// first token ends on that line
     /// </summary>
@@ -3010,24 +2958,6 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzerTests : B
                                 """;
 
         await Verify(ConvertEndOfLine(testCode, endOfLine));
-    }
-
-    /// <summary>
-    /// Verifies that a method behind an opening brace and a block comment on its line is reported
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("RH5110-006")]
-    public async Task VerifyMethodBehindAnOpeningBraceAndABlockCommentOnItsLineIsReported()
-    {
-        const string testCode = """
-                                internal class Container { /* c */ internal void Method<T>() {|RH5110:where|} T : class
-                                    {
-                                    }
-                                }
-                                """;
-
-        await Verify(testCode);
     }
 
     /// <summary>
@@ -3126,6 +3056,483 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzerTests : B
                                  """;
 
         await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a method behind a field and a block comment on its line is not reported: comment text stands directly in
+    /// front of its first token, also where a token stands in front of that comment
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5110-006")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyMethodBehindAFieldAndABlockCommentOnItsLineIsNotReported(string endOfLine)
+    {
+        const string testData = """
+                                internal class Container
+                                {
+                                    private int _a; /* c */ internal void Method<T>() where T : class
+                                    {
+                                    }
+                                }
+                                """;
+
+        await Verify(ConvertEndOfLine(testData, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that a method behind a field and a block comment on its line is not reported for a clause that starts its own
+    /// line one level deeper than that line, and not four spaces right of the method's first token
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5110-006")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyMethodBehindAFieldAndABlockCommentOnItsLineIsNotReportedForAClauseOneLevelDeeperThanTheLine(string endOfLine)
+    {
+        const string testData = """
+                                internal class Container
+                                {
+                                    private int _a; /* c */ internal void Method<T>()
+                                        where T : class
+                                    {
+                                    }
+                                }
+                                """;
+
+        await Verify(ConvertEndOfLine(testData, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that a method behind a field and a documentation comment of the <c>/** */</c> form on its line is not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5110-006")]
+    public async Task VerifyMethodBehindAFieldAndADelimitedDocumentationCommentOnItsLineIsNotReported()
+    {
+        const string testData = """
+                                internal class Container
+                                {
+                                    private int _a; /** d */ internal void Method<T>() where T : class
+                                    {
+                                    }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that a class behind a field and a block comment on its line is not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5110-006")]
+    public async Task VerifyClassBehindAFieldAndABlockCommentOnItsLineIsNotReported()
+    {
+        const string testData = """
+                                internal class Container
+                                {
+                                    private int _a; /* c */ internal class Example<T> where T : class
+                                    {
+                                    }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that a struct behind a field and a block comment on its line is not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5110-006")]
+    public async Task VerifyStructBehindAFieldAndABlockCommentOnItsLineIsNotReported()
+    {
+        const string testData = """
+                                internal class Container
+                                {
+                                    private int _a; /* c */ internal struct ExampleStruct<T> where T : struct
+                                    {
+                                    }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that an interface behind a field and a block comment on its line is not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5110-006")]
+    public async Task VerifyInterfaceBehindAFieldAndABlockCommentOnItsLineIsNotReported()
+    {
+        const string testData = """
+                                internal class Container
+                                {
+                                    private int _a; /* c */ internal interface IExample<T> where T : class
+                                    {
+                                    }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that a record behind a field and a block comment on its line is not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5110-006")]
+    public async Task VerifyRecordBehindAFieldAndABlockCommentOnItsLineIsNotReported()
+    {
+        const string testData = """
+                                internal class Container
+                                {
+                                    private int _a; /* c */ internal record ExampleRecord<T>(T Value) where T : class;
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that a delegate behind a field and a block comment on its line is not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5110-006")]
+    public async Task VerifyDelegateBehindAFieldAndABlockCommentOnItsLineIsNotReported()
+    {
+        const string testData = """
+                                internal class Container
+                                {
+                                    private int _a; /* c */ internal delegate void ExampleDelegate<T>() where T : class;
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that a union behind a using directive and a block comment on its line is not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5110-006")]
+    public async Task VerifyUnionBehindAUsingDirectiveAndABlockCommentOnItsLineIsNotReported()
+    {
+        const string testData = """
+                                using System; /* c */ union U<T>(T, string) where T : class;
+                                """;
+
+        var unionSupport = await UnionSupport.GetReferenceAsync();
+
+        await Verify(testData, test => test.TestState.AdditionalReferences.Add(unionSupport));
+    }
+
+    /// <summary>
+    /// Verifies that an extension block behind a field and a block comment on its line is not reported
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5110-006")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyExtensionBlockBehindAFieldAndABlockCommentOnItsLineIsNotReported(string endOfLine)
+    {
+        const string testData = """
+                                static class E
+                                {
+                                    static int _b; /* c */ extension<T>(T value) where T : class
+                                    {
+                                        public T Get => value;
+                                    }
+                                }
+                                """;
+
+        await Verify(ConvertEndOfLine(testData, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that a local function behind a statement and a block comment on its line is not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5110-006")]
+    public async Task VerifyLocalFunctionBehindAStatementAndABlockCommentOnItsLineIsNotReported()
+    {
+        const string testData = """
+                                internal class Container
+                                {
+                                    internal int Method()
+                                    {
+                                        var value = 1; /* c */ void Local<T>() where T : class
+                                        {
+                                        }
+
+                                        return value;
+                                    }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that a method behind an opening brace and a block comment on its line is not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5110-006")]
+    public async Task VerifyMethodBehindAnOpeningBraceAndABlockCommentOnItsLineIsNotReported()
+    {
+        const string testData = """
+                                internal class Container { /* c */ internal void Method<T>() where T : class
+                                    {
+                                    }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that an extension block behind an opening brace and a block comment on its line is not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5110-006")]
+    public async Task VerifyExtensionBlockBehindAnOpeningBraceAndABlockCommentOnItsLineIsNotReported()
+    {
+        const string testData = """
+                                static class E { /* c */ extension<T>(T value) where T : class
+                                    {
+                                        public T Get => value;
+                                    }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that a local function behind a <c>case</c> label and a block comment on its line is not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5110-006")]
+    public async Task VerifyLocalFunctionBehindACaseLabelAndABlockCommentOnItsLineIsNotReported()
+    {
+        const string testData = """
+                                internal class Container
+                                {
+                                    internal void Method(int value)
+                                    {
+                                        switch (value)
+                                        {
+                                            case 1: /* c */ void Local<T>() where T : class
+                                                {
+                                                }
+
+                                                break;
+                                        }
+                                    }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that a local function behind its own label and a block comment on its line is not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5110-006")]
+    public async Task VerifyLocalFunctionBehindItsLabelAndABlockCommentOnItsLineIsNotReported()
+    {
+        const string testData = """
+                                internal class Container
+                                {
+                                    internal void Method()
+                                    {
+                                        L: /* c */ void Local<T>() where T : class
+                                        {
+                                        }
+
+                                        goto L;
+                                    }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that a local function behind its own label is not reported where a block comment stands in front of that label
+    /// on the same line
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5110-006")]
+    public async Task VerifyLocalFunctionBehindItsLabelBehindABlockCommentOnItsLineIsNotReported()
+    {
+        const string testData = """
+                                internal class Container
+                                {
+                                    internal void Method()
+                                    {
+                                        /* c */ L: void Local<T>() where T : class
+                                        {
+                                        }
+
+                                        goto L;
+                                    }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that an extension block behind a field is reported and fixed where a block comment stands in front of that field
+    /// on the same line: a token stands directly in front of <c>extension</c>, and the extension block gets a line of its own
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5110-006")]
+    [Requirement("RH5110-003")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyExtensionBlockBehindAFieldBehindABlockCommentOnItsLineIsReportedAndFixed(string endOfLine)
+    {
+        const string testCode = """
+                                static class E
+                                {
+                                    /* f */ static int _b; extension<T>(T value) {|RH5110:where|} T : class
+                                    {
+                                        public T Get => value;
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 static class E
+                                 {
+                                     /* f */ static int _b;
+                                     extension<T>(T value)
+                                         where T : class
+                                     {
+                                         public T Get => value;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a local function behind a statement is reported where a block comment stands in front of that statement on
+    /// the same line
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5110-006")]
+    public async Task VerifyLocalFunctionBehindAStatementBehindABlockCommentOnItsLineIsReported()
+    {
+        const string testCode = """
+                                internal class Container
+                                {
+                                    internal int Method()
+                                    {
+                                        /* c */ var value = 1; void Local<T>() {|RH5110:where|} T : class
+                                        {
+                                        }
+
+                                        return value;
+                                    }
+                                }
+                                """;
+
+        await Verify(testCode);
+    }
+
+    /// <summary>
+    /// Verifies that a method behind an opening brace is reported where a block comment stands in front of that brace on the same
+    /// line
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5110-006")]
+    public async Task VerifyMethodBehindAnOpeningBraceBehindABlockCommentOnItsLineIsReported()
+    {
+        const string testCode = """
+                                internal class Container /* c */ { internal void Method<T>() {|RH5110:where|} T : class
+                                    {
+                                    }
+                                }
+                                """;
+
+        await Verify(testCode);
+    }
+
+    /// <summary>
+    /// Verifies that an extension block behind an opening brace on its line is reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5110-006")]
+    public async Task VerifyExtensionBlockBehindAnOpeningBraceOnItsLineIsReported()
+    {
+        const string testCode = """
+                                static class E { extension<T>(T value) {|RH5110:where|} T : class
+                                    {
+                                        public T Get => value;
+                                    }
+                                }
+                                """;
+
+        await Verify(testCode);
+    }
+
+    /// <summary>
+    /// Verifies that a local function behind a <c>case</c> label is reported where a block comment stands in front of that label
+    /// on the same line
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5110-006")]
+    public async Task VerifyLocalFunctionBehindACaseLabelBehindABlockCommentOnItsLineIsReported()
+    {
+        const string testCode = """
+                                internal class Container
+                                {
+                                    internal void Method(int value)
+                                    {
+                                        switch (value)
+                                        {
+                                            /* c */ case 1: void Local<T>() {|RH5110:where|} T : class
+                                                {
+                                                }
+
+                                                break;
+                                        }
+                                    }
+                                }
+                                """;
+
+        await Verify(testCode);
     }
 
     #endregion // Tests
