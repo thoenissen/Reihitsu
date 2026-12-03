@@ -87,4 +87,5 @@ None. All comments on both issues carry the agent footer and are proposals. Summ
 - Repair round 3: spec author 29 → cleaner 30 → spec checker 31 → auditor 32 (repair only)
 - Spec author 29 done (b234529)
 - Cleaner 30 clean (eae042a)
-- Next step: spec checker 31, then auditor 32
+- Spec checker 31 consistent (975fe2c); text-only proof vs 2114feb PASS
+- Next step: auditor 32 (round 3 only)
