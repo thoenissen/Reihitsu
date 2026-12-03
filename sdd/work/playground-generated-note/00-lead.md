@@ -21,6 +21,8 @@
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Spec author | The issue asks for the wording to live in the resources; the Playground has no resource file | Keep the text as a literal next to the other Playground messages, stated in the spec | The Playground's other three messages follow this pattern; adding a resource file only for one message adds machinery | Where the text is stored is internal; the text itself is an output question | b97fd32 |
+| 2 | Spec author | Requirement ID and placement | PLAY-015, after PLAY-014 | Next free ID; IDs are internal | Spec structure is internal | b97fd32 |
 
 ## Follow-up candidates
 
@@ -29,5 +31,5 @@
 ## State
 
 - Audited SHA: —
-- Last step finished: claim, lane claimed.
-- Next step: spec author.
+- Last step finished: spec author (01, change doc written, Draft).
+- Next step: skeptic; then output questions batch (change doc's visible output changes 1-4).
