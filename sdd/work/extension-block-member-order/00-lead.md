@@ -48,4 +48,5 @@
 - Test correction done: 07-test-implementer.md (08c8d50). 38/38 extension-block tests pass.
 - Cleaner done: 08-cleaner.md (b2bb0a6), 0 warnings, text-only proof PASS for the comment.
 - Spec checker done: 09-spec-checker.md (f45e0b0), consistent, no findings. Branch not behind origin/main; Release build green.
-- Next step: auditor (10).
+- Auditor done: 10-auditor.md (2f46ea0). **Audited SHA: 13812b0.** Verdict pass, text cleanup: one comment finding (union missing from `GetOwningTypeDeclaration` summary).
+- Next step: cleaner (11) fixes the comment; prove with verify-text-only --base 13812b0; then validator (12), publish.
