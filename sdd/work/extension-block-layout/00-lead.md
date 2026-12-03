@@ -42,6 +42,7 @@ None. All comments on both issues carry the agent footer and are proposals. Summ
 | 18 | Implementer 24 | `VerifyFormattedClassBehindTheLastLineOfAMultiLineCommentIsNotReported` expects an empty class kept braced | Test is wrong; route to test implementer 25 to keep the test's purpose with an input FMT-STRUCT-017 does not rewrite | Unchanged FMT-STRUCT-017 decides the output | An unchanged requirement decides the output | – |
 | 19 | Auditor 28 | Finding 4: RH5110-006 claims SHARED-FIX-007 for every token in front other than the own label; the fix keeps the declaration on its line behind a statement, a using directive, a file-scoped namespace header, `{`, `case`/`default` | Repair round 3 (text): spec author restates the bullet so SHARED-FIX-007 is claimed only where the token in front ends a member, and records the in-place fix result for the other tokens as a decision. Decision 17 extends to the whole class: kept as today, dropped as a follow-up | Rare input class (a declaration sharing its line with a non-member token violates other layout rules); fix converges, no loop; method/statement cells unchanged from main | Nothing visible changes; spec now states existing behavior | – |
 | 20 | Auditor 28 | Finding 5: `TryGetCommentDecision` summary does not name the `EndsLine` exclusion | Repair round 3: cleaner fixes the summary, text-only proof | Comment only | Comment only | – |
+| 21 | Spec author 29 | SHARED-FIX-007 claim also needs "the line begins with a member of the same list" | Accepted; no new tests (no example added; the decision records existing behavior) | Without it the claim is false again (`class O { private int _a; void M<T>()`, top-level `var x = 1; int F<T>()`) | Spec wording of existing behavior | b234529 |
 
 ## Follow-up candidates
 
@@ -84,4 +85,5 @@ None. All comments on both issues carry the agent footer and are proposals. Summ
 - Spec checker 27 consistent (dd7bf32); Release build green
 - Auditor 28 (0589720): #1785 pass; #1636 findings 4 (spec, medium) and 5 (comment, low); 1–3 closed
 - Repair round 3: spec author 29 → cleaner 30 → spec checker 31 → auditor 32 (repair only)
-- Next step: spec author 29
+- Spec author 29 done (b234529)
+- Next step: cleaner 30 (finding 5)
