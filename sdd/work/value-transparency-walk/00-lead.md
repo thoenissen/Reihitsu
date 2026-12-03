@@ -32,4 +32,5 @@
 - Last step finished: skeptic (01-skeptic.md, verdict proceed narrower; architecture finding = the run itself).
 - Output question 1 answered (B).
 - Test implementer done (02, reproduced: 7 failing RH2006/RH2007 tests).
-- Next: implementer.
+- Implementer done (03, tests pass; new ValueTransparencyUtilities in Analyzer.Core; net -87 lines).
+- Next: cleaner.
