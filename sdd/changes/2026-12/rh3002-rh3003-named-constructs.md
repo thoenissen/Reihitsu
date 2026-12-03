@@ -2,17 +2,19 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | RH3002-001, RH3002-002, RH3002-006, RH3003-001, RH3003-002 |
+| Affected requirements | RH3002-001, RH3002-002, RH3002-006, RH3002-011 (new), RH3002-012 (new), RH3003-001, RH3003-002 |
 
 ## What
 
 RH3002 reports unnecessary parentheses in more positions, and RH3003 reports `""` in the `when` clause of a `case` label.
 
-- **RH3002-001** — a pair around a whole expression is reported also in these positions: an attribute argument; the condition of an `if`, `while`, `do`, or `for` statement; the expression of a `switch`, `lock`, or `yield return` statement; the collection after `in` of a `foreach` statement; the expression body of a lambda; the expression of a switch-expression arm; and the condition of the `when` clause of a switch-expression arm, a `case` label, or a `catch` clause. The expression of an interpolation, a branch of a conditional expression, and an initializer element stay unreported, now stated.
-- **RH3002-002** — the content check that today decides a pair in front of `.`, `(`, `[`, and after `await` now also decides a pair that is the receiver of a conditional access (`?.`, `?[]`), either operand of a binary operator, the left operand of `is` or `as`, or the operand of a prefix `!`, `-`, `+`, `~`, `++`, or `--`. The contents it accepts gain `typeof(…)`, `default(…)`, `sizeof(…)`, `checked(…)`, `unchecked(…)`, an interpolated string, and an anonymous object creation, in every one of these positions. A pair around any other content still stays, and the operand of a cast is none of these positions.
+- **RH3002-001** — a pair around a whole expression is reported also in these positions: an attribute argument, positional or named; the condition of an `if`, `while`, `do`, or `for` statement; the expression of a `switch`, `lock`, or `yield return` statement; the collection after `in` of a `foreach` statement, its deconstructing form and `await foreach` included; the expression body of a lambda; the expression of a switch-expression arm; and the condition of the `when` clause of a switch-expression arm, a `case` label, or a `catch` clause. The expression of an interpolation, a branch of a conditional expression, and an initializer element stay unreported, now stated. Every other whole-expression position stays unspecified, and the requirement says so.
+- **RH3002-002** — the content check that today decides a pair in front of `.`, `(`, `[`, and after `await` now also decides a pair that is the receiver of a conditional access (`?.`, `?[]`), either operand of a binary operator, the left operand of `is` (whatever pattern follows) or `as`, or the operand of a prefix `!`, `-`, `+`, `~`, `++`, or `--`. The contents it accepts gain `typeof(…)`, `default(…)`, `sizeof(…)`, `checked(…)`, `unchecked(…)`, an interpolated string, and an anonymous object creation, in every one of these positions, the operand of `await` included. A pair around any other content still stays, and the operand of a cast is none of these positions. Every other operator position stays unspecified, and the requirement says so.
 - **RH3002-006** — the rule of nested pairs applies to the new operand positions as it applies to receivers: around a cast, the innermost pair stays; around content that needs a pair, the outermost stays.
+- **RH3002-011** (new) — in the condition of an `#if` or `#elif` directive, a pair that is an operand of `!`, `&&`, `||`, `==`, or `!=` is reported as in code, and no fix is offered there; the pair around the directive's whole condition, `#if (DEBUG)`, stays unreported. Today only a pair directly inside another pair is reported there.
+- **RH3002-012** (new) — the pair around the literal 2147483648 without a suffix, as the operand of a prefix `-`, is not reported, because removing it changes the literal's type.
 - **RH3003-001, RH3003-002** — a literal in the `when` clause of a `case` label is reported, as in the `when` clause of a switch-expression arm or a `catch` clause. Only the label's value or pattern stays exempt, and a constant pattern inside the `when` clause stays exempt as every constant pattern does.
 
 The code fixes do not change: RH3002's fix removes every newly reported pair as it removes the others (RH3002-008, RH3002-009), and RH3003's fix writes `string.Empty` (RH3003-004). The rule pages do not change; see *Decisions*.
@@ -34,6 +36,7 @@ Input:
 ```csharp
 using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 
 class C
 {
@@ -42,7 +45,19 @@ class C
     {
     }
 
-    IEnumerable<int> M(bool c, int a, object o, int[] xs)
+    [Obsolete(("x"), error: (false), DiagnosticId = ("D"))]
+    void B()
+    {
+    }
+
+    async Task N(IAsyncEnumerable<int> ys)
+    {
+        await foreach (var y in (ys))
+        {
+        }
+    }
+
+    IEnumerable<int> M(bool c, int a, object o, int[] xs, (int, int)[] ps)
     {
         if ((c))
         {
@@ -75,6 +90,10 @@ class C
         {
         }
 
+        foreach (var (p, q) in (ps))
+        {
+        }
+
         try
         {
         }
@@ -101,6 +120,7 @@ After:
 ```csharp
 using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 
 class C
 {
@@ -109,7 +129,19 @@ class C
     {
     }
 
-    IEnumerable<int> M(bool c, int a, object o, int[] xs)
+    [Obsolete({|RH3002:("x")|}, error: {|RH3002:(false)|}, DiagnosticId = {|RH3002:("D")|})]
+    void B()
+    {
+    }
+
+    async Task N(IAsyncEnumerable<int> ys)
+    {
+        await foreach (var y in {|RH3002:(ys)|})
+        {
+        }
+    }
+
+    IEnumerable<int> M(bool c, int a, object o, int[] xs, (int, int)[] ps)
     {
         if ({|RH3002:(c)|})
         {
@@ -142,6 +174,10 @@ class C
         {
         }
 
+        foreach (var (p, q) in {|RH3002:(ps)|})
+        {
+        }
+
         try
         {
         }
@@ -166,6 +202,7 @@ After the code fix:
 ```csharp
 using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 
 class C
 {
@@ -174,7 +211,19 @@ class C
     {
     }
 
-    IEnumerable<int> M(bool c, int a, object o, int[] xs)
+    [Obsolete("x", error: false, DiagnosticId = "D")]
+    void B()
+    {
+    }
+
+    async Task N(IAsyncEnumerable<int> ys)
+    {
+        await foreach (var y in ys)
+        {
+        }
+    }
+
+    IEnumerable<int> M(bool c, int a, object o, int[] xs, (int, int)[] ps)
     {
         if (c)
         {
@@ -204,6 +253,10 @@ class C
         }
 
         foreach (var x in xs)
+        {
+        }
+
+        foreach (var (p, q) in ps)
         {
         }
 
@@ -243,6 +296,8 @@ class C
         var x6 = (o) as string;
         var x7 = (o) is string;
         var x8 = (o) is null;
+        var x13 = (o) is string t;
+        var x14 = (o) is not null;
         var x9 = !(c);
         var x10 = -(a);
         var x11 = +(a);
@@ -273,6 +328,8 @@ class C
         var x6 = {|RH3002:(o)|} as string;
         var x7 = {|RH3002:(o)|} is string;
         var x8 = {|RH3002:(o)|} is null;
+        var x13 = {|RH3002:(o)|} is string t;
+        var x14 = {|RH3002:(o)|} is not null;
         var x9 = !{|RH3002:(c)|};
         var x10 = -{|RH3002:(a)|};
         var x11 = +{|RH3002:(a)|};
@@ -301,6 +358,8 @@ class C
         var x6 = o as string;
         var x7 = o is string;
         var x8 = o is null;
+        var x13 = o is string t;
+        var x14 = o is not null;
         var x9 = !c;
         var x10 = -a;
         var x11 = +a;
@@ -314,16 +373,16 @@ class C
 }
 ```
 
-*Pending the maintainer's answer:* `x5` (an operand around `sizeof(…)`, one of the contents added for receivers), and `x6` to `x8` (the left operand of `as` and `is`).
-
-### RH3002 — a receiver around a further primary expression, and the receiver of a conditional access
+### RH3002 — a receiver around a further primary expression, the receiver of a conditional access, and the operand of `await`
 
 Input:
 
 ```csharp
+using System.Threading.Tasks;
+
 class C
 {
-    void M<T>(int a, string s)
+    async Task M<T>(int a, string s, int[] xs)
     {
         var r1 = (typeof(int)).Name;
         var r2 = (default(T))?.ToString();
@@ -337,6 +396,9 @@ class C
         var r10 = (a++).ToString();
         var r11 = (new int[1]).Length;
         var r12 = (s?.Length).ToString();
+        var r13 = (s?.Length)?.ToString();
+        var r14 = (xs)?[0];
+        await (default(ValueTask));
     }
 }
 ```
@@ -346,9 +408,11 @@ Before: not reported.
 After:
 
 ```csharp
+using System.Threading.Tasks;
+
 class C
 {
-    void M<T>(int a, string s)
+    async Task M<T>(int a, string s, int[] xs)
     {
         var r1 = {|RH3002:(typeof(int))|}.Name;
         var r2 = {|RH3002:(default(T))|}?.ToString();
@@ -362,6 +426,9 @@ class C
         var r10 = (a++).ToString();
         var r11 = (new int[1]).Length;
         var r12 = (s?.Length).ToString();
+        var r13 = (s?.Length)?.ToString();
+        var r14 = {|RH3002:(xs)|}?[0];
+        await {|RH3002:(default(ValueTask))|};
     }
 }
 ```
@@ -369,9 +436,11 @@ class C
 After the code fix:
 
 ```csharp
+using System.Threading.Tasks;
+
 class C
 {
-    void M<T>(int a, string s)
+    async Task M<T>(int a, string s, int[] xs)
     {
         var r1 = typeof(int).Name;
         var r2 = default(T)?.ToString();
@@ -385,11 +454,12 @@ class C
         var r10 = (a++).ToString();
         var r11 = (new int[1]).Length;
         var r12 = (s?.Length).ToString();
+        var r13 = (s?.Length)?.ToString();
+        var r14 = xs?[0];
+        await default(ValueTask);
     }
 }
 ```
-
-*Pending the maintainer's answer:* `r8` (the receiver of a conditional access around a name).
 
 ### RH3002 — nested pairs around a cast as an operand
 
@@ -489,6 +559,121 @@ class C
 }
 ```
 
+### RH3002 — the condition of a preprocessor directive
+
+Input:
+
+```csharp
+#if !(DEBUG)
+#endif
+#if (DEBUG) && (TRACE)
+#endif
+#if ((DEBUG))
+#endif
+#if (DEBUG)
+#elif (TRACE) || (RELEASE)
+#endif
+#if !(DEBUG && TRACE)
+#endif
+class C
+{
+}
+```
+
+Before: only the inner pair of `((DEBUG))` is reported, and no code fix is offered.
+
+After, without `DEBUG` defined; no code fix is offered for any of them:
+
+```csharp
+#if !{|RH3002:(DEBUG)|}
+#endif
+#if {|RH3002:(DEBUG)|} && {|RH3002:(TRACE)|}
+#endif
+#if ({|RH3002:(DEBUG)|})
+#endif
+#if (DEBUG)
+#elif {|RH3002:(TRACE)|} || {|RH3002:(RELEASE)|}
+#endif
+#if !(DEBUG && TRACE)
+#endif
+class C
+{
+}
+```
+
+### RH3002 — the negated literal 2147483648
+
+Input:
+
+```csharp
+class C
+{
+    static string N(int x) => "int";
+
+    static string N(long x) => "long";
+
+    void M(int a)
+    {
+        var v = -(2147483648);
+        var h = -(0x80000000);
+        var n = N(-(2147483648));
+        var d = -(-(2147483648));
+        var w = -((2147483648));
+        var l = -(2147483648L);
+        var k = -(1);
+        var r = a - (2147483648);
+    }
+}
+```
+
+Before: only the inner pair of `-((2147483648))` is reported.
+
+After:
+
+```csharp
+class C
+{
+    static string N(int x) => "int";
+
+    static string N(long x) => "long";
+
+    void M(int a)
+    {
+        var v = -(2147483648);
+        var h = -(0x80000000);
+        var n = N(-(2147483648));
+        var d = -(-(2147483648));
+        var w = -({|RH3002:(2147483648)|});
+        var l = -{|RH3002:(2147483648L)|};
+        var k = -{|RH3002:(1)|};
+        var r = a - {|RH3002:(2147483648)|};
+    }
+}
+```
+
+After the code fix:
+
+```csharp
+class C
+{
+    static string N(int x) => "int";
+
+    static string N(long x) => "long";
+
+    void M(int a)
+    {
+        var v = -(2147483648);
+        var h = -(0x80000000);
+        var n = N(-(2147483648));
+        var d = -(-(2147483648));
+        var w = -(2147483648);
+        var l = -2147483648L;
+        var k = -1;
+        var r = a - 2147483648;
+    }
+}
+```
+
 ### Rule pages
 
 None change.
@@ -507,9 +692,26 @@ The maintainer answered the three shape questions as recommended:
 
 The maintainer answered as recommended: RH3003 reports `""` in the `when` clause of a `case` label, and only the label's value or pattern stays exempt. The exemption exists for positions that need a constant, and no `when` clause needs one.
 
+### Operands, `as` and `is`, conditional access, and directive conditions (maintainer, batch 2)
+
+The maintainer answered the four further questions as recommended:
+
+1. Operands, and the operand of `await`, are reported around the same contents as receivers, the contents batch 1 added included: `a * (sizeof(int))`, `"a" + ($"b{a}")`, `(typeof(int)) == t`, and `await (default(ValueTask))` are reported.
+2. The left operand of `as` and `is` is reported like any other operand, whatever follows `is`: `(o) as string`, `(o) is string`, `(o) is null`, and `(o) is string t` are reported.
+3. The receiver of `?.` and `?[]` is reported around the same contents as the receiver of `.` and `[]`: `(s)?.Length`, `(xs)?[0]`, and `(default(T))?.ToString()` are reported, and `(s?.Length)?.ToString()` stays, because its content is itself a conditional access.
+4. In the condition of a directive, an operand pair is reported as in code, with no fix offered, as for `#if ((DEBUG))` today; the pair around the directive's whole condition, `#if (DEBUG)`, stays unreported (RH3002-011).
+
+### The negated literal 2147483648 (RH3002-012)
+
+`-(2147483648)` is a `long`, and `-2147483648` an `int`: C# gives the literal 2147483648 without a suffix the `int` meaning only directly behind a unary minus. Removing the pair changes the value's type, can pick another overload, and turns `-(-(2147483648))` into code that does not compile. RH3002 names parentheses that change neither meaning nor parsing, so these are not reported; this follows from the rule's own definition, which is unchanged. The exception is drawn by its cause, the literal's value without a suffix in any notation, so `-(1)`, `-(2147483648L)`, and `a - (2147483648)` are reported. Reporting the pair but withholding its fix was rejected: the diagnostic would ask for a removal that changes the code.
+
+### Coverage of the positions
+
+Both lists of positions are complete for what they decide, and each requirement says that every other position stays unspecified, naming examples: for whole expressions, the `using` resource, the content of `checked(…)` and `unchecked(…)`, query clauses, collection-expression elements, array sizes, `goto case`, and the value of an anonymous-object member; for operators, the prefix `&`, `*`, and `^`, a postfix operand, a range, the condition of `?:`, and the expression in front of `switch` and `with`. They are not reported today and stay so in this change.
+
 ### One content check for receivers and operands
 
-The operand positions are written into RH3002-002 rather than into a requirement of their own: they use the same content check for the same reason — a primary expression binds as tightly as anything next to it — and one list of contents keeps receivers and operands from drifting apart. The `await` operand, already decided by that check, gains the added contents with it (pending the maintainer's answer together with `x5` below).
+The operand positions are written into RH3002-002 rather than into a requirement of their own: they use the same content check for the same reason — a primary expression binds as tightly as anything next to it — and one list of contents keeps receivers and operands from drifting apart. The `await` operand, already decided by that check, gains the added contents with it.
 
 ### RH3001 and RH3002 on a negated pair
 
@@ -526,3 +728,7 @@ Both rule pages already describe the rules in general terms that cover the new c
 - **Only `typeof(…)` among the added receiver contents** — rejected by the maintainer's answer: each added form is closed by its own delimiters, as `nameof(…)` and `new C()` are.
 - **Exempt only the issue's `case var x when x == ""` shape in RH3003** — rejected: the exemption follows whether a constant is required, and that is a property of the position, not of the label's shape.
 - **A separate requirement for operands** — rejected: it would restate RH3002-002's content list and its reason.
+- **Operands and the `await` operand around the batch-1 contents only**, **`as` and `is` left unreported**, **no receiver of `?.` or `?[]` reported** — rejected by the maintainer's answers to batch 2: one list of contents for one reason, and `(o) is null` and `(s)?.Length` group nothing.
+- **Nothing new reported in a directive's condition** — rejected by the maintainer's answer: the rule already reports `#if ((DEBUG))`, and an operand pair there is as redundant as in code.
+- **Report `-(2147483648)` and withhold the fix** — rejected: the parentheses change the literal's type, so a diagnostic asking for their removal would be wrong.
+- **Leave every numeric literal under a unary `-` unreported** — rejected: it would keep `-(1)` unreported to cover one value.
