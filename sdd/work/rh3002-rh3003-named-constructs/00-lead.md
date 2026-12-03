@@ -68,4 +68,5 @@ Batch 3 (from 05-test-implementer.md, blocked tests): maintainer answered A - `(
 - Test implementer 05 (c37d09d, 17387b3): tests written; 47 new tests fail as intended. Output question (escalation 1, blocks 11 AmbiguousShape tests): `(7)` in `M((G < A), (B > (7)))` - asked at once as batch 3. Answered A.
 - Spec author 06 (d9ac7cc) and test implementer 07 (409a234) done: 11 tests updated, new class GenericReadingTests (RH2111 size split).
 - Implementer 08 (eafcf28): code done, 406/412; 6 runs disputed (decision 8).
-- Next: test implementer fix (09), then cleaner.
+- Test implementer 09 (10da5b6): new helper VerifyEachCodeFixWithEndOfLine; 412/412 RH3002/RH3003 pass.
+- Next: cleaner.
