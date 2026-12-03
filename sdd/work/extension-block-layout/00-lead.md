@@ -78,4 +78,5 @@ None. All comments on both issues carry the agent footer and are proposals. Summ
 - Test implementer 23 done (0ce1e62; 51 fail as intended)
 - Implementer 24 done (1da9d86; all pass but one disputed test)
 - Test implementer 25 done (f4d4294, 189/189)
-- Next step: cleaner 26 (+ auditor 19 finding 3)
+- Cleaner 26 clean (63eae45; finding 3 repaired, text-only proof PASS)
+- Next step: spec checker 27, then auditor 28
