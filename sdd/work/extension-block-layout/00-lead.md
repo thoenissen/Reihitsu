@@ -44,6 +44,7 @@ None. All comments on both issues carry the agent footer and are proposals. Summ
 | 20 | Auditor 28 | Finding 5: `TryGetCommentDecision` summary does not name the `EndsLine` exclusion | Repair round 3: cleaner fixes the summary, text-only proof | Comment only | Comment only | – |
 | 21 | Spec author 29 | SHARED-FIX-007 claim also needs "the line begins with a member of the same list" | Accepted; no new tests (no example added; the decision records existing behavior) | Without it the claim is false again (`class O { private int _a; void M<T>()`, top-level `var x = 1; int F<T>()`) | Spec wording of existing behavior | b234529 |
 | 22 | Auditor 32 | Finding 6 repeats 4: RH5110-006 restates the shared-line split rule (owned by `BlankLineCodeFixUtilities.FormatMemberOnLinesOfItsOwnAsync`, stated in RH3202-002 / RH5417-003) as token lists, which drift — architecture finding | Remove the restatement: RH5110-006 states only RH5110's own condition and, for the fix result on the reported side, references the requirement(s) that already state the split, with no token lists; change doc's Decisions paragraph and the *Why* follow. Routed spec author 33 → spec checker 34 → auditor 35; text only; not a repair round | One statement of a rule (`findings.md`, *Architecture findings*); a reference cannot drift | Spec text only; no compiled change | – |
+| 23 | Spec author 33 | Keep the RH5110-specific sentence that applies the cited rule to any member list and counts a top-level statement as a member of the file's list | Kept | It names a list, not token kinds, and without it the citation leaves the top-level cells unstated | Spec text | d10c3eb |
 
 ## Follow-up candidates
 
@@ -90,4 +91,5 @@ None. All comments on both issues carry the agent footer and are proposals. Summ
 - Cleaner 30 clean (eae042a)
 - Spec checker 31 consistent (975fe2c); text-only proof vs 2114feb PASS
 - Auditor 32 (d176143): 1–5 closed; #6 repeats #4 → architecture finding (decision 22)
-- Next step: spec author 33 → spec checker 34 → auditor 35
+- Spec author 33 done (d10c3eb)
+- Next step: spec checker 34 → auditor 35
