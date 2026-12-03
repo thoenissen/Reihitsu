@@ -26,7 +26,7 @@
 | 2 | skeptic | Define an extension block's top-level regions by restating the rule in SHARED-ORDER-004, or by reference to SHARED-TYPEREGION-006? | By reference to SHARED-TYPEREGION-006, block in place of the type, without widening TYPEREGION-006 for the region rules (03-skeptic.md, internal choice 1) | One rule stated once (findings.md); the restatement decided rare shapes the type definition leaves open | Spec wording only; same outputs for the cases shown | bbc94f2 |
 | 3 | skeptic | State that a region between a block's members belongs to the block, not the containing type? | Yes, one sentence in SHARED-ORDER-004 (03-skeptic.md, internal choice 2) | Closes a spec gap; matches what Core already does | Code already behaves so; nothing changes | bbc94f2 |
 | 4 | skeptic | Stale doc comment of `RegionDirectiveUtilities.GetOwningTypeDeclaration` (FC-031)? | Adjacent fix, comment-only, routed to the cleaner, proven with verify-text-only | Small, in a component the run depends on; no behavior change | Comment only | — |
-| 5 | implementer | Test `StaticMethodInTheSameRegionOfTheExtensionBlockIsReportedAndFixed` expects a fix across a `#region` line in the crossed span | The test is wrong; routed to the test implementer to re-derive it against SHARED-ORDER-003/004 | SHARED-ORDER-003/004 (unchanged in this respect) withhold the fix when the crossed span holds a region directive whose partner lies outside; the class form gets no fix on `main` (06-implementer.md) | An unchanged requirement decides the output, and the maintainer's answers say "as in a class" | — |
+| 5 | implementer | Test `StaticMethodInTheSameRegionOfTheExtensionBlockIsReportedAndFixed` expects a fix across a `#region` line in the crossed span | The test is wrong; routed to the test implementer to re-derive it against SHARED-ORDER-003/004 | SHARED-ORDER-003/004 (unchanged in this respect) withhold the fix when the crossed span holds a region directive whose partner lies outside; the class form gets no fix on `main` (06-implementer.md) | An unchanged requirement decides the output, and the maintainer's answers say "as in a class" | 08c8d50 |
 
 ## Follow-up candidates
 
@@ -45,4 +45,5 @@
 - Spec author amendment done: 04-spec-author.md (bbc94f2), change doc Accepted. Decisions 2, 3 carried out (commit bbc94f2).
 - Test implementer done: 05-test-implementer.md (fa4af7a tests, f7ef602 handover). 23 failing as expected, 14 passing; architecture tests green.
 - Implementer done: 06-implementer.md (e8703c1 production, 93210b3 handover). Verdict test disputed (decision 5).
-- Next step: test implementer correction (07), then cleaner (with decision 4 comment fix).
+- Test correction done: 07-test-implementer.md (08c8d50). 38/38 extension-block tests pass.
+- Next step: cleaner (08, with decision 4 comment fix), then spec checker (09).
