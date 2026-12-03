@@ -1,5 +1,7 @@
 ﻿using System.Threading.Tasks;
 
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using Reihitsu.Analyzer.CodeFixes.Rules.Clarity;
@@ -639,7 +641,7 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesTypeArgumentListJoin
     }
 
     /// <summary>
-    /// Verifying the specification example of pairs that a less-than and a later greater-than operator of the same range could
+    /// Verifying the specification example of pairs that a less-than and a later greater-than operator of the same span could
     /// join into a type argument list is not reported
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -649,6 +651,8 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesTypeArgumentListJoin
     {
         const string testCode = """
                                 using System;
+                                using System.Collections.Generic;
+                                using System.Linq;
 
                                 class A : Attribute
                                 {
@@ -666,6 +670,13 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesTypeArgumentListJoin
                                     public static T operator <(T l, Index r) => l;
 
                                     public static T operator >(T l, Index r) => l;
+                                }
+
+                                class I
+                                {
+                                    public static int operator <(I l, I r) => 0;
+
+                                    public static int operator >(I l, I r) => 0;
                                 }
 
                                 class C
@@ -694,8 +705,16 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesTypeArgumentListJoin
                                     {
                                     }
 
+                                    void K(bool[] x)
+                                    {
+                                    }
+
+                                    void L(Func<int, bool> f, bool y)
+                                    {
+                                    }
+
                                     [A(G < (X), (B) > (Y + 1))]
-                                    void M(string s, T u, T v, T w)
+                                    void M(string s, T u, T v, T w, I p, I q, I r, I? z, bool[] bs, int[] xs)
                                     {
                                         F(a < (b), (c) > (d + 1));
                                         F((a) < b, (c) > (d + 1));
@@ -707,6 +726,15 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesTypeArgumentListJoin
                                         F(a < (s).Length, (s).Length > (d + 1));
                                         F((a < b), (c) > (d + 1));
                                         F(a < (b), (c > (d + 1)));
+                                        bool[] k1 = [a < (b), (c) > (d + 1)];
+                                        K([a < (b), (c) > (d + 1)]);
+                                        bool[] k2 = [.. bs, a < (b), (c) > (d + 1)];
+                                        bool[] k3 = [(a) < b, (c) > (d + 1)];
+                                        bool[] k4 = [a < (s).Length, (s).Length > (d + 1)];
+                                        var o = from i in xs orderby a < (b), (c) > (d + 1) select i;
+                                        var g = new int[p < (q), (r) > (z ?? p)];
+                                        var l = new List<bool> { a < (b), (c) > (d + 1) };
+                                        L(i => a < (b), (c) > (d + 1));
                                     }
 
                                     [A(G < (X), (B > (Y + 1)))]
@@ -716,7 +744,9 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesTypeArgumentListJoin
                                 }
                                 """;
 
-        await Verify(testCode);
+        // The example declares the nullable parameter "I? z", so it is verified in a nullable annotation context without nullable warnings
+        await Verify(testCode,
+                     static test => test.SolutionTransforms.Add(static (solution, projectId) => solution.WithProjectCompilationOptions(projectId, ((CSharpCompilationOptions)solution.GetProject(projectId).CompilationOptions).WithNullableContextOptions(NullableContextOptions.Annotations))));
     }
 
     /// <summary>
@@ -1103,7 +1133,7 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesTypeArgumentListJoin
 
     /// <summary>
     /// Verifying parenthesized operands are reported and fixed when the less-than operator stands inside a nested argument list
-    /// whose closing parenthesis ends its range
+    /// whose parentheses make its span another one
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -1800,7 +1830,7 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesTypeArgumentListJoin
     }
 
     /// <summary>
-    /// Verifying the specification example of pairs outside a range that a less-than and a later greater-than operator could
+    /// Verifying the specification example of pairs outside a span that a less-than and a later greater-than operator could
     /// join is reported and fixed
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -1835,17 +1865,33 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesTypeArgumentListJoin
                                     {
                                     }
 
+                                    void FI(bool x, int y)
+                                    {
+                                    }
+
                                     bool K(bool x) => x;
 
-                                    [A({|#0:(G < X)|}, (B > (Y + 1)))]
+                                    void L(Func<int, bool> f, bool y)
+                                    {
+                                    }
+
+                                    [A({|RH3002:(G < X)|}, (B > (Y + 1)))]
                                     void M()
                                     {
-                                        F(a < (b), c > {|#1:(d)|});
-                                        F({|#2:(a)|} < b, c > d);
-                                        F(c > {|#3:(d)|}, a < {|#4:(b)|});
-                                        F(K(a < {|#5:(b)|}), {|#6:(c)|} > (d + 1));
-                                        var p = a < {|#7:(b)|};
-                                        var q = {|#8:(c)|} > (d + 1);
+                                        F(a < (b), c > {|RH3002:(d)|});
+                                        F({|RH3002:(a)|} < b, c > d);
+                                        F(c > {|RH3002:(d)|}, a < {|RH3002:(b)|});
+                                        F(K(a < {|RH3002:(b)|}), {|RH3002:(c)|} > (d + 1));
+                                        FI(a < {|RH3002:(b)|}, {|RH3002:(c)|} >> (d + 1));
+                                        var p = a < {|RH3002:(b)|};
+                                        var q = {|RH3002:(c)|} > (d + 1);
+
+                                        if (a == 0)
+                                            p = a < {|RH3002:(b)|};
+                                        else
+                                            q = {|RH3002:(c)|} > (d + 1);
+
+                                        L(i => {|RH3002:(a < b)|}, (c) > (d + 1));
                                     }
                                 }
                                 """;
@@ -1876,7 +1922,15 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesTypeArgumentListJoin
                                      {
                                      }
 
+                                     void FI(bool x, int y)
+                                     {
+                                     }
+
                                      bool K(bool x) => x;
+
+                                     void L(Func<int, bool> f, bool y)
+                                     {
+                                     }
 
                                      [A(G < X, (B > (Y + 1)))]
                                      void M()
@@ -1885,25 +1939,26 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesTypeArgumentListJoin
                                          F(a < b, c > d);
                                          F(c > d, a < b);
                                          F(K(a < b), c > (d + 1));
+                                         FI(a < b, c >> (d + 1));
                                          var p = a < b;
                                          var q = c > (d + 1);
+
+                                         if (a == 0)
+                                             p = a < b;
+                                         else
+                                             q = c > (d + 1);
+
+                                         L(i => a < b, (c) > (d + 1));
                                      }
                                  }
                                  """;
 
-        await Verify(testCode,
-                     fixedCode,
-                     static config =>
-                            {
-                                config.NumberOfIncrementalIterations = 10;
-                                config.NumberOfFixAllIterations = 2;
-                            },
-                     Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat, 9));
+        await Verify(testCode, fixedCode, static config => (config.NumberOfIncrementalIterations, config.NumberOfFixAllIterations) = (15, 2));
     }
 
     /// <summary>
     /// Verifying Fix All removes the reported pairs of a document and keeps every pair that a less-than and a later
-    /// greater-than operator of the same range could join, so the fixed code still compiles
+    /// greater-than operator of the same span could join, so the fixed code still compiles
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
