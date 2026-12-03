@@ -49,4 +49,5 @@ None. All comments on both issues carry the agent footer and are proposals. Summ
 - Last: test implementer 06 (RH5404-004 test, ea51bbd)
 - Last: implementer 07 (df8f0cd production; all pass but disputed CRLF row)
 - Last: test implementer 08 (CRLF row fixed, df18571)
-- Next step: cleaner
+- Last: cleaner 09 (clean, 503ecfa)
+- Next step: spec checker
