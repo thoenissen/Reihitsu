@@ -41,20 +41,25 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzer : Diagno
 
     /// <summary>
     /// Analyzes constraint clauses for a declaration. The clauses of a declaration inside an interpolation that cannot
-    /// hold a line break are not reported, because they cannot start their own lines there (RH5110-004)
+    /// hold a line break are not reported, because they cannot start their own lines there (RH5110-004). The clauses of a
+    /// declaration whose first token has a comment in front of it on its line are not reported either, because the expected
+    /// column is measured from that token while the formatter indents the clauses from the line's start (RH5110-006)
     /// </summary>
     /// <param name="context">Context</param>
     /// <param name="declaration">Declaration</param>
     /// <param name="constraintClauses">Constraint clauses</param>
     private void AnalyzeConstraintClauses(SyntaxNodeAnalysisContext context, SyntaxNode declaration, SyntaxList<TypeParameterConstraintClauseSyntax> constraintClauses)
     {
+        var firstToken = declaration.GetFirstToken();
+
         if (constraintClauses.Count == 0
-            || StringInterpolationUtilities.IsInsideSingleLineInterpolation(declaration))
+            || StringInterpolationUtilities.IsInsideSingleLineInterpolation(declaration)
+            || CommentPositionUtilities.TryGetLineStartComment(firstToken, true, out _))
         {
             return;
         }
 
-        var expectedColumn = declaration.GetFirstToken().GetLocation().GetLineSpan().StartLinePosition.Character
+        var expectedColumn = firstToken.GetLocation().GetLineSpan().StartLinePosition.Character
                              + SyntaxIndentationUtilities.IndentSize;
 
         foreach (var whereKeyword in constraintClauses.Select(constraintClause => constraintClause.WhereKeyword))
