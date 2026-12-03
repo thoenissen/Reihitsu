@@ -87,4 +87,5 @@ Batch 3 (from 05-test-implementer.md, blocked tests): maintainer answered A - `(
 - Cleaner 16 (627392a) clean; spec checker 17 (8e91ce9) consistent.
 - Audit 2 on fa52f0f (18-auditor.md, 14b55c0): #1, #2 closed; #3 repeats #1's class -> decision 13.
 - Spec author 19 (8934b1e): span by tokens.
-- Next: test implementer 20 -> implementer 21 -> cleaner 22 -> spec checker 23 -> auditor 24 -> validator. Repair rounds used: 1 (decision 13 is not a round). -> implementer 15 -> cleaner -> spec checker -> auditor (repair only) -> validator.
+- Test implementer 20 (5bf4bae): span tests; 15 fail as intended.
+- Next: -> implementer 21 -> cleaner 22 -> spec checker 23 -> auditor 24 -> validator. Repair rounds used: 1 (decision 13 is not a round). -> implementer 15 -> cleaner -> spec checker -> auditor (repair only) -> validator.
