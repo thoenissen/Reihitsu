@@ -8,7 +8,7 @@ using Reihitsu.Formatter.Pipeline.LineBreaks.Utilities;
 namespace Reihitsu.Formatter.Pipeline.LineBreaks.Rewriter;
 
 /// <summary>
-/// Applies Allman brace placement for type and namespace declarations and the accessor lists of
+/// Applies Allman brace placement for type, extension block, and namespace declarations and the accessor lists of
 /// indexer declarations — including the accessor-list layout that indexers share with properties —
 /// collapses parameter-list openers onto the declaration line, and places constructor initializers
 /// on their own line. The braces of member bodies and event accessor lists are placed by
@@ -65,14 +65,14 @@ internal sealed class DeclarationBraceLineBreakRewriter : CSharpSyntaxRewriter
     #region Methods
 
     /// <summary>
-    /// Determines whether a type declaration is a class, struct, interface, record, or union declaration whose opening
-    /// brace is not missing
+    /// Determines whether a type declaration is a class, struct, interface, record, union, or extension block declaration
+    /// whose opening brace is not missing
     /// </summary>
     /// <param name="node">The type declaration</param>
     /// <returns><see langword="true"/> if the declaration's braces are normalized</returns>
     private static bool IsBracedTypeDeclaration(BaseTypeDeclarationSyntax node)
     {
-        return node is ClassDeclarationSyntax or StructDeclarationSyntax or InterfaceDeclarationSyntax or RecordDeclarationSyntax or UnionDeclarationSyntax
+        return node is ClassDeclarationSyntax or StructDeclarationSyntax or InterfaceDeclarationSyntax or RecordDeclarationSyntax or UnionDeclarationSyntax or ExtensionBlockDeclarationSyntax
                && node.OpenBraceToken.IsMissing == false;
     }
 

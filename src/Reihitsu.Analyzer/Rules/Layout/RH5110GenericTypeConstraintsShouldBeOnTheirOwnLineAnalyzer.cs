@@ -110,6 +110,20 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzer : Diagno
     }
 
     /// <summary>
+    /// Analyzes extension block declarations
+    /// </summary>
+    /// <param name="context">Context</param>
+    private void OnExtensionBlockDeclaration(SyntaxNodeAnalysisContext context)
+    {
+        if (context.Node is not ExtensionBlockDeclarationSyntax extensionBlock)
+        {
+            return;
+        }
+
+        AnalyzeConstraintClauses(context, extensionBlock, extensionBlock.ConstraintClauses);
+    }
+
+    /// <summary>
     /// Analyzes interface declarations
     /// </summary>
     /// <param name="context">Context</param>
@@ -207,6 +221,7 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzer : Diagno
         context.RegisterSyntaxNodeAction(OnInterfaceDeclaration, SyntaxKind.InterfaceDeclaration);
         context.RegisterSyntaxNodeAction(OnRecordDeclaration, SyntaxKind.RecordDeclaration);
         context.RegisterSyntaxNodeAction(OnUnionDeclaration, SyntaxKind.UnionDeclaration);
+        context.RegisterSyntaxNodeAction(OnExtensionBlockDeclaration, SyntaxKind.ExtensionBlockDeclaration);
         context.RegisterSyntaxNodeAction(OnMethodDeclaration, SyntaxKind.MethodDeclaration);
         context.RegisterSyntaxNodeAction(OnDelegateDeclaration, SyntaxKind.DelegateDeclaration);
         context.RegisterSyntaxNodeAction(OnLocalFunctionStatement, SyntaxKind.LocalFunctionStatement);
