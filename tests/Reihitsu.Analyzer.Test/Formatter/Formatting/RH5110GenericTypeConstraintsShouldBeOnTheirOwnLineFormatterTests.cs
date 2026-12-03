@@ -251,8 +251,8 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineFormatterTests : 
     }
 
     /// <summary>
-    /// Verifies that the formatter's layout of a nested class behind the last line of a multi-line comment that the field in
-    /// front owns, with the clause one level deeper than that line, stays as written and is not reported
+    /// Verifies that the formatter's layout of a nested class with a member behind the last line of a multi-line comment that the
+    /// field in front owns, with the clause one level deeper than that line, stays as written and is not reported
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -266,6 +266,7 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineFormatterTests : 
                                     y */ internal class Example<T>
                                         where T : class
                                     {
+                                        private T _value;
                                     }
                                 }
                                 """;
