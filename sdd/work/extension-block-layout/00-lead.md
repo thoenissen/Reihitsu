@@ -48,4 +48,5 @@ None. All comments on both issues carry the agent footer and are proposals. Summ
 - Last: spec author 05 (RH5404-004 names extension block, 5c4b468)
 - Last: test implementer 06 (RH5404-004 test, ea51bbd)
 - Last: implementer 07 (df8f0cd production; all pass but disputed CRLF row)
-- Next step: test implementer 08 (fix CRLF row), then cleaner
+- Last: test implementer 08 (CRLF row fixed, df18571)
+- Next step: cleaner
