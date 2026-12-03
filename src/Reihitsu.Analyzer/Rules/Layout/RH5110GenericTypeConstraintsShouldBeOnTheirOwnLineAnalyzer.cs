@@ -71,7 +71,8 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzer : Diagno
 
     /// <summary>
     /// Decides from the end of a trivia list whether comment text is the last content in it: whitespace is skipped, a
-    /// comment decides <see langword="true"/>, and any other trivia decides <see langword="false"/>
+    /// comment that does not end its line decides <see langword="true"/>, and any other trivia, including a comment that
+    /// ends its line, decides <see langword="false"/>
     /// </summary>
     /// <param name="triviaList">Trivia list</param>
     /// <param name="isComment">Whether the last content of the list is comment text</param>
