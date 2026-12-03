@@ -199,6 +199,7 @@ internal static class RH3002TypeArgumentListUtilities
     internal static bool WouldJoinTypeArgumentListAcrossOperands(ParenthesizedExpressionSyntax parenthesizedExpression)
     {
         var openParenToken = parenthesizedExpression.OpenParenToken;
+        var previousToken = openParenToken.GetPreviousToken();
 
         for (SyntaxNode node = parenthesizedExpression; node.Parent is ExpressionSyntax parent; node = parent)
         {
@@ -220,7 +221,7 @@ internal static class RH3002TypeArgumentListUtilities
             }
 
             // Only an operand whose first token is the opening parenthesis is continued by the operators around it
-            if (parent.GetFirstToken() != openParenToken)
+            if (RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.StartsWithToken(parent, openParenToken, previousToken) == false)
             {
                 break;
             }

@@ -147,6 +147,29 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer : Diagnosti
     }
 
     /// <summary>
+    /// Determine whether a node that contains a token starts with it, as <see cref="SyntaxNode.GetFirstToken"/> reads the
+    /// first token: the token has a width, and the token <see cref="SyntaxToken.GetPreviousToken"/> returns for it lies
+    /// outside the node. Finding a node's first token walks down its leftmost descendants, so comparing it on every level
+    /// of a walk up the ancestors would take time quadratic in the depth of a chain such as a long binary expression;
+    /// this check takes constant time once the previous token is known. A token without a width, which the first token
+    /// never is, falls back to that comparison.
+    /// </summary>
+    /// <param name="node">Node containing the token</param>
+    /// <param name="token">Token</param>
+    /// <param name="previousToken">The token <see cref="SyntaxToken.GetPreviousToken"/> returns for <paramref name="token"/></param>
+    /// <returns><see langword="true"/> if the token is the node's first token</returns>
+    internal static bool StartsWithToken(SyntaxNode node, SyntaxToken token, SyntaxToken previousToken)
+    {
+        if (token.Span.IsEmpty)
+        {
+            return node.GetFirstToken() == token;
+        }
+
+        return previousToken.RawKind == 0
+               || node.FullSpan.Contains(previousToken.SpanStart) == false;
+    }
+
+    /// <summary>
     /// Determine whether the guards report the parentheses, taking every decision at most once per evaluation. The guards
     /// look at nested parentheses from several enclosing pairs, so without the shared decisions the same nested pair
     /// would be decided again for each of them. A pair the guards report is only reported once its removal also parses
@@ -253,11 +276,12 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer : Diagnosti
     private static bool OpensDeclarationPosition(ParenthesizedExpressionSyntax parenthesizedExpression, out bool isTupleElement, out SyntaxToken lastToken)
     {
         var openParenToken = parenthesizedExpression.OpenParenToken;
+        var previousToken = openParenToken.GetPreviousToken();
 
         isTupleElement = false;
         lastToken = default;
 
-        for (SyntaxNode node = parenthesizedExpression; node != null && node.GetFirstToken() == openParenToken; node = node.Parent)
+        for (SyntaxNode node = parenthesizedExpression; node != null && StartsWithToken(node, openParenToken, previousToken); node = node.Parent)
         {
             switch (node.Parent)
             {
