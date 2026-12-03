@@ -37,6 +37,6 @@ Batch 1 (before the test implementer), answered "1A, 2A, 3A":
 ## State
 
 - Audited SHA: —
-- Last step finished: test implementer (04, tests written, 8c31f7e; 23 playground tests red for the issue reason).
+- Last step finished: implementer (05, tests pass, 485f9f0).
 - Batch 1 answered (1A, 2A, 3A).
-- Next step: implementer.
+- Next step: cleaner, then spec checker.
