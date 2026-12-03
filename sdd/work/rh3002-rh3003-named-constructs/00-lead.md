@@ -53,9 +53,12 @@ Batch 3 (from 05-test-implementer.md, blocked tests): maintainer answered A - `(
 | 9 | Audit 1 | Architecture finding (12-auditor.md #1, FC-044): two operand/attribute-argument pairs, each safe alone, reported together; Fix All writes a generic invocation (`F(a < (b), (c) > (d + 1))`) | Refuse the class first, by its cause: a parenthesized operand of `<` or `>` is not reported when the same comma-separated list (argument list, attribute argument list, tuple, bracketed argument list) or `<`/`>` chain holds the opposite angle token that could join it into a generic name — stated as a cheap syntactic check, never by modelling the parser further. Spec author states it in RH3002 (RH3002-004 decides which pair stays; the refusal may leave both), test implementer covers the auditor's failing members incl. Fix All, implementer builds it. Not a repair round. Escalation 10 not applicable (no formatter shape; RH3002's fix does not format) | Rare input class; refusal by cause ends the FC-044 loop | Rare class refusal (policy, Code-fix coverage); RH3002-004 already demands a pair stays | – |
 | 10 | Audit 1 | Finding #2 (low): rename `IsSafeChainExpression` | Route to implementer with decision 9 (repair round 1) | PR-introduced naming | Internal | – |
 | 11 | Audit 1 | `-(2147483648)` not reported vs answer 2A wording | Keep decision 4: the spec's unchanged scope sentence (parentheses that change neither meaning nor parsing) demands it | Auditor concurs | Unchanged requirement decides | – |
+| 12 | Spec author 13 | Refusal scope: receiver pairs at the operand start included; trigger = token after `>` is `(`, `[`, `&`, `^`; placed in RH3002-004; `F(a < (s).Length, (s).Length > (d + 1))` no longer reported (main reports both, Fix All breaks the build there) | Accepted | Refusal by cause covering the class; main's output there is a broken Fix All | Rare-class refusal under decision 9; RH3002-004 already demands one pair stays | 1651700 |
 | 1 | Claim | GitHub access: playbook says GitHub MCP server, but this session exposes no `mcp__github__*` tools to the lead | Lead uses `gh api` (REST) for reading issues and managing the PR, as the session's environment instructs | Only working route | Tooling only | – |
 
 ## Follow-up candidates
+
+- SAFETY RAIL on main (bug): RH3002 Fix All writes non-compiling code for receiver pairs in middle arguments of a would-be generic name, e.g. `F(a < b, (x).Length, (z).Length, c > (d + 1))` (CS0246/CS0118); refusing them would change main's reported `(C)` in `M3((G < A), (C), (B > (7)))`, so a separate change (13-spec-author.md). Name first under PR Review notes.
 
 - From 03-skeptic.md: RH3002's other delimited positions and the `?:` condition `(c) ? a : b` (merge with the next item).
 - RH3002 does not report other operator positions: operand of prefix `&`, `*`, `^`; range operands; the expression before `switch` or `with` (02-spec-author.md).
@@ -75,4 +78,5 @@ Batch 3 (from 05-test-implementer.md, blocked tests): maintainer answered A - `(
 - Cleaner 10 (269e5e6): clean, 0 warnings.
 - Spec checker 11 (2457252): consistent, no findings. main not moved.
 - Audit 1 on b91b67d (12-auditor.md, a496ffc): findings - #1 high architecture (decision 9), #2 low rename (decision 10).
-- Next: spec author 13 -> test implementer 14 -> implementer 15 -> cleaner -> spec checker -> auditor (repair only) -> validator.
+- Spec author 13 (1651700): refusal in RH3002-004.
+- Next: test implementer 14 -> implementer 15 -> cleaner -> spec checker -> auditor (repair only) -> validator.
