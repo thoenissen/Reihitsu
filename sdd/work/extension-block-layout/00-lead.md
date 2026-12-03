@@ -59,4 +59,5 @@ None. All comments on both issues carry the agent footer and are proposals. Summ
 - Repair round 2: spec author 14 → test implementer 15 → implementer 16 → cleaner 17 → spec checker 18 → auditor 19 (repair only)
 - Spec author 14 done (03fa4df, RH5110-006 new)
 - Test implementer 15 done (ed8c772, 18 failing as intended)
-- Next step: implementer 16
+- Implementer 16 done (fcfea97, all pass)
+- Next step: cleaner 17
