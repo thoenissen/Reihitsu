@@ -61,4 +61,5 @@ None. All comments on both issues carry the agent footer and are proposals. Summ
 - Test implementer 15 done (ed8c772, 18 failing as intended)
 - Implementer 16 done (fcfea97, all pass)
 - Cleaner 17 clean (e9f3023)
-- Next step: spec checker 18
+- Spec checker 18 consistent (acb6916); main not ahead; Release build green
+- Next step: auditor 19 (repair only)
