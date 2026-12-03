@@ -91,4 +91,5 @@ Batch 3 (from 05-test-implementer.md, blocked tests): maintainer answered A - `(
 - Implementer 21 (1ca20d7): all pass (analyzer 13302, self-hosting rows 53).
 - Cleaner 22 (ae5c6db) clean; spec checker 23 consistent.
 - Audit 3 on 6c35694 (24-auditor.md, 448a520): PASS, no findings. Audited SHA 6c356948daa7ed8addd5c92bf33a38e623f64d45 (+ handover commit 448a520).
+- Issue manager 26 (b7266c8): filed #2075 (bug, safety rail on main) and #2076 (remaining positions).
 - Next: validator 25, then publish. Repair rounds used: 1 (decision 13 is not a round).
