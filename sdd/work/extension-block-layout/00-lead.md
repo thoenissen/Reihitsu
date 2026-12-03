@@ -86,4 +86,5 @@ None. All comments on both issues carry the agent footer and are proposals. Summ
 - Auditor 28 (0589720): #1785 pass; #1636 findings 4 (spec, medium) and 5 (comment, low); 1–3 closed
 - Repair round 3: spec author 29 → cleaner 30 → spec checker 31 → auditor 32 (repair only)
 - Spec author 29 done (b234529)
-- Next step: cleaner 30 (finding 5)
+- Cleaner 30 clean (eae042a)
+- Next step: spec checker 31, then auditor 32
