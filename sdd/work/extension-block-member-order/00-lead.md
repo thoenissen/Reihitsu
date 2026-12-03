@@ -16,6 +16,7 @@
 ## Maintainer answers
 
 - Batch 1 (shape, questions 1–3 of 01-spec-author.md): **1A, 2A, 3A**. RH7103 reports and fixes static-before-instance inside an extension block as in a class, a member without modifier counting as private; RH7110 reports accessibility order inside an extension block as in a class (no fix); members are compared only within the same extension block — not across blocks, not with the containing type's own members.
+- Batch 2 (question 4 = 03-skeptic.md output question 1, regions inside an extension block): **A**. Each top-level region inside a block is checked on its own, as in a class; a region in the class wrapping the whole block does not split the block's members.
 
 ## Decisions taken
 
@@ -39,4 +40,5 @@
 - Open output question for batch 2: region scope inside an extension block (change doc entry 5, 02-spec-author.md *Decision for you*) — not covered by batch 1 answers, so it is a new question.
 - Skeptic done: 03-skeptic.md, verdict proceed. Open fact for the test implementer: whether the RH7103 fix is offered for a block member (first example of RH7103-010 settles it).
 - Batch 2 asked: region scope inside a block (03-skeptic.md question 1, A recommended).
-- Next step: on the answer, spec author amendment (decisions 2, 3, the answer; Status: Accepted), then test implementer.
+- Batch 2 answered: A.
+- Next step: spec author amendment (decisions 2, 3, the answer; Status: Accepted), then test implementer.
