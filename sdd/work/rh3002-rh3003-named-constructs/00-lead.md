@@ -65,4 +65,5 @@ Batch 3 (from 05-test-implementer.md, blocked tests): maintainer answered A - `(
 - Batch 2 answered (all A).
 - Spec author 04 (8afad7f): spec written, change doc Accepted. Architecture test EveryRequirementOfAnEnforcedSpecIsCovered fails until tests tag RH3002-011/-012 (expected).
 - Test implementer 05 (c37d09d, 17387b3): tests written; 47 new tests fail as intended. Output question (escalation 1, blocks 11 AmbiguousShape tests): `(7)` in `M((G < A), (B > (7)))` - asked at once as batch 3. Answered A.
-- Next after answer: route to spec author (RH3002-004 example) and test implementer (11 tests), then implementer.
+- Spec author 06 (d9ac7cc) and test implementer 07 (409a234) done: 11 tests updated, new class GenericReadingTests (RH2111 size split).
+- Next: implementer (handovers 03, 04, 05, 06, 07).
