@@ -3119,5 +3119,96 @@ public class RH1002TypesUsedForEqualityComparisonMustImplementEqualityMembersAna
         await Verify(source);
     }
 
+    /// <summary>
+    /// Verifying that a comparer argument whose branch or arm is a conditional or <see langword="switch"/> expression
+    /// none of whose paths produces a value is not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task VerifyBranchOrArmThatNeverProducesAValueIsNotReported()
+    {
+        const string source = """
+                              using System;
+                              using System.Collections.Generic;
+                              using System.Linq;
+
+                              struct S
+                              {
+                              }
+
+                              class C
+                              {
+                                  void M(IEnumerable<S> items, bool flag, int value)
+                                  {
+                                      items.Distinct(flag ? (value switch { _ => throw new InvalidOperationException() }) : null);
+                                      items.Distinct(value switch { 1 => null, _ => (value switch { _ => throw new InvalidOperationException() }) });
+                                      items.Distinct(value switch { 1 => null, _ => flag ? throw new InvalidOperationException() : throw new ArgumentException() });
+                                  }
+                              }
+                              """;
+
+        await Verify(source);
+    }
+
+    /// <summary>
+    /// Verifying that a comparer argument whose branch never produces a value is not reported behind the null-forgiving
+    /// operator and two levels deep
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task VerifyBranchThatNeverProducesAValueBehindNullForgivingOperatorOrTwoLevelsDeepIsNotReported()
+    {
+        const string source = """
+                              using System;
+                              using System.Collections.Generic;
+                              using System.Linq;
+
+                              struct S
+                              {
+                              }
+
+                              class C
+                              {
+                                  void M(IEnumerable<S> items, bool flag, bool other, int value)
+                                  {
+                                      items.Distinct(flag ? (value switch { _ => throw new InvalidOperationException() })! : null);
+                                      items.Distinct(flag ? (other ? (value switch { _ => throw new InvalidOperationException() }) : null) : null);
+                                  }
+                              }
+                              """;
+
+        await Verify(source);
+    }
+
+    /// <summary>
+    /// Verifying that a comparer argument that never produces a value is not reported, as a whole argument and as the
+    /// branch a constant condition chooses
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task VerifyArgumentThatNeverProducesAValueIsNotReported()
+    {
+        const string source = """
+                              using System;
+                              using System.Collections.Generic;
+                              using System.Linq;
+
+                              struct S
+                              {
+                              }
+
+                              class C
+                              {
+                                  void M(IEnumerable<S> items, int value)
+                                  {
+                                      items.Distinct(value switch { _ => throw new InvalidOperationException() });
+                                      items.Distinct(true ? (value switch { _ => throw new InvalidOperationException() }) : null);
+                                  }
+                              }
+                              """;
+
+        await Verify(source);
+    }
+
     #endregion // Methods
 }

@@ -582,5 +582,233 @@ public class RH2006DebugAssertMustProvideMessageTextAnalyzerTests : AnalyzerTest
         await Verify(testData);
     }
 
+    /// <summary>
+    /// Verifying that a conditional expression whose branch is a <see langword="switch"/> expression none of whose arms
+    /// produces a value is not reported: that branch is a value the rule cannot know, as it is when it is the whole
+    /// message
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-DEBUG-003")]
+    public async Task VerifyConditionalWithBranchThatNeverProducesAValueIsNotReported()
+    {
+        const string testData = """
+                                using System;
+                                using System.Diagnostics;
+
+                                class C
+                                {
+                                    void M(bool condition, bool flag, int value)
+                                    {
+                                        Debug.Assert(condition, flag ? (value switch { _ => throw new InvalidOperationException() }) : "");
+                                    }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifying that a <see langword="switch"/> expression whose arm is a <see langword="switch"/> expression none of
+    /// whose arms produces a value is not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-DEBUG-003")]
+    public async Task VerifySwitchWithArmThatIsSwitchWithoutValueIsNotReported()
+    {
+        const string testData = """
+                                using System;
+                                using System.Diagnostics;
+
+                                class C
+                                {
+                                    void M(bool condition, int value)
+                                    {
+                                        Debug.Assert(condition, value switch { 1 => "", _ => (value switch { _ => throw new InvalidOperationException() }) });
+                                    }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifying that a <see langword="switch"/> expression whose arm is a conditional expression both of whose branches
+    /// are <see langword="throw"/> expressions is not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-DEBUG-003")]
+    public async Task VerifySwitchWithArmThatIsConditionalWithoutValueIsNotReported()
+    {
+        const string testData = """
+                                using System;
+                                using System.Diagnostics;
+
+                                class C
+                                {
+                                    void M(bool condition, bool flag, int value)
+                                    {
+                                        Debug.Assert(condition, value switch { 1 => "", _ => flag ? throw new InvalidOperationException() : throw new ArgumentException() });
+                                    }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifying that a branch none of whose paths produces a value is not reported behind the null-forgiving operator
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-DEBUG-003")]
+    public async Task VerifyBranchThatNeverProducesAValueBehindNullForgivingOperatorIsNotReported()
+    {
+        const string testData = """
+                                using System;
+                                using System.Diagnostics;
+
+                                class C
+                                {
+                                    void M(bool condition, bool flag, bool other, int value)
+                                    {
+                                        Debug.Assert(condition, flag ? (value switch { _ => throw new InvalidOperationException() })! : "");
+                                        Debug.Assert(condition, flag ? (other ? throw new InvalidOperationException() : throw new ArgumentException())! : "");
+                                    }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifying that a branch none of whose paths produces a value, two levels deep, makes the conditional around it a
+    /// value that may have text, so the message is not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-DEBUG-003")]
+    public async Task VerifyBranchThatNeverProducesAValueTwoLevelsDeepIsNotReported()
+    {
+        const string testData = """
+                                using System;
+                                using System.Diagnostics;
+
+                                class C
+                                {
+                                    void M(bool condition, bool flag, bool other, int value)
+                                    {
+                                        Debug.Assert(condition, flag ? (other ? (value switch { _ => throw new InvalidOperationException() }) : null) : "");
+                                    }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifying that a branch none of whose paths produces a value is not reported as a named message argument and next
+    /// to a detail message
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-DEBUG-003")]
+    public async Task VerifyBranchThatNeverProducesAValueIsNotReportedInEveryArgumentForm()
+    {
+        const string testData = """
+                                using System;
+                                using System.Diagnostics;
+
+                                class C
+                                {
+                                    void M(bool condition, bool flag, int value)
+                                    {
+                                        Debug.Assert(condition, message: flag ? "" : (value switch { _ => throw new InvalidOperationException() }));
+                                        Debug.Assert(condition, flag ? "" : (value switch { _ => throw new InvalidOperationException() }), "Detail");
+                                    }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifying that a nested conditional or <see langword="switch"/> expression with one <see langword="throw"/> branch
+    /// or arm is judged by its other branch or arm: when that has no text, the message is reported, also behind the
+    /// null-forgiving operator
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-DEBUG-003")]
+    [Requirement("SHARED-DIAG-005")]
+    public async Task VerifyNestedConditionalWithThrowBranchAndBranchWithoutTextIsReported()
+    {
+        const string testData = """
+                                using System;
+                                using System.Diagnostics;
+
+                                class C
+                                {
+                                    void M(bool condition, bool flag, bool other, int value)
+                                    {
+                                        {|#0:Debug.Assert(condition, flag ? (other ? throw new InvalidOperationException() : null) : "")|};
+                                        {|#1:Debug.Assert(condition, value switch { 1 => "", _ => flag ? throw new InvalidOperationException() : string.Empty })|};
+                                        {|#2:Debug.Assert(condition, flag ? (value switch { 1 => throw new InvalidOperationException(), _ => "" })! : null)|};
+                                    }
+                                }
+                                """;
+
+        await Verify(testData, Diagnostics(RH2006DebugAssertMustProvideMessageTextAnalyzer.DiagnosticId, MessageFormat, 3));
+    }
+
+    /// <summary>
+    /// Verifying that a constant condition does not select a branch: a conditional with a constant condition and one
+    /// branch that may have text is not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-DEBUG-003")]
+    public async Task VerifyConditionalWithConstantConditionAndOneBranchWithTextIsNotReported()
+    {
+        const string testData = """
+                                using System.Diagnostics;
+
+                                class C
+                                {
+                                    void M(bool condition, string message)
+                                    {
+                                        Debug.Assert(condition, true ? "" : message);
+                                        Debug.Assert(condition, false ? message : "");
+                                    }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifying that a cast of <see cref="string.Empty"/> to <see langword="string"/> is not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task VerifyCastOfStringEmptyIsNotReported()
+    {
+        const string testData = """
+                                using System.Diagnostics;
+
+                                class C
+                                {
+                                    void M(bool condition)
+                                    {
+                                        Debug.Assert(condition, (string)string.Empty);
+                                    }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
     #endregion // Tests
 }
