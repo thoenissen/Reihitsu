@@ -33,14 +33,17 @@ None. All comments on both issues carry the agent footer and are proposals. Summ
 | 9 | Test implementer | RH5404 on `extension(...) { ... };` (block followed by `;`) is not reported, while RH5404-001 says MUST and RH5404-004 omits the extension block | Adjacent fix: RH5404-004 names the extension block (spec follows today's code), plus one not-reported test | Rare input, spec-only alignment with existing behavior, a few lines, same spec the run changes | The analyzer's output is unchanged; spec now states it | – |
 | 10 | Implementer | CRLF row of `VerifyFixOfATypeLaysOutTheExtensionBlockInsideIt` expects CRLF from a source with no line break | Test is wrong; route to test implementer | Unchanged FMT-PIPE-007 decides the line ending (falls back to `Environment.NewLine`) | An unchanged requirement decides the output | – |
 | 11 | Auditor 13 | Finding 1 (RH5110 column vs FMT-INDENT-017 when a comment stands in front of the declaration's first token on its line; no-progress fix) | Repair round 2: refuse the class by its cause for every owner RH5110 registers (RH5110 does not report a constraint clause whose declaration has a comment in front of its first token on that line), not for the extension block alone; spec author states it in RH5110 spec, tests both sides, implementer builds it | Rare input class (comment in front of a declaration's first token); refusal by cause avoids a second policy (FC-015); the defect is a convergence break the run would introduce for extension blocks. Escalation 10 not raised: declaring the shape would delete no special case | Not reporting for a rare input class puts nothing in question (`maintainer.md`); PR names the class under Review notes | – |
+| 12 | Auditor 19 | Finding 2 repeats finding 1's class (RH5110 anchors the `where` column at the first token, the formatter at the line start) — architecture finding | Refuse the whole class by its cause, not the cells: RH5110 does not report when the declaration's first token does not start its line and what stands in front of it on that line is something the formatter keeps there (comment in its leading trivia, the tail of a multi-line comment owned by the previous token, a label). A token the formatter breaks away (SHARED-FIX-007, `private int _a; public void M<T>()`) stays reported. Routed like a repair (spec author → test implementer → implementer → cleaner → spec checker → auditor); does not use up a repair round. No escalation 10: declaring a shape would delete no special case | `findings.md`, *A repeated class is an architecture signal*; the class is rare (labels on generic local functions, multi-line comments ending on a declaration's line) | Not reporting for a rare input class puts nothing in question; PR names the class under Review notes | – |
+| 13 | Auditor 19 | Finding 3 (stale remark in `MemberLineStartRewriter.EnsureMembersStartOnSeparateLines`) | Routed to the cleaner in the same round | Comment only, PR-introduced | Comment only | – |
+| 14 | Auditor 19 | `MemberLineStartRewriter` leaves a member behind a multi-line comment's `*/` on that line (SHARED-COMMENT-012, FMT-BREAK-007), structural cause: own gap test instead of the shared line-start check | Follow-up candidate, naming the structural cause | Pre-existing on main, unrelated to the run's mechanism | – | – |
 
 ## Follow-up candidates
 
-(none yet)
+- `MemberLineStartRewriter` decides whether a member starts its line with its own gap test instead of the shared SHARED-COMMENT-012 check (`SyntaxTokenPositionUtilities.StartsLine`), so `int _a; /* x` ⏎ `y */ int _b;` keeps `int _b;` behind `*/` against SHARED-COMMENT-012 / FMT-BREAK-007. Source: `19-auditor.md`.
 
 ## State
 
-- Audited SHA: 3975633 (findings)
+- Audited SHA: 4efbb10 (findings); earlier 3975633 (findings)
 - Last step finished: spec author (01, change doc Draft, 7 visible output changes; empty-block shape A/B open)
 - Last: skeptic (02, proceed, no new question)
 - Batch 1 answered (all A)
@@ -62,4 +65,6 @@ None. All comments on both issues carry the agent footer and are proposals. Summ
 - Implementer 16 done (fcfea97, all pass)
 - Cleaner 17 clean (e9f3023)
 - Spec checker 18 consistent (acb6916); main not ahead; Release build green
-- Next step: auditor 19 (repair only)
+- Auditor 19 (c114f0d): #1 closed; #2 repeats class → architecture finding (decision 12); #3 comment → cleaner
+- Architecture round (not counted): spec author 20 → test implementer 21 → implementer 22 → cleaner 23 (+ finding 3) → spec checker 24 → auditor 25
+- Next step: spec author 20
