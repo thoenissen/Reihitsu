@@ -125,5 +125,83 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineFormatterTests : 
         await VerifyFormatter(input, fixedData);
     }
 
+    /// <summary>
+    /// Verifies that the formatter's layout of an extension block behind a block comment on its line, with the clause one level
+    /// deeper than that line, stays as written and is not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5110-006")]
+    public async Task VerifyFormattedExtensionBlockBehindABlockCommentOnItsLineIsNotReported()
+    {
+        const string testData = """
+                                static class E
+                                {
+                                    /* c */ extension<T>(T value)
+                                        where T : class
+                                    {
+                                        public T Get => value;
+                                    }
+                                }
+                                """;
+
+        await VerifyFormatter(testData);
+    }
+
+    /// <summary>
+    /// Verifies that the formatter moves the clause of an extension block behind a block comment on its line one level deeper
+    /// than that line, and that neither the input nor the output is reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5110-006")]
+    [Requirement("FMT-BREAK-023")]
+    public async Task VerifyFormatterOutputOfAnExtensionBlockBehindABlockCommentOnItsLineIsNotReported()
+    {
+        const string input = """
+                             static class E
+                             {
+                                 /* c */ extension<T>(T value) where T : class
+                                 {
+                                     public T Get => value;
+                                 }
+                             }
+                             """;
+        const string fixedData = """
+                                 static class E
+                                 {
+                                     /* c */ extension<T>(T value)
+                                         where T : class
+                                     {
+                                         public T Get => value;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyFormatter(input, fixedData);
+    }
+
+    /// <summary>
+    /// Verifies that the formatter's layout of a method behind a block comment on its line, with the clause one level deeper than
+    /// that line, stays as written and is not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5110-006")]
+    public async Task VerifyFormattedMethodBehindABlockCommentOnItsLineIsNotReported()
+    {
+        const string testData = """
+                                internal class Container
+                                {
+                                    /* c */ internal void Method<T>()
+                                        where T : class
+                                    {
+                                    }
+                                }
+                                """;
+
+        await VerifyFormatter(testData);
+    }
+
     #endregion // Tests
 }

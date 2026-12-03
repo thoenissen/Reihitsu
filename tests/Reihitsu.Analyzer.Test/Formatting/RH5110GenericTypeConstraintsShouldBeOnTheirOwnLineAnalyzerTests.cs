@@ -1949,6 +1949,527 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzerTests : B
         await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies the first example of RH5110-006: a class, a method behind a documentation comment, a method behind a multi-line
+    /// comment that ends on its line, and an extension block, each with a comment in front of its first token on that token's
+    /// line, are not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5110-006")]
+    public async Task VerifySpecificationExampleOfDeclarationsBehindACommentOnTheirLineIsNotReported()
+    {
+        const string testData = """
+                                /* c */ class C<T> where T : class
+                                {
+                                    /** d */ void M<U>()
+                                        where U : struct
+                                    {
+                                    }
+
+                                    /* a
+                                       b */ void N<U>() where U : struct
+                                    {
+                                    }
+                                }
+
+                                static class E
+                                {
+                                    /* c */ extension<T>(T value) where T : class
+                                    {
+                                        public T Get => value;
+                                    }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that a class with a block comment in front of its first token on that token's line is not reported for a clause
+    /// on its header line
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5110-006")]
+    public async Task VerifyClassBehindABlockCommentOnItsLineIsNotReported()
+    {
+        const string testData = """
+                                /* c */ internal class Example<T> where T : class
+                                {
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that a struct with a block comment in front of its first token on that token's line is not reported for a clause
+    /// on its header line
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5110-006")]
+    public async Task VerifyStructBehindABlockCommentOnItsLineIsNotReported()
+    {
+        const string testData = """
+                                /* c */ internal struct ExampleStruct<T> where T : struct
+                                {
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that an interface with a block comment in front of its first token on that token's line is not reported for a
+    /// clause on its header line
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5110-006")]
+    public async Task VerifyInterfaceBehindABlockCommentOnItsLineIsNotReported()
+    {
+        const string testData = """
+                                /* c */ internal interface IExample<T> where T : class
+                                {
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that a record with a block comment in front of its first token on that token's line is not reported for a clause
+    /// on its header line
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5110-006")]
+    public async Task VerifyRecordBehindABlockCommentOnItsLineIsNotReported()
+    {
+        const string testData = """
+                                /* c */ internal record ExampleRecord<T>(T Value) where T : class;
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that a union with a block comment in front of its first token on that token's line is not reported for a clause
+    /// on its header line
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5110-006")]
+    public async Task VerifyUnionBehindABlockCommentOnItsLineIsNotReported()
+    {
+        const string testData = """
+                                /* c */ union U<T>(T, string) where T : class;
+                                """;
+
+        var unionSupport = await UnionSupport.GetReferenceAsync();
+
+        await Verify(testData, test => test.TestState.AdditionalReferences.Add(unionSupport));
+    }
+
+    /// <summary>
+    /// Verifies that a delegate with a block comment in front of its first token on that token's line is not reported for a
+    /// clause on its header line
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5110-006")]
+    public async Task VerifyDelegateBehindABlockCommentOnItsLineIsNotReported()
+    {
+        const string testData = """
+                                /* c */ internal delegate void ExampleDelegate<T>() where T : class;
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that a method with a block comment in front of its first token on that token's line is not reported for a clause
+    /// on its header line
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5110-006")]
+    public async Task VerifyMethodBehindABlockCommentOnItsLineIsNotReported()
+    {
+        const string testData = """
+                                internal class Container
+                                {
+                                    /* c */ internal void Method<T>() where T : class
+                                    {
+                                    }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that a local function with a block comment in front of its first token on that token's line is not reported for
+    /// a clause on its header line
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5110-006")]
+    public async Task VerifyLocalFunctionBehindABlockCommentOnItsLineIsNotReported()
+    {
+        const string testData = """
+                                internal class Container
+                                {
+                                    internal void Method()
+                                    {
+                                        /* c */ void Local<T>() where T : class
+                                        {
+                                        }
+                                    }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that an extension block with a block comment in front of <c>extension</c> on its line is not reported for a
+    /// clause on its header line
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5110-006")]
+    public async Task VerifyExtensionBlockBehindABlockCommentOnItsLineIsNotReported()
+    {
+        const string testData = """
+                                static class E
+                                {
+                                    /* c */ extension<T>(T value) where T : class
+                                    {
+                                        public T Get => value;
+                                    }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that an extension block behind a block comment on its line is not reported for a clause that starts its own line
+    /// one level deeper than the comment, which is where the formatter puts it, and not four spaces right of <c>extension</c>
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5110-006")]
+    public async Task VerifyExtensionBlockBehindABlockCommentOnItsLineIsNotReportedForAClauseOneLevelDeeperThanTheLine()
+    {
+        const string testData = """
+                                static class E
+                                {
+                                    /* c */ extension<T>(T value)
+                                        where T : class
+                                    {
+                                        public T Get => value;
+                                    }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that an extension block behind a documentation comment of the <c>/** */</c> form on its line is not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5110-006")]
+    public async Task VerifyExtensionBlockBehindADelimitedDocumentationCommentOnItsLineIsNotReported()
+    {
+        const string testData = """
+                                static class E
+                                {
+                                    /** d */ extension<T>(T value) where T : class
+                                    {
+                                        public T Get => value;
+                                    }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that no clause of a declaration behind a comment on its line is reported: neither a clause that starts its own
+    /// line nor a later clause on that clause's line
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5110-006")]
+    public async Task VerifyNoClauseOfAMethodBehindABlockCommentOnItsLineIsReported()
+    {
+        const string testData = """
+                                internal class Container
+                                {
+                                    /* c */ internal void Method<TKey, TValue>()
+                                        where TKey : notnull where TValue : class
+                                    {
+                                    }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies the second example of RH5110-006: a comment behind the first token, a comment in front of a token that is not the
+    /// first, and a comment on the line above the first token do not stop the report, and the fix lays out every declaration
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5110-006")]
+    [Requirement("RH5110-003")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifySpecificationExampleOfCommentsThatDoNotStopTheReportIsFixed(string endOfLine)
+    {
+        const string testCode = """
+                                using System;
+
+                                class C<T> /* c */ {|RH5110:where|} T : class
+                                {
+                                    void /* d */ M<U>() {|RH5110:where|} U : struct
+                                    {
+                                    }
+
+                                    [Obsolete]
+                                    /* e */ void N<U>() {|RH5110:where|} U : struct
+                                    {
+                                    }
+                                }
+
+                                static class E
+                                {
+                                    /* c */
+                                    extension<T>(T value) {|RH5110:where|} T : class
+                                    {
+                                        public T Get => value;
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 using System;
+
+                                 class C<T> /* c */
+                                     where T : class
+                                 {
+                                     void /* d */ M<U>()
+                                         where U : struct
+                                     {
+                                     }
+
+                                     [Obsolete]
+                                     /* e */ void N<U>()
+                                         where U : struct
+                                     {
+                                     }
+                                 }
+
+                                 static class E
+                                 {
+                                     /* c */
+                                     extension<T>(T value)
+                                         where T : class
+                                     {
+                                         public T Get => value;
+                                     }
+                                 }
+                                 """;
+
+        await Verify(ConvertEndOfLine(testCode, endOfLine), ConvertEndOfLine(fixedCode, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that an extension block with a block comment on the line above <c>extension</c> is reported and fixed in one
+    /// application
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5110-006")]
+    [Requirement("RH5110-003")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyExtensionBlockBelowABlockCommentIsFixedInOneApplication(string endOfLine)
+    {
+        const string testCode = """
+                                static class E
+                                {
+                                    /* c */
+                                    extension<T>(T value) {|RH5110:where|} T : class
+                                    {
+                                        public T Get => value;
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 static class E
+                                 {
+                                     /* c */
+                                     extension<T>(T value)
+                                         where T : class
+                                     {
+                                         public T Get => value;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a class below a single-line documentation comment is reported and fixed: the comment's line break belongs to
+    /// the comment, but the comment stands on the line above the first token
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5110-006")]
+    [Requirement("RH5110-003")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyClassBelowASingleLineDocumentationCommentIsReportedAndFixed(string endOfLine)
+    {
+        const string testCode = """
+                                /// <summary>
+                                /// Example
+                                /// </summary>
+                                /// <typeparam name="T">Type</typeparam>
+                                internal class Example<T> {|RH5110:where|} T : class
+                                {
+                                    public int Bar { get; set; }
+                                }
+                                """;
+        const string fixedCode = """
+                                 /// <summary>
+                                 /// Example
+                                 /// </summary>
+                                 /// <typeparam name="T">Type</typeparam>
+                                 internal class Example<T>
+                                     where T : class
+                                 {
+                                     public int Bar { get; set; }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a method below a multi-line comment that ends on the line above its first token is reported and fixed
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5110-006")]
+    [Requirement("RH5110-003")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyMethodBelowAMultiLineCommentIsReportedAndFixed(string endOfLine)
+    {
+        const string testCode = """
+                                internal class Container
+                                {
+                                    /* a
+                                       b */
+                                    internal void Method<T>() {|RH5110:where|} T : class
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 internal class Container
+                                 {
+                                     /* a
+                                        b */
+                                     internal void Method<T>()
+                                         where T : class
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a class below a directive is reported and fixed: a directive in the first token's leading trivia is not a
+    /// comment
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5110-006")]
+    [Requirement("RH5110-003")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyClassBelowADirectiveIsReportedAndFixed(string endOfLine)
+    {
+        const string testCode = """
+                                #pragma warning disable CS0168
+                                internal class Example<T> {|RH5110:where|} T : class
+                                {
+                                    public int Bar { get; set; }
+                                }
+                                """;
+        const string fixedCode = """
+                                 #pragma warning disable CS0168
+                                 internal class Example<T>
+                                     where T : class
+                                 {
+                                     public int Bar { get; set; }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the third example of RH5110-006: a class behind a comment on its line is not reported, the method it holds is
+    /// judged by its own first token, reported, and fixed alone
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5110-006")]
+    [Requirement("RH5110-003")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifySpecificationExampleOfAMethodInsideAClassBehindACommentIsFixedAlone(string endOfLine)
+    {
+        const string testCode = """
+                                /* c */ class D<T> where T : class
+                                {
+                                    void O<U>() {|RH5110:where|} U : struct
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 /* c */ class D<T> where T : class
+                                 {
+                                     void O<U>()
+                                         where U : struct
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase
