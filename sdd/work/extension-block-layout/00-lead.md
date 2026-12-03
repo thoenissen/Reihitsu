@@ -16,7 +16,7 @@ None. All comments on both issues carry the agent footer and are proposals. Summ
 
 ## Maintainer answers
 
-(none yet)
+- Batch 1 (before test implementer), questions = change doc visible output changes 1–6: maintainer chose **A for all** — 1A braces of an extension block start their own lines; 2A each `where` of an extension block starts its own line, one level deeper; 3A an empty extension block keeps braces, on two lines (no semicolon form); 4A RH5110 reports and fixes extension-block constraint clauses; 5A RH5404 fix is offered for extension blocks (rule-page exception removed); 6A RH5404 fix on an enclosing type lays out the extension blocks inside it.
 
 ## Decisions taken
 
@@ -40,4 +40,5 @@ None. All comments on both issues carry the agent footer and are proposals. Summ
 - Audited SHA: –
 - Last step finished: spec author (01, change doc Draft, 7 visible output changes; empty-block shape A/B open)
 - Last: skeptic (02, proceed, no new question)
-- Next step: output-question batch 1 (changes 1–6 of change doc; Q3 empty block A/B) sent to maintainer; waiting. Then route answers to spec author (Status: Accepted), then test implementer
+- Batch 1 answered (all A)
+- Next step: spec author follow-up (record answers in change doc Decisions, Status: Accepted), then test implementer
