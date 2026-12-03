@@ -28,7 +28,13 @@ Batch 1 (shape questions, from 01-spec-author.md plus RH3003 Q4): maintainer ans
 - 1A: RH3002 reports whole-expression positions: attribute argument; condition of if/while/do-while/for; switch statement expression, lock, foreach `in`; yield return; lambda expression body; switch-expression arm; `when` of switch arm, case label, catch. Complete list. Interpolation hole, conditional branches, initializer elements stay unreported.
 - 2A: operands of binary operators and of prefix unary operators (! - + ~ ++ --) reported when content is the already-accepted primary kinds; `a + (a * b)` and `(int)(a)` stay unreported.
 - 3A: receiver contents additionally typeof, default, sizeof, checked, unchecked, interpolated string, anonymous object creation. Complete. `s!`, `a++`, array creations unreported; `(s?.Length)` must stay.
-- 4A: RH3003 reports `""` in a case label's `when` clause; label value/pattern stays exempt.
+- 4A (batch 1): RH3003 reports `""` in a case label's `when` clause; label value/pattern stays exempt.
+
+Batch 2 (from 02-spec-author.md Q1-Q3 and 03-skeptic.md Q2): maintainer answered "as recommended" = all A.
+- B2-1A: operands (and `await` operand) reported around the same forms as receivers, including the batch-1 additions (sizeof, typeof, default, checked, unchecked, interpolated string, anonymous object creation).
+- B2-2A: left operand of `as` and `is` reported, whatever follows `is`.
+- B2-3A: receiver of `?.` and `?[]` reported around the same forms as `.`/`[]`; `(s?.Length)?.ToString()` stays.
+- B2-4A: operand pairs inside a `#if` condition reported as in code, no fix offered; the directive's own outer `#if (DEBUG)` pair stays unreported.
 
 ## Decisions taken
 
@@ -51,5 +57,5 @@ Batch 1 (shape questions, from 01-spec-author.md plus RH3003 Q4): maintainer ans
 - Spec author 01: shape question (3 RH3002 scope questions); RH3003 case-label `when` change asked in the same batch as Q4.
 - Batch 1 answered (all A). Spec author 02: change doc written (931c010), 3 open output questions (operand forms incl. await; as/is left operand; ?. / ?[] receivers) for batch 2.
 - Skeptic 03 (fd84cf3): premise real; output questions (int edge literal -> decided #4; #if conditions -> batch 2).
-- Batch 2 sent: Q1 operand around added forms (incl await), Q2 as/is left operand, Q3 ?./?[] receiver, Q4 #if operands. Waiting.
+- Batch 2 answered (all A).
 - Then: spec author (fresh) with answers + decisions 4, 5 + set Accepted; then test implementer.
