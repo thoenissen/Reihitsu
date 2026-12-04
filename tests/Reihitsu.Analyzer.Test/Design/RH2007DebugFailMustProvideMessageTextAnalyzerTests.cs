@@ -336,5 +336,57 @@ public class RH2007DebugFailMustProvideMessageTextAnalyzerTests : AnalyzerTestsB
         await Verify(testData, Diagnostics(RH2007DebugFailMustProvideMessageTextAnalyzer.DiagnosticId, MessageFormat, 6));
     }
 
+    /// <summary>
+    /// Verifying that a conditional expression whose branch is a <see langword="switch"/> expression none of whose arms
+    /// produces a value is not reported: that branch is a value the rule cannot know, as it is when it is the whole
+    /// message
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-DEBUG-003")]
+    public async Task VerifyConditionalWithBranchThatNeverProducesAValueIsNotReported()
+    {
+        const string testData = """
+                                using System;
+                                using System.Diagnostics;
+
+                                class C
+                                {
+                                    void M(bool flag, int value)
+                                    {
+                                        Debug.Fail(flag ? (value switch { _ => throw new InvalidOperationException() }) : null);
+                                    }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifying that a nested conditional expression with one <see langword="throw"/> branch is judged by its other
+    /// branch: when that has no text, the message is reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-DEBUG-003")]
+    [Requirement("SHARED-DIAG-005")]
+    public async Task VerifyNestedConditionalWithThrowBranchAndBranchWithoutTextIsReported()
+    {
+        const string testData = """
+                                using System;
+                                using System.Diagnostics;
+
+                                class C
+                                {
+                                    void M(bool flag, bool other)
+                                    {
+                                        {|#0:Debug.Fail(flag ? (other ? throw new InvalidOperationException() : null) : "")|};
+                                    }
+                                }
+                                """;
+
+        await Verify(testData, Diagnostics(RH2007DebugFailMustProvideMessageTextAnalyzer.DiagnosticId, MessageFormat));
+    }
+
     #endregion // Tests
 }

@@ -2,86 +2,20 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 
 using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Operations;
+
+using Reihitsu.Analyzer.Core;
 
 namespace Reihitsu.Analyzer.Base;
 
 /// <summary>
-/// Utilities for detecting explicitly supplied equality comparers, and the owner of the transparency of parentheses,
-/// <c>!</c>, and <see langword="throw"/> branches (SHARED-DIAG-005) that every judgement of a comparer argument or an
-/// initial value of the struct equality rules uses
+/// Utilities for detecting explicitly supplied equality comparers. Parentheses, <c>!</c>, and <see langword="throw"/>
+/// branches are judged as <see cref="ValueTransparencyUtilities"/> defines their transparency (SHARED-DIAG-005)
 /// </summary>
 internal static class EqualityComparerArgumentUtilities
 {
     #region Methods
-
-    /// <summary>
-    /// Gets the expression an expression stands for once its transparent wrappers are removed: parentheses and the
-    /// null-forgiving operator <c>!</c> change neither the value nor its type (SHARED-DIAG-005)
-    /// </summary>
-    /// <param name="expression">Expression</param>
-    /// <returns>The innermost expression that is not a transparent wrapper</returns>
-    internal static ExpressionSyntax SkipTransparentWrappers(ExpressionSyntax expression)
-    {
-        while (GetTransparentOperand(expression) is { } operand)
-        {
-            expression = operand;
-        }
-
-        return expression;
-    }
-
-    /// <summary>
-    /// Gets the outermost transparent wrapper around an expression, as <see cref="SkipTransparentWrappers"/> defines
-    /// transparency, so that a walk upward from the expression continues at the node that holds its value
-    /// </summary>
-    /// <param name="expression">Expression</param>
-    /// <returns>The outermost parentheses or <c>!</c> around the expression, or the expression itself</returns>
-    internal static ExpressionSyntax GetOutermostTransparentWrapper(ExpressionSyntax expression)
-    {
-        while (expression.Parent is ExpressionSyntax parent
-               && GetTransparentOperand(parent) == expression)
-        {
-            expression = parent;
-        }
-
-        return expression;
-    }
-
-    /// <summary>
-    /// Determines whether every branch of a conditional expression or arm of a <see langword="switch"/> expression that
-    /// produces a value satisfies a predicate. A <see langword="throw"/> branch or arm produces no value, so the other
-    /// branches alone decide; without any branch that produces a value, the predicate is not satisfied (SHARED-DIAG-005)
-    /// </summary>
-    /// <typeparam name="TBranch">Type of the branch representation</typeparam>
-    /// <param name="branches">Branches or arms that can be taken</param>
-    /// <param name="getSyntax">Gets the syntax of a branch</param>
-    /// <param name="predicate">Predicate each branch that produces a value must satisfy</param>
-    /// <returns><see langword="true"/> if at least one branch produces a value and every such branch satisfies the predicate</returns>
-    internal static bool DoValueBranchesSatisfy<TBranch>(IEnumerable<TBranch> branches, Func<TBranch, SyntaxNode> getSyntax, Func<TBranch, bool> predicate)
-    {
-        var hasValueBranch = false;
-
-        foreach (var branch in branches)
-        {
-            if (getSyntax(branch) is ExpressionSyntax expression
-                && SkipTransparentWrappers(expression) is ThrowExpressionSyntax)
-            {
-                continue;
-            }
-
-            if (predicate(branch) == false)
-            {
-                return false;
-            }
-
-            hasValueBranch = true;
-        }
-
-        return hasValueBranch;
-    }
 
     /// <summary>
     /// Determines whether an argument list passes a custom <see cref="System.Collections.Generic.IEqualityComparer{T}"/>
@@ -135,22 +69,6 @@ internal static class EqualityComparerArgumentUtilities
     }
 
     /// <summary>
-    /// Gets the operand of a transparent wrapper: the expression inside parentheses or behind the null-forgiving
-    /// operator <c>!</c>
-    /// </summary>
-    /// <param name="expression">Expression</param>
-    /// <returns>The wrapped operand, or <see langword="null"/> if the expression is no transparent wrapper</returns>
-    private static ExpressionSyntax GetTransparentOperand(ExpressionSyntax expression)
-    {
-        return expression switch
-               {
-                   ParenthesizedExpressionSyntax parenthesized => parenthesized.Expression,
-                   PostfixUnaryExpressionSyntax postfixUnary when postfixUnary.IsKind(SyntaxKind.SuppressNullableWarningExpression) => postfixUnary.Operand,
-                   _ => null
-               };
-    }
-
-    /// <summary>
     /// Determines whether an expression can only produce <see langword="null"/> or the framework's
     /// <c>EqualityComparer&lt;T&gt;.Default</c>, neither of which bypasses the compared type's equality behavior.
     /// The expression is judged as the expression inside its transparent wrappers
@@ -162,7 +80,7 @@ internal static class EqualityComparerArgumentUtilities
     {
         var equalityComparerType = semanticModel.Compilation.GetTypeByMetadataName("System.Collections.Generic.EqualityComparer`1")?.ConstructUnboundGenericType();
 
-        return IsDefinitelyNonCustomEqualityComparerOperation(semanticModel.GetOperation(SkipTransparentWrappers(expression)), equalityComparerType);
+        return IsDefinitelyNonCustomEqualityComparerOperation(semanticModel.GetOperation(ValueTransparencyUtilities.SkipTransparentWrappers(expression)), equalityComparerType);
     }
 
     /// <summary>
@@ -186,7 +104,7 @@ internal static class EqualityComparerArgumentUtilities
                {
                    ICoalesceOperation coalesce => IsDefinitelyNonCustomEqualityComparerOperation(coalesce.Value, equalityComparerType)
                                                   && IsDefinitelyNonCustomEqualityComparerOperation(coalesce.WhenNull, equalityComparerType),
-                   IConditionalOperation or ISwitchExpressionOperation => DoValueBranchesSatisfy(GetReachableBranches(operation), static branch => branch.Syntax, branch => IsDefinitelyNonCustomEqualityComparerOperation(branch, equalityComparerType)),
+                   IConditionalOperation or ISwitchExpressionOperation => ValueTransparencyUtilities.DoValueBranchesSatisfy(GetReachableBranches(operation), static branch => branch.Syntax, branch => IsDefinitelyNonCustomEqualityComparerOperation(branch, equalityComparerType)),
                    IConditionalAccessOperation conditionalAccess => IsNullLikeOperation(conditionalAccess.Operation)
                                                                     || IsDefinitelyNonCustomEqualityComparerOperation(conditionalAccess.WhenNotNull, equalityComparerType),
                    _ => false
@@ -234,7 +152,7 @@ internal static class EqualityComparerArgumentUtilities
                {
                    IDefaultValueOperation defaultValue => IsNullLikeDefaultType(defaultValue.Type),
                    ICoalesceOperation coalesce => IsNullLikeOperation(coalesce.Value) && IsNullLikeOperation(coalesce.WhenNull),
-                   IConditionalOperation or ISwitchExpressionOperation => DoValueBranchesSatisfy(GetReachableBranches(operation), static branch => branch.Syntax, IsNullLikeOperation),
+                   IConditionalOperation or ISwitchExpressionOperation => ValueTransparencyUtilities.DoValueBranchesSatisfy(GetReachableBranches(operation), static branch => branch.Syntax, IsNullLikeOperation),
                    IConditionalAccessOperation conditionalAccess => IsNullLikeOperation(conditionalAccess.Operation)
                                                                     || IsNullLikeOperation(conditionalAccess.WhenNotNull),
                    _ => false
@@ -270,7 +188,7 @@ internal static class EqualityComparerArgumentUtilities
                    ICoalesceOperation coalesce => IsFrameworkDefaultEqualityComparerOperation(coalesce.Value, equalityComparerType)
                                                   || (IsNullLikeOperation(coalesce.Value)
                                                       && IsFrameworkDefaultEqualityComparerOperation(coalesce.WhenNull, equalityComparerType)),
-                   IConditionalOperation or ISwitchExpressionOperation => DoValueBranchesSatisfy(GetReachableBranches(operation), static branch => branch.Syntax, branch => IsFrameworkDefaultEqualityComparerOperation(branch, equalityComparerType)),
+                   IConditionalOperation or ISwitchExpressionOperation => ValueTransparencyUtilities.DoValueBranchesSatisfy(GetReachableBranches(operation), static branch => branch.Syntax, branch => IsFrameworkDefaultEqualityComparerOperation(branch, equalityComparerType)),
                    _ => false
                };
     }

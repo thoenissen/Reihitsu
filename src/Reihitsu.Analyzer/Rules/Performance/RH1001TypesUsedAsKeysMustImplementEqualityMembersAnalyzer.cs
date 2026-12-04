@@ -5,6 +5,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Operations;
 
 using Reihitsu.Analyzer.Base;
+using Reihitsu.Analyzer.Core;
 using Reihitsu.Analyzer.Enumerations;
 
 namespace Reihitsu.Analyzer.Rules.Performance;
@@ -149,7 +150,7 @@ public class RH1001TypesUsedAsKeysMustImplementEqualityMembersAnalyzer : StructE
     /// comparer: an explicit or target-typed creation or a collection expression that passes one, also converted by a
     /// cast that is not user-defined, or in every branch of a conditional or arm of a <see langword="switch"/>
     /// expression that produces a value. Parentheses, <c>!</c>, and <see langword="throw"/> branches are judged as
-    /// <see cref="EqualityComparerArgumentUtilities"/> defines their transparency
+    /// <see cref="ValueTransparencyUtilities"/> defines their transparency
     /// </summary>
     /// <param name="semanticModel">Semantic model</param>
     /// <param name="initializer">Initializer expression</param>
@@ -162,7 +163,7 @@ public class RH1001TypesUsedAsKeysMustImplementEqualityMembersAnalyzer : StructE
             return false;
         }
 
-        switch (EqualityComparerArgumentUtilities.SkipTransparentWrappers(initializer))
+        switch (ValueTransparencyUtilities.SkipTransparentWrappers(initializer))
         {
             case CastExpressionSyntax castExpression when semanticModel.GetOperation(castExpression) is IConversionOperation
                                                                                                      {
@@ -185,12 +186,12 @@ public class RH1001TypesUsedAsKeysMustImplementEqualityMembersAnalyzer : StructE
                         branches = [conditional.WhenTrue, conditional.WhenFalse];
                     }
 
-                    return EqualityComparerArgumentUtilities.DoValueBranchesSatisfy(branches, static branch => branch, branch => HasExplicitEqualityComparerInitializer(semanticModel, branch, expectedType));
+                    return ValueTransparencyUtilities.DoValueBranchesSatisfy(branches, static branch => branch, branch => HasExplicitEqualityComparerInitializer(semanticModel, branch, expectedType));
                 }
 
             case SwitchExpressionSyntax switchExpression:
                 {
-                    return EqualityComparerArgumentUtilities.DoValueBranchesSatisfy(switchExpression.Arms.Select(static arm => arm.Expression), static branch => branch, branch => HasExplicitEqualityComparerInitializer(semanticModel, branch, expectedType));
+                    return ValueTransparencyUtilities.DoValueBranchesSatisfy(switchExpression.Arms.Select(static arm => arm.Expression), static branch => branch, branch => HasExplicitEqualityComparerInitializer(semanticModel, branch, expectedType));
                 }
 
             case ObjectCreationExpressionSyntax { ArgumentList: not null } or ImplicitObjectCreationExpressionSyntax or CollectionExpressionSyntax:
@@ -216,7 +217,7 @@ public class RH1001TypesUsedAsKeysMustImplementEqualityMembersAnalyzer : StructE
     /// <returns><see langword="true"/> if the bound constructor or builder method receives a custom comparer</returns>
     private static bool HasExplicitEqualityComparer(SemanticModel semanticModel, ExpressionSyntax creation, INamedTypeSymbol expectedType)
     {
-        switch (EqualityComparerArgumentUtilities.SkipTransparentWrappers(creation))
+        switch (ValueTransparencyUtilities.SkipTransparentWrappers(creation))
         {
             case BaseObjectCreationExpressionSyntax objectCreation:
                 {
@@ -265,7 +266,7 @@ public class RH1001TypesUsedAsKeysMustImplementEqualityMembersAnalyzer : StructE
     /// <summary>
     /// Determines whether a target-typed creation or a collection expression is inside a collection-typed variable,
     /// property, or cast initializer whose type reference owns analysis of all initializer branches. Parentheses and
-    /// <c>!</c> are passed as <see cref="EqualityComparerArgumentUtilities"/> defines their transparency
+    /// <c>!</c> are passed as <see cref="ValueTransparencyUtilities"/> defines their transparency
     /// </summary>
     /// <param name="semanticModel">Semantic model</param>
     /// <param name="creation">Target-typed creation or collection expression</param>
@@ -273,7 +274,7 @@ public class RH1001TypesUsedAsKeysMustImplementEqualityMembersAnalyzer : StructE
     /// <returns><see langword="true"/> if a target type reference owns analysis of the creation</returns>
     private static bool IsAnalyzedByTargetTypeReference(SemanticModel semanticModel, ExpressionSyntax creation, INamedTypeSymbol collectionType)
     {
-        SyntaxNode current = EqualityComparerArgumentUtilities.GetOutermostTransparentWrapper(creation);
+        SyntaxNode current = ValueTransparencyUtilities.GetOutermostTransparentWrapper(creation);
 
         while (current.Parent != null)
         {
@@ -282,7 +283,7 @@ public class RH1001TypesUsedAsKeysMustImplementEqualityMembersAnalyzer : StructE
                 case ConditionalExpressionSyntax conditional when conditional.WhenTrue == current
                                                                   || conditional.WhenFalse == current:
                     {
-                        current = EqualityComparerArgumentUtilities.GetOutermostTransparentWrapper(conditional);
+                        current = ValueTransparencyUtilities.GetOutermostTransparentWrapper(conditional);
                     }
                     break;
 
@@ -294,7 +295,7 @@ public class RH1001TypesUsedAsKeysMustImplementEqualityMembersAnalyzer : StructE
 
                 case SwitchExpressionSyntax switchExpression when current is SwitchExpressionArmSyntax:
                     {
-                        current = EqualityComparerArgumentUtilities.GetOutermostTransparentWrapper(switchExpression);
+                        current = ValueTransparencyUtilities.GetOutermostTransparentWrapper(switchExpression);
                     }
                     break;
 

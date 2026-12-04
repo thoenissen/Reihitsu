@@ -2034,5 +2034,107 @@ public class RH1001TypesUsedAsKeysMustImplementEqualityMembersAnalyzerTests : An
         await Verify(source);
     }
 
+    /// <summary>
+    /// Verifying that a declaration whose initial value has a branch or arm that is a conditional or
+    /// <see langword="switch"/> expression none of whose paths produces a value stays reported, also behind the
+    /// null-forgiving operator and two levels deep
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task VerifyDeclarationWithBranchThatNeverProducesAValueIsReported()
+    {
+        const string source = """
+                              using System;
+                              using System.Collections.Generic;
+
+                              struct S
+                              {
+                              }
+
+                              class SComparer : IEqualityComparer<S>
+                              {
+                                  public bool Equals(S x, S y) => true;
+
+                                  public int GetHashCode(S obj) => 0;
+                              }
+
+                              class C
+                              {
+                                  void M(bool flag, bool other, int value)
+                                  {
+                                      HashSet<{|#0:S|}> a = flag ? (value switch { _ => throw new InvalidOperationException() }) : new HashSet<S>(new SComparer());
+                                      HashSet<{|#1:S|}> b = value switch { 1 => new HashSet<S>(new SComparer()), _ => flag ? throw new InvalidOperationException() : throw new ArgumentException() };
+                                      HashSet<{|#2:S|}> c = flag ? (value switch { _ => throw new InvalidOperationException() })! : new HashSet<S>(new SComparer());
+                                      HashSet<{|#3:S|}> d = flag ? (other ? (value switch { _ => throw new InvalidOperationException() }) : new HashSet<S>(new SComparer())) : new HashSet<S>(new SComparer());
+                                  }
+                              }
+                              """;
+
+        await Verify(source, Diagnostics(RH1001TypesUsedAsKeysMustImplementEqualityMembersAnalyzer.DiagnosticId, MessageFormat, 4));
+    }
+
+    /// <summary>
+    /// Verifying that a declaration whose initial value never produces a value stays reported, as a whole initial value
+    /// and as the branch a constant condition chooses
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task VerifyDeclarationWhoseInitialValueNeverProducesAValueIsReported()
+    {
+        const string source = """
+                              using System;
+                              using System.Collections.Generic;
+
+                              struct S
+                              {
+                              }
+
+                              class SComparer : IEqualityComparer<S>
+                              {
+                                  public bool Equals(S x, S y) => true;
+
+                                  public int GetHashCode(S obj) => 0;
+                              }
+
+                              class C
+                              {
+                                  void M(int value)
+                                  {
+                                      HashSet<{|#0:S|}> a = value switch { _ => throw new InvalidOperationException() };
+                                      HashSet<{|#1:S|}> b = true ? (value switch { _ => throw new InvalidOperationException() }) : new HashSet<S>(new SComparer());
+                                  }
+                              }
+                              """;
+
+        await Verify(source, Diagnostics(RH1001TypesUsedAsKeysMustImplementEqualityMembersAnalyzer.DiagnosticId, MessageFormat, 2));
+    }
+
+    /// <summary>
+    /// Verifying that a creation whose comparer argument has a branch that never produces a value is not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task VerifyCreationWithComparerBranchThatNeverProducesAValueIsNotReported()
+    {
+        const string source = """
+                              using System;
+                              using System.Collections.Generic;
+
+                              struct S
+                              {
+                              }
+
+                              class C
+                              {
+                                  void M(bool flag, int value)
+                                  {
+                                      var set = new HashSet<S>(flag ? (value switch { _ => throw new InvalidOperationException() }) : EqualityComparer<S>.Default);
+                                  }
+                              }
+                              """;
+
+        await Verify(source);
+    }
+
     #endregion // Methods
 }
