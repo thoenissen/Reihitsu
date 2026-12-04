@@ -32,5 +32,5 @@ Batch 2 (before the test implementer), answered 2026-12-04 with "2A, 3A":
 ## State
 
 - Audited SHA: —
-- Last step: spec author 04 (0d0cf94) — amendment done (D2, D3, 2A, 3A); change doc Accepted. Lane check confirmed.
-- Next step: test implementer (05); then implementer, cleaner, spec checker, auditor, validator.
+- Last step: test implementer 05 (30b2203) — 45 RH5111 tests red (newly offered fixes), 209 green; lane check confirmed.
+- Next step: implementer (06); then cleaner, spec checker, auditor, validator.
