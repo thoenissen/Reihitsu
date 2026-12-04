@@ -7,6 +7,8 @@ Milestone numbers: 1.7.0 = 15, 1.8.0 = 16, 1.9.0 = 17, 1.10.0 = 18, 1.11.0 = 19,
 
 ## Decisions
 
+- 2026-12-04 · 1.7.0 scope: 2C — no cut; the whole `line-breaks.md` chain stays in 1.7.0. Goal: one release per week; keep milestones lean at triage (strict placement), not by cutting. Merge chain issues into fewer runs where they share a mechanism (squad throughput is high; my multi-week estimate was wrong).
+- 2026-12-04 · triage: 1A — 1.7.0: #2075 (critical), #2073; 1.8.0: #2072, #2077 (after #2075), #2076 (after #2075 #2077), #2082; 1.9.0: #2074 (with #1864 #1914); 1.10.0: #2083. Comments on #2074 #2076 #2077 #2083.
 - 2026-12-02 · triage 2026-12-01: 1A placements applied — 1.7.0: #2037 #2038 #2048 #2049 #2050, #2058 (chain, after #1830 #1442), `#2060 #2061` (chain, after #956 #1442; #2061 → 1.8.0 if no shared mechanism); 1.8.0: #2039 (after #2037 #2038), `#1552 #2059`, #2063, #2066; 1.9.0: `#1556 #2040`, #2051, #2065; 1.10.0: `#1271 #2052`, #2062, #2064; vNext: #2046, #2047. Comments posted on #2039 #2040 #2047 #2052 #2058 #2059 #2060 #2061 #2062 #2063 #2064 #2066.
 - 2026-11-29 · batch: runs must pass the lead's batch check without escalation 8 — one lane, one shared mechanism, at most 3 issues; singletons over loose bundles (A2b, A1, F0 each stopped on escalation 8 or grew too large).
 - 2026-11-29 · triage: 1A placements applied; #2031 A (no look-through), #2030 A (not reported), #2028 A (reported), #2021 A (keep `static`), #2026 A (new rule, vNext); #2015 and #1982 stay without a milestone.
@@ -44,6 +46,7 @@ Watch: #1442 may need a split by item; if #1863 is owned by `PropertyLayoutLineB
 
 ## Status
 
+Status 2026-12-04 (b): answers applied (1A, 2C); milestones set on 8 issues; regrouping the `line-breaks.md` chain into fewer runs delegated (inventory `chain-regroup-2026-12-04.md`).
 Status 2026-12-04 (a): triage of 8 issues (#2072–#2077, #2082, #2083); maintainer goal stated: finish 1.7.0 now, one release per week. Merged since (b): #2067 (#1636 #1785) #2068 (#2029) #2069 (#1278) #2070 (#1845) #2071 (#976) #2078 (#2038) #2079 (#2048) #2080 (#2049); open PR #2081 (#2050). Asked 1 (placements: 1.7.0 #2075 critical, #2073 small; 1.8.0 #2072, #2077, #2076 after #2075/#2077, #2082; 1.9.0 #2074 with the SHARED-COMMENT-012 run #1864 #1914; 1.10.0 #2083; 1A apply, 1B change rows) and 2 (1.7.0 scope: 2A move the whole `line-breaks.md` chain #2022 #955 #1927 #1648 #1863 #1646 #1639 #1905 #1875 #1876 #1829 #1830 #1291 #1442 #2058 #1889 #956 #2060 #2061 to 1.8.0 as its first block, 1.7.0 = parallel runs only; 2B keep #2022 and #955 in 1.7.0, move the rest; 2C keep everything); recommended 1A, 2A.
 Status 2026-12-02 (b): batch answered — all 15 runs of 2026-11-29 merged; 9 runs start now; #2022 joins the `line-breaks.md` chain behind #1785 #1636; #2037 waits for #1845, #1785 #1636, #1446 #1959 (shared test files).
 Status 2026-12-02 (a): triage applied (1A) — milestones set on 20 issues, decision comments on 12; nothing left without a milestone except #2015 #1982.
@@ -60,4 +63,4 @@ Status 2026-11-28 (k, 1.6.0): finished 1.6.0, notes given.
 
 ## Next
 
-Apply the answers to questions 1 and 2 of 2026-12-04: set milestones, comment on moved/placed issues, record decisions, rewrite `Plan` (and the 1.8.0 section of `roadmap.md` for 2A/2B), then answer with the start-now set (`batch` steps 3–5). Ready now regardless of the answer: #2028, #2030, #1446 #1959, #1950, and #2075/#2073 if placed in 1.7.0.
+Finish the batch of 2026-12-04: read `inventory/chain-regroup-2026-12-04.md`, rewrite `Plan`, answer with the start-now set. Ready regardless: #2028, #2030, #1446 #1959, #1950, #2075, #2073, chain head; #2050 in progress (PR #2081).
