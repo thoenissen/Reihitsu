@@ -14,8 +14,12 @@ behavior-change (requested changed behavior of an existing rule; the issue says 
 ## Decisions taken
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Skeptic | RH1002-001 pointer and RH1002-007 title read wider than the rule | Name the two builder overloads in both places | Matches the normative text | Wording only | after answer |
+| 2 | Skeptic | Change doc says the maintainer chose A | Rewrite Decisions/Alternatives from the real answer; stays Draft until then | The comment is agent text | Rewritten from the answer | after answer |
+| 3 | Skeptic | Add the no-hashing fact to RH1002-007 `Why:` | Yes | Verified by probe | Spec wording | after answer |
 
 ## Follow-up candidates
+- RH1002 rule page carries exception paragraphs against `create-rule-doc` (02-skeptic).
 
 ## State
-Spec author done (c9b405b, handover 01). Next: skeptic, then output-question batch, then test implementer.
+Spec author done (c9b405b, handover 01). Skeptic done (02, output question: A/B/C). Asked the maintainer; waiting. Then output-question batch, then test implementer.
