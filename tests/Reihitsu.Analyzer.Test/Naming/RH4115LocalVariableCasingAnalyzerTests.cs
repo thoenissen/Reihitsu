@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
-using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -2344,7 +2343,7 @@ public class RH4115LocalVariableCasingAnalyzerTests : BatchCodeFixTestsBase<RH41
             var solution = workspace.CurrentSolution
                                     .AddProject(projectId, "TestProject", "TestProject", LanguageNames.CSharp)
                                     .WithProjectCompilationOptions(projectId, new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary))
-                                    .AddMetadataReferences(projectId, GetMetadataReferences())
+                                    .AddMetadataReferences(projectId, HostMetadataReferences.Create())
                                     .AddDocument(documentId, "Test.cs", SourceText.From(source));
             var document = solution.GetDocument(documentId)
                                ?? throw new InvalidOperationException("Failed to create test document.");
@@ -2410,7 +2409,7 @@ public class RH4115LocalVariableCasingAnalyzerTests : BatchCodeFixTestsBase<RH41
                 projectIds.Add(projectId);
                 solution = solution.AddProject(projectId, $"TestProject{projectIndex}", $"TestProject{projectIndex}", LanguageNames.CSharp)
                                    .WithProjectCompilationOptions(projectId, new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary))
-                                   .AddMetadataReferences(projectId, GetMetadataReferences());
+                                   .AddMetadataReferences(projectId, HostMetadataReferences.Create());
 
                 for (var documentIndex = 0; documentIndex < projectSources[projectIndex].Length; documentIndex++)
                 {
@@ -2511,7 +2510,7 @@ public class RH4115LocalVariableCasingAnalyzerTests : BatchCodeFixTestsBase<RH41
             var solution = workspace.CurrentSolution
                                     .AddProject(projectId, "TestProject", "TestProject", LanguageNames.CSharp)
                                     .WithProjectCompilationOptions(projectId, new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary))
-                                    .AddMetadataReferences(projectId, GetMetadataReferences());
+                                    .AddMetadataReferences(projectId, HostMetadataReferences.Create());
 
             for (var index = 0; index < sources.Length; index++)
             {
@@ -2596,7 +2595,7 @@ public class RH4115LocalVariableCasingAnalyzerTests : BatchCodeFixTestsBase<RH41
             var solution = workspace.CurrentSolution
                                     .AddProject(projectId, "TestProject", "TestProject", LanguageNames.CSharp)
                                     .WithProjectCompilationOptions(projectId, new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary))
-                                    .AddMetadataReferences(projectId, GetMetadataReferences());
+                                    .AddMetadataReferences(projectId, HostMetadataReferences.Create());
 
             for (var index = 0; index < sources.Length; index++)
             {
@@ -2651,19 +2650,6 @@ public class RH4115LocalVariableCasingAnalyzerTests : BatchCodeFixTestsBase<RH41
 
             return (fixedSources.ToImmutable(), initialAnalyzerDiagnostics, postFixAnalyzerDiagnostics, compilerErrors);
         }
-    }
-
-    /// <summary>
-    /// Gets the platform references needed by the aggregate code-fix document
-    /// </summary>
-    /// <returns>Metadata references</returns>
-    private static IEnumerable<MetadataReference> GetMetadataReferences()
-    {
-        var trustedPlatformAssemblies = AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES") as string;
-        var referencePaths = trustedPlatformAssemblies?.Split(Path.PathSeparator)
-                                 ?? [];
-
-        return referencePaths.Select(static path => MetadataReference.CreateFromFile(path));
     }
 
     /// <summary>

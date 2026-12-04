@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Immutable;
-using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -654,8 +653,7 @@ public class RH5048CommentsMustNotBePlacedBeforeFirstCallOfWrappedChainAnalyzerT
     private static async Task<ImmutableArray<Diagnostic>> GetAnalyzerDiagnosticsAsync(string source)
     {
         var tree = CSharpSyntaxTree.ParseText(source, cancellationToken: CancellationToken.None);
-        var references = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")).Split(Path.PathSeparator)
-                                                                                    .Select(path => MetadataReference.CreateFromFile(path));
+        var references = HostMetadataReferences.Create();
         var compilation = CSharpCompilation.Create("Test", [tree], references, new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
 
         return await compilation.WithAnalyzers([new RH5048CommentsMustNotBePlacedBeforeFirstCallOfWrappedChainAnalyzer()])
