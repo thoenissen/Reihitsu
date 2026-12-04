@@ -20,21 +20,19 @@ Milestone numbers: 1.7.0 = 15, 1.8.0 = 16, 1.9.0 = 17, 1.10.0 = 18, 1.11.0 = 19,
 
 ## Plan
 
-Open issues: 38 on milestone 15. Merged since 2026-11-29: the whole start-now set of 2026-11-29 (#2032 #2033 #2034 #2035 #2036 #2041 #2042 #2043 #2044 #2045 #2053 #2054 #2055 #2056 #2057).
+Open issues: 29 on milestone 15.
 
-Runs in progress: none known.
+Runs in progress: #2050 (PR #2081).
 
-Start-now set (given 2026-12-02):
-/squad #1785 #1636 · /squad #2029 · /squad #1278 · /squad #1845 · /squad #976 · /squad #2038 · /squad #2048 · /squad #2049 · /squad #2050
+Start-now set (given 2026-12-04):
+/squad #2075 · /squad #2073 · /squad #2028 · /squad #2030 · /squad #1446 #1959 · /squad #1950
 
 After-merge list:
-- #2029 → (#2028, #2030 in parallel); #2030 → #2031
-- #976 → #1950
-- #1785 #1636 → #1446 #1959 (RH5404 tests, extension-block braces)
-- #2037 (UnionSupport users include RH7101–RH7110, RH5110, RH5404 tests) → after #1845, #1785 #1636, and #1446 #1959
-- `line-breaks.md` chain, one at a time: #1785 #1636 → #2022 (FMT-BREAK-029) → #955 → #1927 → #1648 #1863 → #1646 → #1639 → #1905 → #1875 #1876 → #1829 → #1830 → #1291 → #1442 → #2058 (after #1830, #1442) → #1889 → #956 → #2060 #2061 (after #956, #1442)
+- #2030 → #2031
+- #1446 #1959 → #2037
+- `line-breaks.md` chain, one at a time (regrouped 2026-12-04, inventory `chain-regroup-2026-12-04.md`): #1446 #1959 → #1648 #1863 #1646 → #1927 → #2022 (FMT-BREAK-029) → #955 #1639 #1829 → #1830 (+ #1442 item 15, `Refs #1442`) → #2058 → #1905 #1875 #1876 → #1291 (docs; FMT-BREAK-018/-021) → #1442 (items 17, 18) → #956 #1889 (also after PR #2081) → #2060 #2061
 
-Watch: #1442 may need a split by item; if #1863 is owned by `PropertyLayoutLineBreakRewriter` alone, run it alone before #1830. #2061 moves to 1.8.0 if its run finds no shared mechanism with #2060.
+Watch: C1/C2 widen FMT-UNSUP-017 (more refused files) — an output question for those runs. #956 #1889: if too large, #1889 runs alone after #956. #2058 may close with `Refs` if the #1830 run fixes it. #2061 moves to 1.8.0 if its run finds no shared mechanism with #2060. Refresh the "Before" blocks of #1927 #1863 #1646 #1639 #1905 in their runs.
 
 ## Coordinator command changes (collected; applied in one pull request to `main` at `finish`)
 
@@ -46,6 +44,7 @@ Watch: #1442 may need a split by item; if #1863 is owned by `PropertyLayoutLineB
 
 ## Status
 
+Status 2026-12-04 (c): batch answered — merged since 12-02: #2067 #2068 #2069 #2070 #2071 #2078 #2079 #2080; chain regrouped from 16 to 13 serial runs; #1442 split by item (comments on #1442 #1830); start-now set as given in (b).
 Status 2026-12-04 (b): answers applied (1A, 2C); milestones set on 8 issues; regrouping the `line-breaks.md` chain into fewer runs delegated (inventory `chain-regroup-2026-12-04.md`).
 Status 2026-12-04 (a): triage of 8 issues (#2072–#2077, #2082, #2083); maintainer goal stated: finish 1.7.0 now, one release per week. Merged since (b): #2067 (#1636 #1785) #2068 (#2029) #2069 (#1278) #2070 (#1845) #2071 (#976) #2078 (#2038) #2079 (#2048) #2080 (#2049); open PR #2081 (#2050). Asked 1 (placements: 1.7.0 #2075 critical, #2073 small; 1.8.0 #2072, #2077, #2076 after #2075/#2077, #2082; 1.9.0 #2074 with the SHARED-COMMENT-012 run #1864 #1914; 1.10.0 #2083; 1A apply, 1B change rows) and 2 (1.7.0 scope: 2A move the whole `line-breaks.md` chain #2022 #955 #1927 #1648 #1863 #1646 #1639 #1905 #1875 #1876 #1829 #1830 #1291 #1442 #2058 #1889 #956 #2060 #2061 to 1.8.0 as its first block, 1.7.0 = parallel runs only; 2B keep #2022 and #955 in 1.7.0, move the rest; 2C keep everything); recommended 1A, 2A.
 Status 2026-12-02 (b): batch answered — all 15 runs of 2026-11-29 merged; 9 runs start now; #2022 joins the `line-breaks.md` chain behind #1785 #1636; #2037 waits for #1845, #1785 #1636, #1446 #1959 (shared test files).
@@ -63,4 +62,4 @@ Status 2026-11-28 (k, 1.6.0): finished 1.6.0, notes given.
 
 ## Next
 
-Finish the batch of 2026-12-04: read `inventory/chain-regroup-2026-12-04.md`, rewrite `Plan`, answer with the start-now set. Ready regardless: #2028, #2030, #1446 #1959, #1950, #2075, #2073, chain head; #2050 in progress (PR #2081).
+Wait for merges; on the maintainer's report run `/coordinator batch` against the after-merge list. At `finish`: open the pull request with the collected coordinator command changes.
