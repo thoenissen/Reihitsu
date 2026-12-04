@@ -26,4 +26,4 @@
 
 ## Open worklist / next step
 
-Skeptic done (proceed narrower: coalescing only). Next: test implementer (hazard cells 2-6 of 01-skeptic.md; tests must really create a burst), then implementer, who also records a before/after browser measurement; if no gain, drop coalescing and end as refuse option.
+Test implementer done (02-test-implementer.md, 3f1ba4c): burst tests + helpers pass on unchanged code. Next: implementer (coalescing in Home.razor.cs; helper assumption: deferral via renderer dispatcher, within 8 rounds, no timer/JS interop; record before/after browser key-repeat measurement; if no gain, drop coalescing and report).
