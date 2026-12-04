@@ -22,5 +22,7 @@ behavior-change (requested changed behavior of an existing rule; the issue says 
 ## Follow-up candidates
 - RH1002 rule page carries exception paragraphs against `create-rule-doc` (02-skeptic).
 
+- RH1002 test class is ~2456 of 3000 lines; the next RH1002 change must split it (03-test-implementer).
+
 ## State
-Spec author done (c9b405b, handover 01). Skeptic done (02, output question: A/B/C). Answer A recorded; routing to spec author (change doc Decisions/Alternatives, pointer wording, Why fact, Status Accepted), then spec checker later. Then output-question batch, then test implementer.
+Test implementer done (c657c8b, 9 failing as expected). Next: implementer.
