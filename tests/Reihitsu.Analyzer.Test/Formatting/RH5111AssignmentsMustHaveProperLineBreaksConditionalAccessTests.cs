@@ -1334,13 +1334,18 @@ public class RH5111AssignmentsMustHaveProperLineBreaksConditionalAccessTests : B
     }
 
     /// <summary>
-    /// Verifies that the fix is withheld for an assignment behind a conditional access with a comment line in front of its
-    /// wrapped member, under LF and CRLF
+    /// Verifies that for an assignment behind a conditional access, a comment line in front of its wrapped member,
+    /// inside the target and outside the gaps around the <c>=</c>, does not withhold the
+    /// fix, which puts the comment and the member under the <c>?</c> with the blank line formatting the document inserts above the
+    /// comment, under LF and CRLF
     /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5111-005")]
-    public async Task VerifyNoFixIsOfferedForAnAssignmentBehindAConditionalAccessWithACommentLineInFrontOfTheWrappedMember()
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyFixIsOfferedForAnAssignmentBehindAConditionalAccessWithACommentLineInFrontOfTheWrappedMember(string endOfLine)
     {
         const string testData = """
                                 class A
@@ -1365,19 +1370,45 @@ public class RH5111AssignmentsMustHaveProperLineBreaksConditionalAccessTests : B
                                     }
                                 }
                                 """;
+        const string fixedData = """
+                                 class A
+                                 {
+                                     public A B;
+                                     public A this[int i] => null;
+                                     public int C;
+                                     public A N()
+                                     {
+                                         return null;
+                                     }
+                                 }
 
-        await VerifyNoCodeFixIsOffered(testData);
-        await VerifyNoCodeFixIsOffered(NormalizeToCarriageReturnLineFeed(testData));
+                                 class D
+                                 {
+                                     void M(A a)
+                                     {
+                                         a?.B
+
+                                          // c
+                                          .C = 5;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
     /// <summary>
-    /// Verifies that the fix is withheld for an assignment behind a conditional access with a comment behind the binding in front
-    /// of its wrapped member, under LF and CRLF
+    /// Verifies that for an assignment behind a conditional access, a comment behind the binding in front of its wrapped member,
+    /// inside the target and outside the gaps around the <c>=</c>, does
+    /// not withhold the fix, which puts the member under the <c>?</c>, under LF and CRLF
     /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5111-005")]
-    public async Task VerifyNoFixIsOfferedForAnAssignmentBehindAConditionalAccessWithACommentBehindTheBinding()
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyFixIsOfferedForAnAssignmentBehindAConditionalAccessWithACommentBehindTheBinding(string endOfLine)
     {
         const string testData = """
                                 class A
@@ -1401,19 +1432,43 @@ public class RH5111AssignmentsMustHaveProperLineBreaksConditionalAccessTests : B
                                     }
                                 }
                                 """;
+        const string fixedData = """
+                                 class A
+                                 {
+                                     public A B;
+                                     public A this[int i] => null;
+                                     public int C;
+                                     public A N()
+                                     {
+                                         return null;
+                                     }
+                                 }
 
-        await VerifyNoCodeFixIsOffered(testData);
-        await VerifyNoCodeFixIsOffered(NormalizeToCarriageReturnLineFeed(testData));
+                                 class D
+                                 {
+                                     void M(A a)
+                                     {
+                                         a?.B // c
+                                          .C = 5;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
     /// <summary>
-    /// Verifies that the fix is withheld for an assignment behind a conditional access with a directive in front of its wrapped
-    /// member, under LF and CRLF
+    /// Verifies that for an assignment behind a conditional access, a directive in front of its wrapped member,
+    /// inside the target and outside the gaps around the <c>=</c>, does not withhold the
+    /// fix, which puts the member under the <c>?</c>, under LF and CRLF
     /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5111-005")]
-    public async Task VerifyNoFixIsOfferedForAnAssignmentBehindAConditionalAccessWithADirectiveInFrontOfTheWrappedMember()
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyFixIsOfferedForAnAssignmentBehindAConditionalAccessWithADirectiveInFrontOfTheWrappedMember(string endOfLine)
     {
         const string testData = """
                                 class A
@@ -1438,9 +1493,30 @@ public class RH5111AssignmentsMustHaveProperLineBreaksConditionalAccessTests : B
                                     }
                                 }
                                 """;
+        const string fixedData = """
+                                 class A
+                                 {
+                                     public A B;
+                                     public A this[int i] => null;
+                                     public int C;
+                                     public A N()
+                                     {
+                                         return null;
+                                     }
+                                 }
 
-        await VerifyNoCodeFixIsOffered(testData);
-        await VerifyNoCodeFixIsOffered(NormalizeToCarriageReturnLineFeed(testData));
+                                 class D
+                                 {
+                                     void M(A a)
+                                     {
+                                         a?.B
+                                 #pragma warning disable CS0168
+                                          .C = 5;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
     /// <summary>
