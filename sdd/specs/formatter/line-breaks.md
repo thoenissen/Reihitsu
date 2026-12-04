@@ -51,7 +51,7 @@ is left unchanged.
 
 ### FMT-BREAK-002 — Braces start their own line
 
-The opening and the closing brace of every namespace, type — a union declaration included —, member body, accessor body, statement block, lambda or anonymous-method block, local function, and switch statement MUST each start their own line, and the first token after an opening brace MUST start a new line. An empty body MUST therefore span two lines. A first statement behind the closing `*/` of a delimited comment that spans several lines is placed as FMT-BREAK-006 states, and the first section of a switch statement there as FMT-BREAK-033 states.
+The opening and the closing brace of every namespace, type — a union declaration included —, extension block, member body, accessor body, statement block, lambda or anonymous-method block, local function, and switch statement MUST each start their own line, and the first token after an opening brace MUST start a new line. An empty body MUST therefore span two lines. A first statement behind the closing `*/` of a delimited comment that spans several lines is placed as FMT-BREAK-006 states, and the first section of a switch statement there as FMT-BREAK-033 states.
 
 This holds for the node a node-level entry point formats as it holds for a document: when the target is a member body, a block, or an event's accessor list, its braces are placed, whether the declaration that owns it lies inside the formatted node or not.
 
@@ -123,6 +123,53 @@ union U(int, string) { public int X => 1; }
 union U(int, string)
 {
     public int X => 1;
+}
+```
+
+Example — an extension block's braces are placed as a class's are, whether they share a line with its header, its members, or both, and its members start their own lines (FMT-BREAK-007):
+
+```csharp
+static class E
+{
+    extension(string s) { public int Len => s.Length; }
+
+    extension(int value) {
+        public int Twice => value * 2;
+        public int Thrice => value * 3; }
+}
+```
+
+```csharp
+static class E
+{
+    extension(string s)
+    {
+        public int Len => s.Length;
+    }
+
+    extension(int value)
+    {
+        public int Twice => value * 2;
+        public int Thrice => value * 3;
+    }
+}
+```
+
+Example — an empty extension block spans two lines; FMT-STRUCT-017 does not turn it into a semicolon:
+
+```csharp
+static class E
+{
+    extension(long value) { }
+}
+```
+
+```csharp
+static class E
+{
+    extension(long value)
+    {
+    }
 }
 ```
 
@@ -419,7 +466,7 @@ class C
 
 ### FMT-BREAK-007 — One member per line
 
-Every member of a compilation unit, a namespace, a file-scoped namespace, or a type body — the body of a union declaration included — MUST start its own line. A comment that trailed the previous member MUST stay on that member's line.
+Every member of a compilation unit, a namespace, a file-scoped namespace, a type body — the body of a union declaration included —, or the body of an extension block MUST start its own line. A comment that trailed the previous member MUST stay on that member's line.
 
 Why: As with statements, a member that shares a line with another is easily overlooked when reading or reviewing a type.
 
@@ -2463,7 +2510,7 @@ class C
 
 ### FMT-BREAK-023 — Each generic constraint starts its own line
 
-Every `where` clause of a type — a union declaration included —, method, local function, or delegate MUST start its own line, also on a member without a body and on a type declared with a semicolon.
+Every `where` clause of a type — a union declaration included —, extension block, method, local function, or delegate MUST start its own line, also on a member without a body and on a type declared with a semicolon.
 
 Why: Constraints are part of the signature but not of its name or parameters; on their own lines they stay readable when there are several. RH5110 reports the same shape.
 
@@ -2521,6 +2568,38 @@ union V<T, S>(T, S)
     where S : struct
 {
     public int X => 1;
+}
+```
+
+Example — the clauses of an extension block, with its braces placed as FMT-BREAK-002 states:
+
+```csharp
+static class E
+{
+    extension<T>(T value)where T : class { public T Get => value; }
+
+    extension<T, U>((T, U) pair) where T : class where U : struct
+    {
+        public T First => pair.Item1;
+    }
+}
+```
+
+```csharp
+static class E
+{
+    extension<T>(T value)
+        where T : class
+    {
+        public T Get => value;
+    }
+
+    extension<T, U>((T, U) pair)
+        where T : class
+        where U : struct
+    {
+        public T First => pair.Item1;
+    }
 }
 ```
 

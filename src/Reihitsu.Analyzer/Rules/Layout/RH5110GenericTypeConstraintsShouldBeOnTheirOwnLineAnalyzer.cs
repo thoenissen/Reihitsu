@@ -40,21 +40,87 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzer : Diagno
     #region Methods
 
     /// <summary>
+    /// Determines whether the first token of a declaration does not start its line and what stands directly in front of it
+    /// on that line, with only whitespace between, is comment text or the colon of the declaration's own label
+    /// (RH5110-006). The comment text may be owned by the first token's leading trivia or by the trailing trivia of the
+    /// token in front of it, or be the last line of a multi-line comment that ends on that line
+    /// </summary>
+    /// <param name="declaration">Declaration</param>
+    /// <param name="firstToken">First token of the declaration</param>
+    /// <returns><see langword="true"/> if comment text or the declaration's own label stands directly in front of its first token</returns>
+    private static bool IsDirectlyBehindCommentOrOwnLabel(SyntaxNode declaration, SyntaxToken firstToken)
+    {
+        if (SyntaxTokenPositionUtilities.StartsLine(firstToken))
+        {
+            return false;
+        }
+
+        var previousToken = SyntaxTokenNavigationUtilities.GetPreviousToken(firstToken);
+
+        if (TryGetCommentDecision(firstToken.LeadingTrivia, out var isBehindComment)
+            || (previousToken.IsKind(SyntaxKind.None) == false
+                && TryGetCommentDecision(previousToken.TrailingTrivia, out isBehindComment)))
+        {
+            return isBehindComment;
+        }
+
+        return declaration.Parent is LabeledStatementSyntax labeledStatement
+               && labeledStatement.Statement == declaration
+               && previousToken == labeledStatement.ColonToken;
+    }
+
+    /// <summary>
+    /// Decides from the end of a trivia list whether comment text is the last content in it: whitespace is skipped, a
+    /// comment that does not end its line decides <see langword="true"/>, and any other trivia, including a comment that
+    /// ends its line, decides <see langword="false"/>
+    /// </summary>
+    /// <param name="triviaList">Trivia list</param>
+    /// <param name="isComment">Whether the last content of the list is comment text</param>
+    /// <returns><see langword="true"/> if the list holds content other than whitespace, so the decision is taken</returns>
+    private static bool TryGetCommentDecision(SyntaxTriviaList triviaList, out bool isComment)
+    {
+        for (var triviaIndex = triviaList.Count - 1; triviaIndex >= 0; triviaIndex--)
+        {
+            var trivia = triviaList[triviaIndex];
+
+            if (trivia.IsKind(SyntaxKind.WhitespaceTrivia))
+            {
+                continue;
+            }
+
+            isComment = SyntaxTriviaUtilities.IsCommentTrivia(trivia)
+                        && SyntaxTriviaUtilities.EndsLine(trivia) == false;
+
+            return true;
+        }
+
+        isComment = false;
+
+        return false;
+    }
+
+    /// <summary>
     /// Analyzes constraint clauses for a declaration. The clauses of a declaration inside an interpolation that cannot
-    /// hold a line break are not reported, because they cannot start their own lines there (RH5110-004)
+    /// hold a line break are not reported, because they cannot start their own lines there (RH5110-004). The clauses of a
+    /// declaration directly behind comment text or its own label on its line are not reported either, because the expected
+    /// column is measured from its first token while formatting may keep the declaration behind that text and indent the
+    /// clauses from the line's start (RH5110-006)
     /// </summary>
     /// <param name="context">Context</param>
     /// <param name="declaration">Declaration</param>
     /// <param name="constraintClauses">Constraint clauses</param>
     private void AnalyzeConstraintClauses(SyntaxNodeAnalysisContext context, SyntaxNode declaration, SyntaxList<TypeParameterConstraintClauseSyntax> constraintClauses)
     {
+        var firstToken = declaration.GetFirstToken();
+
         if (constraintClauses.Count == 0
-            || StringInterpolationUtilities.IsInsideSingleLineInterpolation(declaration))
+            || StringInterpolationUtilities.IsInsideSingleLineInterpolation(declaration)
+            || IsDirectlyBehindCommentOrOwnLabel(declaration, firstToken))
         {
             return;
         }
 
-        var expectedColumn = declaration.GetFirstToken().GetLocation().GetLineSpan().StartLinePosition.Character
+        var expectedColumn = firstToken.GetLocation().GetLineSpan().StartLinePosition.Character
                              + SyntaxIndentationUtilities.IndentSize;
 
         foreach (var whereKeyword in constraintClauses.Select(constraintClause => constraintClause.WhereKeyword))
@@ -107,6 +173,20 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzer : Diagno
         }
 
         AnalyzeConstraintClauses(context, delegateDeclaration, delegateDeclaration.ConstraintClauses);
+    }
+
+    /// <summary>
+    /// Analyzes extension block declarations
+    /// </summary>
+    /// <param name="context">Context</param>
+    private void OnExtensionBlockDeclaration(SyntaxNodeAnalysisContext context)
+    {
+        if (context.Node is not ExtensionBlockDeclarationSyntax extensionBlock)
+        {
+            return;
+        }
+
+        AnalyzeConstraintClauses(context, extensionBlock, extensionBlock.ConstraintClauses);
     }
 
     /// <summary>
@@ -207,6 +287,7 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzer : Diagno
         context.RegisterSyntaxNodeAction(OnInterfaceDeclaration, SyntaxKind.InterfaceDeclaration);
         context.RegisterSyntaxNodeAction(OnRecordDeclaration, SyntaxKind.RecordDeclaration);
         context.RegisterSyntaxNodeAction(OnUnionDeclaration, SyntaxKind.UnionDeclaration);
+        context.RegisterSyntaxNodeAction(OnExtensionBlockDeclaration, SyntaxKind.ExtensionBlockDeclaration);
         context.RegisterSyntaxNodeAction(OnMethodDeclaration, SyntaxKind.MethodDeclaration);
         context.RegisterSyntaxNodeAction(OnDelegateDeclaration, SyntaxKind.DelegateDeclaration);
         context.RegisterSyntaxNodeAction(OnLocalFunctionStatement, SyntaxKind.LocalFunctionStatement);
