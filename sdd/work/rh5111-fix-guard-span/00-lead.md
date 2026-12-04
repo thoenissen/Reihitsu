@@ -9,7 +9,7 @@
 
 ## Maintainer answers
 
-(none yet)
+Q1 (shape question from 01-spec-author.md, A/B/C on the RH5111 fix guard): asked 2026-12-04, awaiting answer.
 
 ## Decisions taken
 
@@ -24,5 +24,5 @@
 
 - Audited SHA: —
 - Open worklist: —
-- Last step: claim, lane claimed.
-- Next step: spec author (01).
+- Last step: spec author 01 handed over `shape question`; Q1 asked as first batch.
+- Next step: route the answer to the spec author (continue agent if warm, else fresh) for the full draft; then skeptic.
