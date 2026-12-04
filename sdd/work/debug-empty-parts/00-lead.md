@@ -19,4 +19,4 @@ behavior-change. Visible diagnostics change and SHARED-DEBUG-003's coverage sent
 (none yet)
 
 ## Next step
-Spec author done (01). Skeptic next, then one batch of output questions (01 questions 1-5) before the test implementer.
+Spec author (01) and skeptic (02) done. Output questions 1-6 asked in chat; waiting for the maintainer. Then route answers to spec author (change doc Decisions, cite the real answer), then test implementer.
