@@ -28,4 +28,5 @@ None yet.
 
 ## Open worklist / next step
 
-- Skeptic (01): proceed, no output questions, no follow-ups. Next: test implementer.
+- Skeptic (01): proceed, no output questions, no follow-ups.
+- Test implementer (02): reproduced; 38 failing tests in RH3106...LambdaReturnTests (970ed65). Next: implementer.
