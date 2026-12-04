@@ -12,9 +12,12 @@
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | spec author | File a follow-up that region rules do not compare regions inside an extension block with each other? | No; an extension block is not a type, and the spec author recommends leaving it. Spec now states the behavior. | Matches SHARED-ORDER-004 treatment; no caller-visible defect | No output changes | 57e542c |
 
 ## Follow-up candidates
 
+(none; the spec author's candidate on regions inside an extension block is dropped, see Decisions)
+
 ## Open worklist / next step
 
-Next: spec author.
+Spec author done (01-spec-author.md, 57e542c). Next: skeptic.
