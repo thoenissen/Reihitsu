@@ -19,12 +19,12 @@ Q1 (shape question from 01-spec-author.md, A/B/C on the RH5111 fix guard): the m
 
 ## Follow-up candidates
 
-(none yet)
+- RH5111 / formatter: an `#if` inside an indexer target re-indents the active branch and the `]` out of line with the excluded branch (whole-document formatting; the RH5111 fix reaches it under B). Named in `02-spec-author.md`, *Follow-up candidates*.
 
 ## State
 
 - Audited SHA: —
 - Open worklist: —
 - Last step: spec author 01 handed over `shape question`; Q1 asked as first batch.
-- Last step: maintainer answered Q1 = B.
-- Next step: fresh spec author (02) writes change doc + spec diff on B; then skeptic.
+- Last step: spec author 02 — change doc written (Draft), spec diff RH5111-005 at a4e5ae6; lane check confirmed behavior-change.
+- Next step: skeptic (03) on the spec diff; then accept change doc, output batch if any, test implementer.
