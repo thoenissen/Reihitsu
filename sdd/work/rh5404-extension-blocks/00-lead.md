@@ -14,6 +14,7 @@
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Spec author | #1446 formatter goal (extension-block braces, blank lines between members) | Drop it: braces already covered on main; the blank-line goal contradicts what the formatter writes for types | Issue is agent-filed; PR states the departure | Formatter output for extension blocks is unchanged by the drop | 51d96b7 |
 
 ## Follow-up candidates
 
@@ -21,4 +22,4 @@
 
 ## Open worklist / next step
 
-Spawn spec author.
+Spec author handed over `shape question` (01-spec-author.md). Questions 1 (RH5404 braces on different lines) and 2 (semicolon behind braces) asked as the first batch; waiting for answers, then continue spec author.
