@@ -29,4 +29,4 @@
 
 ## Open worklist / next step
 
-Implementer done (03-implementer.md, 6103886, 160e4ec). Decision 5-6 (below) pending table rows added in table. Next: cleaner, spec checker, then auditor, validator.
+Audit 1 (06-auditor.md, head 03037cf): one medium finding, missing test for burst, Format, one more input event (repair round 1, same requirement). Worklist: (a) test implementer adds characterization test, no production change; (b) implementer fixes the `_isInputHighlightingDeferred` summary comment (hint 2, 'first event highlights at once') and optionally states the new-instance guarantee in `Highlight` returns doc (hint 1) - comment-only. Then cleaner, spec checker, auditor on the repair only, validator.
