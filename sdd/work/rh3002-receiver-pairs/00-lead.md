@@ -23,7 +23,8 @@ None.
 | 2 | Skeptic | Issue goal "Fix All test covers the input" | Replace with a no-diagnostic test on the `int` form | Nothing is reported there after the change | Same visible change the output question covers | pending |
 
 ## Follow-up candidates
+- RH3002 parse check (`ParsesAsWrittenWithoutParentheses`) re-parses the whole file per reported pair, quadratic; exists on main (07-auditor.md).
 - RH3002-004: the two paragraphs overlap for arguments between the operators; a later change could remove the duplicate (02-skeptic.md).
 
 ## Open worklist / next step
-Next: fresh spec author sets Status Accepted and records answers in Decisions; then test implementer. Follow-up candidate: overlapping paragraphs of RH3002-004 (02-skeptic.md).
+Audited SHA 5211b97 (main 5b674b5 merged). Repair round 1 worklist (07-auditor.md): #1 quadratic scan in StandsBetweenJoiningOperators (implementer: scan each span once per tree run, shared state); #2 missing no-diagnostic tests at statement-level span: local initializer, return, expression body (test implementer, first); #3 dead `node.Parent == null` condition and #4 class summary comment (implementer). Then cleaner, spec checker, auditor (repair only), validator. Follow-up candidate: overlapping paragraphs of RH3002-004 (02-skeptic.md).
