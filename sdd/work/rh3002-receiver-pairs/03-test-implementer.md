@@ -104,3 +104,45 @@ At 00cddb6 with these tests: RH3002 filter gives 26 failed and 420 passed (446 t
 ## Follow-up candidates
 
 _None._
+
+## Repair round 1
+
+Role: test implementer
+Commit: 37be3a1 (base of this repair)
+Verdict: tests written
+
+Prompt check: the prompt named the issue, slug, lane, the lead note, this handover, and auditor finding #2. It carried no intended fix, suspected cause, or hoped-for verdict. The level condition it names is the one the finding describes, and I used it only for the mutation check.
+
+File: changed `tests/Reihitsu.Analyzer.Test/Clarity/RH3002StatementMustNotUseUnnecessaryParenthesesBetweenOperatorsTests.cs` (three tests added in front of `ReceiverBeginningLeftOperandOfGreaterThanInsideAPairStaysUntilTheLiteralIsFixed`).
+
+### Tests
+
+Each fixture declares a class `Operand` with `<` and `>` for `(Operand, (int, int))` and `(Operand, Operand)`. The pair under test is a tuple element inside the nested bracket `u < ((a), (b)) > (w ?? u)`, so no bracket pair stands around the operators, and the span is the holder. This is the auditor's fixture `/tmp/aud/fx2/s05_holder_hazard.cs`, split into one test per parent.
+
+| Test | Requirement / failure class | Helper | Expected now |
+|---|---|---|---|
+| `TupleElementsBetweenLessThanAndGreaterThanInLocalVariableInitializerAreNotReported` (`var x = …;`) | RH3002-004; FC-027 | `Verify(source)` | green |
+| `TupleElementsBetweenLessThanAndGreaterThanInReturnStatementAreNotReported` (`return …;`) | RH3002-004; FC-027 | `Verify(source)` | green |
+| `TupleElementsBetweenLessThanAndGreaterThanInExpressionBodyAreNotReported` (`=> …;` of a method) | RH3002-004; FC-027 | `Verify(source)` | green |
+
+### Mutation check
+
+In a separate worktree of 37be3a1 with these tests, I reduced the level condition in `RH3002OperatorSpanUtilities.StandsBetweenJoiningOperators` from `(opener != default || IsSpanHolder(node) || node.Parent == null)` to `(opener != default)`. The RH3002 filter then gave 3 failed and 446 passed. The 3 failures are exactly the new tests, and each one fails with `Mismatch between number of diagnostics returned, expected "0" actual "2"` (`(a)` and `(b)`). So every one of the three fails under the mutation. The worktree was removed afterwards, and production code in the checkout was not touched.
+
+### Not covered, and why
+
+- **A code-fix test for these shapes**: nothing is reported, so there is no fix to apply. The broken Fix All output (`u < (a, b) > (w ?? u)`, CS0246/CS0307) only happens when the pairs are reported, and the no-diagnostic assertion already excludes that.
+- **Other holders (accessor body, attribute argument, field initializer)**: they reach the same `IsSpanHolder(node)` disjunct. One failing test pins that branch, and the three parents the finding names cover the matrix it asked for.
+
+### Commands
+
+```shell
+scripts/test.sh --project analyzer --filter "FullyQualifiedName~Reihitsu.Analyzer.Test.Clarity.RH3002"
+scripts/test.sh --project architecture
+```
+
+At 37be3a1 with these tests: RH3002 filter gives 449 passed, 0 failed. The architecture tests pass (282).
+
+### Follow-up candidates
+
+_None._

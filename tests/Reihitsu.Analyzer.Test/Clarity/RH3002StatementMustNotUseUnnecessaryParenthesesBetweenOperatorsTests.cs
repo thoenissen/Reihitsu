@@ -855,6 +855,113 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesBetweenOperatorsTest
     }
 
     /// <summary>
+    /// Verifying parenthesized tuple elements between a less-than and a later greater-than operator of a local variable initializer
+    /// are not reported, because removing both would read the tuple as a type argument list
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3002-004")]
+    public async Task TupleElementsBetweenLessThanAndGreaterThanInLocalVariableInitializerAreNotReported()
+    {
+        const string testCode = """
+                                public class Operand
+                                {
+                                    public static Operand operator <(Operand left, (int, int) right) => left;
+
+                                    public static Operand operator >(Operand left, (int, int) right) => left;
+
+                                    public static Operand operator <(Operand left, Operand right) => left;
+
+                                    public static Operand operator >(Operand left, Operand right) => left;
+                                }
+
+                                public class Test
+                                {
+                                    private int a;
+                                    private int b;
+
+                                    public Operand Run(Operand u, Operand w)
+                                    {
+                                        var x = u < ((a), (b)) > (w ?? u);
+
+                                        return x;
+                                    }
+                                }
+                                """;
+
+        await Verify(testCode);
+    }
+
+    /// <summary>
+    /// Verifying parenthesized tuple elements between a less-than and a later greater-than operator of a return statement are not
+    /// reported, because removing both would read the tuple as a type argument list
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3002-004")]
+    public async Task TupleElementsBetweenLessThanAndGreaterThanInReturnStatementAreNotReported()
+    {
+        const string testCode = """
+                                public class Operand
+                                {
+                                    public static Operand operator <(Operand left, (int, int) right) => left;
+
+                                    public static Operand operator >(Operand left, (int, int) right) => left;
+
+                                    public static Operand operator <(Operand left, Operand right) => left;
+
+                                    public static Operand operator >(Operand left, Operand right) => left;
+                                }
+
+                                public class Test
+                                {
+                                    private int a;
+                                    private int b;
+
+                                    public Operand Run(Operand u, Operand w)
+                                    {
+                                        return u < ((a), (b)) > (w ?? u);
+                                    }
+                                }
+                                """;
+
+        await Verify(testCode);
+    }
+
+    /// <summary>
+    /// Verifying parenthesized tuple elements between a less-than and a later greater-than operator of an expression body are not
+    /// reported, because removing both would read the tuple as a type argument list
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3002-004")]
+    public async Task TupleElementsBetweenLessThanAndGreaterThanInExpressionBodyAreNotReported()
+    {
+        const string testCode = """
+                                public class Operand
+                                {
+                                    public static Operand operator <(Operand left, (int, int) right) => left;
+
+                                    public static Operand operator >(Operand left, (int, int) right) => left;
+
+                                    public static Operand operator <(Operand left, Operand right) => left;
+
+                                    public static Operand operator >(Operand left, Operand right) => left;
+                                }
+
+                                public class Test
+                                {
+                                    private int a;
+                                    private int b;
+
+                                    public Operand Run(Operand u, Operand w) => u < ((a), (b)) > (w ?? u);
+                                }
+                                """;
+
+        await Verify(testCode);
+    }
+
+    /// <summary>
     /// Verifying a parenthesized receiver that begins the left operand of a greater-than operator inside a parenthesized argument
     /// stays until the parenthesized literal behind the greater-than operator is fixed
     /// </summary>
