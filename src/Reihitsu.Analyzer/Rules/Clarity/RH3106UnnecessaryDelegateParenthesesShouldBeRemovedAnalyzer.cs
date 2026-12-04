@@ -48,15 +48,21 @@ public class RH3106UnnecessaryDelegateParenthesesShouldBeRemovedAnalyzer : Empty
     /// Determines whether the anonymous method takes its natural type: no delegate type is its target, and no overload,
     /// user-defined operator, collection initializer <c>Add</c> method, or type inference chooses among candidates for
     /// it. Without a parameter list, an anonymous method has no natural type, so the list cannot be removed there. The
-    /// decision is made on the outcome, wherever the anonymous method stands: the anonymous method is bound again with a
-    /// parameter list that gives it another natural type, and it takes its natural type exactly when the code around it
+    /// decision is made on the outcome, wherever the anonymous method stands. First, the code around it is bound again
+    /// without its parameter list: when it binds as before and the anonymous method still converts to the same type, that
+    /// type came from the code around it, because without the list the anonymous method has no type of its own, so it does
+    /// not take its natural type. This outcome is read before any stand-in, because a stand-in also changes the type of an
+    /// expression around the anonymous method that takes its type from it and another operand, such as a conditional or
+    /// switch expression whose other branch or arm has a delegate type, and the code around that expression can then
+    /// follow the stand-in where the anonymous method itself does not. Otherwise, the anonymous method is bound again with
+    /// a parameter list that gives it another natural type, and it takes its natural type exactly when the code around it
     /// still binds as before with that type, and the anonymous method then converts to that other type, where it
     /// converted to a delegate type, or still to the same type that is not a delegate type. A delegate type as its target
     /// rejects the other type or keeps it from following, and a choice among candidates picks another one or none. An
     /// anonymous method whose position is an element of an implicitly typed array creation, and whose element keeps no
     /// delegate type of its own without the parameter list, is decided by the elements of that array alone, before the
-    /// code around the array is bound again, because the code that consumes the array's element type would reject the
-    /// other type as a target would
+    /// code around the array is bound again with the other type, because the code that consumes the array's element type
+    /// would reject the other type as a target would
     /// </summary>
     /// <param name="node">Anonymous method</param>
     /// <param name="semanticModel">Semantic model</param>
@@ -64,6 +70,11 @@ public class RH3106UnnecessaryDelegateParenthesesShouldBeRemovedAnalyzer : Empty
     /// <returns><see langword="true"/> if the anonymous method takes its natural type</returns>
     private static bool TakesNaturalType(AnonymousMethodExpressionSyntax node, SemanticModel semanticModel, CancellationToken cancellationToken)
     {
+        if (RewriteBindingUtilities.BindsAsBeforeWithSameConvertedType(semanticModel, node, node.WithParameterList(null), cancellationToken))
+        {
+            return false;
+        }
+
         if (TakesNaturalTypeInImplicitlyTypedArray(node, semanticModel))
         {
             return true;
