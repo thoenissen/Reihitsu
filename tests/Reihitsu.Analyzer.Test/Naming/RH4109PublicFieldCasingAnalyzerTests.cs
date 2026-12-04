@@ -607,9 +607,7 @@ public class RH4109PublicFieldCasingAnalyzerTests : BatchCodeFixTestsBase<RH4109
     {
         using (var workspace = new AdhocWorkspace())
         {
-            var trustedPlatformAssemblies = AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES") as string;
-            var references = (trustedPlatformAssemblies?.Split(Path.PathSeparator) ?? []).Select(static path => MetadataReference.CreateFromFile(path))
-                                                                                         .ToList();
+            var references = HostMetadataReferences.Create();
             var projectIds = projects.Select(static _ => ProjectId.CreateNewId()).ToList();
             var documentIds = new List<(string Project, string Path, DocumentId Id)>();
             var solution = workspace.CurrentSolution;
