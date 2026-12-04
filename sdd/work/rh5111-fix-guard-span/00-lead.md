@@ -11,20 +11,26 @@
 
 Q1 (shape question from 01-spec-author.md, A/B/C on the RH5111 fix guard): the maintainer chose **B** — withhold the RH5111 fix only for a comment, directive, or excluded code in the two gaps around the `=`, for every construct kind RH5111 reports; elsewhere the fix is offered wherever the formatter formats the construct. Covers neighbours 1a–1f as shown under B in 01-spec-author.md.
 
+Batch 2 (before the test implementer), asked 2026-12-04, awaiting answer:
+- Q2: conditional-access assignment with a comment line in the target (03-skeptic.md §1, fixture 21) — the newly offered fix also inserts a blank line above the comment. A: fix as format.sh (recommended); B: withhold.
+- Q3 (escalation 10): declare a comment/directive in front of an assignment operator or a declaration's `=` unsupported (03-skeptic.md, *Output questions* 1). A: do not declare (recommended); B: declare in a change of its own.
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 1 | spec author | Continue the spec author for the full draft, or spawn fresh? | Fresh agent | Its context grew ~83k tokens and its cache is cold (>5 min), above the ~50k cold threshold | Process only | — |
+| 2 | skeptic | Architecture finding: gap behind `=` owned by both RH5111-005's guard and FMT-UNSUP-020 | Fix's own guard covers only the gap in front of `=`; RH5111-005 states the gap behind by reference to FMT-UNSUP-020 / SHARED-FIX-010; `Uses` gains FMT-UNSUP-020. Route to spec author (amendment) | Removes a second statement of a rule (FC-042); change stays in RH5111 | Withheld outputs identical either way (precheck refuses the behind gap for all five kinds) | — |
+| 3 | skeptic | RH5111-005's list of "anywhere else" positions reads as complete but misses attribute/type positions | Make the principle "outside the two gaps" explicit; list only as examples | Spec wording | Same output under both readings | — |
+| 4 | skeptic | Follow-up `/** */` inside an expression placed on its own line (Parse mode) | Drop | Rare input class (a documentation comment inside an expression) | Not taken into the run | — |
+| 5 | skeptic | Merge the indexer-target `#if` follow-up with the skeptic's wider framing | One formatter follow-up: where a directive keeps a wrapped list from joining, active elements and the closing delimiter align but excluded lines stay | Same mechanism | Follow-up only | — |
 
 ## Follow-up candidates
 
-- RH5111 / formatter: an `#if` inside an indexer target re-indents the active branch and the `]` out of line with the excluded branch (whole-document formatting; the RH5111 fix reaches it under B). Named in `02-spec-author.md`, *Follow-up candidates*.
+- Formatter: where a directive keeps the formatter from joining a wrapped list (indexer target, invocation target, value argument list), the active elements and the closing delimiter are aligned but excluded lines stay in their columns; the RH5111 fix reaches it under B. Named in `02-spec-author.md` and `03-skeptic.md`, *Follow-up candidates* (decision 5).
 
 ## State
 
 - Audited SHA: —
-- Open worklist: —
-- Last step: spec author 01 handed over `shape question`; Q1 asked as first batch.
-- Last step: spec author 02 — change doc written (Draft), spec diff RH5111-005 at a4e5ae6; lane check confirmed behavior-change.
-- Next step: skeptic (03) on the spec diff; then accept change doc, output batch if any, test implementer.
+- Last step: skeptic 03 (f79fc27) — premise holds; architecture finding decided (D2); batch 2 (Q2, Q3) asked.
+- Open worklist after the answers: fresh spec author amendment — D2, D3, add fixture 21 to the change doc per Q2's answer, record Q3's answer; then accept change doc (Status: Accepted in that follow-up); then test implementer.
