@@ -144,6 +144,11 @@ public class RH1002TypesUsedForEqualityComparisonMustImplementEqualityMembersAna
             return false;
         }
 
+        if (IsBuilderConversion(semanticModel.Compilation, methodSymbol))
+        {
+            return false;
+        }
+
         if (invocationExpression != null
             && EqualityComparerArgumentUtilities.HasExplicitEqualityComparerArgument(semanticModel, invocationExpression.ArgumentList, methodSymbol.Parameters))
         {
@@ -154,6 +159,33 @@ public class RH1002TypesUsedForEqualityComparisonMustImplementEqualityMembersAna
                && LacksEqualityMembers(semanticModel.Compilation, comparisonType)
                && (invocationExpression == null
                    || IsDelegatedToDictionaryKeyLookup(semanticModel, invocationExpression, methodSymbol, comparisonType, cancellationToken) == false);
+    }
+
+    /// <summary>
+    /// Determines whether the method is <c>ImmutableHashSet.ToImmutableHashSet(ImmutableHashSet&lt;T&gt;.Builder)</c>
+    /// or <c>ImmutableDictionary.ToImmutableDictionary(ImmutableDictionary&lt;TKey, TValue&gt;.Builder)</c>, the
+    /// overloads that take only a builder. They return the builder's own collection with the comparer the builder
+    /// was created with, without hashing an element, so the comparer is judged where the builder is created.
+    /// The bound overload decides, whether it is called as an extension or as a static method
+    /// </summary>
+    /// <param name="compilation">Compilation</param>
+    /// <param name="methodSymbol">Method symbol</param>
+    /// <returns><see langword="true"/> if the method converts a builder into its own collection</returns>
+    private static bool IsBuilderConversion(Compilation compilation, IMethodSymbol methodSymbol)
+    {
+        var unreducedMethod = methodSymbol.ReducedFrom ?? methodSymbol;
+
+        var collectionTypeName = unreducedMethod.Name switch
+                                 {
+                                     nameof(ImmutableHashSet.ToImmutableHashSet) => "System.Collections.Immutable.ImmutableHashSet`1",
+                                     nameof(ImmutableDictionary.ToImmutableDictionary) => "System.Collections.Immutable.ImmutableDictionary`2",
+                                     _ => null
+                                 };
+
+        return collectionTypeName != null
+               && unreducedMethod.Parameters.Length == 1
+               && unreducedMethod.Parameters[0].Type is INamedTypeSymbol { Name: "Builder", ContainingType: { } builderContainingType }
+               && SymbolEqualityComparer.Default.Equals(builderContainingType.OriginalDefinition, compilation.GetTypeByMetadataName(collectionTypeName));
     }
 
     /// <summary>
