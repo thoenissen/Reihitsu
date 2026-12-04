@@ -2,13 +2,13 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2026-12 |
 | Affected requirements | RH5111-005 |
 
 ## What
 
-The RH5111 code fix is withheld when a comment, a preprocessor directive, or code such a directive excludes stands in one of the two gaps it joins: between the target's last token and the `=`, and between the `=` and the value's first token. Up to now it was also withheld for a comment or directive anywhere else in the reported assignment, property, parameter, or enum member, and anywhere in the trivia of a reported variable declarator.
+The RH5111 code fix is withheld when a comment, a preprocessor directive, or code such a directive excludes stands in one of the two gaps it joins: between the target's last token and the `=`, and between the `=` and the value's first token. The fix's own guard covers the gap in front of the `=`; in the gap behind it, the formatter already refuses the same trivia (FMT-UNSUP-020), so the fix is withheld there through SHARED-FIX-010. Up to now it was also withheld for a comment or directive anywhere else in the reported assignment, property, parameter, or enum member, and anywhere in the trivia of a reported variable declarator.
 
 A comment, a directive, or excluded code elsewhere — inside the target, inside the value behind its first token, in a property's accessor list — no longer withholds the fix by itself, for every construct kind RH5111 reports. The fix is then offered wherever the formatter formats the node the fix formats. Where the formatter refuses that node as unsupported, such as a comment between a variable declaration's own tokens outside its value (FMT-UNSUP-004), the fix stays withheld (SHARED-FIX-010).
 
@@ -257,9 +257,118 @@ class C
 }
 ```
 
+A comment line inside the target of an assignment behind a conditional access:
+
+```csharp
+class A
+{
+    public A B;
+    public A this[int i] => null;
+    public int C;
+    public A N()
+    {
+        return null;
+    }
+}
+
+class D
+{
+    void M(A a)
+    {
+        a?.B
+          // c
+          .C =
+            5;
+    }
+}
+```
+
+Before: no fix offered. After (`.C` and the comment start in the column of the `?`, as RH5111-006 states, and the fix also inserts the blank line above the comment that formatting the document inserts, FMT-BLANK-011):
+
+```csharp
+class A
+{
+    public A B;
+    public A this[int i] => null;
+    public int C;
+    public A N()
+    {
+        return null;
+    }
+}
+
+class D
+{
+    void M(A a)
+    {
+        a?.B
+
+         // c
+         .C = 5;
+    }
+}
+```
+
+The same holds for a comment at the end of the binding's line and for a `#pragma` in front of the wrapped member; neither gets a blank line:
+
+```csharp
+class A
+{
+    public A B;
+    public A this[int i] => null;
+    public int C;
+    public A N()
+    {
+        return null;
+    }
+}
+
+class D
+{
+    void M(A a)
+    {
+        a?.B // c
+          .C =
+            5;
+        a?.B
+#pragma warning disable CS0168
+          .C =
+            5;
+    }
+}
+```
+
+Before: no fix offered. After:
+
+```csharp
+class A
+{
+    public A B;
+    public A this[int i] => null;
+    public int C;
+    public A N()
+    {
+        return null;
+    }
+}
+
+class D
+{
+    void M(A a)
+    {
+        a?.B // c
+         .C = 5;
+        a?.B
+#pragma warning disable CS0168
+         .C = 5;
+    }
+}
+```
+
 Unchanged, and kept as the boundary on both sides:
 
-- A comment, directive, or excluded code in a gap around the `=` still withholds the fix, such as `z = /* c */⏎2;` or a `#pragma` between `z` and `=`.
+- A comment, directive, or excluded code in a gap around the `=` still withholds the fix: in front of the `=` through the fix's own guard, such as a `#pragma` between `z` and `=`, and behind it through SHARED-FIX-010, because the formatter refuses it (FMT-UNSUP-020), such as `z = /* c */⏎2;`.
+- A comment or directive in front of the `=` stays supported syntax: the CLI keeps formatting such a file and leaves the comment where it stands, as before.
 - A comment the formatter refuses in the declaration the fix formats still withholds it through SHARED-FIX-010: `int /* t */ x⏎= 1;` gets no fix.
 - A comment behind the `;` was already outside the guard and keeps its fix: `x =⏎1; // c` gives `x = 1; // c`.
 
@@ -275,8 +384,27 @@ The maintainer chose this option (B) in answer to the shape question of this cha
 
 A comment or directive outside the two gaps is left to SHARED-FIX-010: the fix asks the formatter about the node it formats and is withheld when the formatter refuses it. That makes RH5111-005's former sentence about the declarator's leading and trailing trivia unnecessary. A comment there is a comment between the declaration's own tokens, which FMT-UNSUP-004 refuses, and a directive there is carried by the formatter like a directive anywhere else.
 
+### The fix's own guard covers only the gap in front of the `=`
+
+The gap behind the `=` is one the formatter refuses (FMT-UNSUP-020), and the node the fix asks the formatter about holds that whole gap for every construct kind, so SHARED-FIX-010 already withholds the fix there. RH5111-005 states that gap by reference to FMT-UNSUP-020 and SHARED-FIX-010 and adds no guard of its own for it, so one decision has one owner. The withheld results are the same as with a guard over both gaps.
+
+### Outside the two gaps is a principle, not a list
+
+RH5111-005 states the boundary as the two gaps around the `=`. The positions it names outside them — inside the target, inside the value, in a property's accessor list, in an attribute list or the type in front of the target — are examples; an attribute on a property, a parameter, or an enum member falls outside the gaps like every other position not named.
+
+### An assignment behind a conditional access gets the fix like any other
+
+The maintainer chose that a comment or directive inside the target of an assignment behind a conditional access does not withhold the fix, also where the fix then inserts the blank line formatting the document inserts above a comment line (FMT-BLANK-011). The comment is inside the node the fix formats, so the inserted line is the formatter's layout of that node.
+
+### A comment or directive in front of the `=` stays supported
+
+The maintainer chose not to declare a comment, directive, or excluded code in front of an assignment operator or the `=` of a declaration unsupported. Declaring it would let SHARED-FIX-010 decide both gaps and delete the fix's own guard, but it would make the CLI refuse whole files that hold the shape — among them an initializer selected by `#if`, with one `= value` per branch — and a one-line `x /* c */ = 2;`, which the formatter leaves as written today. The fix keeps its own guard for that gap.
+
 ## Alternatives considered
 
 - **Keep the guard over the whole construct (A)** — rejected by the maintainer: it withholds fixes whose result is the formatter's own layout.
 - **Narrow the guard for comments only (C)** — rejected by the maintainer: a directive or excluded code outside the joined gaps is laid out by the formatter as safely as a comment, and keeping it in the guard would keep two boundaries for one decision.
 - **Keep a second, local guard for a variable declarator's own trivia** — rejected: every comment in that trivia is one FMT-UNSUP-004 already refuses, so the local guard would decide nothing SHARED-FIX-010 does not.
+- **Keep the fix's own guard over the gap behind the `=` as well** — rejected: the formatter refuses that gap (FMT-UNSUP-020), so the guard would state a second time what SHARED-FIX-010 already decides.
+- **Declare a comment or directive in front of the `=` unsupported** — rejected by the maintainer: it would refuse whole files the CLI formats today to delete one small guard.
+- **Withhold the fix for an assignment behind a conditional access whose target holds a comment line** — rejected by the maintainer: the blank line the fix inserts above the comment is the formatter's own layout of the node.
