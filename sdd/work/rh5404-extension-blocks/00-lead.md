@@ -16,11 +16,13 @@
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 1 | Spec author | #1446 formatter goal (extension-block braces, blank lines between members) | Drop it: braces already covered on main; the blank-line goal contradicts what the formatter writes for types | Issue is agent-filed; PR states the departure | Formatter output for extension blocks is unchanged by the drop | 51d96b7 |
+| 2 | Skeptic | Architecture finding: RH5404 reads `SemicolonToken` for "has brace body" while other analyzers read `OpenBraceToken` | Fix narrowly: RH5404 uses the same `OpenBraceToken` check, no new helper | Narrow fix, within the run's component; no new type | Same output as maintainer answer 2A | pending |
 
 ## Follow-up candidates
 
-(none yet)
+- Add RH5404-005 multi-line shape to existing issue #1774 (fix scope) — handover 03-skeptic.md
+- M and N (new-rule candidates) are not filed (maintainer decided them non-goals; no rule requested) — dropped per decision
 
 ## Open worklist / next step
 
-Spec author handed over `shape question` (01-spec-author.md). Answers recorded (1A, 2A). Continue spec author for the full draft, then skeptic.
+Spec author handed over `shape question` (01-spec-author.md). Skeptic done (03-skeptic.md). Asked batch 2: Q1 whole-type reformat by fix, Q2 escalation 10 (declare comment between `}` and `;` unsupported). After answers: continue spec author with corrections (change doc §6 `H` before-state; rule page says declaration, not member) + answers; then accept change doc, test implementer.
