@@ -27,10 +27,10 @@
 
 ## Audited SHA
 
-(none yet)
+e7783e9e259579139ac37746809decc39f91ae77 (09-auditor: pass, base 293d967)
 
 ## Open worklist / next step
 
 - 03-skeptic: output question (endorses the mixed-file question from 02, recommends A); amendment list → fresh spec author 04 (running).
 - Batch 2 answered: A.
-- 04-spec-author: amendment + batch 2 answer written, change doc Accepted (a11c45e). 05-test-implementer: tests written (568e85a), 45 new cases fail as predicted. 06-implementer: tests pass (937576e, 23ecf2b). 07-cleaner: clean (1f0fdd4; 0 files reformatted, Release 0 warnings, six classes 675/675 per its report). 08-spec-checker: consistent (5abbfd3). main not ahead; build green. Next: auditor (09) (note skeptic's trap: C# "\uD800" literal is a real surrogate, not the JSON escape).
+- 04-spec-author: amendment + batch 2 answer written, change doc Accepted (a11c45e). 05-test-implementer: tests written (568e85a), 45 new cases fail as predicted. 06-implementer: tests pass (937576e, 23ecf2b). 07-cleaner: clean (1f0fdd4; 0 files reformatted, Release 0 warnings, six classes 675/675 per its report). 08-spec-checker: consistent (5abbfd3). main not ahead; build green. 09-auditor: pass (12fd301). Next: validator (10), then publish (no follow-up candidates → no issue manager) (note skeptic's trap: C# "\uD800" literal is a real surrogate, not the JSON escape).
