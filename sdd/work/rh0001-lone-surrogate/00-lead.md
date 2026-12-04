@@ -19,6 +19,7 @@
 | 1 | Skeptic | Issue names four crashing analyzers; six crash (RH0001, RH2008, RH2009, RH2111, RH4009, RH8402) | Done-when covers all six; RH8402 code fix needs no change | 03-skeptic reproduced all six with AD0001 | Same RH0001 outcome per answer 1A/2A; other rules use defaults as for any malformed file | — |
 | 2 | Skeptic | Spec/change-doc amendment: paired-escape examples decoded to raw characters, wrong column (spec line 330), "any mix of upper and lower case", root-string example, example with valid limit before the escape | Take all, including the optional limit example; fresh spec author (04) | 03-skeptic ran the bytes; README forbids decoded escapes | Corrects examples to the outputs answers 1A/2A already decide; escaped pair is valid on main and stays valid | — |
 | 3 | Skeptic | Re-ask batch 1 because its paired-escape example was a raw character? | No: the answer's wording (unpaired escape, pair stays valid) is unambiguous | 03-skeptic | Escaped pair valid before and after | — |
+| 4 | Implementer | New internal type `JsonSurrogateEscapeScanner` (split out so ConfigurationManager stays under RH2111's 500-line limit) | Keep it; not escalation 9, since it is the code of the issue's own fix (maintainer.md, item 9) | Production diff 2 files, +136/−3; no other consumers | Internal structure only | 937576e |
 
 ## Follow-up candidates
 
@@ -32,4 +33,4 @@
 
 - 03-skeptic: output question (endorses the mixed-file question from 02, recommends A); amendment list → fresh spec author 04 (running).
 - Batch 2 answered: A.
-- 04-spec-author: amendment + batch 2 answer written, change doc Accepted (a11c45e). 05-test-implementer: tests written (568e85a), 45 new cases fail as predicted. Next: implementer (06) (note skeptic's trap: C# "\uD800" literal is a real surrogate, not the JSON escape).
+- 04-spec-author: amendment + batch 2 answer written, change doc Accepted (a11c45e). 05-test-implementer: tests written (568e85a), 45 new cases fail as predicted. 06-implementer: tests pass (937576e, 23ecf2b). Next: cleaner (07) (note skeptic's trap: C# "\uD800" literal is a real surrogate, not the JSON escape).
