@@ -18,12 +18,15 @@
 | 2 | Skeptic | "Done when" (max under 100 ms at 1000 lines) | Replaced by: output unchanged for the same inputs, plus a recorded before/after browser measurement of a key-repeat burst for coalescing | Target is already met before any change (46-76 ms max) | Same output | (this commit) |
 | 3 | Skeptic | `PlaygroundHighlighter` incremental highlighting | Out of scope | Neither remaining change touches it | Same output | (this commit) |
 | 4 | Skeptic | PLAY-011 "on every change" | Read as following the latest text; differs only in transient frames while a backlog drains | Coalescing is the goal; transient frames are not output a user can rely on | Only intermediate frames of a drained backlog differ; final page state is the same | (this commit) |
+| 5 | Implementer | `ShouldRender` override | Accepted | Needed so coalesced events do not rebuild the whole copy and one key does not render twice; part of coalescing, not goal 2 | Same output; tests pin final page state | 6103886 |
+| 6 | Implementer | Gain only for backlogs (burst catch-up about halves; none at key-repeat speed at 1000 lines here) | Keep coalescing | Copy updates 20 to 2 per burst; no single-key regression | Same output | 160e4ec |
 
 ## Follow-up candidates
 
 1. Single-key cost stays linear (GetChange scan, span-list copy, RenderChangedLines rebuild, one element per line, whole value both ways); profile first (01-skeptic.md).
+3. Single-key time may be mostly browser layout/paint of the line-per-element copy (03-implementer.md); profile.
 2. Format blocks the page for 2.5-2.8 s at 1000 lines (01-skeptic.md).
 
 ## Open worklist / next step
 
-Test implementer done (02-test-implementer.md, 3f1ba4c): burst tests + helpers pass on unchanged code. Next: implementer (coalescing in Home.razor.cs; helper assumption: deferral via renderer dispatcher, within 8 rounds, no timer/JS interop; record before/after browser key-repeat measurement; if no gain, drop coalescing and report).
+Implementer done (03-implementer.md, 6103886, 160e4ec). Decision 5-6 (below) pending table rows added in table. Next: cleaner, spec checker, then auditor, validator.
