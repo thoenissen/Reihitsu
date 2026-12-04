@@ -21,6 +21,12 @@
 | 2 | Skeptic | Architecture finding: RH5404 reads `SemicolonToken` for "has brace body" while other analyzers read `OpenBraceToken` | Fix narrowly: RH5404 uses the same `OpenBraceToken` check, no new helper | Narrow fix, within the run's component; no new type | Same output as maintainer answer 2A | fbe47d2 |
 | 3 | Implementer | CRLF row of a single-line-input test cannot pass | Test implementer gives the input a line break (namespace line) so the row is real | Asserted output is internal; fix has no line ending to preserve in a one-line document | Line ending of a one-line document is not a visible surface | 2df4685 |
 
+## Repair round 1 (audit 10-auditor.md, audited SHA 6aeca3a)
+1. Medium: closing-side comment boundary untested -> test implementer.
+2. Low: stale param doc in RH5404 code fix provider line 33 -> cleaner.
+3. Low: change doc §8 misstates old rule page -> spec author.
+Hint for PR review notes: title/message "single line" now also show on multi-line declarations.
+
 ## Follow-up candidates
 
 - Add RH5404-005 multi-line shape to existing issue #1774 (fix scope) — handover 03-skeptic.md
