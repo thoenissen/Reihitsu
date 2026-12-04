@@ -10,6 +10,8 @@
 
 - Q1 (RH5404 braces on different lines): A — report when a member shares a line with either brace; applies to enums and extension blocks; M (two members between own-line braces) and N (opening brace on header line) stay unreported.
 - Q2 (semicolon behind closing brace): A — report like the same type without `;`, every kind incl. extension blocks and empty bodies; fix writes formatter output without `;`; withheld when a comment/directive/disabled text stands between `}` and `;`.
+- Q3 (fix reformats whole multi-line type): A — report and fix formats the whole type.
+- Q4 (escalation 10: declare comment between `}` and `;` unsupported): A — not declared; RH5404 reports and offers no fix.
 
 ## Decisions taken
 
@@ -25,4 +27,4 @@
 
 ## Open worklist / next step
 
-Spec author handed over `shape question` (01-spec-author.md). Skeptic done (03-skeptic.md). Asked batch 2: Q1 whole-type reformat by fix, Q2 escalation 10 (declare comment between `}` and `;` unsupported). After answers: continue spec author with corrections (change doc §6 `H` before-state; rule page says declaration, not member) + answers; then accept change doc, test implementer.
+Spec author handed over `shape question` (01-spec-author.md). Batch 2 answered (A, A). Skeptic done (03-skeptic.md). Was asked batch 2: Q1 whole-type reformat by fix, Q2 escalation 10 (declare comment between `}` and `;` unsupported). After answers: continue spec author with corrections (change doc §6 `H` before-state; rule page says declaration, not member) + answers; then accept change doc, test implementer.
