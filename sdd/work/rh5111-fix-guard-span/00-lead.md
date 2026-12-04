@@ -20,7 +20,7 @@ Batch 2 (before the test implementer), answered 2026-12-04 with "2A, 3A":
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 1 | spec author | Continue the spec author for the full draft, or spawn fresh? | Fresh agent | Its context grew ~83k tokens and its cache is cold (>5 min), above the ~50k cold threshold | Process only | — |
-| 2 | skeptic | Architecture finding: gap behind `=` owned by both RH5111-005's guard and FMT-UNSUP-020 | Fix's own guard covers only the gap in front of `=`; RH5111-005 states the gap behind by reference to FMT-UNSUP-020 / SHARED-FIX-010; `Uses` gains FMT-UNSUP-020. Route to spec author (amendment) | Removes a second statement of a rule (FC-042); change stays in RH5111 | Withheld outputs identical either way (precheck refuses the behind gap for all five kinds) | — |
+| 2 | skeptic | Architecture finding: gap behind `=` owned by both RH5111-005's guard and FMT-UNSUP-020 | Fix's own guard covers only the gap in front of `=`; RH5111-005 states the gap behind by reference to FMT-UNSUP-020 / SHARED-FIX-010; `Uses` gains FMT-UNSUP-020. Routed to spec author | Removes a second statement of a rule (FC-042); change stays in RH5111 | Withheld outputs identical either way (precheck refuses the behind gap for all five kinds) | 0d0cf94 |
 | 3 | skeptic | RH5111-005's list of "anywhere else" positions reads as complete but misses attribute/type positions | Make the principle "outside the two gaps" explicit; list only as examples | Spec wording | Same output under both readings | — |
 | 4 | skeptic | Follow-up `/** */` inside an expression placed on its own line (Parse mode) | Drop | Rare input class (a documentation comment inside an expression) | Not taken into the run | — |
 | 5 | skeptic | Merge the indexer-target `#if` follow-up with the skeptic's wider framing | One formatter follow-up: where a directive keeps a wrapped list from joining, active elements and the closing delimiter align but excluded lines stay | Same mechanism | Follow-up only | — |
@@ -32,6 +32,5 @@ Batch 2 (before the test implementer), answered 2026-12-04 with "2A, 3A":
 ## State
 
 - Audited SHA: —
-- Last step: skeptic 03 (f79fc27) — premise holds; architecture finding decided (D2); batch 2 (Q2, Q3) asked.
-- Maintainer answered batch 2: 2A, 3A.
-- Open worklist: fresh spec author amendment — D2, D3, add fixture 21 to the change doc per Q2's answer, record Q3's answer; then accept change doc (Status: Accepted in that follow-up); then test implementer.
+- Last step: spec author 04 (0d0cf94) — amendment done (D2, D3, 2A, 3A); change doc Accepted. Lane check confirmed.
+- Next step: test implementer (05); then implementer, cleaner, spec checker, auditor, validator.
