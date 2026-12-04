@@ -44,6 +44,7 @@ Watch: #1442 may need a split by item; if #1863 is owned by `PropertyLayoutLineB
 
 ## Status
 
+Status 2026-12-04 (a): triage of 8 issues (#2072–#2077, #2082, #2083); maintainer goal stated: finish 1.7.0 now, one release per week. Merged since (b): #2067 (#1636 #1785) #2068 (#2029) #2069 (#1278) #2070 (#1845) #2071 (#976) #2078 (#2038) #2079 (#2048) #2080 (#2049); open PR #2081 (#2050). Asked 1 (placements: 1.7.0 #2075 critical, #2073 small; 1.8.0 #2072, #2077, #2076 after #2075/#2077, #2082; 1.9.0 #2074 with the SHARED-COMMENT-012 run #1864 #1914; 1.10.0 #2083; 1A apply, 1B change rows) and 2 (1.7.0 scope: 2A move the whole `line-breaks.md` chain #2022 #955 #1927 #1648 #1863 #1646 #1639 #1905 #1875 #1876 #1829 #1830 #1291 #1442 #2058 #1889 #956 #2060 #2061 to 1.8.0 as its first block, 1.7.0 = parallel runs only; 2B keep #2022 and #955 in 1.7.0, move the rest; 2C keep everything); recommended 1A, 2A.
 Status 2026-12-02 (b): batch answered — all 15 runs of 2026-11-29 merged; 9 runs start now; #2022 joins the `line-breaks.md` chain behind #1785 #1636; #2037 waits for #1845, #1785 #1636, #1446 #1959 (shared test files).
 Status 2026-12-02 (a): triage applied (1A) — milestones set on 20 issues, decision comments on 12; nothing left without a milestone except #2015 #1982.
 Status 2026-12-01 (a): triage of 20 issues without a milestone (inventory `inventory/triage-2026-12-01.md`; #2015 #1982 stay unplaced); asked 1 (placements: 1.7.0 own runs #2037, #2038, #2048, #2049, #2050; #2058 and run `#2060 #2061` on the `line-breaks.md` chain (#2058 after #1830 #1442; #2060 #2061 after #956 #1442); 1.8.0: #2039 (after #2037 #2038), `#1552 #2059`, #2063, #2066; 1.9.0: `#1556 #2040`, #2051, #2065; 1.10.0: `#1271 #2052`, #2062, #2064; vNext: #2046, #2047; 1A apply, 1B change rows); recommended 1A. Agent reports the whole 2026-11-29 start-now set merged: `/coordinator batch` is due after the answer.
@@ -59,4 +60,4 @@ Status 2026-11-28 (k, 1.6.0): finished 1.6.0, notes given.
 
 ## Next
 
-Wait for merges; on the maintainer's report run `/coordinator batch` against the after-merge list. At `finish`: open the pull request with the collected coordinator command changes.
+Apply the answers to questions 1 and 2 of 2026-12-04: set milestones, comment on moved/placed issues, record decisions, rewrite `Plan` (and the 1.8.0 section of `roadmap.md` for 2A/2B), then answer with the start-now set (`batch` steps 3–5). Ready now regardless of the answer: #2028, #2030, #1446 #1959, #1950, and #2075/#2073 if placed in 1.7.0.
