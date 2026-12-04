@@ -9,12 +9,13 @@
 
 ## Maintainer answers
 
-Q1 (shape question from 01-spec-author.md, A/B/C on the RH5111 fix guard): asked 2026-12-04, awaiting answer.
+Q1 (shape question from 01-spec-author.md, A/B/C on the RH5111 fix guard): the maintainer chose **B** — withhold the RH5111 fix only for a comment, directive, or excluded code in the two gaps around the `=`, for every construct kind RH5111 reports; elsewhere the fix is offered wherever the formatter formats the construct. Covers neighbours 1a–1f as shown under B in 01-spec-author.md.
 
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | spec author | Continue the spec author for the full draft, or spawn fresh? | Fresh agent | Its context grew ~83k tokens and its cache is cold (>5 min), above the ~50k cold threshold | Process only | — |
 
 ## Follow-up candidates
 
@@ -25,4 +26,5 @@ Q1 (shape question from 01-spec-author.md, A/B/C on the RH5111 fix guard): asked
 - Audited SHA: —
 - Open worklist: —
 - Last step: spec author 01 handed over `shape question`; Q1 asked as first batch.
-- Next step: route the answer to the spec author (continue agent if warm, else fresh) for the full draft; then skeptic.
+- Last step: maintainer answered Q1 = B.
+- Next step: fresh spec author (02) writes change doc + spec diff on B; then skeptic.
