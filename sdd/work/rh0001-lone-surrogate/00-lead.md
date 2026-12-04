@@ -26,4 +26,4 @@
 
 ## Open worklist / next step
 
-- Next: spec author (01-spec-author.md).
+- Spec author handed over `shape question` (01). Asked output questions 1 (A/B) and 2 (boundary, only if 1A) as the first batch; waiting for the maintainer. Next: continue the spec author (agent ab7ce8ccf82401bef) with the answer for the full draft, then skeptic.
