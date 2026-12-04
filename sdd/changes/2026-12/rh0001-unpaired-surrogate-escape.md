@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2026-12 |
 | Affected requirements | RH0001-003 (changed), RH0001-010 (added) |
 
@@ -99,6 +99,10 @@ Maintainer answer 2A. The escape is reported wherever it stands, also in text RH
 ### Location: the `\` of the first unpaired escape
 
 The diagnostic is zero-length, like every invalid-JSON-syntax diagnostic of RH0001-003. It sits at the `\` that starts the first escape in the file that is not part of a pair. That is a high-surrogate escape not directly followed by a low-surrogate escape, or a low-surrogate escape not directly preceded by a high-surrogate escape. Positions are character positions (RH0001-002). The maintainer confirmed this location with answer 1A.
+
+### A syntax error comes first, wherever the escape stands
+
+Maintainer answer A in the run's second batch. A file that holds both an unpaired escape and a syntax error is reported at the syntax error, as today, whether the escape stands before or after it: `{ "Copyright": "\uD800",, }` at column 25 and `{ "formatting": 1,, "Copyright": "\uD800" }` at column 19. The alternative, reporting whichever of the two comes first in the file, which would move the first file to column 17, was rejected.
 
 ## Alternatives considered
 

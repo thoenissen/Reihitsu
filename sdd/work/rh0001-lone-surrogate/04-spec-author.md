@@ -59,3 +59,11 @@ _None new._ The question on an escape and a syntax error in one file is still wi
 ## Follow-up candidates
 
 _None._
+
+## Follow-up: batch 2 answer and acceptance
+
+The maintainer answered batch 2 with A (`00-lead.md`, *Maintainer answers*), and the lead accepted the change doc. Changes in this commit:
+
+- RH0001-010 gains one sentence: a file that is not valid JSON syntax MUST be reported where parsing failed (RH0001-003), whether an unpaired escape stands before or after that position. It also gains an example. `{ "Copyright": "\uD800",, }` reports at column 25, not at column 17. `{ "formatting": 1,, "Copyright": "\uD800" }` reports at column 19.
+- Change doc: a new `Decisions` entry, "A syntax error comes first, wherever the escape stands", with the rejected alternative. Status is now `Accepted`.
+- Checked: I wrote both inputs byte-exact (`/tmp/sa04/mixed.txt`, verified with `cat -A` and with `rg` over the spec and the change doc). I ran them with `/tmp/rh1harness/run.cs`. Today's output is invalid JSON syntax at 1:25 and 1:19, zero-length, which matches the example, because the outcome is unchanged.
