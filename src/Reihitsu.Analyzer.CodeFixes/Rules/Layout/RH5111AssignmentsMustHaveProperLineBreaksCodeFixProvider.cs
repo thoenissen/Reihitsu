@@ -102,19 +102,42 @@ public class RH5111AssignmentsMustHaveProperLineBreaksCodeFixProvider : Reihitsu
     }
 
     /// <summary>
-    /// Determines whether the formatting node carries trivia that blocks the line join. A variable declarator
-    /// is inspected with its full trivia, because the declaration's own comment sits inside the join. An
-    /// assignment expression or a property declaration is inspected by its own span instead: the member's
-    /// documentation comment precedes it and the join never reaches it, so counting it would withhold a fix
-    /// from a documented member that an undocumented one still gets
+    /// Gets the <c>=</c> or the assignment operator of the formatting node, the token the reported gaps surround
+    /// </summary>
+    /// <param name="node">The formatting node</param>
+    /// <returns>The equals token, or <see langword="null"/> when the node has none</returns>
+    private static SyntaxToken? GetEqualsToken(SyntaxNode node)
+    {
+        return node switch
+               {
+                   AssignmentExpressionSyntax assignment => assignment.OperatorToken,
+                   VariableDeclaratorSyntax { Initializer: not null } variableDeclarator => variableDeclarator.Initializer.EqualsToken,
+                   PropertyDeclarationSyntax { Initializer: not null } property => property.Initializer.EqualsToken,
+                   ParameterSyntax { Default: not null } parameter => parameter.Default.EqualsToken,
+                   EnumMemberDeclarationSyntax { EqualsValue: not null } enumMember => enumMember.EqualsValue.EqualsToken,
+                   _ => null
+               };
+    }
+
+    /// <summary>
+    /// Determines whether the gap in front of the <c>=</c> holds trivia that blocks the line join: a comment, a
+    /// preprocessor directive, or code a directive excludes in the trailing trivia of the token in front of the
+    /// <c>=</c> or in the leading trivia of the <c>=</c> (RH5111-005). The formatter carries that gap but does not
+    /// join across it, so the fix guards it itself. The gap behind the <c>=</c> is refused by the formatter
+    /// (FMT-UNSUP-020), and every other position is left to the formatter, which lays it out or refuses it
+    /// (SHARED-FIX-010), so neither is inspected here
     /// </summary>
     /// <param name="node">The formatting node to inspect</param>
     /// <returns><see langword="true"/> if the join is blocked; otherwise, <see langword="false"/></returns>
     private static bool ContainsJoinBlockingTrivia(SyntaxNode node)
     {
-        return node is VariableDeclaratorSyntax
-                   ? SyntaxNodeUtilities.ContainsCommentOrDirective(node)
-                   : SyntaxNodeUtilities.InteriorContainsCommentOrDirective(node);
+        if (GetEqualsToken(node) is not { } equalsToken)
+        {
+            return false;
+        }
+
+        return SyntaxTriviaUtilities.ContainsUnjoinableTrivia(equalsToken.GetPreviousToken().TrailingTrivia)
+               || SyntaxTriviaUtilities.ContainsUnjoinableTrivia(equalsToken.LeadingTrivia);
     }
 
     #endregion // Methods
