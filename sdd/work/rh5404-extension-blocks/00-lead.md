@@ -34,4 +34,4 @@ Hint for PR review notes: title/message "single line" now also show on multi-lin
 
 ## Open worklist / next step
 
-Spec author handed over `shape question` (01-spec-author.md). Implementer + test fix done; next cleaner. Batch 2 answered (A, A). Skeptic done (03-skeptic.md). Was asked batch 2: Q1 whole-type reformat by fix, Q2 escalation 10 (declare comment between `}` and `;` unsupported). After answers: continue spec author with corrections (change doc §6 `H` before-state; rule page says declaration, not member) + answers; then accept change doc, test implementer.
+Audit passed on fda5d86 (15-auditor.md); repair round 1 closed. Waiting for spec checker 14; then validator, follow-up issue manager (only #1774 comment candidate), note, delete sdd/work, trigger commit, PR, CI.
