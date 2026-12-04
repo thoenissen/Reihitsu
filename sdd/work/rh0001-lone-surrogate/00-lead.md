@@ -10,6 +10,7 @@
 ## Maintainer answers
 
 - Batch 1 (shape question, after 01-spec-author): 1A — a lone surrogate escape is reported by RH0001 as invalid JSON syntax, zero-length at the `\` of the first unpaired escape; rest of file not validated, other rules use defaults. 2A — this holds for a lone surrogate escape anywhere in the file, including text RH0001 does not otherwise read; a correctly paired escape stays valid.
+- Batch 2 (before test implementer): A — a file holding both an unpaired escape and a syntax error is reported at the syntax error (today's output), whichever comes first.
 
 ## Decisions taken
 
@@ -30,5 +31,5 @@
 ## Open worklist / next step
 
 - 03-skeptic: output question (endorses the mixed-file question from 02, recommends A); amendment list → fresh spec author 04 (running).
-- Batch 2 asked to maintainer: escape + syntax error in one file (A today's output at the syntax error / B first in file). Waiting.
+- Batch 2 answered: A.
 - Next after both: spec author follow-up with the answer + Status: Accepted, lane check, then test implementer (note skeptic's trap: C# "\uD800" literal is a real surrogate, not the JSON escape).
