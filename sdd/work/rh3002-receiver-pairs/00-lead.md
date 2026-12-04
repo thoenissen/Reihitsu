@@ -13,7 +13,8 @@ behavior-change. Reason: the issue's "Done when" requires recording the `(C)` ou
 None.
 
 ## Maintainer answers
-(none yet)
+- Output question 1 (RH3002 pairs between `<` and `>`): maintainer chose A — every pair whose `(` stands between the operators stays unreported, wherever it sits.
+- Output question 2 (other visible changes a–d: `(C)` moves to second pass, `(C)` stays with `(A + 1)`, named arguments, non-leading operand pairs): maintainer chose A — accept all.
 
 ## Decisions taken
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -25,4 +26,4 @@ None.
 - RH3002-004: the two paragraphs overlap for arguments between the operators; a later change could remove the duplicate (02-skeptic.md).
 
 ## Open worklist / next step
-Next: spec author amends spec/change doc per skeptic (02-skeptic.md), then output question batch (readings A/B + extra visible changes), then test implementer. Follow-up candidate: overlapping paragraphs of RH3002-004 (02-skeptic.md).
+Next: fresh spec author sets Status Accepted and records answers in Decisions; then test implementer. Follow-up candidate: overlapping paragraphs of RH3002-004 (02-skeptic.md).
