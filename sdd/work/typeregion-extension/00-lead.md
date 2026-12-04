@@ -20,4 +20,4 @@
 
 ## Open worklist / next step
 
-Spec author done (01-spec-author.md, 57e542c). Next: skeptic.
+Spec author done (01-spec-author.md, 57e542c). Skeptic done (02-skeptic.md, c9e981b): proceed, no output questions. Next: test implementer.
