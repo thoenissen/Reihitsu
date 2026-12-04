@@ -25,6 +25,9 @@
 
 Stops: four (batch 1 shape questions, batch 2 before tests, `#elif` follow-up, batch 3 blocking 11 existing tests). Repair rounds: one (audit 1 rename), plus two architecture refusals for the same class (Fix All writing a generic invocation when two operand pairs are removed together); the second refusal restated the first one's range by tokens after audit 2 found list kinds the first one missed. Spec author spawned five times, test implementer five times, implementer three times, auditor three times. The expensive part was the generic-name class: the first refusal enumerated containers, and audit 2 found the next cell — the FC-044 pattern the process warns about. Stating the refusal by tokens from the start would have saved a full role cycle. Batch 2 and the `#elif` and `(7)` questions were neighbours of batch 1 that the spec author found only while writing the full draft.
 
+
+After publishing, CI failed on a time-bounded RH3002 test (20000-operand `+` chain, 30 s bound) that passed locally: a first-token check walked the whole chain at every level (quadratic). The CI repair (round 2) fixed it; its audit found the test could not catch the regression and a `<`/`>` chain still quadratic, repaired in round 3 (new test inputs on literal and cast operands, because Roslyn's own parse of `a < a < …` dominated the first bound). A container restart lost one auditor and one validator, which were re-run. Three repair rounds used in total. The usage table below predates the CI repair.
+
 ## Usage
 
 ## Usage
@@ -73,6 +76,8 @@ Session `1eb98537-2db1-50cc-9ed7-8b4fd1c9d75a`. Responses counted once per messa
 15. The ones the maintainer may want to see: decision 4 (`-(2147483648)` not reported, by the rule's own definition) and decisions 13–15 (the token-span refusal also stops reports the answers 2A/B2-1A would give, and receiver pairs `main` reported, in rare shapes such as `if (a < (s).Length && (s).Length > (d + 1))`, two declarators in one statement, and switch arms); both are named in the PR's review notes.
 
 ## Suggestions
+
+- A time-bounded test should be sized so the regression it guards against exceeds the bound by a wide margin on a fast machine, and its input should not let the parser dominate the bound; here a quadratic path passed locally at 11 s under a 30 s bound and failed only under CI coverage.
 
 - The spec author's shape questions should enumerate operand and receiver neighbours (operators, `as`/`is`, `?.`, directive conditions) in the first batch; batch 2 consisted only of neighbours of batch 1.
 - When a refusal concerns what the parser reads across tokens, state it by tokens from the first round; the node-kind enumeration cost one extra audit cycle here.
