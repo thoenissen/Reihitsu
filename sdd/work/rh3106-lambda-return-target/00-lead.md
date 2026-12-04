@@ -25,10 +25,10 @@ None yet.
 
 ## Audited SHA
 
-—
+bd94ea862e149ce20fe462ee9e8e90abb5d43e53 (pass, no findings)
 
 ## Open worklist / next step
 
 - Skeptic (01): proceed, no output questions, no follow-ups.
 - Test implementer (02): reproduced; 38 failing tests in RH3106...LambdaReturnTests (970ed65). 
-- Implementer (03): tests pass, +18/-6 in the analyzer (0322792). Decision 3 done (0a62917, shared Core member `BindsAsBeforeWithSameConvertedType`). Next: cleaner.
+- Implementer (03): tests pass, +18/-6 in the analyzer (0322792). Decision 3 done (0a62917, shared Core member `BindsAsBeforeWithSameConvertedType`). Cleaner (04) clean; spec checker (05) consistent; auditor (06) pass at bd94ea8. Next: validator, then publish.
