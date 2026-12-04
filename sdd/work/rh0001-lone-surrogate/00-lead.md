@@ -33,4 +33,4 @@
 
 - 03-skeptic: output question (endorses the mixed-file question from 02, recommends A); amendment list → fresh spec author 04 (running).
 - Batch 2 answered: A.
-- 04-spec-author: amendment + batch 2 answer written, change doc Accepted (a11c45e). 05-test-implementer: tests written (568e85a), 45 new cases fail as predicted. 06-implementer: tests pass (937576e, 23ecf2b). Next: cleaner (07) (note skeptic's trap: C# "\uD800" literal is a real surrogate, not the JSON escape).
+- 04-spec-author: amendment + batch 2 answer written, change doc Accepted (a11c45e). 05-test-implementer: tests written (568e85a), 45 new cases fail as predicted. 06-implementer: tests pass (937576e, 23ecf2b). 07-cleaner: clean (1f0fdd4; 0 files reformatted, Release 0 warnings, six classes 675/675 per its report). Next: spec checker (08) (note skeptic's trap: C# "\uD800" literal is a real surrogate, not the JSON escape).
