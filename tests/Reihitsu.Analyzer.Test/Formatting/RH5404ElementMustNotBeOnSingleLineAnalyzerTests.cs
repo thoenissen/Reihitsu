@@ -2916,7 +2916,8 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
 
     /// <summary>
     /// Verifies that a comment behind the semicolon of a class does not withhold the fix, which lays the class out, removes the
-    /// semicolon, and leaves the comment behind the closing brace
+    /// semicolon, and leaves the comment behind the closing brace; the file-scoped namespace gives the document a line break,
+    /// so the fix's line ending is taken from the document
     /// </summary>
     /// <param name="endOfLine">Line break of the source and the expected result</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -2929,9 +2930,13 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
     public async Task VerifyCommentBehindTheSemicolonOfAClassIsFixed(string endOfLine)
     {
         const string testData = """
+                                namespace N;
+
                                 class {|RH5404:C|} { int _x; }; // note
                                 """;
         const string fixedData = """
+                                 namespace N;
+
                                  class C
                                  {
                                      int _x;
