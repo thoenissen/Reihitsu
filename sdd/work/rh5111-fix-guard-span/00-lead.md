@@ -24,7 +24,7 @@ Batch 2 (before the test implementer), answered 2026-12-04 with "2A, 3A":
 | 3 | skeptic | RH5111-005's list of "anywhere else" positions reads as complete but misses attribute/type positions | Make the principle "outside the two gaps" explicit; list only as examples | Spec wording | Same output under both readings | — |
 | 4 | skeptic | Follow-up `/** */` inside an expression placed on its own line (Parse mode) | Drop | Rare input class (a documentation comment inside an expression) | Not taken into the run | — |
 | 5 | skeptic | Merge the indexer-target `#if` follow-up with the skeptic's wider framing | One formatter follow-up: where a directive keeps a wrapped list from joining, active elements and the closing delimiter align but excluded lines stay | Same mechanism | Follow-up only | — |
-| 6 | implementer | Two FixGuard tests (`for` / `using` statement with a `#pragma` in front of the declarator) expect the declarator moved to column 12; the fix keeps its column | The tests are wrong: unchanged RH5111-004 and SHARED-FIX-006 keep the declarator's first-token column. Repair by placing the declarator at column 12 in the input, like the sibling local-declaration and second-declarator tests, so the tests isolate the guard. Routed to a fresh test implementer | Unchanged requirements decide it; follows the siblings' convention | The asserted output follows from unchanged requirements | — |
+| 6 | implementer | Two FixGuard tests (`for` / `using` statement with a `#pragma` in front of the declarator) expect the declarator moved to column 12; the fix keeps its column | The tests are wrong: unchanged RH5111-004 and SHARED-FIX-006 keep the declarator's first-token column. Repair by placing the declarator at column 12 in the input, like the sibling local-declaration and second-declarator tests, so the tests isolate the guard. Routed to a fresh test implementer | Unchanged requirements decide it; follows the siblings' convention | The asserted output follows from unchanged requirements | c1ed29f |
 
 ## Follow-up candidates
 
@@ -33,5 +33,5 @@ Batch 2 (before the test implementer), answered 2026-12-04 with "2A, 3A":
 ## State
 
 - Audited SHA: —
-- Last step: implementer 06 (9511e83) — 250/254 RH5111 tests green; 2 tests (LF+CRLF) disputed, decision 6.
-- Next step: fresh test implementer (07) repairs the two tests; confirm green; then cleaner, spec checker, auditor, validator.
+- Last step: test implementer 07 (c1ed29f) — RH5111 254/254 green; lane check confirmed.
+- Next step: cleaner (08); then spec checker, auditor, validator.
