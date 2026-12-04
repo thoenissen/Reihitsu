@@ -41,3 +41,33 @@ _None._ The maintainer's option A covers all three visible output changes the ch
 ## Follow-up candidates
 
 _None._
+
+## Amendment — after the maintainer's answer to output question 1
+
+Commit: eb368f11 (00-lead.md, 02-skeptic.md read)
+
+The lead and the skeptic corrected two points of my first draft:
+- The issue comment is agent text, not a maintainer decision.
+- `Output questions: _None._` above was wrong: the skeptic's output question 1 was asked.
+
+The maintainer answered it with option A, as recommended. Changes made on that answer:
+
+- Change doc `sdd/changes/2026-12/rh1002-builder-conversions.md`:
+  - `Status: Accepted`.
+  - The title names the two builder overloads.
+  - *Decisions* and *Alternatives considered* are rewritten from the maintainer's answer to the output question; the issue comment is no longer cited.
+  - Both rejected alternatives, B (keep reporting) and C (exempt only visibly custom-comparer builders), are rejected by that answer.
+  - *Why* adds the no-hashing fact.
+  - *Unchanged* adds the neighbours the answer names: `ToFrozenSet` stays reported, and `ToImmutable()` stays unreported.
+- RH1002-001: the pointer sentence names the overloads. It now reads "A call that binds to the builder overload of `ToImmutableHashSet` or `ToImmutableDictionary` is not reported, as RH1002-007 states."
+- RH1002-007 changes (the ID is unchanged and the ledger needs no edit):
+  - New title: "The builder overloads of `ToImmutableHashSet` and `ToImmutableDictionary` are not reported".
+  - The normative text says "the two overloads that take only a builder". It names `ToFrozenSet` as a builder call that stays reported.
+  - `Why:` now states that the overloads return the builder's own collection, the same instance as `ToImmutable()`, without hashing or comparing any element. The skeptic's .NET 11 probe in 02-skeptic.md showed the same instance and 0 comparer calls.
+  - The example gains `var frozen = setBuilder.{|RH1002:ToFrozenSet|}();` and `using System.Collections.Frozen;`.
+
+Checks:
+- `scripts/compile-fixture.sh /tmp/rh1002fx2` on the RH1002-007 example without markup: 1 of 1 compiled.
+- `scripts/test.sh --project architecture`: 281 passed, 1 failed. The failure is the expected `RH1002-007: no test covers it`.
+
+For the test implementer, the skeptic's *Breaking inputs* list (02-skeptic.md, cells 1 to 17) remains the source of boundary tests beyond the spec example.
