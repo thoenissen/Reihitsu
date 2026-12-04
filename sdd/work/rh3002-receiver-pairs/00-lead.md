@@ -20,6 +20,7 @@ None.
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 1 | Skeptic | Inner-pair exemption of drafted RH3002-004 drops protection of other operators | Amend spec: limit exemption to the `<`/`>` the outer pair stands between; RH3002-011 decides directive-condition pairs | Keeps today's outputs for nested shapes, fixes nested issue shape | Output equals today's | pending |
+| 3 | Audit 2 | Finding #5 (ancestor walk per pair is quadratic in expression depth) repeats the class of #1 | Not refused (a cost problem, not a rare input class; no structural cause of findings.md applies): narrow fix in the same component — walk only ancestors that own a bracket or hold a span; correct the linear-cost summary. Also #6 (one shared bracket-kind predicate) and the two hints. Repair round 2 | Refusal does not fit a cost defect; the fix stays inside the RH3002 helper | Output equals audited head (auditor proved equivalence) | pending |
 | 2 | Skeptic | Issue goal "Fix All test covers the input" | Replace with a no-diagnostic test on the `int` form | Nothing is reported there after the change | Same visible change the output question covers | pending |
 
 ## Follow-up candidates
@@ -31,3 +32,5 @@ None.
 Audited SHA 5211b97 (main 5b674b5 merged). Repair round 1 worklist (07-auditor.md): #1 quadratic scan in StandsBetweenJoiningOperators (implementer: scan each span once per tree run, shared state); #2 missing no-diagnostic tests at statement-level span: local initializer, return, expression body (test implementer, first); #3 dead `node.Parent == null` condition and #4 class summary comment (implementer). Then cleaner, spec checker, auditor (repair only), validator. Follow-up candidate: overlapping paragraphs of RH3002-004 (02-skeptic.md).
 
 Repair round 1: test implementer 16aeba9, implementer 770b1a2 done. Next: cleaner, spec checker, auditor (repair only), validator.
+
+Audit 2 (09-auditor.md, audited 77445ba): #1–#4 closed; repair round 2 worklist: #5 quadratic in nesting depth, #6 duplicated bracket-kind set, hints (ShouldReport seeding assumption, 160-char summary line). Owner: implementer (fresh). Then cleaner, spec checker, auditor (repair only), validator.
