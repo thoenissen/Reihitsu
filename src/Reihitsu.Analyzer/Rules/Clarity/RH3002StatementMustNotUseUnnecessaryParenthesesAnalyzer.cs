@@ -177,7 +177,11 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer : Diagnosti
     /// is only reported once its removal also parses as written, which the analysis of the syntax tree checks.
     /// </summary>
     /// <param name="parenthesizedExpression">Parenthesized expression</param>
-    /// <param name="decisions">Decisions already taken for parenthesized expressions during the current evaluation</param>
+    /// <param name="decisions">
+    /// Decisions already taken for parenthesized expressions during the current evaluation. They must have been seeded
+    /// from <see cref="RH3002OperatorSpanUtilities.GetPairsBetweenJoiningOperators"/>, as the analysis of the syntax tree
+    /// does; with decisions that lack those pairs, the guards would report pairs between the operators.
+    /// </param>
     /// <returns><see langword="true"/> if the parentheses are unnecessary</returns>
     internal static bool ShouldReport(ParenthesizedExpressionSyntax parenthesizedExpression, Dictionary<ParenthesizedExpressionSyntax, bool> decisions)
     {
@@ -778,8 +782,8 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer : Diagnosti
     /// Analyze every parenthesized expression of a syntax tree, structured trivia included, with one set of decisions for
     /// the whole tree. The guards look at nested parentheses from several enclosing pairs, so sharing the decisions decides
     /// every pair once. The pairs that stand between a <c>&lt;</c> and a later joining <c>&gt;</c> are decided first, as
-    /// kept, with one scan of each span for all of them. The pairs are visited innermost first, so that the re-parse of a pair removes the reported pairs
-    /// inside it as well.
+    /// kept, with one scan of each span for all of them. The pairs are visited innermost first, so that the re-parse of a
+    /// pair removes the reported pairs inside it as well.
     /// </summary>
     /// <param name="context">Context</param>
     private void OnSyntaxTree(SyntaxTreeAnalysisContext context)
