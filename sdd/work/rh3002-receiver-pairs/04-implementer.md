@@ -39,3 +39,56 @@ _None._
 
 ## Follow-up candidates
 _None._
+
+# Repair round 1
+
+Role: implementer
+Commit: see the commit that adds this section
+Verdict: tests pass
+
+Prompt check: the prompt named the issue, slug, lane, handovers, and the auditor findings #1, #3, and #4. It carried a suggested approach for #1 (cache the operator positions per span in state shared across one tree run). The approach matches the auditor's suggested change, which I re-derived from the code; no verdict was hoped for.
+
+## Changes
+| File | What changed | Requirement / finding |
+|---|---|---|
+| `src/Reihitsu.Analyzer/Rules/Clarity/RH3002OperatorSpanUtilities.cs` | `StandsBetweenJoiningOperators` is now private. The new internal `GetPairsBetweenJoiningOperators(IEnumerable<ParenthesizedExpressionSyntax>)` runs it for every pair of one tree with two caches that live for that call: the `<` positions (sorted) and the latest joining `>` of each span, keyed by (bracket owner, opener) (`GetOperatorPositionsOfSpan`), and the own bracket tokens of each node (`GetOwnBrackets`). `HasJoiningOperatorsAround` now answers from the cached positions with a binary search. `GetEnclosingOpeningBracket` takes the own tokens instead of the node, so the operator path (`GetInnermostOpeningBracket`, unchanged behavior) passes `node.ChildTokens()` and the new path passes the cached brackets; one bracket rule, two inputs. The bracket cache was needed too: without it, `GetEnclosingOpeningBracket` still read up to every comma of a long initializer for each element (8000 elements: 2.7 s). | #1 |
+| same file | The `node.Parent == null` disjunct is removed; the method summary says why the root's own span never holds such operators. | #3 |
+| same file | The class summary names the span and both readers: `RH3002TypeArgumentListUtilities` (operators of an operator's span) and the analyzer (pairs between a `<` and a later joining `>`). | #4 |
+| `src/Reihitsu.Analyzer/Rules/Clarity/RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.cs` | `OnSyntaxTree` seeds `decisions` with every pair from `GetPairsBetweenJoiningOperators`, as `false` (kept). The call in `IsUnnecessary`'s guard chain is removed. This is equivalent: every path of `IsUnnecessary` before and inside that guard chain returns `false`, decisions are memoized pure results without cycles (a cycle would recurse forever today), and `decisions` is created only in `OnSyntaxTree` (`rg "ShouldReport\(|GetTokensWithoutParentheses" src tests`: the code-fix side passes `null` and never calls `ShouldReport`). The summaries of `ShouldReport` and `OnSyntaxTree` and the guard-chain comment now say that these pairs are decided first. | #1, FC-031 |
+
+## Policy owners
+- `rg -n "GetEnclosingOpeningBracket|IsSpanHolder|IsFollowedByJoiningToken|GetRelationalOperatorsOfSpan" src`: all in `RH3002OperatorSpanUtilities`; the joining set, holder kinds, span enumerator, and bracket rule each stay single-owned. `IsFollowedByJoiningToken` consumers unchanged.
+
+## Production diff size
+`git diff --shortstat origin/main...HEAD -- src` before this commit: 2 files changed, 127 insertions(+), 25 deletions(-). This round: 2 files changed, 140 insertions(+), 52 deletions(-). No new type and no new public member; one internal method replaces another internal method in the same internal class.
+
+## Deleted special cases
+_N/A._
+
+## Performance
+The auditor's harness `/tmp/aud/h/time.cs` (head) and `/tmp/aud/hb/time.cs` (base `5b674b5`), third run of three:
+
+| Fixture | Base | Audited head | This round |
+|---|---|---|---|
+| `perf/t2000.cs` (2000 × `(i << 3) \| 4`) | 91 ms | ~3.4 s | 132 ms |
+| `/tmp/impl/t8000.cs` (8000 × the same) | 1996 ms | — | 1766 ms |
+| `perf/p1_init.cs` (5000 × `(a)`) | 1115 ms | ~10 s | 1221 ms |
+| `perf/i1000.cs` (1000 × `(a)`) | 69 ms | ~0.4 s | 47 ms |
+
+The remaining superlinear growth from 2000 to 8000 elements exists at base as well and is not from this run.
+
+## Tests run
+- `scripts/build.sh --configuration Debug`: 0 warnings, 0 errors.
+- `scripts/test.sh --configuration Debug --project analyzer --filter "FullyQualifiedName~Reihitsu.Analyzer.Test.Clarity.RH3002"`: `Passed! - Failed: 0, Passed: 449, Skipped: 0, Total: 449`
+- `scripts/test.sh --configuration Debug --project analyzer`: `Passed! - Failed: 0, Passed: 13710, Skipped: 0, Total: 13710`
+- `scripts/test.sh --configuration Debug --project architecture`: `Passed! - Failed: 0, Passed: 282, Skipped: 0, Total: 282`
+- `scripts/format.sh` on both changed files: 0 files formatted.
+
+## Disputed tests or scope
+_None._
+
+## Architecture findings
+_None._
+
+## Follow-up candidates
+- The superlinear cost that remains at base for a long array initializer of `(i << 3) | 4` (8000 elements: about 2 s at base and at head). Not traced; it is outside the new check.

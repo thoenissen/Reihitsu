@@ -172,8 +172,9 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer : Diagnosti
     /// <summary>
     /// Determine whether the guards report the parentheses, taking every decision at most once per evaluation. The guards
     /// look at nested parentheses from several enclosing pairs, so without the shared decisions the same nested pair
-    /// would be decided again for each of them. A pair the guards report is only reported once its removal also parses
-    /// as written, which the analysis of the syntax tree checks.
+    /// would be decided again for each of them. The decisions start out holding every pair between a <c>&lt;</c> and a
+    /// later joining <c>&gt;</c> as kept, because the guards do not decide those pairs themselves. A pair the guards report
+    /// is only reported once its removal also parses as written, which the analysis of the syntax tree checks.
     /// </summary>
     /// <param name="parenthesizedExpression">Parenthesized expression</param>
     /// <param name="decisions">Decisions already taken for parenthesized expressions during the current evaluation</param>
@@ -618,14 +619,15 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer : Diagnosti
         // as a local declaration, as a member initializer, or as a generic name. These checks apply to every parent,
         // because the reading depends on the tokens before and after the parentheses rather than on the parent alone.
         // Operands around a < and a later >, and pairs between them, stay as well, because removing several of them
-        // together, as Fix All does, could join the two operators into a type argument list even when each pair can go alone
+        // together, as Fix All does, could join the two operators into a type argument list even when each pair can go alone.
+        // The pairs between them are decided before any other pair of the tree, because one scan of each span decides them
+        // all, so they never reach this method
         if (WouldLeaveCast(parenthesizedExpression)
             || WouldStartDeclaration(parenthesizedExpression, decisions)
             || WouldStartMemberInitializer(parenthesizedExpression, decisions)
             || RH3002TypeArgumentListUtilities.WouldDetachTypeArgumentList(parenthesizedExpression, decisions)
             || RH3002TypeArgumentListUtilities.WouldJoinTypeArgumentListAcrossArguments(parenthesizedExpression)
-            || RH3002TypeArgumentListUtilities.WouldJoinTypeArgumentListAcrossOperands(parenthesizedExpression)
-            || RH3002OperatorSpanUtilities.StandsBetweenJoiningOperators(parenthesizedExpression))
+            || RH3002TypeArgumentListUtilities.WouldJoinTypeArgumentListAcrossOperands(parenthesizedExpression))
         {
             return false;
         }
@@ -775,7 +777,8 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer : Diagnosti
     /// <summary>
     /// Analyze every parenthesized expression of a syntax tree, structured trivia included, with one set of decisions for
     /// the whole tree. The guards look at nested parentheses from several enclosing pairs, so sharing the decisions decides
-    /// every pair once. The pairs are visited innermost first, so that the re-parse of a pair removes the reported pairs
+    /// every pair once. The pairs that stand between a <c>&lt;</c> and a later joining <c>&gt;</c> are decided first, as
+    /// kept, with one scan of each span for all of them. The pairs are visited innermost first, so that the re-parse of a pair removes the reported pairs
     /// inside it as well.
     /// </summary>
     /// <param name="context">Context</param>
@@ -785,7 +788,8 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer : Diagnosti
         var parenthesizedExpressions = root.DescendantNodes(descendIntoTrivia: true)
                                            .OfType<ParenthesizedExpressionSyntax>()
                                            .ToList();
-        var decisions = new Dictionary<ParenthesizedExpressionSyntax, bool>();
+        var decisions = RH3002OperatorSpanUtilities.GetPairsBetweenJoiningOperators(parenthesizedExpressions)
+                                                   .ToDictionary(static parenthesizedExpression => parenthesizedExpression, static _ => false);
         var reportedExpressions = new HashSet<ParenthesizedExpressionSyntax>();
 
         // A pair precedes every pair inside it in document order, so the reverse order visits the inner pairs first
