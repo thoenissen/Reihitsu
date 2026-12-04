@@ -503,8 +503,8 @@ public class RH5111AssignmentsMustHaveProperLineBreaksFixGuardTests : BatchCodeF
                                     {
                                         for (int
                                 #pragma warning disable CS0168
-                                             {|RH5111:i
-                                             = 0|}; i < 1; i++)
+                                            {|RH5111:i
+                                            = 0|}; i < 1; i++)
                                         {
                                         }
                                     }
@@ -546,8 +546,8 @@ public class RH5111AssignmentsMustHaveProperLineBreaksFixGuardTests : BatchCodeF
                                     {
                                         using (var
                                 #pragma warning disable CS0168
-                                               {|RH5111:s
-                                               = new System.IO.MemoryStream()|})
+                                            {|RH5111:s
+                                            = new System.IO.MemoryStream()|})
                                         {
                                         }
                                     }
