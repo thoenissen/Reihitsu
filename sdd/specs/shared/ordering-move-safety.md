@@ -134,9 +134,11 @@ is reported by RH7103 when `DEBUG` is defined, and no code fix is offered.
 
 ### SHARED-ORDER-004 — A region boundary is not crossed
 
-A rule that checks the order of the members of a type declaration MUST check each top-level region of the declaration (SHARED-TYPEREGION-006) on its own: it MUST compare a member only with members that lie in the same top-level region, or, for a member that lies outside every top-level region, only with members that lie outside every top-level region too. A member that lies in a region nested in a top-level region belongs to that top-level region and MUST be compared with the other members of it. A fix MUST NOT offer a move when the moved span or the crossed span (SHARED-ORDER-003) contains a `#region` or `#endregion` whose partner lies outside that span.
+A rule that checks the order of the members of a type declaration MUST check each top-level region of the declaration (SHARED-TYPEREGION-006) on its own, and a rule that checks the order of the members of an extension block MUST check each top-level region of the block on its own: it MUST compare a member only with members that lie in the same top-level region, or, for a member that lies outside every top-level region, only with members that lie outside every top-level region too. A member that lies in a region nested in a top-level region belongs to that top-level region and MUST be compared with the other members of it. A fix MUST NOT offer a move when the moved span or the crossed span (SHARED-ORDER-003) contains a `#region` or `#endregion` whose partner lies outside that span.
 
-Why: A type organized in regions has chosen its outline by region, and each region is read on its own. Comparing a member with one in another region would ask it to leave the region its author chose. A nested region is a sub-heading of the region around it, so its members are read in order with the rest of that region. Moving the directive with the declaration, or moving the declaration across it, puts declarations in a region the author did not choose. Regions are excluded from SHARED-ORDER-005, so this requirement is their only guard.
+The top-level regions of an extension block MUST be the ones SHARED-TYPEREGION-006 states for a type declaration, with the block in place of the type, and a member MUST count as lying in one of them as SHARED-TYPEREGION-006 states for a type's member. A region whose directives lie between the members of an extension block MUST belong to the block, not to the type that contains it: for a rule that orders the members of the containing type, that type's top-level regions MUST be the ones SHARED-TYPEREGION-006 states for it as if the block held no region directive.
+
+Why: A type organized in regions has chosen its outline by region, and each region is read on its own. The members of an extension block are checked like the members of a type, so the outline the author chose inside a block is read the same way, and that outline is the block's own: a region inside the block does not divide the containing type's members, and a region of the containing type around the whole block does not divide the block's members. Comparing a member with one in another region would ask it to leave the region its author chose. A nested region is a sub-heading of the region around it, so its members are read in order with the rest of that region. Moving the directive with the declaration, or moving the declaration across it, puts declarations in a region the author did not choose. Regions are excluded from SHARED-ORDER-005, so this requirement is their only guard.
 
 Example — the members are compared only within their own top-level region:
 
@@ -166,6 +168,70 @@ public class C
 ```
 
 is not reported: RH7103 does not compare `Create` with `Run`, and RH7110 does not compare `B` with `_a`, because each pair lies in two top-level regions.
+
+Example — the two top-level regions of an extension block:
+
+```csharp
+public static class E
+{
+    extension(int value)
+    {
+        #region Instance
+
+        private int Twice() => value * 2;
+
+        #endregion
+
+        #region Shared
+
+        public static int Zero() => 0;
+
+        public int Thrice() => value * 3;
+
+        #endregion
+    }
+}
+```
+
+is not reported: RH7110 does not compare `Zero` or `Thrice` with `Twice`. Without the two regions, it would report both.
+
+Example — a region of the containing type around the whole extension block does not split the block's members:
+
+```csharp
+public static class E
+{
+    #region Extensions
+
+    extension(int value)
+    {
+        public int Twice() => value * 2;
+
+        public static int {|RH7103:Zero|}() => 0;
+    }
+
+    #endregion
+}
+```
+
+The RH7103 fix gives:
+
+```csharp
+public static class E
+{
+    #region Extensions
+
+    extension(int value)
+    {
+        public static int Zero() => 0;
+
+        public int Twice() => value * 2;
+    }
+
+    #endregion
+}
+```
+
+The `#region Extensions` pair belongs to `E` and holds the block as one member of `E`; the block's own members lie outside every top-level region of the block, so `Zero` is compared with `Twice`.
 
 Example — RH7102, where the field and the constant lie in two top-level regions:
 

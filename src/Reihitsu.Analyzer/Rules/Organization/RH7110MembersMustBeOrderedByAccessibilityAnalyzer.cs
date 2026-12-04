@@ -97,7 +97,8 @@ public class RH7110MembersMustBeOrderedByAccessibilityAnalyzer : DiagnosticAnaly
                                          SyntaxKind.InterfaceDeclaration,
                                          SyntaxKind.RecordDeclaration,
                                          SyntaxKind.RecordStructDeclaration,
-                                         SyntaxKind.UnionDeclaration);
+                                         SyntaxKind.UnionDeclaration,
+                                         SyntaxKind.ExtensionBlockDeclaration);
     }
 
     #endregion // DiagnosticAnalyzer

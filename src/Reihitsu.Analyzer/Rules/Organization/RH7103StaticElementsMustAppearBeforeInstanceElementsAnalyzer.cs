@@ -100,7 +100,8 @@ public class RH7103StaticElementsMustAppearBeforeInstanceElementsAnalyzer : Diag
                                          SyntaxKind.InterfaceDeclaration,
                                          SyntaxKind.RecordDeclaration,
                                          SyntaxKind.RecordStructDeclaration,
-                                         SyntaxKind.UnionDeclaration);
+                                         SyntaxKind.UnionDeclaration,
+                                         SyntaxKind.ExtensionBlockDeclaration);
     }
 
     #endregion // DiagnosticAnalyzer
