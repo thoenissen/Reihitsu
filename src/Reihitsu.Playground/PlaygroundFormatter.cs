@@ -21,9 +21,8 @@ public static class PlaygroundFormatter
 
     /// <summary>
     /// Parses and formats the given C# source. Input that whole-document formatting leaves alone is named by the reason the
-    /// formatter's <see cref="ReihitsuFormatter.GetDocumentSkipReason"/> gives (PLAY-006, PLAY-009); generated input is shown
-    /// unchanged without a message, as the formatter returns it. Every reason is listed, so a reason added later throws here
-    /// until the playground handles it, instead of being shown as formatted
+    /// formatter's <see cref="ReihitsuFormatter.GetDocumentSkipReason"/> gives (PLAY-006, PLAY-009, PLAY-015). Every reason is
+    /// listed, so a reason added later throws here until the playground handles it, instead of being shown as formatted
     /// </summary>
     /// <param name="source">The C# source to format</param>
     /// <returns>The formatting result</returns>
@@ -45,10 +44,13 @@ public static class PlaygroundFormatter
                     return new PlaygroundFormatResult(source, false, HoldsHiddenCode: true);
                 }
 
-            case DocumentSkipReason.None:
             case DocumentSkipReason.Generated:
                 {
-                    // Generated input goes through the formatter too, which returns it unchanged and reports nothing
+                    return new PlaygroundFormatResult(source, false, IsGenerated: true);
+                }
+
+            case DocumentSkipReason.None:
+                {
                     var result = ReihitsuFormatter.FormatSyntaxTree(syntaxTree);
 
                     return result.Unsupported != null

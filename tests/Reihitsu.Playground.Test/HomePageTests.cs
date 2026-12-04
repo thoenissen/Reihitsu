@@ -48,6 +48,11 @@ public class HomePageTests
     private const string HiddenCodeMessage = "The input contains code hidden in another build configuration and was left unchanged.";
 
     /// <summary>
+    /// The message shown when the input is marked as generated
+    /// </summary>
+    private const string GeneratedMessage = "The input is marked as generated and was left unchanged.";
+
+    /// <summary>
     /// The input of the PLAY-009 example: the comment starts inside the <c>#if !A</c> group and holds the line <c>#else</c>
     /// </summary>
     private const string HiddenCodeSource = "class C\n{\n    void M()\n    {\n#if !A\n        /*\n#else\n        var s = @\"\n        */\n        int  x = 1; //\";\n#endif\n    }\n}";
@@ -427,14 +432,15 @@ public class HomePageTests
 
     /// <summary>
     /// Verifies the specification example: input marked as generated that also holds a hiding carrier is shown unchanged, with
-    /// no message box and no mark, as other input marked as generated is; under LF and CRLF line endings
+    /// the generated-input message instead of the hidden-code message and no mark; under LF and CRLF line endings
     /// </summary>
     /// <param name="endOfLine">The line ending of the input</param>
     [TestMethod]
     [Requirement("PLAY-009")]
+    [Requirement("PLAY-015")]
     [DataRow("\n", DisplayName = "LF")]
     [DataRow("\r\n", DisplayName = "CRLF")]
-    public void SpecExampleGeneratedInputWithHiddenCodeIsShownUnchangedWithoutMessage(string endOfLine)
+    public void SpecExampleGeneratedInputWithHiddenCodeIsShownUnchangedWithTheGeneratedMessage(string endOfLine)
     {
         using (var context = new BunitContext())
         {
@@ -445,18 +451,18 @@ public class HomePageTests
             PlaygroundMarkup.Format(page, input);
 
             Assert.AreEqual(input, PlaygroundMarkup.GetOutputText(page));
-            Assert.IsEmpty(page.FindAll(".playground-message"), "Input marked as generated must not show the hidden-code message.");
+            Assert.AreSequenceEqual(new[] { GeneratedMessage }, PlaygroundMarkup.GetMessageLines(page), "Input marked as generated must show the generated-input message, not the hidden-code message.");
             Assert.IsEmpty(PlaygroundMarkup.GetMarks(PlaygroundMarkup.GetInputCopy(page)));
         }
     }
 
     /// <summary>
     /// Verifies the specification example's comparison: input marked as generated that holds no hiding carrier is shown
-    /// unchanged with no message box
+    /// unchanged with the generated-input message and no mark
     /// </summary>
     [TestMethod]
     [Requirement("PLAY-009")]
-    public void SpecExampleGeneratedInputIsShownUnchangedWithoutMessage()
+    public void SpecExampleGeneratedInputIsShownUnchangedWithTheGeneratedMessage()
     {
         using (var context = new BunitContext())
         {
@@ -467,7 +473,7 @@ public class HomePageTests
             PlaygroundMarkup.Format(page, input);
 
             Assert.AreEqual(input, PlaygroundMarkup.GetOutputText(page));
-            Assert.IsEmpty(page.FindAll(".playground-message"));
+            Assert.AreSequenceEqual(new[] { GeneratedMessage }, PlaygroundMarkup.GetMessageLines(page));
             Assert.IsEmpty(PlaygroundMarkup.GetMarks(PlaygroundMarkup.GetInputCopy(page)));
         }
     }
@@ -516,11 +522,12 @@ public class HomePageTests
 
     /// <summary>
     /// Verifies that input marked as generated that holds a hiding carrier and a shape the formatter refuses as unsupported shows
-    /// neither the hidden-code message nor the unsupported-syntax message
+    /// the generated-input message, neither the hidden-code message nor the unsupported-syntax message, and no mark
     /// </summary>
     [TestMethod]
     [Requirement("PLAY-009")]
-    public void GeneratedInputWithHiddenCodeAndAnUnsupportedShapeShowsNoMessage()
+    [Requirement("PLAY-015")]
+    public void GeneratedInputWithHiddenCodeAndAnUnsupportedShapeShowsTheGeneratedMessage()
     {
         using (var context = new BunitContext())
         {
@@ -531,40 +538,42 @@ public class HomePageTests
             PlaygroundMarkup.Format(page, input);
 
             Assert.AreEqual(input, PlaygroundMarkup.GetOutputText(page));
-            Assert.IsEmpty(page.FindAll(".playground-message"));
+            Assert.AreSequenceEqual(new[] { GeneratedMessage }, PlaygroundMarkup.GetMessageLines(page));
             Assert.IsEmpty(PlaygroundMarkup.GetMarks(PlaygroundMarkup.GetInputCopy(page)));
         }
     }
 
     /// <summary>
-    /// Verifies that input marked as generated that holds a shape the formatter refuses as unsupported shows no message: the
-    /// formatter does not refuse generated input
+    /// Verifies the specification example: input marked as generated that holds a shape the formatter refuses as unsupported is
+    /// shown unchanged with the generated-input message, not the unsupported-syntax message, and with no mark: the formatter
+    /// does not refuse generated input
     /// </summary>
     [TestMethod]
-    [Requirement("PLAY-008")]
-    public void GeneratedInputWithAnUnsupportedShapeShowsNoMessage()
+    [Requirement("PLAY-015")]
+    public void SpecExampleGeneratedInputWithAnUnsupportedShapeShowsTheGeneratedMessage()
     {
         using (var context = new BunitContext())
         {
-            const string input = "// <auto-generated/>\nclass G\n{\n    void M()\n    {\n        int /* c */ y = 1;\n    }\n}";
+            const string input = "// <auto-generated/>\nclass C\n{\n    void M()\n    {\n        int /* c */ a = 1;\n    }\n}";
 
             var page = context.Render<Home>();
 
             PlaygroundMarkup.Format(page, input);
 
             Assert.AreEqual(input, PlaygroundMarkup.GetOutputText(page));
-            Assert.IsEmpty(page.FindAll(".playground-message"));
+            Assert.AreSequenceEqual(new[] { GeneratedMessage }, PlaygroundMarkup.GetMessageLines(page));
+            Assert.IsEmpty(PlaygroundMarkup.GetMarks(PlaygroundMarkup.GetInputCopy(page)), "The generated-input message must come with no mark.");
         }
     }
 
     /// <summary>
-    /// Verifies that formatting input marked as generated that holds a hiding carrier, after input with a syntax error, removes
-    /// the syntax error message and every mark
+    /// Verifies that formatting input marked as generated that holds a hiding carrier, after input with a syntax error, replaces
+    /// the syntax error message with the generated-input message and removes every mark
     /// </summary>
     [TestMethod]
     [Requirement("PLAY-009")]
     [Requirement("PLAY-014")]
-    public void GeneratedInputWithHiddenCodeRemovesTheMessageAndTheMarksOfTheFormatBefore()
+    public void GeneratedInputWithHiddenCodeReplacesTheMessageAndRemovesTheMarksOfTheFormatBefore()
     {
         using (var context = new BunitContext())
         {
@@ -578,7 +587,7 @@ public class HomePageTests
             PlaygroundMarkup.Format(page, GeneratedHiddenCodeSource);
 
             Assert.AreEqual(GeneratedHiddenCodeSource, PlaygroundMarkup.GetOutputText(page));
-            Assert.IsEmpty(page.FindAll(".playground-message"));
+            Assert.AreSequenceEqual(new[] { GeneratedMessage }, PlaygroundMarkup.GetMessageLines(page));
             Assert.IsEmpty(PlaygroundMarkup.GetMarks(PlaygroundMarkup.GetInputCopy(page)));
         }
     }
