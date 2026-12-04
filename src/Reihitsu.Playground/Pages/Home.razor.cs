@@ -50,8 +50,8 @@ public partial class Home
     private PlaygroundHighlighting _renderedInputHighlighting;
 
     /// <summary>
-    /// Whether an input event is being handled whose highlighting waits behind input events queued meanwhile; a later input
-    /// event then leaves its highlighting to that handling
+    /// Whether an input event is being handled: its own text is highlighted at once, and the handling then lets input events
+    /// queued meanwhile arrive; a later input event only records its change and leaves its highlighting to that handling
     /// </summary>
     private bool _isInputHighlightingDeferred;
 
