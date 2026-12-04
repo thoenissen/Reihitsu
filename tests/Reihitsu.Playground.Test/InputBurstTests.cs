@@ -285,6 +285,58 @@ public class InputBurstTests
     }
 
     /// <summary>
+    /// Verifies that an input event that follows a "Format" pressed while the events of a burst are not yet finished, and
+    /// reaches the page before that work is done, removes every mark the format set and colours the copy as a fresh page
+    /// colours the last text, while the output and the message stay those of the format
+    /// </summary>
+    /// <param name="kind">The kind of the formatted source: <see cref="Errors"/> or <see cref="Unsupported"/></param>
+    /// <param name="count">The number of events in the burst before "Format"</param>
+    [TestMethod]
+    [DataRow(Errors, 1)]
+    [DataRow(Errors, 2)]
+    [DataRow(Errors, 3)]
+    [DataRow(Unsupported, 1)]
+    [DataRow(Unsupported, 2)]
+    [DataRow(Unsupported, 3)]
+    [Requirement("PLAY-004")]
+    [Requirement("PLAY-011")]
+    [Requirement("PLAY-013")]
+    [Requirement("PLAY-014")]
+    public void InputAfterAFormatPressedDuringABurstRemovesEveryMark(string kind, int count)
+    {
+        var source = GetSource(kind);
+        var before = kind == Errors ? UnsupportedSource : MissingSemicolonAndBraceSource;
+        var expectedLines = kind == Errors ? _missingSemicolonAndBraceLines : _unsupportedLines;
+        var lastText = source + " x";
+
+        using (var context = new BunitContext())
+        {
+            var page = context.Render<Home>();
+
+            PlaygroundMarkup.Format(page, before);
+
+            Assert.IsNotEmpty(page.FindAll(".playground-mark"), "The format before the burst must set marks.");
+
+            PlaygroundMarkup.InputBurst(page,
+                                        GetTypingOfTheEnd(source, count),
+                                        () =>
+                                        {
+                                            page.Find("button").Click();
+
+                                            Assert.IsNotEmpty(page.FindAll(".playground-mark"), "The format during the burst must set marks.");
+
+                                            page.Find("#playground-input").Input(lastText);
+                                        });
+            PlaygroundMarkup.Settle(page);
+
+            Assert.AreEqual(source, PlaygroundMarkup.GetOutputText(page), "Typing after \"Format\" must not change the output.");
+            Assert.AreSequenceEqual(expectedLines, PlaygroundMarkup.GetMessageLines(page), "Typing after \"Format\" must not change the message box. Actual: " + string.Join(" | ", PlaygroundMarkup.GetMessageLines(page)));
+            Assert.IsEmpty(page.FindAll(".playground-mark"), "A change of the text after \"Format\" must remove every mark.");
+            AssertCopyMatchesFreshPage(context, page, lastText);
+        }
+    }
+
+    /// <summary>
     /// Verifies that a null character typed within a burst is kept in the coloured copy, as the browser shows it
     /// </summary>
     [TestMethod]
