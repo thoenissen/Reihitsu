@@ -1334,7 +1334,8 @@ public class RH5111AssignmentsMustHaveProperLineBreaksConditionalAccessTests : B
     }
 
     /// <summary>
-    /// Verifies that for an assignment behind a conditional access, a comment line in front of its wrapped member, inside the target and outside the gaps around the <c>=</c>, does not withhold the
+    /// Verifies that for an assignment behind a conditional access, a comment line in front of its wrapped member,
+    /// inside the target and outside the gaps around the <c>=</c>, does not withhold the
     /// fix, which puts the comment and the member under the <c>?</c> with the blank line formatting the document inserts above the
     /// comment, under LF and CRLF
     /// </summary>
@@ -1397,7 +1398,8 @@ public class RH5111AssignmentsMustHaveProperLineBreaksConditionalAccessTests : B
     }
 
     /// <summary>
-    /// Verifies that for an assignment behind a conditional access, a comment behind the binding in front of its wrapped member, inside the target and outside the gaps around the <c>=</c>, does
+    /// Verifies that for an assignment behind a conditional access, a comment behind the binding in front of its wrapped member,
+    /// inside the target and outside the gaps around the <c>=</c>, does
     /// not withhold the fix, which puts the member under the <c>?</c>, under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
@@ -1456,7 +1458,8 @@ public class RH5111AssignmentsMustHaveProperLineBreaksConditionalAccessTests : B
     }
 
     /// <summary>
-    /// Verifies that for an assignment behind a conditional access, a directive in front of its wrapped member, inside the target and outside the gaps around the <c>=</c>, does not withhold the
+    /// Verifies that for an assignment behind a conditional access, a directive in front of its wrapped member,
+    /// inside the target and outside the gaps around the <c>=</c>, does not withhold the
     /// fix, which puts the member under the <c>?</c>, under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
