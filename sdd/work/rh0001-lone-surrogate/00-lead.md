@@ -26,4 +26,5 @@
 
 ## Open worklist / next step
 
-- Spec author handed over `shape question` (01). Asked output questions 1 (A/B) and 2 (boundary, only if 1A) as the first batch; answered 1A, 2A. Next: continue the spec author (agent ab7ce8ccf82401bef) with the answer for the full draft, then skeptic.
+- 02-spec-author: spec written (change doc Draft, RH0001-003 changed, RH0001-010 added). Open output question for the batch before the test implementer: escape + syntax error in one file — A report at syntax error (today), B first in file (02-spec-author.md).
+- Next: skeptic (03-skeptic.md), then batch 2 output questions, then change-doc acceptance (status-only follow-up to spec author with the answer), then test implementer.
