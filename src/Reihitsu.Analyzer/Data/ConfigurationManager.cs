@@ -41,6 +41,11 @@ internal static class ConfigurationManager
     /// </summary>
     private const string AllowedNamespaceDeclarationsPropertyName = "allowedNamespaceDeclarations";
 
+    /// <summary>
+    /// Message of the error reported for a file that is not valid JSON syntax
+    /// </summary>
+    private const string InvalidJsonSyntaxMessage = "The configuration file contains invalid JSON syntax.";
+
     #endregion // Constants
 
     #region Methods
@@ -90,7 +95,7 @@ internal static class ConfigurationManager
         }
         catch (JsonException exception)
         {
-            result.Errors = [CreateValidationError("The configuration file contains invalid JSON syntax.", GetExceptionSpan(text, exception))];
+            result.Errors = [CreateValidationError(InvalidJsonSyntaxMessage, GetExceptionSpan(text, exception))];
         }
 
         return result;
@@ -98,11 +103,12 @@ internal static class ConfigurationManager
 
     /// <summary>
     /// Parse configuration. Only the first occurrence of a known section is read; every later occurrence is reported as
-    /// appearing more than once and skipped as a whole
+    /// appearing more than once and skipped as a whole. A file whose syntax is valid but which holds an unpaired
+    /// surrogate escape in any string is reported as invalid JSON syntax at that escape and not validated further
     /// </summary>
     /// <param name="text">Text</param>
     /// <param name="errors">Errors</param>
-    /// <returns>Configuration</returns>
+    /// <returns>Configuration, or <see langword="null"/> when the file holds an unpaired surrogate escape</returns>
     /// <exception cref="JsonException">The text is not valid JSON, including content after the root value</exception>
     private static Configuration ParseConfiguration(SourceText text, out List<ConfigurationValidationError> errors)
     {
@@ -123,6 +129,17 @@ internal static class ConfigurationManager
         }
 
         ReadToEndOfDocument(reader);
+
+        var unpairedSurrogateEscapeOffset = JsonSurrogateEscapeScanner.FindUnpairedSurrogateEscape(reader);
+
+        if (unpairedSurrogateEscapeOffset >= 0)
+        {
+            errors.Add(CreateValidationError(InvalidJsonSyntaxMessage, new TextSpan(unpairedSurrogateEscapeOffset, 0)));
+
+            ConvertErrorSpansToCharacterPositions(errors, bytes);
+
+            return null;
+        }
 
         if (reader.TokenType != JsonTokenType.StartObject)
         {
