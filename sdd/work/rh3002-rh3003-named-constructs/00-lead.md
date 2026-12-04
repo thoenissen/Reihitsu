@@ -31,6 +31,7 @@ Repair rounds: 1 (audit 1), 2 (CI timeout), 3 (this worklist) — last allowed r
 ## Follow-up candidates
 
 - RH3002: `ParsesAsWrittenWithoutParentheses` costs as much as Roslyn's parse of the rewritten text even for one reported pair (10000-operand `a < a < …`: 18 s) (06-implementer.md); same mechanism as the next item.
+- RH3002: the span's operator positions are collected per pair, not once per span, so work per pair grows with the span also for kept pairs (6000-operand `(a) < (a) < … > (b)`: 14.9 s at head, 2.2 s before round 3) (09-auditor.md); same family as the next item.
 - RH3002: time grows superlinearly with the number of reported pairs per member, since `ParsesAsWrittenWithoutParentheses` rebuilds the root and re-parses the enclosing member per pair (5000 operand pairs in one statement: 116 s; 2000 statement pairs: 9.9 s at head, 8.5 s on main) (03-auditor.md).
 
 ## Progress
@@ -39,4 +40,5 @@ Repair rounds: 1 (audit 1), 2 (CI timeout), 3 (this worklist) — last allowed r
 - Cleaner 02 clean. Auditor 03 (2e32ccd): findings #4, #5 -> decisions 2, 3. Validator 04 running in parallel (on f2461aa).
 - Test implementer 05 (c58a297), implementer 06 (2b6fafb, dcd3f39): `<` scan linear; test disputed -> decision 6.
 - Test implementer 07 (f049757): `<` test on literal operands, new `>` chain test; both fail before 2b6fafb, pass at head; analyzer 13305/13305.
-- Next: cleaner 08 -> auditor 08 -> validator 09 -> issue manager 10 -> delete folder, push., then delete this folder and push.
+- Cleaner 08 clean; auditor 09 (5d1022d) PASS on ca8b178; validator 10 (93f83a9) PASS.
+- Next: issue manager 11 (three follow-up candidates, one issue is fine), then note update, delete folder, push without [skip ci].
