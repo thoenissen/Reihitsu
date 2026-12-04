@@ -209,7 +209,7 @@ class K
 
 ### 8. Rule page
 
-The description of `documentation/rules/RH5404.md` states that a declaration is reported when its body is written on one line or when a member shares a line with the opening or the closing brace. Before, it said only that the body must not be written on one line. Its example does not change.
+The description of `documentation/rules/RH5404.md` states that a declaration is reported when its body is written on one line or when a member shares a line with the opening or the closing brace. Before, it said that the body must not be written on one line, that the opening brace and the closing brace must each appear on their own line, and that each member of a class, struct, interface, record, record struct, union, or extension block must appear on its own line, while the members of an enum may share one line. The rule never reported a brace on its type's header line, or two members on one line between braces on lines of their own, and it still does not (decision *The brace on either side is reported, and only a brace that shares its line with a member*), so the description drops those two claims. Its *How to fix it* section, which describes the fix's result, and its example do not change.
 
 ## Decisions
 
