@@ -9,7 +9,7 @@ Branch: claude/fervent-rubin-hexc67. Draft PR: thoenissen/Reihitsu#2088.
 behavior-change (requested changed behavior of an existing rule; the issue says it touches RH1002-001 and needs a change doc). Roles: spec author, skeptic, test implementer, implementer, cleaner, spec checker, auditor, validator. None skipped.
 
 ## Maintainer answers
-- Issue #2030 comment (maintainer decision, triage 2026-11-29): option A. Neither builder-conversion call is reported when the builder keeps its own comparer; the builder's creation (`CreateBuilder`) is where the comparer is judged. This covers the visible output change, so no output question is open for it. The issue's "today's output" was not confirmed by running; the skeptic/test implementer must confirm it.
+- None yet. The issue comment naming option A carries the agent footer, so under `sdd/policy.md` (*Issue intake*) it is agent text, a proposal, not a maintainer answer. The visible output changes in the change doc (including the builder created without a custom comparer, and a builder received as a parameter) are an output question for the batch before the test implementer.
 
 ## Decisions taken
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -18,4 +18,4 @@ behavior-change (requested changed behavior of an existing rule; the issue says 
 ## Follow-up candidates
 
 ## State
-Next step: spawn spec author.
+Spec author done (c9b405b, handover 01). Next: skeptic, then output-question batch, then test implementer.
