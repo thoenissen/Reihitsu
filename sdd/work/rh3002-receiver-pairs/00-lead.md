@@ -24,7 +24,10 @@ None.
 
 ## Follow-up candidates
 - RH3002 parse check (`ParsesAsWrittenWithoutParentheses`) re-parses the whole file per reported pair, quadratic; exists on main (07-auditor.md).
+- RH3002 analyzer time grows more than linearly from 2000 to 8000 array-initializer elements on main too; not traced (04-implementer.md, repair round 1).
 - RH3002-004: the two paragraphs overlap for arguments between the operators; a later change could remove the duplicate (02-skeptic.md).
 
 ## Open worklist / next step
 Audited SHA 5211b97 (main 5b674b5 merged). Repair round 1 worklist (07-auditor.md): #1 quadratic scan in StandsBetweenJoiningOperators (implementer: scan each span once per tree run, shared state); #2 missing no-diagnostic tests at statement-level span: local initializer, return, expression body (test implementer, first); #3 dead `node.Parent == null` condition and #4 class summary comment (implementer). Then cleaner, spec checker, auditor (repair only), validator. Follow-up candidate: overlapping paragraphs of RH3002-004 (02-skeptic.md).
+
+Repair round 1: test implementer 16aeba9, implementer 770b1a2 done. Next: cleaner, spec checker, auditor (repair only), validator.
