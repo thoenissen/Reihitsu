@@ -26,7 +26,7 @@ Batch 2 (before the test implementer), answered 2026-12-04 with "2A, 3A":
 | 5 | skeptic | Merge the indexer-target `#if` follow-up with the skeptic's wider framing | One formatter follow-up: where a directive keeps a wrapped list from joining, active elements and the closing delimiter align but excluded lines stay | Same mechanism | Follow-up only | — |
 | 6 | implementer | Two FixGuard tests (`for` / `using` statement with a `#pragma` in front of the declarator) expect the declarator moved to column 12; the fix keeps its column | The tests are wrong: unchanged RH5111-004 and SHARED-FIX-006 keep the declarator's first-token column. Repair by placing the declarator at column 12 in the input, like the sibling local-declaration and second-declarator tests, so the tests isolate the guard. Routed to a fresh test implementer | Unchanged requirements decide it; follows the siblings' convention | The asserted output follows from unchanged requirements | c1ed29f |
 | 7 | auditor | Hint: `/** */` inside an expression differs between DocumentationMode Parse and None; reconsider decision 4? | Decision 4 stands: drop | Rare input class (documentation comment inside an expression); pre-existing formatter behavior, no comment lost, each mode idempotent | Not taken into the run | — |
-| 8 | auditor | Repair round 1 worklist | Finding #1 (FC-015, PR-introduced: guard copies `WouldJoinAcrossUnjoinableTrivia` and uses Roslyn `GetPreviousToken`) → fresh implementer; cosmetic hint (three overlong XML summary lines in the conditional-access tests) → cleaner | Same requirement, PR-introduced | Parity holds for every supported input; no output changes | — |
+| 8 | auditor | Repair round 1 worklist | Finding #1 (FC-015, PR-introduced: guard copies `WouldJoinAcrossUnjoinableTrivia` and uses Roslyn `GetPreviousToken`) → fresh implementer; cosmetic hint (three overlong XML summary lines in the conditional-access tests) → cleaner | Same requirement, PR-introduced | Parity holds for every supported input; no output changes | 66cee8b, ccec621 |
 
 ## Follow-up candidates
 
@@ -34,7 +34,7 @@ Batch 2 (before the test implementer), answered 2026-12-04 with "2A, 3A":
 
 ## State
 
-- Audited SHA: 6b9acac (audit 10 at 3f618f4: findings, 1 medium)
+- Audited SHA: 6b9acac (audit 10: findings, 1 medium)
 - Repair round: 1 of 3
-- Last step: auditor 10 — finding #1 (FC-015).
-- Next step: fresh implementer (11) repairs finding #1; cleaner (12, incl. overlong XML summaries); spec checker (13); auditor on the repair (14); validator.
+- Last step: implementer 11 (66cee8b), cleaner 12 (ccec621), spec checker 13 consistent.
+- Next step: auditor on the repair (14); then validator, publish.
