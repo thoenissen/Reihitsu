@@ -70,10 +70,7 @@ public class RH3106UnnecessaryDelegateParenthesesShouldBeRemovedAnalyzer : Empty
     /// <returns><see langword="true"/> if the anonymous method takes its natural type</returns>
     private static bool TakesNaturalType(AnonymousMethodExpressionSyntax node, SemanticModel semanticModel, CancellationToken cancellationToken)
     {
-        var convertedType = semanticModel.GetTypeInfo(node, cancellationToken).ConvertedType;
-
-        if (RewriteBindingUtilities.BindsAsBefore(semanticModel, node, node.WithParameterList(null), out var convertedTypeWithoutList, cancellationToken)
-            && SymbolEqualityComparer.Default.Equals(convertedTypeWithoutList, convertedType))
+        if (RewriteBindingUtilities.BindsAsBeforeWithSameConvertedType(semanticModel, node, node.WithParameterList(null), cancellationToken))
         {
             return false;
         }
@@ -90,6 +87,8 @@ public class RH3106UnnecessaryDelegateParenthesesShouldBeRemovedAnalyzer : Empty
         {
             return false;
         }
+
+        var convertedType = semanticModel.GetTypeInfo(node, cancellationToken).ConvertedType;
 
         // A delegate type the anonymous method converts to came from the anonymous method itself only when it follows
         // the other natural type; a type that is not a delegate type has to stay the one it converts to

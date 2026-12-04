@@ -60,8 +60,7 @@ public class RH3106UnnecessaryDelegateParenthesesShouldBeRemovedCodeFixProvider 
         var semanticModel = await document.GetSemanticModelAsync(cancellationToken).ConfigureAwait(false);
 
         return semanticModel != null
-               && RewriteBindingUtilities.BindsAsBefore(semanticModel, node, BuildNodeWithoutList(node), out var convertedType, cancellationToken)
-               && SymbolEqualityComparer.Default.Equals(convertedType, semanticModel.GetTypeInfo(node, cancellationToken).ConvertedType);
+               && RewriteBindingUtilities.BindsAsBeforeWithSameConvertedType(semanticModel, node, BuildNodeWithoutList(node), cancellationToken);
     }
 
     #endregion // EmptyParenthesesCodeFixProviderBase

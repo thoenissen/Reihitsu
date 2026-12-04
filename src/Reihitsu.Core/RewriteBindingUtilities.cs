@@ -85,6 +85,21 @@ public static class RewriteBindingUtilities
     }
 
     /// <summary>
+    /// Determines whether the code around an expression binds as before when the expression is replaced, as
+    /// <see cref="BindsAsBefore"/> decides, and the replacement converts to the same type the expression converts to
+    /// </summary>
+    /// <param name="semanticModel">Semantic model of the expression's document</param>
+    /// <param name="expression">Expression</param>
+    /// <param name="replacement">Replacement of the expression</param>
+    /// <param name="cancellationToken">Cancellation token</param>
+    /// <returns><see langword="true"/> if the code binds as before and the converted type stays the same</returns>
+    public static bool BindsAsBeforeWithSameConvertedType(SemanticModel semanticModel, ExpressionSyntax expression, ExpressionSyntax replacement, CancellationToken cancellationToken)
+    {
+        return BindsAsBefore(semanticModel, expression, replacement, out var replacementConvertedType, cancellationToken)
+               && SymbolEqualityComparer.Default.Equals(replacementConvertedType, semanticModel.GetTypeInfo(expression, cancellationToken).ConvertedType);
+    }
+
+    /// <summary>
     /// Gets the node that is bound again: the smallest node that can decide how the expression binds. Only an anonymous
     /// function around the expression takes its types from the code around it, so the code that decides reaches up to
     /// the outermost anonymous function around the expression, below the member or accessor the expression belongs to.
