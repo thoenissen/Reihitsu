@@ -11,7 +11,7 @@
 
 RH3002-004 keeps, without reading the code after the removals, the operand pairs of a `<` that stands in front of a `>` of the same span when the token behind that `>` is `(`, `[`, `&`, or `^`. That set grows: every parenthesized expression whose `(` stands between such a `<` and such a `>` is not reported either, wherever it stands there — as an argument, a tuple element, or a receiver of its own, or inside another construct between the operators, such as a tuple or an argument list.
 
-A pair inside another pair the paragraph applies to is not kept by it and is decided by the other requirements, as RH3002-004 already said for a pair inside an operand pair: the outer pair stays, so the inner one can go.
+A pair inside another pair whose `(` stands between the same `<` and `>` is not kept by the condition of standing between them, since the outer pair stays between those operators; the operand conditions still apply to it, and so does every other `<` and `>`, such as a `<` and a `>` inside the outer pair. When none keeps it, it is decided by the other requirements, as RH3002-004 already said for a pair inside an operand pair. A pair in the condition of a preprocessor directive is not between the operators of code; RH3002-011 decides it, as today.
 
 Unchanged: the span of the operators, the tokens that may follow the `>`, the first paragraph of RH3002-004, the left operand of the `<`, the pairs in front of the `<` and behind the `>`, and the decision again on the code the fixes leave. The code fix does not change (RH3002-008, RH3002-009). The rule page does not change (*Decisions*).
 
@@ -164,6 +164,184 @@ After: only `(G < A)` is reported. `(A + 1)` is never reported (RH3002-002), so 
         M3(G < A, (C), (B > (A + 1)));
 ```
 
+### Named arguments
+
+Input:
+
+```csharp
+class C
+{
+    int G;
+    int A;
+    int B;
+
+    void M(bool x, bool y)
+    {
+    }
+
+    void Run()
+    {
+        M(x: (G < A), y: (B > (7)));
+        M(x: (G < A), y: (B > (A + 1)));
+    }
+}
+```
+
+Before: the first pass reports `(G < A)`, `(B > (7))`, and `(7)` on the first line, and `(G < A)` and `(B > (A + 1))` on the second; Fix All writes
+
+```csharp
+        M(x: G < A, y: B > 7);
+        M(x: G < A, y: B > (A + 1));
+```
+
+After: `(B > (7))` and `(B > (A + 1))` stand between the operators. The first pass reports `(G < A)` and `(7)` on the first line and `(G < A)` on the second; on `M(x: G < A, y: (B > 7));`, with `7` behind the `>`, the second pass reports `(B > 7)`. The fixes end in
+
+```csharp
+        M(x: G < A, y: B > 7);
+        M(x: G < A, y: (B > (A + 1)));
+```
+
+The name `y:` keeps the parser from reading a type argument list, but the rule does not read the tokens between the operators.
+
+### A pair inside an operand that it does not begin
+
+Input:
+
+```csharp
+class C
+{
+    int a;
+    int b;
+    int c;
+    int d;
+
+    void F(bool x, bool y)
+    {
+    }
+
+    void M(string s)
+    {
+        F(a < 1 + (b), (c) > (d + 1));
+        F(a < b + (s).Length, (c) > (d + 1));
+        F(a < b, c + (d) > (d + 1));
+    }
+}
+```
+
+Before: `(b)`, `(s)`, and `(d)` are reported, and the fixes write
+
+```csharp
+        F(a < 1 + b, (c) > (d + 1));
+        F(a < b + s.Length, (c) > (d + 1));
+        F(a < b, c + d > (d + 1));
+```
+
+After: no pair is reported; the input stays as it is. The `+` keeps the parser from reading a type argument list, but the rule does not read the tokens between the operators.
+
+### Pairs in a block-bodied lambda, an interpolation, an element access, or a collection expression between the operators
+
+Input:
+
+```csharp
+using System;
+
+class C
+{
+    int a;
+    int b;
+    int c;
+    int d;
+    int x;
+
+    void L(bool w, Func<int> f, bool z)
+    {
+    }
+
+    void H(bool w, int v, bool z)
+    {
+    }
+
+    void K(bool w, int[] v, bool z)
+    {
+    }
+
+    void M(string s, int[] xs)
+    {
+        L(a < b, () => { return (x); }, c > (d + 1));
+        H(a < b, $"{(s).Length}".Length, c > (d + 1));
+        H(a < b, xs[(x)], c > (d + 1));
+        K(a < b, [(s).Length], c > (d + 1));
+    }
+}
+```
+
+Before: `(x)`, `(s)`, `(x)`, and `(s)` are reported, and the fixes write
+
+```csharp
+        L(a < b, () => { return x; }, c > (d + 1));
+        H(a < b, $"{s.Length}".Length, c > (d + 1));
+        H(a < b, xs[x], c > (d + 1));
+        K(a < b, [s.Length], c > (d + 1));
+```
+
+After: no pair is reported; the input stays as it is. Each pair stands between the operators, inside another construct; under the alternative that keeps only pairs at the operators' level or inside tuples (*Alternatives considered*), each would be reported as before.
+
+### Pairs around a call or a comparison between the operators
+
+Input:
+
+```csharp
+class T
+{
+    public static T operator <(T l, T r) => l;
+
+    public static T operator >(T l, T r) => l;
+}
+
+class C
+{
+    int a;
+    int b;
+    int c;
+    int d;
+    int p;
+    int q;
+    int r;
+    int s;
+
+    int K(bool x, bool y) => 0;
+
+    int K4(bool w, int x, int y, bool z) => 0;
+
+    void H(bool w, int x, bool z)
+    {
+    }
+
+    void HT(bool w, T x, bool z)
+    {
+    }
+
+    void M(T u, T v, T w, string e, string f)
+    {
+        H(a < b, (K(p < (q), (r) > (s + 1))), c > (d + 1));
+        HT(a < b, ((u) < (v) > (w ?? u)), c > (d + 1));
+        H(a < b, (K4(a < b, (e).Length, (f).Length, c > (d + 1))), c > (d + 1));
+    }
+}
+```
+
+Before: the first pass reports the pair around `K(…)`, the pair around `(u) < (v) > (w ?? u)`, and `(e)` and `(f)`. Fix All writes, over two passes,
+
+```csharp
+        H(a < b, K(p < (q), (r) > (s + 1)), c > (d + 1));
+        HT(a < b, (u) < (v) > (w ?? u), c > (d + 1));
+        H(a < b, K4(a < b, e.Length, f.Length, c > (d + 1)), c > (d + 1));
+```
+
+and the last line does not compile (CS0246, CS0118, CS0307): it is the issue's shape inside a call.
+
+After: no pair is reported; the input stays as it is. The outer pairs stand between `a < b` and `c > (d + 1)`; `(q)`, `(r)`, `(u)`, and `(v)` stay as operands of the `<` and `>` inside them, as on `main`, and `(e)` and `(f)` stand between the `<` and `>` of `K4`'s arguments.
+
 ### Rule page
 
 None. `documentation/rules/RH3002.md` does not change (*Decisions*).
@@ -174,9 +352,13 @@ None. `documentation/rules/RH3002.md` does not change (*Decisions*).
 
 The paragraph keeps a pair by where its `(` stands — between a `<` and a `>` of the span the paragraph already defines — not by the pair's position kind or content. A receiver, a whole argument, a tuple element, and a pair inside a tuple or an argument list are all kept: the issue's receivers and the tuple elements are the members that make Fix All write code that does not compile, and a list of position kinds would leave the next one open, as the earlier lists of argument kinds did (*The span of a `<` and a `>` stated by tokens* in the change doc this one depends on). The check reads only token positions the paragraph already computes.
 
-### A pair inside a kept pair is decided by the other requirements
+### A pair inside a pair between the operators, towards those operators only
 
-A pair the paragraph keeps stays between the operators, and a single parenthesized expression is no type, so a pair inside it can go without changing the reading. RH3002-004 already said this for a pair inside an operand pair ("still reported under RH3002-001"); it now holds for every pair the paragraph keeps, with RH3002-002 deciding a receiver inside it, as in `((_t).B)`. On `main`, `(s)` in `H(a < b, ((s).Length), c > (d + 1))` is reported and the outer pair is not; that stays so.
+A pair between the operators stays, and a single parenthesized expression is no type, so towards those operators a pair inside it can go without changing the reading. RH3002-004 already said this for a pair inside an operand pair ("still reported under RH3002-001"). The outer pair shields its content only from the operators it stands between: a `<` and a `>` inside it can still join, as in `H(a < b, (K(p < (q), (r) > (s + 1))), c > (d + 1))`, where `(q)` and `(r)` each can go alone but not both. So the inner pair loses only the condition of standing between the same operators; the operand conditions, and every other `<` and `>`, still apply. On `main`, `(s)` in `H(a < b, ((s).Length), c > (d + 1))` is reported and the outer pair is not; that stays so. In `M((G < A), ((s).Length > (7)))`, `(s)` begins the left operand of the `>` and stays until `(7)` is gone, as on `main`. (Lead decision 1, after the skeptic's finding against the first draft, which exempted the inner pair from every condition.)
+
+### A pair in a directive's condition
+
+The condition of an `#if` or `#elif` directive between the operators is not code the parser reads there, and RH3002-011 already requires an operand pair of `&&` there to be reported. RH3002-004 leaves it to RH3002-011, so `(X)` in `#if (X) && Y` between `H(a < b,` and `c > (d + 1));` stays reported, as on `main`, with no code fix.
 
 ### The rule page stays
 
@@ -185,6 +367,8 @@ The rule page describes RH3002 as removing parentheses that do not change meanin
 ## Alternatives considered
 
 - **Only the receiver pairs of the issue** — rejected: the element pairs of a tuple between the operators make Fix All write a tuple type into a type argument list, by the same cause, and would stay a defect.
-- **Only the pairs whose innermost bracket pair is the operators' span, or a chain of tuple parentheses up to it** — rejected: it would keep `(a)` in `K((a))` reported, but it models which constructs can become part of a type, which the refusal by cause avoids; the shape is seldom written.
+- **Only the pairs whose innermost bracket pair is the operators' span, or a chain of tuple parentheses up to it** — rejected: it would keep `(a)` in `K((a))`, and the pairs in a block-bodied lambda, an interpolation, an element access, or a collection expression between the operators, reported, but it models which constructs can become part of a type, which the refusal by cause avoids; the shape is seldom written.
 - **Have the parse check also remove the pairs already reported in the same span** — rejected for the reason the change doc this one depends on gives: it reads the parser's answer for one combination of removals, which the pairs visited later still change.
+- **Exempt from the condition of standing between the operators a pair inside another pair between them, also from the operand conditions and towards other operators** — rejected: the outer pair shields its content only from the operators it stands between, and `H(a < b, (K(p < (q), (r) > (s + 1))), c > (d + 1))` would report `(q)` and `(r)` together, which Fix All turns into a generic invocation.
+- **Exempt pairs that hold the `>`, and operand pairs that do not begin an operand, from the new condition** — rejected: two special cases for shapes seldom written, to keep reporting `M(x: (G < A), y: (B > (A + 1)))` and `F(a < 1 + (b), (c) > (d + 1))`, where the rule would have to read the tokens between the operators.
 - **Report the pairs and withhold the fix** — rejected: the diagnostic would ask for a removal that, together with the others, changes how the code parses.

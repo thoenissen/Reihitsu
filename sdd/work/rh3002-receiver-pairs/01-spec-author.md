@@ -60,3 +60,22 @@ Recommendation: A.
 
 ## Follow-up candidates
 _None._
+
+## Amendment 1 (after 02-skeptic.md and 00-lead.md decisions 1 and 2)
+Commit: 7e99228
+Verdict: change doc written
+
+### Changed requirements
+- RH3002-004 — changed again: a pair inside another pair whose `(` stands between the same `<` and `>` loses only the condition of standing between them; the operand conditions and every other `<` and `>` (such as those inside the outer pair) still apply; a pair in a directive's condition is not between the operators and RH3002-011 decides it. `Why:` amended (the outer pair shields only from the operators it stands between). New examples: `H(a < b, (K(p < (q), (r) > (s + 1))), c > (d + 1));` not reported; the directive case `#if {|RH3002:(X)|} && Y` between the operators, reported, no code fix.
+- Change doc: *What* updated; new visible-change sections: named arguments (`M(x: (G < A), y: (B > (7)))`, `M(x: (G < A), y: (B > (A + 1)))`), a pair inside an operand that it does not begin (the three `F(a < 1 + (b) …)` / `(s).Length` / `c + (d)` lines), block-bodied lambda / interpolation / element access / collection expression between the operators (reading A), and pairs around a call or a comparison between the operators (skeptic cells 02, 03, 08: today the outer pairs and `(e)`, `(f)` are reported and Fix All breaks the third line; after: nothing reported). Decisions: inner-pair scope (lead decision 1), directive condition. Alternatives: the skeptic's (i)/(ii) and exempting named/non-leading operand pairs. `Status: Draft` kept.
+
+### Examples checked
+- RH3002-004, all 12 blocks: `scripts/compile-fixture.sh` — 12 compiled; `scripts/apply-fix.sh RH3002 --max-iterations 40` — 0 parse-error, 0 invalid-result; the directive block `no-fix-offered`. Harness today: the nested block reports only the outer pair (changes under this run), the directive block reports `(X)` (matches).
+- Change doc, 7 full input blocks: compile; apply-fix 0 invalid-result. Every "before" from the harness (pass by pass, Fix All rewrite) at c4f9d98 code: named lines pass 1 `(G < A) (B > (7)) (7) (G < A) (B > (A + 1))`; intermediate `M(x: G < A, y: (B > 7))` reports `(B > 7)`; operand lines `(b) (s) (d)`; lambda/interpolation/element access/collection `(x) (s) (x) (s)`; call/comparison lines pass 1 `(K(…)) ((u) < (v) > (w ?? u)) (e) (f)`, pass 2 `(K4(…))`, result CS0246/CS0118/CS0307.
+
+### Output questions
+No new one. The added sections are what the skeptic's output questions 1 (reading A additions) and 2 ask the maintainer to decide. Note: the call/comparison section (cells 02, 03, 08) changes output under both readings A and B, since the outer pairs stand at the operators' level.
+
+### Internal choices
+- Took the skeptic's recommended scope for the inner-pair rule (lead decision 1) and the directive wording (internal choice 2).
+- Issue goal "A Fix All test covers the input above" replaced by a no-diagnostic test on the `int` form (lead decision 2); no spec text depends on it.
