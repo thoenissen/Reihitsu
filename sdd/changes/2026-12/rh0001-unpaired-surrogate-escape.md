@@ -8,9 +8,9 @@
 
 ## What
 
-A `reihitsu.json` that holds a `\u` escape of a UTF-16 surrogate that is not part of a high/low surrogate pair, such as `"\uD800"`, is a file that is not valid JSON (RH0001-003). RH0001 reports "The configuration file contains invalid JSON syntax." once, at the `\` of the first such escape in the file, and does not validate the file further. Every rule that reads the configuration treats the file as one that cannot be parsed, as it treats any malformed file: RH2008, RH2009, and RH2111 use their default limits, RH4009 has no list of allowed namespaces, and RH8402 checks nothing.
+A `reihitsu.json` that holds a `\u` escape of a UTF-16 surrogate that is not part of a high/low surrogate pair, such as `"\uD800"`, is a file that is not valid JSON (RH0001-003). RH0001 reports "The configuration file contains invalid JSON syntax." once, at the `\` of the first such escape in the file, and does not validate the file further. Every rule that reads the configuration treats the file as one that cannot be parsed, as it treats any malformed file: RH2008, RH2009, and RH2111 use their default limits, RH4009 has no list of allowed namespaces, and RH8402 checks nothing. None of these six analyzers — RH0001, RH2008, RH2009, RH2111, RH4009, and RH8402 — fails with AD0001 on such a file any more. The RH8402 code fix reads the same configuration and is offered only on an RH8402 diagnostic, which such a file does not produce.
 
-This holds wherever the escape stands: in a property name or a string value, in a section or setting RH0001 knows, and in text RH0001 otherwise does not read, such as the value of an unknown section, an occurrence RH0001-009 ignores, or a value reported as having the wrong type. A correctly paired escape, `"😀"`, stays valid. So does the text `\uD800` written as an escaped backslash followed by `uD800`, `"\\uD800"`, because that is not an escape.
+This holds wherever the escape stands: in a property name or a string value, in a section or setting RH0001 knows, and in text RH0001 otherwise does not read, such as the value of an unknown section, an occurrence RH0001-009 ignores, or a value reported as having the wrong type. A correctly paired escape, `"\uD83D\uDE00"`, stays valid. So does the text `\uD800` written as an escaped backslash followed by `uD800`, `"\\uD800"`, because that is not an escape.
 
 ## Why
 
@@ -66,7 +66,23 @@ class C
 
    After: only invalid JSON syntax at column 38.
 
-3. Unchanged: `{ "Copyright": "😀" }` and `{ "Copyright": "\\uD800" }` report only "Unknown configuration section 'Copyright'.", before and after.
+   ```json
+   "\uD800"
+   ```
+
+   Before: "The configuration root must be a JSON object." on the string.
+
+   After: only invalid JSON syntax at column 2, the `\`.
+
+   ```json
+   { "design": { "maximumMethodLines": 40 }, "Copyright": [ { "a": "\uD800" } ] }
+   ```
+
+   Before: "Unknown configuration section 'Copyright'." on `Copyright`. RH2008 uses 40.
+
+   After: only invalid JSON syntax at column 66. RH2008 uses its default of 60: the file cannot be parsed, so the valid setting before the escape does not take effect.
+
+3. Unchanged: `{ "Copyright": "\uD83D\uDE00" }`, a paired escape, and `{ "Copyright": "\\uD800" }`, an escaped backslash followed by `uD800`, report only "Unknown configuration section 'Copyright'.", before and after.
 
 The rule page `documentation/rules/RH0001.md` does not change. It already asks for valid JSON, and this case is a corner of it.
 
