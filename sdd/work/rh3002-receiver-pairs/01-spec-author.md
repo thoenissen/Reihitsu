@@ -79,3 +79,11 @@ No new one. The added sections are what the skeptic's output questions 1 (readin
 ### Internal choices
 - Took the skeptic's recommended scope for the inner-pair rule (lead decision 1) and the directive wording (internal choice 2).
 - Issue goal "A Fix All test covers the input above" replaced by a no-diagnostic test on the `int` form (lead decision 2); no spec text depends on it.
+
+## Amendment 2 (after the maintainer's answers in 00-lead.md)
+Commit: 330d03a
+Verdict: change doc written
+
+- Change doc: `Status: Accepted`. *Decisions*: "Every pair between the operators, by its cause" marked as maintainer answer 1A (reading A); new decision "The further visible changes are accepted (maintainer, answer 2A)" naming changes a–d (`(C)` moves to the second pass, `(C)` stays with `(A + 1)`, named arguments, non-leading operand pairs). *Alternatives considered*: reading B and the named/non-leading exemption noted as rejected by answers 1A and 2A.
+- Spec: unchanged; RH3002-004 as amended already states reading A and the changes a–d.
+- The task prompt carried no intended fix or hoped-for verdict beyond the answers, which are recorded from 00-lead.md.

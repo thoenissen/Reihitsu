@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2026-12 |
 | Affected requirements | RH3002-004 |
 | Depends on | [RH3002 and RH3003 report the constructs they name](rh3002-rh3003-named-constructs.md) |
@@ -348,9 +348,15 @@ None. `documentation/rules/RH3002.md` does not change (*Decisions*).
 
 ## Decisions
 
-### Every pair between the operators, by its cause
+### Every pair between the operators, by its cause (maintainer, answer 1A)
+
+The maintainer chose reading A: every pair whose `(` stands between the operators stays unreported, wherever it stands there, including the pairs in a block-bodied lambda, an interpolation, an element access, or a collection expression, and `(a)` in `K((a))`.
 
 The paragraph keeps a pair by where its `(` stands — between a `<` and a `>` of the span the paragraph already defines — not by the pair's position kind or content. A receiver, a whole argument, a tuple element, and a pair inside a tuple or an argument list are all kept: the issue's receivers and the tuple elements are the members that make Fix All write code that does not compile, and a list of position kinds would leave the next one open, as the earlier lists of argument kinds did (*The span of a `<` and a `>` stated by tokens* in the change doc this one depends on). The check reads only token positions the paragraph already computes.
+
+### The further visible changes are accepted (maintainer, answer 2A)
+
+The maintainer accepted the further visible changes the reading brings: the diagnostic on `(C)` in `M3((G < A), (C), (B > (7)))` moves from the first pass to the second, with the same fixed code; `(C)` in `M3((G < A), (C), (B > (A + 1)))` stays for good; a pair holding the `>` of a named argument, as in `M(x: (G < A), y: (B > (A + 1)))`, stays; and an operand pair that does not begin its operand, as in `F(a < 1 + (b), (c) > (d + 1))`, stays. The rule does not read the tokens between the operators to report these.
 
 ### A pair inside a pair between the operators, towards those operators only
 
@@ -367,8 +373,8 @@ The rule page describes RH3002 as removing parentheses that do not change meanin
 ## Alternatives considered
 
 - **Only the receiver pairs of the issue** — rejected: the element pairs of a tuple between the operators make Fix All write a tuple type into a type argument list, by the same cause, and would stay a defect.
-- **Only the pairs whose innermost bracket pair is the operators' span, or a chain of tuple parentheses up to it** — rejected: it would keep `(a)` in `K((a))`, and the pairs in a block-bodied lambda, an interpolation, an element access, or a collection expression between the operators, reported, but it models which constructs can become part of a type, which the refusal by cause avoids; the shape is seldom written.
+- **Only the pairs whose innermost bracket pair is the operators' span, or a chain of tuple parentheses up to it** — rejected: it would keep `(a)` in `K((a))`, and the pairs in a block-bodied lambda, an interpolation, an element access, or a collection expression between the operators, reported, but it models which constructs can become part of a type, which the refusal by cause avoids; the shape is seldom written. The maintainer chose reading A (answer 1A).
 - **Have the parse check also remove the pairs already reported in the same span** — rejected for the reason the change doc this one depends on gives: it reads the parser's answer for one combination of removals, which the pairs visited later still change.
 - **Exempt from the condition of standing between the operators a pair inside another pair between them, also from the operand conditions and towards other operators** — rejected: the outer pair shields its content only from the operators it stands between, and `H(a < b, (K(p < (q), (r) > (s + 1))), c > (d + 1))` would report `(q)` and `(r)` together, which Fix All turns into a generic invocation.
-- **Exempt pairs that hold the `>`, and operand pairs that do not begin an operand, from the new condition** — rejected: two special cases for shapes seldom written, to keep reporting `M(x: (G < A), y: (B > (A + 1)))` and `F(a < 1 + (b), (c) > (d + 1))`, where the rule would have to read the tokens between the operators.
+- **Exempt pairs that hold the `>`, and operand pairs that do not begin an operand, from the new condition** — rejected: two special cases for shapes seldom written, to keep reporting `M(x: (G < A), y: (B > (A + 1)))` and `F(a < 1 + (b), (c) > (d + 1))`, where the rule would have to read the tokens between the operators. The maintainer accepted these changes (answer 2A).
 - **Report the pairs and withhold the fix** — rejected: the diagnostic would ask for a removal that, together with the others, changes how the code parses.
