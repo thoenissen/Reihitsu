@@ -1,16 +1,16 @@
 Role: issue manager
-Commit: d9463f63
-Verdict: nothing to file
+Commit: 12cc0679
+Verdict: filed
 
-GitHub was not reachable: no `mcp__github__*` tool was available to this agent, and `gh` fails with an invalid `GH_TOKEN`. No duplicate search was possible and no issue was created or changed. Candidates 1 and 3 name one concern (the cost of a single key at 1000 lines, profile first) and are merged into one draft; the lead files drafts A and B once the tool is reachable.
+GitHub was reached through `gh api` REST. The duplicate search (queries on Playground keystroke, Format, performance, highlight, 1000 lines) found no open or closed match other than #1950 itself. Both drafts were created, labeled, and attached as sub-issues of #1950 (the sub-issue POST returned a 404 message once per call, yet both appear in the sub-issue list of #1950).
+
+Reachability: both cases occur through the Playground page itself (paste about 1000 lines, type, press Format), which is the repository's own caller.
 
 ## Issues
 | Candidate | Outcome | Issue | Labels | Parent |
 |---|---|---|---|---|
-| 1 + 3: single-key cost stays linear; browser layout/paint share | not filed: GitHub unreachable; draft A, duplicate search still due | none | agent-filed, maintenance | #1950 (sub-issue) |
-| 2: Format blocks the page for 2.5-2.8 s at 1000 lines | not filed: GitHub unreachable; draft B, duplicate search still due | none | agent-filed, maintenance | #1950 (sub-issue) |
-
-Reachability: both cases occur through the Playground page itself (paste about 1000 lines, type, press Format), which is the repository's own caller.
+| 1 + 3: single-key cost stays linear; browser layout/paint share | created | #2090 | agent-filed, maintenance | #1950 |
+| 2: Format blocks the page for 2.5-2.8 s at 1000 lines | created | #2091 | agent-filed, maintenance | #1950 |
 
 ## Draft A
 
