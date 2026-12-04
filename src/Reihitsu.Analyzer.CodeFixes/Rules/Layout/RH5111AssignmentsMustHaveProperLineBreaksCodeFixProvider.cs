@@ -123,7 +123,8 @@ public class RH5111AssignmentsMustHaveProperLineBreaksCodeFixProvider : Reihitsu
     /// Determines whether the gap in front of the <c>=</c> holds trivia that blocks the line join: a comment, a
     /// preprocessor directive, or code a directive excludes in the trailing trivia of the token in front of the
     /// <c>=</c> or in the leading trivia of the <c>=</c> (RH5111-005). The formatter carries that gap but does not
-    /// join across it, so the fix guards it itself. The gap behind the <c>=</c> is refused by the formatter
+    /// join across it, so the fix guards it itself with the formatter's own gap predicate and previous-token
+    /// navigation. The gap behind the <c>=</c> is refused by the formatter
     /// (FMT-UNSUP-020), and every other position is left to the formatter, which lays it out or refuses it
     /// (SHARED-FIX-010), so neither is inspected here
     /// </summary>
@@ -136,8 +137,7 @@ public class RH5111AssignmentsMustHaveProperLineBreaksCodeFixProvider : Reihitsu
             return false;
         }
 
-        return SyntaxTriviaUtilities.ContainsUnjoinableTrivia(equalsToken.GetPreviousToken().TrailingTrivia)
-               || SyntaxTriviaUtilities.ContainsUnjoinableTrivia(equalsToken.LeadingTrivia);
+        return SyntaxTriviaUtilities.WouldJoinAcrossUnjoinableTrivia(SyntaxTokenNavigationUtilities.GetPreviousToken(equalsToken), equalsToken);
     }
 
     #endregion // Methods
