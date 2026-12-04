@@ -2150,6 +2150,35 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
     }
 
     /// <summary>
+    /// Verifies that a documentation-style block comment between the last member and the closing brace on the brace's line is
+    /// trivia: the last member still ends on the closing brace's line, so the declaration is reported, and the fix keeps the
+    /// comment behind the member
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5404-003")]
+    [Requirement("RH5404-005")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyDocumentationCommentBehindALastMemberOnTheClosingBraceLineIsReportedAndFixed(string endOfLine)
+    {
+        const string testData = """
+                                class {|RH5404:K|}
+                                {
+                                    int _y; /** a */ }
+                                """;
+        const string fixedData = """
+                                 class K
+                                 {
+                                     int _y; /** a */
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
     /// Verifies that a block comment that starts on the opening brace's line and ends on the line of the first member is
     /// trivia: the first member starts on a later line than the brace, so the declaration is not reported
     /// </summary>
