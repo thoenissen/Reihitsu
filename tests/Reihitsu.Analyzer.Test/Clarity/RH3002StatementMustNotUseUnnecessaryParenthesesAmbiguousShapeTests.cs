@@ -1098,12 +1098,14 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAmbiguousShapeTests 
     }
 
     /// <summary>
-    /// Verifying only the opening argument's parentheses are reported when removing both pairs would join the arguments into a generic invocation
+    /// Verifying the opening argument's parentheses and the parenthesized literal operand are reported when removing both argument pairs
+    /// would join the arguments into a generic invocation, while the closing pair stays until the literal has lost its pair
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [Requirement("RH3002-002")]
     [Requirement("RH3002-004")]
-    public async Task ParenthesesAroundArgumentsJoiningIntoGenericInvocationKeepTheClosingPair()
+    public async Task ParenthesesAroundArgumentsJoiningIntoGenericInvocationKeepTheClosingPairUntilTheLiteralIsFixed()
     {
         const string testCode = """
                                 public class Test
@@ -1123,7 +1125,7 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAmbiguousShapeTests 
 
                                     public void Run()
                                     {
-                                        M({|#0:(G < A)|}, (B > (7)));
+                                        M({|#0:(G < A)|}, (B > {|#1:(7)|}));
                                     }
                                 }
                                 """;
@@ -1146,19 +1148,28 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAmbiguousShapeTests 
 
                                      public void Run()
                                      {
-                                         M(G < A, (B > (7)));
+                                         M(G < A, B > 7);
                                      }
                                  }
                                  """;
 
-        await Verify(testCode, fixedCode, Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(testCode,
+                     fixedCode,
+                     static config =>
+                            {
+                                config.NumberOfIncrementalIterations = 3;
+                                config.NumberOfFixAllIterations = 2;
+                            },
+                     Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat, 2));
     }
 
     /// <summary>
-    /// Verifying parentheses around a closing argument are not reported when the opening argument has no parentheses
+    /// Verifying parentheses around a closing argument are not reported when the opening argument has no parentheses and the
+    /// parenthesized operand behind the greater-than operator is not a primary expression
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [Requirement("RH3002-004")]
     public async Task ParenthesesAroundClosingArgumentAfterBareOpeningArgumentAreNotReported()
     {
         const string testCode = """
@@ -1173,13 +1184,9 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAmbiguousShapeTests 
                                     {
                                     }
 
-                                    private void M3(bool x, int c, bool y)
-                                    {
-                                    }
-
                                     public void Run()
                                     {
-                                        M(G < A, (B > (7)));
+                                        M(G < A, (B > (C + 7)));
                                     }
                                 }
                                 """;
@@ -1188,10 +1195,12 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAmbiguousShapeTests 
     }
 
     /// <summary>
-    /// Verifying parentheses around an opening argument are not reported when the closing argument has no parentheses
+    /// Verifying parentheses around an opening argument are not reported when the closing argument has no parentheses and the
+    /// parenthesized operand behind the greater-than operator is not a primary expression
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [Requirement("RH3002-004")]
     public async Task ParenthesesAroundOpeningArgumentBeforeBareClosingArgumentAreNotReported()
     {
         const string testCode = """
@@ -1206,13 +1215,9 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAmbiguousShapeTests 
                                     {
                                     }
 
-                                    private void M3(bool x, int c, bool y)
-                                    {
-                                    }
-
                                     public void Run()
                                     {
-                                        M((G < A), B > (7));
+                                        M((G < A), B > (C + 7));
                                     }
                                 }
                                 """;
@@ -1277,10 +1282,12 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAmbiguousShapeTests 
     }
 
     /// <summary>
-    /// Verifying parentheses around named arguments are still reported and fixed, because the name keeps the arguments apart
+    /// Verifying parentheses around named arguments and the parenthesized literal operand are reported and fixed, because the name keeps the arguments apart
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [Requirement("RH3002-002")]
+    [Requirement("RH3002-004")]
     public async Task ParenthesesAroundNamedArgumentsJoiningIntoGenericInvocationAreReportedAndFixed()
     {
         const string testCode = """
@@ -1301,7 +1308,7 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAmbiguousShapeTests 
 
                                     public void Run()
                                     {
-                                        M(x: {|#0:(G < A)|}, y: {|#1:(B > (7))|});
+                                        M(x: {|#0:(G < A)|}, y: {|#1:(B > {|#2:(7)|})|});
                                     }
                                 }
                                 """;
@@ -1324,20 +1331,30 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAmbiguousShapeTests 
 
                                      public void Run()
                                      {
-                                         M(x: G < A, y: B > (7));
+                                         M(x: G < A, y: B > 7);
                                      }
                                  }
                                  """;
 
-        await Verify(testCode, fixedCode, Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat, 2));
+        await Verify(testCode,
+                     fixedCode,
+                     static config =>
+                            {
+                                config.NumberOfIncrementalIterations = 3;
+                                config.NumberOfFixAllIterations = 1;
+                            },
+                     Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat, 3));
     }
 
     /// <summary>
-    /// Verifying the opening and the type shaped middle arguments are reported while the closing argument keeps its parentheses
+    /// Verifying the opening and the type shaped middle arguments and the parenthesized literal operand are reported while the closing
+    /// argument keeps its parentheses until the literal has lost its pair
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task ParenthesesAroundTypeShapedMiddleArgumentKeepTheClosingPair()
+    [Requirement("RH3002-002")]
+    [Requirement("RH3002-004")]
+    public async Task ParenthesesAroundTypeShapedMiddleArgumentKeepTheClosingPairUntilTheLiteralIsFixed()
     {
         const string testCode = """
                                 public class Test
@@ -1357,7 +1374,7 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAmbiguousShapeTests 
 
                                     public void Run()
                                     {
-                                        M3({|#0:(G < A)|}, {|#1:(C)|}, (B > (7)));
+                                        M3({|#0:(G < A)|}, {|#1:(C)|}, (B > {|#2:(7)|}));
                                     }
                                 }
                                 """;
@@ -1380,19 +1397,28 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAmbiguousShapeTests 
 
                                      public void Run()
                                      {
-                                         M3(G < A, C, (B > (7)));
+                                         M3(G < A, C, B > 7);
                                      }
                                  }
                                  """;
 
-        await Verify(testCode, fixedCode, Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat, 2));
+        await Verify(testCode,
+                     fixedCode,
+                     static config =>
+                            {
+                                config.NumberOfIncrementalIterations = 4;
+                                config.NumberOfFixAllIterations = 2;
+                            },
+                     Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat, 3));
     }
 
     /// <summary>
-    /// Verifying every argument is reported and fixed when a literal middle argument keeps the arguments apart
+    /// Verifying every argument and the parenthesized literal operand are reported and fixed when a literal middle argument keeps the arguments apart
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [Requirement("RH3002-002")]
+    [Requirement("RH3002-004")]
     public async Task ParenthesesAroundLiteralMiddleArgumentAreReportedAndFixed()
     {
         const string testCode = """
@@ -1413,7 +1439,7 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAmbiguousShapeTests 
 
                                     public void Run()
                                     {
-                                        M3({|#0:(G < A)|}, {|#1:(1)|}, {|#2:(B > (7))|});
+                                        M3({|#0:(G < A)|}, {|#1:(1)|}, {|#2:(B > {|#3:(7)|})|});
                                     }
                                 }
                                 """;
@@ -1436,20 +1462,30 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAmbiguousShapeTests 
 
                                      public void Run()
                                      {
-                                         M3(G < A, 1, B > (7));
+                                         M3(G < A, 1, B > 7);
                                      }
                                  }
                                  """;
 
-        await Verify(testCode, fixedCode, Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat, 3));
+        await Verify(testCode,
+                     fixedCode,
+                     static config =>
+                            {
+                                config.NumberOfIncrementalIterations = 4;
+                                config.NumberOfFixAllIterations = 1;
+                            },
+                     Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat, 4));
     }
 
     /// <summary>
-    /// Verifying only the opening tuple element's parentheses are reported when removing both pairs would join the elements into a generic invocation
+    /// Verifying the opening tuple element's parentheses and the parenthesized literal operand are reported when removing both element pairs
+    /// would join the elements into a generic invocation, while the closing pair stays until the literal has lost its pair
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task ParenthesesAroundTupleElementsJoiningIntoGenericInvocationKeepTheClosingPair()
+    [Requirement("RH3002-002")]
+    [Requirement("RH3002-004")]
+    public async Task ParenthesesAroundTupleElementsJoiningIntoGenericInvocationKeepTheClosingPairUntilTheLiteralIsFixed()
     {
         const string testCode = """
                                 public class Test
@@ -1469,7 +1505,7 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAmbiguousShapeTests 
 
                                     public void Run()
                                     {
-                                        var t = ({|#0:(G < A)|}, (B > (7)));
+                                        var t = ({|#0:(G < A)|}, (B > {|#1:(7)|}));
                                     }
                                 }
                                 """;
@@ -1492,12 +1528,19 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAmbiguousShapeTests 
 
                                      public void Run()
                                      {
-                                         var t = (G < A, (B > (7)));
+                                         var t = (G < A, B > 7);
                                      }
                                  }
                                  """;
 
-        await Verify(testCode, fixedCode, Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(testCode,
+                     fixedCode,
+                     static config =>
+                            {
+                                config.NumberOfIncrementalIterations = 3;
+                                config.NumberOfFixAllIterations = 2;
+                            },
+                     Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat, 2));
     }
 
     /// <summary>
@@ -1577,11 +1620,14 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAmbiguousShapeTests 
     }
 
     /// <summary>
-    /// Verifying the closing argument keeps its parentheses when an alias qualified middle argument continues the span
+    /// Verifying the closing argument keeps its parentheses when an alias qualified middle argument continues the span, until
+    /// the parenthesized literal operand behind the greater-than operator is fixed
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task ParenthesesAroundArgumentsJoiningThroughAliasQualifiedMiddleKeepTheClosingPair()
+    [Requirement("RH3002-002")]
+    [Requirement("RH3002-004")]
+    public async Task ParenthesesAroundArgumentsJoiningThroughAliasQualifiedMiddleKeepTheClosingPairUntilTheLiteralIsFixed()
     {
         const string testCode = """
                                 namespace N
@@ -1606,7 +1652,7 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAmbiguousShapeTests 
 
                                     public void Run()
                                     {
-                                        M3({|#0:(G < A)|}, global::N.C.Ci, (B > (7)));
+                                        M3({|#0:(G < A)|}, global::N.C.Ci, (B > {|#1:(7)|}));
                                     }
                                 }
                                 """;
@@ -1634,12 +1680,19 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAmbiguousShapeTests 
 
                                      public void Run()
                                      {
-                                         M3(G < A, global::N.C.Ci, (B > (7)));
+                                         M3(G < A, global::N.C.Ci, B > 7);
                                      }
                                  }
                                  """;
 
-        await Verify(testCode, fixedCode, Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(testCode,
+                     fixedCode,
+                     static config =>
+                            {
+                                config.NumberOfIncrementalIterations = 3;
+                                config.NumberOfFixAllIterations = 2;
+                            },
+                     Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat, 2));
     }
 
     /// <summary>
@@ -1707,11 +1760,14 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAmbiguousShapeTests 
     }
 
     /// <summary>
-    /// Verifying the closing argument keeps its parentheses when the opening argument ends in the false branch of a conditional
+    /// Verifying the closing argument keeps its parentheses when the opening argument ends in the false branch of a conditional,
+    /// until the parenthesized literal operand behind the greater-than operator is fixed
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task ParenthesesAroundOpeningArgumentEndingInConditionalKeepTheClosingPair()
+    [Requirement("RH3002-002")]
+    [Requirement("RH3002-004")]
+    public async Task ParenthesesAroundOpeningArgumentEndingInConditionalKeepTheClosingPairUntilTheLiteralIsFixed()
     {
         const string testCode = """
                                 public class Test
@@ -1734,7 +1790,7 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAmbiguousShapeTests 
 
                                     public void Run()
                                     {
-                                        M({|#0:(z ? x : G < A)|}, (B > (7)));
+                                        M({|#0:(z ? x : G < A)|}, (B > {|#1:(7)|}));
                                     }
                                 }
                                 """;
@@ -1760,20 +1816,30 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAmbiguousShapeTests 
 
                                      public void Run()
                                      {
-                                         M(z ? x : G < A, (B > (7)));
+                                         M(z ? x : G < A, B > 7);
                                      }
                                  }
                                  """;
 
-        await Verify(testCode, fixedCode, Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(testCode,
+                     fixedCode,
+                     static config =>
+                            {
+                                config.NumberOfIncrementalIterations = 3;
+                                config.NumberOfFixAllIterations = 2;
+                            },
+                     Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat, 2));
     }
 
     /// <summary>
-    /// Verifying the closing argument keeps its parentheses when a middle argument becomes type shaped once its inner parentheses are gone
+    /// Verifying the closing argument keeps its parentheses when a middle argument becomes type shaped once its inner parentheses are gone,
+    /// until the parenthesized literal operand behind the greater-than operator is fixed
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task ParenthesesAroundMiddleArgumentWithParenthesizedReceiverKeepTheClosingPair()
+    [Requirement("RH3002-002")]
+    [Requirement("RH3002-004")]
+    public async Task ParenthesesAroundMiddleArgumentWithParenthesizedReceiverKeepTheClosingPairUntilTheLiteralIsFixed()
     {
         const string testCode = """
                                 public class Test
@@ -1796,7 +1862,7 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAmbiguousShapeTests 
 
                                     public void Run()
                                     {
-                                        M3({|#0:(G < A)|}, {|#1:({|#2:(_t)|}.B)|}, (B > (7)));
+                                        M3({|#0:(G < A)|}, {|#1:({|#2:(_t)|}.B)|}, (B > {|#3:(7)|}));
                                     }
                                 }
                                 """;
@@ -1822,12 +1888,19 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAmbiguousShapeTests 
 
                                      public void Run()
                                      {
-                                         M3(G < A, _t.B, (B > (7)));
+                                         M3(G < A, _t.B, B > 7);
                                      }
                                  }
                                  """;
 
-        await Verify(testCode, fixedCode, static config => config.NumberOfFixAllIterations = 1, Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat, 3));
+        await Verify(testCode,
+                     fixedCode,
+                     static config =>
+                            {
+                                config.NumberOfIncrementalIterations = 5;
+                                config.NumberOfFixAllIterations = 2;
+                            },
+                     Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat, 4));
     }
 
     /// <summary>
@@ -3038,7 +3111,7 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAmbiguousShapeTests 
 
     /// <summary>
     /// Verifies that of two arguments that would join into a generic invocation, the first pair is reported and fixed
-    /// and the second pair stays
+    /// and the second pair stays, unless a pair reported behind the greater-than operator is fixed first
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -3056,9 +3129,12 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAmbiguousShapeTests 
                                     {
                                     }
 
-                                    void Run()
+                                    void Run(int a, int b, int c, int d)
                                     {
-                                        M({|RH3002:(G < A)|}, (B > (7)));
+                                        M({|RH3002:(G < A)|}, (B > (A + 1)));
+                                        M({|RH3002:(G < A)|}, (B > {|RH3002:(7)|}));
+                                        M((G < A), B > {|RH3002:(7)|});
+                                        M(a < (b), c > {|RH3002:(d)|});
                                     }
                                 }
                                 """;
@@ -3074,14 +3150,23 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAmbiguousShapeTests 
                                      {
                                      }
 
-                                     void Run()
+                                     void Run(int a, int b, int c, int d)
                                      {
-                                         M(G < A, (B > (7)));
+                                         M(G < A, (B > (A + 1)));
+                                         M(G < A, B > 7);
+                                         M(G < A, B > 7);
+                                         M(a < b, c > d);
                                      }
                                  }
                                  """;
 
-        await Verify(testCode, fixedCode);
+        await Verify(testCode,
+                     fixedCode,
+                     static config =>
+                            {
+                                config.NumberOfIncrementalIterations = 8;
+                                config.NumberOfFixAllIterations = 2;
+                            });
     }
 
     /// <summary>
@@ -3153,6 +3238,125 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAmbiguousShapeTests 
                              public int Run(int a)
                              {
                                  var s = F((a)) + {{chain}};
+
+                                 return s;
+                             }
+                         }
+                         """;
+
+        await AssertAnalyzedWithinBoundAsync(testCode, 1);
+    }
+
+    /// <summary>
+    /// Verifying a pair around the leftmost operand of a binary operator chain deeper than a thread's stack holds frames is
+    /// reported, so deciding an operand pair at the deep end of the chain does not need one frame per level
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3002-002")]
+    public async Task ParenthesesAroundTheOperandAtTheDeepEndOfABinaryChainAreReported()
+    {
+        var chain = string.Join(" + ", Enumerable.Repeat("a", 20000));
+        var testCode = $$"""
+                         public class Test
+                         {
+                             public int Run(int a)
+                             {
+                                 var s = (a) + {{chain}};
+
+                                 return s;
+                             }
+                         }
+                         """;
+
+        await AssertAnalyzedWithinBoundAsync(testCode, 1);
+    }
+
+    /// <summary>
+    /// Verifying a pair around the leftmost operand of a binary operator chain five times deeper than the chain of
+    /// <see cref="ParenthesesAroundTheOperandAtTheDeepEndOfABinaryChainAreReported"/> is reported, so the time to decide
+    /// the pair grows no faster than the depth of the chain
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3002-002")]
+    public async Task ParenthesesAroundTheOperandAtTheDeepEndOfALongerBinaryChainAreReported()
+    {
+        var chain = string.Join(" + ", Enumerable.Repeat("a", 100000));
+        var testCode = $$"""
+                         public class Test
+                         {
+                             public int Run(int a)
+                             {
+                                 var s = (a) + {{chain}};
+
+                                 return s;
+                             }
+                         }
+                         """;
+
+        await AssertAnalyzedWithinBoundAsync(testCode, 1);
+    }
+
+    /// <summary>
+    /// Verifying a pair around the leftmost operand of a long chain of user-defined <c>&lt;</c> operators, in which no
+    /// <c>&gt;</c> stands, is reported, so the time to decide the pair grows no faster than the depth of the chain. The
+    /// operands after the pair are literals, so no <c>identifier &lt;</c> stands in the chain and parsing the code takes
+    /// no measurable part of the bound
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3002-002")]
+    public async Task ParenthesesAroundTheOperandAtTheDeepEndOfALessThanChainAreReported()
+    {
+        var chain = string.Join(" < ", Enumerable.Repeat("1", 20000));
+        var testCode = $$"""
+                         public class Item
+                         {
+                             public static Item operator <(Item left, int right) => left;
+
+                             public static Item operator >(Item left, int right) => left;
+                         }
+
+                         public class Test
+                         {
+                             public Item Run(Item a)
+                             {
+                                 var s = (a) < {{chain}};
+
+                                 return s;
+                             }
+                         }
+                         """;
+
+        await AssertAnalyzedWithinBoundAsync(testCode, 1);
+    }
+
+    /// <summary>
+    /// Verifying the pair around the leftmost operand of a long chain of user-defined <c>&gt;</c> operators, in which
+    /// every <c>&gt;</c> is followed by an opening parenthesis, is reported, so the time to decide the pair grows no
+    /// faster than the depth of the chain. The operands after the pair are casts, so their parentheses are no pairs the
+    /// rule reports and the pair is the only diagnostic
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3002-002")]
+    public async Task ParenthesesAroundTheOperandAtTheDeepEndOfAGreaterThanChainAreReported()
+    {
+        var chain = string.Join(" > ", Enumerable.Repeat("(Item)a", 20000));
+        var testCode = $$"""
+                         public class Item
+                         {
+                             public static Item operator <(Item left, Item right) => left;
+
+                             public static Item operator >(Item left, Item right) => left;
+                         }
+
+                         public class Test
+                         {
+                             public Item Run(Item a)
+                             {
+                                 var s = (a) > {{chain}};
 
                                  return s;
                              }

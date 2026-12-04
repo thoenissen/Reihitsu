@@ -415,8 +415,8 @@ public class RH3003UseStringEmptyForEmptyStringsAnalyzerTests : BatchCodeFixTest
     }
 
     /// <summary>
-    /// Verifies regular and verbatim empty literals in a field initializer, an assignment, an argument, and a
-    /// concatenation are reported on the literal and fixed
+    /// Verifies the specification example: regular and verbatim empty literals in a field initializer, an assignment, an
+    /// argument, the <c>when</c> clause of a <c>case</c> label, and a concatenation are reported on the literal and fixed
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -433,6 +433,13 @@ public class RH3003UseStringEmptyForEmptyStringsAnalyzerTests : BatchCodeFixTest
                                     {
                                         s = {|RH3003:@""|};
                                         M({|RH3003:""|});
+
+                                        switch (s)
+                                        {
+                                            case var x when x == {|RH3003:""|}:
+                                                break;
+                                        }
+
                                         return {|RH3003:""|} + s;
                                     }
                                 }
@@ -447,6 +454,13 @@ public class RH3003UseStringEmptyForEmptyStringsAnalyzerTests : BatchCodeFixTest
                                      {
                                          s = string.Empty;
                                          M(string.Empty);
+
+                                         switch (s)
+                                         {
+                                             case var x when x == string.Empty:
+                                                 break;
+                                         }
+
                                          return string.Empty + s;
                                      }
                                  }
@@ -480,6 +494,8 @@ public class RH3003UseStringEmptyForEmptyStringsAnalyzerTests : BatchCodeFixTest
                                             case "":
                                                 goto case "x";
                                             case "x":
+                                                break;
+                                            case "y" when s is "":
                                                 break;
                                         }
 
@@ -529,12 +545,13 @@ public class RH3003UseStringEmptyForEmptyStringsAnalyzerTests : BatchCodeFixTest
     }
 
     /// <summary>
-    /// Characterizes that an empty literal in the <c>when</c> clause of a <c>case</c> label is not reported, while
-    /// the same literal in the <c>when</c> clause of a <c>switch</c> expression arm is reported and fixed
+    /// Verifies an empty literal in the <c>when</c> clause of a <c>case</c> label is reported and fixed, as the same literal
+    /// in the <c>when</c> clause of a <c>switch</c> expression arm is
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task EmptyLiteralInCaseLabelWhenClauseIsNotReported()
+    [Requirement("RH3003-001")]
+    public async Task EmptyLiteralInCaseLabelWhenClauseIsReportedAndFixed()
     {
         const string testCode = """
                                 class C
@@ -543,7 +560,7 @@ public class RH3003UseStringEmptyForEmptyStringsAnalyzerTests : BatchCodeFixTest
                                     {
                                         switch (s)
                                         {
-                                            case var x when x == "":
+                                            case var x when x == {|RH3003:""|}:
                                                 return 1;
                                         }
 
@@ -559,11 +576,145 @@ public class RH3003UseStringEmptyForEmptyStringsAnalyzerTests : BatchCodeFixTest
                                      {
                                          switch (s)
                                          {
-                                             case var x when x == "":
+                                             case var x when x == string.Empty:
                                                  return 1;
                                          }
 
                                          return s switch { var y when y == string.Empty => 2, _ => 3 };
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies empty literals in the <c>when</c> clause of a <c>case</c> label are reported and fixed as an argument of an
+    /// invocation and inside a lambda, and in the filter of a <c>catch</c> clause
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3003-001")]
+    public async Task EmptyLiteralsInsideACaseLabelWhenClauseAndACatchFilterAreReportedAndFixed()
+    {
+        const string testCode = """
+                                using System;
+                                using System.Linq;
+
+                                class C
+                                {
+                                    void M(string s, string[] xs)
+                                    {
+                                        switch (s)
+                                        {
+                                            case "y" when s.Equals({|RH3003:""|}):
+                                                break;
+                                            case var z when xs.Any(i => i == {|RH3003:""|}):
+                                                break;
+                                        }
+
+                                        try
+                                        {
+                                        }
+                                        catch (Exception e) when (e.Message == {|RH3003:""|})
+                                        {
+                                        }
+                                    }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 using System;
+                                 using System.Linq;
+
+                                 class C
+                                 {
+                                     void M(string s, string[] xs)
+                                     {
+                                         switch (s)
+                                         {
+                                             case "y" when s.Equals(string.Empty):
+                                                 break;
+                                             case var z when xs.Any(i => i == string.Empty):
+                                                 break;
+                                         }
+
+                                         try
+                                         {
+                                         }
+                                         catch (Exception e) when (e.Message == string.Empty)
+                                         {
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies empty literals that stand in a pattern inside the <c>when</c> clause of a <c>case</c> label, and in the
+    /// value of the label, are not reported: a constant pattern behind <c>is</c> and the pattern of a <c>switch</c>
+    /// expression arm
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3003-002")]
+    public async Task EmptyLiteralsInPatternsInsideACaseLabelWhenClauseAreNotReported()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(string s)
+                                    {
+                                        switch (s)
+                                        {
+                                            case "" when s is "":
+                                                break;
+                                            case var w when (w switch { "" => true, _ => false }):
+                                                break;
+                                        }
+                                    }
+                                }
+                                """;
+
+        await Verify(testCode);
+    }
+
+    /// <summary>
+    /// Verifies that in one <c>when</c> clause of a <c>case</c> label, whose value is an empty literal itself, the literal
+    /// of a comparison is reported and fixed while the literal of a constant pattern and the value of the label are not
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3003-001")]
+    [Requirement("RH3003-002")]
+    public async Task OnlyTheEmptyLiteralOutsideAPatternOfACaseLabelWhenClauseIsReported()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(string s, string t)
+                                    {
+                                        switch (s)
+                                        {
+                                            case "" when t == {|RH3003:""|} || t is "":
+                                                break;
+                                        }
+                                    }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void M(string s, string t)
+                                     {
+                                         switch (s)
+                                         {
+                                             case "" when t == string.Empty || t is "":
+                                                 break;
+                                         }
                                      }
                                  }
                                  """;

@@ -1539,10 +1539,12 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzerTests : Batc
     }
 
     /// <summary>
-    /// Verifying no space is added after an interpolated string member access receiver whose inner parentheses are removed
+    /// Verifying both nested parentheses around an interpolated string member access receiver are reported and removed
+    /// without adding a space
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [Requirement("RH3002-002")]
     public async Task NestedParenthesesAroundInterpolatedStringReceiverAddNoSpace()
     {
         const string testCode = """
@@ -1552,7 +1554,7 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzerTests : Batc
 
                                     public void Run()
                                     {
-                                        var n = ({|#0:($"x{_i}")|}).Length;
+                                        var n = {|#0:({|#1:($"x{_i}")|})|}.Length;
                                     }
                                 }
                                 """;
@@ -1564,12 +1566,12 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzerTests : Batc
 
                                      public void Run()
                                      {
-                                         var n = ($"x{_i}").Length;
+                                         var n = $"x{_i}".Length;
                                      }
                                  }
                                  """;
 
-        await Verify(testCode, fixedCode, Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(testCode, fixedCode, static config => config.NumberOfFixAllIterations = 1, Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat, 2));
     }
 
     /// <summary>
@@ -2010,32 +2012,52 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzerTests : Batc
     }
 
     /// <summary>
-    /// Characterizes that redundant parentheses in a statement condition, a lambda body, a <c>switch</c> expression
-    /// arm, an attribute argument, a binary operand, and around a <c>typeof</c> receiver are not reported
+    /// Verifies redundant parentheses in an attribute argument, a statement condition, a lambda body, a <c>switch</c>
+    /// expression arm, a binary operand, and around a <c>typeof</c> receiver are reported and fixed
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task RedundantParenthesesOutsideTheListedPositionsAreNotReported()
+    [Requirement("RH3002-001")]
+    [Requirement("RH3002-002")]
+    public async Task RedundantParenthesesInConditionsLambdaBodiesArmsAttributesOperandsAndTypeofReceiversAreReportedAndFixed()
     {
         const string testCode = """
                                 using System;
 
                                 class C
                                 {
-                                    [Obsolete(("x"))]
+                                    [Obsolete({|RH3002:("x")|})]
                                     int M(int a, bool c)
                                     {
-                                        if ((c)) { }
-                                        while ((c)) { }
-                                        Func<int, int> f = x => (x);
-                                        var n = (typeof(int)).Name;
-                                        var s = a switch { _ => (a) };
-                                        return a + (a);
+                                        if ({|RH3002:(c)|}) { }
+                                        while ({|RH3002:(c)|}) { }
+                                        Func<int, int> f = x => {|RH3002:(x)|};
+                                        var n = {|RH3002:(typeof(int))|}.Name;
+                                        var s = a switch { _ => {|RH3002:(a)|} };
+                                        return a + {|RH3002:(a)|};
                                     }
                                 }
                                 """;
 
-        await Verify(testCode);
+        const string fixedCode = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     [Obsolete("x")]
+                                     int M(int a, bool c)
+                                     {
+                                         if (c) { }
+                                         while (c) { }
+                                         Func<int, int> f = x => x;
+                                         var n = typeof(int).Name;
+                                         var s = a switch { _ => a };
+                                         return a + a;
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testCode, fixedCode);
     }
 
     /// <summary>
