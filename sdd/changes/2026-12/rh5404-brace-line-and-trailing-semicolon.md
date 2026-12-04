@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2026-12 |
 | Affected requirements | RH5404-005 (new), RH5404-006 (new), RH5404-001, RH5404-003 (example added), RH5404-004 |
 
@@ -157,9 +157,9 @@ class C { int _x; } /* c */;
 class H { class I { int _x; } /* c */; }
 ```
 
-Before: not reported.
+Before: `C` and `I` are not reported. `H` is already reported, and its fix gives the output below.
 
-After: `C`, `H`, and `I` are reported. No fix is offered for `C` or `I`. The fix of `H` gives:
+After: `C` and `I` are reported too. No fix is offered for `C` or `I`. The fix of `H` is unchanged:
 
 ```csharp
 class H
@@ -171,9 +171,45 @@ class H
 }
 ```
 
-### 7. Rule page
+### 7. The fix of a multi-line type formats the whole type
 
-The description of `documentation/rules/RH5404.md` states that a member must not share its line with the opening or the closing brace, not only that the body must not be written on one line. Its example does not change.
+```csharp
+class K
+{
+    int  _a;
+
+
+    [System.Obsolete, System.CLSCompliant(false)]
+    void M() { var x = 1; }
+
+    int P => _a;
+    int _y; }
+```
+
+Before: not reported.
+
+After: `K` is reported, and the fix formats the whole declaration, members that already stood on lines of their own included:
+
+```csharp
+class K
+{
+    int _a;
+
+    [System.Obsolete]
+    [System.CLSCompliant(false)]
+    void M()
+    {
+        var x = 1;
+    }
+
+    int P => _a;
+    int _y;
+}
+```
+
+### 8. Rule page
+
+The description of `documentation/rules/RH5404.md` states that a declaration is reported when its body is written on one line or when a member shares a line with the opening or the closing brace. Before, it said only that the body must not be written on one line. Its example does not change.
 
 ## Decisions
 
@@ -185,6 +221,14 @@ Maintainer, question 1, answer A: a body whose braces are on different lines is 
 
 Maintainer, question 2, answer A: a declaration with a semicolon behind its closing brace is reported like the same declaration without it, for every kind and also when the body is empty. The fix writes the formatter's output, which has no semicolon. No fix is offered where a comment, a directive, or disabled text stands between the closing brace and the semicolon.
 
+### The fix formats the whole reported type
+
+Maintainer, question 3, answer A: a multi-line type whose last member shares the closing brace's line is reported, and the fix formats the whole declaration, as it already does for a body on one line (RH5404-003), members that already stand on lines of their own included. The alternative, to report it and withhold the fix, was rejected.
+
+### A comment between the closing brace and the semicolon is not declared unsupported
+
+Maintainer, question 4, answer A: a comment, a directive, or disabled text between a type's closing brace and the semicolon behind it is not declared unsupported. RH5404 reports such a declaration and offers no fix (RH5404-004), and the formatter keeps laying it out (FMT-STRUCT-031). Declaring it would make the CLI refuse whole files it formats correctly today, to delete one cheap check per code fix.
+
 ### The formatter goal of thoenissen/Reihitsu#1446 is dropped
 
 Lead decision: FMT-BREAK-002 and FMT-BREAK-007 already cover extension blocks on `main`. The issue's sample output puts a blank line between two one-line properties, which the formatter does not write for a type either. Nothing visible changes.
@@ -194,4 +238,6 @@ Lead decision: FMT-BREAK-002 and FMT-BREAK-007 already cover extension blocks on
 - **Only the opening side** (the wording of thoenissen/Reihitsu#1446) — rejected: a member on the closing brace's line hides where the body ends just as one on the opening line hides where it starts.
 - **Every shape the rule page's description named**, which also reports members that share a line with each other and an opening brace on the header's line — rejected: neither is a body on one line. They are other constructs that the formatter also lays out, and so candidates for rules of their own (P11).
 - **Report a type with a semicolon behind its braces only when the body has members** — rejected: an empty body with `};` is the same one-line body as `class D { }`, which the rule reports.
+- **Withhold the fix for a multi-line type** (question 3, B) — rejected: the fix already formats the whole declaration for a body on one line, and formatting the document would give the same output.
+- **Declare a comment between the closing brace and the semicolon unsupported** (question 4, B) — rejected: see *Decisions*.
 - **Keep the semicolon exemption** — rejected: the semicolon declares nothing, and the formatter already lays out the declaration as if it were absent.
