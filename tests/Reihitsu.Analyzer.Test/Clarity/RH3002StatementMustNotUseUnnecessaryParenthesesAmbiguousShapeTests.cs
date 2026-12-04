@@ -1282,13 +1282,14 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAmbiguousShapeTests 
     }
 
     /// <summary>
-    /// Verifying parentheses around named arguments and the parenthesized literal operand are reported and fixed, because the name keeps the arguments apart
+    /// Verifying the opening named argument's parentheses and the parenthesized literal operand are reported, while the closing named argument
+    /// keeps its parentheses until the literal has lost its pair, because the rule does not read the name between the operators
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH3002-002")]
     [Requirement("RH3002-004")]
-    public async Task ParenthesesAroundNamedArgumentsJoiningIntoGenericInvocationAreReportedAndFixed()
+    public async Task ParenthesesAroundNamedArgumentsJoiningIntoGenericInvocationKeepTheClosingPairUntilTheLiteralIsFixed()
     {
         const string testCode = """
                                 public class Test
@@ -1308,7 +1309,7 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAmbiguousShapeTests 
 
                                     public void Run()
                                     {
-                                        M(x: {|#0:(G < A)|}, y: {|#1:(B > {|#2:(7)|})|});
+                                        M(x: {|#0:(G < A)|}, y: (B > {|#1:(7)|}));
                                     }
                                 }
                                 """;
@@ -1341,14 +1342,14 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAmbiguousShapeTests 
                      static config =>
                             {
                                 config.NumberOfIncrementalIterations = 3;
-                                config.NumberOfFixAllIterations = 1;
+                                config.NumberOfFixAllIterations = 2;
                             },
-                     Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat, 3));
+                     Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat, 2));
     }
 
     /// <summary>
-    /// Verifying the opening and the type shaped middle arguments and the parenthesized literal operand are reported while the closing
-    /// argument keeps its parentheses until the literal has lost its pair
+    /// Verifying the opening argument's parentheses and the parenthesized literal operand are reported while the type shaped middle argument
+    /// between the less-than and the greater-than operator and the closing argument keep their parentheses until the literal has lost its pair
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -1374,7 +1375,7 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAmbiguousShapeTests 
 
                                     public void Run()
                                     {
-                                        M3({|#0:(G < A)|}, {|#1:(C)|}, (B > {|#2:(7)|}));
+                                        M3({|#0:(G < A)|}, (C), (B > {|#1:(7)|}));
                                     }
                                 }
                                 """;
@@ -1409,17 +1410,18 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAmbiguousShapeTests 
                                 config.NumberOfIncrementalIterations = 4;
                                 config.NumberOfFixAllIterations = 2;
                             },
-                     Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat, 3));
+                     Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat, 2));
     }
 
     /// <summary>
-    /// Verifying every argument and the parenthesized literal operand are reported and fixed when a literal middle argument keeps the arguments apart
+    /// Verifying the opening argument's parentheses and the parenthesized literal operand are reported while the literal middle argument
+    /// between the less-than and the greater-than operator and the closing argument keep their parentheses until the literal has lost its pair
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH3002-002")]
     [Requirement("RH3002-004")]
-    public async Task ParenthesesAroundLiteralMiddleArgumentAreReportedAndFixed()
+    public async Task ParenthesesAroundLiteralMiddleArgumentKeepTheClosingPairUntilTheLiteralIsFixed()
     {
         const string testCode = """
                                 public class Test
@@ -1439,7 +1441,7 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAmbiguousShapeTests 
 
                                     public void Run()
                                     {
-                                        M3({|#0:(G < A)|}, {|#1:(1)|}, {|#2:(B > {|#3:(7)|})|});
+                                        M3({|#0:(G < A)|}, (1), (B > {|#1:(7)|}));
                                     }
                                 }
                                 """;
@@ -1472,9 +1474,125 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAmbiguousShapeTests 
                      static config =>
                             {
                                 config.NumberOfIncrementalIterations = 4;
-                                config.NumberOfFixAllIterations = 1;
+                                config.NumberOfFixAllIterations = 2;
                             },
-                     Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat, 4));
+                     Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat, 2));
+    }
+
+    /// <summary>
+    /// Verifying the opening named argument's parentheses are reported and fixed while the closing named argument keeps its parentheses,
+    /// because the parenthesized binary operand behind the greater-than operator is never reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3002-004")]
+    public async Task ParenthesesAroundNamedClosingArgumentWithBinaryRightOperandStay()
+    {
+        const string testCode = """
+                                public class Test
+                                {
+                                    private int G;
+                                    private int A;
+                                    private int B;
+                                    private int C;
+
+                                    private void M(bool x, bool y)
+                                    {
+                                    }
+
+                                    private void M3(bool x, int c, bool y)
+                                    {
+                                    }
+
+                                    public void Run()
+                                    {
+                                        M(x: {|#0:(G < A)|}, y: (B > (A + 1)));
+                                    }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 public class Test
+                                 {
+                                     private int G;
+                                     private int A;
+                                     private int B;
+                                     private int C;
+
+                                     private void M(bool x, bool y)
+                                     {
+                                     }
+
+                                     private void M3(bool x, int c, bool y)
+                                     {
+                                     }
+
+                                     public void Run()
+                                     {
+                                         M(x: G < A, y: (B > (A + 1)));
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testCode, fixedCode, Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
+    /// Verifying the opening argument's parentheses are reported and fixed while the middle argument between the less-than and the
+    /// greater-than operator keeps its parentheses, because the parenthesized binary operand behind the greater-than operator is never reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3002-004")]
+    public async Task ParenthesesAroundMiddleArgumentBeforeClosingArgumentWithBinaryRightOperandStay()
+    {
+        const string testCode = """
+                                public class Test
+                                {
+                                    private int G;
+                                    private int A;
+                                    private int B;
+                                    private int C;
+
+                                    private void M(bool x, bool y)
+                                    {
+                                    }
+
+                                    private void M3(bool x, int c, bool y)
+                                    {
+                                    }
+
+                                    public void Run()
+                                    {
+                                        M3({|#0:(G < A)|}, (C), (B > (A + 1)));
+                                    }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 public class Test
+                                 {
+                                     private int G;
+                                     private int A;
+                                     private int B;
+                                     private int C;
+
+                                     private void M(bool x, bool y)
+                                     {
+                                     }
+
+                                     private void M3(bool x, int c, bool y)
+                                     {
+                                     }
+
+                                     public void Run()
+                                     {
+                                         M3(G < A, (C), (B > (A + 1)));
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testCode, fixedCode, Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -1832,8 +1950,9 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAmbiguousShapeTests 
     }
 
     /// <summary>
-    /// Verifying the closing argument keeps its parentheses when a middle argument becomes type shaped once its inner parentheses are gone,
-    /// until the parenthesized literal operand behind the greater-than operator is fixed
+    /// Verifying the parenthesized receiver inside the middle argument is reported while the middle argument between the less-than and the
+    /// greater-than operator and the closing argument keep their parentheses until the parenthesized literal operand behind the greater-than
+    /// operator is fixed
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -1862,7 +1981,7 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAmbiguousShapeTests 
 
                                     public void Run()
                                     {
-                                        M3({|#0:(G < A)|}, {|#1:({|#2:(_t)|}.B)|}, (B > {|#3:(7)|}));
+                                        M3({|#0:(G < A)|}, ({|#1:(_t)|}.B), (B > {|#2:(7)|}));
                                     }
                                 }
                                 """;
@@ -1900,7 +2019,7 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAmbiguousShapeTests 
                                 config.NumberOfIncrementalIterations = 5;
                                 config.NumberOfFixAllIterations = 2;
                             },
-                     Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat, 4));
+                     Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat, 3));
     }
 
     /// <summary>
