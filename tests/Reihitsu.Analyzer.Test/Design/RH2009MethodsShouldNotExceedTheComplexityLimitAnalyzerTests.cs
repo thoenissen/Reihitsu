@@ -337,6 +337,22 @@ public class RH2009MethodsShouldNotExceedTheComplexityLimitAnalyzerTests : Analy
     }
 
     /// <summary>
+    /// Verifies that a configuration holding an unpaired surrogate escape cannot be parsed (RH0001-010), so the default
+    /// limit of 15 applies although a valid limit of 10 comes before the escape
+    /// </summary>
+    /// <param name="configuration">Configuration with a valid limit of 10 and an unpaired surrogate escape</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-010")]
+    [Requirement("SHARED-LIMIT-001")]
+    [DataRow("""{ "design": { "maximumMethodComplexity": 10 }, "Copyright": "\uD800" }""")]
+    [DataRow("""{ "design": { "maximumMethodComplexity": 10 }, "naming": { "allowedNamespaceDeclarations": ["\uD800"] } }""")]
+    public async Task UnpairedSurrogateEscapeKeepsTheDefaultLimit(string configuration)
+    {
+        await VerifyComplexity(ScoreExample, configuration, Complexity(0, 16, 15));
+    }
+
+    /// <summary>
     /// Verifies the example of RH2009-001 that a problem RH0001 reports elsewhere in the configuration does not keep a
     /// valid limit from taking effect
     /// </summary>
