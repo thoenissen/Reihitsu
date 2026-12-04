@@ -1629,14 +1629,18 @@ public class RH5111AssignmentsMustHaveProperLineBreaksAnalyzerTests : BatchCodeF
     }
 
     /// <summary>
-    /// Verifying the specification example: a conditional directive between the target and its equals sign, and one
-    /// inside the value, withhold only the fix
+    /// Verifying the specification example: a conditional directive between the target and its equals sign keeps the
+    /// report and withholds the fix, and one inside the value, behind its first token, keeps the report but not the fix,
+    /// which joins the value onto the equals sign in one application, under LF and CRLF
     /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5111-005")]
     [Requirement("SHARED-DIAG-008")]
-    public async Task VerifyConditionalDirectiveInTheJudgedSpanOrInsideTheValueWithholdsOnlyTheFix()
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyConditionalDirectiveInFrontOfTheEqualsSignWithholdsTheFixAndOneInsideTheValueDoesNot(string endOfLine)
     {
         const string testData = """
                                 class C
@@ -1647,6 +1651,7 @@ public class RH5111AssignmentsMustHaveProperLineBreaksAnalyzerTests : BatchCodeF
                                 #if DEBUG
                                 #endif
                                             = 1|};
+
                                         var {|RH5111:other
                                             = N(1,
                                 #if DEBUG
@@ -1657,8 +1662,45 @@ public class RH5111AssignmentsMustHaveProperLineBreaksAnalyzerTests : BatchCodeF
                                     int N(int a, int b) => a + b;
                                 }
                                 """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void M()
+                                     {
+                                         var {|RH5111:value
+                                 #if DEBUG
+                                 #endif
+                                             = 1|};
 
-        await VerifyNoCodeFixIsOffered(testData);
+                                         var other = N(1,
+                                 #if DEBUG
+                                 #endif
+                                                       2);
+                                     }
+
+                                     int N(int a, int b) => a + b;
+                                 }
+                                 """;
+        var source = ConvertEndOfLine(testData, endOfLine);
+        var fixedSource = ConvertEndOfLine(fixedData, endOfLine);
+
+        await Verify(source,
+                     fixedSource,
+                     static test =>
+                            {
+                                // The diagnostic whose fix is withheld stays and is marked in the expected source
+                                test.FixedState.MarkupHandling = MarkupMode.Allow;
+                                test.BatchFixedState.MarkupHandling = MarkupMode.Allow;
+                            });
+
+        var actual = await TryApplyCodeFixAtAsync(RemoveMarkup(source),
+                                                  RH5111AssignmentsMustHaveProperLineBreaksAnalyzer.DiagnosticId,
+                                                  static root => root.DescendantNodes()
+                                                                     .OfType<VariableDeclaratorSyntax>()
+                                                                     .Single(declarator => declarator.Identifier.ValueText == "other")
+                                                                     .GetLocation());
+
+        Assert.AreEqual(RemoveMarkup(fixedSource), actual);
     }
 
     /// <summary>
