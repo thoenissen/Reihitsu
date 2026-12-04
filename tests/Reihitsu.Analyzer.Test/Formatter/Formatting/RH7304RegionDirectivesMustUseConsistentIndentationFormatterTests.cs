@@ -85,5 +85,81 @@ public class RH7304RegionDirectivesMustUseConsistentIndentationFormatterTests : 
         await VerifyFormatter(testData);
     }
 
+    /// <summary>
+    /// Verifies that the formatter aligns misindented region directives among the members of an extension block with
+    /// the block's members
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7304-001")]
+    [Requirement("SHARED-TYPEREGION-005")]
+    public async Task VerifyFormatterAlignsRegionDirectivesInAnExtensionBlock()
+    {
+        const string input = """
+                             public static class E
+                             {
+                                 extension(int value)
+                                 {
+                                 {|RH7304:#region Methods|}
+
+                                     public int Twice()
+                                     {
+                                         return value * 2;
+                                     }
+
+                                         {|RH7304:#endregion // Methods|}
+                                 }
+                             }
+                             """;
+        const string fixedData = """
+                                 public static class E
+                                 {
+                                     extension(int value)
+                                     {
+                                         #region Methods
+
+                                         public int Twice()
+                                         {
+                                             return value * 2;
+                                         }
+
+                                         #endregion // Methods
+                                     }
+                                 }
+                                 """;
+
+        await VerifyFormatter(input, fixedData);
+    }
+
+    /// <summary>
+    /// Verifies that aligned region directives among the members of an extension block stay as written and are not
+    /// reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7304-001")]
+    [Requirement("SHARED-TYPEREGION-005")]
+    public async Task VerifyFormatterKeepsAlignedRegionDirectivesInAnExtensionBlock()
+    {
+        const string testData = """
+                                public static class E
+                                {
+                                    extension(int value)
+                                    {
+                                        #region Methods
+
+                                        public int Twice()
+                                        {
+                                            return value * 2;
+                                        }
+
+                                        #endregion // Methods
+                                    }
+                                }
+                                """;
+
+        await VerifyFormatter(testData);
+    }
+
     #endregion // Tests
 }

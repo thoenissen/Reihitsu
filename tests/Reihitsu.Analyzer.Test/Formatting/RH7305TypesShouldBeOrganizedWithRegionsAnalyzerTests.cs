@@ -928,5 +928,61 @@ public class RH7305TypesShouldBeOrganizedWithRegionsAnalyzerTests : AnalyzerTest
         await Verify(testCode, test => test.TestState.AdditionalReferences.Add(unionSupport));
     }
 
+    /// <summary>
+    /// Verifies the specification example in which the only region of a type lies inside its extension block, so the
+    /// type has no top-level region and is reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-TYPEREGION-006")]
+    public async Task TypeWhoseOnlyRegionLiesInsideAnExtensionBlockIsReported()
+    {
+        const string testCode = """
+                                public static class {|RH7305:E|}
+                                {
+                                    extension(int value)
+                                    {
+                                        #region Members
+
+                                        public int Twice() => value * 2;
+
+                                        #endregion
+                                    }
+                                }
+                                """;
+
+        await Verify(testCode);
+    }
+
+    /// <summary>
+    /// Verifies the specification example in which a region of the type around the whole extension block counts, so the
+    /// type is not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-TYPEREGION-006")]
+    public async Task TypeWithARegionAroundItsExtensionBlockIsNotReported()
+    {
+        const string testCode = """
+                                public static class E
+                                {
+                                    #region Extensions
+
+                                    extension(int value)
+                                    {
+                                        #region Members
+
+                                        public int Twice() => value * 2;
+
+                                        #endregion
+                                    }
+
+                                    #endregion
+                                }
+                                """;
+
+        await Verify(testCode);
+    }
+
     #endregion // Tests
 }

@@ -944,6 +944,67 @@ public class RH7308StandardRegionsShouldContainOnlyMatchingMemberKindAnalyzerTes
         await Verify(testCode, test => test.TestState.AdditionalReferences.Add(unionSupport));
     }
 
+    /// <summary>
+    /// Verifies that a method in a region of an extension block is not judged by that region, and the block is not judged
+    /// by the region of the containing type around it
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7308-001")]
+    public async Task MethodInARegionOfAnExtensionBlockIsNotJudged()
+    {
+        const string testCode = """
+                                public static class E
+                                {
+                                    #region Methods
+
+                                    public static int Zero() => 0;
+
+                                    extension(int value)
+                                    {
+                                        #region Properties
+
+                                        public int Twice() => value * 2;
+
+                                        #endregion
+                                    }
+
+                                    #endregion
+                                }
+                                """;
+
+        await Verify(testCode);
+    }
+
+    /// <summary>
+    /// Verifies that a method of an extension block is not a member of the containing type, so the region of the type
+    /// around the block does not judge it
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7308-001")]
+    [Requirement("SHARED-TYPEREGION-002")]
+    public async Task MethodOfAnExtensionBlockIsNotJudgedByTheRegionOfTheContainingType()
+    {
+        const string testCode = """
+                                public static class E
+                                {
+                                    #region Properties
+
+                                    public static int Zero => 0;
+
+                                    extension(int value)
+                                    {
+                                        public int Twice() => value * 2;
+                                    }
+
+                                    #endregion
+                                }
+                                """;
+
+        await Verify(testCode);
+    }
+
     #endregion // Tests
 
     #region Methods

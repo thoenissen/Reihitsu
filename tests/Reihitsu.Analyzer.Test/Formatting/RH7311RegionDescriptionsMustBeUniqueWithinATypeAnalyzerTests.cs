@@ -1153,6 +1153,108 @@ public class RH7311RegionDescriptionsMustBeUniqueWithinATypeAnalyzerTests : Anal
         await Verify(testCode, test => test.TestState.AdditionalReferences.Add(unionSupport));
     }
 
+    /// <summary>
+    /// Verifies the specification example in which the region of an extension block belongs to the block, so only the
+    /// second top-level region of the containing type with the same description is reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-TYPEREGION-006")]
+    public async Task RegionOfAnExtensionBlockIsNotATopLevelRegionOfTheContainingType()
+    {
+        const string testData = """
+                                public static class E
+                                {
+                                    #region Methods
+
+                                    public static int Zero() => 0;
+
+                                    #endregion
+
+                                    extension(int value)
+                                    {
+                                        #region Methods
+
+                                        public int Twice() => value * 2;
+
+                                        #endregion
+                                    }
+
+                                    {|RH7311:#region Methods|}
+
+                                    public static int One() => 1;
+
+                                    #endregion
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that a region of the containing type around an extension block is not compared with the region of the
+    /// block that has the same description
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-TYPEREGION-006")]
+    public async Task RegionAroundAnExtensionBlockIsNotComparedWithTheRegionOfTheBlock()
+    {
+        const string testData = """
+                                public static class E
+                                {
+                                    #region Extensions
+
+                                    extension(int value)
+                                    {
+                                        #region Extensions
+
+                                        public int Twice() => value * 2;
+
+                                        #endregion
+                                    }
+
+                                    #endregion
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that the regions of two extension blocks of one type are not compared with each other
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-TYPEREGION-006")]
+    public async Task RegionsOfTwoExtensionBlocksAreNotCompared()
+    {
+        const string testData = """
+                                public static class E
+                                {
+                                    extension(int value)
+                                    {
+                                        #region Methods
+
+                                        public int Twice() => value * 2;
+
+                                        #endregion
+                                    }
+
+                                    extension(string text)
+                                    {
+                                        #region Methods
+
+                                        public int Length() => text.Length;
+
+                                        #endregion
+                                    }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
     #endregion // Tests
 
     #region Methods

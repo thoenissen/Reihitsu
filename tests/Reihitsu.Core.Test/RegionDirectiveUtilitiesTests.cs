@@ -137,6 +137,86 @@ public class RegionDirectiveUtilitiesTests
     }
 
     /// <summary>
+    /// Verifies that the regions among the members of a nested extension block belong to the block and are not top-level
+    /// regions of the type that holds it, while a region of the type around the whole block is one
+    /// </summary>
+    [TestMethod]
+    [Requirement("SHARED-TYPEREGION-006")]
+    public void GetTopLevelRegionsExcludesTheRegionsOfANestedExtensionBlock()
+    {
+        var syntaxRoot = CoreSyntaxTestHelper.ParseCompilationUnit("""
+                                                                   internal static class Sample
+                                                                   {
+                                                                       #region Methods
+                                                                       public static int Zero() => 0;
+                                                                       #endregion // Methods
+
+                                                                       #region Extensions
+                                                                       extension(int value)
+                                                                       {
+                                                                           #region Methods
+                                                                           public int Twice() => value * 2;
+                                                                           #endregion // Methods
+                                                                       }
+                                                                       #endregion // Extensions
+                                                                   }
+                                                                   """);
+        var typeDeclaration = syntaxRoot.DescendantNodes()
+                                        .OfType<ClassDeclarationSyntax>()
+                                        .Single();
+        var extensionBlock = syntaxRoot.DescendantNodes()
+                                       .OfType<ExtensionBlockDeclarationSyntax>()
+                                       .Single();
+
+        var regions = RegionDirectiveUtilities.GetTopLevelRegions(typeDeclaration);
+        var descriptions = regions.Select(obj => RegionDirectiveUtilities.GetRegionDescription((RegionDirectiveTriviaSyntax)obj.Region.GetStructure()))
+                                  .OrderBy(obj => obj, System.StringComparer.Ordinal)
+                                  .ToList();
+
+        Assert.IsEmpty(syntaxRoot.GetDiagnostics());
+        Assert.HasCount(2, regions);
+        Assert.AreEqual("Extensions", descriptions[0]);
+        Assert.AreEqual("Methods", descriptions[1]);
+        Assert.DoesNotContain(obj => extensionBlock.Span.Contains(obj.Region.SpanStart), regions);
+    }
+
+    /// <summary>
+    /// Verifies that a region directive among the members of a nested extension block belongs to the block, and a region
+    /// directive in the leading trivia of the block's <c>extension</c> keyword belongs to the type that holds the block
+    /// </summary>
+    [TestMethod]
+    [Requirement("SHARED-TYPEREGION-006")]
+    public void GetOwningTypeDeclarationReturnsTheExtensionBlockForARegionAmongItsMembers()
+    {
+        var syntaxRoot = CoreSyntaxTestHelper.ParseCompilationUnit("""
+                                                                   internal static class Sample
+                                                                   {
+                                                                       #region Extensions
+                                                                       extension(int value)
+                                                                       {
+                                                                           #region Methods
+                                                                           public int Twice() => value * 2;
+                                                                           #endregion // Methods
+                                                                       }
+                                                                       #endregion // Extensions
+                                                                   }
+                                                                   """);
+        var typeDeclaration = syntaxRoot.DescendantNodes()
+                                        .OfType<ClassDeclarationSyntax>()
+                                        .Single();
+        var extensionBlock = syntaxRoot.DescendantNodes()
+                                       .OfType<ExtensionBlockDeclarationSyntax>()
+                                       .Single();
+        var regionDirectives = syntaxRoot.DescendantTrivia()
+                                         .Where(obj => obj.IsKind(SyntaxKind.RegionDirectiveTrivia))
+                                         .ToList();
+
+        Assert.HasCount(2, regionDirectives);
+        Assert.AreSame(typeDeclaration, RegionDirectiveUtilities.GetOwningTypeDeclaration(regionDirectives[0]));
+        Assert.AreSame(extensionBlock, RegionDirectiveUtilities.GetOwningTypeDeclaration(regionDirectives[1]));
+    }
+
+    /// <summary>
     /// Verifies that a matched inner pair is not promoted to a top-level pair when its outer opening is unmatched
     /// </summary>
     [TestMethod]
