@@ -18,7 +18,8 @@
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 1 | Spec author | #1446 formatter goal (extension-block braces, blank lines between members) | Drop it: braces already covered on main; the blank-line goal contradicts what the formatter writes for types | Issue is agent-filed; PR states the departure | Formatter output for extension blocks is unchanged by the drop | 51d96b7 |
-| 2 | Skeptic | Architecture finding: RH5404 reads `SemicolonToken` for "has brace body" while other analyzers read `OpenBraceToken` | Fix narrowly: RH5404 uses the same `OpenBraceToken` check, no new helper | Narrow fix, within the run's component; no new type | Same output as maintainer answer 2A | pending |
+| 2 | Skeptic | Architecture finding: RH5404 reads `SemicolonToken` for "has brace body" while other analyzers read `OpenBraceToken` | Fix narrowly: RH5404 uses the same `OpenBraceToken` check, no new helper | Narrow fix, within the run's component; no new type | Same output as maintainer answer 2A | fbe47d2 |
+| 3 | Implementer | CRLF row of a single-line-input test cannot pass | Test implementer gives the input a line break (namespace line) so the row is real | Asserted output is internal; fix has no line ending to preserve in a one-line document | Line ending of a one-line document is not a visible surface | 2df4685 |
 
 ## Follow-up candidates
 
@@ -27,4 +28,4 @@
 
 ## Open worklist / next step
 
-Spec author handed over `shape question` (01-spec-author.md). Batch 2 answered (A, A). Skeptic done (03-skeptic.md). Was asked batch 2: Q1 whole-type reformat by fix, Q2 escalation 10 (declare comment between `}` and `;` unsupported). After answers: continue spec author with corrections (change doc §6 `H` before-state; rule page says declaration, not member) + answers; then accept change doc, test implementer.
+Spec author handed over `shape question` (01-spec-author.md). Implementer + test fix done; next cleaner. Batch 2 answered (A, A). Skeptic done (03-skeptic.md). Was asked batch 2: Q1 whole-type reformat by fix, Q2 escalation 10 (declare comment between `}` and `;` unsupported). After answers: continue spec author with corrections (change doc §6 `H` before-state; rule page says declaration, not member) + answers; then accept change doc, test implementer.
