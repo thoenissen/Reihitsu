@@ -146,6 +146,22 @@ public class RH2111TypesShouldNotExceedTheLineLimitAnalyzerTests : AnalyzerTests
     }
 
     /// <summary>
+    /// Verifies that a configuration holding an unpaired surrogate escape cannot be parsed (RH0001-010), so the default
+    /// production limit of 1500 applies although a valid limit of 400 comes before the escape
+    /// </summary>
+    /// <param name="configuration">Configuration with a valid limit of 400 and an unpaired surrogate escape</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-010")]
+    [Requirement("SHARED-LIMIT-001")]
+    [DataRow("""{ "design": { "maximumTypeLines": 400 }, "Copyright": "\uD800" }""")]
+    [DataRow("""{ "design": { "maximumTypeLines": 400 }, "naming": { "allowedNamespaceDeclarations": ["\uD800"] } }""")]
+    public async Task UnpairedSurrogateEscapeKeepsDefaultProductionLimit(string configuration)
+    {
+        await VerifyLines(CreateTypesAround(1500), configuration, LineLimit(0, 1501, 1500));
+    }
+
+    /// <summary>
     /// Verifies that an invalid test setting keeps the default test limit of 3000
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>

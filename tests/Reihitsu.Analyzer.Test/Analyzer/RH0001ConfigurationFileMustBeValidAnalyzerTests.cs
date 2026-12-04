@@ -1481,7 +1481,373 @@ public class RH0001ConfigurationFileMustBeValidAnalyzerTests : AnalyzerTestsBase
 
     #endregion // Tests
 
+    #region Tests — unpaired surrogate escapes (RH0001-010)
+
+    /// <summary>
+    /// Verifies the first example of RH0001-010: an unpaired high-surrogate escape in a namespace entry is invalid JSON
+    /// syntax, reported once and zero-length at the backslash that starts the escape
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-003")]
+    [Requirement("RH0001-010")]
+    public async Task UnpairedHighSurrogateEscapeInNamespaceEntryIsInvalidJson()
+    {
+        await VerifyConfiguration("""{ "naming": { "allowedNamespaceDeclarations": ["\uD800"] } }""", InvalidJsonAt(1, 49));
+    }
+
+    /// <summary>
+    /// Verifies that a lone surrogate escape of every kind, at both edges of the surrogate range and in every case of
+    /// its hexadecimal digits, is invalid JSON syntax at the backslash that starts it
+    /// </summary>
+    /// <param name="entry">Content of the only namespace entry, with its JSON escapes</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-010")]
+    [DataRow("""\uDC00""")]
+    [DataRow("""\ud800""")]
+    [DataRow("""\uDbFf""")]
+    [DataRow("""\uDBFF""")]
+    [DataRow("""\uDFFF""")]
+    public async Task LoneSurrogateEscapeIsInvalidJson(string entry)
+    {
+        await VerifyConfiguration(NamespaceEntry(entry), InvalidJsonAt(1, 49));
+    }
+
+    /// <summary>
+    /// Verifies that the column of an unpaired surrogate escape counts the text before it in its string in UTF-16 code
+    /// units: one for an ASCII or a non-ASCII character, two for a raw character outside the Basic Multilingual Plane,
+    /// and one per character of a paired escape
+    /// </summary>
+    /// <param name="entry">Content of the only namespace entry, with its JSON escapes</param>
+    /// <param name="column">Column of the backslash that starts the unpaired escape</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-010")]
+    [DataRow("""A\uD800B""", 50)]
+    [DataRow("""Ä\uD800""", 50)]
+    [DataRow("""😀\uD800""", 51)]
+    [DataRow("""𐀀\uD800""", 51)]
+    [DataRow("""\uD83D\uDE00\uD800""", 61)]
+    public async Task TextBeforeUnpairedSurrogateEscapeShiftsLocationByCharacters(string entry, int column)
+    {
+        await VerifyConfiguration(NamespaceEntry(entry), InvalidJsonAt(1, column));
+    }
+
+    /// <summary>
+    /// Verifies that only the first unpaired surrogate escape is reported when what directly follows a high-surrogate
+    /// escape is not a low-surrogate escape: a low before a high, a high before another high, the escape of a
+    /// character outside the surrogate range, an escaped backslash, or a low-surrogate escape in the next string
+    /// </summary>
+    /// <param name="entries">Content between the quotes of the namespace entries, with their JSON escapes</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-010")]
+    [DataRow("""\uDC00\uD800""")]
+    [DataRow("""\uD800\uD800\uDC00""")]
+    [DataRow("""\uD800\u0041""")]
+    [DataRow("""\uD800\\uDC00""")]
+    [DataRow("""\uD800\uE000""")]
+    [DataRow("""\uD800", "\uDC00""")]
+    public async Task FirstUnpairedSurrogateEscapeIsReportedOnce(string entries)
+    {
+        await VerifyConfiguration(NamespaceEntry(entries), InvalidJsonAt(1, 49));
+    }
+
+    /// <summary>
+    /// Verifies the backslash-parity example of RH0001-010: after an escaped backslash, a further backslash starts an
+    /// unpaired surrogate escape, reported at that third backslash
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-010")]
+    public async Task EscapeAfterEscapedBackslashIsUnpairedSurrogateEscape()
+    {
+        await VerifyConfiguration(NamespaceEntry("""\\\uD800"""), InvalidJsonAt(1, 51));
+    }
+
+    /// <summary>
+    /// Verifies the valid side of every boundary of RH0001-010: paired escapes in every case, the pair of the last high
+    /// and the last low surrogate, escapes just outside the surrogate range, a raw character outside the Basic
+    /// Multilingual Plane, and escaped backslashes followed by the characters <c>uD800</c>
+    /// </summary>
+    /// <param name="entries">Content between the quotes of the namespace entries, with their JSON escapes</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-010")]
+    [DataRow("""\uD83D\uDE00""")]
+    [DataRow("""\ud83d\ude00""")]
+    [DataRow("""\uDbFf\uDc00""")]
+    [DataRow("""\uDBFF\uDFFF""")]
+    [DataRow("""\uD7FF", "\uE000""")]
+    [DataRow("""😀""")]
+    [DataRow("""\\uD800""")]
+    [DataRow("""\\\\uD800""")]
+    public async Task NamespaceEntryWithoutUnpairedSurrogateEscapeIsValid(string entries)
+    {
+        await VerifyConfiguration(NamespaceEntry(entries));
+    }
+
+    /// <summary>
+    /// Verifies the example of RH0001-010 that an unpaired surrogate escape in a setting name is reported as invalid
+    /// JSON syntax, not as an unknown setting
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-010")]
+    public async Task UnpairedSurrogateEscapeInSettingNameIsInvalidJson()
+    {
+        await VerifyConfiguration("""{ "naming": { "x\uD800": 1 } }""", InvalidJsonAt(1, 17));
+    }
+
+    /// <summary>
+    /// Verifies that an unpaired surrogate escape in a section name is reported as invalid JSON syntax, not as an
+    /// unknown section
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-010")]
+    public async Task UnpairedSurrogateEscapeInSectionNameIsInvalidJson()
+    {
+        await VerifyConfiguration("""{ "\uD800": 1 }""", InvalidJsonAt(1, 4));
+    }
+
+    /// <summary>
+    /// Verifies the example of RH0001-010 that an unpaired surrogate escape in the copyright text is invalid JSON syntax
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-010")]
+    public async Task UnpairedSurrogateEscapeInCopyrightTextIsInvalidJson()
+    {
+        await VerifyConfiguration("""{ "copyright": { "copyrightText": "// \uD800" } }""", InvalidJsonAt(1, 39));
+    }
+
+    /// <summary>
+    /// Verifies that an unpaired surrogate escape in a placeholder value is invalid JSON syntax
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-010")]
+    public async Task UnpairedSurrogateEscapeInPlaceholderValueIsInvalidJson()
+    {
+        await VerifyConfiguration("""{ "copyright": { "copyrightText": "// {company}", "company": "\uD800" } }""", InvalidJsonAt(1, 63));
+    }
+
+    /// <summary>
+    /// Verifies the example of RH0001-010 that an unpaired surrogate escape in a name inside an unknown section is
+    /// reported as invalid JSON syntax, and neither unknown section is reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-010")]
+    public async Task UnpairedSurrogateEscapeInsideUnknownSectionIsInvalidJson()
+    {
+        await VerifyConfiguration("""{ "formatting": 1, "Copyright": { "\ud800": 1 } }""", InvalidJsonAt(1, 36));
+    }
+
+    /// <summary>
+    /// Verifies the example of RH0001-010 that an unpaired surrogate escape in the value of an unknown section is
+    /// reported as invalid JSON syntax, not as an unknown section
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-010")]
+    public async Task UnpairedSurrogateEscapeInUnknownSectionValueIsInvalidJson()
+    {
+        await VerifyConfiguration("""{ "Copyright": "\uD800" }""", InvalidJsonAt(1, 17));
+    }
+
+    /// <summary>
+    /// Verifies the example of RH0001-010 that an unpaired surrogate escape in a value of the wrong type is reported as
+    /// invalid JSON syntax, not as a setting that must be a whole number
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-010")]
+    public async Task UnpairedSurrogateEscapeInWrongTypedLimitIsInvalidJson()
+    {
+        await VerifyConfiguration("""{ "design": { "maximumMethodLines": "\uD800" } }""", InvalidJsonAt(1, 38));
+    }
+
+    /// <summary>
+    /// Verifies that an unpaired surrogate escape inside an object where a placeholder string is expected is reported
+    /// as invalid JSON syntax, not as a placeholder without a setting or a setting of the wrong type
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-010")]
+    public async Task UnpairedSurrogateEscapeInsideWrongTypedPlaceholderIsInvalidJson()
+    {
+        await VerifyConfiguration("""{ "copyright": { "copyrightText": "// {company}", "company": { "x": "\uD800" } } }""", InvalidJsonAt(1, 70));
+    }
+
+    /// <summary>
+    /// Verifies that an unpaired surrogate escape inside a namespace entry that is not a string is reported as invalid
+    /// JSON syntax, not as an entry that must be a string
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-010")]
+    public async Task UnpairedSurrogateEscapeInsideNonStringNamespaceEntryIsInvalidJson()
+    {
+        await VerifyConfiguration("""{ "naming": { "allowedNamespaceDeclarations": ["A", { "x": "\uD800" }] } }""", InvalidJsonAt(1, 61));
+    }
+
+    /// <summary>
+    /// Verifies the example of RH0001-010 that an unpaired surrogate escape in an entry of a root array is reported as
+    /// invalid JSON syntax, not as a root that must be an object
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-010")]
+    public async Task UnpairedSurrogateEscapeInRootArrayIsInvalidJson()
+    {
+        await VerifyConfiguration("""[ "\uD800" ]""", InvalidJsonAt(1, 4));
+    }
+
+    /// <summary>
+    /// Verifies the example of RH0001-010 that an unpaired surrogate escape in a root value that is a string is reported
+    /// as invalid JSON syntax at the backslash, not as a root that must be an object
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-010")]
+    public async Task UnpairedSurrogateEscapeInRootStringIsInvalidJson()
+    {
+        await VerifyConfiguration("""
+                                  "\uD800"
+                                  """,
+                                  InvalidJsonAt(1, 2));
+    }
+
+    /// <summary>
+    /// Verifies the example of RH0001-010 that an unpaired surrogate escape in an occurrence of a setting that
+    /// RH0001-009 ignores is reported as invalid JSON syntax, not as a repeated setting
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-010")]
+    public async Task UnpairedSurrogateEscapeInRepeatedSettingIsInvalidJson()
+    {
+        await VerifyConfiguration("""{ "design": { "maximumMethodLines": 40, "maximumMethodLines": "\uD800" } }""", InvalidJsonAt(1, 64));
+    }
+
+    /// <summary>
+    /// Verifies that an unpaired surrogate escape in an occurrence of a section that RH0001-009 ignores is reported as
+    /// invalid JSON syntax, not as a repeated section
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-010")]
+    public async Task UnpairedSurrogateEscapeInRepeatedSectionIsInvalidJson()
+    {
+        await VerifyConfiguration("""{ "naming": { }, "naming": { "x": "\uD800" } }""", InvalidJsonAt(1, 36));
+    }
+
+    /// <summary>
+    /// Verifies the example of RH0001-010 that an unpaired surrogate escape nested inside an unknown section after a
+    /// valid section is reported as invalid JSON syntax, not as an unknown section
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-010")]
+    public async Task UnpairedSurrogateEscapeNestedInUnknownSectionAfterValidSectionIsInvalidJson()
+    {
+        await VerifyConfiguration("""{ "design": { "maximumMethodLines": 40 }, "Copyright": [ { "a": "\uD800" } ] }""", InvalidJsonAt(1, 66));
+    }
+
+    /// <summary>
+    /// Verifies the example of RH0001-010 that a syntax error after an unpaired surrogate escape is reported at the
+    /// syntax error, not at the escape
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-003")]
+    [Requirement("RH0001-010")]
+    public async Task SyntaxErrorAfterUnpairedSurrogateEscapeIsReportedAtSyntaxError()
+    {
+        await VerifyConfiguration("""{ "Copyright": "\uD800",, }""", InvalidJsonAt(1, 25));
+    }
+
+    /// <summary>
+    /// Verifies the example of RH0001-010 that a syntax error before an unpaired surrogate escape is reported at the
+    /// syntax error
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-003")]
+    [Requirement("RH0001-010")]
+    public async Task SyntaxErrorBeforeUnpairedSurrogateEscapeIsReportedAtSyntaxError()
+    {
+        await VerifyConfiguration("""{ "formatting": 1,, "Copyright": "\uD800" }""", InvalidJsonAt(1, 19));
+    }
+
+    /// <summary>
+    /// Verifies that an unpaired surrogate escape on a later line is reported on that line, at its character position
+    /// after a non-ASCII character, with LF line endings
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-010")]
+    public async Task UnpairedSurrogateEscapeOnLaterLineIsReportedOnThatLine()
+    {
+        await VerifyConfiguration("{\n  \"naming\": {\n    \"allowedNamespaceDeclarations\": [ \"Ä\", \"\\uD800\" ]\n  }\n}\n", InvalidJsonAt(3, 45));
+    }
+
+    /// <summary>
+    /// Verifies that an unpaired surrogate escape on a later line is reported on that line, at its character position
+    /// after a non-ASCII character, with CRLF line endings
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-010")]
+    public async Task UnpairedSurrogateEscapeOnLaterLineWithCarriageReturnLineFeedIsReportedOnThatLine()
+    {
+        await VerifyConfiguration("{\r\n  \"naming\": {\r\n    \"allowedNamespaceDeclarations\": [ \"Ä\", \"\\uD800\" ]\r\n  }\r\n}\r\n", InvalidJsonAt(3, 45));
+    }
+
+    /// <summary>
+    /// Verifies the examples of RH0001-010 that a paired escape and an escaped backslash followed by <c>uD800</c> hold
+    /// no unpaired surrogate escape, so the file is validated and the unknown section is reported
+    /// </summary>
+    /// <param name="configuration">Text of the configuration file, with its JSON escapes</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-010")]
+    [DataRow("""{ "Copyright": "\uD83D\uDE00" }""")]
+    [DataRow("""{ "Copyright": "\\uD800" }""")]
+    public async Task UnknownSectionWithoutUnpairedSurrogateEscapeIsReported(string configuration)
+    {
+        await VerifyConfiguration(configuration, InvalidConfiguration("Unknown configuration section 'Copyright'.", 1, 4));
+    }
+
+    #endregion // Tests — unpaired surrogate escapes (RH0001-010)
+
     #region Methods
+
+    /// <summary>
+    /// Zero-length invalid JSON syntax diagnostic
+    /// </summary>
+    /// <param name="line">Line</param>
+    /// <param name="column">Column</param>
+    /// <returns>Diagnostic</returns>
+    private static DiagnosticResult InvalidJsonAt(int line, int column)
+    {
+        return Diagnostic(RH0001ConfigurationFileMustBeValidAnalyzer.DiagnosticId).WithSpan("reihitsu.json", line, column, line, column)
+                                                                                  .WithMessage(string.Format(MessageFormat, "The configuration file contains invalid JSON syntax."));
+    }
+
+    /// <summary>
+    /// Creates a configuration whose <c>naming.allowedNamespaceDeclarations</c> array holds the given text between one
+    /// pair of quotes, so the namespace entries start at column 49
+    /// </summary>
+    /// <param name="entries">Text between the quotes, with its JSON escapes</param>
+    /// <returns>Text of the configuration file</returns>
+    private static string NamespaceEntry(string entries)
+    {
+        return $$"""{ "naming": { "allowedNamespaceDeclarations": ["{{entries}}"] } }""";
+    }
 
     /// <summary>
     /// Invalid configuration diagnostic

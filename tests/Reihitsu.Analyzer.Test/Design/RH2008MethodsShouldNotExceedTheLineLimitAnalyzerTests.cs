@@ -551,6 +551,23 @@ public class RH2008MethodsShouldNotExceedTheLineLimitAnalyzerTests : AnalyzerTes
     }
 
     /// <summary>
+    /// Verifies the examples of RH0001-010 that a configuration holding an unpaired surrogate escape cannot be parsed,
+    /// so the default production limit of 60 applies although a valid limit of 40 comes before the escape
+    /// </summary>
+    /// <param name="configuration">Configuration with a valid limit of 40 and an unpaired surrogate escape</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-010")]
+    [Requirement("SHARED-LIMIT-001")]
+    [DataRow("""{ "design": { "maximumMethodLines": 40, "maximumMethodLines": "\uD800" } }""")]
+    [DataRow("""{ "design": { "maximumMethodLines": 40 }, "Copyright": [ { "a": "\uD800" } ] }""")]
+    [DataRow("""{ "design": { "maximumMethodLines": 40 }, "naming": { "allowedNamespaceDeclarations": ["\uD800"] } }""")]
+    public async Task UnpairedSurrogateEscapeLeavesDefaultProductionLimit(string configuration)
+    {
+        await VerifyLines(CreateMethodsAround(60), configuration, LineLimit(0, 61, 60));
+    }
+
+    /// <summary>
     /// Verifies that without a configuration file the default production limit of 60 applies, so neither method of the
     /// example of SHARED-LINES-002 is reported
     /// </summary>

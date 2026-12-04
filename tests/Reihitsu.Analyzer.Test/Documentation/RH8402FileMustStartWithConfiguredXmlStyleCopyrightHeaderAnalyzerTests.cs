@@ -416,6 +416,34 @@ public class RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderAnalyzerTes
     }
 
     /// <summary>
+    /// Verifies the example of RH0001-010 that nothing is reported when the copyright text holds an unpaired surrogate
+    /// escape, which makes the configuration file invalid JSON
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8402-001")]
+    [Requirement("RH0001-010")]
+    public async Task ConfigurationWithUnpairedSurrogateEscapeInCopyrightText()
+    {
+        await VerifySpecificationFile("namespace N;\n", """{ "copyright": { "copyrightText": "// \uD800" } }""");
+    }
+
+    /// <summary>
+    /// Verifies that nothing is reported when the <c>naming</c> section next to a valid <c>copyright</c> section holds an
+    /// unpaired surrogate escape, which makes the configuration file invalid JSON (RH0001-010)
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8402-001")]
+    [Requirement("RH0001-010")]
+    public async Task ConfigurationWithUnpairedSurrogateEscapeInNamingSection()
+    {
+        var configuration = CreateSpecificationConfiguration().TrimEnd()[..^1] + ",\"naming\":{\"allowedNamespaceDeclarations\":[\"\\uD800\"]}}";
+
+        await VerifySpecificationFile("namespace N;\n", configuration);
+    }
+
+    /// <summary>
     /// Verifies that a valid <c>design</c> section next to the <c>copyright</c> section is no problem of the
     /// configuration, so a file without the header is still reported
     /// </summary>

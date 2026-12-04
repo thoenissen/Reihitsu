@@ -387,6 +387,22 @@ public class RH4009NamespaceNotAllowedAnalyzerTests : AnalyzerTestsBase<RH4009Na
     }
 
     /// <summary>
+    /// Verifies that nothing is reported when the configuration file holds an unpaired surrogate escape, which makes it
+    /// invalid JSON (RH0001-010), although its allow-list does not hold the namespace
+    /// </summary>
+    /// <param name="configuration">Configuration whose allow-list holds <c>A</c>, with an unpaired surrogate escape</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH4009-001")]
+    [Requirement("RH0001-010")]
+    [DataRow("""{ "naming": { "allowedNamespaceDeclarations": [ "A", "\uD800" ] } }""")]
+    [DataRow("""{ "naming": { "allowedNamespaceDeclarations": [ "A" ] }, "Copyright": "\uD800" }""")]
+    public async Task ConfigurationWithUnpairedSurrogateEscapeIsInactive(string configuration)
+    {
+        await VerifyWithConfiguration(TestCode, configuration);
+    }
+
+    /// <summary>
     /// Verifies the specification example: the verbatim prefix and whitespace or comments inside a namespace name do
     /// not change the name, and a name that is not on the list is reported on its whole name
     /// </summary>
