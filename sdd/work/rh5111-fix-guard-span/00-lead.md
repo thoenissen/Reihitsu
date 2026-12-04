@@ -32,6 +32,6 @@ Batch 2 (before the test implementer), answered 2026-12-04 with "2A, 3A":
 
 ## State
 
-- Audited SHA: —
-- Last step: test implementer 07 (c1ed29f) — RH5111 254/254 green; lane check confirmed.
-- Next step: cleaner (08); then spec checker, auditor, validator.
+- Audited SHA: (audit of head 9843b39 + this commit; base origin/main 293d967) in progress
+- Last step: cleaner 08 clean; spec checker 09 consistent; main not ahead; Release build green.
+- Next step: auditor (10); then validator, publish.
