@@ -11,9 +11,9 @@
 
 Q1 (shape question from 01-spec-author.md, A/B/C on the RH5111 fix guard): the maintainer chose **B** — withhold the RH5111 fix only for a comment, directive, or excluded code in the two gaps around the `=`, for every construct kind RH5111 reports; elsewhere the fix is offered wherever the formatter formats the construct. Covers neighbours 1a–1f as shown under B in 01-spec-author.md.
 
-Batch 2 (before the test implementer), asked 2026-12-04, awaiting answer:
-- Q2: conditional-access assignment with a comment line in the target (03-skeptic.md §1, fixture 21) — the newly offered fix also inserts a blank line above the comment. A: fix as format.sh (recommended); B: withhold.
-- Q3 (escalation 10): declare a comment/directive in front of an assignment operator or a declaration's `=` unsupported (03-skeptic.md, *Output questions* 1). A: do not declare (recommended); B: declare in a change of its own.
+Batch 2 (before the test implementer), answered 2026-12-04 with "2A, 3A":
+- Q2: conditional-access assignment with a comment line in the target (03-skeptic.md §1, fixture 21) — the newly offered fix also inserts a blank line above the comment. **Answer A**: the fix is offered and gives the format.sh layout (blank line above `// c`, `.C` under the `?`); same for the end-of-line comment and `#pragma` variants.
+- Q3 (escalation 10): declare a comment/directive in front of an assignment operator or a declaration's `=` unsupported (03-skeptic.md, *Output questions* 1). **Answer A**: do not declare; the shape stays supported.
 
 ## Decisions taken
 
@@ -33,4 +33,5 @@ Batch 2 (before the test implementer), asked 2026-12-04, awaiting answer:
 
 - Audited SHA: —
 - Last step: skeptic 03 (f79fc27) — premise holds; architecture finding decided (D2); batch 2 (Q2, Q3) asked.
-- Open worklist after the answers: fresh spec author amendment — D2, D3, add fixture 21 to the change doc per Q2's answer, record Q3's answer; then accept change doc (Status: Accepted in that follow-up); then test implementer.
+- Maintainer answered batch 2: 2A, 3A.
+- Open worklist: fresh spec author amendment — D2, D3, add fixture 21 to the change doc per Q2's answer, record Q3's answer; then accept change doc (Status: Accepted in that follow-up); then test implementer.
