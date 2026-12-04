@@ -1,0 +1,29 @@
+# Lead — rh0001-lone-surrogate
+
+- Issue: thoenissen/Reihitsu#2048 — `agent-filed` (goals are proposals). Labels: bug, analyzer, agent-filed. Milestone 1.7.0.
+- Slug: `rh0001-lone-surrogate`
+- Branch: `claude/amazing-carson-hg759v` (session-designated). Draft PR: thoenissen/Reihitsu#2079.
+- Lane: **behavior change**. Reason: the issue reports a crash (AD0001) but no spec decides the intended output; the run writes a new RH0001 requirement deciding whether and where RH0001 reports a lone surrogate escape, which is a visible diagnostic, so the change needs a change doc next to production code.
+- Roles: spec author → skeptic → test implementer → implementer → cleaner → spec checker → auditor → validator; issue manager before publishing if follow-up candidates exist. None skipped.
+- Maintainer clarifications: the issue has no comments.
+
+## Maintainer answers
+
+(none yet)
+
+## Decisions taken
+
+| # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
+|---|---|---|---|---|---|---|
+
+## Follow-up candidates
+
+(none yet)
+
+## Audited SHA
+
+(none yet)
+
+## Open worklist / next step
+
+- Next: spec author (01-spec-author.md).
