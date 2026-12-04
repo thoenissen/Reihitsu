@@ -32,4 +32,4 @@
 
 - 03-skeptic: output question (endorses the mixed-file question from 02, recommends A); amendment list → fresh spec author 04 (running).
 - Batch 2 answered: A.
-- Next after both: spec author follow-up with the answer + Status: Accepted, lane check, then test implementer (note skeptic's trap: C# "\uD800" literal is a real surrogate, not the JSON escape).
+- 04-spec-author: amendment + batch 2 answer written, change doc Accepted (a11c45e). Next: test implementer (05) (note skeptic's trap: C# "\uD800" literal is a real surrogate, not the JSON escape).
