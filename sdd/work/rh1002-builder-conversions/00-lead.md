@@ -25,4 +25,4 @@ behavior-change (requested changed behavior of an existing rule; the issue says 
 - RH1002 test class is ~2456 of 3000 lines; the next RH1002 change must split it (03-test-implementer).
 
 ## State
-Implementer done (639ae43). Next: cleaner, spec checker, auditor, validator.
+Auditor passed on a4b834f. Next: validator, issue manager, note, publish.
