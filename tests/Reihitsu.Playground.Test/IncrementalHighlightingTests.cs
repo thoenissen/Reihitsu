@@ -55,7 +55,7 @@ public class IncrementalHighlightingTests
         {
             var page = context.Render<Home>();
 
-            page.Find("#playground-input").Input(string.Empty);
+            PlaygroundMarkup.Type(page, string.Empty);
 
             AssertCopyMatchesFreshPage(context, page, string.Empty);
 
@@ -63,7 +63,7 @@ public class IncrementalHighlightingTests
             {
                 var text = program.Substring(0, length);
 
-                page.Find("#playground-input").Input(text);
+                PlaygroundMarkup.Type(page, text);
 
                 AssertCopyMatchesFreshPage(context, page, text);
             }
@@ -84,7 +84,7 @@ public class IncrementalHighlightingTests
             var page = context.Render<Home>();
             var text = DirectiveSource;
 
-            page.Find("#playground-input").Input(text);
+            PlaygroundMarkup.Type(page, text);
 
             AssertCopyMatchesFreshPage(context, page, text);
 
@@ -92,7 +92,7 @@ public class IncrementalHighlightingTests
             {
                 text = text.Substring(0, text.Length - 1);
 
-                page.Find("#playground-input").Input(text);
+                PlaygroundMarkup.Type(page, text);
 
                 AssertCopyMatchesFreshPage(context, page, text);
             }
@@ -101,7 +101,7 @@ public class IncrementalHighlightingTests
             {
                 text = text.Substring(1);
 
-                page.Find("#playground-input").Input(text);
+                PlaygroundMarkup.Type(page, text);
 
                 AssertCopyMatchesFreshPage(context, page, text);
             }
@@ -125,15 +125,15 @@ public class IncrementalHighlightingTests
         {
             var page = context.Render<Home>();
 
-            page.Find("#playground-input").Input(before);
+            PlaygroundMarkup.Type(page, before);
 
             AssertCopyMatchesFreshPage(context, page, before);
 
-            page.Find("#playground-input").Input(after);
+            PlaygroundMarkup.Type(page, after);
 
             AssertCopyMatchesFreshPage(context, page, after);
 
-            page.Find("#playground-input").Input(before);
+            PlaygroundMarkup.Type(page, before);
 
             AssertCopyMatchesFreshPage(context, page, before);
         }
@@ -212,11 +212,11 @@ public class IncrementalHighlightingTests
             Assert.AreEqual(invalid, copy.TextContent);
             Assert.AreSequenceEqual(GetFreshCategories(context, invalid), PlaygroundMarkup.GetCharacterCategories(copy), "The marks must not change the colours.");
 
-            page.Find("#playground-input").Input(edited);
+            PlaygroundMarkup.Type(page, edited);
 
             AssertCopyMatchesFreshPage(context, page, edited);
 
-            page.Find("#playground-input").Input(valid);
+            PlaygroundMarkup.Type(page, valid);
 
             AssertCopyMatchesFreshPage(context, page, valid);
 
@@ -224,7 +224,7 @@ public class IncrementalHighlightingTests
 
             AssertCopyMatchesFreshPage(context, page, valid);
 
-            page.Find("#playground-input").Input(invalid);
+            PlaygroundMarkup.Type(page, invalid);
 
             AssertCopyMatchesFreshPage(context, page, invalid);
         }
@@ -295,7 +295,7 @@ public class IncrementalHighlightingTests
 
             foreach (var text in texts)
             {
-                page.Find("#playground-input").Input(text);
+                PlaygroundMarkup.Type(page, text);
 
                 AssertCopyMatchesFreshPage(context, page, text);
             }

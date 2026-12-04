@@ -6,6 +6,7 @@ using AngleSharp.Dom;
 
 using Bunit;
 
+using Microsoft.AspNetCore.Components;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using Reihitsu.Playground.Pages;
@@ -57,6 +58,11 @@ internal static class PlaygroundMarkup
     /// Selects the two columns of the page
     /// </summary>
     private const string ColumnSelector = ".playground-grid > .playground-column";
+
+    /// <summary>
+    /// The number of empty work items <see cref="Settle"/> queues on the renderer's dispatcher, one behind the other
+    /// </summary>
+    private const int SettleRounds = 8;
 
     #endregion // Constants
 
@@ -231,14 +237,82 @@ internal static class PlaygroundMarkup
     }
 
     /// <summary>
-    /// Enters a text into the input and presses "Format"
+    /// Enters a text into the input and presses "Format", and waits until the page has finished the work both started
     /// </summary>
     /// <param name="page">The rendered page</param>
     /// <param name="input">The text to format</param>
     internal static void Format(IRenderedComponent<Home> page, string input)
     {
-        page.Find("#playground-input").Input(input);
+        Type(page, input);
         page.Find("button").Click();
+        Settle(page);
+    }
+
+    /// <summary>
+    /// Enters a text into the input as one <c>input</c> event, and waits until the page has finished the work the event
+    /// started, also work the page deferred
+    /// </summary>
+    /// <typeparam name="TComponent">The type of the page</typeparam>
+    /// <param name="page">The rendered page</param>
+    /// <param name="text">The input's new text</param>
+    internal static void Type<TComponent>(IRenderedComponent<TComponent> page, string text)
+        where TComponent : IComponent
+    {
+        page.Find("#playground-input").Input(text);
+        Settle(page);
+    }
+
+    /// <summary>
+    /// Waits until the page has finished the work queued on its renderer's dispatcher: each round queues an empty work item
+    /// behind everything queued before it and waits for it, so work a handler deferred to the dispatcher, and work that
+    /// work queued in turn, has run
+    /// </summary>
+    /// <typeparam name="TComponent">The type of the page</typeparam>
+    /// <param name="page">The rendered page</param>
+    internal static void Settle<TComponent>(IRenderedComponent<TComponent> page)
+        where TComponent : IComponent
+    {
+        for (var round = 0; round < SettleRounds; round++)
+        {
+            page.InvokeAsync(static () =>
+                                    {
+                                    })
+                .GetAwaiter()
+                .GetResult();
+        }
+    }
+
+    /// <summary>
+    /// Dispatches a burst of <c>input</c> events, one for each text, all inside one work item of the renderer's dispatcher,
+    /// so every event of the burst reaches the page before any work a handler deferred to the dispatcher can run, as queued
+    /// events reach the page in a browser while it is busy. After each event, the state of the page is read. The page is not
+    /// settled afterwards
+    /// </summary>
+    /// <typeparam name="TComponent">The type of the page</typeparam>
+    /// <param name="page">The rendered page</param>
+    /// <param name="texts">The input's text after each event, in order</param>
+    /// <param name="afterBurst">An action run in the same work item after the last event, such as pressing "Format"; or <see langword="null"/></param>
+    /// <returns>For each event, the text area's <c>value</c>, the output's text, and the page's render count directly after it</returns>
+    internal static List<(string Value, string Output, int Renders)> InputBurst<TComponent>(IRenderedComponent<TComponent> page, IReadOnlyList<string> texts, System.Action afterBurst = null)
+        where TComponent : IComponent
+    {
+        var states = new List<(string Value, string Output, int Renders)>();
+
+        page.InvokeAsync(() =>
+                         {
+                             foreach (var text in texts)
+                             {
+                                 page.Find("#playground-input").Input(text);
+
+                                 states.Add((page.Find("#playground-input").GetAttribute("value"), page.Find("#playground-output").TextContent, page.RenderCount));
+                             }
+
+                             afterBurst?.Invoke();
+                         })
+            .GetAwaiter()
+            .GetResult();
+
+        return states;
     }
 
     /// <summary>

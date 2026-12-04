@@ -27,7 +27,7 @@ public class InputHighlightingTests
             var page = context.Render<Home>();
             var outputBefore = PlaygroundMarkup.GetOutput(page).InnerHtml;
 
-            page.Find("#playground-input").Input("class C{");
+            PlaygroundMarkup.Type(page, "class C{");
 
             var copy = PlaygroundMarkup.GetInputCopy(page);
 
@@ -48,21 +48,20 @@ public class InputHighlightingTests
         using (var context = new BunitContext())
         {
             var page = context.Render<Home>();
-            var input = page.Find("#playground-input");
 
-            input.Input("clas");
+            PlaygroundMarkup.Type(page, "clas");
 
             Assert.AreSequenceEqual(new[] { "identifier clas" }, PlaygroundMarkup.GetSegments(PlaygroundMarkup.GetInputCopy(page)));
 
-            page.Find("#playground-input").Input("class");
+            PlaygroundMarkup.Type(page, "class");
 
             Assert.AreSequenceEqual(new[] { "keyword class" }, PlaygroundMarkup.GetSegments(PlaygroundMarkup.GetInputCopy(page)));
 
-            page.Find("#playground-input").Input("classy");
+            PlaygroundMarkup.Type(page, "classy");
 
             Assert.AreSequenceEqual(new[] { "identifier classy" }, PlaygroundMarkup.GetSegments(PlaygroundMarkup.GetInputCopy(page)));
 
-            page.Find("#playground-input").Input(string.Empty);
+            PlaygroundMarkup.Type(page, string.Empty);
 
             Assert.AreEqual(string.Empty, PlaygroundMarkup.GetInputCopy(page).TextContent);
         }
