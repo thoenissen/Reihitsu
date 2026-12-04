@@ -15,6 +15,9 @@
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Skeptic | Issue names four crashing analyzers; six crash (RH0001, RH2008, RH2009, RH2111, RH4009, RH8402) | Done-when covers all six; RH8402 code fix needs no change | 03-skeptic reproduced all six with AD0001 | Same RH0001 outcome per answer 1A/2A; other rules use defaults as for any malformed file | — |
+| 2 | Skeptic | Spec/change-doc amendment: paired-escape examples decoded to raw characters, wrong column (spec line 330), "any mix of upper and lower case", root-string example, example with valid limit before the escape | Take all, including the optional limit example; fresh spec author (04) | 03-skeptic ran the bytes; README forbids decoded escapes | Corrects examples to the outputs answers 1A/2A already decide; escaped pair is valid on main and stays valid | — |
+| 3 | Skeptic | Re-ask batch 1 because its paired-escape example was a raw character? | No: the answer's wording (unpaired escape, pair stays valid) is unambiguous | 03-skeptic | Escaped pair valid before and after | — |
 
 ## Follow-up candidates
 
@@ -26,5 +29,6 @@
 
 ## Open worklist / next step
 
-- 02-spec-author: spec written (change doc Draft, RH0001-003 changed, RH0001-010 added). Open output question for the batch before the test implementer: escape + syntax error in one file — A report at syntax error (today), B first in file (02-spec-author.md).
-- Next: skeptic (03-skeptic.md), then batch 2 output questions, then change-doc acceptance (status-only follow-up to spec author with the answer), then test implementer.
+- 03-skeptic: output question (endorses the mixed-file question from 02, recommends A); amendment list → fresh spec author 04 (running).
+- Batch 2 asked to maintainer: escape + syntax error in one file (A today's output at the syntax error / B first in file). Waiting.
+- Next after both: spec author follow-up with the answer + Status: Accepted, lane check, then test implementer (note skeptic's trap: C# "\uD800" literal is a real surrogate, not the JSON escape).
