@@ -67,3 +67,11 @@ _None._
 
 ## Follow-up candidates
 _None._
+
+## Comment fix after passing audit (auditor finding 11 #8)
+
+Role: cleaner
+Verdict: clean
+
+- `GetAncestry` summary in `RH3002OperatorSpanUtilities.cs`: tokens behind the node start "at or after it" instead of "after it". Formatter changed nothing.
+- Text-only proof: `TEXT-ONLY PROOF: PASS — base=88cdfacd head=worktree — 4 changed file(s) (3 non-compiled, 1 C# comment/layout-only); xml-doc impact: 1 file(s)`

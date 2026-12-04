@@ -157,7 +157,7 @@ internal static class RH3002OperatorSpanUtilities
     /// non-parenthesized ancestor that owns a bracket open around the node or that is a span holder, with that bracket;
     /// the opening parenthesis of the nearest enclosing parenthesized expression; and whether the node stands in
     /// structured trivia. The bracket is read at the position just behind the start of the node's full span: the parent's
-    /// own tokens in front of the node start at or before that position, and those behind the node start after it, so it
+    /// own tokens in front of the node start at or before that position, and those behind the node start at or after it, so it
     /// reads as any position inside the node that lies behind the start of its full span.
     /// </summary>
     /// <param name="node">Node</param>
