@@ -39,7 +39,7 @@ _None._
 
 ## Checks
 - `scripts/build.sh`: Build succeeded, 0 Warning(s), 0 Error(s)
-- RH3002 focused tests: see result line in the commit run (analyzer project, filter `Reihitsu.Analyzer.Test.Clarity.RH3002`)
+- `scripts/test.sh --project analyzer --filter "FullyQualifiedName~Reihitsu.Analyzer.Test.Clarity.RH3002"`: Passed! - Failed: 0, Passed: 449, Skipped: 0, Total: 449
 
 ## Follow-up candidates
 _None._
