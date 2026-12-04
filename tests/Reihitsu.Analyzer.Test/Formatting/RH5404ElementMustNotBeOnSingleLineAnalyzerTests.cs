@@ -3,6 +3,7 @@ using System.Linq;
 using System.Threading.Tasks;
 
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
@@ -115,12 +116,14 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
     /// <summary>
     /// Verifies that fixing a single-line class that holds an empty class followed by a semicolon gives the nested class the
     /// semicolon declaration the formatter writes, with one semicolon, and that the fix writes the document's line break,
-    /// which the file-scoped namespace in front of the class carries
+    /// which the file-scoped namespace in front of the class carries. The nested class is reported as well, since a semicolon
+    /// behind its braces does not change the report
     /// </summary>
     /// <param name="endOfLine">Line break of the source and the expected result</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5404-003")]
+    [Requirement("RH5404-006")]
     [DataRow("\n", DisplayName = "LF")]
     [DataRow("\r\n", DisplayName = "CRLF")]
     public async Task VerifyNestedEmptyTypeFollowedByASemicolonConvergesToSemicolonDeclaration(string endOfLine)
@@ -128,7 +131,7 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
         const string testData = """
                                 namespace N;
 
-                                class {|RH5404:H|} { class I { }; }
+                                class {|RH5404:H|} { class {|RH5404:I|} { }; }
                                 """;
         const string fixedData = """
                                  namespace N;
@@ -139,7 +142,7 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
                                  }
                                  """;
 
-        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+        await VerifyCodeFixOfTypeWithEndOfLine(testData, fixedData, endOfLine, "H");
     }
 
     /// <summary>
@@ -404,22 +407,35 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
     }
 
     /// <summary>
-    /// Verifies that a single-line extension block whose closing brace is followed by a semicolon is not reported, like a
-    /// class, struct, interface, record, record struct, or union
+    /// Verifies the specification example of a single-line extension block whose closing brace is followed by a semicolon: it
+    /// is reported on its keyword like the same block without the semicolon, and the fix lays it out and removes the semicolon
     /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH5404-004")]
-    public async Task VerifySingleLineExtensionBlockFollowedByASemicolonIsNotReported()
+    [Requirement("RH5404-003")]
+    [Requirement("RH5404-006")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifySingleLineExtensionBlockFollowedByASemicolonIsReportedAndFixed(string endOfLine)
     {
         const string testData = """
                                 static class X
                                 {
-                                    extension(int value) { public int Doubled => value * 2; };
+                                    {|RH5404:extension|}(int value) { public int Doubled => value * 2; };
                                 }
                                 """;
+        const string fixedData = """
+                                 static class X
+                                 {
+                                     extension(int value)
+                                     {
+                                         public int Doubled => value * 2;
+                                     }
+                                 }
+                                 """;
 
-        await Verify(testData);
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
     /// <summary>
@@ -718,27 +734,36 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
 
     /// <summary>
     /// Verifies that the fix of a one-line extension block on the header line of a class whose braces stand on different lines
-    /// is offered and, applied once, leaves nothing for the rule to report
+    /// is offered and, applied once, leaves nothing for the rule to report on the block. The class is reported as well, since
+    /// the block shares the line of its opening brace, and keeps that diagnostic until its own fix is applied
     /// </summary>
     /// <param name="endOfLine">Line break of the source</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [Requirement("RH5404-005")]
     [DataRow("\n", DisplayName = "LF")]
     [DataRow("\r\n", DisplayName = "CRLF")]
     public async Task VerifyFixOfAnExtensionBlockOnTheHeaderLineOfItsClassConvergesInOnePass(string endOfLine)
     {
         const string testData = """
-                                static class X { {|RH5404:extension|}(int value) { public int D => value; }
+                                static class {|RH5404:X|} { {|RH5404:extension|}(int value) { public int D => value; }
                                 }
                                 """;
 
         await Verify(ConvertEndOfLine(testData, endOfLine));
 
-        var fixedSource = await ApplyCodeFixAsync(ConvertEndOfLine(RemoveMarkup(testData), endOfLine));
+        var fixedSource = await TryApplyCodeFixAtAsync(ConvertEndOfLine(RemoveMarkup(testData), endOfLine),
+                                                       RH5404ElementMustNotBeOnSingleLineAnalyzer.DiagnosticId,
+                                                       root => root.DescendantNodes()
+                                                                   .OfType<ExtensionBlockDeclarationSyntax>()
+                                                                   .Single()
+                                                                   .Keyword
+                                                                   .GetLocation());
 
+        Assert.IsNotNull(fixedSource, "The fix of the extension block must be offered.");
         Assert.AreNotEqual(ConvertEndOfLine(RemoveMarkup(testData), endOfLine), fixedSource, "The fix must change the document.");
 
-        await Verify(fixedSource);
+        await Verify(fixedSource, Diagnostic(RH5404ElementMustNotBeOnSingleLineAnalyzer.DiagnosticId).WithSpan(1, 14, 1, 15).WithMessage(MessageFormat));
     }
 
     /// <summary>
@@ -1308,12 +1333,14 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
 
     /// <summary>
     /// Verifies the change doc's RH5404 example: fixing a one-line class that holds a class with members and a semicolon behind
-    /// its braces lays out both and removes the nested class's semicolon
+    /// its braces lays out both and removes the nested class's semicolon. The nested class is reported as well, and Fix All
+    /// leaves neither reported
     /// </summary>
     /// <param name="endOfLine">Line break of the source and the expected result</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5404-003")]
+    [Requirement("RH5404-006")]
     [Requirement("FMT-STRUCT-031")]
     [DataRow("\n", DisplayName = "LF")]
     [DataRow("\r\n", DisplayName = "CRLF")]
@@ -1322,7 +1349,7 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
         const string testData = """
                                 namespace N
                                 {
-                                    class {|RH5404:H|} { class I { int _x; }; }
+                                    class {|RH5404:H|} { class {|RH5404:I|} { int _x; }; }
                                 }
                                 """;
         const string fixedData = """
@@ -1338,7 +1365,7 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
                                  }
                                  """;
 
-        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+        await VerifyCodeFixOfTypeWithEndOfLine(testData, fixedData, endOfLine, "H");
     }
 
     /// <summary>
@@ -1525,7 +1552,7 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
     /// <summary>
     /// Verifies the specification example of the other side of the condition: a comment in front of the semicolon of a class
     /// nested inside the reported class does not withhold the fix, which removes that semicolon and leaves the comment behind
-    /// the nested class's closing brace
+    /// the nested class's closing brace. The nested class is reported too, and its own fix is withheld
     /// </summary>
     /// <param name="endOfLine">Line break of the source and the expected result</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -1540,7 +1567,7 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
         const string testData = """
                                 namespace N
                                 {
-                                    class {|RH5404:H|} { class I { int _x; } /* c */; }
+                                    class {|RH5404:H|} { class {|RH5404:I|} { int _x; } /* c */; }
                                 }
                                 """;
         const string fixedData = """
@@ -1556,7 +1583,13 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
                                  }
                                  """;
 
-        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+        await VerifyCodeFixOfTypeWithEndOfLine(testData, fixedData, endOfLine, "H");
+
+        var nestedActions = await GetCodeFixActionsAsync(ConvertEndOfLine(RemoveMarkup(testData), endOfLine),
+                                                         RH5404ElementMustNotBeOnSingleLineAnalyzer.DiagnosticId,
+                                                         root => GetTypeNameLocation(root, "I"));
+
+        Assert.IsEmpty(nestedActions, "No fix must be offered for the nested class with a comment in front of its own semicolon.");
     }
 
     /// <summary>
@@ -1591,7 +1624,1404 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
         await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies the specification example of braces that share their line with the body's code: the first member on the
+    /// opening brace's line, the last member on the closing brace's line, an opening brace on a line of its own with a member
+    /// behind it, enums on either side, and an extension block are reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5404-005")]
+    public async Task VerifySpecificationExampleOfBracesThatShareTheirLineWithTheBodyIsReported()
+    {
+        const string testData = """
+                                class {|RH5404:J|} { int _y; int _z;
+                                }
+
+                                class {|RH5404:K|}
+                                {
+                                    int _y; }
+
+                                class {|RH5404:L|}
+                                { int _y;
+                                }
+
+                                enum {|RH5404:E|} { A, B
+                                }
+
+                                enum {|RH5404:F|}
+                                {
+                                    A, B }
+
+                                static class X
+                                {
+                                    {|RH5404:extension|}(int value) { public int A => value;
+                                    }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies the specification example of the other side: members that share a line with each other, an opening brace on the
+    /// header's line with nothing behind it, an end-of-line comment behind the opening brace, an empty body on two lines, and
+    /// enum members that share a line between braces on lines of their own are not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5404-005")]
+    public async Task VerifySpecificationExampleOfBracesThatShareNoLineWithTheBodyIsNotReported()
+    {
+        const string testData = """
+                                class M
+                                {
+                                    int _a; int _b;
+                                }
+
+                                class N {
+                                    int _a;
+                                }
+
+                                class P { // c
+                                    int _a;
+                                }
+
+                                class Q
+                                {
+                                }
+
+                                enum G
+                                {
+                                    A, B
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies the specification example of the fix of bodies whose braces are on different lines: each declaration is laid
+    /// out as a body written on one line is
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5404-003")]
+    [Requirement("RH5404-005")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifySpecificationExampleOfBracesOnDifferentLinesIsFixed(string endOfLine)
+    {
+        const string testData = """
+                                class {|RH5404:J|} { int _y; int _z;
+                                }
+
+                                class {|RH5404:K|}
+                                {
+                                    int _y; }
+
+                                enum {|RH5404:F|}
+                                {
+                                    A, B }
+                                """;
+        const string fixedData = """
+                                 class J
+                                 {
+                                     int _y;
+                                     int _z;
+                                 }
+
+                                 class K
+                                 {
+                                     int _y;
+                                 }
+
+                                 enum F
+                                 {
+                                     A, B
+                                 }
+                                 """;
+
+        await VerifyEachCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the specification example of a multi-line type whose last member shares the closing brace's line: the fix
+    /// formats the whole declaration, also the members that already stand on lines of their own
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5404-003")]
+    [Requirement("RH5404-005")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifySpecificationExampleOfAMultiLineTypeIsFormattedAsAWhole(string endOfLine)
+    {
+        const string testData = """
+                                class {|RH5404:K|}
+                                {
+                                    int  _a;
+
+
+                                    [System.Obsolete, System.CLSCompliant(false)]
+                                    void M() { var x = 1; }
+
+                                    int P => _a;
+                                    int _y; }
+                                """;
+        const string fixedData = """
+                                 class K
+                                 {
+                                     int _a;
+
+                                     [System.Obsolete]
+                                     [System.CLSCompliant(false)]
+                                     void M()
+                                     {
+                                         var x = 1;
+                                     }
+
+                                     int P => _a;
+                                     int _y;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that an extension block whose first member shares the opening brace's line, while its closing brace stands on a
+    /// line of its own, is reported on its keyword and laid out by the fix
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5404-002")]
+    [Requirement("RH5404-003")]
+    [Requirement("RH5404-005")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyExtensionBlockWhoseFirstMemberSharesTheOpeningBraceLineIsReportedAndFixed(string endOfLine)
+    {
+        const string testData = """
+                                static class X
+                                {
+                                    {|RH5404:extension|}(int value) { public int A => value;
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 static class X
+                                 {
+                                     extension(int value)
+                                     {
+                                         public int A => value;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that an extension block whose last member shares the closing brace's line, while its opening brace stands on a
+    /// line of its own, is reported on its keyword and laid out by the fix
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5404-002")]
+    [Requirement("RH5404-003")]
+    [Requirement("RH5404-005")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyExtensionBlockWhoseLastMemberSharesTheClosingBraceLineIsReportedAndFixed(string endOfLine)
+    {
+        const string testData = """
+                                static class X
+                                {
+                                    {|RH5404:extension|}(int value)
+                                    {
+                                        public int A => value; }
+                                }
+                                """;
+        const string fixedData = """
+                                 static class X
+                                 {
+                                     extension(int value)
+                                     {
+                                         public int A => value;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a class whose opening brace shares its line with an extension block, while its closing brace stands on a
+    /// line of its own, is reported, and that its fix lays out the class and the block inside it
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5404-003")]
+    [Requirement("RH5404-005")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyClassWhoseOpeningBraceSharesItsLineWithAnExtensionBlockIsFixed(string endOfLine)
+    {
+        const string testData = """
+                                static class {|RH5404:X|} { {|RH5404:extension|}(int value) { public int D => value; }
+                                }
+                                """;
+        const string fixedData = """
+                                 static class X
+                                 {
+                                     extension(int value)
+                                     {
+                                         public int D => value;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixOfTypeWithEndOfLine(testData, fixedData, endOfLine, "X");
+    }
+
+    /// <summary>
+    /// Verifies that a declaration whose first member shares the opening brace's line and whose last member shares the closing
+    /// brace's line is reported once, on its name
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5404-002")]
+    [Requirement("RH5404-005")]
+    public async Task VerifyMembersOnBothBraceLinesAreReportedOnce()
+    {
+        const string testData = """
+                                class {|RH5404:B|} { int _a;
+                                    int _b; }
+                                """;
+        const string fixedData = """
+                                 class B
+                                 {
+                                     int _a;
+                                     int _b;
+                                 }
+                                 """;
+
+        await Verify(testData, fixedData);
+    }
+
+    /// <summary>
+    /// Verifies that a struct, an interface, a record with a parameter list, and a record struct whose first member shares the
+    /// opening brace's line are reported and laid out by the fix
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5404-003")]
+    [Requirement("RH5404-005")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyEveryKindWhoseFirstMemberSharesTheOpeningBraceLineIsReportedAndFixed(string endOfLine)
+    {
+        const string testData = """
+                                struct {|RH5404:S|} { int _a;
+                                }
+
+                                interface {|RH5404:I|} { void M();
+                                }
+
+                                record {|RH5404:R|}(int X) { int _y;
+                                }
+
+                                record struct {|RH5404:T|} { int _a;
+                                }
+
+                                enum {|RH5404:E|} { A, B
+                                }
+                                """;
+        const string fixedData = """
+                                 struct S
+                                 {
+                                     int _a;
+                                 }
+
+                                 interface I
+                                 {
+                                     void M();
+                                 }
+
+                                 record R(int X)
+                                 {
+                                     int _y;
+                                 }
+
+                                 record struct T
+                                 {
+                                     int _a;
+                                 }
+
+                                 enum E
+                                 {
+                                     A, B
+                                 }
+                                 """;
+
+        await VerifyEachCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a struct, an interface, a record with a parameter list, and a record struct whose last member shares the
+    /// closing brace's line are reported and laid out by the fix
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5404-003")]
+    [Requirement("RH5404-005")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyEveryKindWhoseLastMemberSharesTheClosingBraceLineIsReportedAndFixed(string endOfLine)
+    {
+        const string testData = """
+                                struct {|RH5404:S|}
+                                {
+                                    int _a; }
+
+                                interface {|RH5404:I|}
+                                {
+                                    void M(); }
+
+                                record {|RH5404:R|}(int X)
+                                {
+                                    int _y; }
+
+                                record struct {|RH5404:T|}
+                                {
+                                    int _a; }
+                                """;
+        const string fixedData = """
+                                 struct S
+                                 {
+                                     int _a;
+                                 }
+
+                                 interface I
+                                 {
+                                     void M();
+                                 }
+
+                                 record R(int X)
+                                 {
+                                     int _y;
+                                 }
+
+                                 record struct T
+                                 {
+                                     int _a;
+                                 }
+                                 """;
+
+        await VerifyEachCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a union whose first member shares the opening brace's line and a union whose last member shares the
+    /// closing brace's line are reported and laid out by the fix
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5404-003")]
+    [Requirement("RH5404-005")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyUnionWhoseMemberSharesABraceLineIsReportedAndFixed(string endOfLine)
+    {
+        const string testCode = """
+                                union {|RH5404:W|}(int, string) { public int X => 1;
+                                }
+
+                                union {|RH5404:Y|}(int, string)
+                                {
+                                    public int X => 1; }
+                                """;
+        const string fixedCode = """
+                                 union W(int, string)
+                                 {
+                                     public int X => 1;
+                                 }
+
+                                 union Y(int, string)
+                                 {
+                                     public int X => 1;
+                                 }
+                                 """;
+
+        var unionSupport = await UnionSupport.GetReferenceAsync();
+
+        await Verify(ConvertEndOfLine(testCode, endOfLine), ConvertEndOfLine(fixedCode, endOfLine), test => test.TestState.AdditionalReferences.Add(unionSupport));
+    }
+
+    /// <summary>
+    /// Verifies that a block comment between the opening brace and a first member on the brace's line does not hide the member:
+    /// the declaration is reported, and the fix keeps the comment behind the opening brace
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5404-003")]
+    [Requirement("RH5404-005")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyBlockCommentInFrontOfAFirstMemberOnTheOpeningBraceLineIsReportedAndFixed(string endOfLine)
+    {
+        const string testData = """
+                                class {|RH5404:P|} { /* c */ int _a;
+                                }
+                                """;
+        const string fixedData = """
+                                 class P
+                                 { /* c */
+                                     int _a;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a documentation comment between the opening brace and a first member on the brace's line does not hide the
+    /// member: the declaration is reported, and the fix keeps the comment in front of the member
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5404-003")]
+    [Requirement("RH5404-005")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyDocumentationCommentInFrontOfAFirstMemberOnTheOpeningBraceLineIsReportedAndFixed(string endOfLine)
+    {
+        const string testData = """
+                                class {|RH5404:P|} { /** c */ int _a;
+                                }
+                                """;
+        const string fixedData = """
+                                 class P
+                                 {
+                                     /** c */ int _a;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a block comment between a last member on the closing brace's line and the closing brace does not hide the
+    /// member: the declaration is reported, and the fix keeps the comment behind the member
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5404-003")]
+    [Requirement("RH5404-005")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyBlockCommentBehindALastMemberOnTheClosingBraceLineIsReportedAndFixed(string endOfLine)
+    {
+        const string testData = """
+                                class {|RH5404:K|}
+                                {
+                                    int _y; /* c */ }
+                                """;
+        const string fixedData = """
+                                 class K
+                                 {
+                                     int _y; /* c */
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a block comment that starts on the opening brace's line and ends on the line of the first member is
+    /// trivia: the first member starts on a later line than the brace, so the declaration is not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5404-005")]
+    public async Task VerifyMultiLineCommentBehindTheOpeningBraceIsNotReported()
+    {
+        const string testData = """
+                                class P { /* a
+                                   b */ int _a;
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that an empty body whose braces are on different lines is not reported, also when a comment stands behind its
+    /// opening brace
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5404-005")]
+    public async Task VerifyEmptyBodyWithACommentBehindTheOpeningBraceIsNotReported()
+    {
+        const string testData = """
+                                class Q { // c
+                                }
+
+                                class R { /* c */
+                                }
+
+                                enum E { /* c */
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that directives between the braces and the members, which always stand on lines of their own, leave a
+    /// declaration whose members share no line with its braces unreported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5404-005")]
+    public async Task VerifyDirectivesBetweenTheBracesAndTheMembersAreNotReported()
+    {
+        const string testData = """
+                                class Q {
+                                #pragma warning disable CS0169
+                                    int _a;
+                                #pragma warning restore CS0169
+                                }
+
+                                class R
+                                {
+                                    int _a;
+                                #if X
+                                    int _b;
+                                #endif
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that a declaration whose first member shares the opening brace's line and whose body holds a directive with
+    /// disabled text is reported, and that the fix keeps the directive and the disabled text
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5404-003")]
+    [Requirement("RH5404-005")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyDirectiveInABodyWhoseFirstMemberSharesTheOpeningBraceLineIsKeptByTheFix(string endOfLine)
+    {
+        const string testData = """
+                                class {|RH5404:Q|} { int _a;
+                                #if X
+                                    int _b;
+                                #endif
+                                }
+                                """;
+        const string fixedData = """
+                                 class Q
+                                 {
+                                     int _a;
+                                 #if X
+                                     int _b;
+                                 #endif
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that an attribute list that starts the first member on the opening brace's line is reported, and that the fix
+    /// gives the attribute list and the member lines of their own
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5404-003")]
+    [Requirement("RH5404-005")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyAttributeListOnTheOpeningBraceLineIsReportedAndFixed(string endOfLine)
+    {
+        const string testData = """
+                                class {|RH5404:A|} { [System.Obsolete] int _a;
+                                }
+                                """;
+        const string fixedData = """
+                                 class A
+                                 {
+                                     [System.Obsolete]
+                                     int _a;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the trailing comma of an enum's last member, on the closing brace's line, is a token in front of the
+    /// closing brace: the enum is reported and laid out by the fix
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5404-003")]
+    [Requirement("RH5404-005")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyEnumTrailingCommaOnTheClosingBraceLineIsReportedAndFixed(string endOfLine)
+    {
+        const string testData = """
+                                enum {|RH5404:F|}
+                                {
+                                    A, B, }
+                                """;
+        const string fixedData = """
+                                 enum F
+                                 {
+                                     A, B
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that in a body of three members only the last one decides on the closing side: a middle member that shares the
+    /// last member's line leaves the declaration unreported, and so does a first member that shares the second member's line
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5404-005")]
+    public async Task VerifyMembersSharingALineAwayFromTheBracesInABodyOfThreeAreNotReported()
+    {
+        const string testData = """
+                                class K
+                                {
+                                    int _a;
+                                    int _b; int _c;
+                                }
+
+                                class J
+                                {
+                                    int _a; int _b;
+                                    int _c;
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that in a body of three members the last member on the closing brace's line, and the first member on the
+    /// opening brace's line, are reported, and that the fix gives every member a line of its own
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5404-003")]
+    [Requirement("RH5404-005")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyFirstOrLastOfThreeMembersOnABraceLineIsReportedAndFixed(string endOfLine)
+    {
+        const string testData = """
+                                class {|RH5404:K|}
+                                {
+                                    int _a; int _b;
+                                    int _c; }
+
+                                class {|RH5404:J|} { int _a;
+                                    int _b; int _c;
+                                }
+                                """;
+        const string fixedData = """
+                                 class K
+                                 {
+                                     int _a;
+                                     int _b;
+                                     int _c;
+                                 }
+
+                                 class J
+                                 {
+                                     int _a;
+                                     int _b;
+                                     int _c;
+                                 }
+                                 """;
+
+        await VerifyEachCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a class is reported when only the closing brace of a nested type shares the class's closing brace line,
+    /// while the nested type, empty with its braces on different lines, is not, and that the fix lays out both
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5404-003")]
+    [Requirement("RH5404-005")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyNestedTypeClosingOnTheClosingBraceLineOfItsContainerIsReportedAndFixed(string endOfLine)
+    {
+        const string testData = """
+                                class {|RH5404:O|}
+                                {
+                                    class I
+                                    {
+                                    } }
+                                """;
+        const string fixedData = """
+                                 class O
+                                 {
+                                     class I;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a class is reported when only the header of a nested type shares the class's opening brace line, while the
+    /// nested type, laid out, is not, and that the fix lays out the class
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5404-003")]
+    [Requirement("RH5404-005")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyNestedTypeStartingOnTheOpeningBraceLineOfItsContainerIsReportedAndFixed(string endOfLine)
+    {
+        const string testData = """
+                                class {|RH5404:O|} { class I
+                                    {
+                                        int _a;
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class O
+                                 {
+                                     class I
+                                     {
+                                         int _a;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a nested type and its container that both share their closing brace line with the body's code are both
+    /// reported, that the container's fix lays out both, and that Fix All leaves neither reported
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5404-003")]
+    [Requirement("RH5404-005")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyNestedTypeAndItsContainerOnOneClosingLineAreBothReportedAndFixed(string endOfLine)
+    {
+        const string testData = """
+                                class {|RH5404:O|}
+                                {
+                                    class {|RH5404:I|}
+                                    {
+                                        int _a; } }
+                                """;
+        const string fixedData = """
+                                 class O
+                                 {
+                                     class I
+                                     {
+                                         int _a;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixOfTypeWithEndOfLine(testData, fixedData, endOfLine, "O");
+    }
+
+    /// <summary>
+    /// Verifies the specification example of declarations with a semicolon behind their closing brace: a class with members, an
+    /// empty class, a class whose first member shares the opening brace's line, and an extension block are reported as they are
+    /// without the semicolon, and declarations whose semicolon stands in place of a body are not
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5404-006")]
+    public async Task VerifySpecificationExampleOfASemicolonBehindTheClosingBraceIsReported()
+    {
+        const string testData = """
+                                class {|RH5404:C|} { int _x; };
+
+                                class {|RH5404:D|} { };
+
+                                class {|RH5404:G|} { int _x;
+                                };
+
+                                static class X
+                                {
+                                    {|RH5404:extension|}(int value) { public int Doubled => value * 2; };
+                                }
+
+                                class E;
+
+                                record struct P(int X);
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies the specification example of the fix of declarations with a semicolon behind their closing brace: the class
+    /// with a member is laid out without the semicolon, and the empty class becomes a semicolon declaration
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5404-003")]
+    [Requirement("RH5404-006")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifySpecificationExampleOfASemicolonBehindTheClosingBraceIsFixed(string endOfLine)
+    {
+        const string testData = """
+                                class {|RH5404:C|} { int _x; };
+
+                                class {|RH5404:D|} { };
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     int _x;
+                                 }
+
+                                 class D;
+                                 """;
+
+        await VerifyEachCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a struct, an interface, a record, and a record struct with members and a semicolon behind their closing
+    /// brace are reported, and that the fix lays them out and removes the semicolon
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5404-003")]
+    [Requirement("RH5404-006")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyEveryKindWithMembersAndASemicolonBehindItsBracesIsReportedAndFixed(string endOfLine)
+    {
+        const string testData = """
+                                struct {|RH5404:S|} { int _x; };
+
+                                interface {|RH5404:I|} { void M(); };
+
+                                record {|RH5404:R|} { int _x; };
+
+                                record struct {|RH5404:T|} { int _x; };
+                                """;
+        const string fixedData = """
+                                 struct S
+                                 {
+                                     int _x;
+                                 }
+
+                                 interface I
+                                 {
+                                     void M();
+                                 }
+
+                                 record R
+                                 {
+                                     int _x;
+                                 }
+
+                                 record struct T
+                                 {
+                                     int _x;
+                                 }
+                                 """;
+
+        await VerifyEachCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that an empty struct, interface, record, record with a parameter list, and record struct with a semicolon behind
+    /// their closing brace are reported, and that the fix gives each the semicolon declaration with exactly one semicolon
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5404-003")]
+    [Requirement("RH5404-006")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyEveryEmptyKindWithASemicolonBehindItsBracesIsReportedAndFixed(string endOfLine)
+    {
+        const string testData = """
+                                struct {|RH5404:S|} { };
+
+                                interface {|RH5404:I|} { };
+
+                                record {|RH5404:R|} { };
+
+                                record {|RH5404:P|}(int X) { };
+
+                                record struct {|RH5404:T|} { };
+                                """;
+        const string fixedData = """
+                                 struct S;
+
+                                 interface I;
+
+                                 record R;
+
+                                 record P(int X);
+
+                                 record struct T;
+                                 """;
+
+        await VerifyEachCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a union with members and an empty union, each with a semicolon behind its closing brace, are reported, and
+    /// that the fix lays out the first and gives the second the semicolon declaration
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5404-003")]
+    [Requirement("RH5404-006")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyUnionWithASemicolonBehindItsBracesIsReportedAndFixed(string endOfLine)
+    {
+        const string testCode = """
+                                union {|RH5404:U|}(int, string) { public int X => 1; };
+
+                                union {|RH5404:V|}(int, string) { };
+                                """;
+        const string fixedCode = """
+                                 union U(int, string)
+                                 {
+                                     public int X => 1;
+                                 }
+
+                                 union V(int, string);
+                                 """;
+
+        var unionSupport = await UnionSupport.GetReferenceAsync();
+
+        await Verify(ConvertEndOfLine(testCode, endOfLine), ConvertEndOfLine(fixedCode, endOfLine), test => test.TestState.AdditionalReferences.Add(unionSupport));
+    }
+
+    /// <summary>
+    /// Verifies that an empty extension block with a semicolon behind its closing brace is reported on its keyword, and that the
+    /// fix gives it its braces on two lines without the semicolon
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5404-003")]
+    [Requirement("RH5404-006")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyEmptyExtensionBlockWithASemicolonBehindItsBracesIsReportedAndFixed(string endOfLine)
+    {
+        const string testData = """
+                                static class X
+                                {
+                                    {|RH5404:extension|}(long value) { };
+                                }
+                                """;
+        const string fixedData = """
+                                 static class X
+                                 {
+                                     extension(long value)
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a class whose member shares a brace line, with its braces on different lines and a semicolon behind its
+    /// closing brace, is reported once on either side, and that the fix lays it out without the semicolon
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5404-003")]
+    [Requirement("RH5404-005")]
+    [Requirement("RH5404-006")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyMemberOnABraceLineWithASemicolonBehindTheClosingBraceIsReportedAndFixed(string endOfLine)
+    {
+        const string testData = """
+                                class {|RH5404:G|} { int _x;
+                                };
+
+                                class {|RH5404:H|}
+                                {
+                                    int _x; };
+                                """;
+        const string fixedData = """
+                                 class G
+                                 {
+                                     int _x;
+                                 }
+
+                                 class H
+                                 {
+                                     int _x;
+                                 }
+                                 """;
+
+        await VerifyEachCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a semicolon behind a closing brace does not report a declaration that is not reported without it: members
+    /// between braces on lines of their own, with the semicolon on the brace's line or on a line of its own, and an empty body
+    /// on two lines
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5404-006")]
+    public async Task VerifyBracesOnTheirOwnLinesWithASemicolonBehindTheClosingBraceAreNotReported()
+    {
+        const string testData = """
+                                class S
+                                {
+                                    int _x;
+                                };
+
+                                class T
+                                {
+                                    int _x;
+                                }
+                                ;
+
+                                class Q
+                                {
+                                };
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that a generic class with a constraint clause and a semicolon in place of its body has no brace body and is not
+    /// reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5404-006")]
+    public async Task VerifyGenericClassWithAConstraintAndASemicolonBodyIsNotReported()
+    {
+        const string testData = """
+                                class C<T>
+                                    where T : class;
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that an empty class with a semicolon behind its braces is reported below C# 12 as well, and that the fix, which
+    /// has no semicolon declaration there, gives it its braces on two lines, which the rule no longer reports
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5404-006")]
+    public async Task VerifyEmptyClassWithASemicolonBehindItsBracesIsFixedBelowCSharp12()
+    {
+        const string testData = """
+                                class {|RH5404:D|} { };
+                                """;
+        const string fixedData = """
+                                 class D
+                                 {
+                                 }
+                                 """;
+
+        await Verify(testData, fixedData, test => test.SolutionTransforms.Add(CreateLanguageVersionTransform(LanguageVersion.CSharp11)));
+    }
+
+    /// <summary>
+    /// Verifies the specification example of a class and an extension block with a block comment between the closing brace and
+    /// the semicolon: both are reported, and no code fix is offered
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5404-004")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifySpecificationExampleOfACommentInFrontOfTheSemicolonOfAClassAndAnExtensionBlockIsReportedWithoutCodeFix(string endOfLine)
+    {
+        const string testData = """
+                                class {|RH5404:C|} { int _x; } /* c */;
+
+                                static class X
+                                {
+                                    {|RH5404:extension|}(int value) { public int Doubled => value * 2; } /* c */;
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that an end-of-line comment behind the closing brace of a class, with the semicolon on the next line, withholds
+    /// the fix: the class is reported, and no code fix is offered
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5404-004")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyEndOfLineCommentBehindTheClosingBraceOfAClassIsReportedWithoutCodeFix(string endOfLine)
+    {
+        const string testData = """
+                                class {|RH5404:C|} { int _x; } // c
+                                ;
+                                """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that a comment on a line of its own in front of the semicolon of a class withholds the fix: the class is
+    /// reported, and no code fix is offered
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5404-004")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyOwnLineCommentInFrontOfTheSemicolonOfAClassIsReportedWithoutCodeFix(string endOfLine)
+    {
+        const string testData = """
+                                class {|RH5404:C|} { int _x; }
+                                // c
+                                ;
+                                """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that a documentation comment between the closing brace of a class and its semicolon withholds the fix: the class
+    /// is reported, and no code fix is offered
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5404-004")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyDocumentationCommentInFrontOfTheSemicolonOfAClassIsReportedWithoutCodeFix(string endOfLine)
+    {
+        const string testData = """
+                                class {|RH5404:C|} { int _x; } /** c */;
+                                """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that a conditional directive with disabled text between the closing brace of a class and its semicolon withholds
+    /// the fix: the class is reported, and no code fix is offered
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5404-004")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyConditionalDirectiveInFrontOfTheSemicolonOfAClassIsReportedWithoutCodeFix(string endOfLine)
+    {
+        const string testData = """
+                                class {|RH5404:C|} { int _x; }
+                                #if X
+                                int _y;
+                                #endif
+                                ;
+                                """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that a pragma directive between the closing brace of a class and its semicolon withholds the fix: the class is
+    /// reported, and no code fix is offered
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5404-004")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyPragmaDirectiveInFrontOfTheSemicolonOfAClassIsReportedWithoutCodeFix(string endOfLine)
+    {
+        const string testData = """
+                                class {|RH5404:C|} { int _x; }
+                                #pragma warning disable CS0169
+                                ;
+                                """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that a comment behind the semicolon of a class does not withhold the fix, which lays the class out, removes the
+    /// semicolon, and leaves the comment behind the closing brace
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5404-003")]
+    [Requirement("RH5404-004")]
+    [Requirement("RH5404-006")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyCommentBehindTheSemicolonOfAClassIsFixed(string endOfLine)
+    {
+        const string testData = """
+                                class {|RH5404:C|} { int _x; }; // note
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     int _x;
+                                 } // note
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a comment above the declaration behind the semicolon of a class does not withhold the fix, which removes the
+    /// semicolon and leaves the comment and the next declaration where they are
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5404-003")]
+    [Requirement("RH5404-006")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyCommentAboveTheNextDeclarationKeepsItsPlaceWhenTheSemicolonOfAClassIsRemoved(string endOfLine)
+    {
+        const string testData = """
+                                class {|RH5404:C|} { int _x; };
+                                // next
+                                class D
+                                {
+                                    int _y;
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     int _x;
+                                 }
+                                 // next
+                                 class D
+                                 {
+                                     int _y;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
     #endregion // Tests
+
+    #region Methods
+
+    /// <summary>
+    /// Gets the location of the name of the type declared with the given name
+    /// </summary>
+    /// <param name="root">Syntax root</param>
+    /// <param name="name">Name of the type</param>
+    /// <returns>The location of the type's name</returns>
+    private static Location GetTypeNameLocation(SyntaxNode root, string name)
+    {
+        return root.DescendantNodes()
+                   .OfType<BaseTypeDeclarationSyntax>()
+                   .Single(declaration => declaration.Identifier.ValueText == name)
+                   .Identifier
+                   .GetLocation();
+    }
+
+    /// <summary>
+    /// Verifies the diagnostics marked in the source and the result of the code fix with every line break of both texts written
+    /// as <paramref name="endOfLine"/>, and asserts that the fix of the type with the given name, applied once to the source
+    /// without markup, returns exactly the expected text, line endings included. Used where the source marks a nested
+    /// declaration as well, so the first diagnostic does not name the declaration whose fix is checked
+    /// </summary>
+    /// <param name="source">The source text with markup for every expected diagnostic</param>
+    /// <param name="fixedSource">The expected fixed source text, without markup</param>
+    /// <param name="endOfLine">Line break of both texts</param>
+    /// <param name="typeName">Name of the type whose fix is applied</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifyCodeFixOfTypeWithEndOfLine(string source, string fixedSource, string endOfLine, string typeName)
+    {
+        var sourceWithEndOfLine = ConvertEndOfLine(source, endOfLine);
+        var fixedSourceWithEndOfLine = ConvertEndOfLine(fixedSource, endOfLine);
+
+        await Verify(sourceWithEndOfLine, fixedSourceWithEndOfLine);
+
+        var fixedByType = await TryApplyCodeFixAtAsync(RemoveMarkup(sourceWithEndOfLine),
+                                                       RH5404ElementMustNotBeOnSingleLineAnalyzer.DiagnosticId,
+                                                       root => GetTypeNameLocation(root, typeName));
+
+        Assert.AreEqual(fixedSourceWithEndOfLine, fixedByType);
+    }
+
+    #endregion // Methods
 
     #region BatchCodeFixTestsBase
 
