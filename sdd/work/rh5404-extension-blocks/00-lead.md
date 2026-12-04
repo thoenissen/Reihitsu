@@ -8,7 +8,8 @@
 
 ## Maintainer answers
 
-(none yet)
+- Q1 (RH5404 braces on different lines): A — report when a member shares a line with either brace; applies to enums and extension blocks; M (two members between own-line braces) and N (opening brace on header line) stay unreported.
+- Q2 (semicolon behind closing brace): A — report like the same type without `;`, every kind incl. extension blocks and empty bodies; fix writes formatter output without `;`; withheld when a comment/directive/disabled text stands between `}` and `;`.
 
 ## Decisions taken
 
@@ -22,4 +23,4 @@
 
 ## Open worklist / next step
 
-Spec author handed over `shape question` (01-spec-author.md). Questions 1 (RH5404 braces on different lines) and 2 (semicolon behind braces) asked as the first batch; waiting for answers, then continue spec author.
+Spec author handed over `shape question` (01-spec-author.md). Answers recorded (1A, 2A). Continue spec author for the full draft, then skeptic.
