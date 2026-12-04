@@ -36,39 +36,65 @@ internal static class RH3002OperatorSpanUtilities
         var opener = GetInnermostOpeningBracket(operatorToken, holder, out var bracketOwner);
         var latestJoiningGreaterThan = -1;
         var earliestLessThan = int.MaxValue;
-        var pending = new Stack<SyntaxNode>();
 
-        PushNodesOfSpan(pending, bracketOwner, opener);
-
-        while (pending.Count > 0)
+        foreach (var binaryExpression in GetRelationalOperatorsOfSpan(bracketOwner, opener))
         {
-            var node = pending.Pop();
+            var position = binaryExpression.OperatorToken.SpanStart;
 
-            if (node is StatementSyntax or MemberDeclarationSyntax or AccessorDeclarationSyntax or AttributeSyntax)
+            if (binaryExpression.IsKind(SyntaxKind.LessThanExpression))
+            {
+                earliestLessThan = Math.Min(earliestLessThan, position);
+            }
+            else if (IsFollowedByJoiningToken(binaryExpression))
+            {
+                latestJoiningGreaterThan = Math.Max(latestJoiningGreaterThan, position);
+            }
+        }
+
+        return (latestJoiningGreaterThan, earliestLessThan);
+    }
+
+    /// <summary>
+    /// Determine whether the opening parenthesis of a parenthesized expression stands between a <c>&lt;</c> and a later
+    /// <c>&gt;</c> of one span that is followed by a joining token, wherever the parentheses stand there: at the operators'
+    /// level, or inside another construct between them, such as a tuple, an argument list, or a block-bodied lambda. Every
+    /// span whose bracket pair or holder stands around the parentheses is looked at. A <c>&lt;</c> in front of the opening
+    /// parenthesis of an enclosing parenthesized expression does not count, because that outer pair then stands between the
+    /// same operators and shields the inner one from them. A pair in the condition of a preprocessor directive does not
+    /// stand between operators of code.
+    /// </summary>
+    /// <param name="parenthesizedExpression">Parenthesized expression</param>
+    /// <returns><see langword="true"/> if the parentheses stand between such operators</returns>
+    internal static bool StandsBetweenJoiningOperators(ParenthesizedExpressionSyntax parenthesizedExpression)
+    {
+        if (parenthesizedExpression.IsPartOfStructuredTrivia())
+        {
+            return false;
+        }
+
+        var position = parenthesizedExpression.OpenParenToken.SpanStart;
+
+        // The innermost enclosing pair has the latest opening parenthesis of all enclosing pairs, so only a < behind it
+        // stands between operators that no enclosing pair stands between as well
+        var enclosingOpener = parenthesizedExpression.Parent?.FirstAncestorOrSelf<ParenthesizedExpressionSyntax>(ascendOutOfTrivia: false)?.OpenParenToken.SpanStart ?? -1;
+
+        foreach (var node in parenthesizedExpression.Ancestors(ascendOutOfTrivia: false))
+        {
+            if (node is ParenthesizedExpressionSyntax)
             {
                 continue;
             }
 
-            if (node is BinaryExpressionSyntax binaryExpression)
+            var opener = GetEnclosingOpeningBracket(node, position);
+
+            if ((opener != default || IsSpanHolder(node) || node.Parent == null)
+                && HasJoiningOperatorsAround(node, opener, enclosingOpener, position))
             {
-                var position = binaryExpression.OperatorToken.SpanStart;
-
-                if (binaryExpression.IsKind(SyntaxKind.LessThanExpression))
-                {
-                    earliestLessThan = Math.Min(earliestLessThan, position);
-                }
-                else if (binaryExpression.IsKind(SyntaxKind.GreaterThanExpression)
-                         && IsFollowedByJoiningToken(binaryExpression))
-                {
-                    latestJoiningGreaterThan = Math.Max(latestJoiningGreaterThan, position);
-                }
+                return true;
             }
-
-            // The parentheses of a parenthesized expression are not a bracket pair of their own
-            PushNodesOfSpan(pending, node, node is ParenthesizedExpressionSyntax ? null : default(SyntaxToken));
         }
 
-        return (latestJoiningGreaterThan, earliestLessThan);
+        return false;
     }
 
     /// <summary>
@@ -84,6 +110,81 @@ internal static class RH3002OperatorSpanUtilities
                                                                     or SyntaxKind.OpenBracketToken
                                                                     or SyntaxKind.AmpersandToken
                                                                     or SyntaxKind.CaretToken;
+    }
+
+    /// <summary>
+    /// Determine whether a span holds a <c>&lt;</c> in front of a position, behind the opening parenthesis of the innermost
+    /// parenthesized expression around it, and a <c>&gt;</c> behind the position that is followed by a joining token
+    /// </summary>
+    /// <param name="bracketOwner">The node that owns the bracket pair of the span, or its holder</param>
+    /// <param name="opener">The opening token of the pair, or <see langword="default"/> when the span is the holder's own</param>
+    /// <param name="enclosingOpener">Position of the opening parenthesis of the innermost enclosing parenthesized expression, or -1</param>
+    /// <param name="position">Position</param>
+    /// <returns><see langword="true"/> if such operators stand around the position</returns>
+    private static bool HasJoiningOperatorsAround(SyntaxNode bracketOwner, SyntaxToken opener, int enclosingOpener, int position)
+    {
+        var hasLessThan = false;
+        var hasGreaterThan = false;
+
+        foreach (var binaryExpression in GetRelationalOperatorsOfSpan(bracketOwner, opener))
+        {
+            var operatorPosition = binaryExpression.OperatorToken.SpanStart;
+
+            if (binaryExpression.IsKind(SyntaxKind.LessThanExpression))
+            {
+                hasLessThan |= operatorPosition > enclosingOpener && operatorPosition < position;
+            }
+            else
+            {
+                hasGreaterThan |= operatorPosition > position && IsFollowedByJoiningToken(binaryExpression);
+            }
+        }
+
+        return hasLessThan && hasGreaterThan;
+    }
+
+    /// <summary>
+    /// Determine whether a node holds a span of its own: a statement, member or accessor declaration, or attribute
+    /// </summary>
+    /// <param name="node">Node</param>
+    /// <returns><see langword="true"/> if the node is a span holder</returns>
+    private static bool IsSpanHolder(SyntaxNode node)
+    {
+        return node is StatementSyntax or MemberDeclarationSyntax or AccessorDeclarationSyntax or AttributeSyntax;
+    }
+
+    /// <summary>
+    /// Get the <c>&lt;</c> and <c>&gt;</c> binary expressions of one span: the nodes inside the node that owns the bracket
+    /// pair, or inside the holder, are visited once; a subtree that holds another holder, or that stands inside another
+    /// pair of brackets, is skipped, because its operators are of another span
+    /// </summary>
+    /// <param name="bracketOwner">The node that owns the bracket pair, or the holder when no pair within it stands around the span</param>
+    /// <param name="opener">The opening token of the pair, or <see langword="default"/> when no pair within the holder stands around the span</param>
+    /// <returns>The binary expressions</returns>
+    private static IEnumerable<BinaryExpressionSyntax> GetRelationalOperatorsOfSpan(SyntaxNode bracketOwner, SyntaxToken opener)
+    {
+        var pending = new Stack<SyntaxNode>();
+
+        PushNodesOfSpan(pending, bracketOwner, opener);
+
+        while (pending.Count > 0)
+        {
+            var node = pending.Pop();
+
+            if (IsSpanHolder(node))
+            {
+                continue;
+            }
+
+            if (node is BinaryExpressionSyntax binaryExpression
+                && binaryExpression.Kind() is SyntaxKind.LessThanExpression or SyntaxKind.GreaterThanExpression)
+            {
+                yield return binaryExpression;
+            }
+
+            // The parentheses of a parenthesized expression are not a bracket pair of their own
+            PushNodesOfSpan(pending, node, node is ParenthesizedExpressionSyntax ? null : default(SyntaxToken));
+        }
     }
 
     /// <summary>
@@ -133,7 +234,7 @@ internal static class RH3002OperatorSpanUtilities
         {
             holder = node;
 
-            if (node is StatementSyntax or MemberDeclarationSyntax or AccessorDeclarationSyntax or AttributeSyntax)
+            if (IsSpanHolder(node))
             {
                 break;
             }

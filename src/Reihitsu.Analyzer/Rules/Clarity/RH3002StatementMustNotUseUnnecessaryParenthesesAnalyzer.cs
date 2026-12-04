@@ -617,14 +617,15 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer : Diagnosti
         // Parentheses stay whenever the parser would read the code around them differently once they are gone: as a cast,
         // as a local declaration, as a member initializer, or as a generic name. These checks apply to every parent,
         // because the reading depends on the tokens before and after the parentheses rather than on the parent alone.
-        // Operands around a < and a later > stay as well, because removing several of them together, as Fix All does,
-        // could join the two operators into a type argument list even when each pair can go alone
+        // Operands around a < and a later >, and pairs between them, stay as well, because removing several of them
+        // together, as Fix All does, could join the two operators into a type argument list even when each pair can go alone
         if (WouldLeaveCast(parenthesizedExpression)
             || WouldStartDeclaration(parenthesizedExpression, decisions)
             || WouldStartMemberInitializer(parenthesizedExpression, decisions)
             || RH3002TypeArgumentListUtilities.WouldDetachTypeArgumentList(parenthesizedExpression, decisions)
             || RH3002TypeArgumentListUtilities.WouldJoinTypeArgumentListAcrossArguments(parenthesizedExpression)
-            || RH3002TypeArgumentListUtilities.WouldJoinTypeArgumentListAcrossOperands(parenthesizedExpression))
+            || RH3002TypeArgumentListUtilities.WouldJoinTypeArgumentListAcrossOperands(parenthesizedExpression)
+            || RH3002OperatorSpanUtilities.StandsBetweenJoiningOperators(parenthesizedExpression))
         {
             return false;
         }
