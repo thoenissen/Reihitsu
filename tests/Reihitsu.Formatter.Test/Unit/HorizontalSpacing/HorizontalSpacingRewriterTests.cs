@@ -666,11 +666,8 @@ public class HorizontalSpacingRewriterTests
         const string input = """
                              class C
                              {
-                                 int M()
-                                 {
-                                     return 1 /// stray
-                                         ;
-                                 }
+                                 int M => 1 /// stray
+                                     ;
                              }
                              """;
 
@@ -756,19 +753,13 @@ public class HorizontalSpacingRewriterTests
         const string input = """
                              class C
                              {
-                                 int M()
-                                 {
-                                     return 1 /** a */ ;
-                                 }
+                                 int M => 1 /** a */ ;
                              }
                              """;
         const string expected = """
                                 class C
                                 {
-                                    int M()
-                                    {
-                                        return 1 /** a */;
-                                    }
+                                    int M => 1 /** a */;
                                 }
                                 """;
 

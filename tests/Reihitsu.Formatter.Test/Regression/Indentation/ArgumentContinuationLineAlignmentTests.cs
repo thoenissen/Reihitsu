@@ -92,8 +92,8 @@ public class ArgumentContinuationLineAlignmentTests : FormatterTestsBase
                              {
                                  internal void M()
                                  {
-                                     var pair = (- // keep
-                                     1, 2);
+                                     var pair = (( // keep
+                                     1), 2);
                                  }
                              }
                              """;
@@ -105,8 +105,8 @@ public class ArgumentContinuationLineAlignmentTests : FormatterTestsBase
                                 {
                                     internal void M()
                                     {
-                                        var pair = (- // keep
-                                                    1, 2);
+                                        var pair = (( // keep
+                                                    1), 2);
                                     }
                                 }
                                 """;
@@ -232,8 +232,8 @@ public class ArgumentContinuationLineAlignmentTests : FormatterTestsBase
                              {
                                  internal void M()
                                  {
-                                     var value = values[^ // keep
-                                     1];
+                                     var value = values[( // keep
+                                     1)];
                                  }
                              }
                              """;
@@ -245,8 +245,8 @@ public class ArgumentContinuationLineAlignmentTests : FormatterTestsBase
                                 {
                                     internal void M()
                                     {
-                                        var value = values[^ // keep
-                                                           1];
+                                        var value = values[( // keep
+                                                           1)];
                                     }
                                 }
                                 """;
@@ -349,8 +349,8 @@ public class ArgumentContinuationLineAlignmentTests : FormatterTestsBase
 
                              internal class Example
                              {
-                                 private System.Collections.Generic.List<System. // keep
-                                 Int32> Values => null;
+                                 private System.Collections.Generic.List<System.Collections.Generic.List< // keep
+                                 int>> Values => null;
                              }
                              """;
 
@@ -359,8 +359,8 @@ public class ArgumentContinuationLineAlignmentTests : FormatterTestsBase
 
                                 internal class Example
                                 {
-                                    private System.Collections.Generic.List<System. // keep
-                                                                            Int32> Values => null;
+                                    private System.Collections.Generic.List<System.Collections.Generic.List< // keep
+                                                                            int>> Values => null;
                                 }
                                 """;
 

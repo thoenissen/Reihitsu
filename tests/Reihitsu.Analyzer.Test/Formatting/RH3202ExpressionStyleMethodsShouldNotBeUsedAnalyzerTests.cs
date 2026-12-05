@@ -2766,6 +2766,30 @@ public class RH3202ExpressionStyleMethodsShouldNotBeUsedAnalyzerTests : BatchCod
     }
 
     /// <summary>
+    /// Verifies the specification example: a comment between the expression and the semicolon withholds the fix, because the
+    /// formatter refuses the member it would format, while the diagnostic stays
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-BODY-001")]
+    [Requirement("SHARED-FIX-010")]
+    [Requirement("FMT-UNSUP-017")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifySpecExampleNoFixIsOfferedForACommentInFrontOfTheSemicolon(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  int M() {|RH3202:=> 1|} /* c */;
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
+    }
+
+    /// <summary>
     /// Verifies the diagnostics marked in the source and the fix result under LF and under CRLF
     /// </summary>
     /// <param name="testCode">The source with markup and LF line endings</param>

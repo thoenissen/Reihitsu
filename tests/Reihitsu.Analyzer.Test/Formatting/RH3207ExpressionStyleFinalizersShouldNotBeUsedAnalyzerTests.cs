@@ -293,41 +293,29 @@ public class RH3207ExpressionStyleFinalizersShouldNotBeUsedAnalyzerTests : Batch
     }
 
     /// <summary>
-    /// Verifies the fix converts a finalizer whose expression stands on the line after the arrow and keeps a comment
-    /// between the expression and the semicolon
+    /// Verifies that a comment between the expression and the semicolon of a finalizer whose expression stands on the line after
+    /// the arrow withholds the fix, because the formatter refuses the finalizer it would format, while the diagnostic stays
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("SHARED-BODY-003")]
-    public async Task FixKeepsACommentBetweenTheExpressionAndTheSemicolon()
+    [Requirement("SHARED-BODY-001")]
+    [Requirement("SHARED-FIX-010")]
+    [Requirement("FMT-UNSUP-017")]
+    public async Task VerifyNoFixIsOfferedForACommentBetweenTheExpressionAndTheSemicolon()
     {
-        const string testData = """
-                                class C
-                                {
-                                    ~C() {|RH3207:=>
-                                        Release()|} /* why */;
+        const string source = """
+                              class C
+                              {
+                                  ~C() {|RH3207:=>
+                                      Release()|} /* why */;
 
-                                    private void Release()
-                                    {
-                                    }
-                                }
-                                """;
-
-        const string resultData = """
-                                  class C
+                                  private void Release()
                                   {
-                                      ~C()
-                                      {
-                                          Release() /* why */;
-                                      }
-
-                                      private void Release()
-                                      {
-                                      }
                                   }
-                                  """;
+                              }
+                              """;
 
-        await Verify(testData, resultData);
+        await VerifyNoCodeFixIsOffered(source);
     }
 
     /// <summary>

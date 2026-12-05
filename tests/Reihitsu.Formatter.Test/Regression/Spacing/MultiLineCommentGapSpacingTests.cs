@@ -15,13 +15,12 @@ public class MultiLineCommentGapSpacingTests : FormatterTestsBase
     #region Tests
 
     /// <summary>
-    /// Verifies that the space behind a multi-line comment in front of the name behind the dot of a qualified parameter
-    /// type is removed, as it is behind a single-line comment
+    /// Verifies that a multi-line comment, and a delimited comment on one line, behind the dot of a qualified parameter type
+    /// refuse the input; the first one is reported
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-SPACE-001")]
-    [Requirement("FMT-SPACE-013")]
-    public void SpaceBehindMultiLineCommentAfterQualifiedNameDotIsRemovedAsBehindSingleLineComment()
+    [Requirement("FMT-UNSUP-017")]
+    public void MultiLineCommentBehindTheDotOfAQualifiedParameterTypeIsUnsupported()
     {
         // Arrange
         const string input = """
@@ -37,32 +36,18 @@ public class MultiLineCommentGapSpacingTests : FormatterTestsBase
                                  }
                              }
                              """;
-        const string expected = """
-                                class C
-                                {
-                                    void M(System. /* a
-                                        b */IDisposable x)
-                                    {
-                                    }
-
-                                    void N(System. /* a b */IDisposable x)
-                                    {
-                                    }
-                                }
-                                """;
 
         // Act & Assert
-        AssertRuleResult(input, expected);
+        AssertUnsupportedFor(NameSeparatorCommentReason, input, "/* a\n        b */");
     }
 
     /// <summary>
-    /// Verifies that the space behind a multi-line comment in front of the name behind the dot of a qualified constraint
-    /// is removed, as it is behind a single-line comment
+    /// Verifies that a multi-line comment, and a delimited comment on one line, behind the dot of a qualified constraint refuse
+    /// the input; the first one is reported
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-SPACE-001")]
-    [Requirement("FMT-SPACE-013")]
-    public void SpaceBehindMultiLineCommentInConstraintClauseIsRemovedAsBehindSingleLineComment()
+    [Requirement("FMT-UNSUP-017")]
+    public void MultiLineCommentBehindTheDotOfAQualifiedConstraintIsUnsupported()
     {
         // Arrange
         const string input = """
@@ -79,23 +64,9 @@ public class MultiLineCommentGapSpacingTests : FormatterTestsBase
                                  private T _value;
                              }
                              """;
-        const string expected = """
-                                class D<T>
-                                    where T : System. /* a
-                                        b */IDisposable
-                                {
-                                    private T _value;
-                                }
-
-                                class E<T>
-                                    where T : System. /* a b */IDisposable
-                                {
-                                    private T _value;
-                                }
-                                """;
 
         // Act & Assert
-        AssertRuleResult(input, expected);
+        AssertUnsupportedFor(NameSeparatorCommentReason, input, "/* a\n        b */");
     }
 
     /// <summary>

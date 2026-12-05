@@ -800,10 +800,12 @@ public class ThrowOperandPrecedenceExpressionBodyTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a block comment trailing the operand follows the closing parenthesis
+    /// Verifies that a block comment trailing the operand of a getter's throw statement, in front of its semicolon, refuses the
+    /// input
     /// </summary>
     [TestMethod]
-    public void BlockCommentBeforeSemicolonFollowsClosingParenthesis()
+    [Requirement("FMT-UNSUP-017")]
+    public void BlockCommentBeforeTheSemicolonOfTheThrowIsUnsupported()
     {
         // Arrange
         const string input = """
@@ -817,25 +819,18 @@ public class ThrowOperandPrecedenceExpressionBodyTests : FormatterTestsBase
                                  }
                              }
                              """;
-        const string expected = """
-                                public class Test
-                                {
-                                    private bool _condition;
-
-                                    public int X => throw (_condition ? new System.Exception() : new System.InvalidOperationException()) /* Comment */;
-                                }
-                                """;
 
         // Act & Assert
-        AssertRuleResult(input, expected);
+        AssertUnsupportedFor(StatementSemicolonCommentReason, input, "/* Comment */");
     }
 
     /// <summary>
-    /// Verifies that a single-line comment trailing the operand keeps the block body, because the comment would
-    /// otherwise end up inside the parentheses
+    /// Verifies that a single-line comment trailing the operand of a getter's throw statement, in front of its semicolon,
+    /// refuses the input
     /// </summary>
     [TestMethod]
-    public void LineCommentBeforeSemicolonKeepsBlockBody()
+    [Requirement("FMT-UNSUP-017")]
+    public void LineCommentBeforeTheSemicolonOfTheThrowIsUnsupported()
     {
         // Arrange
         const string input = """
@@ -855,7 +850,7 @@ public class ThrowOperandPrecedenceExpressionBodyTests : FormatterTestsBase
                              """;
 
         // Act & Assert
-        AssertRuleResult(input);
+        AssertUnsupportedFor(StatementSemicolonCommentReason, input, "// Comment");
     }
 
     /// <summary>

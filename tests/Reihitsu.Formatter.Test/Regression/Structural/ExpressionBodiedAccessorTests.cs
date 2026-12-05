@@ -603,10 +603,12 @@ public class ExpressionBodiedAccessorTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a block comment between the expression and the semicolon stays between them
+    /// Verifies that a block comment between the returned expression and the semicolon of an accessor's statement refuses the
+    /// input, so the accessor is never converted
     /// </summary>
     [TestMethod]
-    public void BlockCommentBeforeSemicolonTravelsWithExpression()
+    [Requirement("FMT-UNSUP-017")]
+    public void BlockCommentBeforeTheSemicolonOfTheReturnIsUnsupported()
     {
         // Arrange
         const string input = """
@@ -623,17 +625,9 @@ public class ExpressionBodiedAccessorTests : FormatterTestsBase
                                  }
                              }
                              """;
-        const string expected = """
-                                class C
-                                {
-                                    private int _x;
-
-                                    public int X => _x /* why */;
-                                }
-                                """;
 
         // Act & Assert
-        AssertRuleResult(input, expected);
+        AssertUnsupportedFor(StatementSemicolonCommentReason, input, "/* why */");
     }
 
     /// <summary>
@@ -913,11 +907,12 @@ public class ExpressionBodiedAccessorTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a single-line comment between the expression and the semicolon keeps the accessor block
+    /// Verifies that a single-line comment between the returned expression and the semicolon of an accessor's statement
+    /// refuses the input
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-STRUCT-012")]
-    public void LineCommentBeforeSemicolonKeepsBlock()
+    [Requirement("FMT-UNSUP-017")]
+    public void LineCommentBeforeTheSemicolonOfTheReturnIsUnsupported()
     {
         // Arrange
         const string input = """
@@ -937,7 +932,7 @@ public class ExpressionBodiedAccessorTests : FormatterTestsBase
                              """;
 
         // Act & Assert
-        AssertRuleResult(input);
+        AssertUnsupportedFor(StatementSemicolonCommentReason, input, "// cached");
     }
 
     /// <summary>
@@ -1430,11 +1425,11 @@ public class ExpressionBodiedAccessorTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that an own-line comment before the statement's semicolon keeps the accessor block
+    /// Verifies that an own-line comment in front of the semicolon of a setter's statement refuses the input
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-STRUCT-012")]
-    public void CommentBeforeStatementSemicolonKeepsBlock()
+    [Requirement("FMT-UNSUP-017")]
+    public void OwnLineCommentBeforeTheSemicolonOfTheStatementIsUnsupported()
     {
         // Arrange
         const string input = """
@@ -1456,7 +1451,7 @@ public class ExpressionBodiedAccessorTests : FormatterTestsBase
                              """;
 
         // Act & Assert
-        AssertRuleResult(input);
+        AssertUnsupportedFor(StatementSemicolonCommentReason, input, "// assigned");
     }
 
     /// <summary>

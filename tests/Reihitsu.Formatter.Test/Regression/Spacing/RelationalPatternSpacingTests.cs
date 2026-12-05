@@ -179,12 +179,11 @@ public class RelationalPatternSpacingTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a comment the operator carries keeps its place, and the operand follows it after one space
+    /// Verifies that a comment the operator carries is a shape the formatter refuses, so the input is returned unchanged
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-SPACE-023")]
-    [Requirement("FMT-SPACE-013")]
-    public void CommentBehindTheOperatorKeepsItsPlace()
+    [Requirement("FMT-UNSUP-017")]
+    public void CommentBehindTheOperatorIsUnsupported()
     {
         // Arrange
         const string input = """
@@ -196,18 +195,9 @@ public class RelationalPatternSpacingTests : FormatterTestsBase
                                  }
                              }
                              """;
-        const string expected = """
-                                class C
-                                {
-                                    bool M(int x)
-                                    {
-                                        return x is >/* a */ 5;
-                                    }
-                                }
-                                """;
 
         // Act & Assert
-        AssertRuleResult(input, expected);
+        AssertUnsupportedFor(RelationalPatternCommentReason, input, "/* a */");
     }
 
     #endregion // Tests

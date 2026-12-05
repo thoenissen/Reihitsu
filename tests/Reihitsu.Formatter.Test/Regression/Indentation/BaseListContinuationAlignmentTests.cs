@@ -5,8 +5,8 @@ using Reihitsu.Formatter.Test.Helpers;
 namespace Reihitsu.Formatter.Test.Regression.Indentation;
 
 /// <summary>
-/// Full-pipeline tests for a line inside a type of a base list, which a comment keeps from being joined: it aligns with
-/// that type's first token, whatever the number of types in the list (FMT-INDENT-013)
+/// Full-pipeline tests for a line inside a type of a base list, which a comment inside the type's type argument list keeps
+/// from being joined: it aligns with that type's first token, whatever the number of types in the list (FMT-INDENT-013)
 /// </summary>
 [TestClass]
 public class BaseListContinuationAlignmentTests : FormatterTestsBase
@@ -14,41 +14,35 @@ public class BaseListContinuationAlignmentTests : FormatterTestsBase
     #region Tests
 
     /// <summary>
-    /// Verifies the specification example: a line inside the only type of a class base list and inside an enum's
-    /// underlying type aligns with that type's first token
+    /// Verifies the specification example: a line inside the only type of a class base list, kept there by a comment inside
+    /// its type argument list, aligns with that type's first token
     /// </summary>
     [TestMethod]
     [Requirement("FMT-INDENT-013")]
-    public void LineInsideOnlyBaseTypeAndEnumUnderlyingTypeAlignsWithTheType()
+    public void LineInsideOnlyBaseTypeAlignsWithTheType()
     {
         const string input = """
-                             class B : System. // c
-                                 IDisposable
-                             {
-                                 public void Dispose()
-                                 {
-                                 }
-                             }
+                             using System;
 
-                             enum E : System. // c
-                                 Int32
+                             class B : IEquatable< // c
+                                 B>
                              {
-                                 A
+                                 public bool Equals(B other)
+                                 {
+                                     return true;
+                                 }
                              }
                              """;
         const string expected = """
-                                class B : System. // c
-                                          IDisposable
-                                {
-                                    public void Dispose()
-                                    {
-                                    }
-                                }
+                                using System;
 
-                                enum E : System. // c
-                                         Int32
+                                class B : IEquatable< // c
+                                          B>
                                 {
-                                    A
+                                    public bool Equals(B other)
+                                    {
+                                        return true;
+                                    }
                                 }
                                 """;
 
@@ -56,40 +50,44 @@ public class BaseListContinuationAlignmentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the specification example and the reported input: a line inside the later type of a base list with two
-    /// types aligns with that type's first token
+    /// Verifies the specification example: a line inside the later type of a base list with two types, kept there by a
+    /// comment inside its type argument list, aligns with that type's first token
     /// </summary>
     [TestMethod]
     [Requirement("FMT-INDENT-013")]
     public void LineInsideLaterBaseTypeAlignsWithTheType()
     {
         const string input = """
-                             class C : System.IDisposable,
-                                       System. // c
-                                 ICloneable
+                             using System;
+
+                             class C : IDisposable,
+                                       IEquatable< // c
+                                 C>
                              {
                                  public void Dispose()
                                  {
                                  }
 
-                                 public object Clone()
+                                 public bool Equals(C other)
                                  {
-                                     return null;
+                                     return true;
                                  }
                              }
                              """;
         const string expected = """
-                                class C : System.IDisposable,
-                                          System. // c
-                                          ICloneable
+                                using System;
+
+                                class C : IDisposable,
+                                          IEquatable< // c
+                                          C>
                                 {
                                     public void Dispose()
                                     {
                                     }
 
-                                    public object Clone()
+                                    public bool Equals(C other)
                                     {
-                                        return null;
+                                        return true;
                                     }
                                 }
                                 """;
@@ -108,8 +106,8 @@ public class BaseListContinuationAlignmentTests : FormatterTestsBase
                              namespace N
                              {
                                  class C : System.IDisposable,
-                                           System. // c
-                                 ICloneable
+                                           System.IEquatable< // c
+                                 C>
                                  {
                                      public void Dispose()
                                      {
@@ -126,8 +124,8 @@ public class BaseListContinuationAlignmentTests : FormatterTestsBase
                                 namespace N
                                 {
                                     class C : System.IDisposable,
-                                              System. // c
-                                              ICloneable
+                                              System.IEquatable< // c
+                                              C>
                                     {
                                         public void Dispose()
                                         {
@@ -152,8 +150,8 @@ public class BaseListContinuationAlignmentTests : FormatterTestsBase
     public void LineInsideFirstOfTwoBaseTypesAlignsWithTheType()
     {
         const string input = """
-                             class D : System. // c
-                                 IDisposable, System.ICloneable
+                             class D : System.IEquatable< // c
+                                 D>, System.ICloneable
                              {
                                  public void Dispose()
                                  {
@@ -166,8 +164,8 @@ public class BaseListContinuationAlignmentTests : FormatterTestsBase
                              }
                              """;
         const string expected = """
-                                class D : System. // c
-                                          IDisposable, System.ICloneable
+                                class D : System.IEquatable< // c
+                                          D>, System.ICloneable
                                 {
                                     public void Dispose()
                                     {
@@ -191,15 +189,15 @@ public class BaseListContinuationAlignmentTests : FormatterTestsBase
     public void LineInsideInterfaceBaseTypeAlignsWithTheType()
     {
         const string input = """
-                             interface J : System. // c
-                                 IDisposable
+                             interface J : System.IEquatable< // c
+                                 J>
                              {
                                  void M();
                              }
                              """;
         const string expected = """
-                                interface J : System. // c
-                                              IDisposable
+                                interface J : System.IEquatable< // c
+                                              J>
                                 {
                                     void M();
                                 }
@@ -216,8 +214,8 @@ public class BaseListContinuationAlignmentTests : FormatterTestsBase
     public void LineInsideStructBaseTypeAlignsWithTheType()
     {
         const string input = """
-                             struct S : System. // c
-                                 IDisposable
+                             struct S : System.IEquatable< // c
+                                 S>
                              {
                                  public void Dispose()
                                  {
@@ -225,8 +223,8 @@ public class BaseListContinuationAlignmentTests : FormatterTestsBase
                              }
                              """;
         const string expected = """
-                                struct S : System. // c
-                                           IDisposable
+                                struct S : System.IEquatable< // c
+                                           S>
                                 {
                                     public void Dispose()
                                     {
@@ -245,8 +243,8 @@ public class BaseListContinuationAlignmentTests : FormatterTestsBase
     public void LineInsideRecordBaseTypeAlignsWithTheType()
     {
         const string input = """
-                             record R : System. // c
-                                 IDisposable
+                             record R : System.IEquatable< // c
+                                 R>
                              {
                                  public void Dispose()
                                  {
@@ -254,8 +252,8 @@ public class BaseListContinuationAlignmentTests : FormatterTestsBase
                              }
                              """;
         const string expected = """
-                                record R : System. // c
-                                           IDisposable
+                                record R : System.IEquatable< // c
+                                           R>
                                 {
                                     public void Dispose()
                                     {

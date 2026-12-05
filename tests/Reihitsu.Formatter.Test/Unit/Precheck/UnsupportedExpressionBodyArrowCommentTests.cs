@@ -344,8 +344,9 @@ public class UnsupportedExpressionBodyArrowCommentTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that a comment outside the gap does not refuse the input: above the member; inside the expression behind its first
-    /// token; and behind the expression or its semicolon. A comment or directive in front of the arrow is FMT-UNSUP-013's shape,
-    /// and one behind a <c>throw</c> or a lambda's arrow is FMT-UNSUP-017's
+    /// token; and behind the expression of a property or behind the semicolon. A comment or directive in front of the arrow is
+    /// FMT-UNSUP-013's shape, and one behind a <c>throw</c>, a lambda's arrow, or a prefix operator, or a comment in front of the
+    /// semicolon of a method's expression body, is FMT-UNSUP-017's
     /// </summary>
     /// <param name="members">The members of the class</param>
     [TestMethod]
@@ -354,8 +355,7 @@ public class UnsupportedExpressionBodyArrowCommentTests : FormatterTestsBase
     [DataRow("    ref int M() => ref /* c */ _v;", DisplayName = "Behind a ref")]
     [DataRow("    int M() => (/* c */ 1);", DisplayName = "Inside parentheses")]
     [DataRow("    int M() => N(/* c */ 1);\n\n    int N(int i) => i;", DisplayName = "Inside an argument list")]
-    [DataRow("    int M() => -/* c */ 1;", DisplayName = "Behind a unary operator")]
-    [DataRow("    int M() => 1 /* c */;", DisplayName = "In front of the semicolon")]
+    [DataRow("    int P => 1 /* c */;", DisplayName = "In front of the semicolon of a property")]
     [DataRow("    int M() => 1; // c", DisplayName = "Behind the semicolon")]
     public void CommentOutsideTheGapIsSupported(string members)
     {

@@ -901,6 +901,84 @@ public class RH5403StatementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTes
         await Verify(testCode, test => test.SolutionTransforms.Add(CreateLanguageVersionTransform(LanguageVersion.CSharp10)));
     }
 
+    /// <summary>
+    /// Verifies the change example: the fix formats the statement that holds the reported block, and the gaps of its header the
+    /// formatter joins — a <c>foreach</c> statement's <c>in</c>, a relational pattern's value, and a statement's <c>;</c> — are
+    /// joined in its result
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-BREAK-041")]
+    [Requirement("FMT-BREAK-049")]
+    [Requirement("FMT-BREAK-051")]
+    public async Task VerifyFixJoinsTheNewGapsOfTheStatementsHeader()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M(int[] xs, object o, int i)
+                                    {
+                                        foreach (var x
+                                            in xs) {|#0:{|} M(xs, o, x); }
+
+                                        if (o is >
+                                            1) {|#1:{|} M(xs, o, -i); }
+
+                                        do {|#2:{|} i--; } while (i > 0)
+                                            ;
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void M(int[] xs, object o, int i)
+                                     {
+                                         foreach (var x in xs)
+                                         {
+                                             M(xs, o, x);
+                                         }
+
+                                         if (o is > 1)
+                                         {
+                                             M(xs, o, -i);
+                                         }
+
+                                         do
+                                         {
+                                             i--;
+                                         }
+                                         while (i > 0);
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testData, fixedData, Diagnostics(RH5403StatementMustNotBeOnSingleLineAnalyzer.DiagnosticId, MessageFormat, 3));
+    }
+
+    /// <summary>
+    /// Verifies the change example: a comment in front of the <c>;</c> of a <c>do</c> statement withholds the fix, because the
+    /// formatter refuses the statement it would format, while the diagnostic stays
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-010")]
+    [Requirement("FMT-UNSUP-017")]
+    public async Task VerifyNoFixIsOfferedForACommentInFrontOfTheSemicolonOfADoStatement()
+    {
+        const string source = """
+                              class C
+                              {
+                                  void M(int i)
+                                  {
+                                      do {|RH5403:{|} i--; } while (i > 0) /* c */ ;
+                                  }
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(source);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

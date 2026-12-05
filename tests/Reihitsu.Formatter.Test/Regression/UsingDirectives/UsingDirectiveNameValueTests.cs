@@ -121,11 +121,12 @@ public class UsingDirectiveNameValueTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a name with a comment between its tokens belongs to the <c>System</c> group and keeps the comment
+    /// Verifies that a comment in front of the <c>.</c> of a using directive's name is a shape the formatter refuses, so the
+    /// block is left unchanged
     /// </summary>
     [TestMethod]
-    [Requirement("SHARED-USING-004")]
-    public void NameWithCommentBetweenItsTokensBelongsToTheSystemGroup()
+    [Requirement("FMT-UNSUP-017")]
+    public void CommentBetweenTheTokensOfADirectivesNameIsUnsupported()
     {
         // Arrange
         const string input = """
@@ -138,20 +139,9 @@ public class UsingDirectiveNameValueTests : FormatterTestsBase
                                  int x;
                              }
                              """;
-        const string expected = """
-                                using System;
-                                using System/* x */.IO;
-
-                                using Microsoft.Win32;
-
-                                class C
-                                {
-                                    int x;
-                                }
-                                """;
 
         // Act & Assert
-        AssertRuleResult(input, expected);
+        AssertUnsupportedFor(NameSeparatorCommentReason, input, "/* x */");
     }
 
     /// <summary>

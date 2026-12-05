@@ -380,10 +380,11 @@ public class ParameterContinuationLineAlignmentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the second part of a qualified parameter type after a line comment stays aligned
+    /// Verifies that a line comment behind the <c>.</c> of a qualified parameter type refuses the input
     /// </summary>
     [TestMethod]
-    public void QualifiedTypePartAfterLineCommentStaysAligned()
+    [Requirement("FMT-UNSUP-017")]
+    public void LineCommentInsideAQualifiedParameterTypeIsUnsupported()
     {
         // Arrange
         const string input = """
@@ -399,7 +400,7 @@ public class ParameterContinuationLineAlignmentTests : FormatterTestsBase
                              """;
 
         // Act & Assert
-        AssertRuleResult(input);
+        AssertUnsupportedFor(NameSeparatorCommentReason, input, "// keep");
     }
 
     /// <summary>
