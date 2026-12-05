@@ -1017,6 +1017,91 @@ public class RH5403StatementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTes
         await Verify(ConvertEndOfLine(testCode, endOfLine), ConvertEndOfLine(fixedCode, endOfLine));
     }
 
+    /// <summary>
+    /// Verifies the change example: the fix formats a query in the block it lays out as the formatter does, so a <c>select</c>
+    /// written directly in front of an opening parenthesis gets one space behind it, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5403-003")]
+    [Requirement("FMT-SPACE-030")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyFixWritesTheSpaceBehindAQueryKeywordInFrontOfPunctuation(string endOfLine)
+    {
+        const string testCode = """
+                                using System.Linq;
+
+                                class C
+                                {
+                                    void M(bool b, int[] xs)
+                                    {
+                                        if (b) {|RH5403:{|} var a = from x in xs select(x, x); }
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 using System.Linq;
+
+                                 class C
+                                 {
+                                     void M(bool b, int[] xs)
+                                     {
+                                         if (b)
+                                         {
+                                             var a = from x in xs select (x, x);
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await Verify(ConvertEndOfLine(testCode, endOfLine), ConvertEndOfLine(fixedCode, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the change example: the fix formats a query in the block it lays out as the formatter does, so a <c>select</c>
+    /// clause written directly behind the <c>)</c> of the <c>where</c> clause in front gets one space in front of it, under LF and
+    /// CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5403-003")]
+    [Requirement("FMT-SPACE-030")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyFixWritesTheSpaceInFrontOfAQueryClauseBehindPunctuation(string endOfLine)
+    {
+        const string testCode = """
+                                using System.Linq;
+
+                                class C
+                                {
+                                    void M(bool b, int[] xs)
+                                    {
+                                        if (b) {|RH5403:{|} var a = from x in xs where (x > 0)select x; }
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 using System.Linq;
+
+                                 class C
+                                 {
+                                     void M(bool b, int[] xs)
+                                     {
+                                         if (b)
+                                         {
+                                             var a = from x in xs where (x > 0) select x;
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await Verify(ConvertEndOfLine(testCode, endOfLine), ConvertEndOfLine(fixedCode, endOfLine));
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase
