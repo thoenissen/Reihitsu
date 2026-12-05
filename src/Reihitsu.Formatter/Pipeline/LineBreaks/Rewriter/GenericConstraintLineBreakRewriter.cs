@@ -6,6 +6,8 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 using Reihitsu.Core;
 using Reihitsu.Formatter.Data;
+using Reihitsu.Formatter.Pipeline.Core.Enumerations;
+using Reihitsu.Formatter.Pipeline.Core.Utilities;
 using Reihitsu.Formatter.Pipeline.LineBreaks.Utilities;
 
 namespace Reihitsu.Formatter.Pipeline.LineBreaks.Rewriter;
@@ -111,7 +113,9 @@ internal sealed class GenericConstraintLineBreakRewriter : CSharpSyntaxRewriter
 
     /// <summary>
     /// Joins the wraps of a clause that structure nothing (FMT-BREAK-037): the colon onto the line of the type parameter,
-    /// and every line break inside one constraint outside its type argument lists. A gap that no line break separates is
+    /// and every line break inside one constraint outside its type argument lists and outside the gaps next to the <c>.</c>
+    /// or <c>::</c> of a name, which <see cref="ContinuationJoinRewriter"/> joins wherever the name stands (FMT-BREAK-052). A
+    /// gap that no line break separates is
     /// left as it is, also where a multi-line comment puts its tokens on different lines of the text, and a gap that
     /// holds a comment, a directive, or disabled text is not joined. The joins go through the shared batch join
     /// (<see cref="LineBreakTriviaUtilities.JoinGaps"/>)
@@ -138,7 +142,8 @@ internal sealed class GenericConstraintLineBreakRewriter : CSharpSyntaxRewriter
 
                 var previousToken = SyntaxTokenNavigationUtilities.GetPreviousToken(token);
 
-                if (IsInsideTypeArgumentList(constraint, previousToken, token) == false)
+                if (IsInsideTypeArgumentList(constraint, previousToken, token) == false
+                    && JoinedGapUtilities.GetGap(previousToken, token) != JoinedGap.NameSeparator)
                 {
                     gaps.Add((previousToken, token));
                 }

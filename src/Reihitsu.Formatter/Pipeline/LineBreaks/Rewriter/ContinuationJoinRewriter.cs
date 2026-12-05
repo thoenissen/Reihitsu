@@ -14,24 +14,31 @@ namespace Reihitsu.Formatter.Pipeline.LineBreaks.Rewriter;
 /// <summary>
 /// Joins the token behind a gap onto the line of the token in front of it, removing the line breaks and blank lines of the
 /// gap, for the gaps behind a keyword, <c>is</c>, <c>not</c>, a modifier, a cast, a loop header, or a lambda's <c>=&gt;</c>, and in
-/// front of an arm's <c>when</c> or <c>=&gt;</c>, a base list, a filter, a lambda's <c>=&gt;</c>, or <c>with</c> (FMT-BREAK-041),
-/// wherever the gap stands
+/// front of an arm's <c>when</c> or <c>=&gt;</c>, a base list, a filter, a lambda's <c>=&gt;</c>, a <c>foreach</c> statement's
+/// <c>in</c>, or <c>with</c> (FMT-BREAK-041), next to a query clause's keyword (FMT-BREAK-048), behind a relational pattern's
+/// operator (FMT-BREAK-049) or a prefix operator (FMT-BREAK-050), in front of a statement's <c>;</c> (FMT-BREAK-051), next to
+/// a name's <c>.</c> or <c>::</c> (FMT-BREAK-052), and in front of a postfix <c>++</c> or <c>--</c> (FMT-BREAK-053) and of an
+/// array rank specifier (FMT-BREAK-054), wherever the gap stands
 /// </summary>
 /// <remarks>
 /// <para>
-/// <see cref="JoinedGapUtilities.GetGap"/> states the gaps; this rewriter joins those of FMT-BREAK-041 and is their one owner,
-/// also inside a list element, where <see cref="ListElementInteriorJoinRewriter"/> leaves them to it. The gap behind a pattern
-/// combinator <c>and</c> or <c>or</c> is the pattern chain's (FMT-BREAK-017), the gaps around the <c>=</c> of an
-/// anonymous-object member and of a <c>let</c> clause are the assignment rewriter's (FMT-BREAK-016), and the gaps behind the
-/// modifiers of a parameter are the list-element join's (FMT-BREAK-015). The pattern behind <c>is</c> or <c>not</c> keeps its own
-/// line where FMT-BREAK-022 starts its first token on a line of its own
+/// <see cref="JoinedGapUtilities.GetGap"/> states the gaps; this rewriter joins those of FMT-BREAK-041 and FMT-BREAK-048 to
+/// FMT-BREAK-054 and is their one owner, also inside a list element, where <see cref="ListElementInteriorJoinRewriter"/> leaves
+/// them to it, and inside a constraint, where <see cref="GenericConstraintLineBreakRewriter"/> leaves a name's gaps to it. The
+/// gap behind a pattern combinator <c>and</c> or <c>or</c> is the pattern chain's (FMT-BREAK-017), the gaps around the <c>=</c> of
+/// an anonymous-object member and of a <c>let</c> clause are the assignment rewriter's (FMT-BREAK-016), and the gaps behind the
+/// modifiers of a parameter are the list-element join's (FMT-BREAK-015). The gap in front of the <c>;</c> of an expression body
+/// is refused by the precheck for a comment and joined by no requirement. The pattern behind <c>is</c> or <c>not</c> keeps its
+/// own line where FMT-BREAK-022 starts its first token on a line of its own
 /// (<see cref="PatternLineStartUtilities.StartsOwnLine"/>).
 /// </para>
 /// <para>
 /// It runs after the initializer rewriter, so a collection expression or an initializer that was written over several lines
 /// is decided as written, and before the list, binary-operator, chain, and conditional rewriters, so they decide on the
-/// joined lines. No gap it joins holds a comment, a directive, or disabled text: the precheck refuses an input that holds one
-/// there (FMT-UNSUP-011, FMT-UNSUP-017). A join writes the minimal separator
+/// joined lines. No gap it joins holds a comment, a directive, or disabled text, except the gap in front of a statement's
+/// <c>;</c>: the precheck refuses an input that holds one there (FMT-UNSUP-011, FMT-UNSUP-017), and in front of a statement's
+/// <c>;</c> it refuses only a comment, so that join is refused across a directive or disabled text (FMT-BREAK-001,
+/// FMT-BREAK-051) and the <c>;</c> keeps its line below it. A join writes the minimal separator
 /// (<see cref="LineBreakTriviaUtilities.CreateJoinSeparator"/>). A gap whose token in front lies outside the root is not
 /// joined.
 /// </para>
@@ -71,9 +78,10 @@ internal sealed class ContinuationJoinRewriter : CSharpSyntaxRewriter
     #region Methods
 
     /// <summary>
-    /// Determines whether a gap is one this rewriter joins (FMT-BREAK-041). The token behind the gap belongs to the node this
-    /// rewriter visits, whose parents are intact, so FMT-BREAK-022's case-label condition is read from them and, at the
-    /// formatting root, from the root's facts
+    /// Determines whether a gap is one this rewriter joins (FMT-BREAK-041, FMT-BREAK-048 to FMT-BREAK-054). The token behind
+    /// the gap belongs to the node this rewriter visits, whose parents are intact, so FMT-BREAK-022's case-label condition is
+    /// read from them and, at the formatting root, from the root's facts. The gap in front of a statement's <c>;</c> is not
+    /// joined across a directive or disabled text, which the precheck leaves supported there (FMT-BREAK-051)
     /// </summary>
     /// <param name="gap">The gap</param>
     /// <param name="previousToken">The token in front of the gap</param>
@@ -98,14 +106,23 @@ internal sealed class ContinuationJoinRewriter : CSharpSyntaxRewriter
                    or JoinedGap.Cast
                    or JoinedGap.LambdaArrow
                    or JoinedGap.LambdaParameterList
-                   or JoinedGap.With => true,
+                   or JoinedGap.With
+                   or JoinedGap.StackallocOperand
+                   or JoinedGap.ForEachIn
+                   or JoinedGap.QueryKeyword
+                   or JoinedGap.RelationalPattern
+                   or JoinedGap.PrefixOperator
+                   or JoinedGap.NameSeparator
+                   or JoinedGap.PostfixOperator
+                   or JoinedGap.ArrayRankSpecifier => true,
+                   JoinedGap.StatementSemicolon => LineBreakTriviaUtilities.WouldJoinAcrossUnjoinableTrivia(previousToken, token) == false,
                    _ => false
                };
     }
 
     /// <summary>
     /// Selects the gaps that are joined, in text order: a line break separates the two tokens, the token in front lies inside
-    /// the root, and the gap is one of FMT-BREAK-041
+    /// the root, and the gap is one of FMT-BREAK-041 or FMT-BREAK-048 to FMT-BREAK-054
     /// </summary>
     /// <param name="root">The node to rewrite</param>
     /// <returns>The gaps to join, each given by the token in front of it and the token behind it</returns>

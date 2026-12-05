@@ -6,7 +6,6 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 using Reihitsu.Core;
 using Reihitsu.Formatter.Data;
-using Reihitsu.Formatter.Pipeline.Core.Enumerations;
 using Reihitsu.Formatter.Pipeline.Core.Utilities;
 
 namespace Reihitsu.Formatter.Pipeline.Precheck;
@@ -131,6 +130,62 @@ internal sealed partial class PrecheckPhase : IFormattingPhase
     /// (FMT-UNSUP-017)
     /// </summary>
     internal const string ForEachExpressionCommentReason = "a comment or directive behind the in of a foreach statement";
+
+    /// <summary>
+    /// The reason given for a comment, a directive, or disabled text in front of the <c>in</c> of a <c>foreach</c> statement
+    /// (FMT-UNSUP-017)
+    /// </summary>
+    internal const string ForEachInCommentReason = "a comment or directive in front of the in of a foreach statement";
+
+    /// <summary>
+    /// The reason given for a comment, a directive, or disabled text between <c>stackalloc</c> and what follows it
+    /// (FMT-UNSUP-017)
+    /// </summary>
+    internal const string StackallocCommentReason = "a comment or directive between stackalloc and what follows it";
+
+    /// <summary>
+    /// The reason given for a comment, a directive, or disabled text next to a keyword of a query clause (FMT-UNSUP-017)
+    /// </summary>
+    internal const string QueryKeywordCommentReason = "a comment or directive next to a keyword of a query clause";
+
+    /// <summary>
+    /// The reason given for a comment, a directive, or disabled text between a relational pattern's operator and its value
+    /// (FMT-UNSUP-017)
+    /// </summary>
+    internal const string RelationalPatternCommentReason = "a comment or directive between a relational pattern's operator and its value";
+
+    /// <summary>
+    /// The reason given for a comment, a directive, or disabled text between a prefix operator and its operand (FMT-UNSUP-017)
+    /// </summary>
+    internal const string PrefixOperatorCommentReason = "a comment or directive between a prefix operator and its operand";
+
+    /// <summary>
+    /// The reason given for a comment, a directive, or disabled text in front of a postfix <c>++</c> or <c>--</c>
+    /// (FMT-UNSUP-017)
+    /// </summary>
+    internal const string PostfixOperatorCommentReason = "a comment or directive in front of a postfix ++ or --";
+
+    /// <summary>
+    /// The reason given for a comment in front of the <c>;</c> of a statement (FMT-UNSUP-017)
+    /// </summary>
+    internal const string StatementSemicolonCommentReason = "a comment in front of the ; of a statement";
+
+    /// <summary>
+    /// The reason given for a comment in front of the <c>;</c> of the expression body of a method, a constructor, a finalizer,
+    /// an operator, or a conversion operator (FMT-UNSUP-017)
+    /// </summary>
+    internal const string ExpressionBodySemicolonCommentReason = "a comment in front of the ; of the expression body of a method, a constructor, a finalizer, or an operator";
+
+    /// <summary>
+    /// The reason given for a comment, a directive, or disabled text next to the <c>.</c> or <c>::</c> of a name (FMT-UNSUP-017)
+    /// </summary>
+    internal const string NameSeparatorCommentReason = "a comment or directive next to the . or :: of a name";
+
+    /// <summary>
+    /// The reason given for a comment, a directive, or disabled text in front of the <c>[</c> of an array rank specifier
+    /// (FMT-UNSUP-017)
+    /// </summary>
+    internal const string ArrayRankSpecifierCommentReason = "a comment or directive in front of the [ of an array rank specifier";
 
     /// <summary>
     /// The reason given for a comment, a directive, or disabled text between a cast and its operand (FMT-UNSUP-017)
@@ -612,77 +667,6 @@ internal sealed partial class PrecheckPhase : IFormattingPhase
         }
 
         return FindTriviaBehindToken(dotToken, name);
-    }
-
-    /// <summary>
-    /// Finds the first comment, directive, or disabled text in a gap the line-break phase joins (FMT-UNSUP-017,
-    /// <see cref="JoinedGapUtilities.GetGap"/>): in the trailing trivia of the token in front of the gap or in the leading trivia
-    /// of the token behind it. The gap behind the <c>is</c> of a type test is FMT-UNSUP-011's and is not looked at here. The gap
-    /// lies between two tokens, so a gap whose token in front lies outside the node is not looked at (FMT-UNSUP-003). The node's
-    /// tokens are walked once in text order
-    /// </summary>
-    /// <param name="node">The node the precheck decides on</param>
-    /// <returns>The first such trivia and the reason of its gap, or <see langword="null"/></returns>
-    private static (SyntaxTrivia? Trivia, string Reason) FindTriviaInJoinedGap(SyntaxNode node)
-    {
-        SyntaxToken previousToken = default;
-
-        foreach (var token in node.DescendantTokens())
-        {
-            if (token.Span.IsEmpty)
-            {
-                continue;
-            }
-
-            if (previousToken != default)
-            {
-                var reason = GetJoinedGapReason(JoinedGapUtilities.GetGap(previousToken, token));
-
-                if (reason != null)
-                {
-                    var trivia = FindFirstUnsupportedOperatorTrivia(previousToken.TrailingTrivia)
-                                     ?? FindFirstUnsupportedOperatorTrivia(token.LeadingTrivia);
-
-                    if (trivia != null)
-                    {
-                        return (trivia, reason);
-                    }
-                }
-            }
-
-            previousToken = token;
-        }
-
-        return (null, null);
-    }
-
-    /// <summary>
-    /// Gets the reason the precheck gives for a joined gap (FMT-UNSUP-017)
-    /// </summary>
-    /// <param name="gap">The gap</param>
-    /// <returns>The reason, or <see langword="null"/> for a gap FMT-UNSUP-017 does not refuse</returns>
-    private static string GetJoinedGapReason(JoinedGap gap)
-    {
-        return gap switch
-               {
-                   JoinedGap.KeywordOperand => KeywordOperandCommentReason,
-                   JoinedGap.IsPattern => IsPatternCommentReason,
-                   JoinedGap.PatternCombinator => PatternCombinatorCommentReason,
-                   JoinedGap.SwitchArmWhen => SwitchArmWhenCommentReason,
-                   JoinedGap.SwitchArmArrow => SwitchArmArrowCommentReason,
-                   JoinedGap.BaseList => BaseListCommentReason,
-                   JoinedGap.Modifier or JoinedGap.ParameterModifier => ModifierCommentReason,
-                   JoinedGap.CatchFilter => CatchFilterCommentReason,
-                   JoinedGap.ForHeader => ForHeaderCommentReason,
-                   JoinedGap.ForEachExpression => ForEachExpressionCommentReason,
-                   JoinedGap.Cast => CastCommentReason,
-                   JoinedGap.LambdaArrow => LambdaArrowCommentReason,
-                   JoinedGap.LambdaParameterList => LambdaParameterListCommentReason,
-                   JoinedGap.With => WithCommentReason,
-                   JoinedGap.AnonymousMemberEquals => AnonymousMemberEqualsCommentReason,
-                   JoinedGap.LetClauseEquals => LetClauseEqualsCommentReason,
-                   _ => null
-               };
     }
 
     /// <summary>
