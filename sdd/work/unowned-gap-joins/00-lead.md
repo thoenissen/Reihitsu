@@ -98,4 +98,6 @@ From `01-spec-author.md` (outside the run; each stays as today in every option o
 - Output question 15 answered: 15B (Maintainer answers, item 4).
 - Spec author pass done: `09-spec-author.md` (8a2bca8): FMT-SPACE-029 added; decisions 10–12 specified.
 - Tests for 15B and decisions 11, 12: `10-test-implementer.md` (4d7cb1f); failing only on the missing FMT-SPACE-029 space.
-- Next: implementer (`11-implementer.md`: FMT-SPACE-029, decision 12 deletion), then cleaner (incl. decision 13). (Original plan: one spec-author pass (Q15 answer, decision 11 example B, decision 12 clause, decision 10 wording), one test-implementer pass (Q15 tests, RH3209 test), implementer (decision 12 code and Q15 if spacing), cleaner (decision 13 + formatting).)
+- Implementer done: `11-implementer.md` (70cefaf production, a467dc6 handover). Formatter 8508/8508, analyzer 13865/13865, architecture 282/282.
+- Open worklist for the spec author (with the spec checker's findings): code-owner line for `ForEachInSpacingRule` in `horizontal-spacing.md` (and `sdd/specs/README.md` if it lists spacing rule types); decision 10 is done (09-spec-author).
+- Next: cleaner (`12-cleaner.md`, incl. decision 13), then spec checker (`13-spec-checker.md`). (Original plan: one spec-author pass (Q15 answer, decision 11 example B, decision 12 clause, decision 10 wording), one test-implementer pass (Q15 tests, RH3209 test), implementer (decision 12 code and Q15 if spacing), cleaner (decision 13 + formatting).)
