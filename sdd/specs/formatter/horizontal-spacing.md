@@ -5,7 +5,7 @@
 | ID prefix | FMT-SPACE |
 | Status | Active |
 | Code owners | `HorizontalSpacingPhase`, `HorizontalSpacingRewriter`, `SpacingPolicy`, `ISpacingRule`, `AttributeListCloseBracketSpacingRule`, `NoSpaceSpacingRule`, `CommaSpacingRule`, `SingleSpaceSpacingRule`, `OperatorSpacingRule`, `ForLoopSemicolonSpacingRule`, `KeywordSpacingRule`, `AttributeTargetColonSpacingRule`, `ArrowSpacingRule`, `ConditionalOperatorSpacingRule`, `NameColonSpacingRule`, `WhenSpacingRule`, `DeclaredNameSpacingRule`, `AccessorListSpacingRule`, `RelationalPatternSpacingRule`, `PrefixKeywordSpacingRule`, `WithSpacingRule`, `LambdaReturnTypeSpacingRule`, `FunctionPointerCallingConventionSpacingRule`, `ForEachInSpacingRule`, `QueryKeywordSpacingRule`, `TrailingWhitespaceWriter`, `CommaSpacingUtilities`, `UnaryOperatorSpacingUtilities` |
-| Uses | FMT-BREAK-015, FMT-BREAK-016, FMT-BREAK-017, FMT-BREAK-018, FMT-BREAK-021, FMT-BREAK-024, FMT-BREAK-031, FMT-BREAK-037, FMT-BREAK-041, FMT-BREAK-048, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-003, FMT-PIPE-004, FMT-PIPE-014, FMT-UNSUP-014, FMT-UNSUP-017, SHARED-BLANK-008 |
+| Uses | FMT-BREAK-015, FMT-BREAK-016, FMT-BREAK-017, FMT-BREAK-018, FMT-BREAK-021, FMT-BREAK-024, FMT-BREAK-031, FMT-BREAK-037, FMT-BREAK-041, FMT-BREAK-048, FMT-BREAK-056, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-003, FMT-PIPE-004, FMT-PIPE-014, FMT-UNSUP-014, FMT-UNSUP-017, SHARED-BLANK-008 |
 
 This spec covers `HorizontalSpacingPhase`: the whitespace between two adjacent tokens on the same line, as decided by the ordered spacing rules of `SpacingPolicy`, how that decision is applied when a comment sits in the gap, and the gaps the phase leaves alone.
 
@@ -1000,13 +1000,14 @@ The formatter MUST put exactly one space between a type and the name or designat
   - the declaration of a `for` initializer (`for (int? i = 0; …)`), a `fixed` statement (`fixed (int* p = xs)`), and a `using` statement (`using (Stream? s = null)`);
 - a declaration expression, such as `out int? w` or an element of `(int? a, int b) = t`, and a declaration pattern (`o is int[] d`);
 - a `foreach` variable, a `catch` declaration, and the range variable of a `from` or `join` clause;
-- the designation behind a recursive pattern (`o is { } r`) or a list pattern (`o is [1] f`).
+- the designation behind a recursive pattern (`o is { } r`) or a list pattern (`o is [1] f`);
+- a member or a local function with a type in front of what it declares: behind the return type of a method, a local function, a delegate, or an operator, and behind the type of a property, an indexer, or an event declared with an accessor list, in front of its name, its `this`, its `operator` keyword, or the first token of its explicit interface specifier (`int? M()`, `int[] this[int i]`, `C? operator +(C a, C b)`, `int? I.M()`).
 
 The gaps inside the type, such as the one in front of `?` (FMT-SPACE-005) or in front of an array rank, are not decided by this rule.
 
-Why: A type that ends in `?`, `]`, `>`, `*`, or `)` reads as two tokens with its name also without a space, so a join leaves that gap empty (FMT-BREAK-031) and `int?a` would stay. A type that ends in an identifier or keyword already needs the space, so for it the rule only collapses the gap. FMT-PIPE-014 asks for every declared name to be spaced alike, so the rule covers every declaration that names a variable behind a type or pattern, not only the ones a join reaches.
+Why: A type that ends in `?`, `]`, `>`, `*`, or `)` reads as two tokens with its name also without a space, so a join leaves that gap empty (FMT-BREAK-031) and `int?a` would stay. A type that ends in an identifier or keyword already needs the space, so for it the rule only collapses the gap. FMT-PIPE-014 asks for every declared name to be spaced alike, so the rule covers every declaration that names a variable behind a type or pattern, not only the ones a join reaches. The return type of a method and the type of a property read with their name as a variable's type does, and FMT-BREAK-056 joins the line break behind them as behind a variable's type, so a member's type in front of its name is spaced as a variable's: without the rule, `int?⏎Get()` joined would stay `int?Get()`.
 
-This requirement specifies the outcome only for the declarations it names. It leaves unspecified every other type in front of a name: the return type of a method, a local function, or a delegate, the type of a property or an indexer, and the type of an event declared with an accessor list (`event Action? E { add { } remove { } }`). A field and an event field are covered, because they declare a variable; a property, an indexer, and an event with accessors are not.
+This requirement specifies the outcome only for the declarations it names.
 
 Three other gaps in front of a declared name are outside this requirement:
 
@@ -1128,6 +1129,100 @@ unsafe struct C
         }
 
         using Stream? t = null;
+    }
+}
+```
+
+Example, for the members and the local function with a type in front of what they declare:
+
+```csharp
+using System;
+
+interface I
+{
+    int? M();
+}
+
+delegate int?D();
+
+class C : I
+{
+    int?I.M()
+    {
+        return 1;
+    }
+
+    public int[]P { get; set; }
+
+    int[]this[int i] => null;
+
+    public event Action?E
+    {
+        add
+        {
+        }
+        remove
+        {
+        }
+    }
+
+    public static C?operator +(C a, C b)
+    {
+        return a;
+    }
+
+    void N()
+    {
+        (int, int)L()
+        {
+            return (1, 2);
+        }
+    }
+}
+```
+
+```csharp
+using System;
+
+interface I
+{
+    int? M();
+}
+
+delegate int? D();
+
+class C : I
+{
+    int? I.M()
+    {
+        return 1;
+    }
+
+    public int[] P { get; set; }
+
+    int[] this[int i] => null;
+
+    public event Action? E
+    {
+        add
+        {
+        }
+        remove
+        {
+        }
+    }
+
+    public static C? operator +(C a, C b)
+    {
+        return a;
+    }
+
+    void N()
+    {
+        (int, int) L()
+        {
+            return (1, 2);
+        }
     }
 }
 ```
