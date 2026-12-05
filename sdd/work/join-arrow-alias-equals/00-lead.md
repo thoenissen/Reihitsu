@@ -28,7 +28,10 @@ All three comments are coordinator notes under the maintainer's account with the
 
 ## Maintainer answers
 
-(none yet)
+- Batch 1 (shape questions from `01-spec-author.md`), answered "1A 2A 3A":
+  - 1 (#1648): A — a lambda's `=>` written below its parameter list joins the parameter list's line for every lambda, block bodies included.
+  - 2 (#1863): A — an accessor's `=>` and the start of its expression both join the accessor keyword's line (get/set/init/add/remove of property, indexer, event).
+  - 3 (#1646): A — a using alias's `=` and the start of its target both join the alias name's line (also `global` and inside a namespace).
 
 ## Decisions taken
 
@@ -43,5 +46,5 @@ All three comments are coordinator notes under the maintainer's account with the
 
 ## Worklist / next step
 
-- Spec author handed over a shape question for all three issues (`01-spec-author.md`, commit 261bca8). Output questions 1–3 asked as the first batch; waiting for the maintainer.
-- Next: route the answers to the spec author (continue agent if warm/small, else fresh) for the full draft; then skeptic.
+- Spec author handed over a shape question for all three issues (`01-spec-author.md`, commit 261bca8). Answers 1A 2A 3A routed to the spec author (continued, warm cache) for the full draft → `02-spec-author.md`.
+- Next: skeptic; then output questions batch 2 (change doc's visible output changes beyond the answered ones) before the test implementer.
