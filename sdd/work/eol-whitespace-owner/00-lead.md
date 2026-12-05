@@ -29,7 +29,7 @@
 | 11 | auditor 08 | Finding #1b: FMT-STRUCT-031 requires removal of whitespace together with a removed `;` behind `}`, contradicting FMT-CLEAN-010 (revisits decision 9) | Repair round 1, spec author: FMT-CLEAN-010 states it does not cover whitespace a structural requirement removes together with a removed token (FMT-STRUCT-031, FMT-STRUCT-026's `=>`, the field split's comma) | Removes the contradiction; writes decision 9 into the spec | Spec text only; behavior required by FMT-STRUCT-031 unchanged | a46609e |
 | 12 | auditor 08 | Finding #2: `EndOfLineWhitespace` remark says "only phase" though the using phase is an exception | Repair round 1, implementer (code comment, it edits code in this round anyway) | Comment must describe the code | Comment only | b31d9f5 |
 | 13 | auditor 14 | Finding #3: missing phase-level tests for the switch phase where the next token stands on the same line (`case 1:··· K(2);`, `K(3);··· break;`) | Repair round 2, test implementer: add the tests (same requirement) | Pins the other side of the repaired branch | Tests only; outputs already byte-identical to main per audit 14 | 101f438 |
-| 14 | auditor 14 | Finding #4: stale XML summary of `GetBlockStatements` in `SwitchCaseBraceRewriter.cs` | Repair round 2, cleaner (code comment), proven text-only with `scripts/verify-text-only.sh` | Comment must describe the code | Comment only | |
+| 14 | auditor 14 | Finding #4: stale XML summary of `GetBlockStatements` in `SwitchCaseBraceRewriter.cs` | Repair round 2, cleaner (code comment), proven text-only with `scripts/verify-text-only.sh` | Comment must describe the code | Comment only | dd8d82f |
 | 15 | auditor 14 | Hint: `RemoveBraces` drops a brace with its trailing trivia, not named in the carve-out | No action: handover 10 shows it unreachable for this shape in the pipeline; not a finding | Supported inputs: no caller reaches it | Nothing changes | |
 
 ## Follow-up candidates
@@ -52,4 +52,5 @@
 - Spec checker 13 done (fef8c17, consistent). main not behind; Release build green.
 - Auditor 14 (7cb53b6, audited head 5525740): #1a, #1b, #2 closed; new findings #3 (medium, test), #4 (low, comment). Repair round 2 (decisions 13-15).
 - Test implementer 15 done (101f438, 6 tests).
-- Open worklist: cleaner 16 (decision 14) -> spec checker -> auditor (repair only) -> validator.
+- Cleaner 16 done (dd8d82f, text-only proof PASS).
+- Open worklist: spec checker -> auditor (repair only) -> validator.
