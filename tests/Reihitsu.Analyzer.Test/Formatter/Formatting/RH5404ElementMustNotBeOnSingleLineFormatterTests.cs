@@ -129,5 +129,154 @@ public class RH5404ElementMustNotBeOnSingleLineFormatterTests : FormatterTestsBa
         await VerifyFormatter(input, fixedData);
     }
 
+    /// <summary>
+    /// Verifies that the formatter lays out bodies whose braces share their line with the body's code, so the rule no longer
+    /// reports them, and keeps that output on a second pass
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task VerifyFormatterFixesBracesThatShareTheirLineWithTheBody()
+    {
+        const string input = """
+                             class {|RH5404:J|} { int _y; int _z;
+                             }
+
+                             class {|RH5404:K|}
+                             {
+                                 int _y; }
+
+                             enum {|RH5404:F|}
+                             {
+                                 A, B }
+
+                             static class X
+                             {
+                                 {|RH5404:extension|}(int value) { public int A => value;
+                                 }
+                             }
+                             """;
+        const string fixedData = """
+                                 class J
+                                 {
+                                     int _y;
+                                     int _z;
+                                 }
+
+                                 class K
+                                 {
+                                     int _y;
+                                 }
+
+                                 enum F
+                                 {
+                                     A, B
+                                 }
+
+                                 static class X
+                                 {
+                                     extension(int value)
+                                     {
+                                         public int A => value;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyFormatter(input, fixedData);
+    }
+
+    /// <summary>
+    /// Verifies that the formatter lays out a type and an extension block with a semicolon behind their closing brace and
+    /// removes the semicolon, so the rule no longer reports them, and keeps that output on a second pass
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task VerifyFormatterFixesDeclarationsWithASemicolonBehindTheirBraces()
+    {
+        const string input = """
+                             class {|RH5404:C|} { int _x; };
+
+                             static class X
+                             {
+                                 {|RH5404:extension|}(int value) { public int Doubled => value * 2; };
+                             }
+                             """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     int _x;
+                                 }
+
+                                 static class X
+                                 {
+                                     extension(int value)
+                                     {
+                                         public int Doubled => value * 2;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyFormatter(input, fixedData);
+    }
+
+    /// <summary>
+    /// Verifies that formatter output that keeps a comment behind the opening brace, with the first member on the next line, is
+    /// left unchanged and not reported: a comment is not a token of the body
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5404-005")]
+    public async Task VerifyFormatterOutputWithACommentBehindTheOpeningBraceIsNotReported()
+    {
+        const string input = """
+                             class P
+                             { /* c */
+                                 int _a;
+                             }
+
+                             class Q
+                             { /* a
+                                b */
+                                 int _a;
+                             }
+
+                             class R
+                             { // c
+                                 int _a;
+                             }
+
+                             class S
+                             {
+                                 int _y; /* c */
+                             }
+                             """;
+
+        await VerifyFormatter(input);
+    }
+
+    /// <summary>
+    /// Verifies that formatter output that keeps the closing brace behind the closing line of a multi-line comment, with the last
+    /// member on an earlier line, is left unchanged and not reported: a comment is not a token of the body
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5404-005")]
+    public async Task VerifyFormatterOutputWithAMultiLineCommentInFrontOfTheClosingBraceIsNotReported()
+    {
+        const string input = """
+                             class K
+                             {
+                                 int _y; /* a
+                                 b */ }
+
+                             class L
+                             { /* a
+                                b */
+                                 int _a; /* c
+                                d */ }
+                             """;
+
+        await VerifyFormatter(input);
+    }
+
     #endregion // Tests
 }

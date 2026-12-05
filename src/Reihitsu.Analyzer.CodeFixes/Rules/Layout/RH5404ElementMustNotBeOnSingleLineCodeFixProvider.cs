@@ -30,7 +30,7 @@ public class RH5404ElementMustNotBeOnSingleLineCodeFixProvider : ReihitsuCodeFix
     /// stand on lines of their own (SHARED-FIX-007); then the formatter formats the declaration
     /// </summary>
     /// <param name="document">Document</param>
-    /// <param name="declaration">Single-line type declaration</param>
+    /// <param name="declaration">Reported type declaration, on a single line or spanning several lines</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The updated document</returns>
     private static Task<Document> ApplyCodeFixAsync(Document document, BaseTypeDeclarationSyntax declaration, CancellationToken cancellationToken)

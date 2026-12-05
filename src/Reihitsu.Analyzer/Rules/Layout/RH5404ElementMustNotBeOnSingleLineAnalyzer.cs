@@ -38,6 +38,37 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzer : DiagnosticAnalyzerBase
     #region Methods
 
     /// <summary>
+    /// Determines whether a brace body shares a brace's line with its code: either both braces are on one line, or the
+    /// first token behind the opening brace starts on the opening brace's line, or the last token in front of the closing
+    /// brace ends on the closing brace's line. Comments and directives are trivia and are not such tokens.
+    /// </summary>
+    /// <param name="declaration">Declaration with a brace body</param>
+    /// <returns><see langword="true"/> if a brace shares its line with the body's code or the other brace; otherwise, <see langword="false"/></returns>
+    private static bool IsBraceSharingItsLine(BaseTypeDeclarationSyntax declaration)
+    {
+        var openBraceLine = declaration.OpenBraceToken.GetLocation().GetLineSpan().StartLinePosition.Line;
+        var closeBraceLine = declaration.CloseBraceToken.GetLocation().GetLineSpan().EndLinePosition.Line;
+
+        if (openBraceLine == closeBraceLine)
+        {
+            return true;
+        }
+
+        var firstToken = declaration.OpenBraceToken.GetNextToken();
+
+        // An empty body whose braces are on different lines has no code that could share a brace's line.
+        if (firstToken == declaration.CloseBraceToken)
+        {
+            return false;
+        }
+
+        var lastToken = declaration.CloseBraceToken.GetPreviousToken();
+
+        return firstToken.GetLocation().GetLineSpan().StartLinePosition.Line == openBraceLine
+               || lastToken.GetLocation().GetLineSpan().EndLinePosition.Line == closeBraceLine;
+    }
+
+    /// <summary>
     /// Analyzes a type declaration or an extension block
     /// </summary>
     /// <param name="context">Context</param>
@@ -48,22 +79,16 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzer : DiagnosticAnalyzerBase
             return;
         }
 
-        if (declaration is TypeDeclarationSyntax typeDeclaration
-            && typeDeclaration.SemicolonToken.IsKind(SyntaxKind.SemicolonToken))
-        {
-            return;
-        }
-
-        if (declaration.OpenBraceToken.IsMissing
+        // A declaration without a brace body ('class C;') has no opening brace token. A semicolon behind the closing
+        // brace is the declaration's semicolon token too, but it leaves the brace body in place, so it is not checked here.
+        if (declaration.OpenBraceToken.IsKind(SyntaxKind.OpenBraceToken) == false
+            || declaration.OpenBraceToken.IsMissing
             || declaration.CloseBraceToken.IsMissing)
         {
             return;
         }
 
-        var openBraceLine = declaration.OpenBraceToken.GetLocation().GetLineSpan().StartLinePosition.Line;
-        var closeBraceLine = declaration.CloseBraceToken.GetLocation().GetLineSpan().EndLinePosition.Line;
-
-        if (openBraceLine == closeBraceLine)
+        if (IsBraceSharingItsLine(declaration))
         {
             // An extension block has no name, so its diagnostic is located on its 'extension' keyword.
             var location = declaration is ExtensionBlockDeclarationSyntax extensionBlock
