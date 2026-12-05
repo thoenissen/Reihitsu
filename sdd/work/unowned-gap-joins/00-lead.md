@@ -52,6 +52,8 @@ No maintainer-written clarification exists; every comment is agent text (coordin
 
 4. Output question 15 (`foreach` deconstruction `in`): the maintainer answered "as recommended", i.e. **15B**: the formatter writes a space in front of a `foreach`'s `in` that follows `)` — for the join (`foreach (var (a, b)⏎in ps)` → `foreach (var (a, b) in ps)`) and for code already on one line (`foreach (var (c, d)in ps)` → `foreach (var (c, d) in ps)`). A new spacing rule.
 
+5. Output question 16 (query keyword next to punctuation after the join): the maintainer answered "as recommended", i.e. **16A**: the formatter writes one space on each side of a query keyword, for the join and for code already on one line (a new spacing rule): `where⏎!bb` / `where!bb` → `where !bb`; `orderby F(x)⏎descending` / `F(x)descending` → `F(x) descending`; `select⏎(x, x)` / `select(x, x)` → `select (x, x)`; `on F(x)⏎equals F(y)` → `on F(x) equals F(y)`; `select⏎-x` → `select -x`.
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -108,4 +110,5 @@ From `01-spec-author.md` (outside the run; each stays as today in every option o
 - Spec checker: `13-spec-checker.md` (8d46cd2), findings 1 (code owner) and 2 (Affected requirements), plus an observation (decision 11 in the change doc's Decisions). Repair round 1 (spec text only): spec author `14-spec-author.md`, then fresh spec checker `15-spec-checker.md`; cleaner skipped for this round (decision 14).
 - Repair round 1 resolved: `15-spec-checker.md` (a7e43a4), consistent. Branch is not behind `origin/main`; no output question open.
 - Audit 1 at fcb5679 (main c9a7d5d): `16-auditor.md` (458dc99). #1905, #1875, #1876 pass; #1927 findings: (1) high, undecided output — query-keyword join glues keyword to punctuation (`select(x, x)`, `where!bb`, `F(x)descending`) → output question 16 asked at once; (2) medium — FMT-BREAK-015 text dropped the gap *behind* a postfix operator, code keeps `main`'s output → decision 16; (3) low — change doc Code fixes omits RH5419 → decision 17.
-- Next after the answer to Q16: repair round 2 — spec author (Q16 answer, decisions 16, 17), test implementer, implementer if needed, cleaner, spec checker, auditor (repair only), validator. (Original plan: one spec-author pass (Q15 answer, decision 11 example B, decision 12 clause, decision 10 wording), one test-implementer pass (Q15 tests, RH3209 test), implementer (decision 12 code and Q15 if spacing), cleaner (decision 13 + formatting).)
+- Q16 answered 16A (Maintainer answers, item 5). Repair round 2 started: spec author `17-spec-author.md`.
+- Plan: repair round 2 — spec author (Q16 answer, decisions 16, 17), test implementer, implementer if needed, cleaner, spec checker, auditor (repair only), validator. (Original plan: one spec-author pass (Q15 answer, decision 11 example B, decision 12 clause, decision 10 wording), one test-implementer pass (Q15 tests, RH3209 test), implementer (decision 12 code and Q15 if spacing), cleaner (decision 13 + formatting).)
