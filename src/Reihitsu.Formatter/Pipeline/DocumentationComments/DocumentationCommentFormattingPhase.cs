@@ -103,7 +103,8 @@ internal sealed class DocumentationCommentFormattingPhase : IFormattingPhase
     }
 
     /// <summary>
-    /// Inserts line breaks before documentation trivia in their owning token's leading trivia
+    /// Inserts line breaks before documentation trivia in their owning token's leading trivia. Whitespace in front of a
+    /// comment stays in front of the inserted line break; the cleanup phase removes it (FMT-CLEAN-010)
     /// </summary>
     /// <param name="token">Owning token</param>
     /// <param name="documentationCommentTrivia">Documentation comment trivia owned by the token</param>
@@ -117,16 +118,8 @@ internal sealed class DocumentationCommentFormattingPhase : IFormattingPhase
                                                              .OrderByDescending(index => index)
                                                              .ToList();
 
-        foreach (var originalDocumentationIndex in documentationIndices)
+        foreach (var documentationIndex in documentationIndices)
         {
-            var documentationIndex = originalDocumentationIndex;
-
-            if (documentationIndex > 0 && leadingTrivia[documentationIndex - 1].IsKind(SyntaxKind.WhitespaceTrivia))
-            {
-                leadingTrivia = leadingTrivia.RemoveAt(documentationIndex - 1);
-                documentationIndex--;
-            }
-
             leadingTrivia = leadingTrivia.Insert(documentationIndex, SyntaxFactory.EndOfLine(endOfLine));
         }
 
@@ -167,11 +160,6 @@ internal sealed class DocumentationCommentFormattingPhase : IFormattingPhase
             var currentPreviousToken = replacements.TryGetValue(previousTokenRelocation.Key, out var replacement) ? replacement : previousTokenRelocation.Key;
             var trailingTrivia = currentPreviousToken.TrailingTrivia;
 
-            if (trailingTrivia.Count > 0 && trailingTrivia[trailingTrivia.Count - 1].IsKind(SyntaxKind.WhitespaceTrivia))
-            {
-                trailingTrivia = trailingTrivia.RemoveAt(trailingTrivia.Count - 1);
-            }
-
             for (var relocationIndex = 0; relocationIndex < previousTokenRelocation.Value; relocationIndex++)
             {
                 trailingTrivia = trailingTrivia.Add(SyntaxFactory.EndOfLine(context.EndOfLine));
@@ -194,8 +182,8 @@ internal sealed class DocumentationCommentFormattingPhase : IFormattingPhase
     /// <param name="languageVersion">The language version the source targets</param>
     /// <param name="owningRelocations">Relocations that split the owning token's leading trivia</param>
     /// <param name="previousTokenRelocationCounts">
-    /// Line breaks to append to previous tokens, each of which first loses the whitespace that ends its trailing trivia;
-    /// a count of zero only removes that whitespace
+    /// Line breaks to append to previous tokens, behind the whitespace that ends their trailing trivia, which the cleanup
+    /// phase removes (FMT-CLEAN-010)
     /// </param>
     private static void RegisterRelocation(SyntaxNode root,
                                            SyntaxTrivia trivia,
@@ -233,26 +221,21 @@ internal sealed class DocumentationCommentFormattingPhase : IFormattingPhase
         }
 
         var owningToken = trivia.Token;
-        var previousToken = GetPreviousPresentToken(owningToken);
-        var isPreviousTokenInRoot = previousToken.RawKind != 0
-                                    && TokenContainmentUtilities.ContainsToken(root, previousToken);
 
         // A delimited comment is the first comment of its owning token's leading trivia here, so its line break goes
-        // in front of it in that leading trivia, and the token in front only loses the whitespace that ended its line.
-        // That token then does not end its line in the trivia, so a later phase that reads whether it does - the
-        // line placement of a conditional operator reads it - sees the same trivia as before the move.
+        // in front of it in that leading trivia, and the token in front keeps its trailing trivia. That token then does
+        // not end its line in the trivia, so a later phase that reads whether it does - the line placement of a
+        // conditional operator reads it - sees the same trivia as before the move.
         if (trivia.IsKind(SyntaxKind.MultiLineDocumentationCommentTrivia))
         {
             AddOwningRelocation(owningRelocations, owningToken, trivia);
 
-            if (isPreviousTokenInRoot)
-            {
-                previousTokenRelocationCounts.TryGetValue(previousToken, out var lineBreakCount);
-                previousTokenRelocationCounts[previousToken] = lineBreakCount;
-            }
-
             return;
         }
+
+        var previousToken = GetPreviousPresentToken(owningToken);
+        var isPreviousTokenInRoot = previousToken.RawKind != 0
+                                    && TokenContainmentUtilities.ContainsToken(root, previousToken);
 
         if (HasOwningLeadingSourceOnSameLine(trivia, sourceText)
             || isPreviousTokenInRoot == false)
@@ -280,6 +263,7 @@ internal sealed class DocumentationCommentFormattingPhase : IFormattingPhase
     private static bool IsMovableDelimitedDocumentation(SyntaxTrivia trivia)
     {
         var owningToken = trivia.Token;
+
         var commentIndex = TriviaListUtilities.IndexOfFirstComment(owningToken.LeadingTrivia);
 
         if (commentIndex < 0

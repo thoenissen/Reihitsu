@@ -2,7 +2,6 @@
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
-using Reihitsu.Formatter.Pipeline.Core.Utilities;
 using Reihitsu.Formatter.Pipeline.StructuralTransforms.Enumerations;
 using Reihitsu.Formatter.Pipeline.StructuralTransforms.Utilities;
 
@@ -62,24 +61,6 @@ internal sealed class ExpressionBodiedConstructorTransform : CSharpSyntaxRewrite
                                                                ExpressionBodyStatementForm.ExpressionStatement,
                                                                node.ExpressionBody.ArrowToken,
                                                                node.SemicolonToken);
-
-        // Strip trailing whitespace from parameter list close paren
-        var paramCloseParen = node.ParameterList.CloseParenToken;
-        var paramCleanTrailing = TriviaListUtilities.RemoveTrailingWhitespace(paramCloseParen.TrailingTrivia);
-        node = node.WithParameterList(node.ParameterList.WithCloseParenToken(paramCloseParen.WithTrailingTrivia(paramCleanTrailing)));
-
-        if (node.Initializer != null)
-        {
-            var initCloseParen = node.Initializer.ArgumentList.CloseParenToken;
-            var initCleanTrailing = TriviaListUtilities.RemoveTrailingWhitespace(initCloseParen.TrailingTrivia);
-
-            var newInitializer = node.Initializer.WithArgumentList(node.Initializer.ArgumentList.WithCloseParenToken(initCloseParen.WithTrailingTrivia(initCleanTrailing)));
-
-            return node.WithInitializer(newInitializer)
-                       .WithBody(block)
-                       .WithExpressionBody(null)
-                       .WithSemicolonToken(default);
-        }
 
         return node.WithBody(block)
                    .WithExpressionBody(null)

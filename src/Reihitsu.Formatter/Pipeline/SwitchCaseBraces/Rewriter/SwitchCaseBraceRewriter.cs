@@ -600,7 +600,7 @@ internal sealed class SwitchCaseBraceRewriter : CSharpSyntaxRewriter
 
     /// <summary>
     /// Gets the statements that go into the block the braces wrap, with the trivia carried across the new braces: the open
-    /// brace's line ends in front of the first statement's comments, and the last statement's line ends behind its comments
+    /// brace's line ends in front of the first statement's comments, and the last statement's line ends behind its trailing trivia as written
     /// </summary>
     /// <param name="statements">The statements of the section</param>
     /// <param name="statementsForBlock">The number of leading statements that go into the block</param>
@@ -622,7 +622,7 @@ internal sealed class SwitchCaseBraceRewriter : CSharpSyntaxRewriter
                                                            .AddRange(BlockWrapTriviaUtilities.GetCarriedLeadingTrivia(stmt.GetLeadingTrivia(), keepBlankLinesAboveFirstComment: true)));
             }
 
-            // The last statement's line ends behind its comments, so the close brace starts the next line
+            // The last statement's line ends behind its trailing trivia as written, so the close brace starts the next line
             if (statementIndex == statementsForBlock - 1)
             {
                 var lastToken = stmt.GetLastToken();
@@ -665,8 +665,8 @@ internal sealed class SwitchCaseBraceRewriter : CSharpSyntaxRewriter
         var eolTrivia = SyntaxFactory.EndOfLine(_context.EndOfLine);
         var isLastLineEndedByFollowingToken = IsLastLineEndedByFollowingToken(section);
 
-        // The last label's line ends behind its comments, which keep the gap in front of and between
-        // them as written (for example "case 1:    // note"); the open brace starts the next line
+        // The last label's line ends behind its trailing trivia, which keeps its comments and the gaps in front
+        // of and between them as written (for example "case 1:    // note"); the open brace starts the next line
         var labels = section.Labels;
         var lastLabel = labels.Last();
         section = section.WithLabels(labels.Replace(lastLabel, lastLabel.WithTrailingTrivia(BlockWrapTriviaUtilities.GetCarriedTrailingTrivia(lastLabel.GetTrailingTrivia(), eolTrivia, endsLine: true))));

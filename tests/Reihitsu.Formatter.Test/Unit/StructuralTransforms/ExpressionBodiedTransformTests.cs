@@ -34,7 +34,7 @@ public class ExpressionBodiedTransformTests : FormatterPhaseTestsBase
         const string expected = """
                                 class C
                                 {
-                                    int Foo(){return 42;}
+                                    int Foo() {return 42;}
                                 }
                                 """;
 
@@ -62,7 +62,7 @@ public class ExpressionBodiedTransformTests : FormatterPhaseTestsBase
         const string expected = """
                                 class C
                                 {
-                                    void Foo(){Console.WriteLine();}
+                                    void Foo() {Console.WriteLine();}
                                 }
                                 """;
 
@@ -94,7 +94,7 @@ public class ExpressionBodiedTransformTests : FormatterPhaseTestsBase
 
                                 class C
                                 {
-                                    async Task AwaitAndReturnNothing(){await Task.CompletedTask;}
+                                    async Task AwaitAndReturnNothing() {await Task.CompletedTask;}
                                 }
                                 """;
 
@@ -126,7 +126,7 @@ public class ExpressionBodiedTransformTests : FormatterPhaseTestsBase
 
                                 class C
                                 {
-                                    async Task<int> AwaitAndReturnValue(){return await Task.FromResult(1);}
+                                    async Task<int> AwaitAndReturnValue() {return await Task.FromResult(1);}
                                 }
                                 """;
 
@@ -159,7 +159,7 @@ public class ExpressionBodiedTransformTests : FormatterPhaseTestsBase
 
                                 class C
                                 {
-                                    async void Notify(){await Task.CompletedTask;}
+                                    async void Notify() {await Task.CompletedTask;}
                                 }
                                 """;
 
@@ -192,7 +192,7 @@ public class ExpressionBodiedTransformTests : FormatterPhaseTestsBase
 
                                 class C
                                 {
-                                    Task PassThrough(){return Task.CompletedTask;}
+                                    Task PassThrough() {return Task.CompletedTask;}
                                 }
                                 """;
 
@@ -245,7 +245,7 @@ public class ExpressionBodiedTransformTests : FormatterPhaseTestsBase
         const string expected = """
                                 class C
                                 {
-                                    C(){_x = 1;}
+                                    C() {_x = 1;}
                                     int _x;
                                 }
                                 """;
@@ -472,8 +472,8 @@ public class ExpressionBodiedTransformTests : FormatterPhaseTestsBase
         const string expected = """
                                 class C
                                 {
-                                    int Foo(){return 1;}
-                                    int Bar(){return 2;}
+                                    int Foo() {return 1;}
+                                    int Bar() {return 2;}
                                 }
                                 """;
 
@@ -501,7 +501,7 @@ public class ExpressionBodiedTransformTests : FormatterPhaseTestsBase
         const string expected = """
                                 class C
                                 {
-                                    int Foo(){throw new System.Exception();}
+                                    int Foo() {throw new System.Exception();}
                                 }
                                 """;
 
@@ -613,7 +613,7 @@ public class ExpressionBodiedTransformTests : FormatterPhaseTestsBase
 
                                 class C
                                 {
-                                    async ValueTask AwaitAndReturnNothing(){await Task.CompletedTask;}
+                                    async ValueTask AwaitAndReturnNothing() {await Task.CompletedTask;}
                                 }
                                 """;
 
@@ -645,7 +645,7 @@ public class ExpressionBodiedTransformTests : FormatterPhaseTestsBase
 
                                 class C
                                 {
-                                    async ValueTask<int> AwaitAndReturnValue(){return await Task.FromResult(1);}
+                                    async ValueTask<int> AwaitAndReturnValue() {return await Task.FromResult(1);}
                                 }
                                 """;
 
@@ -679,7 +679,7 @@ public class ExpressionBodiedTransformTests : FormatterPhaseTestsBase
         const string expected = """
                                 class C
                                 {
-                                    int Foo(){return 42
+                                    int Foo() {return 42
                                 #pragma warning disable CS0168
                                 ;}
                                 }
