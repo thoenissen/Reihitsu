@@ -35,4 +35,5 @@
 - Last step finished: spec author (02-spec-author.md, FMT-CLEAN-010 added, ae41838). Lane check bug-fix confirmed. No output questions open.
 - Test implementer done (03, reproduced, 47f668b; 45 phase-level tests fail as expected).
 - Spec author 04 done (a7ec336: FMT-PIPE-021 and FMT-STRUCT-026 examples).
-- Next step: implementer (05).
+- Implementer 05 done (d0b2763 production, a225bbb handover; all suites green).
+- Next step: cleaner (06).
