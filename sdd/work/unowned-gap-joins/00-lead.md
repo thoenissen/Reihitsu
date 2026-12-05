@@ -85,4 +85,5 @@ From `01-spec-author.md` (outside the run; each stays as today in every option o
 - Second batch posted to the maintainer: Q10, Q11 (02-spec-author), Q12, Q13 (03-skeptic), Q14 = confirm the CLI reason-text table of the change doc (skeptic's internal choice, visible surface). Query predicate: decided as parent reading (decision 3).
 - Spec amended to all answers: `04-spec-author.md` (a21f7f4), change doc Accepted. No output question open.
 - Tests written: `05-test-implementer.md` (35ede72); formatter 380 / analyzer 18 failing as expected.
-- Next: fresh spec author for findings 1–9 (`06-spec-author.md`, decisions 7–9), then fresh test implementer for decision 7's test (`07-test-implementer.md`), then implementer.
+- Spec contradictions fixed: `06-spec-author.md` (a6fd4e0), no output question.
+- Next: fresh test implementer aligning tests with a6fd4e0 (`07-test-implementer.md`), then implementer (`08-implementer.md`).
