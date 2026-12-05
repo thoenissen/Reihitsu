@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2026-12 |
 | Affected requirements | FMT-BREAK-055 (new), FMT-BREAK-037, FMT-BREAK-010 (clarified) |
 
@@ -344,6 +344,14 @@ class C : B
 ```
 
 ## Decisions
+
+### The maintainer's answers
+
+The maintainer decided the visible output changes on 2026-12-05:
+
+- **The constructor initializer joins the colon's line** (thoenissen/Reihitsu#955). `: this(1)` and `: base()` stand on one line, blank lines in the gap are removed, a comment behind the colon keeps today's layout, and the RH5417 fix follows the formatter (FMT-BREAK-055).
+- **The type parameter joins the `where` line** (thoenissen/Reihitsu#1639), for every owner of a constraint clause; blank lines in the gap are removed, a comment behind `where` keeps today's layout, and the RH5417 and RH5110 fixes follow the formatter (FMT-BREAK-037).
+- **The sibling header gaps stay unchanged in this run.** A wrap behind `operator`, behind `implicit operator`, behind `event`, or behind `delegate` keeps today's output; the gap behind a constructor initializer's colon and the gap behind `where` are the complete list of this change. The siblings are a follow-up that carries its own output question.
 
 ### A comment blocks the join instead of being declared unsupported
 

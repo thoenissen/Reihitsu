@@ -636,6 +636,8 @@ The formatter MUST remove the line breaks, and the blank lines with them, betwee
 
 A comment, a directive, or disabled text in the gap behind the colon blocks the join (FMT-BREAK-001): the keyword then keeps its own line, a continuation line (FMT-INDENT-034).
 
+In this requirement, a line break is one that SHARED-BLANK-008 counts: an end-of-line trivia, or the line break that ends a single-line comment, a `///` comment, or a directive. A line break inside the text of a multi-line comment (`/* … */`) is not one: a keyword that only such a comment puts on a later line of the text than the colon stands on the colon's line, so nothing is joined and the comment and the keyword stay as written. In `C(int a) : /* x⏎ y */ base(a)` the colon starts its own line (FMT-BREAK-010), and `base` stays behind the comment's closing line.
+
 Why: A line break behind the colon leaves the colon with nothing behind it, and the `this` or `base` below it reads as a new line of the declaration rather than as the call the colon introduces. The line break structures nothing, as the one behind a base list's colon (FMT-BREAK-042) and the one behind a constraint clause's colon (FMT-BREAK-037), which are joined in the same way. A comment behind the colon cannot be crossed (FMT-BREAK-001); it is rare, so the keyword it keeps below the colon takes the continuation indent rather than a column of its own. No analyzer rule reports the wrap; the join is a formatter-only decision.
 
 Example — a colon that ends the parameter list's line, a colon on its own line, and a blank line behind the colon:
