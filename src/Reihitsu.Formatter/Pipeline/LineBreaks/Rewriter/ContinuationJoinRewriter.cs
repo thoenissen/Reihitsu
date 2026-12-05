@@ -13,8 +13,9 @@ namespace Reihitsu.Formatter.Pipeline.LineBreaks.Rewriter;
 
 /// <summary>
 /// Joins the token behind a gap onto the line of the token in front of it, removing the line breaks and blank lines of the
-/// gap, for the gaps behind a keyword, <c>is</c>, <c>not</c>, a modifier, a cast, an arm, a base list, a filter, a loop header,
-/// a lambda, or in front of <c>with</c> (FMT-BREAK-041), wherever the gap stands
+/// gap, for the gaps behind a keyword, <c>is</c>, <c>not</c>, a modifier, a cast, a loop header, or a lambda's <c>=&gt;</c>, and in
+/// front of an arm's <c>when</c> or <c>=&gt;</c>, a base list, a filter, a lambda's <c>=&gt;</c>, or <c>with</c> (FMT-BREAK-041),
+/// wherever the gap stands
 /// </summary>
 /// <remarks>
 /// <para>
@@ -96,6 +97,7 @@ internal sealed class ContinuationJoinRewriter : CSharpSyntaxRewriter
                    or JoinedGap.ForEachExpression
                    or JoinedGap.Cast
                    or JoinedGap.LambdaArrow
+                   or JoinedGap.LambdaParameterList
                    or JoinedGap.With => true,
                    _ => false
                };

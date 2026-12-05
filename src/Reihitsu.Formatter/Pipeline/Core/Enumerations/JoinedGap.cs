@@ -82,6 +82,11 @@ internal enum JoinedGap
     LambdaArrow,
 
     /// <summary>
+    /// In front of the <c>=&gt;</c> of a lambda, behind the last token of its parameter list, whatever the lambda's body
+    /// </summary>
+    LambdaParameterList,
+
+    /// <summary>
     /// In front of <c>with</c>
     /// </summary>
     With,

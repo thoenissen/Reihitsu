@@ -8,8 +8,9 @@ namespace Reihitsu.Formatter.Pipeline.Core.Utilities;
 
 /// <summary>
 /// The one statement of the gaps the line-break phase joins behind a keyword, <c>is</c>, a pattern combinator, a modifier, a
-/// cast, an arm, a base list, a filter, a loop header, a lambda, or <c>with</c>, and around the <c>=</c> of an anonymous-object
-/// member and of a <c>let</c> clause (FMT-BREAK-016, FMT-BREAK-017, FMT-BREAK-041), which the precheck refuses when they hold a
+/// cast, a loop header, or a lambda's <c>=&gt;</c>, in front of an arm's <c>when</c> or <c>=&gt;</c>, a base list, a filter, a
+/// lambda's <c>=&gt;</c>, or <c>with</c>, and around the <c>=</c> of an anonymous-object member and of a <c>let</c> clause
+/// (FMT-BREAK-016, FMT-BREAK-017, FMT-BREAK-041), which the precheck refuses when they hold a
 /// comment, a directive, or disabled text (FMT-UNSUP-017). Each gap lies between two neighbouring tokens and is decided by the
 /// syntax tree alone, from the roles of those two tokens
 /// </summary>
@@ -131,9 +132,12 @@ internal static class JoinedGapUtilities
                                                  CatchFilterClauseSyntax => JoinedGap.CatchFilter,
                                                  _ => JoinedGap.None
                                              },
-                   SyntaxKind.EqualsGreaterThanToken => parent is SwitchExpressionArmSyntax
-                                                            ? JoinedGap.SwitchArmArrow
-                                                            : JoinedGap.None,
+                   SyntaxKind.EqualsGreaterThanToken => parent switch
+                                                        {
+                                                            SwitchExpressionArmSyntax => JoinedGap.SwitchArmArrow,
+                                                            LambdaExpressionSyntax => JoinedGap.LambdaParameterList,
+                                                            _ => JoinedGap.None
+                                                        },
                    SyntaxKind.ColonToken => parent is BaseListSyntax
                                                 ? JoinedGap.BaseList
                                                 : JoinedGap.None,
