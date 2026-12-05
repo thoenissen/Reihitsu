@@ -178,7 +178,8 @@ class C
         var r = from int y in arr
                 where y > 0
                 orderby y descending, -y
-                group y by y into z
+                group y by y
+                into z
                 select z;
     }
 }
@@ -1153,7 +1154,7 @@ Asked with the comment cases of the first batch, the maintainer chose to declare
 Asked with the inputs of the second batch, the maintainer chose the recommended option of each question ("as recommended"):
 
 10. A comment in front of the `;` of an expression body is declared unsupported, in this work (escalation 10), but only for the members the formatter converts into a block — methods, constructors, finalizers, operators, and conversion operators — whose `;` becomes the `;` of the created statement (10A, narrowed by 12B and 13A'). RH3202, RH3203, RH3205, RH3206, and RH3207 keep reporting such a member, and their fix is withheld (SHARED-BODY-001, SHARED-FIX-010); a local function's `;` is a statement's (FMT-BREAK-051), so RH3208 meets the statement's row. FMT-STRUCT-006's clause that kept such a comment in front of the created statement's `;` is replaced by the refusal.
-11. The principle of answer 2 holds for the gaps its list did not name: the name behind `let` (`let⏎n`), the `into` of a `join` clause (`equals b⏎into g`), and the comma behind `descending` (`descending⏎, -n`) join; `orderby n⏎, -n` and a query continuation's `into` that starts its own line (`select x⏎into z`) stay (11A).
+11. The principle of answer 2 holds for the gaps its list did not name: the name behind `let` (`let⏎n`), the `into` of a `join` clause (`equals b⏎into g`), and the comma behind `descending` (`descending⏎, -n`) join; `orderby n⏎, -n` and a query continuation's `into` that starts its own line (`select x⏎into z`) stay (11A). The same holds for the `into` below `group y⏎by y`: the line break in front of it lies between the `group` clause and the continuation and stays, while `into⏎z` joins (`group y by y⏎into z`); the After of *A query clause written over several lines* first showed `group y by y into z`, which contradicted this answer, and was corrected.
 12. A preprocessor directive or disabled text — a conditional group or a `#pragma` pair — in front of a statement's `;` stays supported: the join of the `;` is refused across it, and the `;` keeps its line below the group, as on `main`; only a comment there is refused (12B). Hence a directive in front of the `;` of an expression body travels into the created statement as on `main`, and FMT-STRUCT-007, FMT-STRUCT-024, and FMT-INDENT-034's `;` behind a conditional group stay as they were.
 13. A comment in front of the `;` of a property's, an indexer's, or an accessor's expression body stays supported: the formatter keeps these bodies (FMT-STRUCT-008), so the comment never reaches a statement (13A').
 14. The CLI's reason texts are the table under *Visible output changes*, with the two `;` rows worded for the narrowed shapes: `a comment in front of the ; of a statement`, and `a comment in front of the ; of the expression body of a method, a constructor, a finalizer, or an operator` (14A).

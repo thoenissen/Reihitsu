@@ -192,13 +192,13 @@ class C
 }
 ```
 
-Example — RH3207, an expression on the line after `=>`, and a comment between the expression and the semicolon:
+Example — RH3207, an expression on the line after `=>`:
 
 ```csharp
 class C
 {
     ~C() {|RH3207:=>
-        Release()|} /* why */;
+        Release()|};
 
     private void Release()
     {
@@ -211,7 +211,7 @@ class C
 {
     ~C()
     {
-        Release() /* why */;
+        Release();
     }
 
     private void Release()

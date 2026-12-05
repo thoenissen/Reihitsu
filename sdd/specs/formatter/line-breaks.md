@@ -5161,7 +5161,7 @@ The join writes the minimal separator (FMT-BREAK-031) and applies wherever the q
 
 Why: A query is read clause by clause, and a clause that starts a line aligns under the query's first token (FMT-INDENT-035). A line break next to one of a clause's keywords leaves a line that reads as part of no clause, at a column that relates it to none: the keywords and the tokens next to them are the frame of the clause. Joining every gap next to a keyword is one rule for the construct, as the maintainer chose, rather than joining the two gaps the first report named. A wrap inside a clause's expression is laid out by the requirements of that expression, and the line break between two clauses is where the author lays out the query.
 
-Example:
+Example — every gap next to a keyword inside one clause is joined; the line break in front of the query continuation's `into` lies between two clauses and stays, while the one behind it joins:
 
 ```csharp
 using System.Linq;
@@ -5209,7 +5209,8 @@ class C
         var r = from int y in arr
                 where y > 0
                 orderby y descending, -y
-                group y by y into z
+                group y by y
+                into z
                 select z;
     }
 }
