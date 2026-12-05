@@ -5,7 +5,7 @@
 | ID prefix | FMT-UNSUP |
 | Status | Active |
 | Code owners | `PrecheckPhase`, `FormattingResult<T>`, `UnsupportedSyntax`, `SyntaxNotSupportedException` |
-| Uses | FMT-BREAK-001, FMT-BREAK-014, FMT-BREAK-015, FMT-BREAK-016, FMT-BREAK-017, FMT-BREAK-019, FMT-BREAK-020, FMT-BREAK-021, FMT-BREAK-026, FMT-BREAK-039, FMT-BREAK-040, FMT-BREAK-041, FMT-INDENT-006, FMT-INDENT-010, FMT-INDENT-013, FMT-INDENT-015, FMT-INDENT-034, FMT-PIPE-001, FMT-PIPE-004, FMT-PIPE-005, FMT-PIPE-006, FMT-PIPE-009, FMT-PIPE-017, FMT-PIPE-030, FMT-PIPE-031, FMT-PIPE-032, FMT-PIPE-033, FMT-REGION-005, FMT-SPACE-028, FMT-STRUCT-004, FMT-STRUCT-005, FMT-STRUCT-007, FMT-STRUCT-008, FMT-STRUCT-009, FMT-STRUCT-012, FMT-STRUCT-014, FMT-STRUCT-015, FMT-STRUCT-019, FMT-STRUCT-021, FMT-STRUCT-022, RH5040-001, RH5040-002, RH5111-005, SHARED-BLANK-008, SHARED-CHAIN-001, SHARED-CHAIN-004, SHARED-CHAIN-006, SHARED-COMMENT-007, SHARED-FIX-010 |
+| Uses | FMT-BREAK-001, FMT-BREAK-014, FMT-BREAK-015, FMT-BREAK-016, FMT-BREAK-017, FMT-BREAK-019, FMT-BREAK-020, FMT-BREAK-021, FMT-BREAK-026, FMT-BREAK-039, FMT-BREAK-040, FMT-BREAK-041, FMT-BREAK-048, FMT-BREAK-049, FMT-BREAK-050, FMT-BREAK-051, FMT-BREAK-052, FMT-BREAK-053, FMT-BREAK-054, FMT-INDENT-006, FMT-INDENT-010, FMT-INDENT-015, FMT-INDENT-034, FMT-PIPE-001, FMT-PIPE-004, FMT-PIPE-005, FMT-PIPE-006, FMT-PIPE-009, FMT-PIPE-017, FMT-PIPE-030, FMT-PIPE-031, FMT-PIPE-032, FMT-PIPE-033, FMT-REGION-005, FMT-SPACE-028, FMT-STRUCT-004, FMT-STRUCT-005, FMT-STRUCT-007, FMT-STRUCT-008, FMT-STRUCT-009, FMT-STRUCT-012, FMT-STRUCT-014, FMT-STRUCT-015, FMT-STRUCT-019, FMT-STRUCT-021, FMT-STRUCT-022, RH5040-001, RH5040-002, RH5111-005, SHARED-BLANK-008, SHARED-CHAIN-001, SHARED-CHAIN-004, SHARED-CHAIN-006, SHARED-COMMENT-007, SHARED-FIX-010 |
 
 This spec covers the formatter's *Unsupported* outcome: the input shapes the formatter refuses as a whole, the precheck phase that finds them before any other phase runs (FMT-PIPE-001), a phase's refusal of a shape the precheck does not find, what every entry point returns for a refused input, and the query that tells a code fix whether the formatter refuses a node. Each unsupported shape is a requirement of this spec; a shape is declared here so that no phase has to handle it.
 
@@ -737,7 +737,7 @@ An input MUST be refused when a comment — `//`, `/* */`, `///`, or `/** */`, i
 The conditions, each with both sides:
 
 - **The `=>` of an expression body.** An expression body is the arrow clause of a member, an accessor, or a local function: of a method, a constructor, a finalizer, an operator, a conversion operator, a property, an indexer, a `get`, `set`, `init`, `add`, or `remove` accessor, or a local function. `int A => /* c */ 1;`, `get => /* c */ _v;`, and `int Local() => /* c */ 1;` are refused. The `=>` of a lambda and of a switch-expression arm belongs to no expression body: `() => /* c */ 1` and `1 => /* c */ "one"` do not refuse the input under this requirement; FMT-UNSUP-017 refuses the first.
-- **Behind the `=>`.** Only the gap between the `=>` and the expression's first token counts. A comment, a directive, or disabled text in front of the `=>` — behind the token in front of it on its line (`int A /* c */ => 1;`), on a line of its own above the `=>`, or in front of the `=>` on the `=>`'s line — is not this shape: FMT-UNSUP-013 refuses it. A comment, a directive, or disabled text inside the expression, behind its first token (`=> (/* c */ 1)`, `=> M(/* c */ 1)`), or behind the expression, in front of the `;` or behind it (`=> 1 /* c */;`, `=> 1; // c`), does not refuse the input.
+- **Behind the `=>`.** Only the gap between the `=>` and the expression's first token counts. A comment, a directive, or disabled text in front of the `=>` — behind the token in front of it on its line (`int A /* c */ => 1;`), on a line of its own above the `=>`, or in front of the `=>` on the `=>`'s line — is not this shape: FMT-UNSUP-013 refuses it. A comment, a directive, or disabled text inside the expression, behind its first token (`=> (/* c */ 1)`, `=> M(/* c */ 1)`), or behind the expression (`=> 1; // c`), does not refuse the input; one in front of the `;` (`=> 1 /* c */;`) is refused by FMT-UNSUP-017.
 - **On any line.** Whether the gap holds a line break does not matter: `int Get() => /* c */ 42;` on one line is refused like `int A => // c⏎1;` and like a comment on a line of its own between the `=>` and the expression.
 - **Every expression body.** Each expression body is checked with its own `=>` and expression, also one nested in another construct, such as a local function inside a lambda's body or an accessor of a property in a nested type. A token in disabled text is no token of the input: an expression body inside disabled text is not checked.
 
@@ -1155,7 +1155,7 @@ The `.` and the name are decided by the syntax tree alone:
 The conditions, each with both sides:
 
 - **Between the dot and the name.** Only the gap between the `.` and the first token of the member name counts. A comment, a directive, or disabled text in front of the link operator — the gap in front of a link, which SHARED-CHAIN-004 decides for the first link and the chain layout for every other (`items // c⏎.Where(…)`) — does not refuse the input under this requirement, and neither does one between the tokens of a link operator, which FMT-UNSUP-015 decides (`s? /* c */ .Length`), one inside the name (`a.B</* c */ int>()`), one in front of the attached part behind the name, which FMT-UNSUP-014 decides (`a.B /* c */ (1)`), one inside the link's argument list (`a.B(/* c */ 1)`), or one behind the link (`a.B() // c`).
-- **Member accesses and member bindings only.** A `.` that is not the operator token of a simple member access or a member binding is not this shape: the `.` of a qualified name (`class B : System. // c⏎IDisposable`, whose layout FMT-INDENT-013 states; `using System. /* c */ Text;`), the `::` of an alias-qualified name, the `->` of a pointer member access, a `.` in a documentation comment's `cref`, and the `..` of a range.
+- **Member accesses and member bindings only.** A `.` that is not the operator token of a simple member access or a member binding is not this shape: the `.` of a qualified name (`class B : System. // c⏎IDisposable`, `using System. /* c */ Text;`) and the `::` of an alias-qualified name, which FMT-UNSUP-017 refuses, the `->` of a pointer member access, a `.` in a documentation comment's `cref`, and the `..` of a range.
 - **On any line.** Whether the gap holds a line break does not matter: `t. /* c */ Length` on one line is refused like `t. // c⏎Length` and like a comment on a line of its own between the `.` and `Length`.
 - **Every link.** Each simple member access and member binding is checked with its own gap, whatever stands around it — the only link of an expression or one link of a wrapped chain, an invoked member or a member read, an assignment's target, inside a list element, an interpolation hole, a lambda, or any other construct. A token in disabled text is no token of the input: a member access inside disabled text is not checked.
 
@@ -1165,7 +1165,7 @@ Where FMT-UNSUP-004 or FMT-UNSUP-010 refuses the same comment, directive, or dis
 
 The reason the formatter gives for this shape is `a comment or directive between a . and its member name`, and its location is the span of the first comment, directive, or disabled text in that place.
 
-Why: The line-break phase joins a member name split from its dot back onto the dot (FMT-BREAK-020). A comment, a directive, or disabled text in the gap kept the name off the dot's line, so the phase refused the join (FMT-BREAK-001), and the name started a line that no requirement places: at statement level it took the column of the enclosing statement, where it read as a new statement; in a wrapped chain the `.` was left on a line of its own and a blank line was inserted inside the statement in front of an own-line comment; and the branches of a conditional group between the dot and the name got different columns. Placing the name below its dot would need a column rule of its own in the indentation phase and would keep the join refusal. A comment between a `.` and its member name is rare, and a comment that explains a link belongs behind the line or above the statement, where the phases carry it as they do for every statement; a conditional group that chooses between two member names is rare as well, and the same choice written around the whole statement is formatted. Directives and disabled text are part of the shape because the join refusal tests them alike: with comments alone, it would have to stay. The shape is the same on one line, as for the operators of FMT-UNSUP-008, FMT-UNSUP-011, and FMT-UNSUP-015: the boundary is a place in the syntax tree, not a question of line breaks. With the shape refused, the gap between a link's dot and its name never keeps a line break, so the join needs no refusal there. No phase writes a comment, a directive, or disabled text into the gap (FMT-UNSUP-005): the join carries only whitespace into it, and no transform creates a member access or a member binding or moves trivia between a dot and a name. The `.` of a qualified name is no link (SHARED-CHAIN-001): the chain layout never joins its name onto it, and FMT-INDENT-013 states where its continuation goes in a base list.
+Why: The line-break phase joins a member name split from its dot back onto the dot (FMT-BREAK-020). A comment, a directive, or disabled text in the gap kept the name off the dot's line, so the phase refused the join (FMT-BREAK-001), and the name started a line that no requirement places: at statement level it took the column of the enclosing statement, where it read as a new statement; in a wrapped chain the `.` was left on a line of its own and a blank line was inserted inside the statement in front of an own-line comment; and the branches of a conditional group between the dot and the name got different columns. Placing the name below its dot would need a column rule of its own in the indentation phase and would keep the join refusal. A comment between a `.` and its member name is rare, and a comment that explains a link belongs behind the line or above the statement, where the phases carry it as they do for every statement; a conditional group that chooses between two member names is rare as well, and the same choice written around the whole statement is formatted. Directives and disabled text are part of the shape because the join refusal tests them alike: with comments alone, it would have to stay. The shape is the same on one line, as for the operators of FMT-UNSUP-008, FMT-UNSUP-011, and FMT-UNSUP-015: the boundary is a place in the syntax tree, not a question of line breaks. With the shape refused, the gap between a link's dot and its name never keeps a line break, so the join needs no refusal there. No phase writes a comment, a directive, or disabled text into the gap (FMT-UNSUP-005): the join carries only whitespace into it, and no transform creates a member access or a member binding or moves trivia between a dot and a name. The `.` of a qualified name is no link (SHARED-CHAIN-001): the chain layout never joins its name onto it; FMT-BREAK-052 joins the gaps on both sides of it, and FMT-UNSUP-017 refuses a comment, a directive, or disabled text there.
 
 Example — the gap behind each link's `.` is refused, and the input that holds it is returned unchanged:
 
@@ -1217,8 +1217,7 @@ Example — the other side: none of these comments refuses the input under this 
 ```csharp
 #nullable enable
 
-class C : System. // c1
-          IDisposable
+class C : System.IDisposable // c1
 {
     public void Dispose()
     {
@@ -1240,11 +1239,12 @@ class C : System. // c1
 
 ### FMT-UNSUP-017 — Comments and directives in a gap the line-break phase joins are unsupported
 
-An input MUST be refused when a comment — `//`, `/* */`, `///`, or `/** */`, in every documentation mode — a preprocessor directive, or disabled text stands in one of the gaps below: in the trailing trivia of the token in front of the gap, or in the leading trivia of the token behind it. These are the gaps FMT-BREAK-041 joins, the gaps between a pattern combinator and its right pattern that FMT-BREAK-017 joins, and the gaps around the `=` of an anonymous-object member and of a `let` clause that FMT-BREAK-016 joins. Each gap is decided by the syntax tree alone:
+An input MUST be refused when a comment — `//`, `/* */`, `///`, or `/** */`, in every documentation mode — a preprocessor directive, or disabled text stands in one of the gaps below: in the trailing trivia of the token in front of the gap, or in the leading trivia of the token behind it. These are the gaps FMT-BREAK-041 joins, the gaps between a pattern combinator and its right pattern that FMT-BREAK-017 joins, the gaps around the `=` of an anonymous-object member and of a `let` clause that FMT-BREAK-016 joins, and the gaps FMT-BREAK-048, FMT-BREAK-049, FMT-BREAK-050, FMT-BREAK-051, FMT-BREAK-052, FMT-BREAK-053, and FMT-BREAK-054 join, with the gap in front of the `;` of an expression body, from which the conversion of an expression body into a block creates a statement's `;` (FMT-STRUCT-004). Each gap is decided by the syntax tree alone:
 
 | Gap | Token in front of it | Token behind it | Refused, for example | Reason |
 |---|---|---|---|---|
 | A keyword and its operand | the `return` of a return statement with an expression or of a `yield return` statement; the `throw` of a throw statement with an expression or of a throw expression; the `await` of an await expression, of an `await foreach` statement, or of an `await using` statement or declaration; the `new` of an object creation, an array creation, or an implicitly typed array creation | the first token of the expression or the operand; the `foreach` or `using`; the first token of the created type, or the `[` of `new[]` | `return // c⏎x;`, `yield return /* c */ x;`, `o ?? throw /* c */ new E()`, `await /* c */ t`, `await // c⏎foreach (…)`, `new // c⏎List<int>()`, `new /* c */ [] { 1 }` | `a comment or directive between return, throw, await, or new and what follows it` |
+| A `stackalloc` and its operand | the `stackalloc` of a `stackalloc` array creation or of an implicitly typed `stackalloc` array creation | the first token of the element type, or the `[` of `stackalloc []` | `stackalloc /* c */ int[3]`, `stackalloc // c⏎[] { 1 }` | `a comment or directive between stackalloc and what follows it` |
 | A pattern and its `is` | the `is` of an `is` pattern expression (`IsPatternExpressionSyntax`) | the first token of its pattern | `o is /* c */ not null`, `o is // c⏎(int or long)` | `a comment or directive between is and its pattern` |
 | A pattern combinator | the `and` or `or` of a binary pattern; the `not` of a negated pattern | the first token of the right pattern or of the negated pattern | `x is 1 or // c⏎2`, `o is not /* c */ null` | `a comment or directive between and, or, or not and its pattern` |
 | A switch arm's `when` | the last token of the arm's pattern | the `when` of the arm's `when` clause | `int i /* c */ when i > 0 => 1` | `a comment or directive in front of the when of a switch arm` |
@@ -1254,26 +1254,35 @@ An input MUST be refused when a comment — `//`, `/* */`, `///`, or `/** */`, i
 | A catch filter | the token in front of the `when` of a catch filter clause | the `when` | `catch (Exception e) /* c */ when (e != null)` | `a comment or directive in front of the when of a catch clause` |
 | A `for` header | each of the two `;` of a `for` statement's header | the token behind that `;` | `for (var i = 0; // c⏎i < 3; i++)` | `a comment or directive behind a ; of a for header` |
 | A `foreach` expression | the `in` of a `foreach` statement | the first token of its expression | `foreach (var y in /* c */ a)` | `a comment or directive behind the in of a foreach statement` |
+| A `foreach`'s `in` | the token in front of the `in` of a `foreach` statement: the last token of the loop variable, or of the deconstruction that declares the loop variables | the `in` | `foreach (var y /* c */ in a)`, `foreach (var (p, q) // c⏎in a)` | `a comment or directive in front of the in of a foreach statement` |
 | A cast | the `)` of a cast expression | the first token of its operand | `(int) /* c */ x`, `(int) // c⏎x` | `a comment or directive between a cast and its operand` |
 | A lambda's parameter list | the last token of a lambda's parameter list: the parameter of a simple lambda, or the `)` of a parenthesized lambda's parameter list | the `=>` of the lambda, whatever its body | `x /* c */ => x`, `(int x) // c⏎=> x`, `x // c⏎=> { return x; }` | `a comment or directive in front of the => of a lambda` |
 | A lambda's expression body | the `=>` of a lambda with an expression body | the first token of that expression | `() => /* c */ 1`, `x => // c⏎x + 1` | `a comment or directive behind the => of a lambda` |
 | A `with` expression | the last token of the expression a `with` expression copies | the `with` | `r /* c */ with { }`, `new R() // c⏎with { }` | `a comment or directive in front of with` |
 | An anonymous-object member's `=` | the name of an anonymous-object member declarator; its `=` | the `=`; the first token of the value | `new { A /* c */ = 1 }`, `new { A = // c⏎1 }` | `a comment or directive in front of or behind the = of an anonymous-object member` |
 | A `let` clause's `=` | the identifier of a `let` clause; its `=` | the `=`; the first token of the value | `let y /* c */ = x`, `let y = // c⏎x` | `a comment or directive in front of or behind the = of a let clause` |
+| A query clause's keyword | a keyword of a query clause, or the token in front of one, where the innermost query clause that holds both tokens of the gap is the keyword's clause (FMT-BREAK-048) | the token behind the keyword, or the keyword | `from x /* c */ in a`, `where // c⏎x > 0`, `on x /* c */ equals b`, `let /* c */ y = x`, `orderby x /* c */ descending`, `select x into /* c */ z` | `a comment or directive next to a keyword of a query clause` |
+| A relational pattern | the `<`, `<=`, `>`, or `>=` of a relational pattern | the first token of its value | `o is > /* c */ 1`, `< // c⏎0 => -1` | `a comment or directive between a relational pattern's operator and its value` |
+| A prefix operator | the operator of a prefix unary expression: `+`, `-`, `!`, `~`, `++`, `--`, `^`, `&`, or `*` | the first token of its operand | `- /* c */ a`, `! // c⏎b`, `r[^ /* c */ 1]` | `a comment or directive between a prefix operator and its operand` |
+| A postfix `++` or `--` | the last token of the operand of a postfix `++` or `--` | the operator | `i /* c */ ++`, `i // c⏎--` | `a comment or directive in front of a postfix ++ or --` |
+| A statement's `;` | the token in front of the `;` that ends a statement, an empty statement excepted | the `;` | `return /* c */;`, `throw // c⏎;`, `M() /* c */;`, `break /* c */;` | `a comment or directive in front of the ; of a statement` |
+| An expression body's `;` | the last token of the expression of an expression body of a member or an accessor: of a method, a constructor, a finalizer, an operator, a conversion operator, a property, an indexer, or a `get`, `set`, `init`, `add`, or `remove` accessor | the `;` that ends the member or the accessor | `int M() => 1 /* c */;`, `get => _v // c⏎;` | `a comment or directive in front of the ; of an expression body` |
+| A name's separator | the last token in front of the `.` of a qualified name, of the `::` of an alias-qualified name, or of the `.` that ends an explicit interface specifier; that `.` or `::` | the `.` or `::`; the token behind it | `using System. /* c */ Text;`, `class D : System // c⏎.IDisposable`, `default(global:: /* c */ System.Int32)`, `void System.IDisposable. /* c */ Dispose()` | `a comment or directive next to the . or :: of a name` |
+| An array rank specifier | the token in front of the `[` of an array rank specifier: the last token of the element type, or the `]` of the rank specifier in front of it | the `[` | `new int /* c */ [3]`, `typeof(int[] // c⏎[])` | `a comment or directive in front of the [ of an array rank specifier` |
 
 The conditions, each with both sides:
 
-- **These gaps only.** A comment, a directive, or disabled text next to the same tokens but outside the gap does not refuse the input under this requirement: in front of `return` (`// c⏎return x;`), behind the operand or the expression (`return x; // c`, `await t /* c */;`), inside the expression or the pattern behind its first token (`return M(/* c */ 1);`, `o is { Length: /* c */ 2 }`), in front of a combinator (`x is 1 /* c */ or 2`), behind the `=>` of a switch arm (`1 => /* c */ 2`), which FMT-UNSUP-021 refuses, behind a base list's `:` (`class D : /* c */ B`), in front of the first modifier (`/* c */ public int M()`), behind a catch filter's `when` (`when /* c */ (e != null)`), behind the `(` of a `for` header or in front of its `)` (`for (/* c */ ;;)`), in front of the `in` of a `foreach` statement (`foreach (var y /* c */ in a)`), inside a cast's parentheses (`(int /* c */) x`), inside a lambda's parameter list in front of its last token (`(int x /* c */, int y) => x`), behind the `=>` of a lambda with a block body (`() => // c⏎{ }`), behind `with` (`r with /* c */ { }`), and between `return` or `throw` and the `;` of a statement without an expression (`return /* c */;`, `throw /* c */;`). Neither does the `new` of an anonymous object (`new /* c */ { A = 1 }`), whose opening brace starts its own line (FMT-BREAK-021); the `new` of an implicit object creation, whose argument list FMT-UNSUP-014 decides (`new /* c */ ()`); the `is` of a type test, which FMT-UNSUP-011 decides (`o is /* c */ string`); or the `=>` of an expression body of a member, which FMT-UNSUP-012 and FMT-UNSUP-013 decide.
+- **These gaps only.** A comment, a directive, or disabled text next to the same tokens but outside the gap does not refuse the input under this requirement: in front of `return` (`// c⏎return x;`), behind the operand or the expression (`return x; // c`, `await t /* c */;`), inside the expression or the pattern behind its first token (`return M(/* c */ 1);`, `o is { Length: /* c */ 2 }`), in front of a combinator (`x is 1 /* c */ or 2`), behind the `=>` of a switch arm (`1 => /* c */ 2`), which FMT-UNSUP-021 refuses, behind a base list's `:` (`class D : /* c */ B`), in front of the first modifier (`/* c */ public int M()`), behind a catch filter's `when` (`when /* c */ (e != null)`), behind the `(` of a `for` header or in front of its `)` (`for (/* c */ ;;)`), inside a cast's parentheses (`(int /* c */) x`), inside a lambda's parameter list in front of its last token (`(int x /* c */, int y) => x`), behind the `=>` of a lambda with a block body (`() => // c⏎{ }`), behind `with` (`r with /* c */ { }`), between two query clauses (`where x > 0 /* c */ select x`, `select x /* c */ into z`), behind or in front of an ordering's comma with no `ascending` or `descending` next to it (`orderby x, /* c */ -x`), inside an operand behind its first token (`-(/* c */ a)`), behind a postfix `++` or `--` (`i++; // c`), in front of an empty statement's `;` (`/* c */ ;`), in front of a `for` header's `;` (`for (; i < 3 /* c */; i++)`), behind a statement's `;` (`return; // c`), inside a rank specifier (`new int[/* c */ 3]`), and next to the `.` of a member access, which FMT-UNSUP-016 decides (`a. /* c */ B()`). Neither does the `new` of an anonymous object (`new /* c */ { A = 1 }`), whose opening brace starts its own line (FMT-BREAK-021); the `new` of an implicit object creation, whose argument list FMT-UNSUP-014 decides (`new /* c */ ()`); the `is` of a type test, which FMT-UNSUP-011 decides (`o is /* c */ string`); or the `=>` of an expression body of a member, which FMT-UNSUP-012 and FMT-UNSUP-013 decide.
 - **On any line.** Whether the gap holds a line break does not matter: `return /* c */ x;` on one line is refused like `return // c⏎x;` and like a comment on a line of its own between `return` and `x`.
 - **Every such gap.** Each gap is checked wherever it stands — at statement level, inside a list element, an interpolation hole, a lambda, a switch expression, or any other construct. A token in disabled text is no token of the input: a gap inside disabled text is not checked. A modifier that a conditional group makes conditional is a modifier of the build that compiles it: in `#if X⏎public⏎#else⏎internal⏎#endif⏎static int M()`, the `#else` and the disabled text behind `public` stand behind a modifier where `X` is defined, and the `#endif` stands behind `internal` where it is not, so the input is refused in every build; in `#if X⏎public⏎#endif⏎int M()`, `#endif` stands behind `public` where `X` is defined and in front of the first token where it is not, so the input is refused only where `X` is defined. The same holds for a type declaration (`#if X⏎public⏎#else⏎internal⏎#endif⏎class Foo` is refused in every build).
 
 The gap lies between two tokens, so a node-level input holds the shape only when it holds both: an input that holds the token behind the gap but not the token in front of it, such as the expression behind `return`, the pattern behind `is`, or a base list without its type declaration, does not hold the shape (FMT-UNSUP-003).
 
-Where FMT-UNSUP-004 or FMT-UNSUP-010 refuses the same comment, directive, or disabled text, both shapes start at it, and FMT-UNSUP-001's first shape in the text does not decide; the reason and the location are then FMT-UNSUP-004's or FMT-UNSUP-010's. They meet in the declarations those requirements cover: a comment behind a field's modifier (`private /* c */ int _f;`, `private /* c */ static int _g;`), a comment between a local's `const` and its type, and a comment behind a function-pointer parameter's modifier inside the type of a field or a local (`delegate*<ref /* c */ int, void> _p;`) give FMT-UNSUP-004's reason, and a directive or disabled text in any of the gaps inside a field declaration with several declarators, also inside a value, gives FMT-UNSUP-010's reason. FMT-UNSUP-004 excepts the inside of an initializer value and the trailing trivia of the `;` that ends a `for` statement's initializer, so a gap inside a value (`int x = await /* c */ t;`) and the gap behind the first `;` of a `for` header give this requirement's reason.
+Where FMT-UNSUP-004 or FMT-UNSUP-010 refuses the same comment, directive, or disabled text, both shapes start at it, and FMT-UNSUP-001's first shape in the text does not decide; the reason and the location are then FMT-UNSUP-004's or FMT-UNSUP-010's. They meet in the declarations those requirements cover: a comment behind a field's modifier (`private /* c */ int _f;`, `private /* c */ static int _g;`), a comment between a local's `const` and its type, and a comment behind a function-pointer parameter's modifier inside the type of a field or a local (`delegate*<ref /* c */ int, void> _p;`) give FMT-UNSUP-004's reason, and a directive or disabled text in any of the gaps inside a field declaration with several declarators, also inside a value, gives FMT-UNSUP-010's reason. FMT-UNSUP-004 excepts the inside of an initializer value and the trailing trivia of the `;` that ends a `for` statement's initializer, so a gap inside a value (`int x = await /* c */ t;`) and the gap behind the first `;` of a `for` header give this requirement's reason. The same holds for the gaps of a local declaration that FMT-BREAK-051, FMT-BREAK-052, and FMT-BREAK-054 join: a comment in front of its `;` (`int x = 1 /* c */;`), next to a `.` of its type (`System. /* c */ String s = "";`), or in front of a rank specifier of its type (`int /* c */ [] a = [];`) gives FMT-UNSUP-004's reason, while one inside a value (`var a = new int /* c */ [3];`) gives this requirement's.
 
 The reason the formatter gives for this shape is the one the table names for the gap, and its location is the span of the first comment, directive, or disabled text in that place.
 
-Why: The line-break phase joins each of these gaps (FMT-BREAK-016, FMT-BREAK-017, FMT-BREAK-041). A comment or a directive in the gap would keep the token behind it off the line of the token in front of it, so the join would have to refuse it (FMT-BREAK-001), and the token behind it would start a line that only the general continuation rule places (FMT-INDENT-034) — the shape the maintainer asked to refuse instead, for every gap of the table. The gap in front of a lambda's `=>` joined the table when FMT-BREAK-041 began to join it, on the maintainer's answer: with it refused, the join needs no refusal of its own there either, and the `=>` of a lambda, like the `=>` of a switch arm and of an expression body, is never left alone on a continuation line behind a comment. A comment there is rare: a comment that explains a value, a pattern, an arm, a base list, a modifier, a filter, a loop condition, a cast, or a lambda's parameters or body belongs above the statement or the declaration or behind its line, where the phases carry it as they do for every statement; a conditional group in such a gap is rare as well, and the same choice written around the whole statement or member is formatted. That includes a conditional group of modifiers, such as an accessibility that differs between builds, which the maintainer decided to refuse as well: written as two whole declarations in the group, it is formatted. Directives and disabled text are part of the shape because the join would refuse them alike: with comments alone, the refusal would have to stay. The shape is the same on one line, as for FMT-UNSUP-008, FMT-UNSUP-011, and FMT-UNSUP-015: the boundary is a place in the syntax tree, not a question of line breaks. Each gap lies between two tokens of one node — a statement, an expression, a declaration, a clause, or a declarator — and no phase writes a comment, a directive, or disabled text into it (FMT-UNSUP-005): the joins carry only whitespace into it; the conversion of an expression body into a block creates the `return` with the expression's leading trivia, which holds no comment, directive, or disabled text (FMT-UNSUP-012); and the field split (FMT-STRUCT-021) repeats a field's modifiers and type only where FMT-UNSUP-004 and FMT-UNSUP-010 leave no comment and no directive among them.
+Why: The line-break phase joins each of these gaps (FMT-BREAK-016, FMT-BREAK-017, FMT-BREAK-041). A comment or a directive in the gap would keep the token behind it off the line of the token in front of it, so the join would have to refuse it (FMT-BREAK-001), and the token behind it would start a line that only the general continuation rule places (FMT-INDENT-034) — the shape the maintainer asked to refuse instead, for every gap of the table. The gap in front of a lambda's `=>` joined the table when FMT-BREAK-041 began to join it, on the maintainer's answer: with it refused, the join needs no refusal of its own there either, and the `=>` of a lambda, like the `=>` of a switch arm and of an expression body, is never left alone on a continuation line behind a comment. The gaps FMT-BREAK-048 to FMT-BREAK-054 join, the gap in front of a `foreach` statement's `in`, and the gaps behind `stackalloc` joined the table when the line-break phase began to join them, on the maintainer's answer to declare them in the same change: with them refused, none of these joins needs a refusal of its own, and no token behind such a gap — a clause's keyword, a pattern's value, an operand, a `;`, a part of a name, a postfix operator, an array's brackets — is left on a continuation line behind a comment. The gap in front of the `;` of an expression body is refused with them because the conversion of an expression body into a block (FMT-STRUCT-004, FMT-STRUCT-005) turns that `;` into the `;` of the `return` statement it creates: left supported, a phase would produce the statement's shape (FMT-UNSUP-005). A property, an indexer, and an accessor keep their expression body (FMT-STRUCT-008), and the gap is refused for them alike, so every expression body refuses the same gaps around its arrow and its expression (FMT-UNSUP-012, FMT-UNSUP-013). A comment there is rare: a comment that explains a value, a pattern, an arm, a base list, a modifier, a filter, a loop condition, a cast, or a lambda's parameters or body belongs above the statement or the declaration or behind its line, where the phases carry it as they do for every statement; a conditional group in such a gap is rare as well, and the same choice written around the whole statement or member is formatted. That includes a conditional group of modifiers, such as an accessibility that differs between builds, which the maintainer decided to refuse as well: written as two whole declarations in the group, it is formatted. Directives and disabled text are part of the shape because the join would refuse them alike: with comments alone, the refusal would have to stay. The shape is the same on one line, as for FMT-UNSUP-008, FMT-UNSUP-011, and FMT-UNSUP-015: the boundary is a place in the syntax tree, not a question of line breaks. Each gap lies between two tokens of one node — a statement, an expression, a declaration, a clause, or a declarator — and no phase writes a comment, a directive, or disabled text into it (FMT-UNSUP-005): the joins carry only whitespace into it; the conversion of an expression body into a block creates the `return` with the expression's leading trivia, which holds no comment, directive, or disabled text (FMT-UNSUP-012), and ends it with the expression body's `;`, in front of which this requirement refuses them; and the field split (FMT-STRUCT-021) repeats a field's modifiers and type only where FMT-UNSUP-004 and FMT-UNSUP-010 leave no comment and no directive among them.
 
 Example — each gap is refused, and the input that holds it is returned unchanged:
 
@@ -1395,6 +1404,69 @@ class C
 
 The location is the span of `// c1`, which starts in line 7, column 30.
 
+Example — a gap of each of FMT-BREAK-048 to FMT-BREAK-054, in front of a `foreach` statement's `in`, and behind `stackalloc` is refused alike:
+
+```csharp
+using System;
+using System.Linq;
+
+class C : System. // c1
+    IDisposable
+{
+    public void Dispose()
+    {
+    }
+
+    int M(int[] xs, object o, int i)
+    {
+        foreach (var x /* c2 */ in xs)
+        {
+        }
+
+        var q = from y in xs
+                where /* c3 */ y > 0
+                select y;
+        var k = o is > /* c4 */ 1;
+        var n = - /* c5 */ i;
+        i /* c6 */ ++;
+        var a = new int /* c7 */ [3];
+        Span<int> s = stackalloc /* c8 */ int[3];
+
+        return n /* c9 */;
+    }
+}
+```
+
+The location is the span of `// c1`, which starts in line 4, column 19.
+
+Example — a directive and disabled text between the parts of a name refuse the input in every build: where `NET` is defined, `#if NET` stands in front of `Text`; where it is not, `#if NET`, the disabled text, and `#else` stand in front of `IO`:
+
+```csharp
+using X = System.
+#if NET
+    Text;
+#else
+    IO;
+#endif
+
+class C
+{
+}
+```
+
+The location is the span of `#if NET`, which starts in line 2, column 1.
+
+Example — a comment in front of the `;` of an expression body is refused, as in front of the `;` of the `return` statement the conversion into a block would create from it:
+
+```csharp
+class C
+{
+    int M() => 1 /* c */;
+}
+```
+
+The location is the span of `/* c */`, which starts in line 3, column 18.
+
 Example — the other side: none of these comments refuses the input under this requirement, and the input is formatted:
 
 ```csharp
@@ -1439,6 +1511,41 @@ using System.Linq;
                 select u;
 
         yield return x; // c6
+    }
+}
+```
+
+Example — the other side: comments next to the gaps of FMT-BREAK-048 to FMT-BREAK-054 but outside them are formatted — above or behind a statement, behind a base type, behind an ordering's comma, inside an operand, and inside a rank specifier:
+
+```csharp
+using System;
+using System.Linq;
+
+class C : IDisposable // c1
+{
+    public void Dispose()
+    {
+    }
+
+    int M(int[] xs, object o, int i)
+    {
+        // c2
+        foreach (var x in xs) // c3
+        {
+        }
+
+        var q = from y in xs
+                where y > 0 // c4
+                orderby y, /* c5 */ -y
+                select y;
+        var k = o is > 1 /* c6 */ and < 9;
+        var n = -(/* c7 */i);
+
+        i++; // c8
+
+        var a = new int[/* c9 */3];
+
+        return n; // c10
     }
 }
 ```
