@@ -44,6 +44,7 @@ Watch: C1/C2 widen FMT-UNSUP-017 (more refused files) — an output question for
 
 ## Status
 
+Status 2026-12-05 (a): triage of 4 issues (#2090–#2093; #2015 #1982 stay unplaced). Merged since 12-04 (c): #2081 (#2050) #2084 (#2075) #2085 (#2073) #2086 (#2028) #2087 (#1446 #1959) #2088 (#2030) #2089 (#1950). Asked 1 (placements: 1.8.0 run `#2077 #2092 #2093` (RH3002 operator-span utilities, bug-fix lane) before #2076; 1.8.0 run `#2090 #2091` (Playground latency); 1A apply, 1B change rows); recommended 1A.
 Status 2026-12-04 (c): batch answered — merged since 12-02: #2067 #2068 #2069 #2070 #2071 #2078 #2079 #2080; chain regrouped from 16 to 13 serial runs; #1442 split by item (comments on #1442 #1830); start-now set as given in (b).
 Status 2026-12-04 (b): answers applied (1A, 2C); milestones set on 8 issues; regrouping the `line-breaks.md` chain into fewer runs delegated (inventory `chain-regroup-2026-12-04.md`).
 Status 2026-12-04 (a): triage of 8 issues (#2072–#2077, #2082, #2083); maintainer goal stated: finish 1.7.0 now, one release per week. Merged since (b): #2067 (#1636 #1785) #2068 (#2029) #2069 (#1278) #2070 (#1845) #2071 (#976) #2078 (#2038) #2079 (#2048) #2080 (#2049); open PR #2081 (#2050). Asked 1 (placements: 1.7.0 #2075 critical, #2073 small; 1.8.0 #2072, #2077, #2076 after #2075/#2077, #2082; 1.9.0 #2074 with the SHARED-COMMENT-012 run #1864 #1914; 1.10.0 #2083; 1A apply, 1B change rows) and 2 (1.7.0 scope: 2A move the whole `line-breaks.md` chain #2022 #955 #1927 #1648 #1863 #1646 #1639 #1905 #1875 #1876 #1829 #1830 #1291 #1442 #2058 #1889 #956 #2060 #2061 to 1.8.0 as its first block, 1.7.0 = parallel runs only; 2B keep #2022 and #955 in 1.7.0, move the rest; 2C keep everything); recommended 1A, 2A.
@@ -62,4 +63,4 @@ Status 2026-11-28 (k, 1.6.0): finished 1.6.0, notes given.
 
 ## Next
 
-Wait for merges; on the maintainer's report run `/coordinator batch` against the after-merge list. At `finish`: open the pull request with the collected coordinator command changes.
+Apply the answer to triage question 1 of 2026-12-05 (milestones; comments on #2077 #2092 #2093 #2076 #2090 #2091 for the joined runs). Then `/coordinator batch`: #1446 #1959 merged, so the chain head `#1648 #1863 #1646` and `#2031`, `#2037` are ready.
