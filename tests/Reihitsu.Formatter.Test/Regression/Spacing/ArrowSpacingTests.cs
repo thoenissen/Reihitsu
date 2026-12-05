@@ -490,14 +490,13 @@ public class ArrowSpacingTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a comment the token in front of the arrow carries keeps its place, and the arrow follows it after one space
+    /// Verifies that a comment the last token of a lambda's parameter list carries in front of the arrow refuses the input,
+    /// which is returned unchanged, also when the lambda is written on one line without spaces around the comment
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-SPACE-017")]
-    [Requirement("FMT-SPACE-013")]
-    public void CommentInFrontOfTheArrowKeepsItsPlace()
+    [Requirement("FMT-UNSUP-017")]
+    public void CommentInFrontOfTheArrowOfALambdaIsUnsupported()
     {
-        // Arrange
         const string input = """
                              using System;
 
@@ -509,20 +508,8 @@ public class ArrowSpacingTests : FormatterTestsBase
                                  }
                              }
                              """;
-        const string expected = """
-                                using System;
 
-                                class C
-                                {
-                                    void M()
-                                    {
-                                        Func<int, int> f = y/* a */ => y;
-                                    }
-                                }
-                                """;
-
-        // Act & Assert
-        AssertRuleResult(input, expected);
+        AssertUnsupportedFor(LambdaParameterListCommentReason, input, "/* a */");
     }
 
     /// <summary>

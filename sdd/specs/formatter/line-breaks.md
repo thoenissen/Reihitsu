@@ -5,7 +5,7 @@
 | ID prefix | FMT-BREAK |
 | Status | Active |
 | Code owners | `LineBreakPhase`, `LineBreakBlockRewriter`, `LineBreakInitializerRewriter`, `LineBreakContainedBlockRewriter`, `LineBreakAssignmentRewriter`, `DeclarationSemicolonLineBreakRewriter`, `ListElementInteriorJoinRewriter`, `ListElementInteriorUtilities`, `AttachedPartLineStartRewriter`, `AttachedPartGapUtilities`, `ContinuationJoinRewriter`, `JoinedGap`, `JoinedGapUtilities`, `PatternLineStartUtilities`, `LineBreakListRewriter`, `PropertyLayoutLineBreakRewriter`, `GenericConstraintLineBreakRewriter`, `DeclarationBraceLineBreakRewriter`, `MemberLineStartRewriter`, `AttributeTargetFormattingRewriter`, `AttributeTargetFormattingShared`, `BinaryOperatorLineBreakRewriter`, `ChainLineBreakRewriter`, `TernaryLineBreakRewriter`, `SwitchCaseWhenLineBreakRewriter`, `BracePlacer`, `TokenGapNormalizer`, `AccessorListLayout`, `LineBreakDetection`, `LineBreakTriviaUtilities` |
-| Uses | FMT-BLANK-001, FMT-BLANK-002, FMT-BLANK-003, FMT-BLANK-004, FMT-BLANK-005, FMT-BLANK-012, FMT-BLANK-018, FMT-CLEAN-001, FMT-DOC-001, FMT-INDENT-003, FMT-INDENT-012, FMT-INDENT-016, FMT-INDENT-019, FMT-INDENT-022, FMT-INDENT-023, FMT-INDENT-026, FMT-INDENT-028, FMT-INDENT-032, FMT-INDENT-034, FMT-INDENT-035, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-003, FMT-PIPE-004, FMT-PIPE-008, FMT-PIPE-010, FMT-PIPE-014, FMT-PIPE-021, FMT-PIPE-024, FMT-PIPE-025, FMT-PIPE-026, FMT-PIPE-034, FMT-SPACE-001, FMT-SPACE-002, FMT-SPACE-003, FMT-SPACE-008, FMT-SPACE-009, FMT-SPACE-017, FMT-SPACE-022, FMT-SPACE-026, FMT-STRUCT-001, FMT-STRUCT-009, FMT-STRUCT-014, FMT-STRUCT-017, FMT-STRUCT-026, FMT-STRUCT-028, FMT-STRUCT-029, FMT-SWITCH-003, FMT-SWITCH-017, FMT-UNSUP-008, FMT-UNSUP-009, FMT-UNSUP-011, FMT-UNSUP-014, FMT-UNSUP-015, FMT-UNSUP-016, FMT-UNSUP-017, FMT-UNSUP-020, FMT-UNSUP-021, SHARED-ATTR-014, SHARED-ATTR-018, SHARED-BLANK-008, SHARED-CHAIN-001, SHARED-CHAIN-002, SHARED-CHAIN-003, SHARED-CHAIN-004, SHARED-CHAIN-005, SHARED-CHAIN-006, SHARED-COMMENT-012, SHARED-STMT-001 |
+| Uses | FMT-BLANK-001, FMT-BLANK-002, FMT-BLANK-003, FMT-BLANK-004, FMT-BLANK-005, FMT-BLANK-012, FMT-BLANK-018, FMT-CLEAN-001, FMT-DOC-001, FMT-INDENT-003, FMT-INDENT-012, FMT-INDENT-016, FMT-INDENT-019, FMT-INDENT-022, FMT-INDENT-023, FMT-INDENT-026, FMT-INDENT-028, FMT-INDENT-032, FMT-INDENT-034, FMT-INDENT-035, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-003, FMT-PIPE-004, FMT-PIPE-008, FMT-PIPE-010, FMT-PIPE-014, FMT-PIPE-021, FMT-PIPE-024, FMT-PIPE-025, FMT-PIPE-026, FMT-PIPE-034, FMT-SPACE-001, FMT-SPACE-002, FMT-SPACE-003, FMT-SPACE-008, FMT-SPACE-009, FMT-SPACE-017, FMT-SPACE-022, FMT-SPACE-026, FMT-STRUCT-001, FMT-STRUCT-009, FMT-STRUCT-014, FMT-STRUCT-017, FMT-STRUCT-026, FMT-STRUCT-028, FMT-STRUCT-029, FMT-SWITCH-003, FMT-SWITCH-017, FMT-UNSUP-008, FMT-UNSUP-009, FMT-UNSUP-011, FMT-UNSUP-012, FMT-UNSUP-013, FMT-UNSUP-014, FMT-UNSUP-015, FMT-UNSUP-016, FMT-UNSUP-017, FMT-UNSUP-020, FMT-UNSUP-021, FMT-UNSUP-022, SHARED-ATTR-014, SHARED-ATTR-018, SHARED-BLANK-008, SHARED-CHAIN-001, SHARED-CHAIN-002, SHARED-CHAIN-003, SHARED-CHAIN-004, SHARED-CHAIN-005, SHARED-CHAIN-006, SHARED-COMMENT-012, SHARED-STMT-001 |
 
 This spec covers `LineBreakPhase`, the phase of the pipeline that decides where lines break (its position in the phase order is FMT-PIPE-001): brace placement, one statement and one member per line, the layout of argument, parameter, attribute, and type-argument lists, initializers and patterns, assignments, operators, conditionals, chains, generic constraints, attribute lists, accessor lists, the lines that switch sections, their labels, and their first statements start, and `case … when` guards. The phase adds and removes line breaks and keeps the blank lines it finds (FMT-BREAK-030), and it changes tokens only where it shapes an accessor's attribute lists (FMT-BREAK-032). The columns the resulting lines start in are decided later by FMT-INDENT, and the spaces between tokens on a line by FMT-SPACE.
 
@@ -1127,7 +1127,7 @@ class C
 
 ### FMT-BREAK-015 — Wraps inside a list element are joined
 
-A line inside an element of an argument, parameter, function-pointer parameter, attribute argument, tuple, or type-argument list that starts at a token other than the element's first token MUST be joined onto the previous line. A gap whose layout another requirement owns MUST NOT be joined by this rule: list boundaries, the opening parenthesis of a parameter list other than that of a parenthesized lambda without an explicit return type (behind a lambda's return type, FMT-BREAK-045 joins it), the opening parenthesis of an argument list (FMT-BREAK-039), the gap in front of an element access, a conditional element access, or a null-forgiving operator and the gap inside a conditional element access (FMT-BREAK-040), operator wraps of binary, conditional, member-access, postfix, `is`-pattern, and assignment expressions (FMT-BREAK-016 to FMT-BREAK-020), multi-line literals, attribute placement, every line inside a nested braced, bracketed, or query construct, and the gaps FMT-BREAK-041 joins, which it joins inside a list element as anywhere else and of which it is the one owner — behind a lambda's modifier, so in front of the `(` of a lambda without a return type in `N(static⏎(int x) => x)`, and behind a lambda's `=>` in `Bar(x =>⏎x + 1)`, among others. This rule joins the opening parenthesis of a parenthesized lambda without an explicit return type only where none of these owners decides its gap, as behind the `:` of a named argument (`N(f:⏎(x) => x)`). The `=` of a parameter's default value is not such an operator wrap: the gap in front of it is a wrap inside the element, and this rule joins it, in a bracketed parameter list as in a parenthesized one (FMT-BREAK-016 defers to it there). The gap behind it is not this rule's: FMT-BREAK-016 places the value, as for every equals-value clause.
+A line inside an element of an argument, parameter, function-pointer parameter, attribute argument, tuple, or type-argument list that starts at a token other than the element's first token MUST be joined onto the previous line. A gap whose layout another requirement owns MUST NOT be joined by this rule: list boundaries, the opening parenthesis of a parameter list other than that of a parenthesized lambda without an explicit return type (behind a lambda's return type, FMT-BREAK-045 joins it), the opening parenthesis of an argument list (FMT-BREAK-039), the gap in front of an element access, a conditional element access, or a null-forgiving operator and the gap inside a conditional element access (FMT-BREAK-040), operator wraps of binary, conditional, member-access, postfix, `is`-pattern, and assignment expressions (FMT-BREAK-016 to FMT-BREAK-020), multi-line literals, attribute placement, every line inside a nested braced, bracketed, or query construct, and the gaps FMT-BREAK-041 joins, which it joins inside a list element as anywhere else and of which it is the one owner — behind a lambda's modifier, so in front of the `(` of a lambda without a return type in `N(static⏎(int x) => x)`, in front of a lambda's `=>` in `Bar(x⏎=> x + 1)`, and behind a lambda's `=>` in `Bar(x =>⏎x + 1)`, among others. This rule joins the opening parenthesis of a parenthesized lambda without an explicit return type only where none of these owners decides its gap, as behind the `:` of a named argument (`N(f:⏎(x) => x)`). The `=` of a parameter's default value is not such an operator wrap: the gap in front of it is a wrap inside the element, and this rule joins it, in a bracketed parameter list as in a parenthesized one (FMT-BREAK-016 defers to it there). The gap behind it is not this rule's: FMT-BREAK-016 places the value, as for every equals-value clause.
 
 Why: A wrap such as `out⏎var value` or `message:⏎"x"` splits one element over two lines without structuring anything. Joining runs before the list layout, so a list that was multi-line only because of such a wrap is laid out as the one-line list it becomes. No analyzer rule reports these wraps; the join is a formatter-only decision.
 
@@ -1167,13 +1167,13 @@ The arrow of the lambda behind `Bar(` is joined by FMT-BREAK-041, not by this ru
 
 ### FMT-BREAK-016 — Assignments keep target, operator, and value together
 
-The operator of an assignment MUST stay on the line of its target, and the value MUST start on the line of the operator. This holds for every assignment operator — `=` and every compound assignment operator, such as `+=`, `-=`, `|=`, `<<=`, and `??=` — and for the `=` of a variable declarator, a property initializer, an enum member's value, a parameter's default value (FMT-PIPE-014), an anonymous-object member declarator (`new { A = 1 }`), and a `let` clause of a query (`let y = x`). A value that spans several lines starts on the operator line and keeps its own layout; a collection expression assigned to a target, and an initializer assigned inside an object initializer, keep their opening delimiter on the operator line. An initializer is assigned inside an object initializer when it is the right operand of an assignment that is an element of an object initializer, whether the assignment's target is a member (`Inner = { … }`) or an index (`[0] = { … }`), and whatever the initializer holds: a collection initializer (`Items = { 1 }`, `Headers = { { "a", "b" } }`), an object initializer that sets members (`Inner = { X = 1 }`) or entries through an index (`Headers = { ["a"] = "b" }`), or nothing (`Items = { }`). An initializer that belongs to an object creation behind the `=` (`Next = new D { X = 3 }`) is not one: the `new` is the value's first token and starts on the operator line, and FMT-BREAK-021 puts the creation's opening brace on a line of its own. This requirement is the one owner of the gap between the assignment operator and the opening brace of an initializer assigned inside an object initializer: it joins the brace onto the operator line, also when the author wrote the brace on a later line, and the blank lines of the gap go with the join (FMT-BREAK-030); FMT-BREAK-021, which lays out the elements and the closing brace of that initializer, leaves the gap to it. Inside a parameter list, this requirement does not decide the gap in front of a parameter's default `=`: FMT-BREAK-015 owns it and joins it as a wrap inside a list element, which gives the layout stated here. The value behind the `=` is placed by this requirement, for a parameter's default as for every equals-value clause, so a multi-line literal default starts on the `=` line (`string s = """`) although FMT-BREAK-015 does not join a multi-line literal. This requirement is the one owner of the gap behind a parameter's default `=`; FMT-BREAK-015 leaves that gap to it, whatever value stands behind the `=`.
+The operator of an assignment MUST stay on the line of its target, and the value MUST start on the line of the operator. This holds for every assignment operator — `=` and every compound assignment operator, such as `+=`, `-=`, `|=`, `<<=`, and `??=` — and for the `=` of a variable declarator, a property initializer, an enum member's value, a parameter's default value (FMT-PIPE-014), an anonymous-object member declarator (`new { A = 1 }`), a `let` clause of a query (`let y = x`), and a using alias (`using Text = System.Text;`, also with `global` and inside a namespace), whose name is its target and the namespace or type it names its value. A value that spans several lines starts on the operator line and keeps its own layout; a collection expression assigned to a target, and an initializer assigned inside an object initializer, keep their opening delimiter on the operator line. An initializer is assigned inside an object initializer when it is the right operand of an assignment that is an element of an object initializer, whether the assignment's target is a member (`Inner = { … }`) or an index (`[0] = { … }`), and whatever the initializer holds: a collection initializer (`Items = { 1 }`, `Headers = { { "a", "b" } }`), an object initializer that sets members (`Inner = { X = 1 }`) or entries through an index (`Headers = { ["a"] = "b" }`), or nothing (`Items = { }`). An initializer that belongs to an object creation behind the `=` (`Next = new D { X = 3 }`) is not one: the `new` is the value's first token and starts on the operator line, and FMT-BREAK-021 puts the creation's opening brace on a line of its own. This requirement is the one owner of the gap between the assignment operator and the opening brace of an initializer assigned inside an object initializer: it joins the brace onto the operator line, also when the author wrote the brace on a later line, and the blank lines of the gap go with the join (FMT-BREAK-030); FMT-BREAK-021, which lays out the elements and the closing brace of that initializer, leaves the gap to it. Inside a parameter list, this requirement does not decide the gap in front of a parameter's default `=`: FMT-BREAK-015 owns it and joins it as a wrap inside a list element, which gives the layout stated here. The value behind the `=` is placed by this requirement, for a parameter's default as for every equals-value clause, so a multi-line literal default starts on the `=` line (`string s = """`) although FMT-BREAK-015 does not join a multi-line literal. This requirement is the one owner of the gap behind a parameter's default `=`; FMT-BREAK-015 leaves that gap to it, whatever value stands behind the `=`.
 
 A binary operator is not an assignment operator: `a⏎+ b` is laid out by FMT-BREAK-017, while `a⏎+= b` is joined by this requirement.
 
-The join in front of and behind the `=` of an anonymous-object member declarator and of a `let` clause never meets a comment, a directive, or disabled text: the formatter refuses an input that holds one there (FMT-UNSUP-017), so FMT-BREAK-001 never has to refuse these two joins. Neither does the join behind an assignment operator — `=` and every compound operator — or behind the `=` of a variable declarator, a property initializer, an enum member, or a parameter's default value: the formatter refuses an input that holds a comment, a directive, or disabled text there (FMT-UNSUP-020), so no value behind an operator or an `=` is kept on a line of its own by one. The join in front of an assignment operator, and in front of the `=` of a variable declarator, a property initializer, or an enum member, keeps FMT-BREAK-001's refusal: a comment in front of the operator or the `=` keeps it on a line of its own.
+The join in front of and behind the `=` of an anonymous-object member declarator and of a `let` clause never meets a comment, a directive, or disabled text: the formatter refuses an input that holds one there (FMT-UNSUP-017), so FMT-BREAK-001 never has to refuse these two joins. Neither does the join behind an assignment operator — `=` and every compound operator — or behind the `=` of a variable declarator, a property initializer, an enum member, or a parameter's default value: the formatter refuses an input that holds a comment, a directive, or disabled text there (FMT-UNSUP-020), and behind the `=` of a using alias as well (FMT-UNSUP-022), so no value behind an operator or an `=` is kept on a line of its own by one. The join in front of an assignment operator, and in front of the `=` of a variable declarator, a property initializer, an enum member, or a using alias, keeps FMT-BREAK-001's refusal: a comment in front of the operator or the `=` keeps it on a line of its own.
 
-Why: Splitting the target from its value makes the reader search for what is assigned to what, whichever operator assigns it and whichever construct the `=` belongs to. RH5111 reports the same shapes for the `=` of an assignment, a declarator, a property, an enum member, and a parameter; the formatter lays out the compound assignment operators alike as well (FMT-PIPE-014). An anonymous-object member and a `let` clause name a value with `=` in the same way, so they are laid out as one syntax family with the others, as the maintainer decided; no rule reports them, which the formatter may do (P11). The opening brace of an initializer assigned inside an object initializer is the value's first token behind the operator, like the `[` of a collection expression, so this requirement decides its line, and one owner decides the gap once. Its line does not depend on what the initializer holds or what its target is: an empty `{ }`, which the parser reads as an object initializer, an initializer that sets members, one that sets entries through an index, and one assigned to an index are laid out like a collection initializer, as the maintainer decided, so the same `{` does not move when an element is added or removed, and the two ways of writing the entries of a dictionary (`{ "a", "b" }` and `["a"] = "b"`) share one layout. A brace the author wrote below the `=` is joined like one written on the `=` line, as the maintainer decided, and RH5111 reports it below the `=`.
+Why: Splitting the target from its value makes the reader search for what is assigned to what, whichever operator assigns it and whichever construct the `=` belongs to. RH5111 reports the same shapes for the `=` of an assignment, a declarator, a property, an enum member, and a parameter; the formatter lays out the compound assignment operators alike as well (FMT-PIPE-014). An anonymous-object member and a `let` clause name a value with `=` in the same way, so they are laid out as one syntax family with the others, as the maintainer decided; no rule reports them, which the formatter may do (P11). A using alias names a type with `=` as a declarator names a value, and its `=` on a line of its own read like a new directive, so it is laid out with the family as well, with its name, its `=`, and its target on one line, as the maintainer decided; no rule reports it either. The opening brace of an initializer assigned inside an object initializer is the value's first token behind the operator, like the `[` of a collection expression, so this requirement decides its line, and one owner decides the gap once. Its line does not depend on what the initializer holds or what its target is: an empty `{ }`, which the parser reads as an object initializer, an initializer that sets members, one that sets entries through an index, and one assigned to an index are laid out like a collection initializer, as the maintainer decided, so the same `{` does not move when an element is added or removed, and the two ways of writing the entries of a dictionary (`{ "a", "b" }` and `["a"] = "b"`) share one layout. A brace the author wrote below the `=` is joined like one written on the `=` line, as the maintainer decided, and RH5111 reports it below the `=`.
 
 Example:
 
@@ -1474,6 +1474,39 @@ class C
                               }
                 };
     }
+}
+```
+
+Example — the `=` of a using alias, and a target written below it, join the alias name's line, also with `global` and inside a namespace; a comment in front of the `=` keeps it on a line of its own (FMT-BREAK-001), which FMT-INDENT-034 indents as a continuation line:
+
+```csharp
+global using Number
+    = System.Int32;
+using Alias
+    = System.String;
+using Other =
+    System.Text.StringBuilder;
+using Kept // c
+    = System.Uri;
+
+namespace N
+{
+    using Inner
+        = System.Int64;
+}
+```
+
+```csharp
+global using Number = System.Int32;
+
+using Alias = System.String;
+using Kept // c
+    = System.Uri;
+using Other = System.Text.StringBuilder;
+
+namespace N
+{
+    using Inner = System.Int64;
 }
 ```
 
@@ -2734,11 +2767,13 @@ class C
 
 The accessor bodies of `R` become expression bodies by FMT-STRUCT-009.
 
-### FMT-BREAK-026 — Expression-bodied properties and indexers are on one line with their arrow
+### FMT-BREAK-026 — Expression-bodied properties, indexers, and accessors are on one line with their arrow
 
-The `=>` of an expression-bodied property or indexer and the start of its expression MUST be on the line of the declaration. The phase joins them with the separator of FMT-BREAK-031 and writes no other whitespace around the arrow, also where it joins nothing; the arrow is spaced by FMT-SPACE-017.
+The `=>` of an expression-bodied property or indexer and the start of its expression MUST be on the line of the declaration, and the `=>` of an expression-bodied accessor and the start of its expression MUST be on the line of the accessor's keyword. An accessor is every `get`, `set`, `init`, `add`, or `remove` accessor, of a property, an indexer, or an event. Both gaps count: the one in front of the `=>` and the one behind it. The phase joins them with the separator of FMT-BREAK-031 and writes no other whitespace around the arrow, also where it joins nothing; the arrow is spaced by FMT-SPACE-017. An accessor with a block body has no arrow and is not laid out by this requirement; its braces start their own lines (FMT-BREAK-002).
 
-Why: An expression-bodied property is a one-line declaration by intent (FMT-STRUCT-014 creates them from get-only properties); a wrapped arrow makes it look like a statement. RH5401 reports the same shape for properties, RH5419 for indexers. The arrow of a property is spaced like every other arrow, so its spacing is not this phase's.
+The joins never meet a comment, a directive, or disabled text: the formatter refuses an input that holds one in front of or behind the `=>` of an expression body (FMT-UNSUP-012, FMT-UNSUP-013), the arrow of an accessor included.
+
+Why: An expression-bodied property is a one-line declaration by intent (FMT-STRUCT-014 creates them from get-only properties); a wrapped arrow makes it look like a statement. RH5401 reports the same shape for properties, RH5419 for indexers. An expression-bodied accessor is a one-line accessor by the same intent — FMT-STRUCT-009 writes `get => _v;` on one line when it converts an accessor body —, so its arrow is laid out as a property's is, as the maintainer decided; no rule reports a wrapped accessor arrow, which the formatter may do (P11). The arrow of a property is spaced like every other arrow, so its spacing is not this phase's.
 
 Example:
 
@@ -2764,6 +2799,78 @@ class C
     int T => 5;
 
     int this[int i] => i;
+}
+```
+
+Example — the arrow of an accessor, and an expression written below it, join the accessor keyword's line, in a property, an indexer, and an event alike; an accessor with a block body keeps its braces on lines of their own:
+
+```csharp
+using System;
+
+class C
+{
+    private int _v;
+    private Action _h;
+
+    int V
+    {
+        get
+            => _v;
+        set =>
+            _v = value;
+    }
+
+    int this[int i]
+    {
+        get
+            =>
+            i;
+        set
+        {
+            _v = i;
+            _v += value;
+        }
+    }
+
+    event Action E
+    {
+        add
+            => _h += value;
+        remove
+            => _h -= value;
+    }
+}
+```
+
+```csharp
+using System;
+
+class C
+{
+    private int _v;
+    private Action _h;
+
+    int V
+    {
+        get => _v;
+        set => _v = value;
+    }
+
+    int this[int i]
+    {
+        get => i;
+        set
+        {
+            _v = i;
+            _v += value;
+        }
+    }
+
+    event Action E
+    {
+        add => _h += value;
+        remove => _h -= value;
+    }
 }
 ```
 
@@ -2950,7 +3057,7 @@ In the whole pipeline, FMT-BLANK keeps the first of these blank lines and remove
 
 Where the phase joins two tokens onto one line, it MUST leave the gap between them without whitespace, unless the two tokens written without whitespace would not read back as the same two tokens — they would read as one token, as another pair of tokens, or as the start of a comment; there it MUST write exactly one space. The phase MUST NOT write, remove, or change whitespace in any other gap between two tokens that are on the same line before and after the phase. The spaces of every gap on one line, a joined gap included, are decided by FMT-SPACE (FMT-SPACE-002).
 
-This holds for every join of the phase: a list element's interior wrap (FMT-BREAK-015), a list, its delimiters, and its separators (FMT-BREAK-011 to FMT-BREAK-014), an assignment's operator and value (FMT-BREAK-016), the branch behind a `?` or `:` that moves to the next line (FMT-BREAK-018), a chain's member names (FMT-BREAK-019, FMT-BREAK-020), an argument list's opening parenthesis and the token in front of it (FMT-BREAK-039), an element access, a conditional element access, or a null-forgiving operator and the token in front of it (FMT-BREAK-040), a binary operator that moves to the start of the next line and the operand behind it, a pattern combinator and the pattern behind it, and the type behind the `is` of a type test (FMT-BREAK-017), the gaps FMT-BREAK-041 joins, an accessor list and its accessors (FMT-BREAK-024), the arrow and expression of a property or indexer (FMT-BREAK-026), a `when` guard (FMT-BREAK-028), a declaration's semicolon (FMT-BREAK-009), and the token behind an attribute list (FMT-BREAK-027).
+This holds for every join of the phase: a list element's interior wrap (FMT-BREAK-015), a list, its delimiters, and its separators (FMT-BREAK-011 to FMT-BREAK-014), an assignment's operator and value (FMT-BREAK-016), the branch behind a `?` or `:` that moves to the next line (FMT-BREAK-018), a chain's member names (FMT-BREAK-019, FMT-BREAK-020), an argument list's opening parenthesis and the token in front of it (FMT-BREAK-039), an element access, a conditional element access, or a null-forgiving operator and the token in front of it (FMT-BREAK-040), a binary operator that moves to the start of the next line and the operand behind it, a pattern combinator and the pattern behind it, and the type behind the `is` of a type test (FMT-BREAK-017), the gaps FMT-BREAK-041 joins, an accessor list and its accessors (FMT-BREAK-024), the arrow and expression of a property, an indexer, or an accessor (FMT-BREAK-026), a `when` guard (FMT-BREAK-028), a declaration's semicolon (FMT-BREAK-009), and the token behind an attribute list (FMT-BREAK-027).
 
 Why: A space chosen by the kind of the joined tokens is a spacing decision, which FMT-SPACE owns; when this phase made it, the same pair was spaced one way when joined and another way when written on one line, and the phase spaced constructs such as a property's arrow even where it joined nothing. Two tokens that would read as one are the exception, because the phase's text has to be its tree (FMT-PIPE-021) and the program must not change (FMT-PIPE-003): `protected` and `internal` joined without a space read as the identifier `protectedinternal`, `-` and `-b` as `--b`, and `/` and `*p` as the start of a comment. The structural transforms follow the same rule for the tokens they create (FMT-STRUCT-026).
 
@@ -4531,6 +4638,7 @@ The formatter MUST remove the line breaks, and the blank lines with them, from e
 - between each `;` of a `for` statement's header and the token behind it;
 - between the `in` of a `foreach` statement and the first token of its expression;
 - between the `)` of a cast expression and the first token of its operand;
+- between the last token of a lambda's parameter list — the parameter of a simple lambda, or the `)` of a parenthesized lambda's parameter list — and the lambda's `=>`, whatever the lambda's body;
 - between the `=>` of a lambda with an expression body and the first token of that expression;
 - between the last token of the expression a `with` expression copies and the `with`.
 
@@ -4538,11 +4646,11 @@ The gaps are those FMT-UNSUP-017 names, with the same conditions on both sides, 
 
 The pattern behind `is` or `not` is not joined where FMT-BREAK-022 starts its first token on a line of its own, and only there; FMT-BREAK-022 alone decides it, by its own conditions, behind `not` as behind `is`. That token is the opening parenthesis of a parenthesized pattern that spans several lines, and the opening brace of a property pattern without a type that spans several lines unless a `case` label introduces that pattern (FMT-BREAK-022); it keeps its own line below the `is` or the `not`. A `case` label introduces a pattern behind its `not` (FMT-BREAK-022), so there the brace is a first token like any other and joins the `not`: `case not⏎{` becomes `case not {`, while `o is not⏎{` keeps the brace below the `not`.
 
-The join writes the minimal separator (FMT-BREAK-031). It never meets a comment, a directive, or disabled text: the formatter refuses an input that holds one in these gaps (FMT-UNSUP-011, FMT-UNSUP-017), so FMT-BREAK-001 never has to refuse this join. The join applies wherever the gap stands, also inside a list element, and in a node-level root as in a whole document. This requirement is the one owner of each gap of the list: inside a list element, FMT-BREAK-015 leaves it to it, as FMT-BREAK-015 states.
+The join writes the minimal separator (FMT-BREAK-031). It never meets a comment, a directive, or disabled text: the formatter refuses an input that holds one in these gaps (FMT-UNSUP-011, FMT-UNSUP-017), the gap in front of a lambda's `=>` included, so FMT-BREAK-001 never has to refuse this join. The join applies wherever the gap stands, also inside a list element, and in a node-level root as in a whole document. This requirement is the one owner of each gap of the list: inside a list element, FMT-BREAK-015 leaves it to it, as FMT-BREAK-015 states.
 
 The join removes only the line breaks of the gap. The construct around it is then laid out by the requirements that lay it out when it is written on one line, which this requirement does not override: the initializer behind a joined `with` starts its own line (FMT-BREAK-021), the block of an anonymous method behind a joined modifier has its braces and statements on lines of their own (FMT-BREAK-002, FMT-BREAK-006), and an empty type behind a joined modifier becomes a semicolon declaration (FMT-STRUCT-017).
 
-Why: The token behind each of these gaps belongs to the token in front of it: a `return` and its value, an `await` and the loop or `using` it makes asynchronous, a `new` and what it creates, a pattern or a type and its `is`, a `not` and its pattern, an arm and its guard and arrow, a type and its base list, a modifier and the declaration it modifies, a catch clause and its filter, the three parts of a `for` header, a `foreach` loop and the collection it iterates, a cast and its operand, a lambda and its body, an expression and the `with` that copies it. A line break there carries no meaning, and the line it leaves reads as a new statement or needs a column of its own; joining it makes the construct read as one, as the maintainer decided for every gap of the list. A blank line there separates nothing, so it goes with the join, as for every join of this phase (FMT-BREAK-030). The opening delimiter of a multi-line property or parenthesized pattern starts its own line so that its content reads as a block below the `is` (FMT-INDENT-026); joining it onto the `is` would undo that layout. In a pattern a `case` label introduces, FMT-BREAK-022 leaves the brace of a property pattern where it is written, and then nothing stands in the gap behind `not`, so it joins like every other gap of the list, as the maintainer's scheme decides; reading FMT-BREAK-022's condition rather than a copy of it gives one layout for one tree.
+Why: The token behind each of these gaps belongs to the token in front of it: a `return` and its value, an `await` and the loop or `using` it makes asynchronous, a `new` and what it creates, a pattern or a type and its `is`, a `not` and its pattern, an arm and its guard and arrow, a type and its base list, a modifier and the declaration it modifies, a catch clause and its filter, the three parts of a `for` header, a `foreach` loop and the collection it iterates, a cast and its operand, a lambda's parameter list and its arrow, a lambda and its body, an expression and the `with` that copies it. A line break there carries no meaning, and the line it leaves reads as a new statement or needs a column of its own; joining it makes the construct read as one, as the maintainer decided for every gap of the list. The arrow of a lambda belongs to its parameter list whatever the body is, so the gap in front of it is joined for a lambda with a block body too, whose block then gets the layout it has when written as `x => {`; a lambda inside an argument list was already joined there by FMT-BREAK-015, and a switch arm's arrow by this requirement. A comment, a directive, or disabled text in front of a lambda's `=>` is refused (FMT-UNSUP-017), as the maintainer decided, as in every other gap of the list: the join then needs no refusal of its own, and no `=>` is left alone on a continuation line behind a comment. A blank line there separates nothing, so it goes with the join, as for every join of this phase (FMT-BREAK-030). The opening delimiter of a multi-line property or parenthesized pattern starts its own line so that its content reads as a block below the `is` (FMT-INDENT-026); joining it onto the `is` would undo that layout. In a pattern a `case` label introduces, FMT-BREAK-022 leaves the brace of a property pattern where it is written, and then nothing stands in the gap behind `not`, so it joins like every other gap of the list, as the maintainer's scheme decides; reading FMT-BREAK-022's condition rather than a copy of it gives one layout for one tree.
 
 Example:
 
@@ -4921,6 +5029,51 @@ class C
 
     void N(Func<int, int> f)
     {
+    }
+}
+```
+
+Example — the `=>` of a lambda joins the line of its parameter list, whatever the lambda's body, and an expression body behind it joins too; the block of a lambda with a block body then gets the layout of FMT-INDENT-028; a comment above the statement is outside the gap, and the `=>` below it joins as well:
+
+```csharp
+using System;
+
+class C
+{
+    void M()
+    {
+        Func<int> f = ()
+            =>
+            1;
+        Func<int, int> g = x
+            => x + 1;
+        Func<int, int> h = (int x)
+            => {
+                return x;
+            };
+        // c
+        Func<int, int> k = x
+            => x + 1;
+    }
+}
+```
+
+```csharp
+using System;
+
+class C
+{
+    void M()
+    {
+        Func<int> f = () => 1;
+        Func<int, int> g = x => x + 1;
+        Func<int, int> h = (int x) =>
+                           {
+                               return x;
+                           };
+
+        // c
+        Func<int, int> k = x => x + 1;
     }
 }
 ```

@@ -233,7 +233,7 @@ public class UnsupportedJoinedGapCommentTests : FormatterTestsBase
                                  {
                                      // c3
                                      var p = o is string { Length: /* c4 */ 2 };
-                                     Func<int> u = () /* c6 */ => a.Length;
+                                     Func<int> u = () => a.Length; // c6
                                      var w = new
                                              {
                                                  A = 1 /* c7 */
@@ -248,14 +248,15 @@ public class UnsupportedJoinedGapCommentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the second specification example of the other side: a combinator, a modifier, a cast, and a <c>let</c> clause
-    /// with a comment outside their gaps are formatted
+    /// Verifies the second specification example of the other side: a combinator, a modifier, a cast, a lambda, and a
+    /// <c>let</c> clause with a comment outside their gaps are formatted
     /// </summary>
     [TestMethod]
     [Requirement("FMT-UNSUP-017")]
     public void SpecExampleCommentsOutsideTheGapsOfCombinatorModifierCastAndLetAreSupported()
     {
         const string input = """
+                             using System;
                              using System.Collections.Generic;
                              using System.Linq;
 
@@ -265,11 +266,12 @@ public class UnsupportedJoinedGapCommentTests : FormatterTestsBase
                                  {
                                      var k = x is 1 /* c2 */ or 2;
                                      var c = (long)x; // c3
+                                     Func<int, int, int> f = (int y /* c4 */, int z) => y + z;
                                      var q = from v in a
-                                             let u = v // c4
+                                             let u = v // c5
                                              select u;
 
-                                     yield return x; // c5
+                                     yield return x; // c6
                                  }
                              }
                              """;
@@ -442,7 +444,7 @@ public class UnsupportedJoinedGapCommentTests : FormatterTestsBase
     [DataRow("        for (/* c */ ;;)\n        {\n        }", DisplayName = "Behind the opening parenthesis of a for header")]
     [DataRow("        foreach (var y /* c */ in a)\n        {\n        }", DisplayName = "In front of the in of a foreach statement")]
     [DataRow("        var c = (int /* c */) x;", DisplayName = "Inside the parentheses of a cast")]
-    [DataRow("        Func<int> u = () /* c */ => 1;", DisplayName = "In front of the arrow of a lambda")]
+    [DataRow("        Func<int, int, int> u = (int y /* c */, int z) => y + z;", DisplayName = "Inside a lambda's parameter list, in front of its last token")]
     [DataRow("        Action b = () => // c\n        {\n        };", DisplayName = "Behind the arrow of a lambda with a block body")]
     [DataRow("        var w = r with /* c */ { };", DisplayName = "Behind with")]
     [DataRow("        var n = new /* c */ { A = 1 };", DisplayName = "Behind the new of an anonymous object")]
@@ -693,7 +695,7 @@ public class UnsupportedJoinedGapCommentTests : FormatterTestsBase
     [DataRow("        // c\n        var p = o is\n            not\n            null;", DisplayName = "Is and not, comment above the statement")]
     [DataRow("        var k = x is 1 /* c */ or\n            2;", DisplayName = "Combinator, comment in front of it")]
     [DataRow("        var c = (long)\n            x; // c", DisplayName = "Cast")]
-    [DataRow("        Func<int> u = () /* c */ =>\n            1;", DisplayName = "Lambda, comment in front of the arrow")]
+    [DataRow("        Func<int> u = ()\n            =>\n            1; // c", DisplayName = "Lambda, both gaps of the arrow, comment behind the statement")]
     [DataRow("        var n = new\n            List<int>(); // c", DisplayName = "Object creation")]
     [DataRow("        var w = new\n                {\n                    A\n                        = 1 // c\n                };", DisplayName = "Anonymous-object member")]
     public void OutputOfJoinedGapsIsNotUnsupported(string statement)

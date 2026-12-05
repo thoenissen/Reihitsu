@@ -143,6 +143,12 @@ internal sealed partial class PrecheckPhase : IFormattingPhase
     internal const string LambdaArrowCommentReason = "a comment or directive behind the => of a lambda";
 
     /// <summary>
+    /// The reason given for a comment, a directive, or disabled text between the last token of a lambda's parameter list and
+    /// its <c>=&gt;</c> (FMT-UNSUP-017)
+    /// </summary>
+    internal const string LambdaParameterListCommentReason = "a comment or directive in front of the => of a lambda";
+
+    /// <summary>
     /// The reason given for a comment, a directive, or disabled text in front of <c>with</c> (FMT-UNSUP-017)
     /// </summary>
     internal const string WithCommentReason = "a comment or directive in front of with";
@@ -671,6 +677,7 @@ internal sealed partial class PrecheckPhase : IFormattingPhase
                    JoinedGap.ForEachExpression => ForEachExpressionCommentReason,
                    JoinedGap.Cast => CastCommentReason,
                    JoinedGap.LambdaArrow => LambdaArrowCommentReason,
+                   JoinedGap.LambdaParameterList => LambdaParameterListCommentReason,
                    JoinedGap.With => WithCommentReason,
                    JoinedGap.AnonymousMemberEquals => AnonymousMemberEqualsCommentReason,
                    JoinedGap.LetClauseEquals => LetClauseEqualsCommentReason,

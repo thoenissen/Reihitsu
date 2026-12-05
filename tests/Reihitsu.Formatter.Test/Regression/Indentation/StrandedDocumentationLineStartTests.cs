@@ -1,4 +1,6 @@
-﻿using Microsoft.VisualStudio.TestTools.UnitTesting;
+﻿using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using Reihitsu.Formatter.Test.Helpers;
 
@@ -646,12 +648,12 @@ public class StrandedDocumentationLineStartTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a wrapped lambda arrow on the line behind a documentation comment written behind the parameter gets
-    /// the column it gets behind a single-line comment
+    /// Verifies that a lambda arrow on the line behind a documentation comment written behind the parameter is refused as
+    /// unsupported in every documentation mode, because the comment stands in front of the lambda's arrow
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-INDENT-034")]
-    public void WrappedLambdaArrowBehindStrayDocumentationCommentIsPlacedAsBehindSingleLineComment()
+    [Requirement("FMT-UNSUP-017")]
+    public void WrappedLambdaArrowBehindStrayDocumentationCommentIsUnsupported()
     {
         // Arrange
         const string input = """
@@ -664,19 +666,12 @@ public class StrandedDocumentationLineStartTests : FormatterTestsBase
                                  }
                              }
                              """;
-        const string expected = """
-                                class C
-                                {
-                                    void M()
-                                    {
-                                        System.Func<int, int> f = x /// x
-                                            => x;
-                                    }
-                                }
-                                """;
 
         // Act & Assert
-        AssertRuleResult(input, expected);
+        foreach (var mode in new[] { DocumentationMode.None, DocumentationMode.Parse, DocumentationMode.Diagnose })
+        {
+            AssertUnsupportedFor(LambdaParameterListCommentReason, input, "/// x", parseOptions: CSharpParseOptions.Default.WithDocumentationMode(mode));
+        }
     }
 
     /// <summary>

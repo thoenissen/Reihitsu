@@ -1614,6 +1614,73 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzerTests : 
     }
 
     /// <summary>
+    /// Verifies the change document's example: the fix, which formats the member that holds the reported accessor, joins a
+    /// sibling accessor's arrow written below its keyword, as whole-document formatting does
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("FMT-BREAK-026")]
+    public async Task VerifyFixJoinsTheArrowOfASiblingAccessor(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    private int _v;
+
+                                    int V
+                                    {
+                                        get
+                                            => _v;
+                                        set {|RH5417:{|} _v = value; }
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     private int _v;
+
+                                     int V
+                                     {
+                                         get => _v;
+                                         set
+                                         {
+                                             _v = value;
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the change document's example: the fix is withheld for a method that holds a lambda with a comment in front of
+    /// its arrow, which the formatter refuses as unsupported, while the diagnostic is still reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-010")]
+    [Requirement("FMT-UNSUP-017")]
+    public async Task NoFixIsOfferedForAMemberThatHoldsALambdaWithACommentInFrontOfItsArrow()
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    void M() {|RH5417:{|} Func<int, int> f = x /* c */ => x + 1; }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(testCode);
+        await VerifyNoCodeFixIsOffered(NormalizeToCarriageReturnLineFeed(testCode));
+    }
+
+    /// <summary>
     /// Verifies the diagnostics marked in the source and the fix result under LF and under CRLF
     /// </summary>
     /// <param name="testCode">The source with markup and LF line endings</param>
