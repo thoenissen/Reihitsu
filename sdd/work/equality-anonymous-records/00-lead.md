@@ -27,4 +27,5 @@
 
 ## Worklist / next step
 
-- Next: spawn spec author (clarification of SHARED-EQUAL-001/003 for anonymous types, record classes, record structs).
+- Spec author done (01, commit acfac2e): SHARED-EQUAL-006 added. Lane check: tests confirmed.
+- Next: skeptic (spec against the code).
