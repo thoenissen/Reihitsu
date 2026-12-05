@@ -7,6 +7,7 @@ Milestone numbers: 1.7.0 = 15, 1.8.0 = 16, 1.9.0 = 17, 1.10.0 = 18, 1.11.0 = 19,
 
 ## Decisions
 
+- 2026-12-05 · triage: 1A — 1.8.0 runs `#2077 #2092 #2093` (before #2076) and `#2090 #2091`. Comments on #2076 #2077 #2090 #2091 #2092 #2093.
 - 2026-12-04 · 1.7.0 scope: 2C — no cut; the whole `line-breaks.md` chain stays in 1.7.0. Goal: one release per week; keep milestones lean at triage (strict placement), not by cutting. Merge chain issues into fewer runs where they share a mechanism (squad throughput is high; my multi-week estimate was wrong).
 - 2026-12-04 · triage: 1A — 1.7.0: #2075 (critical), #2073; 1.8.0: #2072, #2077 (after #2075), #2076 (after #2075 #2077), #2082; 1.9.0: #2074 (with #1864 #1914); 1.10.0: #2083. Comments on #2074 #2076 #2077 #2083.
 - 2026-12-02 · triage 2026-12-01: 1A placements applied — 1.7.0: #2037 #2038 #2048 #2049 #2050, #2058 (chain, after #1830 #1442), `#2060 #2061` (chain, after #956 #1442; #2061 → 1.8.0 if no shared mechanism); 1.8.0: #2039 (after #2037 #2038), `#1552 #2059`, #2063, #2066; 1.9.0: `#1556 #2040`, #2051, #2065; 1.10.0: `#1271 #2052`, #2062, #2064; vNext: #2046, #2047. Comments posted on #2039 #2040 #2047 #2052 #2058 #2059 #2060 #2061 #2062 #2063 #2064 #2066.
@@ -44,6 +45,7 @@ Watch: C1/C2 widen FMT-UNSUP-017 (more refused files) — an output question for
 
 ## Status
 
+Status 2026-12-05 (b): triage applied (1A); 4 milestones set, 6 comments.
 Status 2026-12-05 (a): triage of 4 issues (#2090–#2093; #2015 #1982 stay unplaced). Merged since 12-04 (c): #2081 (#2050) #2084 (#2075) #2085 (#2073) #2086 (#2028) #2087 (#1446 #1959) #2088 (#2030) #2089 (#1950). Asked 1 (placements: 1.8.0 run `#2077 #2092 #2093` (RH3002 operator-span utilities, bug-fix lane) before #2076; 1.8.0 run `#2090 #2091` (Playground latency); 1A apply, 1B change rows); recommended 1A.
 Status 2026-12-04 (c): batch answered — merged since 12-02: #2067 #2068 #2069 #2070 #2071 #2078 #2079 #2080; chain regrouped from 16 to 13 serial runs; #1442 split by item (comments on #1442 #1830); start-now set as given in (b).
 Status 2026-12-04 (b): answers applied (1A, 2C); milestones set on 8 issues; regrouping the `line-breaks.md` chain into fewer runs delegated (inventory `chain-regroup-2026-12-04.md`).
@@ -63,4 +65,4 @@ Status 2026-11-28 (k, 1.6.0): finished 1.6.0, notes given.
 
 ## Next
 
-Apply the answer to triage question 1 of 2026-12-05 (milestones; comments on #2077 #2092 #2093 #2076 #2090 #2091 for the joined runs). Then `/coordinator batch`: #1446 #1959 merged, so the chain head `#1648 #1863 #1646` and `#2031`, `#2037` are ready.
+`/coordinator batch`: #1446 #1959 merged, so the chain head `#1648 #1863 #1646` and `#2031`, `#2037` are ready. At `finish`: open the pull request with the collected coordinator command changes.
