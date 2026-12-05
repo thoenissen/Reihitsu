@@ -58,5 +58,6 @@ All three comments are coordinator notes under the maintainer's account with the
 - Spec author amendment done (`04-spec-author.md`, 33685f3): declaration as a row of FMT-UNSUP-017; change doc Accepted. Two existing tests change expected result (now refused) per answer 1A.
 - Test implementer done (`05-test-implementer.md`, 5fdf6ca/d229b26): 104 formatter + 6 code-fix tests fail on unchanged code as intended; 3 existing tests updated per answer 1A.
 - Implementer done (`06-implementer.md`, caacd41/2837eb3): all handed-over tests pass; one older test disputed (decision 4).
-- Next: fresh test implementer fixes the disputed test → `07-test-implementer.md`; then cleaner.
+- Test implementer follow-up done (`07-test-implementer.md`, 254eeb2/925f5f8): disputed test now asserts the refusal; formatter project 8097/0.
+- Next: cleaner → `08-cleaner.md`; then spec checker.
 - (done) skeptic; output questions batch 2 (change doc's visible output changes beyond the answered ones) before the test implementer.
