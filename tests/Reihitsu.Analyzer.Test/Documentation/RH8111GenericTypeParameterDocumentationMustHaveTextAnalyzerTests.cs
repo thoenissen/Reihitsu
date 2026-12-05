@@ -241,9 +241,7 @@ public class RH8111GenericTypeParameterDocumentationMustHaveTextAnalyzerTests : 
                               public union Option<T>(T, string);
                               """;
 
-        var unionSupport = await UnionSupport.GetReferenceAsync();
-
-        await Verify(source, test => test.TestState.AdditionalReferences.Add(unionSupport), Diagnostics(RH8111GenericTypeParameterDocumentationMustHaveTextAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(source, Diagnostics(RH8111GenericTypeParameterDocumentationMustHaveTextAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -264,9 +262,7 @@ public class RH8111GenericTypeParameterDocumentationMustHaveTextAnalyzerTests : 
                               public union Result<TValue, TError>(TValue, TError);
                               """;
 
-        var unionSupport = await UnionSupport.GetReferenceAsync();
-
-        await Verify(source, test => test.TestState.AdditionalReferences.Add(unionSupport));
+        await Verify(source);
     }
 
     /// <summary>
@@ -287,14 +283,7 @@ public class RH8111GenericTypeParameterDocumentationMustHaveTextAnalyzerTests : 
                               public union Result<TValue>(TValue, string);
                               """;
 
-        var unionSupport = await UnionSupport.GetReferenceAsync();
-
-        await Verify(source,
-                     test =>
-                     {
-                         test.TestState.AdditionalReferences.Add(unionSupport);
-                         test.CompilerDiagnostics = CompilerDiagnostics.None;
-                     });
+        await Verify(source, UnionParameterDocumentationCompilerFailure.IgnoreCompilerDiagnostics);
     }
 
     #endregion // Tests

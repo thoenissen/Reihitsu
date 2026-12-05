@@ -394,9 +394,7 @@ public class RH7408NonOverrideIndexersShouldNotBePlacedInOverrideRegionsAnalyzer
                                 }
                                 """;
 
-        var unionSupport = await UnionSupport.GetReferenceAsync();
-
-        await Verify(testCode, test => test.TestState.AdditionalReferences.Add(unionSupport));
+        await Verify(testCode);
     }
 
     #endregion // Tests

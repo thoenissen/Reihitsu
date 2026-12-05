@@ -360,9 +360,7 @@ public class RH5508StructAttributeListsMustFollowShapeRulesAnalyzerTests : Batch
                                  }
                                  """;
 
-        var unionSupport = await UnionSupport.GetReferenceAsync();
-
-        await Verify(ConvertEndOfLine(testCode, endOfLine), ConvertEndOfLine(fixedCode, endOfLine), test => test.TestState.AdditionalReferences.Add(unionSupport));
+        await Verify(ConvertEndOfLine(testCode, endOfLine), ConvertEndOfLine(fixedCode, endOfLine));
     }
 
     /// <summary>
@@ -381,9 +379,7 @@ public class RH5508StructAttributeListsMustFollowShapeRulesAnalyzerTests : Batch
                                 union U(int, string);
                                 """;
 
-        var unionSupport = await UnionSupport.GetReferenceAsync();
-
-        await Verify(testCode, testCode, test => test.TestState.AdditionalReferences.Add(unionSupport));
+        await Verify(testCode, testCode);
     }
 
     #endregion // Tests

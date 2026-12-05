@@ -151,9 +151,7 @@ public class RH2104NestedStructsShouldNotBeUsedAnalyzerTests : AnalyzerTestsBase
                                 }
                                 """;
 
-        var unionSupport = await UnionSupport.GetReferenceAsync();
-
-        await Verify(testCode, test => test.TestState.AdditionalReferences.Add(unionSupport));
+        await Verify(testCode);
     }
 
     #endregion // Tests

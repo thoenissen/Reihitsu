@@ -468,9 +468,7 @@ public class RH5108ParameterListMustFollowDeclarationAnalyzerTests : BatchCodeFi
                                  }
                                  """;
 
-        var unionSupport = await UnionSupport.GetReferenceAsync();
-
-        await Verify(ConvertEndOfLine(testCode, endOfLine), ConvertEndOfLine(fixedCode, endOfLine), test => test.TestState.AdditionalReferences.Add(unionSupport));
+        await Verify(ConvertEndOfLine(testCode, endOfLine), ConvertEndOfLine(fixedCode, endOfLine));
     }
 
     /// <summary>
@@ -491,9 +489,7 @@ public class RH5108ParameterListMustFollowDeclarationAnalyzerTests : BatchCodeFi
                                     int, string);
                                 """;
 
-        var unionSupport = await UnionSupport.GetReferenceAsync();
-
-        await Verify(testCode, testCode, test => test.TestState.AdditionalReferences.Add(unionSupport));
+        await Verify(testCode, testCode);
     }
 
     #endregion // Tests

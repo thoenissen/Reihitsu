@@ -346,16 +346,10 @@ public class RH8104ElementParameterDocumentationMustHaveTextAnalyzerTests : Anal
                               }
                               """;
 
-        var unionSupport = await UnionSupport.GetReferenceAsync();
-
         // The compiler cannot write the documentation file for a <param> element on a union (CS1569), so the
         // documentation comments are parsed without the compiler's documentation diagnostics
         await Verify(source,
-                     test =>
-                     {
-                         test.TestState.AdditionalReferences.Add(unionSupport);
-                         test.SolutionTransforms.Add(ApplyDocumentationModeParseToTestProject);
-                     });
+                     test => test.SolutionTransforms.Add(ApplyDocumentationModeParseToTestProject));
     }
 
     #endregion // Tests

@@ -305,9 +305,7 @@ public class RH8109GenericTypeParameterDocumentationMustMatchTypeParametersAnaly
                               public union Option<T>(T, string);
                               """;
 
-        var unionSupport = await UnionSupport.GetReferenceAsync();
-
-        await Verify(source, test => test.TestState.AdditionalReferences.Add(unionSupport), Diagnostics(RH8109GenericTypeParameterDocumentationMustMatchTypeParametersAnalyzer.DiagnosticId, MessageFormat, 2));
+        await Verify(source, Diagnostics(RH8109GenericTypeParameterDocumentationMustMatchTypeParametersAnalyzer.DiagnosticId, MessageFormat, 2));
     }
 
     /// <summary>
@@ -328,9 +326,7 @@ public class RH8109GenericTypeParameterDocumentationMustMatchTypeParametersAnaly
                               public union Result<TValue, TError>(TValue, TError);
                               """;
 
-        var unionSupport = await UnionSupport.GetReferenceAsync();
-
-        await Verify(source, test => test.TestState.AdditionalReferences.Add(unionSupport));
+        await Verify(source);
     }
 
     /// <summary>
@@ -352,14 +348,7 @@ public class RH8109GenericTypeParameterDocumentationMustMatchTypeParametersAnaly
                               public union Result<TValue, TError>(TValue, TError);
                               """;
 
-        var unionSupport = await UnionSupport.GetReferenceAsync();
-
-        await Verify(source,
-                     test =>
-                     {
-                         test.TestState.AdditionalReferences.Add(unionSupport);
-                         test.CompilerDiagnostics = CompilerDiagnostics.None;
-                     });
+        await Verify(source, UnionParameterDocumentationCompilerFailure.IgnoreCompilerDiagnostics);
     }
 
     #endregion // Tests

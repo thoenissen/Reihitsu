@@ -463,14 +463,8 @@ public class RH2111TypesShouldNotExceedTheLineLimitAnalyzerTests : AnalyzerTests
                               }
                               """;
 
-        var unionSupport = await UnionSupport.GetReferenceAsync();
-
         await Verify(source,
-                     test =>
-                     {
-                         test.TestState.AdditionalReferences.Add(unionSupport);
-                         test.TestState.AdditionalFiles.Add(("reihitsu.json", LimitTwo));
-                     },
+                     test => test.TestState.AdditionalFiles.Add(("reihitsu.json", LimitTwo)),
                      LineLimit(0, 3, 2));
     }
 
@@ -847,14 +841,8 @@ public class RH2111TypesShouldNotExceedTheLineLimitAnalyzerTests : AnalyzerTests
                                   string);
                               """;
 
-        var unionSupport = await UnionSupport.GetReferenceAsync();
-
         await Verify(source,
-                     test =>
-                     {
-                         test.TestState.AdditionalReferences.Add(unionSupport);
-                         test.TestState.AdditionalFiles.Add(("reihitsu.json", LimitOne));
-                     });
+                     test => test.TestState.AdditionalFiles.Add(("reihitsu.json", LimitOne)));
     }
 
     /// <summary>

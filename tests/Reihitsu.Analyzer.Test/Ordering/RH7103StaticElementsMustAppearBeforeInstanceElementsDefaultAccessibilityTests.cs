@@ -157,9 +157,7 @@ public class RH7103StaticElementsMustAppearBeforeInstanceElementsDefaultAccessib
                               }
                               """;
 
-        var unionSupport = await UnionSupport.GetReferenceAsync();
-
-        await Verify(source, test => test.TestState.AdditionalReferences.Add(unionSupport));
+        await Verify(source);
     }
 
     /// <summary>
