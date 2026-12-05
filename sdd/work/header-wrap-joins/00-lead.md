@@ -24,7 +24,10 @@ Roles: spec author → skeptic → test implementer → implementer → cleaner 
 
 ## Maintainer answers
 
-(none yet)
+- Batch 1 (before test implementer), answered `1a 2a 3a`:
+  - Q1 (#955) constructor initializer wrapped behind colon: **A** — join, `: this(1)` / `: base()` on one line; blank lines in the gap removed; a comment behind the colon keeps today's layout; RH5417 fix follows.
+  - Q2 (#1639) type parameter wrapped below `where`: **A** — join onto the `where` line, blank lines removed, for every clause owner; a comment behind `where` keeps today's layout; RH5417 and RH5110 fixes follow.
+  - Q3 sibling header gaps (`operator`, `implicit operator`, `event`, `delegate`): **A** — unchanged in this run; the list of Q1+Q2 is complete; siblings become a follow-up carrying the output question.
 
 ## Decisions taken
 
@@ -40,7 +43,7 @@ Roles: spec author → skeptic → test implementer → implementer → cleaner 
 
 ## Follow-up candidates
 
-- Header-keyword sibling gaps (`operator`⏎type/token, `event`⏎type, `delegate`⏎return type) — only if Q3 answered A; check #1829/#2102 first (02-skeptic, Whole run).
+- Header-keyword sibling gaps (`operator`⏎type/token, `implicit operator`⏎type, `event`⏎type, `delegate`⏎return type) — Q3 answered A, so it is a follow-up carrying the output question (input/before/options in 02-skeptic, #1639 Output questions); check #1829/#2102 first (02-skeptic, Whole run).
 
 ## Audited SHA
 
@@ -50,5 +53,5 @@ Roles: spec author → skeptic → test implementer → implementer → cleaner 
 
 - Done: spec author (01), change doc `sdd/changes/2026-12/header-wrap-joins.md` Draft. #955 part 2 confirmed shipped (FMT-BREAK-037); part 1 reproduces.
 - Done: skeptic (02): proceed for both; one shape question (sibling header gaps).
-- Now: output-question batch 1 sent (Q1 initializer join, Q2 where join, Q3 shape: siblings). Waiting.
+- Batch 1 answered 1A 2A 3A.
 - Next after answers: fresh spec author (route answers into change doc Decisions, SHARED-BLANK-008 ref, Status Accepted), then test implementer.
