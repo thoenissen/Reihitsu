@@ -100,7 +100,7 @@ public class HomePageTests
 
             var page = context.Render<Home>();
 
-            page.Find("#playground-input").Input("class C{int x;}");
+            PlaygroundMarkup.Type(page, "class C{int x;}");
             page.Find("button").Click();
 
             Assert.AreEqual("class C\n{\n    int x;\n}", PlaygroundMarkup.GetOutputText(page));
@@ -230,8 +230,8 @@ public class HomePageTests
         {
             var page = context.Render<Home>();
 
-            page.Find("#playground-input").Input("class C{");
-            page.Find("#playground-input").Input("class C{int x;}");
+            PlaygroundMarkup.Type(page, "class C{");
+            PlaygroundMarkup.Type(page, "class C{int x;}");
 
             Assert.AreEqual("class C{int x;}", page.Find("#playground-input").GetAttribute("value"));
             Assert.AreEqual(FormattedExampleSource, PlaygroundMarkup.GetOutputText(page), "Typing must not format.");
@@ -256,7 +256,7 @@ public class HomePageTests
 
             var page = context.Render<Home>();
 
-            page.Find("#playground-input").Input(input);
+            PlaygroundMarkup.Type(page, input);
             page.Find("button").Click();
 
             var message = page.Find(".playground-message");
@@ -278,12 +278,12 @@ public class HomePageTests
         {
             var page = context.Render<Home>();
 
-            page.Find("#playground-input").Input("public class Sample{ int x }");
+            PlaygroundMarkup.Type(page, "public class Sample{ int x }");
             page.Find("button").Click();
 
             Assert.HasCount(1, page.FindAll(".playground-message"));
 
-            page.Find("#playground-input").Input("public class Sample{ int x; }");
+            PlaygroundMarkup.Type(page, "public class Sample{ int x; }");
             page.Find("button").Click();
 
             Assert.IsEmpty(page.FindAll(".playground-message"));
@@ -305,7 +305,7 @@ public class HomePageTests
 
             var page = context.Render<Home>();
 
-            page.Find("#playground-input").Input(input);
+            PlaygroundMarkup.Type(page, input);
             page.Find("button").Click();
 
             var message = page.Find(".playground-message");
@@ -327,12 +327,12 @@ public class HomePageTests
         {
             var page = context.Render<Home>();
 
-            page.Find("#playground-input").Input("public class Sample{ int /* c */ x; }");
+            PlaygroundMarkup.Type(page, "public class Sample{ int /* c */ x; }");
             page.Find("button").Click();
 
             Assert.HasCount(1, page.FindAll(".playground-message"));
 
-            page.Find("#playground-input").Input("public class Sample{ int x; }");
+            PlaygroundMarkup.Type(page, "public class Sample{ int x; }");
             page.Find("button").Click();
 
             Assert.IsEmpty(page.FindAll(".playground-message"));
@@ -352,7 +352,7 @@ public class HomePageTests
         {
             var page = context.Render<Home>();
 
-            page.Find("#playground-input").Input(HiddenCodeSource);
+            PlaygroundMarkup.Type(page, HiddenCodeSource);
             page.Find("button").Click();
 
             var message = page.Find(".playground-message");
@@ -374,12 +374,12 @@ public class HomePageTests
         {
             var page = context.Render<Home>();
 
-            page.Find("#playground-input").Input(HiddenCodeSource);
+            PlaygroundMarkup.Type(page, HiddenCodeSource);
             page.Find("button").Click();
 
             Assert.HasCount(1, page.FindAll(".playground-message"));
 
-            page.Find("#playground-input").Input("public class Sample{ int x; }");
+            PlaygroundMarkup.Type(page, "public class Sample{ int x; }");
             page.Find("button").Click();
 
             Assert.IsEmpty(page.FindAll(".playground-message"));
@@ -401,7 +401,7 @@ public class HomePageTests
 
             var page = context.Render<Home>();
 
-            page.Find("#playground-input").Input(input);
+            PlaygroundMarkup.Type(page, input);
             page.Find("button").Click();
 
             Assert.AreEqual(input, PlaygroundMarkup.GetOutputText(page));
@@ -422,7 +422,7 @@ public class HomePageTests
 
             var page = context.Render<Home>();
 
-            page.Find("#playground-input").Input(input);
+            PlaygroundMarkup.Type(page, input);
             page.Find("button").Click();
 
             Assert.AreEqual(input, PlaygroundMarkup.GetOutputText(page));

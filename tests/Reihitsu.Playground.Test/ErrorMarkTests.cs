@@ -218,7 +218,7 @@ public class ErrorMarkTests
 
             Assert.IsEmpty(page.FindAll(".playground-mark"), "The example the page opens with must show no mark.");
 
-            page.Find("#playground-input").Input(MissingSemicolonAndBraceSource);
+            PlaygroundMarkup.Type(page, MissingSemicolonAndBraceSource);
 
             Assert.AreEqual(MissingSemicolonAndBraceSource, PlaygroundMarkup.GetInputCopy(page).TextContent);
             Assert.IsEmpty(page.FindAll(".playground-mark"), "Typing must not set a mark.");
@@ -243,12 +243,12 @@ public class ErrorMarkTests
 
             Assert.AreSequenceEqual(new[] { "58:}", "59:" }, PlaygroundMarkup.GetMarks(PlaygroundMarkup.GetInputCopy(page)));
 
-            page.Find("#playground-input").Input("i" + MissingSemicolonAndBraceSource);
+            PlaygroundMarkup.Type(page, "i" + MissingSemicolonAndBraceSource);
 
             Assert.IsEmpty(page.FindAll(".playground-mark"), "The first change must remove every mark.");
             Assert.AreSequenceEqual(lines, PlaygroundMarkup.GetMessageLines(page), "Editing must not change the message box.");
 
-            page.Find("#playground-input").Input("int y;" + MissingSemicolonAndBraceSource);
+            PlaygroundMarkup.Type(page, "int y;" + MissingSemicolonAndBraceSource);
 
             Assert.IsEmpty(page.FindAll(".playground-mark"), "Further changes must not bring the marks back.");
             Assert.AreSequenceEqual(lines, PlaygroundMarkup.GetMessageLines(page), "Editing must not change the message box.");
@@ -274,7 +274,7 @@ public class ErrorMarkTests
 
             Assert.HasCount(1, page.FindAll(".playground-mark"));
 
-            page.Find("#playground-input").Input(UnsupportedSource + "\n");
+            PlaygroundMarkup.Type(page, UnsupportedSource + "\n");
 
             Assert.IsEmpty(page.FindAll(".playground-mark"));
             Assert.HasCount(1, page.FindAll(".playground-message"), "Editing must not remove the message box.");

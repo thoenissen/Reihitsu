@@ -77,7 +77,10 @@ public static class PlaygroundHighlighter
     /// <param name="text">The C# source text</param>
     /// <param name="marks">The spans to mark, each already one character wide where it was empty and followed by an ordinary character (see <see cref="GetMarkSpan"/>)</param>
     /// <param name="previous">The highlighting of the text's previous version, or <see langword="null"/></param>
-    /// <returns>The highlighting</returns>
+    /// <returns>
+    /// The highlighting; a new instance on every call, never <paramref name="previous"/>, so a caller can tell a new
+    /// highlighting from the last one by reference
+    /// </returns>
     public static PlaygroundHighlighting Highlight(string text, IReadOnlyList<TextSpan> marks, PlaygroundHighlighting previous = null)
     {
         SyntaxTree tree;
