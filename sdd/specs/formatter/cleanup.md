@@ -5,7 +5,7 @@
 | ID prefix | FMT-CLEAN |
 | Status | Active |
 | Code owners | `CleanupPhase`, `EndOfLineWhitespace` |
-| Uses | FMT-BLANK-007, FMT-BLANK-008, FMT-BREAK-029, FMT-BREAK-031, FMT-DOC-001, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-010, FMT-PIPE-023, FMT-PIPE-029, FMT-PIPE-030, FMT-SPACE-001, FMT-STRUCT-004, FMT-TAB-001, FMT-TAB-002, FMT-TAB-003 |
+| Uses | FMT-BLANK-007, FMT-BLANK-008, FMT-BREAK-029, FMT-BREAK-031, FMT-DOC-001, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-010, FMT-PIPE-023, FMT-PIPE-029, FMT-PIPE-030, FMT-SPACE-001, FMT-STRUCT-004, FMT-STRUCT-021, FMT-STRUCT-026, FMT-STRUCT-028, FMT-STRUCT-031, FMT-TAB-001, FMT-TAB-002, FMT-TAB-003 |
 
 This spec covers `CleanupPhase`: the removal of whitespace that ends a line and the removal of the line breaks and whitespace at the end of a file — including the cases where a file's final directive keeps its line break.
 
@@ -211,6 +211,23 @@ Example — elsewhere in the text: in `int x = 0;`, a line holding only `U+FEFF`
 Within a run of the formatting pipeline, `CleanupPhase` MUST be the only phase that removes the whitespace FMT-CLEAN-001 removes behind a token or a comment: whitespace trivia that stands directly in front of an end-of-line trivia in the same trivia list, or last in a token's trailing trivia when the leading trivia of the token behind it starts with an end-of-line trivia, in a gap that holds a line break in the pipeline's output. Every phase before it — the structural transforms and the documentation-comment phase included — MUST keep that whitespace, whether the line break is in the phase's input, is written by the phase itself, or is written only by a later phase. The one exception inside the pipeline is the using-directive phase, below.
 
 The condition is a line break that the gap holds in the pipeline's output. A gap that holds no line break there is not decided by this requirement: a phase that removes a line break together with the whitespace in front of it joins two lines (FMT-BREAK-031), and the spaces in a gap on one line are the horizontal-spacing phase's (FMT-SPACE-001). Whitespace that starts a line, in front of its first token or comment, whitespace on a line that holds nothing else, and whitespace inside a directive or the text of a comment are not decided by this requirement either.
+
+Nor is whitespace that a requirement of the structural phase removes together with a token the phase removes, also where a line break stands in that gap in the output: the requirement that removes the token decides what goes with it. That is the removed token's own trivia — the whitespace behind a removed `=>` (FMT-STRUCT-026), behind the `,` between two declarators of a split field (FMT-STRUCT-021), and around the `,` between two attributes of a split list (FMT-STRUCT-028) — and the whitespace that the removal takes from the gap in front of the token, as the whitespace behind a closing brace, or behind a comment, in front of a semicolon that FMT-STRUCT-031 removes from a later line. Whitespace in a gap whose tokens all stay is decided here. In
+
+```csharp
+class D
+{
+    int _x;
+}
+;
+
+class E
+{
+    int _y;
+}
+```
+
+with three spaces behind each closing brace, the structural phase removes the semicolon behind `D` and the three spaces behind its brace with it (FMT-STRUCT-031), so its output ends that line with `}`; it keeps the three spaces behind the brace of `E`, where no token is removed, and the cleanup phase removes them.
 
 Two components remove the same whitespace themselves, because no cleanup phase runs after them on the path that needs it, and they keep doing so:
 
