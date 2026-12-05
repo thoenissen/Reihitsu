@@ -21,17 +21,15 @@ Milestone numbers: 1.7.0 = 15, 1.8.0 = 16, 1.9.0 = 17, 1.10.0 = 18, 1.11.0 = 19,
 
 ## Plan
 
-Open issues: 29 on milestone 15.
+Open issues: 21 on milestone 15.
 
-Runs in progress: #2050 (PR #2081).
+Runs in progress: none known (no open PR on 2026-12-05).
 
-Start-now set (given 2026-12-04):
-/squad #2075 · /squad #2073 · /squad #2028 · /squad #2030 · /squad #1446 #1959 · /squad #1950
+Start-now set (given 2026-12-05):
+/squad #1648 #1863 #1646 · /squad #2031 · /squad #2037
 
 After-merge list:
-- #2030 → #2031
-- #1446 #1959 → #2037
-- `line-breaks.md` chain, one at a time (regrouped 2026-12-04, inventory `chain-regroup-2026-12-04.md`): #1446 #1959 → #1648 #1863 #1646 → #1927 → #2022 (FMT-BREAK-029) → #955 #1639 #1829 → #1830 (+ #1442 item 15, `Refs #1442`) → #2058 → #1905 #1875 #1876 → #1291 (docs; FMT-BREAK-018/-021) → #1442 (items 17, 18) → #956 #1889 (also after PR #2081) → #2060 #2061
+- `line-breaks.md` chain, one at a time: #1648 #1863 #1646 → #1927 → #2022 (FMT-BREAK-029) → #955 #1639 #1829 → #1830 (+ #1442 item 15, `Refs #1442`) → #2058 → #1905 #1875 #1876 → #1291 (docs; FMT-BREAK-018/-021) → #1442 (items 17, 18) → #956 #1889 → #2060 #2061
 
 Watch: C1/C2 widen FMT-UNSUP-017 (more refused files) — an output question for those runs. #956 #1889: if too large, #1889 runs alone after #956. #2058 may close with `Refs` if the #1830 run fixes it. #2061 moves to 1.8.0 if its run finds no shared mechanism with #2060. Refresh the "Before" blocks of #1927 #1863 #1646 #1639 #1905 in their runs.
 
@@ -45,6 +43,7 @@ Watch: C1/C2 widen FMT-UNSUP-017 (more refused files) — an output question for
 
 ## Status
 
+Status 2026-12-05 (c): batch answered — no merges since (a); start now: chain head #1648 #1863 #1646, #2031, #2037.
 Status 2026-12-05 (b): triage applied (1A); 4 milestones set, 6 comments.
 Status 2026-12-05 (a): triage of 4 issues (#2090–#2093; #2015 #1982 stay unplaced). Merged since 12-04 (c): #2081 (#2050) #2084 (#2075) #2085 (#2073) #2086 (#2028) #2087 (#1446 #1959) #2088 (#2030) #2089 (#1950). Asked 1 (placements: 1.8.0 run `#2077 #2092 #2093` (RH3002 operator-span utilities, bug-fix lane) before #2076; 1.8.0 run `#2090 #2091` (Playground latency); 1A apply, 1B change rows); recommended 1A.
 Status 2026-12-04 (c): batch answered — merged since 12-02: #2067 #2068 #2069 #2070 #2071 #2078 #2079 #2080; chain regrouped from 16 to 13 serial runs; #1442 split by item (comments on #1442 #1830); start-now set as given in (b).
@@ -65,4 +64,4 @@ Status 2026-11-28 (k, 1.6.0): finished 1.6.0, notes given.
 
 ## Next
 
-`/coordinator batch`: #1446 #1959 merged, so the chain head `#1648 #1863 #1646` and `#2031`, `#2037` are ready. At `finish`: open the pull request with the collected coordinator command changes.
+Wait for merges; on the maintainer's report run `/coordinator batch` against the after-merge list. At `finish`: open the pull request with the collected coordinator command changes.
