@@ -125,6 +125,7 @@ public class UsingDirectiveNameValueTests : FormatterTestsBase
     /// block is left unchanged
     /// </summary>
     [TestMethod]
+    [Requirement("SHARED-USING-004")]
     [Requirement("FMT-UNSUP-017")]
     public void CommentBetweenTheTokensOfADirectivesNameIsUnsupported()
     {

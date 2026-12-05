@@ -15,8 +15,9 @@ public class QueryClauseKeywordJoinTests : FormatterTestsBase
     #region Methods
 
     /// <summary>
-    /// Verifies the specification example: every gap next to a clause's keyword is joined, and the clauses align under the
-    /// query's first token
+    /// Verifies the specification example: every gap next to a keyword inside one clause is joined, and the clauses align under
+    /// the query's first token; the line break in front of the query continuation's <c>into</c> lies between two clauses and
+    /// stays, while the one behind it joins
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-048")]
@@ -68,7 +69,8 @@ public class QueryClauseKeywordJoinTests : FormatterTestsBase
                                         var r = from int y in arr
                                                 where y > 0
                                                 orderby y descending, -y
-                                                group y by y into z
+                                                group y by y
+                                                into z
                                                 select z;
                                     }
                                 }

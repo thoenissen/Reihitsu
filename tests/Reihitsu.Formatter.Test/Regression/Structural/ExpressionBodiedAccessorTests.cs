@@ -1458,6 +1458,7 @@ public class ExpressionBodiedAccessorTests : FormatterTestsBase
     /// Verifies that a conditional group before the statement's semicolon keeps the accessor block
     /// </summary>
     [TestMethod]
+    [Requirement("FMT-STRUCT-012")]
     public void ConditionalBeforeStatementSemicolonKeepsBlock()
     {
         // Arrange
