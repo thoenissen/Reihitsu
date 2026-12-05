@@ -39,12 +39,15 @@ All three comments are coordinator notes under the maintainer's account with the
 |---|---|---|---|---|---|---|
 | 1 | spec author | One change doc for all three issues, or one per issue? | One change doc, `sdd/changes/2026-12/join-arrow-alias-equals.md` | The issues share one cause (a token starting its own line is not joined onto the line it belongs to); `several-issues.md` allows it | Change-doc structure is internal | — |
 | 2 | spec author | On a join of the gap in front of a lambda's `=>`, extend FMT-UNSUP-017 to refuse a comment in that gap? | No: a comment in front of a lambda's `=>` keeps today's layout (the join is refused under FMT-BREAK-001, the construct left as written); not declared | A declaration must delete a special case (`sdd/policy.md`, *Special cases do not grow the source*); FMT-BREAK-001's general refusal stays, so declaring deletes nothing. Revisit only if the spec author or skeptic shows a special case it would delete | The input with the comment keeps its current output | — |
+| 3 | skeptic | Skeptic's wording recommendations (FMT-BREAK-016 "name is its target / namespace or type is its value"; FMT-UNSUP-022 Why as counterfactual; change doc lists FMT-BREAK-031 as clarified) | Accept all three; route to the spec author with the batch-2 answers | Internal spec wording; they remove an inaccuracy and a contradiction | Spec text only | — |
 
 ## Follow-up candidates
 
 - Formatter — a wrap behind `global` or behind `using static` in a using directive (`global⏎using System;`, `using static⏎System.Math;` keep the wrap); A (join) recommended; from `01-spec-author.md` (#1646 section).
+- Formatter — an async method or local function whose expression body the formatter keeps (FMT-STRUCT-025) keeps a wrap on either side of its `=>`; A (join) recommended; from `03-skeptic.md` (#1648 follow-ups).
 
 ## Worklist / next step
 
 - Spec author handed over a shape question for all three issues (`01-spec-author.md`, commit 261bca8). Answers 1A 2A 3A routed to the spec author (continued, warm cache) for the full draft → `02-spec-author.md`.
-- Next: skeptic; then output questions batch 2 (change doc's visible output changes beyond the answered ones) before the test implementer.
+- Skeptic (`03-skeptic.md`, 2b407e4): #1863, #1646 proceed; #1648 raises escalation 10 (declare a comment/directive in front of a lambda's `=>` unsupported), challenging decision 2: the joining rewriter has no refusal of its own, so decision 2 needs a new guard plus three spec exception clauses. Batch 2 asked: escalation 10 + code-fix result changes (RH5205, RH5417) from the change doc. Waiting.
+- (done) skeptic; output questions batch 2 (change doc's visible output changes beyond the answered ones) before the test implementer.
