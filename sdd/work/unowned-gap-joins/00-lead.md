@@ -42,9 +42,15 @@ No maintainer-written clarification exists; every comment is agent text (coordin
 
 ## Follow-up candidates
 
-(none yet)
+From `01-spec-author.md` (outside the run; each stays as today in every option of the run):
+
+1. A declaration's type and its name on two lines (`int⏎x`, `foreach (var⏎y`) — 01-spec-author, #1927 FC1
+2. `yield⏎return` / `yield⏎break` — 01-spec-author, #1927 FC2
+3. Range operator `1⏎..⏎2` outside a list — 01-spec-author, #1927 FC3
+4. `orderby y,⏎-y` orderings after a comma — 01-spec-author, #1927 FC4
+5. Other gaps inside a type: `int⏎?`, `int⏎*`, `List⏎<int>` — 01-spec-author, #1876 FC5
 
 ## State
 
-- Last step finished: claim, draft PR, `scripts/prepare.sh` (SDK 11.0.100 installed).
-- Next: spawn spec author.
+- Last step finished: spec author handover `01-spec-author.md` (a5823dc), verdict shape question for all four issues; questions 1–9 (9 = escalation 10) posted to the maintainer as the first batch.
+- Next: on the answers, record them here, continue the spec author for the full draft, then the skeptic.
