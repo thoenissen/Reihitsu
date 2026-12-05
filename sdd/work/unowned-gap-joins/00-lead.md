@@ -49,6 +49,7 @@ No maintainer-written clarification exists; every comment is agent text (coordin
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 2 | Spec author follow-up | Continue the spec author or spawn fresh for the full draft | Fresh agent | `scripts/usage.sh`: context growth 114,810 tokens, above the cold-cache number (last response >4 min old) | Process only | — |
+| 3 | Skeptic | Query predicate: keyword of the innermost clause by token kind or by token parent | Parent reading, as the draft words it | Skeptic's recommendation; differs only in nested queries, pinned by tests | Both readings give the same output for every input the maintainer was shown; nested-query cells follow 2B's principle | 0c6f070 |
 | 1 | Claim | GitHub MCP tools are not available in this session | Roles read issues with `gh api repos/thoenissen/Reihitsu/issues/<N>` and `.../comments` (read-only); the lead writes the PR through `gh api` | Only `gh api` reaches GitHub here | Tooling only | — |
 
 ## Follow-up candidates
@@ -60,10 +61,14 @@ From `01-spec-author.md` (outside the run; each stays as today in every option o
 3. Range operator `1⏎..⏎2` outside a list — 01-spec-author, #1927 FC3
 4. `orderby y,⏎-y` orderings after a comma — 01-spec-author, #1927 FC4
 5. Other gaps inside a type: `int⏎?`, `int⏎*`, `List⏎<int>` — 01-spec-author, #1876 FC5
+7. A member's or directive's `;` on its own line (`using System⏎;`, `abstract void M()⏎;`, `record R(int X)⏎;`), outside 5B — 03-skeptic, #1927
+8. Possible analyzer rules for the new joins (statement `;` beside RH5113, postfix `++`/`--` beside RH5116) — 03-skeptic, #1927 (new rule: carries the question)
 6. `int Get() => 42; // why` becomes `} // why` — possibly against FMT-STRUCT-006 "carried into the block"; unchecked — 02-spec-author
 
 ## State
 
 - Last step finished: spec author handover `01-spec-author.md` (a5823dc), verdict shape question for all four issues; questions 1–9 (9 = escalation 10) posted to the maintainer as the first batch.
 - Spec author full draft done: `02-spec-author.md`, commit 0c6f070. Open output questions for the batch before the test implementer: Q10 (escalation 10: comment/directive in front of an expression body's `;`, drafted on A) and Q11 (`let⏎n`, `equals b⏎into g`, `descending⏎, -y`, drafted on A).
-- Next: skeptic (`03-skeptic.md`), then ask Q10, Q11 and the skeptic's questions in one batch.
+- Skeptic done: `03-skeptic.md` (9f21d6e). #1927 output question (Q12, Q13); #1905, #1875, #1876 proceed. No architecture findings.
+- Second batch posted to the maintainer: Q10, Q11 (02-spec-author), Q12, Q13 (03-skeptic), Q14 = confirm the CLI reason-text table of the change doc (skeptic's internal choice, visible surface). Query predicate: decided as parent reading (decision 3).
+- Next: on the answers, route to a fresh spec author (amend draft, set Status Accepted), then test implementer.
