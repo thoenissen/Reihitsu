@@ -64,5 +64,6 @@ All three comments are coordinator notes under the maintainer's account with the
 - Cleaner clean (`08-cleaner.md`, 0059a2f).
 - Spec checker consistent (`09-spec-checker.md`, 6280a8d). main merged-check: up to date. No open output questions.
 - Auditor: pass, text cleanup (`10-auditor.md`, 95a260c). **Audited SHA: d07911d** (base 4ed267c). One comment-only finding in `ListElementInteriorJoinRewriter.cs` (class remarks + `IsOwnedGap` comment omit the gap in front of a lambda's `=>`).
-- Next: cleaner fixes the comments → `11-cleaner.md`; prove with `scripts/verify-text-only.sh --base d07911d --head worktree`; then validator; then publish.
+- Cleaner comment fix (`11-cleaner.md`, 2a20e02): TEXT-ONLY PROOF: PASS vs d07911d — no second audit.
+- Next: validator → `12-validator.md`; then publish (issue manager with 4 follow-up candidates).
 - (done) skeptic; output questions batch 2 (change doc's visible output changes beyond the answered ones) before the test implementer.
