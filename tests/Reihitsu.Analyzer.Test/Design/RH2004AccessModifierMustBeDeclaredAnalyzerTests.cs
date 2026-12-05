@@ -1847,9 +1847,7 @@ public class RH2004AccessModifierMustBeDeclaredAnalyzerTests : BatchCodeFixTests
                                  }
                                  """;
 
-        var unionSupport = await UnionSupport.GetReferenceAsync();
-
-        await Verify(ConvertEndOfLine(testCode, endOfLine), ConvertEndOfLine(fixedCode, endOfLine), test => test.TestState.AdditionalReferences.Add(unionSupport));
+        await Verify(ConvertEndOfLine(testCode, endOfLine), ConvertEndOfLine(fixedCode, endOfLine));
     }
 
     /// <summary>
@@ -1906,9 +1904,7 @@ public class RH2004AccessModifierMustBeDeclaredAnalyzerTests : BatchCodeFixTests
                                  }
                                  """;
 
-        var unionSupport = await UnionSupport.GetReferenceAsync();
-
-        await Verify(testCode, fixedCode, test => test.TestState.AdditionalReferences.Add(unionSupport));
+        await Verify(testCode, fixedCode);
     }
 
     /// <summary>
@@ -1945,9 +1941,7 @@ public class RH2004AccessModifierMustBeDeclaredAnalyzerTests : BatchCodeFixTests
                                  internal union B(int, string);
                                  """;
 
-        var unionSupport = await UnionSupport.GetReferenceAsync();
-
-        await Verify(testCode, fixedCode, test => test.TestState.AdditionalReferences.Add(unionSupport));
+        await Verify(testCode, fixedCode);
     }
 
     /// <summary>
@@ -1974,9 +1968,7 @@ public class RH2004AccessModifierMustBeDeclaredAnalyzerTests : BatchCodeFixTests
                                 }
                                 """;
 
-        var unionSupport = await UnionSupport.GetReferenceAsync();
-
-        await Verify(testCode, testCode, test => test.TestState.AdditionalReferences.Add(unionSupport));
+        await Verify(testCode, testCode);
     }
 
     #endregion // Tests

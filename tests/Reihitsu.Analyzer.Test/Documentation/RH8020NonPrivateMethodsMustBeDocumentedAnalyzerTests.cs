@@ -664,9 +664,7 @@ public class RH8020NonPrivateMethodsMustBeDocumentedAnalyzerTests : AnalyzerTest
                               }
                               """;
 
-        var unionSupport = await UnionSupport.GetReferenceAsync();
-
-        await Verify(source, test => test.TestState.AdditionalReferences.Add(unionSupport));
+        await Verify(source);
     }
 
     /// <summary>
@@ -690,9 +688,7 @@ public class RH8020NonPrivateMethodsMustBeDocumentedAnalyzerTests : AnalyzerTest
                               }
                               """;
 
-        var unionSupport = await UnionSupport.GetReferenceAsync();
-
-        await Verify(source, test => test.TestState.AdditionalReferences.Add(unionSupport));
+        await Verify(source);
     }
 
     #endregion // Tests

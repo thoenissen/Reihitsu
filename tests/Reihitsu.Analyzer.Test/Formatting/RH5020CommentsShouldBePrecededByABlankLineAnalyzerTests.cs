@@ -994,9 +994,7 @@ public class RH5020CommentsShouldBePrecededByABlankLineAnalyzerTests : BatchCode
                                     string);
                                 """;
 
-        var unionSupport = await UnionSupport.GetReferenceAsync();
-
-        await Verify(testCode, test => test.TestState.AdditionalReferences.Add(unionSupport));
+        await Verify(testCode);
     }
 
     /// <summary>

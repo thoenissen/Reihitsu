@@ -487,9 +487,7 @@ public class RH7305ATypesShouldBeOrganizedWithRegionsForMultipleKindsAnalyzerTes
                                 }
                                 """;
 
-        var unionSupport = await UnionSupport.GetReferenceAsync();
-
-        await Verify(testCode, test => test.TestState.AdditionalReferences.Add(unionSupport));
+        await Verify(testCode);
     }
 
     /// <summary>

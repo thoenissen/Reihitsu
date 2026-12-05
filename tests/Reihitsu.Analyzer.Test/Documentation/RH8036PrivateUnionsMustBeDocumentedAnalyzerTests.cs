@@ -39,9 +39,7 @@ public class RH8036PrivateUnionsMustBeDocumentedAnalyzerTests : AnalyzerTestsBas
                               }
                               """;
 
-        var unionSupport = await UnionSupport.GetReferenceAsync();
-
-        await Verify(source, test => test.TestState.AdditionalReferences.Add(unionSupport), Diagnostics(RH8036PrivateUnionsMustBeDocumentedAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(source, Diagnostics(RH8036PrivateUnionsMustBeDocumentedAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -92,9 +90,7 @@ public class RH8036PrivateUnionsMustBeDocumentedAnalyzerTests : AnalyzerTestsBas
                               }
                               """;
 
-        var unionSupport = await UnionSupport.GetReferenceAsync();
-
-        await Verify(source, test => test.TestState.AdditionalReferences.Add(unionSupport));
+        await Verify(source);
     }
 
     /// <summary>
@@ -135,9 +131,7 @@ public class RH8036PrivateUnionsMustBeDocumentedAnalyzerTests : AnalyzerTestsBas
                               }
                               """;
 
-        var unionSupport = await UnionSupport.GetReferenceAsync();
-
-        await Verify(source, test => test.TestState.AdditionalReferences.Add(unionSupport));
+        await Verify(source);
     }
 
     /// <summary>
@@ -157,9 +151,7 @@ public class RH8036PrivateUnionsMustBeDocumentedAnalyzerTests : AnalyzerTestsBas
                               }
                               """;
 
-        var unionSupport = await UnionSupport.GetReferenceAsync();
-
-        await Verify(source, test => test.TestState.AdditionalReferences.Add(unionSupport));
+        await Verify(source);
     }
 
     #endregion // Diagnostic cases
@@ -192,9 +184,7 @@ public class RH8036PrivateUnionsMustBeDocumentedAnalyzerTests : AnalyzerTestsBas
                               }
                               """;
 
-        var unionSupport = await UnionSupport.GetReferenceAsync();
-
-        await Verify(source, test => test.TestState.AdditionalReferences.Add(unionSupport));
+        await Verify(source);
     }
 
     /// <summary>
@@ -223,9 +213,7 @@ public class RH8036PrivateUnionsMustBeDocumentedAnalyzerTests : AnalyzerTestsBas
                               }
                               """;
 
-        var unionSupport = await UnionSupport.GetReferenceAsync();
-
-        await Verify(source, test => test.TestState.AdditionalReferences.Add(unionSupport));
+        await Verify(source);
     }
 
     /// <summary>
@@ -244,14 +232,8 @@ public class RH8036PrivateUnionsMustBeDocumentedAnalyzerTests : AnalyzerTestsBas
                               }
                               """;
 
-        var unionSupport = await UnionSupport.GetReferenceAsync();
-
         await Verify(source,
-                     test =>
-                     {
-                         test.TestState.AdditionalReferences.Add(unionSupport);
-                         test.SolutionTransforms.Add(ApplyDocumentationModeNoneToTestProject);
-                     });
+                     test => test.SolutionTransforms.Add(ApplyDocumentationModeNoneToTestProject));
     }
 
     /// <summary>
@@ -306,14 +288,7 @@ public class RH8036PrivateUnionsMustBeDocumentedAnalyzerTests : AnalyzerTestsBas
                               }
                               """;
 
-        var unionSupport = await UnionSupport.GetReferenceAsync();
-
-        await Verify(source,
-                     test =>
-                     {
-                         test.TestState.AdditionalReferences.Add(unionSupport);
-                         test.CompilerDiagnostics = CompilerDiagnostics.None;
-                     });
+        await Verify(source, UnionParameterDocumentationCompilerFailure.IgnoreCompilerDiagnostics);
     }
 
     /// <summary>
@@ -337,15 +312,8 @@ public class RH8036PrivateUnionsMustBeDocumentedAnalyzerTests : AnalyzerTestsBas
                               }
                               """;
 
-        var unionSupport = await UnionSupport.GetReferenceAsync();
-
         await Verify(source,
-                     test =>
-                     {
-                         test.TestState.AdditionalReferences.Add(unionSupport);
-                         test.CompilerDiagnostics = CompilerDiagnostics.None;
-                         test.SolutionTransforms.Add(ApplyDocumentationModeParseToTestProject);
-                     });
+                     test => test.SolutionTransforms.Add(ApplyDocumentationModeParseToTestProject));
     }
 
     /// <summary>
@@ -369,14 +337,7 @@ public class RH8036PrivateUnionsMustBeDocumentedAnalyzerTests : AnalyzerTestsBas
                               }
                               """;
 
-        var unionSupport = await UnionSupport.GetReferenceAsync();
-
-        await Verify(source,
-                     test =>
-                     {
-                         test.TestState.AdditionalReferences.Add(unionSupport);
-                         test.CompilerDiagnostics = CompilerDiagnostics.None;
-                     });
+        await Verify(source, UnionParameterDocumentationCompilerFailure.IgnoreCompilerDiagnostics);
     }
 
     /// <summary>
@@ -400,9 +361,7 @@ public class RH8036PrivateUnionsMustBeDocumentedAnalyzerTests : AnalyzerTestsBas
                               }
                               """;
 
-        var unionSupport = await UnionSupport.GetReferenceAsync();
-
-        await Verify(source, test => test.TestState.AdditionalReferences.Add(unionSupport));
+        await Verify(source);
     }
 
     /// <summary>
@@ -426,14 +385,7 @@ public class RH8036PrivateUnionsMustBeDocumentedAnalyzerTests : AnalyzerTestsBas
                               }
                               """;
 
-        var unionSupport = await UnionSupport.GetReferenceAsync();
-
-        await Verify(source,
-                     test =>
-                     {
-                         test.TestState.AdditionalReferences.Add(unionSupport);
-                         test.CompilerDiagnostics = CompilerDiagnostics.None;
-                     });
+        await Verify(source, UnionParameterDocumentationCompilerFailure.IgnoreCompilerDiagnostics);
     }
 
     /// <summary>
@@ -460,14 +412,7 @@ public class RH8036PrivateUnionsMustBeDocumentedAnalyzerTests : AnalyzerTestsBas
                               }
                               """;
 
-        var unionSupport = await UnionSupport.GetReferenceAsync();
-
-        await Verify(source,
-                     test =>
-                     {
-                         test.TestState.AdditionalReferences.Add(unionSupport);
-                         test.CompilerDiagnostics = CompilerDiagnostics.None;
-                     });
+        await Verify(source);
     }
 
     /// <summary>
@@ -491,14 +436,7 @@ public class RH8036PrivateUnionsMustBeDocumentedAnalyzerTests : AnalyzerTestsBas
                               }
                               """;
 
-        var unionSupport = await UnionSupport.GetReferenceAsync();
-
-        await Verify(source,
-                     test =>
-                     {
-                         test.TestState.AdditionalReferences.Add(unionSupport);
-                         test.CompilerDiagnostics = CompilerDiagnostics.None;
-                     });
+        await Verify(source, UnionParameterDocumentationCompilerFailure.IgnoreCompilerDiagnostics);
     }
 
     /// <summary>
@@ -522,14 +460,7 @@ public class RH8036PrivateUnionsMustBeDocumentedAnalyzerTests : AnalyzerTestsBas
                               }
                               """;
 
-        var unionSupport = await UnionSupport.GetReferenceAsync();
-
-        await Verify(source,
-                     test =>
-                     {
-                         test.TestState.AdditionalReferences.Add(unionSupport);
-                         test.CompilerDiagnostics = CompilerDiagnostics.None;
-                     });
+        await Verify(source, UnionParameterDocumentationCompilerFailure.IgnoreCompilerDiagnostics);
     }
 
     /// <summary>
@@ -553,15 +484,8 @@ public class RH8036PrivateUnionsMustBeDocumentedAnalyzerTests : AnalyzerTestsBas
                               }
                               """;
 
-        var unionSupport = await UnionSupport.GetReferenceAsync();
-
         await Verify(source,
-                     test =>
-                     {
-                         test.TestState.AdditionalReferences.Add(unionSupport);
-                         test.CompilerDiagnostics = CompilerDiagnostics.None;
-                         test.SolutionTransforms.Add(ApplyDocumentationModeParseToTestProject);
-                     });
+                     test => test.SolutionTransforms.Add(ApplyDocumentationModeParseToTestProject));
     }
 
     /// <summary>
@@ -589,14 +513,7 @@ public class RH8036PrivateUnionsMustBeDocumentedAnalyzerTests : AnalyzerTestsBas
                               }
                               """;
 
-        var unionSupport = await UnionSupport.GetReferenceAsync();
-
-        await Verify(source,
-                     test =>
-                     {
-                         test.TestState.AdditionalReferences.Add(unionSupport);
-                         test.CompilerDiagnostics = CompilerDiagnostics.None;
-                     });
+        await Verify(source, UnionParameterDocumentationCompilerFailure.IgnoreCompilerDiagnostics);
     }
 
     /// <summary>
@@ -624,15 +541,9 @@ public class RH8036PrivateUnionsMustBeDocumentedAnalyzerTests : AnalyzerTestsBas
                               }
                               """;
 
-        var unionSupport = await UnionSupport.GetReferenceAsync();
-
         await Verify(source,
-                     test =>
-                     {
-                         test.TestState.AdditionalReferences.Add(unionSupport);
-                         test.CompilerDiagnostics = CompilerDiagnostics.None;
-                         test.SolutionTransforms.Add(ApplyDocumentationModeParseToTestProject);
-                     });
+                     test => test.SolutionTransforms.Add(ApplyDocumentationModeParseToTestProject),
+                     DiagnosticResult.CompilerError("CS0260").WithSpan(7, 19, 7, 24).WithArguments("Inner"));
     }
 
     #endregion // Documentation holding a parameter element

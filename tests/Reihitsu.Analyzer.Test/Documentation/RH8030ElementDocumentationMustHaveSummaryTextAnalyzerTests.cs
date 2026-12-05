@@ -706,9 +706,7 @@ public class RH8030ElementDocumentationMustHaveSummaryTextAnalyzerTests : Analyz
                               public union Result(int, string);
                               """;
 
-        var unionSupport = await UnionSupport.GetReferenceAsync();
-
-        await Verify(source, test => test.TestState.AdditionalReferences.Add(unionSupport), Diagnostics(RH8030ElementDocumentationMustHaveSummaryTextAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(source, Diagnostics(RH8030ElementDocumentationMustHaveSummaryTextAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -730,9 +728,7 @@ public class RH8030ElementDocumentationMustHaveSummaryTextAnalyzerTests : Analyz
                               }
                               """;
 
-        var unionSupport = await UnionSupport.GetReferenceAsync();
-
-        await Verify(source, test => test.TestState.AdditionalReferences.Add(unionSupport));
+        await Verify(source);
     }
 
     /// <summary>
@@ -750,14 +746,7 @@ public class RH8030ElementDocumentationMustHaveSummaryTextAnalyzerTests : Analyz
                               public union Shape(int, string);
                               """;
 
-        var unionSupport = await UnionSupport.GetReferenceAsync();
-
-        await Verify(source,
-                     test =>
-                     {
-                         test.TestState.AdditionalReferences.Add(unionSupport);
-                         test.CompilerDiagnostics = CompilerDiagnostics.None;
-                     });
+        await Verify(source, UnionParameterDocumentationCompilerFailure.IgnoreCompilerDiagnostics);
     }
 
     #endregion // Tests

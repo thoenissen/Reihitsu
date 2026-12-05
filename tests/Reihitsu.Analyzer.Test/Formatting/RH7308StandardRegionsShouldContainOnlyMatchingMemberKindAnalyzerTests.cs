@@ -906,9 +906,7 @@ public class RH7308StandardRegionsShouldContainOnlyMatchingMemberKindAnalyzerTes
                                 }
                                 """;
 
-        var unionSupport = await UnionSupport.GetReferenceAsync();
-
-        await Verify(testCode, test => test.TestState.AdditionalReferences.Add(unionSupport));
+        await Verify(testCode);
     }
 
     /// <summary>
@@ -939,9 +937,7 @@ public class RH7308StandardRegionsShouldContainOnlyMatchingMemberKindAnalyzerTes
                                 }
                                 """;
 
-        var unionSupport = await UnionSupport.GetReferenceAsync();
-
-        await Verify(testCode, test => test.TestState.AdditionalReferences.Add(unionSupport));
+        await Verify(testCode);
     }
 
     /// <summary>

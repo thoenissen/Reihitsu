@@ -55,9 +55,7 @@ public class RH2110NestedUnionsShouldNotBeUsedAnalyzerTests : AnalyzerTestsBase<
                                 }
                                 """;
 
-        var unionSupport = await UnionSupport.GetReferenceAsync();
-
-        await Verify(testCode, test => test.TestState.AdditionalReferences.Add(unionSupport), Diagnostics(RH2110NestedUnionsShouldNotBeUsedAnalyzer.DiagnosticId, MessageFormat, 4));
+        await Verify(testCode, Diagnostics(RH2110NestedUnionsShouldNotBeUsedAnalyzer.DiagnosticId, MessageFormat, 4));
     }
 
     /// <summary>
@@ -100,9 +98,7 @@ public class RH2110NestedUnionsShouldNotBeUsedAnalyzerTests : AnalyzerTestsBase<
                                 }
                                 """;
 
-        var unionSupport = await UnionSupport.GetReferenceAsync();
-
-        await Verify(testCode, test => test.TestState.AdditionalReferences.Add(unionSupport));
+        await Verify(testCode);
     }
 
     /// <summary>
@@ -133,9 +129,7 @@ public class RH2110NestedUnionsShouldNotBeUsedAnalyzerTests : AnalyzerTestsBase<
                                 }
                                 """;
 
-        var unionSupport = await UnionSupport.GetReferenceAsync();
-
-        await Verify(testCode, test => test.TestState.AdditionalReferences.Add(unionSupport));
+        await Verify(testCode);
     }
 
     /// <summary>
@@ -153,9 +147,7 @@ public class RH2110NestedUnionsShouldNotBeUsedAnalyzerTests : AnalyzerTestsBase<
                                 public union U(int, string);
                                 """;
 
-        var unionSupport = await UnionSupport.GetReferenceAsync();
-
-        await Verify(testCode, test => test.TestState.AdditionalReferences.Add(unionSupport));
+        await Verify(testCode);
     }
 
     /// <summary>
@@ -179,9 +171,7 @@ public class RH2110NestedUnionsShouldNotBeUsedAnalyzerTests : AnalyzerTestsBase<
                                 }
                                 """;
 
-        var unionSupport = await UnionSupport.GetReferenceAsync();
-
-        await Verify(testCode, test => test.TestState.AdditionalReferences.Add(unionSupport));
+        await Verify(testCode);
     }
 
     #endregion // Tests

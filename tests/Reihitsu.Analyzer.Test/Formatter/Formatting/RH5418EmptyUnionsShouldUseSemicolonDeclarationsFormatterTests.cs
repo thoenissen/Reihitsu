@@ -44,11 +44,8 @@ public class RH5418EmptyUnionsShouldUseSemicolonDeclarationsFormatterTests : For
                                  }
                                  """;
 
-        var unionSupport = await UnionSupport.GetReferenceAsync();
-
         await VerifyFormatter(input,
                               fixedData,
-                              test => test.TestState.AdditionalReferences.Add(unionSupport),
                               Diagnostics(RH5418EmptyUnionsShouldUseSemicolonDeclarationsAnalyzer.DiagnosticId, MessageFormat, 2));
     }
 
