@@ -286,9 +286,9 @@ public class UnsupportedLinkDotNameCommentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the specification example of the other side: a comment behind a qualified name's dot in a base list, above a
-    /// statement, in front of a link, inside a link's argument list, and behind a link or a statement does not refuse the input,
-    /// and the input is formatted
+    /// Verifies the specification example of the other side: a comment behind a base type, above a statement, in front of a
+    /// link, inside a link's argument list, and behind a link or a statement does not refuse the input, and the input is
+    /// formatted
     /// </summary>
     [TestMethod]
     [Requirement("FMT-UNSUP-016")]
@@ -297,8 +297,7 @@ public class UnsupportedLinkDotNameCommentTests : FormatterTestsBase
         const string input = """
                              #nullable enable
 
-                             class C : System. // c1
-                                       IDisposable
+                             class C : System.IDisposable // c1
                              {
                                  public void Dispose()
                                  {
@@ -492,19 +491,12 @@ public class UnsupportedLinkDotNameCommentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the second condition's other side: a comment behind a <c>.</c> that is no operator token of a member access or a
-    /// member binding does not refuse the input — the dot of a qualified name in a type, in an object creation, in a cast, and in
-    /// a <c>default</c> expression, the <c>::</c> of an alias-qualified name, the <c>-&gt;</c> of a pointer member access, and
-    /// the <c>..</c> of a range
+    /// Verifies the second condition's other side: a comment behind the <c>-&gt;</c> of a pointer member access and behind the
+    /// <c>..</c> of a range, which are no operator token of a member access or a member binding, does not refuse the input
     /// </summary>
     /// <param name="statement">The statement that holds the comment</param>
     [TestMethod]
     [Requirement("FMT-UNSUP-016")]
-    [DataRow("        Use(typeof(System. /* c */ String));", DisplayName = "Qualified name in typeof")]
-    [DataRow("        Use(new System. /* c */ Text.StringBuilder());", DisplayName = "Qualified name in an object creation")]
-    [DataRow("        Use((System. /* c */ String?)null);", DisplayName = "Qualified name in a cast")]
-    [DataRow("        Use(default(System. /* c */ String));", DisplayName = "Qualified name in a default expression")]
-    [DataRow("        Use(global:: /* c */ System.String.Empty);", DisplayName = "Behind an alias qualifier")]
     [DataRow("        Use(p-> /* c */ X);", DisplayName = "Behind a pointer member access")]
     [DataRow("        Use(1.. /* c */ 2);", DisplayName = "Behind a range")]
     public void CommentBehindADotThatIsNoLinkIsSupported(string statement)
@@ -513,17 +505,39 @@ public class UnsupportedLinkDotNameCommentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the second condition's other side for the dots of qualified names outside a method: a using directive and a base
-    /// list, which FMT-INDENT-013 lays out
+    /// Verifies the second condition's other side for the separators of names: a comment behind the <c>.</c> of a qualified name
+    /// and behind the <c>::</c> of an alias-qualified name is not this requirement's shape, and the input is refused under
+    /// FMT-UNSUP-017's reason instead
     /// </summary>
-    /// <param name="input">The source text</param>
+    /// <param name="statement">The statement that holds the comment</param>
     [TestMethod]
     [Requirement("FMT-UNSUP-016")]
-    [DataRow("using System. /* c */ Text;\n\nclass C\n{\n    StringBuilder? M()\n    {\n        return null;\n    }\n}", DisplayName = "Qualified name of a using directive")]
-    [DataRow("class B : System. // c\n          IDisposable\n{\n    public void Dispose()\n    {\n    }\n}", DisplayName = "Qualified name in a base list")]
-    public void CommentBehindTheDotOfAQualifiedNameIsSupported(string input)
+    [Requirement("FMT-UNSUP-017")]
+    [DataRow("        Use(typeof(System. /* c */ String));", DisplayName = "Qualified name in typeof")]
+    [DataRow("        Use(new System. /* c */ Text.StringBuilder());", DisplayName = "Qualified name in an object creation")]
+    [DataRow("        Use((System. /* c */ String?)null);", DisplayName = "Qualified name in a cast")]
+    [DataRow("        Use(default(System. /* c */ String));", DisplayName = "Qualified name in a default expression")]
+    [DataRow("        Use(global:: /* c */ System.String.Empty);", DisplayName = "Behind an alias qualifier")]
+    public void CommentBehindTheSeparatorOfANameGivesTheNameSeparatorReason(string statement)
     {
-        AssertSupported(input);
+        AssertUnsupportedFor(NameSeparatorCommentReason, WrapInMethod(statement), "/* c */");
+    }
+
+    /// <summary>
+    /// Verifies the second condition's other side for the dots of qualified names outside a method: a comment behind the dot of
+    /// a using directive's name and of a base type is not this requirement's shape, and the input is refused under
+    /// FMT-UNSUP-017's reason instead
+    /// </summary>
+    /// <param name="input">The source text</param>
+    /// <param name="reported">The text that is reported</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-016")]
+    [Requirement("FMT-UNSUP-017")]
+    [DataRow("using System. /* c */ Text;\n\nclass C\n{\n    StringBuilder? M()\n    {\n        return null;\n    }\n}", "/* c */", DisplayName = "Qualified name of a using directive")]
+    [DataRow("class B : System. // c\n          IDisposable\n{\n    public void Dispose()\n    {\n    }\n}", "// c", DisplayName = "Qualified name in a base list")]
+    public void CommentBehindTheDotOfAQualifiedNameGivesTheNameSeparatorReason(string input, string reported)
+    {
+        AssertUnsupportedFor(NameSeparatorCommentReason, input, reported);
     }
 
     /// <summary>
@@ -891,7 +905,7 @@ public class UnsupportedLinkDotNameCommentTests : FormatterTestsBase
     [Requirement("FMT-UNSUP-016")]
     public void OutputOfTheOtherSideExampleIsNotUnsupported()
     {
-        const string input = "#nullable enable\n\nclass C : System. // c1\n          IDisposable\n{\n    public void Dispose()\n    {\n    }\n\n    int? M(string? s, string t)\n    {\n        // c2\n        var p = s // c3\n                ?.Length;\n        var q = t.Substring(/* c4 */1) // c5\n                 .Length;\n        var r = t.Trim(); // c6\n\n        return p + q + r.Length; // c7\n    }\n}";
+        const string input = "#nullable enable\n\nclass C : System.IDisposable // c1\n{\n    public void Dispose()\n    {\n    }\n\n    int? M(string? s, string t)\n    {\n        // c2\n        var p = s // c3\n                ?.Length;\n        var q = t.Substring(/* c4 */1) // c5\n                 .Length;\n        var r = t.Trim(); // c6\n\n        return p + q + r.Length; // c7\n    }\n}";
 
         AssertFormattedOutputIsNotRefused(input, CSharpParseOptions.Default);
     }

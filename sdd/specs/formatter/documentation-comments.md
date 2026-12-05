@@ -167,7 +167,7 @@ class C
 }
 ```
 
-are left unchanged. A comment before a `;` stays where it is, and the `;` behind it is a continuation line of its declaration (FMT-INDENT-034), so
+are left unchanged. A comment before the `;` of a member declaration stays where it is, and the `;` behind it is a continuation line of its declaration (FMT-INDENT-034), so
 
 ```csharp
 class C

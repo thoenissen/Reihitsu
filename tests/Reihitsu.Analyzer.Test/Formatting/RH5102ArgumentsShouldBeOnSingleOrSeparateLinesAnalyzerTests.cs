@@ -1987,6 +1987,46 @@ public class RH5102ArgumentsShouldBeOnSingleOrSeparateLinesAnalyzerTests : Batch
         await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies the change example: the fix formats the argument list, and a postfix <c>--</c> below its operand joins it, so the
+    /// list becomes one line
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-BREAK-053")]
+    public async Task VerifyFixJoinsAPostfixOperatorAndPutsTheListOnOneLine()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M(int i)
+                                    {
+                                        Baz{|RH5102:(1, i
+                                            --)|};
+                                    }
+
+                                    void Baz(int a, int b)
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void M(int i)
+                                     {
+                                         Baz(1, i--);
+                                     }
+
+                                     void Baz(int a, int b)
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testData, fixedData);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

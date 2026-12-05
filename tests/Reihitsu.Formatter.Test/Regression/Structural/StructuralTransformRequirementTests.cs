@@ -143,19 +143,18 @@ public class StructuralTransformRequirementTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a comment between the expression and the semicolon stays in front of the created statement's
-    /// semicolon, and that an expression written on a later line than the arrow joins the created <c>return</c> keyword, also
-    /// across a blank line
+    /// Verifies the specification example: an expression written on a later line than the arrow joins the created
+    /// <c>return</c> keyword, also across a blank line
     /// </summary>
     [TestMethod]
     [Requirement("FMT-STRUCT-006")]
-    public void ConvertedBodyKeepsCommentBeforeSemicolonAndJoinsNextLineExpression()
+    public void ConvertedBodyJoinsNextLineExpression()
     {
         // Arrange
         const string input = """
                              class C
                              {
-                                 int Get() => 42 /* why */;
+                                 int Get() => 42;
 
                                  int Other() =>
                                      Compute(1, 2);
@@ -170,7 +169,7 @@ public class StructuralTransformRequirementTests : FormatterTestsBase
                                 {
                                     int Get()
                                     {
-                                        return 42 /* why */;
+                                        return 42;
                                     }
 
                                     int Other()

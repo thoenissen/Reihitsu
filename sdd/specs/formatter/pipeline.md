@@ -551,13 +551,11 @@ A comment on a line of its own above the statement stays on a line of its own, a
 
 Why: A wrap adds braces; it is not a decision about the comments. The space between two comments, a comment written on its statement's line, and a blank line that groups comments are the author's layout, and the same comments keep it in code that needs no wrap. FMT-PIPE-002 lets a phase normalize the whitespace around comments; a wrap that loses this layout only because it rebuilt the trivia around the new braces is no such normalization.
 
-Example — the comment in front of `Foo();` stays on its own line, and the comments behind `42` and `Foo();` stay on their lines:
+Example — the comment in front of `Foo();` stays on its own line, and the comment behind `Foo();` stays on its line:
 
 ```csharp
 class C
 {
-    int Get() => 42 /* why */;
-
     void M(bool a)
     {
         if (a)
@@ -570,11 +568,6 @@ class C
 ```csharp
 class C
 {
-    int Get()
-    {
-        return 42 /* why */;
-    }
-
     void M(bool a)
     {
         if (a)

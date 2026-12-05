@@ -36,8 +36,10 @@ namespace Reihitsu.Formatter.Pipeline.LineBreaks.Rewriter;
 /// <c>?</c> and the <c>[</c> of a conditional element access (<see cref="AttachedPartLineStartRewriter"/>) -, operator wraps of binary, conditional, member-access, postfix,
 /// is-pattern, and assignment expressions, the gap behind the <c>=</c> of an equals-value clause such as a parameter's default
 /// value (<see cref="LineBreakAssignmentRewriter"/>), every gap <see cref="JoinedGapUtilities.GetGap"/> states except the one
-/// behind a parameter's modifier - among them the gaps behind a lambda's modifier, in front of a lambda's <c>=&gt;</c>, and behind it, which
-/// <see cref="ContinuationJoinRewriter"/> joins (FMT-BREAK-041) -, multi-line literals, attribute-list placement, and every line inside a
+/// behind a parameter's modifier - among them the gaps behind a lambda's modifier, in front of a lambda's <c>=&gt;</c>, and behind it,
+/// behind a relational pattern's or a prefix operator, next to a name's separator, and in front of a postfix <c>++</c> or <c>--</c>
+/// and of an array rank specifier, which <see cref="ContinuationJoinRewriter"/> joins (FMT-BREAK-041, FMT-BREAK-048 to
+/// FMT-BREAK-054) -, multi-line literals, attribute-list placement, and every line inside a
 /// construct that lays out its own lines (<see cref="SyntaxIndentationUtilities.IsOwningConstruct"/>) - brace scopes,
 /// initializers, anonymous objects, switch expressions, patterns, collection expression interiors, accessor lists,
 /// interpolation holes, and the clauses after a query's first <c>from</c>. When a new rewriter takes ownership of a gap inside a list element, that gap has to be excluded here as
@@ -167,8 +169,10 @@ internal sealed class ListElementInteriorJoinRewriter : CSharpSyntaxRewriter
             return true;
         }
 
-        // The gaps JoinedGapUtilities states have their own owners: ContinuationJoinRewriter joins those of FMT-BREAK-041,
-        // inside a list element as anywhere else, among them the gaps behind a lambda's modifier, in front of a lambda's =>, and behind it;
+        // The gaps JoinedGapUtilities states have their own owners: ContinuationJoinRewriter joins those of FMT-BREAK-041 and
+        // FMT-BREAK-048 to FMT-BREAK-054, inside a list element as anywhere else, among them the gaps behind a lambda's modifier,
+        // in front of a lambda's =>, and behind it, behind a relational pattern's or a prefix operator, next to a name's
+        // separator, and in front of a postfix increment or decrement and of an array rank specifier;
         // the pattern behind is or not that FMT-BREAK-022 starts on its own line keeps it; the gaps of a pattern combinator
         // are FMT-BREAK-017's, and those around the = of an anonymous-object member or a let clause FMT-BREAK-016's. Only the
         // gap behind a parameter's modifier is joined here

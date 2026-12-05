@@ -327,11 +327,12 @@ public class ExpressionBodiedMethodTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a comment placed before the semicolon token is preserved during conversion instead of
-    /// being silently dropped.
+    /// Verifies that a comment on a line of its own in front of the semicolon of a method's expression body refuses the input,
+    /// because the conversion into a block would create the <c>;</c> of a statement from it
     /// </summary>
     [TestMethod]
-    public void PreservesCommentBeforeSemicolon()
+    [Requirement("FMT-UNSUP-017")]
+    public void CommentBeforeSemicolonIsUnsupported()
     {
         // Arrange
         const string input = """
@@ -342,21 +343,9 @@ public class ExpressionBodiedMethodTests : FormatterTestsBase
                                      ;
                              }
                              """;
-        const string expected = """
-                                class C
-                                {
-                                    int M()
-                                    {
-                                        return 42
-
-                                            // why
-                                            ;
-                                    }
-                                }
-                                """;
 
         // Act & Assert
-        AssertRuleResult(input, expected);
+        AssertUnsupportedFor(ExpressionBodySemicolonCommentReason, input, "// why");
     }
 
     /// <summary>

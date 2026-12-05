@@ -901,6 +901,207 @@ public class RH5403StatementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTes
         await Verify(testCode, test => test.SolutionTransforms.Add(CreateLanguageVersionTransform(LanguageVersion.CSharp10)));
     }
 
+    /// <summary>
+    /// Verifies the change example: the fix formats the statement that holds the reported block, and the gaps of its header the
+    /// formatter joins — a <c>foreach</c> statement's <c>in</c>, a relational pattern's value, and a statement's <c>;</c> — are
+    /// joined in its result
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-BREAK-041")]
+    [Requirement("FMT-BREAK-049")]
+    [Requirement("FMT-BREAK-051")]
+    public async Task VerifyFixJoinsTheNewGapsOfTheStatementsHeader()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M(int[] xs, object o, int i)
+                                    {
+                                        foreach (var x
+                                            in xs) {|#0:{|} M(xs, o, x); }
+
+                                        if (o is >
+                                            1) {|#1:{|} M(xs, o, -i); }
+
+                                        do {|#2:{|} i--; } while (i > 0)
+                                            ;
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void M(int[] xs, object o, int i)
+                                     {
+                                         foreach (var x in xs)
+                                         {
+                                             M(xs, o, x);
+                                         }
+
+                                         if (o is > 1)
+                                         {
+                                             M(xs, o, -i);
+                                         }
+
+                                         do
+                                         {
+                                             i--;
+                                         }
+                                         while (i > 0);
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testData, fixedData, Diagnostics(RH5403StatementMustNotBeOnSingleLineAnalyzer.DiagnosticId, MessageFormat, 3));
+    }
+
+    /// <summary>
+    /// Verifies the change example: a comment in front of the <c>;</c> of a <c>do</c> statement withholds the fix, because the
+    /// formatter refuses the statement it would format, while the diagnostic stays
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-010")]
+    [Requirement("FMT-UNSUP-017")]
+    public async Task VerifyNoFixIsOfferedForACommentInFrontOfTheSemicolonOfADoStatement()
+    {
+        const string source = """
+                              class C
+                              {
+                                  void M(int i)
+                                  {
+                                      do {|RH5403:{|} i--; } while (i > 0) /* c */ ;
+                                  }
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(source);
+    }
+
+    /// <summary>
+    /// Verifies that the fix formats the header of a <c>foreach</c> statement it lays out as the formatter does: an <c>in</c>
+    /// written directly behind a deconstruction gets one space in front of it, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5403-003")]
+    [Requirement("FMT-SPACE-029")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyFixWritesTheSpaceInFrontOfTheInOfAForEachBehindADeconstruction(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M((int, int)[] ps)
+                                    {
+                                        foreach (var (c, d)in ps) {|RH5403:{|} M(ps); }
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void M((int, int)[] ps)
+                                     {
+                                         foreach (var (c, d) in ps)
+                                         {
+                                             M(ps);
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await Verify(ConvertEndOfLine(testCode, endOfLine), ConvertEndOfLine(fixedCode, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the change example: the fix formats a query in the block it lays out as the formatter does, so a <c>select</c>
+    /// written directly in front of an opening parenthesis gets one space behind it, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5403-003")]
+    [Requirement("FMT-SPACE-030")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyFixWritesTheSpaceBehindAQueryKeywordInFrontOfPunctuation(string endOfLine)
+    {
+        const string testCode = """
+                                using System.Linq;
+
+                                class C
+                                {
+                                    void M(bool b, int[] xs)
+                                    {
+                                        if (b) {|RH5403:{|} var a = from x in xs select(x, x); }
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 using System.Linq;
+
+                                 class C
+                                 {
+                                     void M(bool b, int[] xs)
+                                     {
+                                         if (b)
+                                         {
+                                             var a = from x in xs select (x, x);
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await Verify(ConvertEndOfLine(testCode, endOfLine), ConvertEndOfLine(fixedCode, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the change example: the fix formats a query in the block it lays out as the formatter does, so a <c>select</c>
+    /// clause written directly behind the <c>)</c> of the <c>where</c> clause in front gets one space in front of it, under LF and
+    /// CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5403-003")]
+    [Requirement("FMT-SPACE-030")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyFixWritesTheSpaceInFrontOfAQueryClauseBehindPunctuation(string endOfLine)
+    {
+        const string testCode = """
+                                using System.Linq;
+
+                                class C
+                                {
+                                    void M(bool b, int[] xs)
+                                    {
+                                        if (b) {|RH5403:{|} var a = from x in xs where (x > 0)select x; }
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 using System.Linq;
+
+                                 class C
+                                 {
+                                     void M(bool b, int[] xs)
+                                     {
+                                         if (b)
+                                         {
+                                             var a = from x in xs where (x > 0) select x;
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await Verify(ConvertEndOfLine(testCode, endOfLine), ConvertEndOfLine(fixedCode, endOfLine));
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

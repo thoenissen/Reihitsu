@@ -771,12 +771,12 @@ public class FirstCommentBehindOpeningTokenTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a comment behind a <c>&lt;</c> of a relational pattern gets a blank line, since such a <c>&lt;</c> opens
-    /// nothing; a comment behind a binary <c>&lt;</c> is refused as unsupported (FMT-UNSUP-011)
+    /// Verifies that a comment behind a <c>&lt;</c> of a relational pattern, which opens nothing, is refused as unsupported
+    /// (FMT-UNSUP-017), as one behind a binary <c>&lt;</c> is (FMT-UNSUP-011), so no such comment reaches the blank-line phase
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-BLANK-011")]
-    public void CommentBehindLessThanOperatorGetsBlankLine()
+    [Requirement("FMT-UNSUP-017")]
+    public void CommentBehindLessThanOperatorIsUnsupported()
     {
         // Arrange
         const string input = """
@@ -792,7 +792,7 @@ public class FirstCommentBehindOpeningTokenTests : FormatterTestsBase
                              """;
 
         // Act & Assert
-        AssertBlankLinesAbove(input, ("// bound", true));
+        AssertUnsupportedFor(RelationalPatternCommentReason, input, "// bound");
     }
 
     /// <summary>

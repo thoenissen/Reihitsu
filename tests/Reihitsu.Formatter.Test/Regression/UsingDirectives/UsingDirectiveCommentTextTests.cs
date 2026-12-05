@@ -330,12 +330,12 @@ public class UsingDirectiveCommentTextTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the specification example: a <c>#pragma</c> directive between the tokens of a using directive makes the block
-    /// unsafe, so it is left unchanged
+    /// Verifies that a <c>#pragma</c> directive in front of the <c>.</c> of a using directive's name is a shape the formatter
+    /// refuses, so the block is left unchanged
     /// </summary>
     [TestMethod]
-    [Requirement("SHARED-USING-009")]
-    public void PragmaBetweenTokensOfDirectivePreventsReordering()
+    [Requirement("FMT-UNSUP-017")]
+    public void PragmaInFrontOfTheDotOfADirectivesNameIsUnsupported()
     {
         // Arrange
         const string input = """
@@ -352,8 +352,7 @@ public class UsingDirectiveCommentTextTests : FormatterTestsBase
                              """;
 
         // Act & Assert
-        AssertRuleResult(input);
-        AssertUnchangedThroughEntryPoint(input);
+        AssertUnsupportedFor(NameSeparatorCommentReason, input, "#pragma warning disable CS0105");
     }
 
     /// <summary>
@@ -385,12 +384,12 @@ public class UsingDirectiveCommentTextTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that an <c>#if</c> between the tokens of one using directive and its <c>#endif</c> between the tokens of the next
-    /// make the block unsafe, so it is left unchanged
+    /// Verifies that an <c>#if</c> in front of the <c>.</c> of one using directive's name, with its <c>#endif</c> between the
+    /// tokens of the next, is a shape the formatter refuses, so the block is left unchanged
     /// </summary>
     [TestMethod]
-    [Requirement("SHARED-USING-009")]
-    public void ConditionalGroupAcrossTokensOfTwoDirectivesPreventsReordering()
+    [Requirement("FMT-UNSUP-017")]
+    public void ConditionalGroupOpenedInFrontOfTheDotOfADirectivesNameIsUnsupported()
     {
         // Arrange
         const string input = """
@@ -409,8 +408,7 @@ public class UsingDirectiveCommentTextTests : FormatterTestsBase
                              """;
 
         // Act & Assert
-        AssertRuleResult(input);
-        AssertUnchangedThroughEntryPoint(input);
+        AssertUnsupportedFor(NameSeparatorCommentReason, input, "#if !A");
     }
 
     /// <summary>
