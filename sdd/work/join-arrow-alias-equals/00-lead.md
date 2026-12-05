@@ -55,5 +55,6 @@ All three comments are coordinator notes under the maintainer's account with the
 - Spec author handed over a shape question for all three issues (`01-spec-author.md`, commit 261bca8). Answers 1A 2A 3A routed to the spec author (continued, warm cache) for the full draft → `02-spec-author.md`.
 - Skeptic (`03-skeptic.md`, 2b407e4): #1863, #1646 proceed; #1648 raises escalation 10 (declare a comment/directive in front of a lambda's `=>` unsupported), challenging decision 2: the joining rewriter has no refusal of its own, so decision 2 needs a new guard plus three spec exception clauses. Batch 2 answered as recommended (1A declare, 2A, 3A).
 - Spec author amendment done (`04-spec-author.md`, 33685f3): declaration as a row of FMT-UNSUP-017; change doc Accepted. Two existing tests change expected result (now refused) per answer 1A.
-- Next: test implementer → `05-test-implementer.md`; then implementer.
+- Test implementer done (`05-test-implementer.md`, 5fdf6ca/d229b26): 104 formatter + 6 code-fix tests fail on unchanged code as intended; 3 existing tests updated per answer 1A.
+- Next: implementer → `06-implementer.md`; then cleaner.
 - (done) skeptic; output questions batch 2 (change doc's visible output changes beyond the answered ones) before the test implementer.
