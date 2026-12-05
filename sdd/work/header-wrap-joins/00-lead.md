@@ -55,4 +55,5 @@ Roles: spec author → skeptic → test implementer → implementer → cleaner 
 - Done: skeptic (02): proceed for both; one shape question (sibling header gaps).
 - Batch 1 answered 1A 2A 3A.
 - Done: spec author follow-up (03): answers in change doc, Status Accepted, 20dd389.
-- Next: test implementer (04).
+- Done: test implementer (04): tests b8d51ae, 39 fail for the missing joins, 25 pass.
+- Next: implementer (05).
