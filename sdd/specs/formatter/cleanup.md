@@ -5,7 +5,7 @@
 | ID prefix | FMT-CLEAN |
 | Status | Active |
 | Code owners | `CleanupPhase`, `EndOfLineWhitespace` |
-| Uses | FMT-BLANK-007, FMT-BLANK-008, FMT-PIPE-002, FMT-PIPE-010, FMT-PIPE-023, FMT-TAB-001, FMT-TAB-002, FMT-TAB-003 |
+| Uses | FMT-BLANK-007, FMT-BLANK-008, FMT-BREAK-029, FMT-BREAK-031, FMT-DOC-001, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-010, FMT-PIPE-023, FMT-PIPE-029, FMT-PIPE-030, FMT-SPACE-001, FMT-STRUCT-004, FMT-TAB-001, FMT-TAB-002, FMT-TAB-003 |
 
 This spec covers `CleanupPhase`: the removal of whitespace that ends a line and the removal of the line breaks and whitespace at the end of a file — including the cases where a file's final directive keeps its line break.
 
@@ -23,6 +23,8 @@ This spec covers `CleanupPhase`: the removal of whitespace that ends a line and 
 ### FMT-CLEAN-001 — No whitespace before a line break
 
 The formatter MUST remove the whitespace trivia between a token and the line break that ends its line, and the whitespace on a line that holds nothing else. This MUST hold whether the line break is part of the token's own trailing trivia or the first trivia of the following token.
+
+Which component removes it is FMT-CLEAN-010.
 
 Why: Trailing whitespace is invisible, carries no meaning, and shows up as noise in every diff that touches the line. A line break an earlier phase moved into the next token's leading trivia must not let the whitespace in front of it escape.
 
@@ -203,3 +205,57 @@ Why: Removing or adding a byte order mark changes the file's encoding signature,
 Example — the text `U+FEFF`, a line break, and `class C{int x;}` becomes `U+FEFF` followed directly by `class C`, then `{`, `    int x;`, and `}` on lines of their own. The same holds when white space follows the byte order mark on the first line or further blank lines follow that line, and a text that holds nothing but the byte order mark and a line break keeps the byte order mark.
 
 Example — elsewhere in the text: in `int x = 0;`, a line holding only `U+FEFF`, `x++;` inside a method body, the line stays an empty line without the `U+FEFF`; in `}`, a line holding only `U+FEFF`, `else`, the line is removed together with the `U+FEFF`, and `else` follows `}` directly.
+
+### FMT-CLEAN-010 — The cleanup phase alone removes whitespace in front of a line break in the pipeline
+
+Within a run of the formatting pipeline, `CleanupPhase` MUST be the only phase that removes the whitespace FMT-CLEAN-001 removes behind a token or a comment: whitespace trivia that stands directly in front of an end-of-line trivia in the same trivia list, or last in a token's trailing trivia when the leading trivia of the token behind it starts with an end-of-line trivia, in a gap that holds a line break in the pipeline's output. Every phase before it — the structural transforms and the documentation-comment phase included — MUST keep that whitespace, whether the line break is in the phase's input, is written by the phase itself, or is written only by a later phase. The one exception inside the pipeline is the using-directive phase, below.
+
+The condition is a line break that the gap holds in the pipeline's output. A gap that holds no line break there is not decided by this requirement: a phase that removes a line break together with the whitespace in front of it joins two lines (FMT-BREAK-031), and the spaces in a gap on one line are the horizontal-spacing phase's (FMT-SPACE-001). Whitespace that starts a line, in front of its first token or comment, whitespace on a line that holds nothing else, and whitespace inside a directive or the text of a comment are not decided by this requirement either.
+
+Two components remove the same whitespace themselves, because no cleanup phase runs after them on the path that needs it, and they keep doing so:
+
+- The using-directive phase, when it rebuilds the trailing trivia of a directive in the block it orders, removes the whitespace at the end of that trivia in front of the line break it writes behind the directive, as in `using Foo;   using System;`. `OrganizeUsingDirectivesInDocumentAsync` runs this phase alone, so its output is the block's final layout (FMT-PIPE-030); the phase removes the whitespace in every run, also inside the pipeline, where the cleanup phase would remove it too.
+- The node-level entry points remove the whitespace in front of the line break that ends the target's trailing trivia, and in front of the line break that FMT-PIPE-029 writes behind the member in front of a split target. They write that trivia back after the pipeline has run, from the document rather than from the pipeline's output (FMT-PIPE-010, FMT-PIPE-029).
+
+Why: One decision has one owner. A phase that removes the whitespace in front of a line break it writes, or in front of one a later phase will write, decides what the cleanup phase decides, and in the second case it predicts a later phase's line break (FMT-PIPE-001). Whitespace that ends a line decides nothing in the phases between: the spacing phase leaves a gap with a line break as it is (FMT-SPACE-001), and the indentation phase places lines by their first token. FMT-BREAK-029 states the same for the line-break phase. A component whose output no cleanup phase follows has to remove the whitespace itself, or it would be left in the output.
+
+Example — not shown as blocks because the difference is trailing whitespace: in
+
+```csharp
+class C
+{
+    int A;   /// <summary>B</summary>
+    int B;
+
+    void M() => N();
+
+    void N()
+    {
+    }
+}
+```
+
+the documentation-comment phase moves the comment behind `int A;` onto a line of its own (FMT-DOC-001); its output keeps the three spaces behind `int A;`. The structural phase gives `M` a block body (FMT-STRUCT-004) and keeps the space behind `void M()`, in front of the `{` that the line-break phase later moves onto a line of its own. The final output holds neither:
+
+```csharp
+class C
+{
+    int A;
+
+    /// <summary>
+    /// B
+    /// </summary>
+    int B;
+
+    void M()
+    {
+        N();
+    }
+
+    void N()
+    {
+    }
+}
+```
+
+Example — not shown as blocks because the difference is trailing whitespace: the RH7201 code fix on `using Foo;   using System;`, followed by a blank line and `class C`, takes the output of `OrganizeUsingDirectivesInDocumentAsync`, which writes `using System;`, a blank line, and `using Foo;` on lines of their own; the three spaces behind `using Foo;` are not left at the end of its line, although no cleanup phase runs on that path.
