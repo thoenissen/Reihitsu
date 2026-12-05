@@ -29,4 +29,5 @@ None yet.
 - Claimed (claim commit pushed, draft PR #2095 open), `scripts/prepare.sh` green.
 - Skeptic done: proceed narrower (01-skeptic.md, commit 1edb0b3). No output questions, no architecture findings, no follow-up candidates.
 - Test implementer done: tests written (02-test-implementer.md, commit cc72153). No follow-up candidates.
-- Next: cleaner (03-cleaner.md).
+- Cleaner done: clean (03-cleaner.md, commit 4f095ac).
+- Next: spec checker (04-spec-checker.md).
