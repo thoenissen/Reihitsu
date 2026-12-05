@@ -56,6 +56,9 @@ No maintainer-written clarification exists; every comment is agent text (coordin
 |---|---|---|---|---|---|---|
 | 2 | Spec author follow-up | Continue the spec author or spawn fresh for the full draft | Fresh agent | `scripts/usage.sh`: context growth 114,810 tokens, above the cold-cache number (last response >4 min old) | Process only | — |
 | 3 | Skeptic | Query predicate: keyword of the innermost clause by token kind or by token parent | Parent reading, as the draft words it | Skeptic's recommendation; differs only in nested queries, pinned by tests | Both readings give the same output for every input the maintainer was shown; nested-query cells follow 2B's principle | 0c6f070 |
+| 4 | Spec author amend | Wording of the expression-body `;` reason text under 14A | Accept `a comment in front of the ; of the expression body of a method, a constructor, a finalizer, or an operator` | Answer 14A said the `;` rows' wording is adjusted to the narrowed shapes; this is that adjustment | Covered by answer 14A | a21f7f4 |
+| 5 | Spec author amend | Transform-level tests (`ExpressionBodiedTransformTests.PreservesCommentLeadingSemicolonIn*`, `ExpressionBodiedLocalFunctionTransformTests.PreservesCommentLeadingSemicolonInLocalFunction`) whose inputs every entry point now refuses | Test implementer retires a test whose input no caller can pass any more (sdd/policy.md, Supported inputs) and covers the refusal at the entry point instead; a test whose input a caller still reaches stays | No caller reaches a refused input; refusal is the specified output | Refusal decided by 10A/9A | — |
+| 6 | Spec author amend | Change doc acceptance | Accepted (Status: Accepted set by the spec author) after skeptic and amendment | lead.md section 4 | Process | a21f7f4 |
 | 1 | Claim | GitHub MCP tools are not available in this session | Roles read issues with `gh api repos/thoenissen/Reihitsu/issues/<N>` and `.../comments` (read-only); the lead writes the PR through `gh api` | Only `gh api` reaches GitHub here | Tooling only | — |
 
 ## Follow-up candidates
@@ -77,4 +80,5 @@ From `01-spec-author.md` (outside the run; each stays as today in every option o
 - Spec author full draft done: `02-spec-author.md`, commit 0c6f070. Open output questions for the batch before the test implementer: Q10 (escalation 10: comment/directive in front of an expression body's `;`, drafted on A) and Q11 (`let⏎n`, `equals b⏎into g`, `descending⏎, -y`, drafted on A).
 - Skeptic done: `03-skeptic.md` (9f21d6e). #1927 output question (Q12, Q13); #1905, #1875, #1876 proceed. No architecture findings.
 - Second batch posted to the maintainer: Q10, Q11 (02-spec-author), Q12, Q13 (03-skeptic), Q14 = confirm the CLI reason-text table of the change doc (skeptic's internal choice, visible surface). Query predicate: decided as parent reading (decision 3).
-- Second-batch answers received (Maintainer answers, item 3). Next: fresh spec author amends the draft and sets `Status: Accepted` (`04-spec-author.md`), lane check, then test implementer.
+- Spec amended to all answers: `04-spec-author.md` (a21f7f4), change doc Accepted. No output question open.
+- Next: test implementer (`05-test-implementer.md`), then implementer.
