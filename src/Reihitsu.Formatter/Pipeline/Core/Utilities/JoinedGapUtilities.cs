@@ -38,9 +38,23 @@ internal static class JoinedGapUtilities
         }
 
         return gap == JoinedGap.None
-               && (IsQueryKeywordOfClauseHolding(previousToken, token) || IsQueryKeywordOfClauseHolding(token, previousToken))
+               && IsQueryKeywordGap(previousToken, token)
                    ? JoinedGap.QueryKeyword
                    : gap;
+    }
+
+    /// <summary>
+    /// Determines whether the gap between two neighbouring tokens lies next to a keyword of the innermost query clause that
+    /// holds both tokens (FMT-BREAK-048), on either side of the keyword. The horizontal spacing phase reads the same gaps for
+    /// the space it writes there (FMT-SPACE-030)
+    /// </summary>
+    /// <param name="previousToken">The token in front of the gap</param>
+    /// <param name="token">The token behind the gap</param>
+    /// <returns><see langword="true"/> if one of the two tokens is a keyword of the innermost query clause that holds both; otherwise, <see langword="false"/></returns>
+    public static bool IsQueryKeywordGap(SyntaxToken previousToken, SyntaxToken token)
+    {
+        return IsQueryKeywordOfClauseHolding(previousToken, token)
+               || IsQueryKeywordOfClauseHolding(token, previousToken);
     }
 
     /// <summary>
