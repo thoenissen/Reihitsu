@@ -2136,5 +2136,208 @@ public class RH1001TypesUsedAsKeysMustImplementEqualityMembersAnalyzerTests : An
         await Verify(source);
     }
 
+    /// <summary>
+    /// Verifying that a record struct key that holds a struct without equality members is not reported, as a set element,
+    /// as a dictionary key, as a <see langword="readonly"/> record struct, and with its own <c>Equals</c> and
+    /// <c>GetHashCode</c>, while the struct itself is
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-EQUAL-006")]
+    public async Task VerifyRecordStructKeysHoldingSuchStructAreNotReported()
+    {
+        const string source = """
+                              using System.Collections.Generic;
+
+                              struct S
+                              {
+                              }
+
+                              record struct KeyStruct(int Id, S Inner);
+
+                              readonly record struct ReadonlyKey(int Id, S Inner);
+
+                              record struct OwnEquals(int Id, S Inner)
+                              {
+                                  public bool Equals(OwnEquals other) => Id == other.Id;
+
+                                  public override int GetHashCode() => Id;
+                              }
+
+                              class C
+                              {
+                                  HashSet<KeyStruct> a;
+                                  Dictionary<KeyStruct, int> b;
+                                  HashSet<ReadonlyKey> c;
+                                  HashSet<OwnEquals> d;
+                                  HashSet<{|#0:S|}> e;
+                              }
+                              """;
+
+        await Verify(source, Diagnostics(RH1001TypesUsedAsKeysMustImplementEqualityMembersAnalyzer.DiagnosticId, MessageFormat, 1));
+    }
+
+    /// <summary>
+    /// Verifying that a record class key that holds a struct without equality members is not reported, also when it is a
+    /// generic record class constructed with that struct
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-EQUAL-006")]
+    public async Task VerifyRecordClassKeysHoldingSuchStructAreNotReported()
+    {
+        const string source = """
+                              using System.Collections.Generic;
+
+                              struct S
+                              {
+                              }
+
+                              record class KeyClass(int Id, S Inner);
+
+                              record GenericClassKey<T>(T Inner);
+
+                              class C
+                              {
+                                  HashSet<KeyClass> a;
+                                  Dictionary<KeyClass, int> b;
+                                  HashSet<GenericClassKey<S>> c;
+                              }
+                              """;
+
+        await Verify(source);
+    }
+
+    /// <summary>
+    /// Verifying that a generic record struct constructed with a struct without equality members is not reported, while a
+    /// value tuple constructed with the same struct is
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-EQUAL-006")]
+    public async Task VerifyGenericRecordStructConstructedWithSuchStructIsNotReported()
+    {
+        const string source = """
+                              using System;
+                              using System.Collections.Generic;
+
+                              struct S
+                              {
+                              }
+
+                              record struct GenericKey<T>(T Inner);
+
+                              class C
+                              {
+                                  HashSet<GenericKey<S>> a;
+                                  Dictionary<GenericKey<(int, S)>, int> b;
+                                  HashSet<{|#0:ValueTuple<S>|}> c;
+                              }
+                              """;
+
+        await Verify(source, Diagnostics(RH1001TypesUsedAsKeysMustImplementEqualityMembersAnalyzer.DiagnosticId, MessageFormat, 1));
+    }
+
+    /// <summary>
+    /// Verifying that a record inside a nullable value type or a value tuple is not looked through, while a value tuple that
+    /// holds the struct next to the record is reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-EQUAL-006")]
+    public async Task VerifyRecordsInsideNullableAndTupleKeysAreNotLookedThrough()
+    {
+        const string source = """
+                              using System.Collections.Generic;
+
+                              struct S
+                              {
+                              }
+
+                              record struct KeyStruct(int Id, S Inner);
+
+                              record class KeyClass(int Id, S Inner);
+
+                              record struct GenericKey<T>(T Inner);
+
+                              class C
+                              {
+                                  HashSet<KeyStruct?> a;
+                                  HashSet<(int, KeyClass)> b;
+                                  HashSet<(int, KeyStruct)> c;
+                                  HashSet<GenericKey<S>?> d;
+                                  HashSet<(int, (string, GenericKey<S>))> e;
+                                  HashSet<{|#0:(KeyStruct, S)|}> f;
+                                  HashSet<{|#1:(int, S)|}> g;
+                              }
+                              """;
+
+        await Verify(source, Diagnostics(RH1001TypesUsedAsKeysMustImplementEqualityMembersAnalyzer.DiagnosticId, MessageFormat, 2));
+    }
+
+    /// <summary>
+    /// Verifying that <c>System.Tuple</c>, a class, is not looked through like a value tuple when it holds a struct without
+    /// equality members
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-EQUAL-006")]
+    public async Task VerifySystemTupleKeyHoldingSuchStructIsNotReported()
+    {
+        const string source = """
+                              using System;
+                              using System.Collections.Generic;
+
+                              struct S
+                              {
+                              }
+
+                              class C
+                              {
+                                  HashSet<Tuple<int, S>> a;
+                                  Dictionary<Tuple<S>, int> b;
+                              }
+                              """;
+
+        await Verify(source);
+    }
+
+    /// <summary>
+    /// Verifying that a record key that holds a struct without equality members is not reported when the collection is
+    /// created explicitly, through an alias, or by a collection expression
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-EQUAL-006")]
+    public async Task VerifyRecordKeysHoldingSuchStructAreNotReportedOnCreationsAliasesAndCollectionExpressions()
+    {
+        const string source = """
+                              using System.Collections.Generic;
+
+                              using KeySet = System.Collections.Generic.HashSet<KeyStruct>;
+
+                              struct S
+                              {
+                              }
+
+                              record struct KeyStruct(int Id, S Inner);
+
+                              record class KeyClass(int Id, S Inner);
+
+                              class C
+                              {
+                                  void M()
+                                  {
+                                      var a = new HashSet<KeyStruct>();
+                                      var b = new Dictionary<KeyClass, int>();
+                                      KeySet c = new();
+                                      HashSet<KeyStruct> d = [];
+                                  }
+                              }
+                              """;
+
+        await Verify(source);
+    }
+
     #endregion // Methods
 }

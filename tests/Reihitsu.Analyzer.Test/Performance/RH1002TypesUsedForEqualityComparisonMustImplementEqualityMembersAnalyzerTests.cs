@@ -3087,7 +3087,7 @@ public class RH1002TypesUsedForEqualityComparisonMustImplementEqualityMembersAna
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("SHARED-EQUAL-001")]
-    [Requirement("SHARED-EQUAL-003")]
+    [Requirement("SHARED-EQUAL-006")]
     public async Task VerifyAnonymousTypesAndRecordsHoldingSuchStructAreNotReported()
     {
         const string source = """
@@ -3203,6 +3203,144 @@ public class RH1002TypesUsedForEqualityComparisonMustImplementEqualityMembersAna
                                   {
                                       items.Distinct(value switch { _ => throw new InvalidOperationException() });
                                       items.Distinct(true ? (value switch { _ => throw new InvalidOperationException() }) : null);
+                                  }
+                              }
+                              """;
+
+        await Verify(source);
+    }
+
+    /// <summary>
+    /// Verifying that <c>Distinct</c>, <c>ToHashSet</c>, <c>ToDictionary</c>, and a query <c>group by</c> over an anonymous
+    /// type that holds a struct without equality members are not reported, while <c>Distinct</c> over the struct is
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-EQUAL-006")]
+    public async Task VerifyOperationsOverAnonymousTypesHoldingSuchStructAreNotReported()
+    {
+        const string source = """
+                              using System.Collections.Generic;
+                              using System.Linq;
+
+                              struct S
+                              {
+                                  public int Value;
+                              }
+
+                              class C
+                              {
+                                  void M(IEnumerable<S> items)
+                                  {
+                                      items.Select(x => new { x }).Distinct();
+                                      items.Select(x => new { x }).ToHashSet();
+                                      items.ToDictionary(x => new { x });
+                                      var grouped = from a in items group a by new { a.Value, a };
+                                      items.{|#0:Distinct|}();
+                                  }
+                              }
+                              """;
+
+        await Verify(source, Diagnostics(RH1002TypesUsedForEqualityComparisonMustImplementEqualityMembersAnalyzer.DiagnosticId, MessageFormat, 1));
+    }
+
+    /// <summary>
+    /// Verifying that an anonymous type inside a value tuple key is not looked through, while a value tuple key that holds
+    /// the struct itself is reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-EQUAL-006")]
+    public async Task VerifyAnonymousTypeInsideTupleKeyIsNotLookedThrough()
+    {
+        const string source = """
+                              using System.Collections.Generic;
+                              using System.Linq;
+
+                              struct S
+                              {
+                                  public int Value;
+                              }
+
+                              class C
+                              {
+                                  void M(IEnumerable<S> items)
+                                  {
+                                      items.GroupBy(x => (x.Value, new { x }));
+                                      items.GroupBy(x => (x.Value, ("a", new { x })));
+                                      items.{|#0:GroupBy|}(x => (new { x }, x));
+                                      items.{|#1:GroupBy|}(x => (x.Value, x));
+                                  }
+                              }
+                              """;
+
+        await Verify(source, Diagnostics(RH1002TypesUsedForEqualityComparisonMustImplementEqualityMembersAnalyzer.DiagnosticId, MessageFormat, 2));
+    }
+
+    /// <summary>
+    /// Verifying that a record key inside a value tuple or a nullable value type, and a generic record struct constructed
+    /// with a struct without equality members, are not looked through
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-EQUAL-006")]
+    public async Task VerifyRecordKeysInsideTupleOrNullableAreNotLookedThrough()
+    {
+        const string source = """
+                              using System.Collections.Generic;
+                              using System.Linq;
+
+                              struct S
+                              {
+                                  public int Value;
+                              }
+
+                              record struct KeyStruct(int Id, S Inner);
+
+                              record class KeyClass(int Id, S Inner);
+
+                              record struct GenericKey<T>(T Inner);
+
+                              class C
+                              {
+                                  void M(IEnumerable<S> items)
+                                  {
+                                      items.GroupBy(x => (x.Value, new KeyStruct(x.Value, x)));
+                                      items.GroupBy(x => (x.Value, new KeyClass(x.Value, x)));
+                                      items.ToDictionary(x => (KeyStruct?)new KeyStruct(x.Value, x));
+                                      items.GroupBy(x => new GenericKey<S>(x));
+                                      items.{|#0:GroupBy|}(x => (new KeyStruct(x.Value, x), x));
+                                  }
+                              }
+                              """;
+
+        await Verify(source, Diagnostics(RH1002TypesUsedForEqualityComparisonMustImplementEqualityMembersAnalyzer.DiagnosticId, MessageFormat, 1));
+    }
+
+    /// <summary>
+    /// Verifying that a <c>System.Tuple</c> key, a class, that holds a struct without equality members is not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-EQUAL-006")]
+    public async Task VerifySystemTupleKeyHoldingSuchStructIsNotReported()
+    {
+        const string source = """
+                              using System;
+                              using System.Collections.Generic;
+                              using System.Linq;
+
+                              struct S
+                              {
+                                  public int Value;
+                              }
+
+                              class C
+                              {
+                                  void M(IEnumerable<S> items)
+                                  {
+                                      items.GroupBy(x => Tuple.Create(x.Value, x));
+                                      items.Select(x => Tuple.Create(x)).Distinct();
                                   }
                               }
                               """;
