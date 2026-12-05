@@ -36,4 +36,5 @@
 - Spec author amendment done (03, bbfb926). No output questions open; no batch before the test implementer.
 - Test implementer done (04, e66b624): tests written, all pass on unchanged code; existing RH1002 test retagged 001+006.
 - Cleaner done (05, 81e14d8): clean, no changes.
-- Next: spec checker, then validator.
+- Spec checker done (06, be8551e): consistent, no findings.
+- Next: validator on final tree.
