@@ -41,6 +41,7 @@ Roles: spec author → skeptic → test implementer → implementer → cleaner 
 | 6 | Skeptic | #955 part 2 (`where T :⏎class`) | Already met by FMT-BREAK-037; add one test of the issue's exact input so Closes #955 rests on it | Only a cousin input is pinned today | Output unchanged | |
 | 7 | Skeptic | New-rule candidates (initializer layout, constraint-clause inner layout) | Not filed | No report asks for them; the formatter owns these layouts (P11); a new rule is the maintainer's call and nothing here needs it | Nothing changes | |
 | 8 | Implementer | Disputed test `VerbatimTypeParameterAndAllowsRefStructConstraintJoinTheWhereLine` expects `where @V`, spec gives `where@V` | Test is wrong: expect `where@V : IDisposable`; route to a fresh test implementer (also tagged FMT-BREAK-031, FMT-SPACE-002 — kept). Spacing after a constraint clause's `where` becomes a follow-up candidate | Unchanged FMT-BREAK-031 + FMT-SPACE-002 decide the output (no space when the pair reads back; one-line `where@V` stays as written on `main`) | Unchanged requirements decide it; verbatim type parameter is a rare input | 3f21528 |
+| 9 | Auditor | Finding #1: FMT-BREAK-031's list of joins omits FMT-BREAK-055 and FMT-BREAK-037 (and 042) | Take in as a text cleanup: spec author names FMT-BREAK-037, -042 and -055 in the list; prove with verify-text-only against the audited SHA | Spec text the run's joins rely on; general sentence already decides the output | Spec text only | |
 
 ## Follow-up candidates
 
@@ -49,7 +50,7 @@ Roles: spec author → skeptic → test implementer → implementer → cleaner 
 
 ## Audited SHA
 
-(none yet)
+1530c823081bc8dcb02d58a333860c9cca16ee1f (audit 09: pass, text cleanup)
 
 ## Open worklist / next step
 
@@ -62,4 +63,5 @@ Roles: spec author → skeptic → test implementer → implementer → cleaner 
 - Done: test implementer (06): 3f21528.
 - Done: cleaner (07): clean, 0 warnings.
 - Done: spec checker (08): consistent, 0962ee6. main not ahead; Release build green; no open output questions.
-- Next: auditor (09) against origin/main 1251eb0.
+- Done: auditor (09): pass, text cleanup (finding #1, decision 9).
+- Next: fresh spec author (10) for finding #1, verify-text-only, then validator, issue manager, publish.
