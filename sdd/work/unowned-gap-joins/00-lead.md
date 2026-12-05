@@ -43,6 +43,12 @@ No maintainer-written clarification exists; every comment is agent text (coordin
    - 7A: join a postfix `++`/`--` onto its operand; a list split only by it is laid out as the one-line list it becomes.
    - 8A: join every array rank specifier onto the token in front of it wherever the array type stands, plus `stackalloc⏎[]` and the type behind `stackalloc`; `int⏎?` stays.
    - 9A: declare a comment, directive, or disabled text in any of the newly joined gaps unsupported, in this work (escalation 10).
+3. Second batch (Q10, Q11 of `02-spec-author.md`; Q12, Q13 of `03-skeptic.md`; Q14 reason texts): the maintainer answered "as recommended", i.e. **10A, 11A, 12B, 13A', 14A**:
+   - 10A (narrowed by 12B and 13A'): declare a **comment** in front of the `;` of an expression body unsupported, in this work, only for members the formatter converts into a block (methods, constructors, finalizers, operators, conversion operators); RH3202/RH3203 keep reporting, their fix is withheld there.
+   - 11A: also join `let⏎n`, `equals b⏎into g`, and `descending⏎, -n` (keyword-adjacent gaps inside one clause); `orderby n⏎, -n` and `select x⏎into z` stay.
+   - 12B: a directive or disabled text (conditional group, `#pragma` pair) in front of a statement's `;` stays supported; the `;` stays on its own line below the group, as on `main` (FMT-INDENT-034 statement case restored). A comment there stays refused. Hence a directive in front of an expression body's `;` also travels into the created statement as on `main` (FMT-STRUCT-007 unchanged for directives).
+   - 13A': a comment in front of the `;` of an expression-bodied property, indexer, or accessor stays supported (not refused).
+   - 14A: the change doc's reason-text table as shown, with the `;` rows' wording adjusted to the narrowed shapes (e.g. "a comment in front of the ; of a statement").
 
 ## Decisions taken
 
@@ -71,4 +77,4 @@ From `01-spec-author.md` (outside the run; each stays as today in every option o
 - Spec author full draft done: `02-spec-author.md`, commit 0c6f070. Open output questions for the batch before the test implementer: Q10 (escalation 10: comment/directive in front of an expression body's `;`, drafted on A) and Q11 (`let⏎n`, `equals b⏎into g`, `descending⏎, -y`, drafted on A).
 - Skeptic done: `03-skeptic.md` (9f21d6e). #1927 output question (Q12, Q13); #1905, #1875, #1876 proceed. No architecture findings.
 - Second batch posted to the maintainer: Q10, Q11 (02-spec-author), Q12, Q13 (03-skeptic), Q14 = confirm the CLI reason-text table of the change doc (skeptic's internal choice, visible surface). Query predicate: decided as parent reading (decision 3).
-- Next: on the answers, route to a fresh spec author (amend draft, set Status Accepted), then test implementer.
+- Second-batch answers received (Maintainer answers, item 3). Next: fresh spec author amends the draft and sets `Status: Accepted` (`04-spec-author.md`), lane check, then test implementer.
