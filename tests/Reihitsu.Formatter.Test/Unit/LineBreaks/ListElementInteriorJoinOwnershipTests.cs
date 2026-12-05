@@ -41,7 +41,7 @@ public class ListElementInteriorJoinOwnershipTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that the list-element join leaves every gap FMT-BREAK-041 joins inside a list element to that requirement:
-    /// behind a lambda's modifier, behind a lambda's <c>=&gt;</c>, behind <c>await</c>, <c>new</c>, and a <c>throw</c>
+    /// behind a lambda's modifier, in front of and behind a lambda's <c>=&gt;</c>, behind <c>await</c>, <c>new</c>, and a <c>throw</c>
     /// expression's <c>throw</c>, behind a cast, and in front of <c>with</c>
     /// </summary>
     /// <param name="statement">The statement inside the method body, without indentation</param>
@@ -51,6 +51,8 @@ public class ListElementInteriorJoinOwnershipTests : FormatterTestsBase
     [DataRow("N(static\n  (int x) => x);", DisplayName = "Behind a lambda's static modifier")]
     [DataRow("N(async\n  x => x);", DisplayName = "Behind a lambda's async modifier")]
     [DataRow("N(static\n  delegate (int x) { return x; });", DisplayName = "Behind an anonymous method's static modifier")]
+    [DataRow("N(x\n  => x + 1);", DisplayName = "In front of a lambda's arrow")]
+    [DataRow("N((int x)\n  => x);", DisplayName = "In front of a parenthesized lambda's arrow")]
     [DataRow("N(x =>\n  x + 1);", DisplayName = "Behind a lambda's arrow")]
     [DataRow("N(await\n  t);", DisplayName = "Behind await")]
     [DataRow("N(new\n  R(1));", DisplayName = "Behind new of an object creation")]

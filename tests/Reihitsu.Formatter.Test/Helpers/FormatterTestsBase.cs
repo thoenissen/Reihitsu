@@ -128,6 +128,12 @@ public abstract class FormatterTestsBase
     protected const string LambdaArrowCommentReason = "a comment or directive behind the => of a lambda";
 
     /// <summary>
+    /// The reason the formatter gives for a comment or directive in front of the <c>=&gt;</c> of a lambda, behind the last token
+    /// of its parameter list (FMT-UNSUP-017)
+    /// </summary>
+    protected const string LambdaParameterListCommentReason = "a comment or directive in front of the => of a lambda";
+
+    /// <summary>
     /// The reason the formatter gives for a comment or directive in front of <c>with</c> (FMT-UNSUP-017)
     /// </summary>
     protected const string WithCommentReason = "a comment or directive in front of with";
