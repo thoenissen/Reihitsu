@@ -37,4 +37,5 @@
 - Spec author 04 done (a7ec336: FMT-PIPE-021 and FMT-STRUCT-026 examples).
 - Implementer 05 done (d0b2763 production, a225bbb handover; all suites green).
 - Cleaner 06 done (fac5df5, clean).
-- Next step: spec checker (07).
+- Spec checker 07 done (978e93c, consistent). main not behind; Release build green.
+- Next step: auditor (08).
