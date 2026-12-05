@@ -50,6 +50,8 @@ All three comments are coordinator notes under the maintainer's account with the
 
 - Formatter — a wrap behind `global` or behind `using static` in a using directive (`global⏎using System;`, `using static⏎System.Math;` keep the wrap); A (join) recommended; from `01-spec-author.md` (#1646 section).
 - Formatter — an async method or local function whose expression body the formatter keeps (FMT-STRUCT-025) keeps a wrap on either side of its `=>`; A (join) recommended; from `03-skeptic.md` (#1648 follow-ups).
+- Formatter — an attributed lambda written on one line is split: `Func<int, int> a = [A] (int x) => x;` becomes `[A]⏎    (int x) => x;`; no requirement names a lambda's attribute list (undecided output, carries an output question); from `10-auditor.md` (also observed in `05-test-implementer.md`).
+- Spec — FMT-BREAK-041's sentence "laid out by the requirements that lay it out when it is written on one line" can be read to put `[x⏎=> x]` on one line, while the formatter (and FMT-BREAK-022's as-written rule) gives `[⏎x => x⏎]`; pre-existing ambiguity, spec clarification; from `10-auditor.md` (hint).
 
 ## Worklist / next step
 
@@ -61,5 +63,6 @@ All three comments are coordinator notes under the maintainer's account with the
 - Test implementer follow-up done (`07-test-implementer.md`, 254eeb2/925f5f8): disputed test now asserts the refusal; formatter project 8097/0.
 - Cleaner clean (`08-cleaner.md`, 0059a2f).
 - Spec checker consistent (`09-spec-checker.md`, 6280a8d). main merged-check: up to date. No open output questions.
-- Next: auditor → `10-auditor.md` (base SHA from ls-remote in its prompt); then validator.
+- Auditor: pass, text cleanup (`10-auditor.md`, 95a260c). **Audited SHA: d07911d** (base 4ed267c). One comment-only finding in `ListElementInteriorJoinRewriter.cs` (class remarks + `IsOwnedGap` comment omit the gap in front of a lambda's `=>`).
+- Next: cleaner fixes the comments → `11-cleaner.md`; prove with `scripts/verify-text-only.sh --base d07911d --head worktree`; then validator; then publish.
 - (done) skeptic; output questions batch 2 (change doc's visible output changes beyond the answered ones) before the test implementer.
