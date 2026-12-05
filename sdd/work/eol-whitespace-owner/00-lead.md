@@ -16,6 +16,11 @@
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | skeptic | Issue goal "removed by the cleanup phase alone" vs. `TargetWriteBackUtilities` and `UsingTrailingTriviaBuilder`, which run where no cleanup phase follows (FMT-PIPE-010/029/030) | Narrow the goal to "within the formatting pipeline": the cleanup phase is the sole remover there; the two out-of-pipeline removers stay and are named in the spec with their reason (issue's "Done when" allows this). Spec author runs for this clarification | Skeptic 01: both are required by their specs and reached by code fixes (node-level fixes, RH7101, RH7201) | Keeps every removal; outputs unchanged | |
+| 2 | skeptic | `ExpressionBodyToBlockConverter`:140 in scope? | Drop from scope: it removes leading indentation of the `;` line after a directive, not end-of-line whitespace | Skeptic 01 | Not touched | |
+| 3 | skeptic | Which test values must stay | Whole-pipeline, entry-point, and code-fix outputs must stay unchanged; phase-level expected values (phase unit tests) may change, as they are internal intermediate states | Skeptic 01; phase outputs are not a visible surface | Only intermediate, non-user-visible values change | |
+| 4 | skeptic | Architecture finding: cleanup phase, documentation-comment phase, and expression-body method/constructor transforms all remove the same whitespace inside the pipeline; transforms predict a later line break | Change the structure in this run: remove the removals from the documentation-comment phase and the two transforms, so the cleanup phase is the single owner in the pipeline; that is the issue itself and stays within the formatter components it names | findings.md: narrow fix otherwise keeps the copy/prediction | Final outputs must stay identical (decision 3); any difference becomes an output question | |
+| 5 | skeptic | Re-run skeptic after the spec clarification? | No: the clarification only records the skeptic's own recommendation (decision 1) | Avoids a redundant pass | Spec text only | |
 
 ## Follow-up candidates
 
@@ -23,5 +28,5 @@
 
 ## State
 
-- Last step finished: claim (draft PR #2112), prepare.sh green.
-- Next step: spawn skeptic.
+- Last step finished: skeptic (01-skeptic.md, verdict: proceed narrower, no output questions).
+- Next step: spec author (clarification of FMT-CLEAN-001/FMT-BREAK-029, `EndOfLineWhitespace` remark is code - implementer), then test implementer.
