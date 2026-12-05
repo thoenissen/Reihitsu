@@ -46,4 +46,5 @@
 - Test implementer 10 done (886e5b6; 9 switch-case tests fail as intended).
 - Implementer 11 done (b31d9f5; all suites green).
 - Cleaner 12 done (c7d3178, clean).
-- Open worklist: spec checker -> auditor (repair only) -> validator.
+- Spec checker 13 done (fef8c17, consistent). main not behind; Release build green.
+- Open worklist: auditor (repair only) -> validator.
