@@ -21,6 +21,8 @@
 | 3 | skeptic | Which test values must stay | Whole-pipeline, entry-point, and code-fix outputs must stay unchanged; phase-level expected values (phase unit tests) may change, as they are internal intermediate states | Skeptic 01; phase outputs are not a visible surface | Only intermediate, non-user-visible values change | |
 | 4 | skeptic | Architecture finding: cleanup phase, documentation-comment phase, and expression-body method/constructor transforms all remove the same whitespace inside the pipeline; transforms predict a later line break | Change the structure in this run: remove the removals from the documentation-comment phase and the two transforms, so the cleanup phase is the single owner in the pipeline; that is the issue itself and stays within the formatter components it names | findings.md: narrow fix otherwise keeps the copy/prediction | Final outputs must stay identical (decision 3); any difference becomes an output question | |
 | 5 | skeptic | Re-run skeptic after the spec clarification? | No: the clarification only records the skeptic's own recommendation (decision 1) | Avoids a redundant pass | Spec text only | |
+| 6 | spec author | Using-directive phase (`UsingTrailingTriviaBuilder`) is inside the pipeline yet keeps removing (FMT-PIPE-030) | Confirmed: FMT-CLEAN-010 reads "cleanup phase is the only remover in the pipeline, except the using-directive phase"; this is the intended reading of decision 1 | Its output must be final when run alone by `OrganizeUsingDirectivesInDocumentAsync` | No removal is dropped there | ae41838 |
+| 7 | spec author | New requirement FMT-CLEAN-010 without a change doc? | No change doc: it is a clarification of the one-owner principle already stated in FMT-BREAK-029's `Why:`; intended final behavior does not change | sdd/README *Change docs* records changes of intended behavior; none here | Final outputs unchanged (decision 3) | ae41838 |
 
 ## Follow-up candidates
 
@@ -28,5 +30,5 @@
 
 ## State
 
-- Last step finished: skeptic (01-skeptic.md, verdict: proceed narrower, no output questions).
-- Next step: spec author (clarification of FMT-CLEAN-001/FMT-BREAK-029, `EndOfLineWhitespace` remark is code - implementer), then test implementer.
+- Last step finished: spec author (02-spec-author.md, FMT-CLEAN-010 added, ae41838). Lane check bug-fix confirmed. No output questions open.
+- Next step: test implementer (03).
