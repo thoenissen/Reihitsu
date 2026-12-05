@@ -152,6 +152,7 @@ public class ReihitsuFormatterNodeTrailingLineEndTests : FormatterTestsBase
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
     [TestMethod]
     [Requirement("FMT-PIPE-010")]
+    [Requirement("FMT-CLEAN-010")]
     public async Task WhitespaceBehindAConvertedMethodIsRemoved()
     {
         const string input = """
@@ -353,6 +354,7 @@ public class ReihitsuFormatterNodeTrailingLineEndTests : FormatterTestsBase
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
     [TestMethod]
     [Requirement("FMT-PIPE-010")]
+    [Requirement("FMT-CLEAN-010")]
     public async Task WithContextWhitespaceBehindTheTargetIsRemoved()
     {
         const string input = """
@@ -417,6 +419,7 @@ public class ReihitsuFormatterNodeTrailingLineEndTests : FormatterTestsBase
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
     [TestMethod]
     [Requirement("FMT-PIPE-010")]
+    [Requirement("FMT-CLEAN-010")]
     public async Task SplitFieldWhitespaceBehindTheTargetIsRemoved()
     {
         const string input = """
@@ -439,6 +442,74 @@ public class ReihitsuFormatterNodeTrailingLineEndTests : FormatterTestsBase
                                 """;
 
         await AssertFormatsUnderEveryLineEnding(input, "_x", "C", expected);
+    }
+
+    /// <summary>
+    /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync"/> leaves no whitespace at the end of a line inside
+    /// its target when a run of spaces stood in front of a single-line documentation comment that the documentation-comment
+    /// phase moves onto a line of its own
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-CLEAN-001")]
+    public async Task WhitespaceInFrontOfAMovedDocumentationCommentInsideTheTargetIsRemoved()
+    {
+        const string input = """
+                             class C
+                             {
+                                 int A;···/// <inheritdoc/>
+                                 int B;
+                             }
+
+                             """;
+
+        const string expected = """
+                                class C
+                                {
+                                    int A;
+
+                                    /// <inheritdoc/>
+                                    int B;
+                                }
+
+                                """;
+
+        await AssertFormatsUnderEveryLineEnding(input, "C", null, expected);
+    }
+
+    /// <summary>
+    /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync"/> leaves no whitespace at the end of a line inside
+    /// its target when a run of spaces stood behind the parameter list of a converted method, in front of <c>=&gt;</c>
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-CLEAN-001")]
+    public async Task WhitespaceBehindTheParameterListOfAConvertedMethodTargetIsRemoved()
+    {
+        const string input = """
+                             class C
+                             {
+                                 private int _value;
+
+                                 public int GetValue()···=> _value;
+                             }
+
+                             """;
+
+        const string expected = """
+                                class C
+                                {
+                                    private int _value;
+
+                                    public int GetValue()
+                                    {
+                                        return _value;
+                                    }
+                                }
+
+                                """;
+
+        await AssertFormatsUnderEveryLineEnding(input, "GetValue", null, expected);
     }
 
     /// <summary>

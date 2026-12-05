@@ -1272,6 +1272,36 @@ public class ReihitsuFormatterUsingDirectivesTests : FormatterTestsBase
     }
 
     /// <summary>
+    /// Verifies the second example of FMT-CLEAN-010: the spaces between two directives that shared a line are not left at the
+    /// end of the line of the directive in front, although no cleanup phase runs on this path
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-CLEAN-010")]
+    public async Task SpacesBetweenDirectivesThatSharedALineAreNotLeftAtTheEndOfALine()
+    {
+        const string input = "using Foo;   using System;\n\nclass C { }";
+        const string expected = "using System;\n\nusing Foo;\n\nclass C { }";
+
+        await AssertOrganizes(input, expected, root => root);
+    }
+
+    /// <summary>
+    /// Verifies the other order of FMT-CLEAN-010's second example: the spaces behind the directive that stays first, where the
+    /// line break the phase writes stands, are not left at the end of its line
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-CLEAN-010")]
+    public async Task SpacesBehindTheFirstOfTwoDirectivesThatSharedALineAreNotLeftAtTheEndOfItsLine()
+    {
+        const string input = "using System;   using System.Linq;\n\nclass C { }";
+        const string expected = "using System;\nusing System.Linq;\n\nclass C { }";
+
+        await AssertOrganizes(input, expected, root => root);
+    }
+
+    /// <summary>
     /// Selects the only namespace with a body in the document's root
     /// </summary>
     /// <param name="root">The document's root</param>

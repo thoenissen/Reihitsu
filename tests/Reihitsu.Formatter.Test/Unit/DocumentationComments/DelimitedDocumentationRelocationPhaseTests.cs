@@ -13,8 +13,9 @@ namespace Reihitsu.Formatter.Test.Unit.DocumentationComments;
 /// <summary>
 /// Tests that <see cref="DocumentationCommentFormattingPhase"/>, run on its own, decides where a delimited documentation
 /// comment written behind code starts its line: it starts a new line in front of every such comment that is moved
-/// today, removes the whitespace in front of it, keeps the code behind it and its text, inserts no blank line, and
-/// leaves every delimited comment that stays today where it was written. The column of the moved comment belongs to
+/// today, keeps the whitespace in front of it at the end of the line it leaves, which only the cleanup phase removes
+/// (FMT-CLEAN-010), keeps the code behind it and its text, inserts no blank line, and leaves every delimited comment
+/// that stays today where it was written. The column of the moved comment belongs to
 /// the indentation phase, so the line comparison ignores the whitespace at the start of each line
 /// </summary>
 [TestClass]
@@ -49,7 +50,7 @@ public class DelimitedDocumentationRelocationPhaseTests
     public void StartsNewLineInFrontOfDelimitedDocumentationBehindFieldWithCodeBehindIt()
     {
         const string input = "class C\n{\n    int A; /** doc */ int B;\n}";
-        const string expected = "class C\n{\n    int A;\n    /** doc */ int B;\n}";
+        const string expected = "class C\n{\n    int A; \n    /** doc */ int B;\n}";
 
         AssertMoves(input, expected);
     }
@@ -63,7 +64,7 @@ public class DelimitedDocumentationRelocationPhaseTests
     public void StartsNewLineInFrontOfDelimitedDocumentationEndingFieldLine()
     {
         const string input = "class C\n{\n    int A; /** doc */\n    int B;\n}";
-        const string expected = "class C\n{\n    int A;\n    /** doc */\n    int B;\n}";
+        const string expected = "class C\n{\n    int A; \n    /** doc */\n    int B;\n}";
 
         AssertMoves(input, expected);
     }
@@ -77,7 +78,7 @@ public class DelimitedDocumentationRelocationPhaseTests
     public void StartsNewLineInFrontOfDelimitedDocumentationBehindEnumMember()
     {
         const string input = "enum E\n{\n    First, /** doc */\n    Second\n}";
-        const string expected = "enum E\n{\n    First,\n    /** doc */\n    Second\n}";
+        const string expected = "enum E\n{\n    First, \n    /** doc */\n    Second\n}";
 
         AssertMoves(input, expected);
     }
@@ -91,7 +92,7 @@ public class DelimitedDocumentationRelocationPhaseTests
     public void StartsNewLineInFrontOfDelimitedDocumentationBehindTrailingBlockComment()
     {
         const string input = "class C\n{\n    int A; /* c */ /** doc */ int B;\n}";
-        const string expected = "class C\n{\n    int A; /* c */\n    /** doc */ int B;\n}";
+        const string expected = "class C\n{\n    int A; /* c */ \n    /** doc */ int B;\n}";
 
         AssertMoves(input, expected);
     }
@@ -105,7 +106,7 @@ public class DelimitedDocumentationRelocationPhaseTests
     public void StartsNewLineInFrontOfDelimitedDocumentationBehindMultiLineTrailingBlockComment()
     {
         const string input = "class C\n{\n    int A; /* a\n       b */ /** doc */ int B;\n}";
-        const string expected = "class C\n{\n    int A; /* a\n       b */\n    /** doc */ int B;\n}";
+        const string expected = "class C\n{\n    int A; /* a\n       b */ \n    /** doc */ int B;\n}";
 
         AssertMoves(input, expected);
     }
@@ -133,7 +134,7 @@ public class DelimitedDocumentationRelocationPhaseTests
     public void StartsNewLineOnlyInFrontOfFirstOfTwoDelimitedDocumentationComments()
     {
         const string input = "class C\n{\n    int A; /** a */ /** b */ int B;\n}";
-        const string expected = "class C\n{\n    int A;\n    /** a */ /** b */ int B;\n}";
+        const string expected = "class C\n{\n    int A; \n    /** a */ /** b */ int B;\n}";
 
         AssertMoves(input, expected);
     }
@@ -146,7 +147,7 @@ public class DelimitedDocumentationRelocationPhaseTests
     public void KeepsBlockCommentBehindMovedDelimitedDocumentation()
     {
         const string input = "class C\n{\n    int A; /** d */ /* c */ int B;\n}";
-        const string expected = "class C\n{\n    int A;\n    /** d */ /* c */ int B;\n}";
+        const string expected = "class C\n{\n    int A; \n    /** d */ /* c */ int B;\n}";
 
         AssertMoves(input, expected);
     }
@@ -160,7 +161,7 @@ public class DelimitedDocumentationRelocationPhaseTests
     public void StartsNewLineInFrontOfDelimitedDocumentationFollowedByRegionDirective()
     {
         const string input = "class C\n{\n    int A; /** d */\n#region Values\n    int B;\n#endregion // Values\n}";
-        const string expected = "class C\n{\n    int A;\n    /** d */\n#region Values\n    int B;\n#endregion // Values\n}";
+        const string expected = "class C\n{\n    int A; \n    /** d */\n#region Values\n    int B;\n#endregion // Values\n}";
 
         AssertMoves(input, expected);
     }
@@ -174,7 +175,7 @@ public class DelimitedDocumentationRelocationPhaseTests
     public void StartsNewLineInFrontOfDelimitedDocumentationFollowedByActiveConditionalSection()
     {
         const string input = "class C\n{\n    int A; /** d */\n#if !DEBUG\n    int B;\n#endif\n}";
-        const string expected = "class C\n{\n    int A;\n    /** d */\n#if !DEBUG\n    int B;\n#endif\n}";
+        const string expected = "class C\n{\n    int A; \n    /** d */\n#if !DEBUG\n    int B;\n#endif\n}";
 
         AssertMoves(input, expected);
     }
@@ -190,7 +191,7 @@ public class DelimitedDocumentationRelocationPhaseTests
     {
         const string comment = "/** <summary>\n           Gets B.\n           </summary> */";
         const string input = "class C\n{\n    int A; " + comment + "\n    int B;\n}";
-        const string expected = "class C\n{\n    int A;\n    " + comment + "\n    int B;\n}";
+        const string expected = "class C\n{\n    int A; \n    " + comment + "\n    int B;\n}";
 
         AssertMoves(input, expected);
 
@@ -212,7 +213,7 @@ public class DelimitedDocumentationRelocationPhaseTests
     public void StartsNewLinesInFrontOfDelimitedAndFollowingSingleLineDocumentation()
     {
         const string input = "class C\n{\n    int A; /** a */ /// b\n    int B;\n}";
-        const string expected = "class C\n{\n    int A;\n    /** a */\n    /// b\n    int B;\n}";
+        const string expected = "class C\n{\n    int A; \n    /** a */ \n    /// b\n    int B;\n}";
 
         AssertMoves(input, expected);
     }
@@ -225,7 +226,7 @@ public class DelimitedDocumentationRelocationPhaseTests
     public void StartsNewLineInFrontOfDelimitedDocumentationBehindStatement()
     {
         const string input = "class C\n{\n    void M(int a)\n    {\n        a = 1; /** d */ a = 2;\n    }\n}";
-        const string expected = "class C\n{\n    void M(int a)\n    {\n        a = 1;\n        /** d */ a = 2;\n    }\n}";
+        const string expected = "class C\n{\n    void M(int a)\n    {\n        a = 1; \n        /** d */ a = 2;\n    }\n}";
 
         AssertMoves(input, expected);
     }
@@ -238,7 +239,7 @@ public class DelimitedDocumentationRelocationPhaseTests
     public void StartsNewLineInFrontOfDelimitedDocumentationBehindUsingDirective()
     {
         const string input = "using System; /** doc */\nusing System.IO;\n\nclass C\n{\n    int A;\n}";
-        const string expected = "using System;\n/** doc */\nusing System.IO;\n\nclass C\n{\n    int A;\n}";
+        const string expected = "using System; \n/** doc */\nusing System.IO;\n\nclass C\n{\n    int A;\n}";
 
         AssertMoves(input, expected);
     }

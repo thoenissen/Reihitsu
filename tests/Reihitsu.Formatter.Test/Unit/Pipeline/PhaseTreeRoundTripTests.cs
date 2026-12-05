@@ -72,8 +72,9 @@ public class PhaseTreeRoundTripTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the structural-transform phase's output reads <c>int Get(){return 42;}</c>, with <c>return</c> and
-    /// <c>42</c> as two tokens, as the first example of FMT-PIPE-021 states
+    /// Verifies that the structural-transform phase's output reads <c>int Get() {return 42;}</c>, with <c>return</c> and
+    /// <c>42</c> as two tokens, as the first example of FMT-PIPE-021 states, and with the space behind the parameter list
+    /// kept, because only the cleanup phase removes whitespace in front of a line break (FMT-CLEAN-010)
     /// </summary>
     [TestMethod]
     [Requirement("FMT-PIPE-021")]
@@ -84,7 +85,7 @@ public class PhaseTreeRoundTripTests : FormatterTestsBase
             var output = ObservedPipeline.GetPhaseOutput(NormalizeLineEndings(ConvertedAndBracedClass, endOfLine), endOfLine, "StructuralTransformPhase");
             var text = output.ToFullString();
 
-            Assert.Contains("    int Get(){return 42;}" + endOfLine, text, $"Under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.Contains("    int Get() {return 42;}" + endOfLine, text, $"Under {DescribeLineEnding(endOfLine)} line endings.");
             Assert.DoesNotContain("return42", text, $"Under {DescribeLineEnding(endOfLine)} line endings.");
         }
     }

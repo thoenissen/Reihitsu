@@ -45,8 +45,8 @@ public class PhaseCombinationTests
         const string expected = """
                                 class C
                                 {
-                                    int M(){return 42;}
-                                    int N(){return 99;}
+                                    int M() {return 42;}
+                                    int N() {return 99;}
                                 }
 
                                 """;
@@ -165,7 +165,7 @@ public class PhaseCombinationTests
         const string expected = """
                                 class C 
                                 {
-                                    int M()
+                                    int M() 
                                 {
                                 return 1 + 2;
                                 }
@@ -208,7 +208,7 @@ public class PhaseCombinationTests
         const string expected = """
                                 class C 
                                 {
-                                    int M()
+                                    int M() 
                                     {
                                         return 1 + 2;
                                     }
