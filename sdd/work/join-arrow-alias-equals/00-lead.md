@@ -65,5 +65,6 @@ All three comments are coordinator notes under the maintainer's account with the
 - Spec checker consistent (`09-spec-checker.md`, 6280a8d). main merged-check: up to date. No open output questions.
 - Auditor: pass, text cleanup (`10-auditor.md`, 95a260c). **Audited SHA: d07911d** (base 4ed267c). One comment-only finding in `ListElementInteriorJoinRewriter.cs` (class remarks + `IsOwnedGap` comment omit the gap in front of a lambda's `=>`).
 - Cleaner comment fix (`11-cleaner.md`, 2a20e02): TEXT-ONLY PROOF: PASS vs d07911d — no second audit.
-- Next: validator → `12-validator.md`; then publish (issue manager with 4 follow-up candidates).
+- Issue manager (`13-issue-manager.md`, 350f448): created #2097 (global/using static wrap), #2098 (async expression body wrap), #2099 (FMT-BREAK-041 wording); commented on existing #1549 (attributed lambda split). Used `gh api` REST (no GitHub MCP in this cloud session).
+- Next: validator → `12-validator.md` (running); then note, delete sdd/work, trigger, PR.
 - (done) skeptic; output questions batch 2 (change doc's visible output changes beyond the answered ones) before the test implementer.
