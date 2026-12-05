@@ -330,3 +330,63 @@ class C
     }
 }
 ```
+
+### SHARED-EQUAL-006 — An anonymous type or a record is not looked through
+
+A rule MUST NOT treat an anonymous type, a record class, or a record struct as lacking equality members, also when one of its properties or fields has a type that lacks them as SHARED-EQUAL-001 and SHARED-EQUAL-003 define it, and also when it is an element of a value tuple or the value of a nullable value type that SHARED-EQUAL-003 looks through. A value tuple or a nullable value type that holds such a struct directly, in contrast, MUST be treated as lacking equality members as SHARED-EQUAL-003 states, so `(x.Value, x)` is reported and `new { x.Value, x }` is not.
+
+Why: Anonymous types, record classes, and record structs compare their members through `EqualityComparer<T>.Default` too, so a struct without equality members inside one of them costs the same on each comparison as it does inside a tuple. They are still not looked through: an anonymous type and a record class are classes, and a record struct has compiler-generated equality members, so SHARED-EQUAL-001 treats each of them as having equality members of its own. A record can also declare its own `Equals`, which looking through would have to tell apart, and the report would point at the record or the anonymous type while the fix lies on the struct inside it. `Nullable<T>` and the value tuples are the framework's own wrappers, which a key written as `S?` or `(int, S)` uses without declaring a type, so SHARED-EQUAL-003 looks through them.
+
+Example — RH1001:
+
+```csharp
+using System.Collections.Generic;
+
+struct S
+{
+}
+
+record struct KeyStruct(int Id, S Inner);
+
+record class KeyClass(int Id, S Inner);
+
+class C
+{
+    HashSet<KeyStruct> a;
+    HashSet<KeyClass> b;
+    Dictionary<KeyStruct, int> c;
+    HashSet<KeyStruct?> d;
+    HashSet<(int, KeyClass)> e;
+    HashSet<{|RH1001:(int, S)|}> f;
+}
+```
+
+Example — RH1002:
+
+```csharp
+using System.Collections.Generic;
+using System.Linq;
+
+struct S
+{
+    public int Value;
+}
+
+record struct KeyStruct(int Id, S Inner);
+
+record class KeyClass(int Id, S Inner);
+
+class C
+{
+    void M(IEnumerable<S> items)
+    {
+        items.GroupBy(x => new { x.Value, x });
+        items.GroupBy(x => new KeyStruct(x.Value, x));
+        items.GroupBy(x => new KeyClass(x.Value, x));
+        items.Select(x => new { x }).Distinct();
+        items.GroupBy(x => (x.Value, new { x }));
+        var joined = from a in items join b in items on new { a.Value, K = a } equals new { b.Value, K = b } select a;
+        items.{|RH1002:GroupBy|}(x => (x.Value, x));
+    }
+}
+```
