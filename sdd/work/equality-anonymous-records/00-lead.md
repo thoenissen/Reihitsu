@@ -20,6 +20,10 @@
 |---|---|---|---|---|---|---|
 | 1 | Lane | Lane and change doc | Tests lane, no change doc; drop the issue's "with a change doc" goal | Option A is today's behavior and already demanded by SHARED-EQUAL-001; a clarification needs no change doc | No output changes; the unchanged SHARED-EQUAL-001 decides every case of the issue | claim |
 | 2 | Lane | Ask the maintainer to confirm option A? | No | An unchanged requirement decides the output (`maintainer.md`: not in question) | as above | — |
+| 3 | Skeptic | Generic record struct holding `S` (finding 1) | Make it explicit in SHARED-EQUAL-006 (not lacking), add it to the RH1001 example, name record structs in 001's coverage sentence | Matches the code; 006's wording already decides it | Matches `main`; unchanged 001 already excludes record structs | spec amendment |
+| 4 | Skeptic | `System.Tuple<…>` (finding 2) | Tighten 006's Why so it does not fit `System.Tuple`; add a `Tuple<int, S>` line (not reported) to the example | Avoids a reading that contradicts 001 | Class, excluded by unchanged 001; matches `main` | spec amendment |
+| 5 | Skeptic | Contrast sentence wording (finding 3) | Reword as a reference to 003, covering nesting ("other than through an anonymous type or a record"), no second MUST | One rule, one statement | Wording only | spec amendment |
+| 6 | Skeptic | Issue goal "each kind in RH1001 and RH1002" | Drop the anonymous-type cell for RH1001 (no source name can denote an anonymous type); test anonymous types in RH1002, records in both | Unreachable cell | Nothing reported either way | — |
 
 ## Follow-up candidates
 
@@ -28,4 +32,5 @@
 ## Worklist / next step
 
 - Spec author done (01, commit acfac2e): SHARED-EQUAL-006 added. Lane check: tests confirmed.
-- Next: skeptic (spec against the code).
+- Skeptic done (02, 4fb0619): proceed, no output questions; findings 1-3 decided (rows 3-5).
+- Next: spec author amendment (continued agent), then test implementer.
