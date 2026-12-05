@@ -23,6 +23,7 @@
 | 5 | skeptic | Re-run skeptic after the spec clarification? | No: the clarification only records the skeptic's own recommendation (decision 1) | Avoids a redundant pass | Spec text only | |
 | 6 | spec author | Using-directive phase (`UsingTrailingTriviaBuilder`) is inside the pipeline yet keeps removing (FMT-PIPE-030) | Confirmed: FMT-CLEAN-010 reads "cleanup phase is the only remover in the pipeline, except the using-directive phase"; this is the intended reading of decision 1 | Its output must be final when run alone by `OrganizeUsingDirectivesInDocumentAsync` | No removal is dropped there | ae41838 |
 | 7 | spec author | New requirement FMT-CLEAN-010 without a change doc? | No change doc: it is a clarification of the one-owner principle already stated in FMT-BREAK-029's `Why:`; intended final behavior does not change | sdd/README *Change docs* records changes of intended behavior; none here | Final outputs unchanged (decision 3) | ae41838 |
+| 8 | test implementer | FMT-PIPE-021 example 1 states the structural phase output `int Get(){return 42;}`, contradicting FMT-CLEAN-010 | Route to the spec author: update the example to the FMT-CLEAN-010 value; phase-level tests follow FMT-CLEAN-010 | Spec must not contradict itself | Internal phase output only; final outputs unchanged | |
 
 ## Follow-up candidates
 
@@ -31,4 +32,5 @@
 ## State
 
 - Last step finished: spec author (02-spec-author.md, FMT-CLEAN-010 added, ae41838). Lane check bug-fix confirmed. No output questions open.
-- Next step: test implementer (03).
+- Test implementer done (03, reproduced, 47f668b; 45 phase-level tests fail as expected).
+- Next step: spec author fix of FMT-PIPE-021 example (04), then implementer (05).
