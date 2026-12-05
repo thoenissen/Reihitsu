@@ -4,7 +4,7 @@
 |---|---|
 | Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | FMT-BREAK-041, FMT-BREAK-048, FMT-BREAK-049, FMT-BREAK-050, FMT-BREAK-051, FMT-BREAK-052, FMT-BREAK-053, FMT-BREAK-054, FMT-UNSUP-017, FMT-UNSUP-012, FMT-STRUCT-006, FMT-UNSUP-014, FMT-UNSUP-015, FMT-UNSUP-016 (clarified), FMT-BREAK-015 (clarified), FMT-BREAK-031 (clarified), FMT-BREAK-037 (clarified), FMT-BREAK-040 (clarified), FMT-INDENT-013 (clarified), FMT-INDENT-034 (clarified), SHARED-BODY-001 (clarified), FMT-SPACE-029, FMT-SPACE-002 (rule order), FMT-STRUCT-012 (clarified), SHARED-GETONLY-003 (example), FMT-INDENT-035, FMT-SPACE-001, and FMT-DOC-003 (examples only) |
+| Affected requirements | FMT-BREAK-041, FMT-BREAK-048, FMT-BREAK-049, FMT-BREAK-050, FMT-BREAK-051, FMT-BREAK-052, FMT-BREAK-053, FMT-BREAK-054, FMT-UNSUP-017, FMT-UNSUP-012, FMT-STRUCT-006, FMT-UNSUP-014, FMT-UNSUP-015, FMT-SPACE-029, FMT-SPACE-002 (rule order), FMT-UNSUP-011 (clarified), FMT-UNSUP-016 (clarified), FMT-BREAK-015 (clarified), FMT-BREAK-031 (clarified), FMT-BREAK-037 (clarified), FMT-BREAK-040 (clarified), FMT-INDENT-013 (clarified), FMT-INDENT-034 (clarified), FMT-STRUCT-012 (clarified), SHARED-BODY-001 (clarified), SHARED-GETONLY-003 (clarified), SHARED-USING-004 (clarified), RH5419-004 (clarified), and FMT-INDENT-035, FMT-SPACE-001, FMT-DOC-003, FMT-PIPE-013, SHARED-BODY-003, and SHARED-USING-009 (examples only) |
 | Depends on | [continuation-join.md](../2026-11/continuation-join.md), [join-arrow-alias-equals.md](join-arrow-alias-equals.md) |
 
 ## What
@@ -1232,6 +1232,10 @@ Asked with the inputs of the second batch, the maintainer chose the recommended 
 12. A preprocessor directive or disabled text — a conditional group or a `#pragma` pair — in front of a statement's `;` stays supported: the join of the `;` is refused across it, and the `;` keeps its line below the group, as on `main`; only a comment there is refused (12B). Hence a directive in front of the `;` of an expression body travels into the created statement as on `main`, and FMT-STRUCT-007, FMT-STRUCT-024, and FMT-INDENT-034's `;` behind a conditional group stay as they were.
 13. A comment in front of the `;` of a property's, an indexer's, or an accessor's expression body stays supported: the formatter keeps these bodies (FMT-STRUCT-008), so the comment never reaches a statement (13A').
 14. The CLI's reason texts are the table under *Visible output changes*, with the two `;` rows worded for the narrowed shapes: `a comment in front of the ; of a statement`, and `a comment in front of the ; of the expression body of a method, a constructor, a finalizer, or an operator` (14A).
+
+### A getter block's `return` with a comment in front of its `;` (follows from 9A)
+
+A get-only property or indexer whose getter block returns an expression with a delimited comment in front of the `return` statement's `;`, such as `public int B { get { return _value /* d */; } }`, is reported by RH3209 and RH3210 as on `main`, and its fix is no longer offered. No new rule decides this: the gap in front of a statement's `;` is one of the gaps answer 9 declares unsupported, so the getter as written holds a refused shape, and unchanged SHARED-GETONLY-006 withholds the fix for such a getter; SHARED-GETONLY-003 now states it for this comment and shows it as a no-fix case. Answer 13 does not reach it: it keeps a comment in front of the `;` of an expression body supported, the `;` the fix would write, but the fix is decided by the getter as written, whose `;` is a statement's.
 
 ### The space in front of a `foreach` statement's `in` (maintainer, this run)
 
