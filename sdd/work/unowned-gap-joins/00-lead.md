@@ -62,6 +62,7 @@ No maintainer-written clarification exists; every comment is agent text (coordin
 | 7 | Test implementer | Finding 9: FMT-BREAK-048's example joins `group y⏎by y⏎into⏎z` to one line, but the `y⏎into` break lies between two clauses | The break in front of a query continuation's `into` stays; the gap behind `into` joins: `group y by y⏎into z`. Spec author fixes the example, test implementer fixes `QueryClauseKeywordJoinTests.SpecExampleEveryKeywordGapIsJoined` | Maintainer answer 2B/11A: "`into` that starts its own line (`select x⏎into z`) stays" | Covered by answers 2B and 11A | — |
 | 8 | Test implementer | Finding 5: RH3209 example B `get { return _value /* d */; }` — which node the fix checks | SHARED-FIX-010 as written: the fix is withheld only when its formatted node holds the shape; the fix's output `get => _value /* d */;` holds no refused gap (13A'), so the fix stays offered and `DelimitedCommentTrailingTheExpressionStaysBehindIt` stays unchanged | Unchanged requirement SHARED-FIX-010 decides it | Unchanged requirement decides | — |
 | 9 | Test implementer | Findings 1–4, 6–8: spec text and examples contradicting the accepted change (FMT-UNSUP-011, FMT-UNSUP-017 'These gaps only', FMT-PIPE-013, RH3207 example, FMT-STRUCT-012, RH5419-004, SHARED-USING-004/009) | Route to a fresh spec author as one worklist; examples swapped to inputs the change keeps supported, wording aligned with the answers | Spec consistency; outputs decided by answers 9A–14A | Covered by the answers; the spec author reports any example whose new output no answer covers | — |
+| 10 | Test implementer 07 | FMT-STRUCT-012 wording nit introduced by a6fd4e0 | Fix in this run (not a follow-up), batched with the spec checker's findings | PR-introduced text | Wording only; no output differs | — |
 | 1 | Claim | GitHub MCP tools are not available in this session | Roles read issues with `gh api repos/thoenissen/Reihitsu/issues/<N>` and `.../comments` (read-only); the lead writes the PR through `gh api` | Only `gh api` reaches GitHub here | Tooling only | — |
 
 ## Follow-up candidates
@@ -86,4 +87,6 @@ From `01-spec-author.md` (outside the run; each stays as today in every option o
 - Spec amended to all answers: `04-spec-author.md` (a21f7f4), change doc Accepted. No output question open.
 - Tests written: `05-test-implementer.md` (35ede72); formatter 380 / analyzer 18 failing as expected.
 - Spec contradictions fixed: `06-spec-author.md` (a6fd4e0), no output question.
-- Next: fresh test implementer aligning tests with a6fd4e0 (`07-test-implementer.md`), then implementer (`08-implementer.md`).
+- Tests aligned: `07-test-implementer.md` (d56d245).
+- Open worklist: FMT-STRUCT-012's new sentence says behind `return` the phase meets "only a directive or disabled text", but FMT-UNSUP-017 refuses those there too (07-test-implementer) — PR-introduced spec wording; route to the spec author with the spec checker's findings (decision 10).
+- Next: implementer (`08-implementer.md`), then cleaner.
