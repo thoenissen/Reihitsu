@@ -15,6 +15,9 @@ None.
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | skeptic | The issue limits the `CompilerDiagnostics.None` review to RH8030 and RH8108, but the same setting sits beside the helper in 57 methods across 8 files (RH8030, RH8035, RH8036, RH8108, RH8109, RH8110, RH8111, RH8203) | Cover all 57 sites in this run (adjacent cleanup, `findings.md` *Scope*) | Same cause, same files the helper removal touches anyway, test-only, a few lines each | Test code only; no analyzer, fix, or rule page changes | — |
+| 2 | skeptic | The issue's premise that these `None` settings rest on the missing union types is false (01-skeptic.md) | Restate the goal: remove `None` where the test is green with compiler diagnostics checked; for CS0260/CS0101 tests (deliberately invalid code) expect those compiler errors explicitly with location; for CS1569 tests (Roslyn's documentation writer failing on union `<param>`/`<paramref>`) keep `None` with a comment naming CS1569 as a Roslyn defect, one statement per file | `agent-filed` goal; the skeptic's measured results | Test expectations of compiler diagnostics only | — |
+| 3 | skeptic | Should `CompiledAssemblyReference` go with the helper? | No, keep it: seven RH41xx test classes use it | 01-skeptic.md | Test infrastructure only | — |
 
 ## Follow-up candidates
 
@@ -23,4 +26,5 @@ None yet.
 ## Worklist / next step
 
 - Claimed (claim commit pushed, draft PR #2095 open), `scripts/prepare.sh` green.
-- Next: skeptic (01-skeptic.md).
+- Skeptic done: proceed narrower (01-skeptic.md, commit 1edb0b3). No output questions, no architecture findings, no follow-up candidates.
+- Next: test implementer (02-test-implementer.md).
