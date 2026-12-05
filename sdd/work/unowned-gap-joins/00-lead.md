@@ -33,11 +33,22 @@ No maintainer-written clarification exists; every comment is agent text (coordin
 ## Maintainer answers
 
 1. Escalation 8 (16 issues named): the maintainer chose to run #1927 together with #1905, #1875, #1876 in this session; the other issues of the prompt go to later runs.
+2. First batch (shape questions 1–9 of `01-spec-author.md`, 9 = escalation 10): the maintainer answered "as recommended", i.e. **1A, 2B, 3A, 4A, 5B, 6A, 7A, 8A, 9A**:
+   - 1A: join the line break in front of a `foreach`'s `in`; a break between `var` and the loop variable's name stays.
+   - 2B: join every gap next to a query keyword (behind `from`, `join`, `where`, `orderby`, `select`, `group`, `into`; both sides of `in`, `on`, `equals`, `by`, `ascending`, `descending`); wraps inside a clause's expression, `orderby y,⏎-y`, and an `into` continuation starting its own line stay.
+   - 3A: join a relational pattern's value onto `<`, `<=`, `>`, `>=`, wherever the pattern stands.
+   - 4A: join the operand onto every prefix operator `+ - ! ~ ++ -- ^ & *`, wherever it stands.
+   - 5B: join the terminating `;` of every statement; an empty statement and the `;` of a `for` header are out.
+   - 6A: join a line break on either side of `.` or `::` inside every name (qualified, alias-qualified, explicit interface specifier), in every position.
+   - 7A: join a postfix `++`/`--` onto its operand; a list split only by it is laid out as the one-line list it becomes.
+   - 8A: join every array rank specifier onto the token in front of it wherever the array type stands, plus `stackalloc⏎[]` and the type behind `stackalloc`; `int⏎?` stays.
+   - 9A: declare a comment, directive, or disabled text in any of the newly joined gaps unsupported, in this work (escalation 10).
 
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 2 | Spec author follow-up | Continue the spec author or spawn fresh for the full draft | Fresh agent | `scripts/usage.sh`: context growth 114,810 tokens, above the cold-cache number (last response >4 min old) | Process only | — |
 | 1 | Claim | GitHub MCP tools are not available in this session | Roles read issues with `gh api repos/thoenissen/Reihitsu/issues/<N>` and `.../comments` (read-only); the lead writes the PR through `gh api` | Only `gh api` reaches GitHub here | Tooling only | — |
 
 ## Follow-up candidates
@@ -53,4 +64,4 @@ From `01-spec-author.md` (outside the run; each stays as today in every option o
 ## State
 
 - Last step finished: spec author handover `01-spec-author.md` (a5823dc), verdict shape question for all four issues; questions 1–9 (9 = escalation 10) posted to the maintainer as the first batch.
-- Next: on the answers, record them here, continue the spec author for the full draft, then the skeptic.
+- Answers received (Maintainer answers, item 2). Next: fresh spec author for the full draft (change doc, spec diff, docs), then the skeptic.
