@@ -65,4 +65,5 @@ Roles: spec author → skeptic → test implementer → implementer → cleaner 
 - Done: spec checker (08): consistent, 0962ee6. main not ahead; Release build green; no open output questions.
 - Done: auditor (09): pass, text cleanup (finding #1, decision 9).
 - Done: spec author (10) 0c5d56a; verify-text-only PASS.
-- Next: validator (11), then issue manager, publish.
+- Done: validator (11): pass on ca8da2e. LANE CHECK: confirmed — behavior-change.
+- Next: issue manager (12) with the two follow-up candidates, then note + publish.
