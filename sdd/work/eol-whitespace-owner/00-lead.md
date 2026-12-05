@@ -45,4 +45,5 @@
 - Spec author 09 done (a46609e).
 - Test implementer 10 done (886e5b6; 9 switch-case tests fail as intended).
 - Implementer 11 done (b31d9f5; all suites green).
-- Open worklist: cleaner -> spec checker -> auditor (repair only) -> validator.
+- Cleaner 12 done (c7d3178, clean).
+- Open worklist: spec checker -> auditor (repair only) -> validator.
