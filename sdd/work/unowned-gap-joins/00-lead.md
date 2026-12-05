@@ -97,4 +97,5 @@ From `01-spec-author.md` (outside the run; each stays as today in every option o
 - Implementer done: `08-implementer.md` (8aa2eef production, 3454427 handover). Formatter 2 / analyzer 1 failing: disputed tests. Decisions 11–13.
 - Output question 15 answered: 15B (Maintainer answers, item 4).
 - Spec author pass done: `09-spec-author.md` (8a2bca8): FMT-SPACE-029 added; decisions 10–12 specified.
-- Next: test implementer (`10-test-implementer.md`), implementer (`11-implementer.md`), cleaner. (Original plan: one spec-author pass (Q15 answer, decision 11 example B, decision 12 clause, decision 10 wording), one test-implementer pass (Q15 tests, RH3209 test), implementer (decision 12 code and Q15 if spacing), cleaner (decision 13 + formatting).)
+- Tests for 15B and decisions 11, 12: `10-test-implementer.md` (4d7cb1f); failing only on the missing FMT-SPACE-029 space.
+- Next: implementer (`11-implementer.md`: FMT-SPACE-029, decision 12 deletion), then cleaner (incl. decision 13). (Original plan: one spec-author pass (Q15 answer, decision 11 example B, decision 12 clause, decision 10 wording), one test-implementer pass (Q15 tests, RH3209 test), implementer (decision 12 code and Q15 if spacing), cleaner (decision 13 + formatting).)
