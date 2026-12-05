@@ -18,9 +18,8 @@ internal static class EndOfLineWhitespace
     /// <param name="followingLeadingTrivia">The leading trivia of the token that follows it</param>
     /// <returns>The trailing trivia without the whitespace that would end the line, or the unchanged list</returns>
     /// <remarks>
-    /// Document-level cleanup applies this to every token inside the formatted root, and node-level formatting applies it to the
-    /// token in front of the formatted target, which no pipeline phase reaches. The documentation-comment phase trims the same
-    /// whitespace on its own when it moves a <c>///</c> comment, because it appends the line break to that trailing trivia itself
+    /// The cleanup phase applies this to every token inside the formatted root, in every run of the pipeline; it is the only
+    /// phase of the pipeline that removes this whitespace (FMT-CLEAN-010)
     /// </remarks>
     internal static SyntaxTriviaList StripBeforeFollowingLineBreak(SyntaxTriviaList trailingTrivia, SyntaxTriviaList followingLeadingTrivia)
     {
