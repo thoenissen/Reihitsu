@@ -1475,13 +1475,12 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesTypeArgumentListJoin
 
     /// <summary>
     /// Verifying a parenthesized operand whose opening parenthesis is not the first token of the right operand of a less-than
-    /// operator is reported and fixed while the left operand of the later greater-than operator stays
+    /// operator is not reported, because it stands between the less-than and the later greater-than operator
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH3002-002")]
     [Requirement("RH3002-004")]
-    public async Task OperandNotStartingABinaryOperandOfLessThanIsReportedAndFixed()
+    public async Task OperandNotStartingABinaryOperandOfLessThanIsNotReported()
     {
         const string testCode = """
                                 public class Test
@@ -1505,50 +1504,22 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesTypeArgumentListJoin
 
                                     public void Run(string s)
                                     {
-                                        F(a < 1 + {|#0:(b)|}, (c) > (d + 1));
+                                        F(a < 1 + (b), (c) > (d + 1));
                                     }
                                 }
                                 """;
 
-        const string fixedCode = """
-                                 public class Test
-                                 {
-                                     private int a;
-                                     private int b;
-                                     private int c;
-                                     private int d;
-
-                                     public Test(bool x, bool y)
-                                     {
-                                     }
-
-                                     private bool this[bool x, bool y] => x;
-
-                                     private void F(bool x, bool y)
-                                     {
-                                     }
-
-                                     private bool K(bool x) => x;
-
-                                     public void Run(string s)
-                                     {
-                                         F(a < 1 + b, (c) > (d + 1));
-                                     }
-                                 }
-                                 """;
-
-        await Verify(testCode, fixedCode, Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(testCode);
     }
 
     /// <summary>
     /// Verifying a parenthesized receiver whose opening parenthesis is not the first token of the right operand of a less-than
-    /// operator is reported and fixed while the left operand of the later greater-than operator stays
+    /// operator is not reported, because it stands between the less-than and the later greater-than operator
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH3002-002")]
     [Requirement("RH3002-004")]
-    public async Task ReceiverNotStartingABinaryOperandOfLessThanIsReportedAndFixed()
+    public async Task ReceiverNotStartingABinaryOperandOfLessThanIsNotReported()
     {
         const string testCode = """
                                 public class Test
@@ -1572,7 +1543,87 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesTypeArgumentListJoin
 
                                     public void Run(string s)
                                     {
-                                        F(a < b + {|#0:(s)|}.Length, (c) > (d + 1));
+                                        F(a < b + (s).Length, (c) > (d + 1));
+                                    }
+                                }
+                                """;
+
+        await Verify(testCode);
+    }
+
+    /// <summary>
+    /// Verifying a parenthesized operand whose opening parenthesis is not the first token of the left operand of a greater-than
+    /// operator is not reported, because it stands between the earlier less-than and the greater-than operator
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3002-004")]
+    public async Task OperandNotStartingABinaryOperandOfGreaterThanIsNotReported()
+    {
+        const string testCode = """
+                                public class Test
+                                {
+                                    private int a;
+                                    private int b;
+                                    private int c;
+                                    private int d;
+
+                                    public Test(bool x, bool y)
+                                    {
+                                    }
+
+                                    private bool this[bool x, bool y] => x;
+
+                                    private void F(bool x, bool y)
+                                    {
+                                    }
+
+                                    private bool K(bool x) => x;
+
+                                    public void Run(string s)
+                                    {
+                                        F(a < b, c + (d) > (d + 1));
+                                    }
+                                }
+                                """;
+
+        await Verify(testCode);
+    }
+
+    /// <summary>
+    /// Verifying a parenthesized operand whose opening parenthesis is not the first token of the left operand of a less-than
+    /// operator is reported and fixed, because it stands in front of the less-than operator, while the left operand of the later
+    /// greater-than operator stays
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3002-002")]
+    [Requirement("RH3002-004")]
+    public async Task OperandNotStartingTheLeftOperandOfLessThanIsReportedAndFixed()
+    {
+        const string testCode = """
+                                public class Test
+                                {
+                                    private int a;
+                                    private int b;
+                                    private int c;
+                                    private int d;
+
+                                    public Test(bool x, bool y)
+                                    {
+                                    }
+
+                                    private bool this[bool x, bool y] => x;
+
+                                    private void F(bool x, bool y)
+                                    {
+                                    }
+
+                                    private bool K(bool x) => x;
+
+                                    public void Run(string s)
+                                    {
+                                        F(1 + {|#0:(b)|} < a, (c) > (d + 1));
                                     }
                                 }
                                 """;
@@ -1599,7 +1650,7 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesTypeArgumentListJoin
 
                                      public void Run(string s)
                                      {
-                                         F(a < b + s.Length, (c) > (d + 1));
+                                         F(1 + b < a, (c) > (d + 1));
                                      }
                                  }
                                  """;
