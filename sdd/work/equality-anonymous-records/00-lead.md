@@ -33,4 +33,5 @@
 
 - Spec author done (01, commit acfac2e): SHARED-EQUAL-006 added. Lane check: tests confirmed.
 - Skeptic done (02, 4fb0619): proceed, no output questions; findings 1-3 decided (rows 3-5).
-- Next: spec author amendment (continued agent), then test implementer.
+- Spec author amendment done (03, bbfb926). No output questions open; no batch before the test implementer.
+- Next: test implementer.
