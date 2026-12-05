@@ -44,6 +44,7 @@ All three comments are coordinator notes under the maintainer's account with the
 | 1 | spec author | One change doc for all three issues, or one per issue? | One change doc, `sdd/changes/2026-12/join-arrow-alias-equals.md` | The issues share one cause (a token starting its own line is not joined onto the line it belongs to); `several-issues.md` allows it | Change-doc structure is internal | — |
 | 2 | spec author | (superseded by batch-2 answer 1A) On a join of the gap in front of a lambda's `=>`, extend FMT-UNSUP-017 to refuse a comment in that gap? | No: a comment in front of a lambda's `=>` keeps today's layout (the join is refused under FMT-BREAK-001, the construct left as written); not declared | A declaration must delete a special case (`sdd/policy.md`, *Special cases do not grow the source*); FMT-BREAK-001's general refusal stays, so declaring deletes nothing. Revisit only if the spec author or skeptic shows a special case it would delete | The input with the comment keeps its current output | — |
 | 3 | skeptic | Skeptic's wording recommendations (FMT-BREAK-016 "name is its target / namespace or type is its value"; FMT-UNSUP-022 Why as counterfactual; change doc lists FMT-BREAK-031 as clarified) | Accept all three; route to the spec author with the batch-2 answers | Internal spec wording; they remove an inaccuracy and a contradiction | Spec text only | — |
+| 4 | implementer | `ArrowSpacingTests.CommentInFrontOfTheArrowKeepsItsPlace` asserts `y/* a */=>y` is formatted; the declaration refuses it | The test's asserted output is wrong: maintainer answer batch-2 1A explicitly refuses the one-line form (`x /* add one */ => x + 1`). Route to the test implementer to update it (refusal, and keep FMT-SPACE-017/013's intent covered by a supported input if no other test pins it) | Covered by a maintainer answer | Covered by batch-2 answer 1A | — |
 
 ## Follow-up candidates
 
@@ -56,5 +57,6 @@ All three comments are coordinator notes under the maintainer's account with the
 - Skeptic (`03-skeptic.md`, 2b407e4): #1863, #1646 proceed; #1648 raises escalation 10 (declare a comment/directive in front of a lambda's `=>` unsupported), challenging decision 2: the joining rewriter has no refusal of its own, so decision 2 needs a new guard plus three spec exception clauses. Batch 2 answered as recommended (1A declare, 2A, 3A).
 - Spec author amendment done (`04-spec-author.md`, 33685f3): declaration as a row of FMT-UNSUP-017; change doc Accepted. Two existing tests change expected result (now refused) per answer 1A.
 - Test implementer done (`05-test-implementer.md`, 5fdf6ca/d229b26): 104 formatter + 6 code-fix tests fail on unchanged code as intended; 3 existing tests updated per answer 1A.
-- Next: implementer → `06-implementer.md`; then cleaner.
+- Implementer done (`06-implementer.md`, caacd41/2837eb3): all handed-over tests pass; one older test disputed (decision 4).
+- Next: fresh test implementer fixes the disputed test → `07-test-implementer.md`; then cleaner.
 - (done) skeptic; output questions batch 2 (change doc's visible output changes beyond the answered ones) before the test implementer.
