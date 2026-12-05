@@ -60,4 +60,5 @@ Roles: spec author → skeptic → test implementer → implementer → cleaner 
 - Done: test implementer (04): tests b8d51ae, 39 fail for the missing joins, 25 pass.
 - Done: implementer (05): 187848e; all pass except the disputed verbatim test (decision 8).
 - Done: test implementer (06): 3f21528.
-- Next: cleaner (07).
+- Done: cleaner (07): clean, 0 warnings.
+- Next: spec checker (08).
