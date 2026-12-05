@@ -600,7 +600,7 @@ internal sealed class SwitchCaseBraceRewriter : CSharpSyntaxRewriter
 
     /// <summary>
     /// Gets the statements that go into the block the braces wrap, with the trivia carried across the new braces: the open
-    /// brace's line ends in front of the first statement's comments, and the last statement's line ends behind its comments
+    /// brace's line ends in front of the first statement's comments, and the last statement's line ends behind its trailing trivia as written
     /// </summary>
     /// <param name="statements">The statements of the section</param>
     /// <param name="statementsForBlock">The number of leading statements that go into the block</param>
