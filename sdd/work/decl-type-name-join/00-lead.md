@@ -21,11 +21,17 @@
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | spec author 02 | Include typed range variables (`from int⏎y`) and `var` patterns in the join | Include | Follows the 1A principle (every place C# writes a type in front of the name it declares) | Visible, but covered by the maintainer's 1A answer and standing instruction to take recommendations | af65095 |
+| 2 | spec author 02 | Extend FMT-SPACE-021 so a member's type and its name/`this`/`operator` get one space (`int?Get()` → `int? Get()`, also on one-line code) | Accept (recommended) | Without it the join writes `int?Get()` | Visible; taken under the maintainer's standing instruction to accept recommended options | af65095 |
+| 3 | spec author 02 | RH5419-004: offer the indexer fix when the only break outside the parameter list is the type/`this` gap | Accept | Follows from FMT-BREAK-056 | Visible code-fix change; follows from answer 1A | af65095 |
 
 ## Follow-up candidates
 
-(none yet)
+1. Formatter: join a type declaration's keyword and its name (`class⏎C`, `namespace⏎N`, `record class⏎R`, …) — 02-spec-author.md, Follow-up candidates 1 (output question, recommends join).
+2. Formatter: join a designation behind a recursive or list pattern (`o is { }⏎r`) — 02-spec-author.md, 2.
+3. Formatter: `operator checked+` gets no space before the operator token; recommend `checked +` — 02-spec-author.md, 3.
+4. Not a new issue: note on #1830 that this run joins `public int⏎P { get; set; }`, leaving #1830 only the comment-in-gap case — 02-spec-author.md, 4.
 
 ## Next step
 
-Spec author handed over `shape question` (01). First batch answered 1A 2A 3A. Next: spec author full draft (continued). Earlier: first batch of output questions (Q1 join type/name; Q2 other head gaps, only if Q1=A; Q3 comment in gap, keep vs declare unsupported = escalation 10, only if Q1=A) asked in chat; waiting for the maintainer. Then continue/spawn the spec author for the full draft with the answers quoted.
+Spec author handed over `shape question` (01). First batch answered 1A 2A 3A. Spec author full draft done (02, af65095), lane check confirmed. Next: skeptic (03). Earlier: first batch of output questions (Q1 join type/name; Q2 other head gaps, only if Q1=A; Q3 comment in gap, keep vs declare unsupported = escalation 10, only if Q1=A) asked in chat; waiting for the maintainer. Then continue/spawn the spec author for the full draft with the answers quoted.
