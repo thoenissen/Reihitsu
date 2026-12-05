@@ -1,13 +1,13 @@
 Role: issue manager
-Commit: cc613e5
-Verdict: nothing to file
+Commit: e716588
+Verdict: filed
 
-No GitHub MCP tools were available to this agent, and the role allows no other route to the tracker. No search was run and no issue was created or changed. The four candidates are unfiled and need a re-run with the MCP server.
+Reached the tracker through `gh api` (REST), as the coordinator directed. Duplicate search ran over open and closed issues. No candidate named a parent issue, so no sub-issue was attached.
 
 ## Issues
 | Candidate | Outcome | Issue | Labels | Parent |
 |---|---|---|---|---|
-| Wrap behind `global` / `using static` in a using directive | not filed: GitHub MCP unavailable, no duplicate search possible | - | - | - |
-| Async expression body kept (FMT-STRUCT-025) keeps a wrap on either side of `=>` | not filed: GitHub MCP unavailable | - | - | - |
-| Attributed one-line lambda is split (carries an output question) | not filed: GitHub MCP unavailable | - | - | - |
-| FMT-BREAK-041 wording ambiguity (spec clarification) | not filed: GitHub MCP unavailable | - | - | - |
+| Wrap behind `global` / `using static` in a using directive | created (output question, A recommended) | #2097 | agent-filed, enhancement, formatter | - |
+| Async expression body kept (FMT-STRUCT-025) keeps a wrap on either side of `=>` | created (output question, A recommended) | #2098 | agent-filed, enhancement, formatter | - |
+| Attributed one-line lambda is split | commented: the lambda reading of open agent-filed #1549 already asks it; added the plain-attribute case as a comment | #1549 | unchanged | - |
+| FMT-BREAK-041 wording ambiguity | created (clarification, lane docs) | #2099 | agent-filed, maintenance, formatter, documentation | - |
