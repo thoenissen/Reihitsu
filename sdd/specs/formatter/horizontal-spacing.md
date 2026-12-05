@@ -5,7 +5,7 @@
 | ID prefix | FMT-SPACE |
 | Status | Active |
 | Code owners | `HorizontalSpacingPhase`, `HorizontalSpacingRewriter`, `SpacingPolicy`, `ISpacingRule`, `AttributeListCloseBracketSpacingRule`, `NoSpaceSpacingRule`, `CommaSpacingRule`, `SingleSpaceSpacingRule`, `OperatorSpacingRule`, `ForLoopSemicolonSpacingRule`, `KeywordSpacingRule`, `AttributeTargetColonSpacingRule`, `ArrowSpacingRule`, `ConditionalOperatorSpacingRule`, `NameColonSpacingRule`, `WhenSpacingRule`, `DeclaredNameSpacingRule`, `AccessorListSpacingRule`, `RelationalPatternSpacingRule`, `PrefixKeywordSpacingRule`, `WithSpacingRule`, `LambdaReturnTypeSpacingRule`, `FunctionPointerCallingConventionSpacingRule`, `TrailingWhitespaceWriter`, `CommaSpacingUtilities`, `UnaryOperatorSpacingUtilities` |
-| Uses | FMT-BREAK-015, FMT-BREAK-016, FMT-BREAK-017, FMT-BREAK-018, FMT-BREAK-021, FMT-BREAK-024, FMT-BREAK-031, FMT-BREAK-037, FMT-BREAK-041, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-003, FMT-PIPE-004, FMT-PIPE-014, FMT-UNSUP-014, SHARED-BLANK-008 |
+| Uses | FMT-BREAK-015, FMT-BREAK-016, FMT-BREAK-017, FMT-BREAK-018, FMT-BREAK-021, FMT-BREAK-024, FMT-BREAK-031, FMT-BREAK-037, FMT-BREAK-041, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-003, FMT-PIPE-004, FMT-PIPE-014, FMT-UNSUP-014, FMT-UNSUP-017, SHARED-BLANK-008 |
 
 This spec covers `HorizontalSpacingPhase`: the whitespace between two adjacent tokens on the same line, as decided by the ordered spacing rules of `SpacingPolicy`, how that decision is applied when a comment sits in the gap, and the gaps the phase leaves alone.
 
@@ -46,7 +46,7 @@ delegate void D()    /// stray
 
 ### FMT-SPACE-002 — Whitespace no rule covers is only collapsed
 
-When no spacing rule applies to a token pair, the formatter MUST replace each run of whitespace between the two tokens by a single space and MUST NOT insert or remove a gap. A run of tabs, or of tabs and spaces, counts as a run and becomes one space. This holds for a gap the line-break phase joined as for one the author wrote on one line: the phase decides a gap by its two tokens, never by whether the gap held a line break before, so a joined pair that no rule covers keeps the separator the join wrote (FMT-BREAK-031). When several rules apply to one pair, the first rule in this order MUST decide: attribute close bracket (FMT-SPACE-003), no-space (FMT-SPACE-004 to FMT-SPACE-007), comma (FMT-SPACE-008), single-space (FMT-SPACE-009), operator (FMT-SPACE-010), for-loop semicolon (FMT-SPACE-011), attribute-target colon (FMT-SPACE-016), keyword (FMT-SPACE-012), arrow (FMT-SPACE-017), conditional operator (FMT-SPACE-018), name colon (FMT-SPACE-019), `when` (FMT-SPACE-020), declared name (FMT-SPACE-021), accessor list (FMT-SPACE-022), relational pattern (FMT-SPACE-023), modifier and prefix keyword (FMT-SPACE-024), `with` (FMT-SPACE-025, FMT-SPACE-028), lambda return type (FMT-SPACE-026), function-pointer calling convention (FMT-SPACE-027).
+When no spacing rule applies to a token pair, the formatter MUST replace each run of whitespace between the two tokens by a single space and MUST NOT insert or remove a gap. A run of tabs, or of tabs and spaces, counts as a run and becomes one space. This holds for a gap the line-break phase joined as for one the author wrote on one line: the phase decides a gap by its two tokens, never by whether the gap held a line break before, so a joined pair that no rule covers keeps the separator the join wrote (FMT-BREAK-031). When several rules apply to one pair, the first rule in this order MUST decide: attribute close bracket (FMT-SPACE-003), no-space (FMT-SPACE-004 to FMT-SPACE-007), comma (FMT-SPACE-008), single-space (FMT-SPACE-009), operator (FMT-SPACE-010), for-loop semicolon (FMT-SPACE-011), attribute-target colon (FMT-SPACE-016), keyword (FMT-SPACE-012), arrow (FMT-SPACE-017), conditional operator (FMT-SPACE-018), name colon (FMT-SPACE-019), `when` (FMT-SPACE-020), declared name (FMT-SPACE-021), accessor list (FMT-SPACE-022), relational pattern (FMT-SPACE-023), modifier and prefix keyword (FMT-SPACE-024), `with` (FMT-SPACE-025, FMT-SPACE-028), lambda return type (FMT-SPACE-026), function-pointer calling convention (FMT-SPACE-027), the `in` of a `foreach` statement (FMT-SPACE-029).
 
 Why: The phase only enforces a spacing it has a rule for. Where it has none — the space after a cast, for instance — both forms are acceptable and the author's choice is kept; only the clearly accidental double space or tab goes. A joined pair is decided like the same pair written on one line, so the output does not depend on where the author broke the line; a rule that applied to joined gaps only would keep that difference. A tab is collapsed even when it is alone, because a tab the phase kept would later be expanded to spaces and collapsed on the next run, and the output would never become stable (FMT-PIPE-004).
 
@@ -1485,6 +1485,95 @@ class C
         HashSet<string> a = [with(StringComparer.Ordinal), "x"];
         List<string> b = [with(capacity: values.Length), .. values];
         List<string> c = [with()];
+    }
+}
+```
+
+### FMT-SPACE-029 — One space in front of a `foreach` statement's `in`
+
+The formatter MUST put exactly one space between the `in` of a `foreach` statement, an `await foreach` statement included, and the token in front of it, whichever token that is: the loop variable's name, or the `)` that ends the deconstruction declaring the loop variables — a parenthesized designation (`var (a, b)`) or a tuple of declarations (`(int a, int b)`). This holds for a gap the line-break phase joined (FMT-BREAK-041) as for one the author wrote on one line. The gap never holds a comment, a directive, or disabled text: the formatter refuses an input that holds one there (FMT-UNSUP-017). The space behind the `in` is FMT-SPACE-024's, and the `in` of a `from` or `join` clause is not decided by this rule: a range variable's name always stands in front of it.
+
+Why: `foreach (var (a, b)in ps)` glues the keyword to the deconstruction, which a loop variable's name in front of it would not allow; with the space, the header reads as variable, `in`, collection whichever form declares the variable. A name in front of the `in` needs the space anyway, so for it the rule only collapses a longer run to one space, as FMT-SPACE-002 already did; a `)` does not need it, so without this rule a join left that gap empty (FMT-BREAK-031) and a gap written on one line kept what the author wrote. The maintainer chose to write it in both cases, so that the output does not depend on whether the author broke the line in front of the `in`.
+
+Example:
+
+```csharp
+using System.Collections.Generic;
+using System.Threading.Tasks;
+
+class C
+{
+    async Task M(int[] xs, (int, int)[] ps, IAsyncEnumerable<(int, int)> s)
+    {
+        foreach (var x   in xs)
+        {
+        }
+
+        foreach (var (a, b)in ps)
+        {
+        }
+
+        foreach ((int c, int d)  in ps)
+        {
+        }
+
+        await foreach (var (e, f)in s)
+        {
+        }
+    }
+}
+```
+
+```csharp
+using System.Collections.Generic;
+using System.Threading.Tasks;
+
+class C
+{
+    async Task M(int[] xs, (int, int)[] ps, IAsyncEnumerable<(int, int)> s)
+    {
+        foreach (var x in xs)
+        {
+        }
+
+        foreach (var (a, b) in ps)
+        {
+        }
+
+        foreach ((int c, int d) in ps)
+        {
+        }
+
+        await foreach (var (e, f) in s)
+        {
+        }
+    }
+}
+```
+
+Example — the `in` a join brings onto the line of a deconstruction gets the space too:
+
+```csharp
+class C
+{
+    void M((int, int)[] ps)
+    {
+        foreach (var (a, b)
+            in ps)
+        {
+        }
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M((int, int)[] ps)
+    {
+        foreach (var (a, b) in ps)
+        {
+        }
     }
 }
 ```

@@ -5,7 +5,7 @@
 | ID prefix | SHARED-GETONLY |
 | Status | Active |
 | Code owners | `GetOnlyMemberExpressionBodyRewriteUtilities`, `GetOnlyMemberExpressionBodyAnalyzerBase`, `GetOnlyMemberExpressionBodyCodeFixProviderBase` |
-| Uses | FMT-STRUCT-009, FMT-STRUCT-011, FMT-STRUCT-012, FMT-STRUCT-013, FMT-STRUCT-014, FMT-STRUCT-015, FMT-UNSUP-001, FMT-UNSUP-007, FMT-UNSUP-012, FMT-UNSUP-013, SHARED-BLANK-002, SHARED-BLANK-008, SHARED-BODY-001, SHARED-DIAG-011, SHARED-FIX-003, SHARED-FIX-006, SHARED-FIX-007, SHARED-FIX-010, RH3202-002, RH5417-003 |
+| Uses | FMT-STRUCT-009, FMT-STRUCT-011, FMT-STRUCT-012, FMT-STRUCT-013, FMT-STRUCT-014, FMT-STRUCT-015, FMT-UNSUP-001, FMT-UNSUP-007, FMT-UNSUP-012, FMT-UNSUP-013, FMT-UNSUP-017, SHARED-BLANK-002, SHARED-BLANK-008, SHARED-BODY-001, SHARED-DIAG-011, SHARED-FIX-003, SHARED-FIX-006, SHARED-FIX-007, SHARED-FIX-010, RH3202-002, RH5417-003 |
 
 This spec covers what the rules share that report a get-only member whose accessor list the formatter replaces with an expression body — RH3209 (properties) and RH3210 (indexers): which declarations are reported, where the diagnostic is, what the code fix produces, and when it is withheld. Each rule's spec states which kind of member it reports. "The member" below is the property or indexer declaration the rule checks; "the getter" is the only accessor of its accessor list. The formatter's counterparts are FMT-STRUCT-014 and FMT-STRUCT-015. The decision whether a get-only member is converted, and the conversion itself, have one owner, `GetOnlyMemberExpressionBodyRewriteUtilities` in `Reihitsu.Core`, which the formatter's get-only transform, the analyzers, and the code fixes of both rules use. The analyzers of both rules share `GetOnlyMemberExpressionBodyAnalyzerBase`, which reports the member and places the diagnostic; their code fixes share `GetOnlyMemberExpressionBodyCodeFixProviderBase`, which decides whether the fix is offered and writes its result. The code-fix base hands two steps to helpers it shares with other fixes, which stay code owners of their own specs because a type owns at most one: `ExpressionBodyCodeFixUtilities` (SHARED-BODY) keeps the member as written and takes only the formatter's body and the gap in front of it, in both directions of the conversion (SHARED-GETONLY-005), and `BlankLineCodeFixUtilities` (SHARED-STMT) decides whether the member shares its line with a sibling, also across a gap that holds a comment, and gives it a line of its own (SHARED-GETONLY-008, SHARED-FIX-007).
 
@@ -101,7 +101,7 @@ is not reported. The other side of each condition is under SHARED-GETONLY-001: a
 
 ### SHARED-GETONLY-003 — A member whose comment the formatter keeps is reported without a fix
 
-A rule that uses this spec MUST report a member that SHARED-GETONLY-001 describes also when FMT-STRUCT-015 keeps its accessor list because of a comment, or FMT-STRUCT-012 keeps its getter block because of one: a comment in trivia the conversion would delete or join onto the signature's line — behind the last token in front of the accessor list, on either side of its opening brace, in front of `get`, in the leading trivia of the getter's semicolon, or in front of the list's closing brace — a single-line comment in the trailing trivia of the getter expression's last token, a comment behind both the getter's semicolon and the closing brace, or a comment in a seam of the getter block that FMT-STRUCT-012 names. The code fix MUST NOT be offered for such a member. Two kinds of comment keep neither the accessor list nor the fix. A comment behind only the getter's semicolon, or behind only the closing brace, follows the new semicolon (SHARED-GETONLY-005). A delimited comment in the trailing trivia of the getter expression's last token — on the expression's own line, in front of the semicolon — stays behind the expression, in front of the new semicolon; the conversion neither deletes it nor joins it onto another line, and this holds for the returned expression of a getter block as well (FMT-STRUCT-012). The leading trivia of the semicolon is what starts on a later line than the expression: a comment there, on a line of its own in front of `;`, withholds the fix. A directive or disabled text in these places is SHARED-GETONLY-007's.
+A rule that uses this spec MUST report a member that SHARED-GETONLY-001 describes also when FMT-STRUCT-015 keeps its accessor list because of a comment, or FMT-STRUCT-012 keeps its getter block because of one: a comment in trivia the conversion would delete or join onto the signature's line — behind the last token in front of the accessor list, on either side of its opening brace, in front of `get`, in the leading trivia of the getter's semicolon, or in front of the list's closing brace — a single-line comment in the trailing trivia of the getter expression's last token, a comment behind both the getter's semicolon and the closing brace, or a comment in a seam of the getter block that FMT-STRUCT-012 names. The code fix MUST NOT be offered for such a member. Two kinds of comment keep neither the accessor list nor the fix. A comment behind only the getter's semicolon, or behind only the closing brace, follows the new semicolon (SHARED-GETONLY-005). A delimited comment in the trailing trivia of the getter expression's last token — on the expression's own line, in front of the semicolon — stays behind the expression, in front of the new semicolon; the conversion neither deletes it nor joins it onto another line. Behind the returned expression of a getter block, the same comment stands in front of the `;` of the `return` statement, a shape the formatter refuses (FMT-UNSUP-017), so the fix is not offered there (SHARED-GETONLY-006). The leading trivia of the semicolon is what starts on a later line than the expression: a comment there, on a line of its own in front of `;`, withholds the fix. A directive or disabled text in these places is SHARED-GETONLY-007's.
 
 Why: The rule is about the get-only accessor list, and a comment does not make the accessor list the better form: the author can move the comment above the member, after which the formatter and the fix convert it. The fix writes what the formatter writes, and the formatter keeps the accessor list because the comment has no place on the expression-bodied member (FMT-STRUCT-015) — deleting it would lose what the author wrote, and moving it would change what it describes — so the fix is withheld (SHARED-FIX-003); a reported diagnostic without a fix is a supported end state. A comment behind the semicolon or behind the closing brace already ends the member's last line and follows the new semicolon, so it is no obstacle. A delimited comment behind the expression on its own line stays next to the code it was written next to, so it is no obstacle either; a single-line comment there would comment out the new semicolon, and a comment on a line of its own in front of `;` would be joined onto the expression's line.
 
@@ -174,8 +174,6 @@ class C
     private int _value;
 
     public int A {|RH3209:{ get => _value /* c */; }|}
-
-    public int B {|RH3209:{ get { return _value /* d */; } }|}
 }
 ```
 
@@ -185,8 +183,17 @@ class C
     private int _value;
 
     public int A => _value /* c */;
+}
+```
 
-    public int B => _value /* d */;
+Behind the returned expression of a getter block, the same comment stands in front of a statement's `;`, which the formatter refuses (FMT-UNSUP-017); this is reported, and no code fix is offered (SHARED-GETONLY-006):
+
+```csharp
+class C
+{
+    private int _value;
+
+    public int B {|RH3209:{ get { return _value /* d */; } }|}
 }
 ```
 
