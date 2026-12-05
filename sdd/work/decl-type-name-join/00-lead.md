@@ -27,4 +27,4 @@
 
 ## Next step
 
-Spec author (01).
+Spec author handed over `shape question` (01). First batch of output questions (Q1 join type/name; Q2 other head gaps, only if Q1=A; Q3 comment in gap, keep vs declare unsupported = escalation 10, only if Q1=A) asked in chat; waiting for the maintainer. Then continue/spawn the spec author for the full draft with the answers quoted.
