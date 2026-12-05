@@ -2790,6 +2790,41 @@ public class RH3202ExpressionStyleMethodsShouldNotBeUsedAnalyzerTests : BatchCod
     }
 
     /// <summary>
+    /// Verifies that the fix, which converts the expression body, leaves a constraint clause whose type parameter is wrapped
+    /// below <c>where</c> as written: the header is not the code its diagnostic is about
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-006")]
+    public async Task VerifyFixLeavesATypeParameterWrappedBelowWhereAsWritten(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    int M<T>()
+                                        where
+                                            T : class {|RH3202:=> 1|};
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     int M<T>()
+                                         where
+                                             T : class
+                                     {
+                                         return 1;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
     /// Verifies the diagnostics marked in the source and the fix result under LF and under CRLF
     /// </summary>
     /// <param name="testCode">The source with markup and LF line endings</param>

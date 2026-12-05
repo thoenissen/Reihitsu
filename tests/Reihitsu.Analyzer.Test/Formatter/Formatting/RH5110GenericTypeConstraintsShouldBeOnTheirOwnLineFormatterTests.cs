@@ -71,6 +71,35 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineFormatterTests : 
     }
 
     /// <summary>
+    /// Verifies that the formatter moves a clause whose type parameter is wrapped below <c>where</c> onto its own line and joins
+    /// the type parameter onto the keyword's line, so the analyzer reports nothing on the result
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-BREAK-037")]
+    public async Task VerifyFormatterJoinsTypeParameterWrappedBelowWhere()
+    {
+        const string input = """
+                             internal class Example<T> where
+                                 T : class
+                             {
+                                 public int Bar { get; set; }
+                             }
+                             """;
+        const string fixedData = """
+                                 internal class Example<T>
+                                     where T : class
+                                 {
+                                     public int Bar { get; set; }
+                                 }
+                                 """;
+
+        await VerifyFormatter(input,
+                              fixedData,
+                              ExpectedDiagnostic(RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzer.DiagnosticId, 1, 27, 1, 32, MessageFormat));
+    }
+
+    /// <summary>
     /// Verifies that a constraint clause behind a comment that starts its line in the constraint column is not reported and stays as written
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>

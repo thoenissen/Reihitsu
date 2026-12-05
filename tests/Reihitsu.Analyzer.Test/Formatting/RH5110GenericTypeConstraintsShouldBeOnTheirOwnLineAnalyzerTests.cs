@@ -643,6 +643,158 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzerTests : B
     }
 
     /// <summary>
+    /// Verifies the change document's example: the fix joins a type parameter wrapped below <c>where</c> onto the keyword's
+    /// line, in one application, as whole-document formatting does
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("FMT-BREAK-037")]
+    public async Task VerifyFixJoinsTheTypeParameterWrappedBelowWhere(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M<T>() {|RH5110:where|}
+                                        T : class
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void M<T>()
+                                         where T : class
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix joins the type parameter of a type's clause wrapped below <c>where</c>, in one application
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("FMT-BREAK-037")]
+    public async Task VerifyFixJoinsTheTypeParameterOfATypesClauseWrappedBelowWhere(string endOfLine)
+    {
+        const string testCode = """
+                                class D<T> {|RH5110:where|}
+                                    T : class
+                                {
+                                    private T _a;
+                                }
+                                """;
+        const string fixedCode = """
+                                 class D<T>
+                                     where T : class
+                                 {
+                                     private T _a;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that each fix, and Fix All, join the type parameters wrapped below <c>where</c> of two methods in one document
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("FMT-BREAK-037")]
+    public async Task VerifyEachFixJoinsTheTypeParametersWrappedBelowWhereOfTwoMethods(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M<T>() {|RH5110:where|}
+                                        T : class
+                                    {
+                                    }
+
+                                    void N<T>() {|RH5110:where|}
+
+                                        T : struct
+                                    {
+                                    }
+
+                                    void O<T>()
+                                        where T : new()
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void M<T>()
+                                         where T : class
+                                     {
+                                     }
+
+                                     void N<T>()
+                                         where T : struct
+                                     {
+                                     }
+
+                                     void O<T>()
+                                         where T : new()
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifyEachCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix keeps the type parameter below <c>where</c> where a line comment behind the keyword blocks the
+    /// join, as whole-document formatting does
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("FMT-BREAK-037")]
+    public async Task VerifyFixKeepsTheTypeParameterBelowWhereWithACommentBehindIt(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M<T>() {|RH5110:where|} // c
+                                        T : class
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void M<T>()
+                                         where // c
+                                             T : class
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
     /// Verifies that the fix gives a tight constraint colon the formatter's spacing: one space on each side
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
