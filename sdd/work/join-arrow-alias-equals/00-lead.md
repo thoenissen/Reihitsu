@@ -32,13 +32,17 @@ All three comments are coordinator notes under the maintainer's account with the
   - 1 (#1648): A — a lambda's `=>` written below its parameter list joins the parameter list's line for every lambda, block bodies included.
   - 2 (#1863): A — an accessor's `=>` and the start of its expression both join the accessor keyword's line (get/set/init/add/remove of property, indexer, event).
   - 3 (#1646): A — a using alias's `=` and the start of its target both join the alias name's line (also `global` and inside a namespace).
+- Batch 2 (escalation 10 from `03-skeptic.md` + code-fix result changes from the change doc), answered "as recommended":
+  - 1 (#1648, escalation 10): A — declare a comment, directive, or disabled text between a lambda's last parameter token and its `=>` unsupported (also on one line, `x /* c */ => x`), in this run; the file is left unchanged and reported; formatting fixes (RH5205, RH5404, RH5417) withheld on code holding it. A comment above the statement stays supported. This supersedes decision 2.
+  - 2 (RH5205): A — the fix's result joins `x =>` as whole-document formatting does.
+  - 3 (RH5417): A — the fix's result joins a sibling accessor's wrapped arrow as whole-document formatting does.
 
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 1 | spec author | One change doc for all three issues, or one per issue? | One change doc, `sdd/changes/2026-12/join-arrow-alias-equals.md` | The issues share one cause (a token starting its own line is not joined onto the line it belongs to); `several-issues.md` allows it | Change-doc structure is internal | — |
-| 2 | spec author | On a join of the gap in front of a lambda's `=>`, extend FMT-UNSUP-017 to refuse a comment in that gap? | No: a comment in front of a lambda's `=>` keeps today's layout (the join is refused under FMT-BREAK-001, the construct left as written); not declared | A declaration must delete a special case (`sdd/policy.md`, *Special cases do not grow the source*); FMT-BREAK-001's general refusal stays, so declaring deletes nothing. Revisit only if the spec author or skeptic shows a special case it would delete | The input with the comment keeps its current output | — |
+| 2 | spec author | (superseded by batch-2 answer 1A) On a join of the gap in front of a lambda's `=>`, extend FMT-UNSUP-017 to refuse a comment in that gap? | No: a comment in front of a lambda's `=>` keeps today's layout (the join is refused under FMT-BREAK-001, the construct left as written); not declared | A declaration must delete a special case (`sdd/policy.md`, *Special cases do not grow the source*); FMT-BREAK-001's general refusal stays, so declaring deletes nothing. Revisit only if the spec author or skeptic shows a special case it would delete | The input with the comment keeps its current output | — |
 | 3 | skeptic | Skeptic's wording recommendations (FMT-BREAK-016 "name is its target / namespace or type is its value"; FMT-UNSUP-022 Why as counterfactual; change doc lists FMT-BREAK-031 as clarified) | Accept all three; route to the spec author with the batch-2 answers | Internal spec wording; they remove an inaccuracy and a contradiction | Spec text only | — |
 
 ## Follow-up candidates
@@ -49,5 +53,6 @@ All three comments are coordinator notes under the maintainer's account with the
 ## Worklist / next step
 
 - Spec author handed over a shape question for all three issues (`01-spec-author.md`, commit 261bca8). Answers 1A 2A 3A routed to the spec author (continued, warm cache) for the full draft → `02-spec-author.md`.
-- Skeptic (`03-skeptic.md`, 2b407e4): #1863, #1646 proceed; #1648 raises escalation 10 (declare a comment/directive in front of a lambda's `=>` unsupported), challenging decision 2: the joining rewriter has no refusal of its own, so decision 2 needs a new guard plus three spec exception clauses. Batch 2 asked: escalation 10 + code-fix result changes (RH5205, RH5417) from the change doc. Waiting.
+- Skeptic (`03-skeptic.md`, 2b407e4): #1863, #1646 proceed; #1648 raises escalation 10 (declare a comment/directive in front of a lambda's `=>` unsupported), challenging decision 2: the joining rewriter has no refusal of its own, so decision 2 needs a new guard plus three spec exception clauses. Batch 2 answered as recommended (1A declare, 2A, 3A).
+- Next: fresh spec author amends change doc + specs (declaration, decision 3 wording), sets Status: Accepted → `04-spec-author.md`; then test implementer.
 - (done) skeptic; output questions batch 2 (change doc's visible output changes beyond the answered ones) before the test implementer.
