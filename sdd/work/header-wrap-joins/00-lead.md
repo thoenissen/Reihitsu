@@ -30,6 +30,8 @@ Roles: spec author → skeptic → test implementer → implementer → cleaner 
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Spec author | Comment/directive in either gap: refuse (keep as written) or declare unsupported? | Keep as written (block the join, FMT-BREAK-001); no escalation 10 | Declaring would delete no special case, so the shape is not declarable (`sdd/policy.md`) | Leaving it as written is today's output | 5097396 |
+| 2 | Spec author | Where to state the rules | New FMT-BREAK-055 for the initializer gap; `where` gap in FMT-BREAK-037 step 1 | Each gap has one owner | Spec structure is internal | 5097396 |
 
 ## Follow-up candidates
 
@@ -41,4 +43,5 @@ Roles: spec author → skeptic → test implementer → implementer → cleaner 
 
 ## Open worklist / next step
 
-- Next: spawn the spec author.
+- Done: spec author (01), change doc `sdd/changes/2026-12/header-wrap-joins.md` Draft. #955 part 2 confirmed shipped (FMT-BREAK-037); part 1 reproduces.
+- Next: skeptic (02), then output-question batch from the change doc before the test implementer.
