@@ -36,4 +36,5 @@
 - Test implementer done (03, reproduced, 47f668b; 45 phase-level tests fail as expected).
 - Spec author 04 done (a7ec336: FMT-PIPE-021 and FMT-STRUCT-026 examples).
 - Implementer 05 done (d0b2763 production, a225bbb handover; all suites green).
-- Next step: cleaner (06).
+- Cleaner 06 done (fac5df5, clean).
+- Next step: spec checker (07).
