@@ -1061,6 +1061,166 @@ public class EndOfLineWhitespaceOwnerTests : FormatterTestsBase
     }
 
     /// <summary>
+    /// Verifies that the switch-case brace phase keeps the spaces behind the last label of a section it gives braces when the
+    /// first statement stands on the label's line in the input, so that the line break in front of it is not in the label's
+    /// trailing trivia
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-CLEAN-010")]
+    public void SwitchCasePhaseKeepsTheSpacesBehindTheLastLabelWhenTheFirstStatementStandsOnItsLine()
+    {
+        const string input = """
+                             class C
+                             {
+                                 void K(int a)
+                                 {
+                                     switch (a)
+                                     {
+                                         case 1:···K(2);
+                                             K(3);
+                                             break;
+                                     }
+                                 }
+                             }
+                             """;
+
+        AssertPhaseLineEndsWith(input, SwitchCasePhaseName, "case 1:", "···");
+    }
+
+    /// <summary>
+    /// Verifies that the switch-case brace phase keeps the spaces behind a comment behind the last label of a section it gives
+    /// braces when the first statement stands on the label's line in the input
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-CLEAN-010")]
+    public void SwitchCasePhaseKeepsTheSpacesBehindACommentBehindTheLastLabelWhenTheFirstStatementStandsOnItsLine()
+    {
+        const string input = """
+                             class C
+                             {
+                                 void K(int a)
+                                 {
+                                     switch (a)
+                                     {
+                                         case 1: /* l */···K(2);
+                                             K(3);
+                                             break;
+                                     }
+                                 }
+                             }
+                             """;
+
+        AssertPhaseLineEndsWith(input, SwitchCasePhaseName, "case 1: /* l */", "···");
+    }
+
+    /// <summary>
+    /// Verifies that the switch-case brace phase keeps the spaces behind the last statement of the block it writes when the
+    /// terminal <c>break</c> stands on that statement's line in the input
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-CLEAN-010")]
+    public void SwitchCasePhaseKeepsTheSpacesBehindTheLastStatementWhenTheTerminalBreakStandsOnItsLine()
+    {
+        const string input = """
+                             class C
+                             {
+                                 void K(int a)
+                                 {
+                                     switch (a)
+                                     {
+                                         case 1:
+                                             K(2);
+                                             K(3);···break;
+                                     }
+                                 }
+                             }
+                             """;
+
+        AssertPhaseLineEndsWith(input, SwitchCasePhaseName, "K(3);", "···");
+    }
+
+    /// <summary>
+    /// Verifies that the switch-case brace phase keeps the spaces behind a comment behind the last statement of the block it
+    /// writes when the terminal <c>break</c> stands on that statement's line in the input
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-CLEAN-010")]
+    public void SwitchCasePhaseKeepsTheSpacesBehindACommentBehindTheLastStatementWhenTheTerminalBreakStandsOnItsLine()
+    {
+        const string input = """
+                             class C
+                             {
+                                 void K(int a)
+                                 {
+                                     switch (a)
+                                     {
+                                         case 1:
+                                             K(2);
+                                             K(3); /* n */···break;
+                                     }
+                                 }
+                             }
+                             """;
+
+        AssertPhaseLineEndsWith(input, SwitchCasePhaseName, "K(3); /* n */", "···");
+    }
+
+    /// <summary>
+    /// Verifies that the switch-case brace phase keeps the spaces behind a <c>return</c> that ends the block it writes when the
+    /// next label stands on the <c>return</c>'s line in the input
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-CLEAN-010")]
+    public void SwitchCasePhaseKeepsTheSpacesBehindAReturnThatEndsTheBlockWhenTheNextLabelStandsOnItsLine()
+    {
+        const string input = """
+                             class C
+                             {
+                                 void K(int a)
+                                 {
+                                     switch (a)
+                                     {
+                                         case 1:
+                                             K(2);
+                                             return;···case 2:
+                                             K(4);
+                                             K(5);
+                                             return;
+                                     }
+                                 }
+                             }
+                             """;
+
+        AssertPhaseLineEndsWith(input, SwitchCasePhaseName, "return;", "···");
+    }
+
+    /// <summary>
+    /// Verifies that the switch-case brace phase keeps the spaces behind the terminal <c>break</c> of a section it gives braces
+    /// when the close brace of the switch stands on the <c>break</c>'s line in the input
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-CLEAN-010")]
+    public void SwitchCasePhaseKeepsTheSpacesBehindTheTerminalBreakWhenTheCloseBraceOfTheSwitchStandsOnItsLine()
+    {
+        const string input = """
+                             class C
+                             {
+                                 void K(int a)
+                                 {
+                                     switch (a)
+                                     {
+                                         case 1:
+                                             K(2);
+                                             K(3);
+                                             break;···}
+                                 }
+                             }
+                             """;
+
+        AssertPhaseLineEndsWith(input, SwitchCasePhaseName, "break;", "···");
+    }
+
+    /// <summary>
     /// Verifies that the final output of a switch whose sections get braces holds no whitespace at the end of a line, behind
     /// every label, statement, comment, and terminal <c>break</c> that the input ended its line with spaces
     /// </summary>
