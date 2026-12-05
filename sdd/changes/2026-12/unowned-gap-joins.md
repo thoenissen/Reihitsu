@@ -4,7 +4,7 @@
 |---|---|
 | Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | FMT-BREAK-041, FMT-BREAK-048, FMT-BREAK-049, FMT-BREAK-050, FMT-BREAK-051, FMT-BREAK-052, FMT-BREAK-053, FMT-BREAK-054, FMT-UNSUP-017, FMT-UNSUP-012, FMT-STRUCT-006, FMT-UNSUP-014, FMT-UNSUP-015, FMT-SPACE-029, FMT-SPACE-002 (rule order), FMT-UNSUP-011 (clarified), FMT-UNSUP-016 (clarified), FMT-BREAK-015 (clarified), FMT-BREAK-031 (clarified), FMT-BREAK-037 (clarified), FMT-BREAK-040 (clarified), FMT-INDENT-013 (clarified), FMT-INDENT-034 (clarified), FMT-STRUCT-012 (clarified), SHARED-BODY-001 (clarified), SHARED-GETONLY-003 (clarified), SHARED-USING-004 (clarified), RH5419-004 (clarified), and FMT-INDENT-035, FMT-SPACE-001, FMT-DOC-003, FMT-PIPE-013, SHARED-BODY-003, and SHARED-USING-009 (examples only) |
+| Affected requirements | FMT-BREAK-041, FMT-BREAK-048, FMT-BREAK-049, FMT-BREAK-050, FMT-BREAK-051, FMT-BREAK-052, FMT-BREAK-053, FMT-BREAK-054, FMT-UNSUP-017, FMT-UNSUP-012, FMT-STRUCT-006, FMT-UNSUP-014, FMT-UNSUP-015, FMT-SPACE-029, FMT-SPACE-030, FMT-SPACE-002 (rule order), FMT-UNSUP-011 (clarified), FMT-UNSUP-016 (clarified), FMT-BREAK-015 (clarified), FMT-BREAK-031 (clarified), FMT-BREAK-037 (clarified), FMT-BREAK-040 (clarified), FMT-INDENT-013 (clarified), FMT-INDENT-034 (clarified), FMT-STRUCT-012 (clarified), SHARED-BODY-001 (clarified), SHARED-GETONLY-003 (clarified), SHARED-USING-004 (clarified), RH5419-004 (clarified), and FMT-INDENT-035, FMT-SPACE-001, FMT-DOC-003, FMT-PIPE-013, SHARED-BODY-003, and SHARED-USING-009 (examples only) |
 | Depends on | [continuation-join.md](../2026-11/continuation-join.md), [join-arrow-alias-equals.md](join-arrow-alias-equals.md) |
 
 ## What
@@ -21,7 +21,7 @@ The line-break phase joins the line breaks of gaps that no requirement owned, ea
 - **A postfix `++` or `--`** joins its operand's line, and a list that spanned several lines only because of it is laid out as the one-line list it becomes, as for a null-forgiving `!` (FMT-BREAK-053).
 - **An array rank specifier** joins the token in front of it wherever the array type stands (FMT-BREAK-054).
 
-The horizontal-spacing phase writes one space in front of a `foreach` statement's `in` behind the `)` of a deconstruction, for the `in` the join brings onto that line and for one the author wrote there without a space (FMT-SPACE-029).
+The horizontal-spacing phase writes one space in front of a `foreach` statement's `in` behind the `)` of a deconstruction, for the `in` the join brings onto that line and for one the author wrote there without a space (FMT-SPACE-029). It also writes one space between a query clause's keyword and each token next to it inside the clause, for a token the join brings next to the keyword and for one the author wrote there without a space, such as an opening parenthesis or a prefix operator behind the keyword, or a closing parenthesis in front of it (FMT-SPACE-030).
 
 A comment — `//`, `/* */`, `///`, or `/** */` — a preprocessor directive, or disabled text in any of these gaps is declared unsupported (FMT-UNSUP-017), also on one line: the formatter leaves a file that holds one unchanged and reports it, with a reason per gap, and every code fix whose formatted node holds one is withheld (SHARED-FIX-010). In front of a statement's `;` only a comment is declared unsupported; a directive or disabled text there stays supported. A comment in front of the `;` of the expression body of a method, a constructor, a finalizer, an operator, or a conversion operator (`int M() => 1 /* c */;`) is declared unsupported as well, because the conversion of such a body into a block creates the `;` of a statement from it; a comment in front of the `;` of a property's, an indexer's, or an accessor's expression body, which the formatter keeps, stays supported. A comment above the statement or behind its line stays supported.
 
@@ -275,6 +275,73 @@ class C
     }
 }
 ```
+
+### A query keyword next to punctuation
+
+```csharp
+using System.Linq;
+
+class C
+{
+    void M(int[] xs, int[] ys, bool[] bs)
+    {
+        var a = from b in bs
+                where
+                    !b
+                select b;
+        var c = from x in xs
+                orderby F(x)
+                    descending
+                select
+                    (x, x);
+        var d = from x in xs
+                join y in ys on F(x)
+                    equals F(y)
+                select
+                    -x;
+        var e = from b in bs where!b select b;
+        var f = from x in xs orderby F(x)descending select(x, x);
+    }
+
+    static int F(int x)
+    {
+        return x;
+    }
+}
+```
+
+Before: unchanged — the input as written.
+
+After:
+
+```csharp
+using System.Linq;
+
+class C
+{
+    void M(int[] xs, int[] ys, bool[] bs)
+    {
+        var a = from b in bs
+                where !b
+                select b;
+        var c = from x in xs
+                orderby F(x) descending
+                select (x, x);
+        var d = from x in xs
+                join y in ys on F(x) equals F(y)
+                select -x;
+        var e = from b in bs where !b select b;
+        var f = from x in xs orderby F(x) descending select (x, x);
+    }
+
+    static int F(int x)
+    {
+        return x;
+    }
+}
+```
+
+Without the space, the join would write `where!b`, `F(x)descending`, `select(x, x)`, `F(x)equals`, and `select-x`, since the minimal separator between a word and punctuation is none (FMT-BREAK-031), and the same clauses written on one line would keep what the author wrote.
 
 ### A relational pattern's value below its operator
 
@@ -1198,7 +1265,9 @@ class C
 
 Before: `Baz(1,⏎i⏎--);`, one argument per line with the `--` below `i`. After: `Baz(1, i--);`.
 
-RH5403 on `foreach (var (c, d)in ps) { M(ps); }` gives the loop with its block on lines of their own and its header as written, `foreach (var (c, d)in ps)`, on `main`; after, the header is `foreach (var (c, d) in ps)` (FMT-SPACE-029). Every other fix whose formatted node holds such a loop header writes the space alike.
+RH5403 on `foreach (var (c, d)in ps) { M(ps); }` gives the loop with its block on lines of their own and its header as written, `foreach (var (c, d)in ps)`, on `main`; after, the header is `foreach (var (c, d) in ps)` (FMT-SPACE-029). Every other fix whose formatted node holds such a loop header writes the space alike. RH5403 on `if (b) { var a = from x in xs select(x, x); }` gives the block on lines of its own with `select(x, x)` as written on `main`; after, it writes `select (x, x)` (FMT-SPACE-030), and every other fix whose formatted node holds a query writes the spaces next to its keywords alike.
+
+RH5419 (expression-style get-only indexers should be single-lined) on an indexer whose explicit interface specifier is split at its `.`, `int I.⏎this[int a,⏎int b] => a;` or `int I⏎.this[int a,⏎int b] => a;`, is reported and its fix withheld on `main`, because the formatted indexer still spans lines; after, the name joins (FMT-BREAK-052) and the fix is offered, writing `int I.this[int a, int b] => a;` (RH5419-004).
 
 Every code fix whose formatted node holds a comment, a directive, or disabled text in one of the new gaps is withheld (SHARED-FIX-010); its diagnostic stays. RH5403 on `do { i--; } while (i > 0) /* c */ ;` and RH5404 on `class C { System. /* c */ String P { get; set; } }` are offered on `main` and give `while (i > 0) /* c */;` and `System. /* c */String P { get; set; }` on lines of their own; after, neither fix is offered. RH3202 (expression-style methods should not be used) on `int M() => 1 /* c */;` gives `return 1 /* c */;` on `main`; after, it is reported and its fix is not offered (SHARED-BODY-001). RH3209 (get-only properties should use an expression body) on `public int B { get { return _value /* d */; } }` gives `public int B => _value /* d */;` on `main`; after, it is reported and its fix is not offered, because the getter as written holds a comment in front of a statement's `;` (SHARED-GETONLY-006); RH3210 does the same for an indexer. A member whose conditional group closes in front of the `;` is reported and fixed as on `main`. The same holds for every other fix that formats through the formatter wherever the node it formats holds the shape.
 
@@ -1241,9 +1310,13 @@ A get-only property or indexer whose getter block returns an expression with a d
 
 15. The `in` of a `foreach` statement behind the `)` of a deconstruction gets one space in front of it: for the join (`foreach (var (a, b)⏎in ps)` becomes `foreach (var (a, b) in ps)`) and for code already on one line (`foreach (var (c, d)in ps)` becomes `foreach (var (c, d) in ps)`), as a new spacing rule (15B). The join alone would have written `(a, b)in`, and keeping it would have left the two forms of the same loop header spaced differently, depending on where the author broke the line.
 
+### The space next to a query clause's keyword (maintainer, this run)
+
+16. A query clause's keyword gets one space on each side of it inside its clause, for a token the join brings next to it and for code already on one line, as a new spacing rule (16A): `where⏎!b` and `where!b` become `where !b`, `orderby F(x)⏎descending` and `orderby F(x)descending` become `orderby F(x) descending`, `select⏎(x, x)` and `select(x, x)` become `select (x, x)`, `on F(x)⏎equals F(y)` becomes `on F(x) equals F(y)`, and `select⏎-x` becomes `select -x`. The join alone would have glued the keyword to a punctuation neighbour, and the same clause written on one line would have kept the author's spacing.
+
 ### Where the requirements live
 
-The gap in front of a `foreach` statement's `in` and the gaps behind `stackalloc` are gaps of FMT-BREAK-041, next to the gap behind the `in` and the gaps behind `new`. Every other family is a requirement of its own, FMT-BREAK-048 to FMT-BREAK-054, one per answer, since each has its own reason and its own boundary in the syntax tree. Their refusals are rows of FMT-UNSUP-017, the requirement of the gaps the line-break phase joins, read from one place with the joins; no FMT-UNSUP requirement is added. The space in front of a `foreach` statement's `in` is a spacing decision, which the horizontal-spacing phase owns for every gap on one line, joined or written so (FMT-BREAK-031, FMT-SPACE-002), so it is a requirement of its own there, FMT-SPACE-029, and not part of the join. FMT-BREAK-015, FMT-BREAK-037, and FMT-BREAK-040 name the new owners of gaps they used to join or to list; FMT-INDENT-013, FMT-INDENT-034, and FMT-UNSUP-016 lose the comment-kept line inside a qualified name, which can no longer occur.
+The gap in front of a `foreach` statement's `in` and the gaps behind `stackalloc` are gaps of FMT-BREAK-041, next to the gap behind the `in` and the gaps behind `new`. Every other family is a requirement of its own, FMT-BREAK-048 to FMT-BREAK-054, one per answer, since each has its own reason and its own boundary in the syntax tree. Their refusals are rows of FMT-UNSUP-017, the requirement of the gaps the line-break phase joins, read from one place with the joins; no FMT-UNSUP requirement is added. The space in front of a `foreach` statement's `in` is a spacing decision, which the horizontal-spacing phase owns for every gap on one line, joined or written so (FMT-BREAK-031, FMT-SPACE-002), so it is a requirement of its own there, FMT-SPACE-029, and not part of the join; the space next to a query clause's keyword is FMT-SPACE-030 for the same reason. FMT-BREAK-015, FMT-BREAK-037, and FMT-BREAK-040 name the new owners of gaps they used to join or to list; FMT-INDENT-013, FMT-INDENT-034, and FMT-UNSUP-016 lose the comment-kept line inside a qualified name, which can no longer occur.
 
 ## Special cases
 

@@ -5,7 +5,7 @@
 | ID prefix | FMT-SPACE |
 | Status | Active |
 | Code owners | `HorizontalSpacingPhase`, `HorizontalSpacingRewriter`, `SpacingPolicy`, `ISpacingRule`, `AttributeListCloseBracketSpacingRule`, `NoSpaceSpacingRule`, `CommaSpacingRule`, `SingleSpaceSpacingRule`, `OperatorSpacingRule`, `ForLoopSemicolonSpacingRule`, `KeywordSpacingRule`, `AttributeTargetColonSpacingRule`, `ArrowSpacingRule`, `ConditionalOperatorSpacingRule`, `NameColonSpacingRule`, `WhenSpacingRule`, `DeclaredNameSpacingRule`, `AccessorListSpacingRule`, `RelationalPatternSpacingRule`, `PrefixKeywordSpacingRule`, `WithSpacingRule`, `LambdaReturnTypeSpacingRule`, `FunctionPointerCallingConventionSpacingRule`, `ForEachInSpacingRule`, `TrailingWhitespaceWriter`, `CommaSpacingUtilities`, `UnaryOperatorSpacingUtilities` |
-| Uses | FMT-BREAK-015, FMT-BREAK-016, FMT-BREAK-017, FMT-BREAK-018, FMT-BREAK-021, FMT-BREAK-024, FMT-BREAK-031, FMT-BREAK-037, FMT-BREAK-041, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-003, FMT-PIPE-004, FMT-PIPE-014, FMT-UNSUP-014, FMT-UNSUP-017, SHARED-BLANK-008 |
+| Uses | FMT-BREAK-015, FMT-BREAK-016, FMT-BREAK-017, FMT-BREAK-018, FMT-BREAK-021, FMT-BREAK-024, FMT-BREAK-031, FMT-BREAK-037, FMT-BREAK-041, FMT-BREAK-048, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-003, FMT-PIPE-004, FMT-PIPE-014, FMT-UNSUP-014, FMT-UNSUP-017, SHARED-BLANK-008 |
 
 This spec covers `HorizontalSpacingPhase`: the whitespace between two adjacent tokens on the same line, as decided by the ordered spacing rules of `SpacingPolicy`, how that decision is applied when a comment sits in the gap, and the gaps the phase leaves alone.
 
@@ -46,7 +46,7 @@ delegate void D()    /// stray
 
 ### FMT-SPACE-002 — Whitespace no rule covers is only collapsed
 
-When no spacing rule applies to a token pair, the formatter MUST replace each run of whitespace between the two tokens by a single space and MUST NOT insert or remove a gap. A run of tabs, or of tabs and spaces, counts as a run and becomes one space. This holds for a gap the line-break phase joined as for one the author wrote on one line: the phase decides a gap by its two tokens, never by whether the gap held a line break before, so a joined pair that no rule covers keeps the separator the join wrote (FMT-BREAK-031). When several rules apply to one pair, the first rule in this order MUST decide: attribute close bracket (FMT-SPACE-003), no-space (FMT-SPACE-004 to FMT-SPACE-007), comma (FMT-SPACE-008), single-space (FMT-SPACE-009), operator (FMT-SPACE-010), for-loop semicolon (FMT-SPACE-011), attribute-target colon (FMT-SPACE-016), keyword (FMT-SPACE-012), arrow (FMT-SPACE-017), conditional operator (FMT-SPACE-018), name colon (FMT-SPACE-019), `when` (FMT-SPACE-020), declared name (FMT-SPACE-021), accessor list (FMT-SPACE-022), relational pattern (FMT-SPACE-023), modifier and prefix keyword (FMT-SPACE-024), `with` (FMT-SPACE-025, FMT-SPACE-028), lambda return type (FMT-SPACE-026), function-pointer calling convention (FMT-SPACE-027), the `in` of a `foreach` statement (FMT-SPACE-029).
+When no spacing rule applies to a token pair, the formatter MUST replace each run of whitespace between the two tokens by a single space and MUST NOT insert or remove a gap. A run of tabs, or of tabs and spaces, counts as a run and becomes one space. This holds for a gap the line-break phase joined as for one the author wrote on one line: the phase decides a gap by its two tokens, never by whether the gap held a line break before, so a joined pair that no rule covers keeps the separator the join wrote (FMT-BREAK-031). When several rules apply to one pair, the first rule in this order MUST decide: attribute close bracket (FMT-SPACE-003), no-space (FMT-SPACE-004 to FMT-SPACE-007), comma (FMT-SPACE-008), single-space (FMT-SPACE-009), operator (FMT-SPACE-010), for-loop semicolon (FMT-SPACE-011), attribute-target colon (FMT-SPACE-016), keyword (FMT-SPACE-012), arrow (FMT-SPACE-017), conditional operator (FMT-SPACE-018), name colon (FMT-SPACE-019), `when` (FMT-SPACE-020), declared name (FMT-SPACE-021), accessor list (FMT-SPACE-022), relational pattern (FMT-SPACE-023), modifier and prefix keyword (FMT-SPACE-024), `with` (FMT-SPACE-025, FMT-SPACE-028), lambda return type (FMT-SPACE-026), function-pointer calling convention (FMT-SPACE-027), the `in` of a `foreach` statement (FMT-SPACE-029), a query clause's keyword (FMT-SPACE-030).
 
 Why: The phase only enforces a spacing it has a rule for. Where it has none — the space after a cast, for instance — both forms are acceptable and the author's choice is kept; only the clearly accidental double space or tab goes. A joined pair is decided like the same pair written on one line, so the output does not depend on where the author broke the line; a rule that applied to joined gaps only would keep that difference. A tab is collapsed even when it is alone, because a tab the phase kept would later be expanded to spaces and collapsed on the next run, and the output would never become stable (FMT-PIPE-004).
 
@@ -1574,6 +1574,120 @@ class C
         foreach (var (a, b) in ps)
         {
         }
+    }
+}
+```
+
+### FMT-SPACE-030 — One space on each side of a query clause's keyword
+
+The formatter MUST put exactly one space between a keyword of a query clause and each token next to it inside the innermost query clause that holds both: the gaps FMT-BREAK-048 joins, written on one line or joined by it. The keywords and their sides are FMT-BREAK-048's: the gap behind `from`, `join`, `let`, `where`, `orderby`, `select`, `group`, and a query continuation's `into`, and the gaps on both sides of `in`, `on`, `equals`, `by`, the `into` of a `join` clause, `ascending`, and `descending`. A keyword counts by the clause it belongs to in the syntax tree, as in FMT-BREAK-048. The conditions, each with both sides:
+
+- **Whatever the neighbour.** The rule holds whether the token next to the keyword is a word — an identifier, a keyword, or a literal such as `1` — or punctuation: in front of the operand behind the keyword, an opening parenthesis (`select (x, x)`, `group x by (x, x)`, `from (int, int) t`), a prefix operator (`where !b`, `select -x`), or the start of a string or character literal; behind the operand in front of the keyword, a closing parenthesis, bracket, or brace (`on F(x) equals F(y)`, `orderby F(x) descending`, `on new { x } equals new { x = y }`) or the end of a literal. A word neighbour has the space anyway, so for it the rule only collapses a longer run to one space, as FMT-SPACE-002 did.
+- **Written on one line or joined.** The space is written for a gap the author wrote on one line (`where!b` becomes `where !b`) and for one FMT-BREAK-048 joined (`where⏎!b` becomes `where !b`) alike.
+- **An earlier rule first.** Where a rule earlier in FMT-SPACE-002's order decides a pair, it decides: a comma behind `ascending` or `descending` gets no space in front of it (FMT-SPACE-004, `descending, -x`), and the space behind the `in` of a `from` or `join` clause is FMT-SPACE-024's, which is the same one space.
+- **The clause's own keyword.** The `in` of a `foreach` statement (FMT-SPACE-029, FMT-SPACE-024), of a parameter modifier, and of a type parameter's variance is no keyword of a query clause; in a query nested inside a clause's expression, the nested query's clauses are the innermost ones.
+
+The gaps never hold a comment, a directive, or disabled text: the formatter refuses an input that holds one there (FMT-UNSUP-017).
+
+Why: A query keyword is a word that frames its clause, and the operand next to it is read as the clause's: `where!b`, `select(x, x)`, and `F(x)descending` glue the keyword to the operand, and `select(x, x)` reads like a call of a method named `select`. A word neighbour needs the space anyway; punctuation does not, so a join left the gap empty (FMT-BREAK-031) and a gap written on one line kept what the author wrote. The maintainer chose to write the space in both cases, so that the output does not depend on whether the author broke the line next to the keyword, as for the `in` of a `foreach` statement (FMT-SPACE-029).
+
+Example:
+
+```csharp
+using System.Linq;
+
+class C
+{
+    void M(int[] xs, int[] ys, bool[] bs)
+    {
+        var a = from b in bs where!b select b;
+        var c = from x in xs orderby F(x)descending , -x select(x, x);
+        var d = from x in xs join y in ys on F(x)equals F(y) select-x;
+        var e = from x in xs group x  by(x, x);
+        var g = from(int, int) t in new[] { (1, 2) } select t;
+    }
+
+    static int F(int x)
+    {
+        return x;
+    }
+}
+```
+
+```csharp
+using System.Linq;
+
+class C
+{
+    void M(int[] xs, int[] ys, bool[] bs)
+    {
+        var a = from b in bs where !b select b;
+        var c = from x in xs orderby F(x) descending, -x select (x, x);
+        var d = from x in xs join y in ys on F(x) equals F(y) select -x;
+        var e = from x in xs group x by (x, x);
+        var g = from (int, int) t in new[] { (1, 2) } select t;
+    }
+
+    static int F(int x)
+    {
+        return x;
+    }
+}
+```
+
+Example — the tokens a join brings next to a keyword get the space too:
+
+```csharp
+using System.Linq;
+
+class C
+{
+    void M(int[] xs, int[] ys, bool[] bs)
+    {
+        var a = from b in bs
+                where
+                    !b
+                select b;
+        var c = from x in xs
+                orderby F(x)
+                    descending
+                select
+                    (x, x);
+        var d = from x in xs
+                join y in ys on F(x)
+                    equals F(y)
+                select
+                    -x;
+    }
+
+    static int F(int x)
+    {
+        return x;
+    }
+}
+```
+
+```csharp
+using System.Linq;
+
+class C
+{
+    void M(int[] xs, int[] ys, bool[] bs)
+    {
+        var a = from b in bs
+                where !b
+                select b;
+        var c = from x in xs
+                orderby F(x) descending
+                select (x, x);
+        var d = from x in xs
+                join y in ys on F(x) equals F(y)
+                select -x;
+    }
+
+    static int F(int x)
+    {
+        return x;
     }
 }
 ```
