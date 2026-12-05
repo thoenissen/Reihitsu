@@ -1580,16 +1580,17 @@ class C
 
 ### FMT-SPACE-030 — One space on each side of a query clause's keyword
 
-The formatter MUST put exactly one space between a keyword of a query clause and each token next to it inside the innermost query clause that holds both: the gaps FMT-BREAK-048 joins, written on one line or joined by it. The keywords and their sides are FMT-BREAK-048's: the gap behind `from`, `join`, `let`, `where`, `orderby`, `select`, `group`, and a query continuation's `into`, and the gaps on both sides of `in`, `on`, `equals`, `by`, the `into` of a `join` clause, `ascending`, and `descending`. A keyword counts by the clause it belongs to in the syntax tree, as in FMT-BREAK-048. The conditions, each with both sides:
+The formatter MUST put exactly one space between a keyword of a query clause and each token next to it inside the innermost query clause that holds both: the gaps FMT-BREAK-048 joins, written on one line or joined by it. It MUST also put exactly one space between the keyword that starts a query clause or a query continuation and the token in front of it, which is the last token of the clause in front: a gap between two clauses. The keywords and their sides inside a clause are FMT-BREAK-048's: the gap behind `from`, `join`, `let`, `where`, `orderby`, `select`, `group`, and a query continuation's `into`, and the gaps on both sides of `in`, `on`, `equals`, `by`, the `into` of a `join` clause, `ascending`, and `descending`. The keyword that starts a clause is the `from` of every `from` clause but the query's first, and the `join`, `let`, `where`, `orderby`, `select`, or `group` of its clause; the keyword that starts a query continuation is its `into`. A keyword counts by the clause it belongs to in the syntax tree, as in FMT-BREAK-048. The conditions, each with both sides:
 
-- **Whatever the neighbour.** The rule holds whether the token next to the keyword is a word — an identifier, a keyword, or a literal such as `1` — or punctuation: in front of the operand behind the keyword, an opening parenthesis (`select (x, x)`, `group x by (x, x)`, `from (int, int) t`), a prefix operator (`where !b`, `select -x`), or the start of a string or character literal; behind the operand in front of the keyword, a closing parenthesis, bracket, or brace (`on F(x) equals F(y)`, `orderby F(x) descending`, `on new { x } equals new { x = y }`) or the end of a literal. A word neighbour has the space anyway, so for it the rule only collapses a longer run to one space, as FMT-SPACE-002 did.
-- **Written on one line or joined.** The space is written for a gap the author wrote on one line (`where!b` becomes `where !b`) and for one FMT-BREAK-048 joined (`where⏎!b` becomes `where !b`) alike.
-- **An earlier rule first.** Where a rule earlier in FMT-SPACE-002's order decides a pair, it decides: a comma behind `ascending` or `descending` gets no space in front of it (FMT-SPACE-004, `descending, -x`), and the space behind the `in` of a `from` or `join` clause is FMT-SPACE-024's, which is the same one space.
-- **The clause's own keyword.** The `in` of a `foreach` statement (FMT-SPACE-029, FMT-SPACE-024), of a parameter modifier, and of a type parameter's variance is no keyword of a query clause; in a query nested inside a clause's expression, the nested query's clauses are the innermost ones.
+- **Inside a clause or between two clauses, not in front of the query.** A gap between two clauses gets the space as a gap inside one does: `where (x > 0) select x`, `select F(x) into z select z`, `let n = F(x) where n > 0`, `from y in new[] { x } from z in ys`. The gap in front of a query's first `from` lies in front of the query, not between two of its clauses, and is not this rule's: the token in front of it belongs to the construct around the query, and the gap keeps what an earlier rule decides or, where none does, what the author wrote, collapsed (FMT-SPACE-002). `(from` stays tight (FMT-SPACE-004), `= from` and `=> from` keep their one space (FMT-SPACE-010, FMT-SPACE-017), and `new[] {from x in xs select x }` and `$"{from x in xs select x}"` keep the brace as written. A query nested behind a keyword of an outer clause (`from x in from y in ys select y`, `select (from y in ys select y)`) stands in a gap inside that outer clause, which this rule decides as any other.
+- **Whatever the neighbour.** The rule holds whether the token next to the keyword is a word — an identifier, a keyword, or a literal such as `1` — or punctuation: in front of the operand behind the keyword, an opening parenthesis (`select (x, x)`, `group x by (x, x)`, `from (int, int) t`), a prefix operator (`where !b`, `select -x`), or the start of a string or character literal; behind the operand in front of the keyword, and behind the clause in front of a clause's keyword, a closing parenthesis, bracket, or brace (`on F(x) equals F(y)`, `orderby F(x) descending`, `on new { x } equals new { x = y }`, `where bs[0] select x`), the end of a literal (`where s == "a" select s`), or a postfix operator (`let n = arr[0]++ where n > 0`, `select s! into t`). A word neighbour has the space anyway, so for it the rule only collapses a longer run to one space, as FMT-SPACE-002 did.
+- **Written on one line or joined.** The space is written for a gap the author wrote on one line (`where!b` becomes `where !b`) and for one FMT-BREAK-048 joined (`where⏎!b` becomes `where !b`) alike. A gap between two clauses is never joined (FMT-BREAK-048, *Inside one clause*): when it holds a line break, the clause behind it starts its line and the phase leaves the gap unchanged (FMT-SPACE-001); written on one line, it gets the space.
+- **An earlier rule first.** Where a rule earlier in FMT-SPACE-002's order decides a pair, it decides: a comma behind `ascending` or `descending` gets no space in front of it (FMT-SPACE-004, `descending, -x`), and the space behind the `in` of a `from` or `join` clause is FMT-SPACE-024's, which is the same one space. No earlier rule decides a gap between two clauses: FMT-SPACE-007 decides only the gap between a postfix operator and its operand, not the gap behind the operator, and FMT-SPACE-009 only the gap in front of a brace.
+- **The clause's own keyword.** The `in` of a `foreach` statement (FMT-SPACE-029, FMT-SPACE-024), of a parameter modifier, and of a type parameter's variance is no keyword of a query clause; in a query nested inside a clause's expression, the nested query's clauses are the innermost ones, so the gaps between them are the nested query's, and the gap in front of its first `from` is in front of a query: in `where (from y in ys select y).Any()select x`, the outer `select` gets the space, while `(from` stays tight.
 
-The gaps never hold a comment, a directive, or disabled text: the formatter refuses an input that holds one there (FMT-UNSUP-017).
+The gaps inside a clause never hold a comment, a directive, or disabled text: the formatter refuses an input that holds one there (FMT-UNSUP-017). A gap between two clauses may hold a comment, which stays supported (FMT-UNSUP-017, *These gaps only*): the space is written between the comment and the keyword, as for every rule (FMT-SPACE-013, FMT-SPACE-014), and the whitespace in front of the comment is only collapsed, so `where (x > 0)/*c*/select x` becomes `where (x > 0)/*c*/ select x`.
 
-Why: A query keyword is a word that frames its clause, and the operand next to it is read as the clause's: `where!b`, `select(x, x)`, and `F(x)descending` glue the keyword to the operand, and `select(x, x)` reads like a call of a method named `select`. A word neighbour needs the space anyway; punctuation does not, so a join left the gap empty (FMT-BREAK-031) and a gap written on one line kept what the author wrote. The maintainer chose to write the space in both cases, so that the output does not depend on whether the author broke the line next to the keyword, as for the `in` of a `foreach` statement (FMT-SPACE-029).
+Why: A query keyword is a word that frames its clause, and the operand next to it is read as the clause's: `where!b`, `select(x, x)`, and `F(x)descending` glue the keyword to the operand, and `select(x, x)` reads like a call of a method named `select`. The keyword that starts a clause frames it from the front in the same way, and `where (x > 0)select x` glues it to the clause in front, so the maintainer chose to space the gap between two clauses as a gap inside one. A word neighbour needs the space anyway; punctuation does not, so a join left the gap empty (FMT-BREAK-031) and a gap written on one line kept what the author wrote. The maintainer chose to write the space in both cases, so that the output does not depend on whether the author broke the line next to the keyword, as for the `in` of a `foreach` statement (FMT-SPACE-029). The token in front of a query's first `from` belongs to the construct the query stands in — a parenthesis, an operator, an initializer's or an interpolation's brace — whose spacing other requirements decide or leave to the author; the inside of initializer braces is a non-goal of this spec.
 
 Example:
 
@@ -1683,6 +1684,58 @@ class C
         var d = from x in xs
                 join y in ys on F(x) equals F(y)
                 select -x;
+    }
+
+    static int F(int x)
+    {
+        return x;
+    }
+}
+```
+
+Example — a gap between two clauses gets the space too; on the other side, the token in front of a query's first `from` keeps its gap:
+
+```csharp
+using System.Linq;
+
+class C
+{
+    void M(int[] xs, int[] ys, bool[] bs)
+    {
+        var i = from x in xs where (x > 0)select x;
+        var j = from x in xs select F(x)into z select z;
+        var l = from x in xs let n = F(x)where n > 0 select n;
+        var v = from x in xs where bs[0]select x;
+        var w = from x in xs.ToArray()join y in ys on x equals y select x;
+        var m = from x in xs from y in new[] { x }from z in ys select z;
+        var k = (from x in xs select x).ToArray();
+        var u = new[] {from x in xs select x };
+        var s = $"{from x in xs select x}";
+    }
+
+    static int F(int x)
+    {
+        return x;
+    }
+}
+```
+
+```csharp
+using System.Linq;
+
+class C
+{
+    void M(int[] xs, int[] ys, bool[] bs)
+    {
+        var i = from x in xs where (x > 0) select x;
+        var j = from x in xs select F(x) into z select z;
+        var l = from x in xs let n = F(x) where n > 0 select n;
+        var v = from x in xs where bs[0] select x;
+        var w = from x in xs.ToArray() join y in ys on x equals y select x;
+        var m = from x in xs from y in new[] { x } from z in ys select z;
+        var k = (from x in xs select x).ToArray();
+        var u = new[] {from x in xs select x };
+        var s = $"{from x in xs select x}";
     }
 
     static int F(int x)

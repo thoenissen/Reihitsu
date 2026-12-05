@@ -21,7 +21,7 @@ The line-break phase joins the line breaks of gaps that no requirement owned, ea
 - **A postfix `++` or `--`** joins its operand's line, and a list that spanned several lines only because of it is laid out as the one-line list it becomes, as for a null-forgiving `!` (FMT-BREAK-053).
 - **An array rank specifier** joins the token in front of it wherever the array type stands (FMT-BREAK-054).
 
-The horizontal-spacing phase writes one space in front of a `foreach` statement's `in` behind the `)` of a deconstruction, for the `in` the join brings onto that line and for one the author wrote there without a space (FMT-SPACE-029). It also writes one space between a query clause's keyword and each token next to it inside the clause, for a token the join brings next to the keyword and for one the author wrote there without a space, such as an opening parenthesis or a prefix operator behind the keyword, or a closing parenthesis in front of it (FMT-SPACE-030).
+The horizontal-spacing phase writes one space in front of a `foreach` statement's `in` behind the `)` of a deconstruction, for the `in` the join brings onto that line and for one the author wrote there without a space (FMT-SPACE-029). It also writes one space between a query clause's keyword and each token next to it inside the clause, for a token the join brings next to the keyword and for one the author wrote there without a space, such as an opening parenthesis or a prefix operator behind the keyword, or a closing parenthesis in front of it, and between the keyword that starts a clause or a query continuation and the last token of the clause in front, such as `where (x > 0) select x`; the token in front of a query's first `from` keeps its gap (FMT-SPACE-030).
 
 A comment — `//`, `/* */`, `///`, or `/** */` — a preprocessor directive, or disabled text in any of these gaps is declared unsupported (FMT-UNSUP-017), also on one line: the formatter leaves a file that holds one unchanged and reports it, with a reason per gap, and every code fix whose formatted node holds one is withheld (SHARED-FIX-010). In front of a statement's `;` only a comment is declared unsupported; a directive or disabled text there stays supported. A comment in front of the `;` of the expression body of a method, a constructor, a finalizer, an operator, or a conversion operator (`int M() => 1 /* c */;`) is declared unsupported as well, because the conversion of such a body into a block creates the `;` of a statement from it; a comment in front of the `;` of a property's, an indexer's, or an accessor's expression body, which the formatter keeps, stays supported. A comment above the statement or behind its line stays supported.
 
@@ -342,6 +342,66 @@ class C
 ```
 
 Without the space, the join would write `where!b`, `F(x)descending`, `select(x, x)`, `F(x)equals`, and `select-x`, since the minimal separator between a word and punctuation is none (FMT-BREAK-031), and the same clauses written on one line would keep what the author wrote.
+
+### A query clause behind punctuation
+
+```csharp
+using System.Linq;
+
+class C
+{
+    void M(int[] xs, int[] ys, bool[] bs)
+    {
+        var i = from x in xs where (x > 0)select x;
+        var j = from x in xs select F(x)into z select z;
+        var l = from x in xs let n = F(x)where n > 0 select n;
+        var v = from x in xs where bs[0]select x;
+        var w = from x in xs.ToArray()join y in ys on x equals y select x;
+        var m = from x in xs from y in new[] { x }from z in ys select z;
+        var g = from x in xs where (x > 0)/*c*/select x;
+        var k = (from x in xs select x).ToArray();
+        var u = new[] {from x in xs select x };
+        var s = $"{from x in xs select x}";
+    }
+
+    static int F(int x)
+    {
+        return x;
+    }
+}
+```
+
+Before: unchanged — the input as written.
+
+After:
+
+```csharp
+using System.Linq;
+
+class C
+{
+    void M(int[] xs, int[] ys, bool[] bs)
+    {
+        var i = from x in xs where (x > 0) select x;
+        var j = from x in xs select F(x) into z select z;
+        var l = from x in xs let n = F(x) where n > 0 select n;
+        var v = from x in xs where bs[0] select x;
+        var w = from x in xs.ToArray() join y in ys on x equals y select x;
+        var m = from x in xs from y in new[] { x } from z in ys select z;
+        var g = from x in xs where (x > 0)/*c*/ select x;
+        var k = (from x in xs select x).ToArray();
+        var u = new[] {from x in xs select x };
+        var s = $"{from x in xs select x}";
+    }
+
+    static int F(int x)
+    {
+        return x;
+    }
+}
+```
+
+The keyword that starts a clause or a query continuation gets one space in front of it, also behind a comment, which stays where it was. The gap in front of a query's first `from` is the construct's around the query and keeps what it had: `(from`, `{from` inside an initializer's braces, and `{from` inside an interpolation hole.
 
 ### A relational pattern's value below its operator
 
@@ -1265,7 +1325,7 @@ class C
 
 Before: `Baz(1,⏎i⏎--);`, one argument per line with the `--` below `i`. After: `Baz(1, i--);`.
 
-RH5403 on `foreach (var (c, d)in ps) { M(ps); }` gives the loop with its block on lines of their own and its header as written, `foreach (var (c, d)in ps)`, on `main`; after, the header is `foreach (var (c, d) in ps)` (FMT-SPACE-029). Every other fix whose formatted node holds such a loop header writes the space alike. RH5403 on `if (b) { var a = from x in xs select(x, x); }` gives the block on lines of its own with `select(x, x)` as written on `main`; after, it writes `select (x, x)` (FMT-SPACE-030), and every other fix whose formatted node holds a query writes the spaces next to its keywords alike.
+RH5403 on `foreach (var (c, d)in ps) { M(ps); }` gives the loop with its block on lines of their own and its header as written, `foreach (var (c, d)in ps)`, on `main`; after, the header is `foreach (var (c, d) in ps)` (FMT-SPACE-029). Every other fix whose formatted node holds such a loop header writes the space alike. RH5403 on `if (b) { var a = from x in xs select(x, x); }` gives the block on lines of its own with `select(x, x)` as written on `main`; after, it writes `select (x, x)` (FMT-SPACE-030), and every other fix whose formatted node holds a query writes the spaces next to its keywords alike. The same fix on `if (b) { var a = from x in xs where (x > 0)select x; }` keeps `(x > 0)select x` on `main`; after, it writes `(x > 0) select x`.
 
 RH5419 (expression-style get-only indexers should be single-lined) on an indexer whose explicit interface specifier is split at its `.`, `int I.⏎this[int a,⏎int b] => a;` or `int I⏎.this[int a,⏎int b] => a;`, is reported and its fix withheld on `main`, because the formatted indexer still spans lines; after, the name joins (FMT-BREAK-052) and the fix is offered, writing `int I.this[int a, int b] => a;` (RH5419-004).
 
@@ -1314,6 +1374,10 @@ A get-only property or indexer whose getter block returns an expression with a d
 
 16. A query clause's keyword gets one space on each side of it inside its clause, for a token the join brings next to it and for code already on one line, as a new spacing rule (16A): `where⏎!b` and `where!b` become `where !b`, `orderby F(x)⏎descending` and `orderby F(x)descending` become `orderby F(x) descending`, `select⏎(x, x)` and `select(x, x)` become `select (x, x)`, `on F(x)⏎equals F(y)` becomes `on F(x) equals F(y)`, and `select⏎-x` becomes `select -x`. The join alone would have glued the keyword to a punctuation neighbour, and the same clause written on one line would have kept the author's spacing.
 
+### A query keyword at a clause boundary (maintainer, this run)
+
+17. The keyword that starts a query clause or a query continuation also gets one space in front of it, behind the last token of the clause in front (17B): `where (x > 0)select x` becomes `where (x > 0) select x`, `select F(x)into z` becomes `select F(x) into z`, `let n = F(x)where` becomes `let n = F(x) where`, and `where bs[0]select x` becomes `where bs[0] select x`. The token in front of a query's first `from` keeps its gap as on `main`: `new[] {from x in xs select x }` and `$"{from x in xs select x}"` are unchanged, and `(from` stays tight. Answer 16 covered only the gaps inside a clause; a keyword glued to the clause in front reads the same way, while the gap in front of the first `from` belongs to the construct around the query. A comment in a gap between two clauses stays supported, and the space is written between it and the keyword, as every spacing rule's decision is (FMT-SPACE-013): `where (x > 0)/*c*/select x` becomes `where (x > 0)/*c*/ select x` (decided on the role's recommendation under the maintainer's standing instruction in this run).
+
 ### Where the requirements live
 
 The gap in front of a `foreach` statement's `in` and the gaps behind `stackalloc` are gaps of FMT-BREAK-041, next to the gap behind the `in` and the gaps behind `new`. Every other family is a requirement of its own, FMT-BREAK-048 to FMT-BREAK-054, one per answer, since each has its own reason and its own boundary in the syntax tree. Their refusals are rows of FMT-UNSUP-017, the requirement of the gaps the line-break phase joins, read from one place with the joins; no FMT-UNSUP requirement is added. The space in front of a `foreach` statement's `in` is a spacing decision, which the horizontal-spacing phase owns for every gap on one line, joined or written so (FMT-BREAK-031, FMT-SPACE-002), so it is a requirement of its own there, FMT-SPACE-029, and not part of the join; the space next to a query clause's keyword is FMT-SPACE-030 for the same reason. FMT-BREAK-015, FMT-BREAK-037, and FMT-BREAK-040 name the new owners of gaps they used to join or to list; FMT-INDENT-013, FMT-INDENT-034, and FMT-UNSUP-016 lose the comment-kept line inside a qualified name, which can no longer occur.
@@ -1348,6 +1412,8 @@ The declaration is measured against the run's plan without it: the joins of FMT-
 - **Keep an expression body whose `;` follows a comment** (FMT-STRUCT-007, option B of question 10) — rejected by the maintainer: a guard in the conversion and in the analyzer rules' predicate for a rare input.
 - **Refuse a directive or disabled text in front of a statement's `;` as well** (option A of question 12) — rejected by the maintainer: it refuses the conditional tail of a statement, which people write, to save one call in one join.
 - **Refuse a comment in front of the `;` of every expression body, properties, indexers, and accessors included** (option A of question 13) — rejected by the maintainer: these bodies are kept, so the refusal deletes nothing.
+- **Space a query keyword only inside its clause** (option A of question 17) — rejected by the maintainer: `where (x > 0)select x` glues the keyword as `select(x, x)` did.
+- **Space every side of every query keyword, the gap in front of a query's first `from` included** (option C of question 17) — rejected by the maintainer: that gap belongs to the construct around the query, and `$"{ from x in xs select x}"` would be spaced on one side of the query only.
 - **Join only the query gaps answer 2's list named** (option B of question 11) — rejected by the maintainer: `let⏎n`, `equals b⏎into g`, and `descending⏎, -n` share the cause.
 - **All new gaps in FMT-BREAK-041** — not chosen: the requirement's list would mix families with different reasons, and its title already names eleven.
 - **One change doc per issue** — not chosen: the four issues share one cause, a line break in a gap no requirement owned, and one declaration.
