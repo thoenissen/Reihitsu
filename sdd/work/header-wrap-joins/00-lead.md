@@ -40,7 +40,7 @@ Roles: spec author → skeptic → test implementer → implementer → cleaner 
 | 5 | Skeptic | #1639 goal "Blocked by #1631" | Dropped as met (#1631 closed) | Already satisfied | Nothing changes | |
 | 6 | Skeptic | #955 part 2 (`where T :⏎class`) | Already met by FMT-BREAK-037; add one test of the issue's exact input so Closes #955 rests on it | Only a cousin input is pinned today | Output unchanged | |
 | 7 | Skeptic | New-rule candidates (initializer layout, constraint-clause inner layout) | Not filed | No report asks for them; the formatter owns these layouts (P11); a new rule is the maintainer's call and nothing here needs it | Nothing changes | |
-| 8 | Implementer | Disputed test `VerbatimTypeParameterAndAllowsRefStructConstraintJoinTheWhereLine` expects `where @V`, spec gives `where@V` | Test is wrong: expect `where@V : IDisposable`; route to a fresh test implementer. Spacing after a constraint clause's `where` becomes a follow-up candidate | Unchanged FMT-BREAK-031 + FMT-SPACE-002 decide the output (no space when the pair reads back; one-line `where@V` stays as written on `main`) | Unchanged requirements decide it; verbatim type parameter is a rare input | |
+| 8 | Implementer | Disputed test `VerbatimTypeParameterAndAllowsRefStructConstraintJoinTheWhereLine` expects `where @V`, spec gives `where@V` | Test is wrong: expect `where@V : IDisposable`; route to a fresh test implementer (also tagged FMT-BREAK-031, FMT-SPACE-002 — kept). Spacing after a constraint clause's `where` becomes a follow-up candidate | Unchanged FMT-BREAK-031 + FMT-SPACE-002 decide the output (no space when the pair reads back; one-line `where@V` stays as written on `main`) | Unchanged requirements decide it; verbatim type parameter is a rare input | 3f21528 |
 
 ## Follow-up candidates
 
@@ -59,4 +59,5 @@ Roles: spec author → skeptic → test implementer → implementer → cleaner 
 - Done: spec author follow-up (03): answers in change doc, Status Accepted, 20dd389.
 - Done: test implementer (04): tests b8d51ae, 39 fail for the missing joins, 25 pass.
 - Done: implementer (05): 187848e; all pass except the disputed verbatim test (decision 8).
-- Next: fresh test implementer (06) to fix that one expectation, then cleaner.
+- Done: test implementer (06): 3f21528.
+- Next: cleaner (07).
