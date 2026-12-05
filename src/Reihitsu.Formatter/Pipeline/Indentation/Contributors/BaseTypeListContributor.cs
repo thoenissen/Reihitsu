@@ -8,8 +8,8 @@ namespace Reihitsu.Formatter.Pipeline.Indentation.Contributors;
 
 /// <summary>
 /// Aligns the later base types of a base list to the column of the first base type (FMT-INDENT-016), and every line that
-/// starts inside a base type at a token other than its first token with that first token, whatever the number of types,
-/// an enum's underlying type included (FMT-INDENT-013)
+/// starts inside a base type at a token other than its first token with that first token, whatever the number of types
+/// (FMT-INDENT-013)
 /// </summary>
 internal sealed class BaseTypeListContributor : ILayoutContributor
 {
