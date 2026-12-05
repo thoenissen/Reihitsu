@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | FMT-BREAK-041, FMT-BREAK-048, FMT-BREAK-049, FMT-BREAK-050, FMT-BREAK-051, FMT-BREAK-052, FMT-BREAK-053, FMT-BREAK-054, FMT-UNSUP-017, FMT-UNSUP-012, FMT-UNSUP-016 (clarified), FMT-BREAK-015 (clarified), FMT-BREAK-031 (clarified), FMT-BREAK-037 (clarified), FMT-BREAK-040 (clarified), FMT-INDENT-013 (clarified), FMT-INDENT-034 (clarified), FMT-STRUCT-006, FMT-STRUCT-007, SHARED-BODY-001 (clarified), FMT-INDENT-035, FMT-STRUCT-024, FMT-SPACE-001, and FMT-DOC-003 (examples only) |
+| Affected requirements | FMT-BREAK-041, FMT-BREAK-048, FMT-BREAK-049, FMT-BREAK-050, FMT-BREAK-051, FMT-BREAK-052, FMT-BREAK-053, FMT-BREAK-054, FMT-UNSUP-017, FMT-UNSUP-012, FMT-STRUCT-006, FMT-UNSUP-014, FMT-UNSUP-015, FMT-UNSUP-016 (clarified), FMT-BREAK-015 (clarified), FMT-BREAK-031 (clarified), FMT-BREAK-037 (clarified), FMT-BREAK-040 (clarified), FMT-INDENT-013 (clarified), FMT-INDENT-034 (clarified), SHARED-BODY-001 (clarified), FMT-INDENT-035, FMT-SPACE-001, and FMT-DOC-003 (examples only) |
 | Depends on | [continuation-join.md](../2026-11/continuation-join.md), [join-arrow-alias-equals.md](join-arrow-alias-equals.md) |
 
 ## What
@@ -16,12 +16,12 @@ The line-break phase joins the line breaks of gaps that no requirement owned, ea
 - **A query clause's keywords** join the tokens next to them inside the clause: behind `from`, `join`, `let`, `where`, `orderby`, `select`, `group`, and `into`, and on both sides of `in`, `on`, `equals`, `by`, `ascending`, and `descending` (FMT-BREAK-048). A wrap inside a clause's expression and a line break between two clauses stay.
 - **A relational pattern's value** joins its `<`, `<=`, `>`, or `>=`, wherever the pattern stands (FMT-BREAK-049).
 - **A prefix operator's operand** joins the operator, for `+`, `-`, `!`, `~`, `++`, `--`, `^`, `&`, and `*`, wherever the expression stands (FMT-BREAK-050); inside a list element it was already joined.
-- **A statement's `;`** joins the line of the code in front of it, for every statement that ends in a `;` of its own (FMT-BREAK-051). An empty statement keeps its line, and the `;` of a `for` header is not a statement's.
+- **A statement's `;`** joins the line of the code in front of it, for every statement that ends in a `;` of its own (FMT-BREAK-051). An empty statement keeps its line, and the `;` of a `for` header is not a statement's. A `;` behind a conditional group or a `#pragma` pair that closes in front of it keeps its line below the group, as before.
 - **A name split at its `.` or `::`** is joined on both sides of the separator — a qualified name, an alias-qualified name, and an explicit interface specifier — wherever the name stands (FMT-BREAK-052). Inside a constraint, an attribute's name, and a list element it was already joined.
 - **A postfix `++` or `--`** joins its operand's line, and a list that spanned several lines only because of it is laid out as the one-line list it becomes, as for a null-forgiving `!` (FMT-BREAK-053).
 - **An array rank specifier** joins the token in front of it wherever the array type stands (FMT-BREAK-054).
 
-A comment — `//`, `/* */`, `///`, or `/** */` — a preprocessor directive, or disabled text in any of these gaps is declared unsupported (FMT-UNSUP-017), also on one line: the formatter leaves a file that holds one unchanged and reports it, with a reason per gap, and every code fix whose formatted node holds one is withheld (SHARED-FIX-010). So is one in front of the `;` of an expression body (`int M() => 1 /* c */;`), from which the conversion of an expression body into a block creates the `;` of a statement. A comment above the statement or behind its line stays supported.
+A comment — `//`, `/* */`, `///`, or `/** */` — a preprocessor directive, or disabled text in any of these gaps is declared unsupported (FMT-UNSUP-017), also on one line: the formatter leaves a file that holds one unchanged and reports it, with a reason per gap, and every code fix whose formatted node holds one is withheld (SHARED-FIX-010). In front of a statement's `;` only a comment is declared unsupported; a directive or disabled text there stays supported. A comment in front of the `;` of the expression body of a method, a constructor, a finalizer, an operator, or a conversion operator (`int M() => 1 /* c */;`) is declared unsupported as well, because the conversion of such a body into a block creates the `;` of a statement from it; a comment in front of the `;` of a property's, an indexer's, or an accessor's expression body, which the formatter keeps, stays supported. A comment above the statement or behind its line stays supported.
 
 ## Why
 
@@ -490,6 +490,56 @@ class C
 }
 ```
 
+A `;` behind a conditional group that closes in front of it keeps its line below the `#endif`, before and after alike; the input below:
+
+```csharp
+using System.Text;
+
+class C
+{
+    void M(StringBuilder b)
+    {
+        b
+            .Append(1)
+#if DEBUG
+            .Append(2)
+#endif
+            ;
+
+        var s = new StringBuilder()
+            .Append(1)
+#if DEBUG
+            .Append(2)
+#endif
+            ;
+    }
+}
+```
+
+is formatted to this, before and after alike:
+
+```csharp
+using System.Text;
+
+class C
+{
+    void M(StringBuilder b)
+    {
+        b.Append(1)
+#if DEBUG
+            .Append(2)
+#endif
+            ;
+
+        var s = new StringBuilder().Append(1)
+#if DEBUG
+            .Append(2)
+#endif
+            ;
+    }
+}
+```
+
 ### A name split at its `.` or `::`
 
 ```csharp
@@ -721,7 +771,7 @@ class C
 
 ### A comment, a directive, or disabled text in one of the new gaps
 
-Every *After* below that says "refused" means: the file is unchanged, and the CLI reports `error: <file>(<line>,<column>): unsupported syntax: <reason>. The file was left unchanged.` with the position of the first comment, directive, or disabled text in such a gap, and exits with code 2. The reason names the gap:
+Every *After* below that says "refused" means: the file is unchanged, and the CLI reports `error: <file>(<line>,<column>): unsupported syntax: <reason>. The file was left unchanged.` with the position of the first comment, directive, or disabled text in such a gap, and exits with code 2. In the two gaps in front of a `;` only a comment refuses the file. The reason names the gap:
 
 | Gap | Reason |
 |---|---|
@@ -731,8 +781,8 @@ Every *After* below that says "refused" means: the file is unchanged, and the CL
 | Behind a relational pattern's operator | `a comment or directive between a relational pattern's operator and its value` |
 | Behind a prefix operator | `a comment or directive between a prefix operator and its operand` |
 | In front of a postfix `++` or `--` | `a comment or directive in front of a postfix ++ or --` |
-| In front of a statement's `;` | `a comment or directive in front of the ; of a statement` |
-| In front of an expression body's `;` | `a comment or directive in front of the ; of an expression body` |
+| In front of a statement's `;` (a comment only) | `a comment in front of the ; of a statement` |
+| In front of the `;` of the expression body of a method, a constructor, a finalizer, an operator, or a conversion operator (a comment only) | `a comment in front of the ; of the expression body of a method, a constructor, a finalizer, or an operator` |
 | Next to the `.` or `::` of a name | `a comment or directive next to the . or :: of a name` |
 | In front of an array rank specifier | `a comment or directive in front of the [ of an array rank specifier` |
 
@@ -825,7 +875,7 @@ Before: unchanged apart from the empty class, which becomes `class C;` (FMT-STRU
 
 After: refused at `(2,1)`, `a comment or directive next to the . or :: of a name`.
 
-A comment in front of the `;` of an expression body:
+A comment in front of the `;` of a method's expression body:
 
 ```csharp
 class C
@@ -846,11 +896,25 @@ class C
 }
 ```
 
-After: refused at `(3,18)`, `a comment or directive in front of the ; of an expression body`. A property's expression body is refused alike: `int P => 1 /* c */;`. So is a conditional group that closes in front of the `;`, which `main` converts and FMT-STRUCT-007 specified as travelling inside the created statement:
+After: refused at `(3,18)`, `a comment in front of the ; of the expression body of a method, a constructor, a finalizer, or an operator`.
+
+A comment in front of the `;` of a property's, an indexer's, or an accessor's expression body, which the formatter keeps, and a conditional group that closes in front of the `;` of a method's expression body stay supported; the group travels into the created statement. This input:
 
 ```csharp
 class C
 {
+    private int _v;
+
+    int P => 1 /* c */;
+
+    int this[int i] => i /* c */;
+
+    int Q
+    {
+        get => _v /* c */;
+        set => _v = value /* c */;
+    }
+
     int Get() => 42
 #if DEBUG
         + 1
@@ -859,11 +923,23 @@ class C
 }
 ```
 
-Before:
+is formatted to this, before and after alike:
 
 ```csharp
 class C
 {
+    private int _v;
+
+    int P => 1 /* c */;
+
+    int this[int i] => i /* c */;
+
+    int Q
+    {
+        get => _v /* c */;
+        set => _v = value /* c */;
+    }
+
     int Get()
     {
         return 42
@@ -874,8 +950,6 @@ class C
     }
 }
 ```
-
-After: refused at `(6,1)` where `DEBUG` is defined (`#endif`), and at `(4,1)` where it is not (`#if DEBUG`), `a comment or directive in front of the ; of an expression body`. A group inside the expression is converted as before (FMT-STRUCT-007).
 
 Comments next to the new gaps but outside them stay supported — above or behind a statement, behind a base type, behind an ordering's comma, inside an operand, inside a rank specifier; this input is formatted, before and after alike:
 
@@ -1051,7 +1125,7 @@ class C
 
 Before: `Baz(1,⏎i⏎--);`, one argument per line with the `--` below `i`. After: `Baz(1, i--);`.
 
-Every code fix whose formatted node holds a comment, a directive, or disabled text in one of the new gaps is withheld (SHARED-FIX-010); its diagnostic stays. RH5403 on `do { i--; } while (i > 0) /* c */ ;` and RH5404 on `class C { System. /* c */ String P { get; set; } }` are offered on `main` and give `while (i > 0) /* c */;` and `System. /* c */String P { get; set; }` on lines of their own; after, neither fix is offered. RH3202 (expression-style methods should not be used) on `int M() => 1 /* c */;` gives `return 1 /* c */;` on `main`, and RH3203 (expression-style constructors should not be used) converts a constructor whose conditional group closes in front of the `;`; after, both are reported and neither fix is offered (SHARED-BODY-001). The same holds for every other fix that formats through the formatter wherever the node it formats holds the shape.
+Every code fix whose formatted node holds a comment, a directive, or disabled text in one of the new gaps is withheld (SHARED-FIX-010); its diagnostic stays. RH5403 on `do { i--; } while (i > 0) /* c */ ;` and RH5404 on `class C { System. /* c */ String P { get; set; } }` are offered on `main` and give `while (i > 0) /* c */;` and `System. /* c */String P { get; set; }` on lines of their own; after, neither fix is offered. RH3202 (expression-style methods should not be used) on `int M() => 1 /* c */;` gives `return 1 /* c */;` on `main`; after, it is reported and its fix is not offered (SHARED-BODY-001). A member whose conditional group closes in front of the `;` is reported and fixed as on `main`. The same holds for every other fix that formats through the formatter wherever the node it formats holds the shape.
 
 No diagnostic and no rule page changes: the fixes lose their action only for the refused shapes, which `documentation/rules/general-notes.md` covers ("A diagnostic without a code fix"). Analyzers do not consult the precheck.
 
@@ -1074,13 +1148,15 @@ Asked with the inputs of the first batch, the maintainer chose the recommended o
 
 Asked with the comment cases of the first batch, the maintainer chose to declare a comment, a directive, or disabled text in every gap the joins above add unsupported, in this work (9A): a row of FMT-UNSUP-017 per gap, each with its reason, also on one line.
 
-### A comment in front of an expression body's `;` (open)
+### The second batch (maintainer, this run)
 
-The conversion of an expression body into a block (FMT-STRUCT-004, FMT-STRUCT-005) turns the `;` of the expression body into the `;` of the statement it creates, with the trivia in front of it: FMT-STRUCT-006 kept a comment there, and FMT-STRUCT-007 let a conditional group that closes there travel into the statement. With a comment, a directive, or disabled text in front of a statement's `;` refused, the conversion would produce a refused shape (FMT-UNSUP-005). The draft declares the gap in front of the `;` of every expression body unsupported as well — for the members the formatter converts and for properties, indexers, and accessors, which keep their body —, as the gaps in front of and behind the arrow already are (FMT-UNSUP-012, FMT-UNSUP-013); the rules of SHARED-BODY-001 still report such a member, and their fix is withheld. The other reading keeps the expression body of such a member (FMT-STRUCT-007), so the formatter refuses nothing more, and the rules no longer report it. This is an output question to the maintainer in the run's next batch; this section records the answer.
+Asked with the inputs of the second batch, the maintainer chose the recommended option of each question ("as recommended"):
 
-### The query keywords next to which a gap joins (open)
-
-The draft reads answer 2 by its principle, a gap next to a keyword inside one clause, which also joins the gap behind `let` (`let⏎n`), in front of a `join` clause's `into` (`equals b⏎into g`), and behind `descending` in front of an ordering's comma (`descending⏎, -y`); the list in the question named none of the three. This is an output question to the maintainer in the run's next batch; this section records the answer.
+10. A comment in front of the `;` of an expression body is declared unsupported, in this work (escalation 10), but only for the members the formatter converts into a block — methods, constructors, finalizers, operators, and conversion operators — whose `;` becomes the `;` of the created statement (10A, narrowed by 12B and 13A'). RH3202, RH3203, RH3205, RH3206, and RH3207 keep reporting such a member, and their fix is withheld (SHARED-BODY-001, SHARED-FIX-010); a local function's `;` is a statement's (FMT-BREAK-051), so RH3208 meets the statement's row. FMT-STRUCT-006's clause that kept such a comment in front of the created statement's `;` is replaced by the refusal.
+11. The principle of answer 2 holds for the gaps its list did not name: the name behind `let` (`let⏎n`), the `into` of a `join` clause (`equals b⏎into g`), and the comma behind `descending` (`descending⏎, -n`) join; `orderby n⏎, -n` and a query continuation's `into` that starts its own line (`select x⏎into z`) stay (11A).
+12. A preprocessor directive or disabled text — a conditional group or a `#pragma` pair — in front of a statement's `;` stays supported: the join of the `;` is refused across it, and the `;` keeps its line below the group, as on `main`; only a comment there is refused (12B). Hence a directive in front of the `;` of an expression body travels into the created statement as on `main`, and FMT-STRUCT-007, FMT-STRUCT-024, and FMT-INDENT-034's `;` behind a conditional group stay as they were.
+13. A comment in front of the `;` of a property's, an indexer's, or an accessor's expression body stays supported: the formatter keeps these bodies (FMT-STRUCT-008), so the comment never reaches a statement (13A').
+14. The CLI's reason texts are the table under *Visible output changes*, with the two `;` rows worded for the narrowed shapes: `a comment in front of the ; of a statement`, and `a comment in front of the ; of the expression body of a method, a constructor, a finalizer, or an operator` (14A).
 
 ### Where the requirements live
 
@@ -1092,25 +1168,29 @@ The declaration is measured against the run's plan without it: the joins of FMT-
 
 ### Deleted
 
-- The refusal each new join would need: without the declaration, the join of each new gap would need a call of `LineBreakTriviaUtilities.WouldJoinAcrossUnjoinableTrivia` in the join that owns it (FMT-BREAK-001), or the join would write `i // c++;` and comment out code, and the line kept behind the comment would need its column from FMT-INDENT-034. With it, the precheck refuses every such gap, and the joins carry no refusal, as the joins of FMT-BREAK-041 already do.
-- Spec text: FMT-STRUCT-006's clause that keeps a comment in front of the `;` of the created statement, and FMT-STRUCT-007's balanced group that travels in front of it; FMT-INDENT-034's comment-kept line inside a qualified name and its example; FMT-INDENT-013's line inside an enum's underlying type and its qualified-name examples, since no line can start inside a name any more; FMT-UNSUP-016's pointer to FMT-INDENT-013 for the continuation of a qualified name; FMT-BREAK-041's listing of the gap in front of a `foreach`'s `in`, `return⏎;`, and `throw⏎;` among the gaps it keeps; FMT-UNSUP-017's and FMT-UNSUP-012's listing of `foreach (var y /* c */ in a)`, `return /* c */;`, `throw /* c */;`, and `=> 1 /* c */;` among the comments that refuse nothing.
+- The refusal each new join would need: without the declaration, the join of each new gap would need a call of `LineBreakTriviaUtilities.WouldJoinAcrossUnjoinableTrivia` in the join that owns it (FMT-BREAK-001), or the join would write `i // c++;` and comment out code, and the line kept behind the comment would need its column from FMT-INDENT-034. With it, the precheck refuses every such gap, and the joins carry no refusal, as the joins of FMT-BREAK-041 already do — except the join of a statement's `;`, which keeps the refusal for a directive or disabled text in front of the `;` (answer 12) and needs none for a comment.
+- Spec text: FMT-STRUCT-006's clause that keeps a comment in front of the `;` of the created statement; FMT-INDENT-034's comment-kept line inside a qualified name and its example; FMT-INDENT-013's line inside an enum's underlying type and its qualified-name examples, since no line can start inside a name any more; FMT-UNSUP-016's pointer to FMT-INDENT-013 for the continuation of a qualified name; FMT-BREAK-041's listing of the gap in front of a `foreach`'s `in`, `return⏎;`, and `throw⏎;` among the gaps it keeps; FMT-UNSUP-017's and FMT-UNSUP-012's listing of `foreach (var y /* c */ in a)`, `return /* c */;`, `throw /* c */;`, and, for a method, `=> 1 /* c */;` among the comments that refuse nothing.
 
 ### Checked and kept
 
-- `LineBreakTriviaUtilities.WouldJoinAcrossUnjoinableTrivia` and FMT-BREAK-001's refusal: they serve every join whose gaps the precheck does not refuse — the joins of a list, a chain, and a constraint clause (`LineBreakListRewriter`, `ChainLineBreakRewriter`, `GenericConstraintLineBreakRewriter`), the `;` of a field (`DeclarationSemicolonLineBreakRewriter`, FMT-BREAK-009), and the `=` of a declarator.
+- `LineBreakTriviaUtilities.WouldJoinAcrossUnjoinableTrivia` and FMT-BREAK-001's refusal: they serve every join whose gaps the precheck does not refuse — the new join of a statement's `;`, across a directive or disabled text in front of it, which stays supported (answer 12), the joins of a list, a chain, and a constraint clause (`LineBreakListRewriter`, `ChainLineBreakRewriter`, `GenericConstraintLineBreakRewriter`), the `;` of a field (`DeclarationSemicolonLineBreakRewriter`, FMT-BREAK-009), and the `=` of a declarator.
 - `ListElementInteriorJoinRewriter.CanJoin` and its refusal: they serve every other wrap inside a list element. The gaps of the new requirements inside a list element pass to their owners, as FMT-BREAK-041's do.
 - `GenericConstraintLineBreakRewriter`'s refusal: it serves the colon, `new()`, `class?`, and the `<` of a constraint, where a comment stays supported.
 - `BaseTypeListContributor` (FMT-INDENT-013): a line inside a base type still starts inside its type argument list behind a comment (`IEquatable< // c⏎B>`). It holds no code for an enum's underlying type of its own; only its documentation comment names that case.
 - FMT-INDENT-034's continuation indent: it places every other line a comment or a line break no requirement joins keeps, such as the name behind a loop variable's type (`foreach (var⏎y in xs)`).
 - FMT-UNSUP-004 and FMT-UNSUP-010: they refuse a comment or a directive anywhere in a variable or field declaration, a shape larger than these gaps, and keep their reason where both meet.
 - RH5113's analyzer and fix: they serve the `;` of a member declaration, which FMT-BREAK-009 owns; analyzers do not consult the precheck.
-- The conversion of an expression body into a block and `ExpressionBodyRewriteUtilities.BlocksRewrite` (FMT-STRUCT-007): with the gap in front of the `;` refused, the conversion needs no guard for it, and the predicate keeps serving the split conditional groups it decides; the analyzer rules decide by it as before.
+- The conversion of an expression body into a block and `ExpressionBodyRewriteUtilities.BlocksRewrite` (FMT-STRUCT-007): with a comment in front of the `;` refused, the conversion needs no case for it; a balanced conditional group there still travels into the created statement, where a directive in front of the `;` is supported, and the predicate keeps serving the split conditional groups it decides; the analyzer rules decide by it as before.
+- FMT-INDENT-034's `;` behind a conditional group: it places the `;` that a directive keeps below the group, for a statement as for a member declaration.
 
 ## Alternatives considered
 
 - **Keep each line break as a continuation line** (option B or C of each question, the output of `main`) — rejected by the maintainer.
 - **Join only the gaps the issues named** (option A of questions 2 and 5, option B of questions 6 and 8) — rejected by the maintainer: the same cause holds for the sibling gaps.
 - **Leave a comment in the new gaps supported, the line kept behind it on a continuation line** (option B of question 9) — rejected by the maintainer: each join would need a refusal of its own.
-- **Keep an expression body whose `;` follows a comment, a directive, or disabled text** (FMT-STRUCT-007) — not chosen in the draft: a guard in the conversion and in the analyzer rules' predicate for a rare input, where the declaration refuses the third gap of an expression body as the other two already are; it is the other reading of the open question above.
+- **Keep an expression body whose `;` follows a comment** (FMT-STRUCT-007, option B of question 10) — rejected by the maintainer: a guard in the conversion and in the analyzer rules' predicate for a rare input.
+- **Refuse a directive or disabled text in front of a statement's `;` as well** (option A of question 12) — rejected by the maintainer: it refuses the conditional tail of a statement, which people write, to save one call in one join.
+- **Refuse a comment in front of the `;` of every expression body, properties, indexers, and accessors included** (option A of question 13) — rejected by the maintainer: these bodies are kept, so the refusal deletes nothing.
+- **Join only the query gaps answer 2's list named** (option B of question 11) — rejected by the maintainer: `let⏎n`, `equals b⏎into g`, and `descending⏎, -n` share the cause.
 - **All new gaps in FMT-BREAK-041** — not chosen: the requirement's list would mix families with different reasons, and its title already names eleven.
 - **One change doc per issue** — not chosen: the four issues share one cause, a line break in a gap no requirement owned, and one declaration.

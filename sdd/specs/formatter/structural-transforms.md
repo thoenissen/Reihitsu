@@ -313,9 +313,9 @@ class C
 
 ### FMT-STRUCT-006 — The converted body keeps the expression's trivia
 
-When the formatter converts an expression body under FMT-STRUCT-004 or FMT-STRUCT-005, an expression written on a later line than the arrow MUST join the created `return` keyword, also when blank lines stand between the arrow and the expression, and a comment or directive in the trivia of the removed semicolon MUST be carried into the block rather than dropped. The layout of the comments the converted body carries is kept as FMT-PIPE-013 states. A comment, a directive, or disabled text between the token in front of the arrow and the arrow, between the arrow and the expression, or between the expression and the semicolon is a shape the formatter refuses as a whole (FMT-UNSUP-013, FMT-UNSUP-012, FMT-UNSUP-017), so the conversion never meets one: the arrow it removes carries whitespace and line breaks at most, and so does the gap in front of the semicolon it moves behind the created statement.
+When the formatter converts an expression body under FMT-STRUCT-004 or FMT-STRUCT-005, an expression written on a later line than the arrow MUST join the created `return` keyword, also when blank lines stand between the arrow and the expression, and a comment or directive in the trivia of the removed semicolon MUST be carried into the block rather than dropped. The layout of the comments the converted body carries is kept as FMT-PIPE-013 states. A comment, a directive, or disabled text between the token in front of the arrow and the arrow, or between the arrow and the expression, is a shape the formatter refuses as a whole (FMT-UNSUP-013, FMT-UNSUP-012), and so is a comment between the expression and the semicolon (FMT-UNSUP-017), so the conversion never meets one: the arrow it removes carries whitespace and line breaks at most, and the gap in front of the semicolon, which becomes the `;` of the created statement, carries no comment. A directive or disabled text between the expression and the semicolon travels inside the created statement, as FMT-STRUCT-007 states.
 
-Why: The arrow and the semicolon disappear, so whatever trivia they carried needs a new owner. The line break after the arrow is layout only and has no meaning inside a `return` statement, and a blank line there separates nothing, so the join does not depend on it — the line-break phase joins every `return` and its value across line breaks and blank lines alike (FMT-BREAK-041); for a body converted to an expression statement the blank line disappears as well. A comment does carry meaning, and FMT-PIPE-002 forbids losing it. A comment in front of the arrow or behind it had no single owner: the new opening brace, the line in front of the created statement, and the place behind `return` each needed a case of their own, and a comment on the arrow's line ended up directly in front of the brace, so the formatter refuses both places instead (FMT-UNSUP-012, FMT-UNSUP-013). A comment in front of the semicolon would stand in front of the `;` of the created statement, a gap the formatter refuses (FMT-UNSUP-017), so the formatter refuses it in front of the expression body's semicolon as well. A comment that describes the body belongs above the member.
+Why: The arrow and the semicolon disappear, so whatever trivia they carried needs a new owner. The line break after the arrow is layout only and has no meaning inside a `return` statement, and a blank line there separates nothing, so the join does not depend on it — the line-break phase joins every `return` and its value across line breaks and blank lines alike (FMT-BREAK-041); for a body converted to an expression statement the blank line disappears as well. A comment does carry meaning, and FMT-PIPE-002 forbids losing it. A comment in front of the arrow or behind it had no single owner: the new opening brace, the line in front of the created statement, and the place behind `return` each needed a case of their own, and a comment on the arrow's line ended up directly in front of the brace, so the formatter refuses both places instead (FMT-UNSUP-012, FMT-UNSUP-013). A comment in front of the semicolon would stand in front of the `;` of the created statement, where the formatter refuses a comment (FMT-UNSUP-017), so the formatter refuses it in front of the semicolon of every expression body it converts as well; a directive there stays supported in a statement, so it travels with the semicolon (FMT-STRUCT-007). A comment that describes the body belongs above the member.
 
 Example:
 
@@ -355,11 +355,11 @@ class C
 
 ### FMT-STRUCT-007 — Directives that cannot survive keep the expression body
 
-The formatter MUST keep the expression body of a member covered by FMT-STRUCT-004 or FMT-STRUCT-005 when a conditional directive in the span from the arrow to the semicolon has its partner outside that span, or when a `#region` or `#endregion` lies in that span. A balanced conditional group inside the expression MUST NOT block the conversion; it travels inside the created statement. A directive or disabled text in front of the arrow, between the arrow and the expression, or between the expression and the semicolon is a shape the formatter refuses as a whole (FMT-UNSUP-013, FMT-UNSUP-012, FMT-UNSUP-017), so the conversion never meets one: a conditional group that ends in front of the semicolon would end in front of the `;` of the created statement. A `#region` or `#endregion` in the span from the arrow to the semicolon stands behind the member's first token, inside the member, so the formatter refuses the input as a whole before it converts anything (FMT-UNSUP-023): the formatter never meets the region clause, which stays because the analyzer rules decide by it (SHARED-BODY-001).
+The formatter MUST keep the expression body of a member covered by FMT-STRUCT-004 or FMT-STRUCT-005 when a conditional directive in the span from the arrow to the semicolon has its partner outside that span, or when a `#region` or `#endregion` lies in that span. A balanced conditional group, or another directive between the expression and the semicolon, MUST NOT block the conversion; it travels inside the created statement. A directive or disabled text in front of the arrow or between the arrow and the expression is a shape the formatter refuses as a whole (FMT-UNSUP-013, FMT-UNSUP-012), so the conversion never meets one. A `#region` or `#endregion` in the span from the arrow to the semicolon stands behind the member's first token, inside the member, so the formatter refuses the input as a whole before it converts anything (FMT-UNSUP-023): the formatter never meets the region clause, which stays because the analyzer rules decide by it (SHARED-BODY-001).
 
 Why: Splitting a conditional group orphans the half that stays behind, and a region cannot keep both endpoints in place while the span is rebuilt. The decision is `ExpressionBodyRewriteUtilities.BlocksRewrite` in `Reihitsu.Core`, which the analyzer rules of FMT-STRUCT-004 and FMT-STRUCT-005 consult too, so an analyzer never reports a member whose fix would be refused; it also holds the case of a directive between the arrow and the expression, and of a `#region` or `#endregion` in the arrow's leading trivia, which those rules do not report (SHARED-BODY-001), although the formatter refuses the input before it converts anything; the same holds for a region directive anywhere in the span, which the formatter refuses as one inside a member (FMT-UNSUP-023), and for which the analyzer rules still decide by this predicate, so they do not report a member whose region the conversion would split.
 
-Example — a balanced group inside the expression does not block the conversion:
+Example — a balanced group between the expression and the semicolon does not block the conversion:
 
 ```csharp
 class C
@@ -368,7 +368,7 @@ class C
 #if DEBUG
         + 1
 #endif
-        + 0;
+        ;
 }
 ```
 
@@ -381,7 +381,7 @@ class C
 #if DEBUG
         + 1
 #endif
-               + 0;
+            ;
     }
 }
 ```
@@ -1330,43 +1330,19 @@ The formatter MUST NOT apply a rewrite of this phase when its result would not c
 
 Why: A structural rewrite only changes the shape of code the author wrote, so it is worth applying only when nothing else changes. A result that does not compile, a declaration that lost its documentation, or a comment that now describes other code is a regression the author has to find and repair by hand, which costs more than the canonical shape gains. A code fix is withheld in the same situations.
 
-Example — a conditional group whose `#if` stands in front of the member and whose `#else` stands inside the expression would be split by the conversion (FMT-STRUCT-007), so `M` keeps its expression body:
+Example — a conditional group whose `#if` stands in front of the member and whose `#else` stands between the arrow and the semicolon would be split by the conversion (FMT-STRUCT-007), so `M` keeps its expression body:
 
 ```csharp
 class C
 {
 #if DEBUG
-    int M() => F(1,
+    int M() => 1
 #else
-    int M() => F(0,
+    int M() => 0
 #endif
-        2);
-
-    int F(int a, int b)
-    {
-        return a + b;
-    }
+        ;
 }
 ```
-
-```csharp
-class C
-{
-#if DEBUG
-    int M() => F(1,
-#else
-    int M() => F(0,
-#endif
-                 2);
-
-    int F(int a, int b)
-    {
-        return a + b;
-    }
-}
-```
-
-The same group closing in front of the semicolon (`int M() => 1⏎#else⏎int M() => 0⏎#endif⏎;`) is refused as a whole (FMT-UNSUP-017).
 
 ### FMT-STRUCT-025 — An `async` function of an unknown task type keeps its expression body
 
