@@ -789,6 +789,57 @@ public class RH3203ExpressionStyleConstructorsShouldNotBeUsedAnalyzerTests : Bat
         await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
     }
 
+    /// <summary>
+    /// Verifies that the fix, which converts the expression body, leaves a constructor initializer wrapped behind its colon as
+    /// written: the header is not the code its diagnostic is about
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-006")]
+    public async Task VerifyFixLeavesAnInitializerWrappedBehindItsColonAsWritten(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    C()
+                                    {
+                                    }
+
+                                    C(int a)
+                                        :
+                                            this() {|RH3203:=> M()|};
+
+                                    void M()
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     C()
+                                     {
+                                     }
+
+                                     C(int a)
+                                         :
+                                             this()
+                                     {
+                                         M();
+                                     }
+
+                                     void M()
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase
