@@ -60,8 +60,10 @@ From `01-spec-author.md` (outside the run; each stays as today in every option o
 3. Range operator `1⏎..⏎2` outside a list — 01-spec-author, #1927 FC3
 4. `orderby y,⏎-y` orderings after a comma — 01-spec-author, #1927 FC4
 5. Other gaps inside a type: `int⏎?`, `int⏎*`, `List⏎<int>` — 01-spec-author, #1876 FC5
+6. `int Get() => 42; // why` becomes `} // why` — possibly against FMT-STRUCT-006 "carried into the block"; unchecked — 02-spec-author
 
 ## State
 
 - Last step finished: spec author handover `01-spec-author.md` (a5823dc), verdict shape question for all four issues; questions 1–9 (9 = escalation 10) posted to the maintainer as the first batch.
-- Answers received (Maintainer answers, item 2). Next: fresh spec author for the full draft (change doc, spec diff, docs), then the skeptic.
+- Spec author full draft done: `02-spec-author.md`, commit 0c6f070. Open output questions for the batch before the test implementer: Q10 (escalation 10: comment/directive in front of an expression body's `;`, drafted on A) and Q11 (`let⏎n`, `equals b⏎into g`, `descending⏎, -y`, drafted on A).
+- Next: skeptic (`03-skeptic.md`), then ask Q10, Q11 and the skeptic's questions in one batch.
