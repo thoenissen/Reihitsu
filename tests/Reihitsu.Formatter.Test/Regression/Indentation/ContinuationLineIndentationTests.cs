@@ -808,17 +808,15 @@ public class ContinuationLineIndentationTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the specification example: a first base type below the colon, a first type argument below <c>&lt;</c>, and the
-    /// right part of a qualified name below its <c>.</c>, each kept there by a comment, are continuation lines, and the later
-    /// base type aligns under the first
+    /// Verifies the specification example: a first base type below the colon and a first type argument below <c>&lt;</c>,
+    /// each kept there by a comment, are continuation lines, and the later base type aligns under the first
     /// </summary>
     [TestMethod]
     [Requirement("FMT-INDENT-034")]
-    public void SpecExampleLinesACommentKeepsInsideABaseListATypeArgumentListOrAQualifiedNameAreContinuationLines()
+    public void SpecExampleLinesACommentKeepsInsideABaseListOrATypeArgumentListAreContinuationLines()
     {
         // Arrange
         const string input = """
-                             using System;
                              using System.Collections.Generic;
 
                              interface I1;
@@ -831,16 +829,9 @@ public class ContinuationLineIndentationTests : FormatterTestsBase
                              {
                                  List< // c
                                  int> P => null;
-
-                                 void N<T>()
-                                     where T : System. // c
-                                     IDisposable
-                                 {
-                                 }
                              }
                              """;
         const string expected = """
-                                using System;
                                 using System.Collections.Generic;
 
                                 interface I1;
@@ -853,12 +844,6 @@ public class ContinuationLineIndentationTests : FormatterTestsBase
                                 {
                                     List< // c
                                         int> P => null;
-
-                                    void N<T>()
-                                        where T : System. // c
-                                            IDisposable
-                                    {
-                                    }
                                 }
                                 """;
 

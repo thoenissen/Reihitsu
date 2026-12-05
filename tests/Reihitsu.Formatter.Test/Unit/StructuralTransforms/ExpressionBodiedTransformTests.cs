@@ -657,39 +657,6 @@ public class ExpressionBodiedTransformTests : FormatterPhaseTestsBase
     }
 
     /// <summary>
-    /// Verifies that a comment leading the semicolon token of an expression-bodied method survives conversion.
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-STRUCT-006")]
-    public void PreservesCommentLeadingSemicolonInMethod()
-    {
-        // Arrange
-        const string input = """
-                             class C
-                             {
-                                 int Foo() => 42
-                                     // why
-                                     ;
-                             }
-                             """;
-
-        const string expected = """
-                                class C
-                                {
-                                    int Foo(){return 42
-                                // why
-                                ;}
-                                }
-                                """;
-
-        // Act
-        var actual = ApplyPhase(input);
-
-        // Assert
-        Assert.AreEqual(expected, actual);
-    }
-
-    /// <summary>
     /// Verifies that a preprocessor directive leading the semicolon token of an expression-bodied method
     /// survives conversion. A directive cannot land in the arrow token's trailing trivia,
     /// because a directive must start its own line and trailing trivia never spans past the first
@@ -726,74 +693,6 @@ public class ExpressionBodiedTransformTests : FormatterPhaseTestsBase
     }
 
     /// <summary>
-    /// Verifies that a comment leading the semicolon token of an expression-bodied constructor survives conversion.
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-STRUCT-006")]
-    public void PreservesCommentLeadingSemicolonInConstructor()
-    {
-        // Arrange
-        const string input = """
-                             class C
-                             {
-                                 C() => _x = 1
-                                     // why
-                                     ;
-                                 int _x;
-                             }
-                             """;
-
-        const string expected = """
-                                class C
-                                {
-                                    C(){_x = 1
-                                // why
-                                ;}
-                                    int _x;
-                                }
-                                """;
-
-        // Act
-        var actual = ApplyPhase(input);
-
-        // Assert
-        Assert.AreEqual(expected, actual);
-    }
-
-    /// <summary>
-    /// Verifies that a comment leading the semicolon token of an expression-bodied operator survives conversion.
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-STRUCT-006")]
-    public void PreservesCommentLeadingSemicolonInOperator()
-    {
-        // Arrange
-        const string input = """
-                             class C
-                             {
-                                 public static C operator +(C a, C b) => new C()
-                                     // why
-                                     ;
-                             }
-                             """;
-
-        const string expected = """
-                                class C
-                                {
-                                    public static C operator +(C a, C b) {return new C()
-                                // why
-                                ;}
-                                }
-                                """;
-
-        // Act
-        var actual = ApplyPhase(input);
-
-        // Assert
-        Assert.AreEqual(expected, actual);
-    }
-
-    /// <summary>
     /// Verifies that an expression-bodied indexer with a comment leading the semicolon token is kept unchanged
     /// </summary>
     [TestMethod]
@@ -815,72 +714,6 @@ public class ExpressionBodiedTransformTests : FormatterPhaseTestsBase
 
         // Assert
         Assert.AreEqual(input, actual);
-    }
-
-    /// <summary>
-    /// Verifies that a comment leading the semicolon token of an expression-bodied conversion operator survives conversion.
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-STRUCT-006")]
-    public void PreservesCommentLeadingSemicolonInConversion()
-    {
-        // Arrange
-        const string input = """
-                             class C
-                             {
-                                 public static implicit operator int(C c) => 0
-                                     // why
-                                     ;
-                             }
-                             """;
-
-        const string expected = """
-                                class C
-                                {
-                                    public static implicit operator int(C c) {return 0
-                                // why
-                                ;}
-                                }
-                                """;
-
-        // Act
-        var actual = ApplyPhase(input);
-
-        // Assert
-        Assert.AreEqual(expected, actual);
-    }
-
-    /// <summary>
-    /// Verifies that a comment leading the semicolon token of an expression-bodied finalizer survives conversion.
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-STRUCT-006")]
-    public void PreservesCommentLeadingSemicolonInFinalizer()
-    {
-        // Arrange
-        const string input = """
-                             class C
-                             {
-                                 ~C() => Cleanup()
-                                     // why
-                                     ;
-                             }
-                             """;
-
-        const string expected = """
-                                class C
-                                {
-                                    ~C() {Cleanup()
-                                // why
-                                ;}
-                                }
-                                """;
-
-        // Act
-        var actual = ApplyPhase(input);
-
-        // Assert
-        Assert.AreEqual(expected, actual);
     }
 
     #endregion // Tests

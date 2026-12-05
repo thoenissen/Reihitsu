@@ -2999,6 +2999,23 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
         await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies the change example: a comment behind the <c>.</c> of a member's qualified type withholds the fix, because the
+    /// formatter refuses the type it would format, while the diagnostic stays
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-010")]
+    [Requirement("FMT-UNSUP-017")]
+    public async Task VerifyNoFixIsOfferedForACommentBehindTheDotOfAQualifiedName()
+    {
+        const string source = """
+                              class {|RH5404:C|} { System. /* c */ String P { get; set; } }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(source);
+    }
+
     #endregion // Tests
 
     #region Methods

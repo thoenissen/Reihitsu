@@ -136,6 +136,98 @@ public class ExpressionBodyDirectiveGuardTests : FormatterTestsBase
     }
 
     /// <summary>
+    /// Verifies that a directive in front of the semicolon of a local function's expression body travels into the created
+    /// statement, in front of its semicolon, which stays on a line of its own below the directive
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-STRUCT-006")]
+    [Requirement("FMT-STRUCT-007")]
+    public void LocalFunctionWithDirectiveAfterExpressionIsStillConverted()
+    {
+        // Arrange
+        const string input = """
+                             class C
+                             {
+                                 int M()
+                                 {
+                                     return L();
+
+                                     int L() => 42
+                             #pragma warning disable CS0168
+                                         ;
+                                 }
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    int M()
+                                    {
+                                        return L();
+
+                                        int L()
+                                        {
+                                            return 42
+                                #pragma warning disable CS0168
+                                                ;
+                                        }
+                                    }
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that a conditional group whose code is disabled text, lying wholly between a local function's expression and its
+    /// semicolon, travels into the created statement; the disabled text keeps its column
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-STRUCT-006")]
+    [Requirement("FMT-STRUCT-007")]
+    public void LocalFunctionWithBalancedConditionalAfterExpressionIsStillConverted()
+    {
+        // Arrange
+        const string input = """
+                             class C
+                             {
+                                 int M()
+                                 {
+                                     return L();
+
+                                     int L() => 1
+                             #if DEBUG
+                                         + 2
+                             #endif
+                                         ;
+                                 }
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    int M()
+                                    {
+                                        return L();
+
+                                        int L()
+                                        {
+                                            return 1
+                                #if DEBUG
+                                            + 2
+                                #endif
+                                                ;
+                                        }
+                                    }
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
     /// Verifies that a region opened before the arrow refuses the input as unsupported
     /// </summary>
     [TestMethod]

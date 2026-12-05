@@ -376,45 +376,6 @@ public class ExpressionBodiedLocalFunctionTransformTests : FormatterPhaseTestsBa
     }
 
     /// <summary>
-    /// Verifies that a comment leading the semicolon token of an expression-bodied local function survives conversion.
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-STRUCT-006")]
-    public void PreservesCommentLeadingSemicolonInLocalFunction()
-    {
-        // Arrange
-        const string input = """
-                             class C
-                             {
-                                 void M()
-                                 {
-                                     int Add(int a, int b) => a + b
-                                         // why
-                                         ;
-                                 }
-                             }
-                             """;
-
-        const string expected = """
-                                class C
-                                {
-                                    void M()
-                                    {
-                                        int Add(int a, int b) {return a + b
-                                // why
-                                ;}
-                                    }
-                                }
-                                """;
-
-        // Act
-        var actual = ApplyPhase(input);
-
-        // Assert
-        Assert.AreEqual(expected, actual);
-    }
-
-    /// <summary>
     /// Verifies that a local function already using block body is not modified
     /// </summary>
     [TestMethod]

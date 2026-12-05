@@ -576,10 +576,6 @@ public class IdempotencyTests : FormatterTestsBase
                                                                // keep me
                                                                public int CommentAboveMember() => 42;
 
-                                                               public int LeadingSemicolonComment() => 42
-                                                                   // keep me
-                                                                   ;
-
                                                                public int LeadingSemicolonDirective() => 42
                                                            #pragma warning disable CS0168
                                                                    ;

@@ -435,14 +435,13 @@ public class UnsupportedJoinedGapCommentTests : FormatterTestsBase
     [Requirement("FMT-UNSUP-017")]
     [DataRow("        // c\n        return x;", DisplayName = "In front of return")]
     [DataRow("        return x; // c", DisplayName = "Behind the statement")]
-    [DataRow("        await t /* c */;", DisplayName = "Behind the operand")]
+    [DataRow("        Use(await t /* c */);", DisplayName = "Behind the operand")]
     [DataRow("        return M2(/* c */ 1);", DisplayName = "Inside the expression behind its first token")]
     [DataRow("        Use(o is { } /* c */);", DisplayName = "Behind the pattern")]
     [DataRow("        var p = o is string { Length: /* c */ 2 };", DisplayName = "Inside the pattern")]
     [DataRow("        var k = x is 1 /* c */ or 2;", DisplayName = "In front of a combinator")]
     [DataRow("        try\n        {\n        }\n        catch (Exception e) when /* c */ (e != null)\n        {\n        }", DisplayName = "Behind the when of a catch filter")]
     [DataRow("        for (/* c */ ;;)\n        {\n        }", DisplayName = "Behind the opening parenthesis of a for header")]
-    [DataRow("        foreach (var y /* c */ in a)\n        {\n        }", DisplayName = "In front of the in of a foreach statement")]
     [DataRow("        var c = (int /* c */) x;", DisplayName = "Inside the parentheses of a cast")]
     [DataRow("        Func<int, int, int> u = (int y /* c */, int z) => y + z;", DisplayName = "Inside a lambda's parameter list, in front of its last token")]
     [DataRow("        Action b = () => // c\n        {\n        };", DisplayName = "Behind the arrow of a lambda with a block body")]
@@ -455,17 +454,17 @@ public class UnsupportedJoinedGapCommentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the other side for statements without an expression: a comment between <c>return</c> or <c>throw</c> and the
-    /// <c>;</c> does not refuse the input
+    /// Verifies the statements without an expression: a comment between <c>return</c> or <c>throw</c> and the <c>;</c> stands in
+    /// front of the statement's <c>;</c>, and the input is refused with that gap's reason
     /// </summary>
     /// <param name="statement">The statement that holds the comment</param>
     [TestMethod]
     [Requirement("FMT-UNSUP-017")]
     [DataRow("        return /* c */;", DisplayName = "Return without an expression")]
     [DataRow("        try\n        {\n        }\n        catch\n        {\n            throw /* c */;\n        }", DisplayName = "Rethrow")]
-    public void CommentBetweenTheKeywordAndTheSemicolonOfAStatementWithoutAnExpressionIsSupported(string statement)
+    public void CommentBetweenTheKeywordAndTheSemicolonOfAStatementWithoutAnExpressionIsUnsupported(string statement)
     {
-        AssertSupported($"class C\n{{\n    void M()\n    {{\n{statement}\n    }}\n}}");
+        AssertUnsupportedFor(StatementSemicolonCommentReason, $"class C\n{{\n    void M()\n    {{\n{statement}\n    }}\n}}", "/* c */");
     }
 
     /// <summary>

@@ -786,7 +786,7 @@ public class UnsupportedAssignmentCommentTests : FormatterTestsBase
     [DataRow("        var v =\n            1; // c", DisplayName = "Join behind a declarator's =")]
     [DataRow("        var w = new { A = x +=\n            3 }; // c\n        var q = y switch\n                {\n                    1 => x =\n                        2,\n                    _ => 0,\n                };", DisplayName = "Join inside an arm and a member")]
     [DataRow("        x /** d */ = 1;", DisplayName = "Documentation comment in front of =")]
-    [DataRow("        x = 1 /** d */;", DisplayName = "Documentation comment behind the value")]
+    [DataRow("        x = (1 /** d */);", DisplayName = "Documentation comment behind the value")]
     public void OutputOfJoinsAroundTheOperatorIsNotUnsupported(string statement)
     {
         AssertFormattedOutputIsNotRefused(WrapInMethod(statement));

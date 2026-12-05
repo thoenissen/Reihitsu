@@ -27,7 +27,7 @@ internal static class ExpressionBodyToBlockConverter
     /// <param name="expression">The arrow expression to wrap</param>
     /// <param name="statementForm">The statement form the expression should take</param>
     /// <param name="arrowToken">The arrow token being replaced; its leading trivia moves to the open brace</param>
-    /// <param name="semicolonToken">The semicolon token being replaced; its trailing trivia moves to the close brace and any comment in its leading trivia moves in front of the created statement's semicolon</param>
+    /// <param name="semicolonToken">The semicolon token being replaced; its trailing trivia moves to the close brace and any directive or disabled text in its leading trivia moves in front of the created statement's semicolon</param>
     /// <returns>The block body</returns>
     internal static BlockSyntax CreateBlock(ExpressionSyntax expression,
                                             ExpressionBodyStatementForm statementForm,
@@ -47,9 +47,10 @@ internal static class ExpressionBodyToBlockConverter
     /// <summary>
     /// Wraps the expression in the requested statement form. A <see cref="ThrowExpressionSyntax"/>
     /// always becomes a <see cref="ThrowStatementSyntax"/> regardless of the requested form, because
-    /// <c>return throw ...;</c> does not compile (CS8115). Any comment or directive in the semicolon
+    /// <c>return throw ...;</c> does not compile (CS8115). A directive or disabled text in the semicolon
     /// token's leading trivia that would otherwise be lost with the discarded token is carried in
-    /// front of the newly created semicolon token instead. A <c>return</c> statement takes over the
+    /// front of the newly created semicolon token instead (FMT-STRUCT-007); a comment never stands there, because the
+    /// precheck refuses an input that holds one (FMT-UNSUP-017). A <c>return</c> statement takes over the
     /// gap behind the arrow (<see cref="CreateReturnStatement"/>)
     /// </summary>
     /// <param name="expression">The expression to wrap</param>
@@ -105,19 +106,17 @@ internal static class ExpressionBodyToBlockConverter
     }
 
     /// <summary>
-    /// Extracts the comment or directive trivia worth preserving from a trivia list that would
-    /// otherwise be discarded outright. A list carrying nothing but whitespace and line breaks
-    /// collapses to an empty list, unchanged from today's behavior. A list carrying a comment or
-    /// directive keeps that trivia together with whatever separates it from the far end (such as the
-    /// end-of-line that terminates a single-line comment), with its own leading run of whitespace
-    /// stripped so it does not leave a stray space when relocated
+    /// Extracts the directive and disabled-text trivia worth preserving from a trivia list that would
+    /// otherwise be discarded outright. A list carrying no directive and no disabled text collapses to
+    /// an empty list. A list carrying one keeps its trivia together with whatever separates it from the
+    /// far end, with its own leading run of whitespace stripped so it does not leave a stray space when
+    /// relocated
     /// </summary>
     /// <param name="triviaList">The trivia list to inspect</param>
-    /// <returns>The significant trivia to carry over, or an empty list when nothing but whitespace was present</returns>
+    /// <returns>The significant trivia to carry over, or an empty list when the list holds no directive and no disabled text</returns>
     private static SyntaxTriviaList ExtractSignificantTrivia(SyntaxTriviaList triviaList)
     {
-        var hasSignificantTrivia = triviaList.Any(static trivia => SyntaxTriviaUtilities.IsCommentTrivia(trivia)
-                                                                   || SyntaxTriviaUtilities.IsDirectiveOrDisabledTextTrivia(trivia));
+        var hasSignificantTrivia = triviaList.Any(SyntaxTriviaUtilities.IsDirectiveOrDisabledTextTrivia);
 
         if (hasSignificantTrivia == false)
         {

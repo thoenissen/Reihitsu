@@ -1473,6 +1473,7 @@ public class ListElementInteriorJoinTests : FormatterTestsBase
     /// Verifies that a range argument wrapped before its range operator is joined without spaces around the operator
     /// </summary>
     [TestMethod]
+    [Requirement("FMT-BREAK-015")]
     public void RangeWrappedBeforeRangeOperatorIsJoinedWithoutSpace()
     {
         // Arrange
@@ -1503,6 +1504,26 @@ public class ListElementInteriorJoinTests : FormatterTestsBase
 
         // Act & Assert
         AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies the other side of the range join: the gap behind a postfix operator is the postfix expression's operator wrap, so a
+    /// range whose start ends in a postfix <c>++</c>, <c>--</c>, or null-forgiving <c>!</c> keeps its line break in front of the
+    /// range operator
+    /// </summary>
+    /// <param name="element">The bracketed argument, with the line break behind the postfix operator</param>
+    /// <param name="front">The text at the end of the line in front of the line break</param>
+    /// <param name="behind">The text at the start of the line behind the line break</param>
+    [TestMethod]
+    [Requirement("FMT-BREAK-015")]
+    [DataRow("values[start++\n        ..end]", "values[start++", "..end];", DisplayName = "Postfix increment in front of a range operator")]
+    [DataRow("values[start--\n        ..]", "values[start--", "..];", DisplayName = "Postfix decrement in front of an open range")]
+    [DataRow("values[index!\n        ..end]", "values[index!", "..end];", DisplayName = "Null-forgiving operator in front of a range operator")]
+    public void RangeWrappedBehindAPostfixOperatorKeepsItsLineBreak(string element, string front, string behind)
+    {
+        var input = $"namespace Demo;\n\ninternal class Example\n{{\n    internal void M(int[] values, int start, int end, System.Index? index)\n    {{\n        var slice = {element};\n    }}\n}}";
+
+        AssertLineBreakIsKept(input, front, behind);
     }
 
     /// <summary>

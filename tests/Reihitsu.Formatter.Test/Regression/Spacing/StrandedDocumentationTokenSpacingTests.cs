@@ -15,27 +15,6 @@ public class StrandedDocumentationTokenSpacingTests : FormatterTestsBase
     #region Methods
 
     /// <summary>
-    /// Verifies that a statement terminator below a stray documentation comment behind a return expression keeps its indentation
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-SPACE-001")]
-    public void KeepsTerminatorIndentationBelowStrayDocumentationCommentBehindReturnExpression()
-    {
-        const string input = """
-                             public class C
-                             {
-                                 public int M()
-                                 {
-                                     return 1 /// stray
-                                         ;
-                                 }
-                             }
-                             """;
-
-        AssertRuleResult(input);
-    }
-
-    /// <summary>
     /// Verifies that a closing bracket below a stray documentation comment behind an attribute argument list gets the
     /// column it gets below a single-line comment
     /// </summary>
@@ -64,31 +43,26 @@ public class StrandedDocumentationTokenSpacingTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a terminator below a stray documentation comment that the author indented deeper than its statement
-    /// takes the column of its statement, as it does below a single-line comment
+    /// Verifies that a member terminator below a stray documentation comment that the author indented deeper than its
+    /// continuation column takes that column, as it does below a single-line comment. An expression-bodied property carries
+    /// the comment, because a comment in front of a statement's semicolon makes the input unsupported
     /// </summary>
     [TestMethod]
     [Requirement("FMT-INDENT-002")]
-    public void OverIndentedTerminatorBelowStrayDocumentationCommentTakesStatementColumn()
+    public void OverIndentedMemberTerminatorBelowStrayDocumentationCommentTakesContinuationColumn()
     {
         const string input = """
                              public class C
                              {
-                                 public int M()
-                                 {
-                                     return 1 /// stray
-                                             ;
-                                 }
+                                 public int M => 1 /// stray
+                                         ;
                              }
                              """;
         const string expected = """
                                 public class C
                                 {
-                                    public int M()
-                                    {
-                                        return 1 /// stray
-                                            ;
-                                    }
+                                    public int M => 1 /// stray
+                                        ;
                                 }
                                 """;
 
@@ -97,8 +71,8 @@ public class StrandedDocumentationTokenSpacingTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that a member terminator below a stray documentation comment keeps its indentation. An expression-bodied
-    /// property carries the comment, because a comment in front of a variable declaration's semicolon makes the input
-    /// unsupported
+    /// property carries the comment, because a comment in front of a variable declaration's or a statement's semicolon makes
+    /// the input unsupported
     /// </summary>
     [TestMethod]
     [Requirement("FMT-SPACE-001")]
@@ -180,21 +154,18 @@ public class StrandedDocumentationTokenSpacingTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a terminator below a stray documentation comment that follows a two-line block comment keeps its
-    /// indentation
+    /// Verifies that a member terminator below a stray documentation comment that follows a two-line block comment keeps
+    /// its indentation
     /// </summary>
     [TestMethod]
-    public void KeepsTerminatorIndentationBelowStrayDocumentationCommentBehindTwoLineBlockComment()
+    public void KeepsMemberTerminatorIndentationBelowStrayDocumentationCommentBehindTwoLineBlockComment()
     {
         const string input = """
                              public class C
                              {
-                                 public int M()
-                                 {
-                                     return 1 /* a
-                                     b */ /// stray
-                                         ;
-                                 }
+                                 public int M => 1 /* a
+                                 b */ /// stray
+                                     ;
                              }
                              """;
 
@@ -202,21 +173,18 @@ public class StrandedDocumentationTokenSpacingTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a terminator below a two-line stray documentation comment keeps its indentation
+    /// Verifies that a member terminator below a two-line stray documentation comment keeps its indentation
     /// </summary>
     [TestMethod]
     [Requirement("FMT-SPACE-001")]
-    public void KeepsTerminatorIndentationBelowTwoLineStrayDocumentationComment()
+    public void KeepsMemberTerminatorIndentationBelowTwoLineStrayDocumentationComment()
     {
         const string input = """
                              public class C
                              {
-                                 public int M()
-                                 {
-                                     return 1 /// a
-                                     /// b
-                                         ;
-                                 }
+                                 public int M => 1 /// a
+                                 /// b
+                                     ;
                              }
                              """;
 
@@ -232,13 +200,72 @@ public class StrandedDocumentationTokenSpacingTests : FormatterTestsBase
     public void KeepsWhitespaceInFrontOfAndBehindStrayDocumentationComment()
     {
         const string input = """
-                             class C
+                             delegate void D()    /// stray
+                                 ;
+                             """;
+
+        AssertRuleResult(input);
+    }
+
+    /// <summary>
+    /// Verifies that a tab-indented member terminator below a stray documentation comment keeps its indentation, with the
+    /// tabs expanded to spaces as everywhere else
+    /// </summary>
+    [TestMethod]
+    public void KeepsTabIndentedMemberTerminatorBelowStrayDocumentationCommentAsSpaces()
+    {
+        const string input = "public class C\n{\n    public int M => 1 /// stray\n\t\t;\n}";
+        const string expected = """
+                                public class C
+                                {
+                                    public int M => 1 /// stray
+                                        ;
+                                }
+                                """;
+
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that a member terminator separated from a stray documentation comment by a blank line keeps its
+    /// indentation once the blank line is removed
+    /// </summary>
+    [TestMethod]
+    public void KeepsMemberTerminatorIndentationWhenBlankLineFollowsStrayDocumentationComment()
+    {
+        const string input = """
+                             public class C
                              {
-                                 public int M()
-                                 {
-                                     return 1    /// stray
-                                         ;
-                                 }
+                                 public int M => 1 /// stray
+
+                                     ;
+                             }
+                             """;
+        const string expected = """
+                                public class C
+                                {
+                                    public int M => 1 /// stray
+                                        ;
+                                }
+                                """;
+
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that a member terminator keeps its indentation when a conditional directive sits between a stray
+    /// documentation comment and the terminator
+    /// </summary>
+    [TestMethod]
+    public void KeepsMemberTerminatorIndentationWhenDirectiveFollowsStrayDocumentationComment()
+    {
+        const string input = """
+                             public class C
+                             {
+                                 public int M => 1 /// stray
+                             #if DEBUG
+                             #endif
+                                     ;
                              }
                              """;
 
@@ -246,100 +273,20 @@ public class StrandedDocumentationTokenSpacingTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a tab-indented terminator below a stray documentation comment keeps its indentation, with the tabs
-    /// expanded to spaces as everywhere else
-    /// </summary>
-    [TestMethod]
-    public void KeepsTabIndentedTerminatorBelowStrayDocumentationCommentAsSpaces()
-    {
-        const string input = "public class C\n{\n    public int M()\n    {\n        return 1 /// stray\n\t\t;\n    }\n}";
-        const string expected = """
-                                public class C
-                                {
-                                    public int M()
-                                    {
-                                        return 1 /// stray
-                                            ;
-                                    }
-                                }
-                                """;
-
-        AssertRuleResult(input, expected);
-    }
-
-    /// <summary>
-    /// Verifies that a terminator separated from a stray documentation comment by a blank line keeps its indentation once
-    /// the blank line is removed
-    /// </summary>
-    [TestMethod]
-    public void KeepsTerminatorIndentationWhenBlankLineFollowsStrayDocumentationComment()
-    {
-        const string input = """
-                             public class C
-                             {
-                                 public int M()
-                                 {
-                                     return 1 /// stray
-
-                                         ;
-                                 }
-                             }
-                             """;
-        const string expected = """
-                                public class C
-                                {
-                                    public int M()
-                                    {
-                                        return 1 /// stray
-                                            ;
-                                    }
-                                }
-                                """;
-
-        AssertRuleResult(input, expected);
-    }
-
-    /// <summary>
-    /// Verifies that a terminator keeps its indentation when a conditional directive sits between a stray documentation
+    /// Verifies that a member terminator keeps its indentation when disabled text sits between a stray documentation
     /// comment and the terminator
     /// </summary>
     [TestMethod]
-    public void KeepsTerminatorIndentationWhenDirectiveFollowsStrayDocumentationComment()
+    public void KeepsMemberTerminatorIndentationWhenDisabledTextFollowsStrayDocumentationComment()
     {
         const string input = """
                              public class C
                              {
-                                 public int M()
-                                 {
-                                     return 1 /// stray
-                             #if DEBUG
-                             #endif
-                                         ;
-                                 }
-                             }
-                             """;
-
-        AssertRuleResult(input);
-    }
-
-    /// <summary>
-    /// Verifies that a terminator keeps its indentation when disabled text sits between a stray documentation comment
-    /// and the terminator
-    /// </summary>
-    [TestMethod]
-    public void KeepsTerminatorIndentationWhenDisabledTextFollowsStrayDocumentationComment()
-    {
-        const string input = """
-                             public class C
-                             {
-                                 public int M()
-                                 {
-                                     return 1 /// stray
+                                 public int M => 1 /// stray
                              #if NEVER
-                                     + 2
+                                 + 2
                              #endif
-                                         ;
-                                 }
+                                     ;
                              }
                              """;
 
@@ -348,21 +295,18 @@ public class StrandedDocumentationTokenSpacingTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that the gap between a block comment and a terminator on the line below a stray documentation comment is
-    /// kept, because the gap between the return expression and the terminator holds the line break that ends the
+    /// kept, because the gap between the property's expression and the terminator holds the line break that ends the
     /// documentation comment, as it is kept below a single-line comment
     /// </summary>
     [TestMethod]
     [Requirement("FMT-SPACE-001")]
-    public void KeepsGapBetweenBlockCommentAndTerminatorBelowStrayDocumentationComment()
+    public void KeepsGapBetweenBlockCommentAndMemberTerminatorBelowStrayDocumentationComment()
     {
         const string input = """
                              public class C
                              {
-                                 public int M()
-                                 {
-                                     return 1 /// stray
-                                         /* b */ ;
-                                 }
+                                 public int M => 1 /// stray
+                                     /* b */ ;
                              }
                              """;
 
@@ -370,28 +314,23 @@ public class StrandedDocumentationTokenSpacingTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the gap between a delimited documentation comment and a terminator on the same line is still removed
+    /// Verifies that the gap between a delimited documentation comment and a member terminator on the same line is still
+    /// removed
     /// </summary>
     [TestMethod]
     [Requirement("FMT-SPACE-014")]
-    public void RemovesGapBetweenDelimitedDocumentationCommentAndTerminatorOnSameLine()
+    public void RemovesGapBetweenDelimitedDocumentationCommentAndMemberTerminatorOnSameLine()
     {
         const string input = """
                              public class C
                              {
-                                 public int M()
-                                 {
-                                     return 1 /** a */ ;
-                                 }
+                                 public int M => 1 /** a */ ;
                              }
                              """;
         const string expected = """
                                 public class C
                                 {
-                                    public int M()
-                                    {
-                                        return 1 /** a */;
-                                    }
+                                    public int M => 1 /** a */;
                                 }
                                 """;
 
