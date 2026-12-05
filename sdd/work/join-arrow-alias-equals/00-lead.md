@@ -34,11 +34,14 @@ All three comments are coordinator notes under the maintainer's account with the
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | spec author | One change doc for all three issues, or one per issue? | One change doc, `sdd/changes/2026-12/join-arrow-alias-equals.md` | The issues share one cause (a token starting its own line is not joined onto the line it belongs to); `several-issues.md` allows it | Change-doc structure is internal | — |
+| 2 | spec author | On a join of the gap in front of a lambda's `=>`, extend FMT-UNSUP-017 to refuse a comment in that gap? | No: a comment in front of a lambda's `=>` keeps today's layout (the join is refused under FMT-BREAK-001, the construct left as written); not declared | A declaration must delete a special case (`sdd/policy.md`, *Special cases do not grow the source*); FMT-BREAK-001's general refusal stays, so declaring deletes nothing. Revisit only if the spec author or skeptic shows a special case it would delete | The input with the comment keeps its current output | — |
 
 ## Follow-up candidates
 
-(none yet)
+- Formatter — a wrap behind `global` or behind `using static` in a using directive (`global⏎using System;`, `using static⏎System.Math;` keep the wrap); A (join) recommended; from `01-spec-author.md` (#1646 section).
 
 ## Worklist / next step
 
-- Next: spawn the spec author (change doc + spec diff; output questions for each issue with real Before outputs).
+- Spec author handed over a shape question for all three issues (`01-spec-author.md`, commit 261bca8). Output questions 1–3 asked as the first batch; waiting for the maintainer.
+- Next: route the answers to the spec author (continue agent if warm/small, else fresh) for the full draft; then skeptic.
