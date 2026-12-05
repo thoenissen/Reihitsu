@@ -979,6 +979,44 @@ public class RH5403StatementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTes
         await VerifyNoCodeFixIsOffered(source);
     }
 
+    /// <summary>
+    /// Verifies that the fix formats the header of a <c>foreach</c> statement it lays out as the formatter does: an <c>in</c>
+    /// written directly behind a deconstruction gets one space in front of it, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5403-003")]
+    [Requirement("FMT-SPACE-029")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyFixWritesTheSpaceInFrontOfTheInOfAForEachBehindADeconstruction(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M((int, int)[] ps)
+                                    {
+                                        foreach (var (c, d)in ps) {|RH5403:{|} M(ps); }
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void M((int, int)[] ps)
+                                     {
+                                         foreach (var (c, d) in ps)
+                                         {
+                                             M(ps);
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await Verify(ConvertEndOfLine(testCode, endOfLine), ConvertEndOfLine(fixedCode, endOfLine));
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase
