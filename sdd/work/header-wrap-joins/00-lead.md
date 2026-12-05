@@ -61,4 +61,5 @@ Roles: spec author → skeptic → test implementer → implementer → cleaner 
 - Done: implementer (05): 187848e; all pass except the disputed verbatim test (decision 8).
 - Done: test implementer (06): 3f21528.
 - Done: cleaner (07): clean, 0 warnings.
-- Next: spec checker (08).
+- Done: spec checker (08): consistent, 0962ee6. main not ahead; Release build green; no open output questions.
+- Next: auditor (09) against origin/main 1251eb0.
