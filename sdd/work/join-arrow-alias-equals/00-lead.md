@@ -59,5 +59,6 @@ All three comments are coordinator notes under the maintainer's account with the
 - Test implementer done (`05-test-implementer.md`, 5fdf6ca/d229b26): 104 formatter + 6 code-fix tests fail on unchanged code as intended; 3 existing tests updated per answer 1A.
 - Implementer done (`06-implementer.md`, caacd41/2837eb3): all handed-over tests pass; one older test disputed (decision 4).
 - Test implementer follow-up done (`07-test-implementer.md`, 254eeb2/925f5f8): disputed test now asserts the refusal; formatter project 8097/0.
-- Next: cleaner → `08-cleaner.md`; then spec checker.
+- Cleaner clean (`08-cleaner.md`, 0059a2f).
+- Next: spec checker → `09-spec-checker.md`; then auditor.
 - (done) skeptic; output questions batch 2 (change doc's visible output changes beyond the answered ones) before the test implementer.
