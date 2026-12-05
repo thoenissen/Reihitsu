@@ -21,7 +21,7 @@ This spec covers the rules that report a struct that is compared for equality, o
 
 A rule MUST treat a type as lacking equality members exactly when it is a struct, including a generic struct constructed with type arguments, that neither implements `IEquatable<T>` of itself, directly or through another interface, nor declares overrides of both `Equals(object)` and `GetHashCode()`, or when it is a nullable value type or a value tuple that SHARED-EQUAL-003 treats as lacking them. A type that is not a struct — a class, an interface, an enum, or a type parameter — MUST NOT be treated as lacking equality members, and neither MUST a record struct, whose compiler-generated members implement `IEquatable<T>`.
 
-This requirement covers a struct that implements `IEquatable<T>` of itself only when the struct also overrides `GetHashCode()`. For a generic struct that has its own equality members, other than a nullable value type and a value tuple, it covers only one none of whose type arguments is a struct that lacks equality members.
+This requirement covers a struct that implements `IEquatable<T>` of itself only when the struct also overrides `GetHashCode()`. For a generic struct that has its own equality members, other than a nullable value type, a value tuple, and a record struct, which SHARED-EQUAL-006 decides, it covers only one none of whose type arguments is a struct that lacks equality members.
 
 Why: A struct that declares no equality members falls back to `ValueType.Equals` and `ValueType.GetHashCode`, which box the value and may inspect its fields through reflection on every call. Equality-based operations call them many times, so the cost adds up. Overriding only `Equals(object)` still leaves the slow `GetHashCode`, so both overrides are needed. An enum, a class, and a type parameter do not use `ValueType`'s members this way, or their equality is not known at the place of use.
 
@@ -333,13 +333,14 @@ class C
 
 ### SHARED-EQUAL-006 — An anonymous type or a record is not looked through
 
-A rule MUST NOT treat an anonymous type, a record class, or a record struct as lacking equality members, also when one of its properties or fields has a type that lacks them as SHARED-EQUAL-001 and SHARED-EQUAL-003 define it, and also when it is an element of a value tuple or the value of a nullable value type that SHARED-EQUAL-003 looks through. A value tuple or a nullable value type that holds such a struct directly, in contrast, MUST be treated as lacking equality members as SHARED-EQUAL-003 states, so `(x.Value, x)` is reported and `new { x.Value, x }` is not.
+A rule MUST NOT treat an anonymous type, a record class, or a record struct as lacking equality members, also when one of its properties or fields has a type that lacks them as SHARED-EQUAL-001 and SHARED-EQUAL-003 define it, including a generic record struct constructed with such a type argument, and also when it is an element of a value tuple or the value of a nullable value type that SHARED-EQUAL-003 looks through. A value tuple or a nullable value type that holds such a struct other than through an anonymous type or a record, at any level of nesting, still lacks equality members as SHARED-EQUAL-003 states, so `(x.Value, x)` is reported and `new { x.Value, x }` is not.
 
-Why: Anonymous types, record classes, and record structs compare their members through `EqualityComparer<T>.Default` too, so a struct without equality members inside one of them costs the same on each comparison as it does inside a tuple. They are still not looked through: an anonymous type and a record class are classes, and a record struct has compiler-generated equality members, so SHARED-EQUAL-001 treats each of them as having equality members of its own. A record can also declare its own `Equals`, which looking through would have to tell apart, and the report would point at the record or the anonymous type while the fix lies on the struct inside it. `Nullable<T>` and the value tuples are the framework's own wrappers, which a key written as `S?` or `(int, S)` uses without declaring a type, so SHARED-EQUAL-003 looks through them.
+Why: Anonymous types, record classes, and record structs compare their members through `EqualityComparer<T>.Default` too, so a struct without equality members inside one of them costs the same on each comparison as it does inside a tuple. They are still not looked through: an anonymous type and a record class are classes, and a record struct has compiler-generated equality members, so SHARED-EQUAL-001 treats each of them as having equality members of its own. A record can also declare its own `Equals`, which looking through would have to tell apart, and the report would point at the record or the anonymous type while the fix lies on the struct inside it. `Nullable<T>` and the value tuples, in contrast, are structs with equality members of their own that SHARED-EQUAL-001 would otherwise accept, so SHARED-EQUAL-003 names them as exceptions and looks through them; that exception does not reach a class such as `System.Tuple<T1, T2>`, which SHARED-EQUAL-001 treats as having equality members.
 
 Example — RH1001:
 
 ```csharp
+using System;
 using System.Collections.Generic;
 
 struct S
@@ -350,6 +351,8 @@ record struct KeyStruct(int Id, S Inner);
 
 record class KeyClass(int Id, S Inner);
 
+record struct GenericKey<T>(T Inner);
+
 class C
 {
     HashSet<KeyStruct> a;
@@ -357,7 +360,9 @@ class C
     Dictionary<KeyStruct, int> c;
     HashSet<KeyStruct?> d;
     HashSet<(int, KeyClass)> e;
-    HashSet<{|RH1001:(int, S)|}> f;
+    HashSet<GenericKey<S>> f;
+    HashSet<Tuple<int, S>> g;
+    HashSet<{|RH1001:(int, S)|}> h;
 }
 ```
 
