@@ -50,6 +50,8 @@ No maintainer-written clarification exists; every comment is agent text (coordin
    - 13A': a comment in front of the `;` of an expression-bodied property, indexer, or accessor stays supported (not refused).
    - 14A: the change doc's reason-text table as shown, with the `;` rows' wording adjusted to the narrowed shapes (e.g. "a comment in front of the ; of a statement").
 
+4. Output question 15 (`foreach` deconstruction `in`): the maintainer answered "as recommended", i.e. **15B**: the formatter writes a space in front of a `foreach`'s `in` that follows `)` — for the join (`foreach (var (a, b)⏎in ps)` → `foreach (var (a, b) in ps)`) and for code already on one line (`foreach (var (c, d)in ps)` → `foreach (var (c, d) in ps)`). A new spacing rule.
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -93,5 +95,5 @@ From `01-spec-author.md` (outside the run; each stays as today in every option o
 - Tests aligned: `07-test-implementer.md` (d56d245).
 - Open worklist: FMT-STRUCT-012's new sentence says behind `return` the phase meets "only a directive or disabled text", but FMT-UNSUP-017 refuses those there too (07-test-implementer) — PR-introduced spec wording; route to the spec author with the spec checker's findings (decision 10).
 - Implementer done: `08-implementer.md` (8aa2eef production, 3454427 handover). Formatter 2 / analyzer 1 failing: disputed tests. Decisions 11–13.
-- Output question 15 asked at once (blocks a test): `foreach (var (a, b)⏎in ps)` joins to `(a, b)in` (FMT-BREAK-031) vs `(a, b) in` (FMT-BREAK-041 example). Role work stopped until answered.
+- Output question 15 answered: 15B (Maintainer answers, item 4).
 - Next after the answer: one spec-author pass (Q15 answer, decision 11 example B, decision 12 clause, decision 10 wording), one test-implementer pass (Q15 tests, RH3209 test), implementer (decision 12 code and Q15 if spacing), cleaner (decision 13 + formatting).
