@@ -54,4 +54,5 @@
 - Test implementer 15 done (101f438, 6 tests).
 - Cleaner 16 done (dd8d82f, text-only proof PASS).
 - Spec checker 17 done (a6168c5, consistent).
-- Open worklist: auditor (repair only) -> validator.
+- Auditor 18 (08e2095): PASS. Audited SHA: 723f6c791b45c3ec373739481c78df8f5aae521e.
+- Open worklist: validator 19 -> publish (lane check, usage, note, delete sdd/work, trigger, PR body).
