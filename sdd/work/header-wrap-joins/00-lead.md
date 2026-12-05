@@ -32,10 +32,15 @@ Roles: spec author → skeptic → test implementer → implementer → cleaner 
 |---|---|---|---|---|---|---|
 | 1 | Spec author | Comment/directive in either gap: refuse (keep as written) or declare unsupported? | Keep as written (block the join, FMT-BREAK-001); no escalation 10 | Declaring would delete no special case, so the shape is not declarable (`sdd/policy.md`) | Leaving it as written is today's output | 5097396 |
 | 2 | Spec author | Where to state the rules | New FMT-BREAK-055 for the initializer gap; `where` gap in FMT-BREAK-037 step 1 | Each gap has one owner | Spec structure is internal | 5097396 |
+| 3 | Skeptic | FMT-BREAK-055 refers to SHARED-BLANK-008 for which line breaks count? | Yes, route to spec author with the post-answer follow-up | Same wording as FMT-BREAK-037 | Spec wording only | |
+| 4 | Skeptic | Union owner not named in the change doc | No spec change; tests include a union clause (skeptic cell 2) | "A type" covers it | Test choice only | |
+| 5 | Skeptic | #1639 goal "Blocked by #1631" | Dropped as met (#1631 closed) | Already satisfied | Nothing changes | |
+| 6 | Skeptic | #955 part 2 (`where T :⏎class`) | Already met by FMT-BREAK-037; add one test of the issue's exact input so Closes #955 rests on it | Only a cousin input is pinned today | Output unchanged | |
+| 7 | Skeptic | New-rule candidates (initializer layout, constraint-clause inner layout) | Not filed | No report asks for them; the formatter owns these layouts (P11); a new rule is the maintainer's call and nothing here needs it | Nothing changes | |
 
 ## Follow-up candidates
 
-(none yet)
+- Header-keyword sibling gaps (`operator`⏎type/token, `event`⏎type, `delegate`⏎return type) — only if Q3 answered A; check #1829/#2102 first (02-skeptic, Whole run).
 
 ## Audited SHA
 
@@ -44,4 +49,6 @@ Roles: spec author → skeptic → test implementer → implementer → cleaner 
 ## Open worklist / next step
 
 - Done: spec author (01), change doc `sdd/changes/2026-12/header-wrap-joins.md` Draft. #955 part 2 confirmed shipped (FMT-BREAK-037); part 1 reproduces.
-- Next: skeptic (02), then output-question batch from the change doc before the test implementer.
+- Done: skeptic (02): proceed for both; one shape question (sibling header gaps).
+- Now: output-question batch 1 sent (Q1 initializer join, Q2 where join, Q3 shape: siblings). Waiting.
+- Next after answers: fresh spec author (route answers into change doc Decisions, SHARED-BLANK-008 ref, Status Accepted), then test implementer.
