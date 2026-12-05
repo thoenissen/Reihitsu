@@ -222,10 +222,13 @@ public class ConstraintClauseWhereJoinTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that a verbatim type parameter and a type parameter with an <c>allows ref struct</c> constraint join the
-    /// <c>where</c> line
+    /// <c>where</c> line; the join writes no space in front of the verbatim type parameter because <c>where@V</c> reads
+    /// back as the same two tokens
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-037")]
+    [Requirement("FMT-BREAK-031")]
+    [Requirement("FMT-SPACE-002")]
     public void VerbatimTypeParameterAndAllowsRefStructConstraintJoinTheWhereLine()
     {
         const string input = """
@@ -252,7 +255,7 @@ public class ConstraintClauseWhereJoinTests : FormatterTestsBase
                                 class C
                                 {
                                     void M<V>()
-                                        where @V : IDisposable
+                                        where@V : IDisposable
                                     {
                                     }
 
