@@ -53,4 +53,5 @@
 - Auditor 14 (7cb53b6, audited head 5525740): #1a, #1b, #2 closed; new findings #3 (medium, test), #4 (low, comment). Repair round 2 (decisions 13-15).
 - Test implementer 15 done (101f438, 6 tests).
 - Cleaner 16 done (dd8d82f, text-only proof PASS).
-- Open worklist: spec checker -> auditor (repair only) -> validator.
+- Spec checker 17 done (a6168c5, consistent).
+- Open worklist: auditor (repair only) -> validator.
