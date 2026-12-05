@@ -43,4 +43,5 @@
 - Spec checker 07 done (978e93c, consistent). main not behind; Release build green.
 - Auditor 08 (66e5de6, audited head 2cd19c3): findings. Repair round 1 started (decisions 10-12).
 - Spec author 09 done (a46609e).
-- Open worklist: test implementer 10 (decision 10 tests) -> implementer 11 (decisions 10, 12) -> cleaner -> spec checker -> auditor (repair only) -> validator.
+- Test implementer 10 done (886e5b6; 9 switch-case tests fail as intended).
+- Open worklist: implementer 11 (decisions 10, 12) -> cleaner -> spec checker -> auditor (repair only) -> validator.
