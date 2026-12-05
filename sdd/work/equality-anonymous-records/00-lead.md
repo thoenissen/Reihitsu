@@ -35,4 +35,5 @@
 - Skeptic done (02, 4fb0619): proceed, no output questions; findings 1-3 decided (rows 3-5).
 - Spec author amendment done (03, bbfb926). No output questions open; no batch before the test implementer.
 - Test implementer done (04, e66b624): tests written, all pass on unchanged code; existing RH1002 test retagged 001+006.
-- Next: cleaner.
+- Cleaner done (05, 81e14d8): clean, no changes.
+- Next: spec checker, then validator.
