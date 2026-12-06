@@ -40,4 +40,6 @@ Both issue comments carry the agent footer, so they are agent text, not maintain
 
 - Spec author (01) handed over `shape question` at 4c2f781: item 15 partly open (only trivia between the token before `{` and `{`); item 17 open; item 18 open and decided by round 9 item 18 (b) — no question.
 - First batch answered: 1C, 2A.
-- Next: fresh spec author (01 agent large and cold) for the full draft: items 17 (answer 2A) and 18; item 15's open shape not changed in this run.
+- Spec author (02) at c41eb83: change doc `sdd/changes/2026-12/parenthesized-conditionals-and-case-patterns.md` (Draft); FMT-BREAK-018/-022 changed, -017/-041/FMT-PIPE-024 text, FMT-INDENT-020 clarified, FMT-INDENT-026 example. Lane check confirmed behavior-change. Offers a batch-2 question on the indentation inside `case not (`/`case 5⏎or (` (A keep FMT-INDENT-026, recommended). Notes `[a ? (b ? 1 : 2) : 3, 4]` reached its layout only on a second pass in its throwaway build — needs an idempotency test.
+- Skeptic (03) running.
+- Next: batch 2 (change doc visible output changes + spec author's and skeptic's questions), then accept change doc, then test implementer.
