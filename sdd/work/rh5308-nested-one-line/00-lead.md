@@ -11,7 +11,7 @@
 
 ## Maintainer answers
 
-- Q1 (asked after the skeptic, before the test implementer): does RH5308 report a one-line outermost conditional with a nested conditional (`var w = a ? 1 : b ? 2 : 3;`, `var v = a ? b ? 1 : 2 : 3;`)? A (recommended) not reported, as today; B reported, fix spreads it like the formatter (would become a follow-up behavior change). Answer: pending.
+- Q1 (asked after the skeptic, before the test implementer): does RH5308 report a one-line outermost conditional with a nested conditional (`var w = a ? 1 : b ? 2 : 3;`, `var v = a ? b ? 1 : 2 : 3;`)? A (recommended) not reported, as today; B reported, fix spreads it like the formatter (would become a follow-up behavior change). Answer: **A** — not reported, as today; the spec states it.
 
 ## Decisions taken
 
@@ -32,4 +32,5 @@
 
 - Done: claim, prepare; spec author (050683e, spec written, no change doc, no output questions, no follow-ups; lane check: claimed tests, diff needs docs). Pushed.
 - Done: skeptic (8392fae): one output question, wording fix. Pushed.
-- Next: wait for the maintainer's answer to Q1; then route decisions 2-4 (and the answer) to the spec author; then the test implementer.
+- Done: Q1 answered A.
+- Next: route decisions 2-4 (and the answer) to the spec author; then the test implementer.
