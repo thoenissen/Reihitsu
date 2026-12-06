@@ -30,4 +30,6 @@
 - Last step finished: skeptic (01-skeptic.md, verdict: do not make the change; not reproduced at HEAD).
 - Test implementer: not reproduced (02-test-implementer.md, commit 001f0e6); tests fail at a13a845, pass at HEAD.
 - Following *Not reproduced*: PR links `Refs #2058`; remaining roles skipped except spec checker and validator; then escalation 4.
-- Next step: spec checker, then validator, then escalation 4.
+- Spec checker: consistent, no findings (03, d1416df). Validator: pass on d1416df (04, 55d2578).
+- Escalation 4 sent to the maintainer (2026-12-06); waiting for the answer.
+- Next step: on answer A, publish per section 8 with `Refs #2058` (note, delete sdd/work, trigger commit, PR body, ready).
