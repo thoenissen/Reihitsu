@@ -2866,6 +2866,41 @@ public class RH3202ExpressionStyleMethodsShouldNotBeUsedAnalyzerTests : BatchCod
     }
 
     /// <summary>
+    /// Verifies that the fix, which formats the method it converts, spreads a returned conditional whose branch is a conditional in
+    /// parentheses, with the operators of the parenthesized conditional one level deeper than its own condition
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("FMT-BREAK-018")]
+    public async Task VerifyFixSpreadsAConditionalWhoseBranchIsAConditionalInParentheses(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    int M(bool a, bool b) {|RH3202:=> a ? (b ? 1 : 2) : 3|};
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     int M(bool a, bool b)
+                                     {
+                                         return a
+                                                    ? (b
+                                                           ? 1
+                                                           : 2)
+                                                    : 3;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
     /// Verifies the diagnostics marked in the source and the fix result under LF and under CRLF
     /// </summary>
     /// <param name="testCode">The source with markup and LF line endings</param>
