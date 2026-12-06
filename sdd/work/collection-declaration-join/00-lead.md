@@ -32,5 +32,5 @@
 
 ## State
 
-- Last step finished: skeptic (`01-skeptic.md`, proceed, no output questions, no architecture findings).
-- Next: test implementer (`02-test-implementer.md`).
+- Last step finished: test implementer (`02-test-implementer.md`, reproduced, 2ba762b).
+- Next: implementer (`03-implementer.md`).
