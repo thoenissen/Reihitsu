@@ -62,4 +62,5 @@ f845d29aa3f8e18ac45def08e81475fddf063794
 - Build green on head. Auditor (10) spawned with main a13a84588e56248ecf3ad935a71cdee62a841f85, head 86b199bc2a34180528453bd88579287ce278548b.
 - 10-auditor: pass, one comment finding (FC-031, LineBreakRewriterTests.cs:795-797). Audited SHA f845d29aa3f8e18ac45def08e81475fddf063794. Routed to cleaner (11); prove with verify-text-only.
 - 11-cleaner: comment fixed (0b65b92); TEXT-ONLY PROOF: PASS vs audited SHA — no second audit.
-- Next: validator (12) and issue manager (13) in parallel; then note, delete sdd/work, publish.
+- 13-issue-manager: filed #2122 (declare type/name comment unsupported), #2123 (wrapped indexer signature single-line), #2124 (RH5408 gap) — 74bfd3d.
+- Waiting: validator (12). Then note, delete sdd/work, publish.
