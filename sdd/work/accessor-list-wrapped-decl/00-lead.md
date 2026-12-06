@@ -56,4 +56,5 @@
 - 06-test-implementer: 33 new/updated tests, 28 fail on 313f14a as expected (f385a53).
 - 07-implementer: tests pass (8d5114f), one file changed (AccessorListLayout.Apply).
 - 08-cleaner: clean, 0 warnings (2be8e59).
-- Next: spec checker (09).
+- 09-spec-checker: consistent, no findings (86b199b).
+- Build green on head. Auditor (10) spawned with main a13a84588e56248ecf3ad935a71cdee62a841f85, head 86b199bc2a34180528453bd88579287ce278548b.
