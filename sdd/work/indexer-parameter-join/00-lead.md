@@ -45,3 +45,5 @@
 - 02-spec-author: change doc written (`sdd/changes/2026-12/indexer-parameter-list-join.md`), FMT-BREAK-058 added; lane check confirmed. Visible changes beyond 1A: RH5417 and RH5110 fix results change (they format the whole indexer).
 - 03-skeptic: proceed; corrections 1 (one-pass spanning judgment), 2 (RH5419 overstatements), extension/partial indexers. Escalation 10 named (declare comment/directive/disabled text inside a wrapped indexer parameter list unsupported; skeptic recommends not).
 - 04-spec-author: amendment written (8925f4a). Batch 2 asked and answered (3A, 4A, 5A): RH5417 + RH5110 fix result changes, escalation 10. Next: spec author records answers in change doc Decisions + Status: Accepted (05), then test implementer (06).
+- 05-spec-author: answers recorded, change doc Accepted (5153e56).
+- Next: test implementer (06).
