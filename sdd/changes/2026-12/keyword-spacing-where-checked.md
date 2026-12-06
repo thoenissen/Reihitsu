@@ -328,7 +328,7 @@ Before: `public static C operator checked+(C a, C b)`. After: `public static C o
 
 ### Code fixes
 
-Every code fix that formats a node holding one of these pairs writes the space, as formatting the document does. The fixes that format the constructs of the issues:
+A code fix that formats a node through the formatter writes the space inside the part of the node it formats, as formatting the document does. A fix that keeps a part of the node as written keeps the gap there as written. The fixes that reach the constructs of the issues:
 
 - RH5110 formats the declaration that owns the constraint clause:
 
@@ -359,10 +359,7 @@ Every code fix that formats a node holding one of these pairs writes the space, 
   }
   ```
 
-- RH3205 formats the operator it turns into a block body: `public static C operator checked+(C a, C b) => a;` gave `public static C operator checked+(C a, C b)` with a block body, and gives `public static C operator checked +(C a, C b)` with the same block body.
-- RH3206 formats the conversion operator it turns into a block body: `public static explicit operator checked(int, int)(C c) => default;` gave `public static explicit operator checked(int, int)(C c)` with a block body, and gives `public static explicit operator checked (int, int)(C c)` with the same block body.
-
-Every other fix that formats a member or a type holding such a pair through the formatter — the blank-line fixes and the expression-body fixes among them — writes the space in the same way.
+- RH3205 and RH3206 do not change: they replace only the expression body and keep everything in front of `=>` as written (SHARED-BODY-003), the operator head included. `public static C operator checked+(C a, C b) => a;` gives `public static C operator checked+(C a, C b)` with a block body, before and after this change, and `public static explicit operator checked(int, int)(C c) => default;` gives `public static explicit operator checked(int, int)(C c)` with a block body, before and after. Formatting the document afterwards spaces the head (FMT-SPACE-032).
 
 No rule page changes: the formatter is not described on rule pages, and no analyzer reports either gap.
 
