@@ -288,8 +288,9 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyAnalyzerTests
     }
 
     /// <summary>
-    /// Verifies that a wrapped conditional whose question mark is on the line of its condition, or whose colon is on
-    /// the line of its true branch, is reported, while a conditional on one line is not reported
+    /// Verifies the specification example: a wrapped conditional whose question mark is on the line of its condition, or
+    /// whose colon is on the line of its true branch, is reported, while a conditional on one line is not reported, also when
+    /// its branch is a conditional in parentheses
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -300,7 +301,7 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyAnalyzerTests
         const string testCode = """
                                 class C
                                 {
-                                    int M(bool a)
+                                    int M(bool a, bool b)
                                     {
                                         var x = a {|RH5308:?|}
                                                 1 :
@@ -308,6 +309,7 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyAnalyzerTests
                                         var y = a
                                                     ? 1 {|RH5308::|} 2;
                                         var z = a ? 1 : 2;
+                                        var w = a ? (b ? 1 : 2) : 3;
 
                                         return x;
                                     }
@@ -1153,6 +1155,51 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyAnalyzerTests
         var actual = await ApplyCodeFixAsync(ConvertEndOfLine(testData, endOfLine));
 
         Assert.AreEqual(ConvertEndOfLine(resultData, endOfLine), actual);
+    }
+
+    /// <summary>
+    /// Verifies that the fix of a conditional whose operators end their lines also spreads the conditional in parentheses that is
+    /// its true branch, with that conditional's operators one level deeper than its own condition
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH5308-004")]
+    [Requirement("FMT-BREAK-018")]
+    public async Task VerifyFixSpreadsAParenthesizedConditionalInTheBranchOfAReportedConditional(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    int M(bool a, bool b)
+                                    {
+                                        var q = a {|RH5308:?|}
+                                                (b ? 1 : 2) :
+                                                3;
+
+                                        return q;
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     int M(bool a, bool b)
+                                     {
+                                         var q = a
+                                                     ? (b
+                                                            ? 1
+                                                            : 2)
+                                                     : 3;
+
+                                         return q;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }
 
     #endregion // Tests

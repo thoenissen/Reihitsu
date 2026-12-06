@@ -84,7 +84,7 @@ public class ConditionalOperatorSpacingTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that both conditionals of a nested conditional get one space on each side of their operators, inside parentheses
-    /// on one line and when the nested conditional is laid out over several lines
+    /// in an operand on one line and when the nested conditional, bare or in parentheses, is laid out over several lines
     /// </summary>
     [TestMethod]
     [Requirement("FMT-SPACE-018")]
@@ -96,6 +96,7 @@ public class ConditionalOperatorSpacingTests : FormatterTestsBase
                              {
                                  int M(bool b, bool c)
                                  {
+                                     var y = b?(c?1:2)+1:3;
                                      var x = b?(c?1:2):3;
 
                                      return b?c?1:2:3;
@@ -107,7 +108,12 @@ public class ConditionalOperatorSpacingTests : FormatterTestsBase
                                 {
                                     int M(bool b, bool c)
                                     {
-                                        var x = b ? (c ? 1 : 2) : 3;
+                                        var y = b ? (c ? 1 : 2) + 1 : 3;
+                                        var x = b
+                                                    ? (c
+                                                           ? 1
+                                                           : 2)
+                                                    : 3;
 
                                         return b
                                                    ? c

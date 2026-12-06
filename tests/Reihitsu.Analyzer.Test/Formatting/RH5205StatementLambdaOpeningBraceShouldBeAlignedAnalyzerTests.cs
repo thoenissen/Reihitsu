@@ -604,6 +604,68 @@ public class RH5205StatementLambdaOpeningBraceShouldBeAlignedAnalyzerTests : Bat
         await VerifyNoCodeFixIsOffered(NormalizeToCarriageReturnLineFeed(testCode));
     }
 
+    /// <summary>
+    /// Verifies that the fix, which formats the misaligned lambda, keeps the opening parenthesis of a wrapped parenthesized pattern
+    /// that a <c>case</c> label in the lambda's body introduces on the label's line
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("FMT-BREAK-022")]
+    public async Task VerifyFixKeepsTheParenthesisOfAPatternACaseLabelInTheLambdaBodyIntroduces(string endOfLine)
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    void M()
+                                    {
+                                        Func<int, int> projector = obj =>
+                                                                                          {|RH5205:{|}
+                                                                                              switch (obj)
+                                                                                              {
+                                                                                                  case (1 or
+                                                                                                        2):
+                                                                                                      return 1;
+                                                                                              }
+
+                                                                                              return 0;
+                                                                                          };
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     void M()
+                                     {
+                                         Func<int, int> projector = obj =>
+                                                                    {
+                                                                        switch (obj)
+                                                                        {
+                                                                            case (
+                                                                                     1
+                                                                                     or 2
+                                                                                 ):
+                                                                                {
+                                                                                    return 1;
+                                                                                }
+                                                                        }
+
+                                                                        return 0;
+                                                                    };
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

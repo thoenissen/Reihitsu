@@ -1051,6 +1051,43 @@ public class ReihitsuFormatterNodeColumnTests : FormatterTestsBase
     }
 
     /// <summary>
+    /// Verifies that a <c>not</c> pattern target that a <c>case</c> label introduces joins the opening parenthesis of its
+    /// multi-line parenthesized pattern onto the <c>not</c>, as document-level formatting does: the case-label pattern fact the
+    /// entry point captures from the document decides that FMT-BREAK-022 leaves the parenthesis in place, and FMT-BREAK-041 joins
+    /// it; the content stands four columns right of the parenthesis and the closing parenthesis under the <c>not</c>
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-024")]
+    [Requirement("FMT-BREAK-041")]
+    public async Task CaseLabelNotPatternTargetJoinsTheParenthesisOfItsParenthesizedPatternOntoNot()
+    {
+        const string input = "class C\n{\n    void M(int i)\n    {\n        switch (i)\n        {\n            case not\n            (\n                1\n                or 2\n            ):\n                break;\n        }\n    }\n}";
+        const string expected = "class C\n{\n    void M(int i)\n    {\n        switch (i)\n        {\n            case not (\n                         1\n                         or 2\n                 ):\n                break;\n        }\n    }\n}";
+
+        await AssertFormatsTarget(input, expected, SelectSingle<UnaryPatternSyntax>);
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies the counterpart with the opening parenthesis written behind the <c>not</c>: a <c>not</c> pattern target that a
+    /// <c>case</c> label introduces keeps the parenthesis on the <c>not</c>'s line and lays out the parenthesized pattern as
+    /// document-level formatting does
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-024")]
+    [Requirement("FMT-BREAK-022")]
+    public async Task CaseLabelNotPatternTargetKeepsTheParenthesisWrittenBehindNot()
+    {
+        const string input = "class C\n{\n    void M(int i)\n    {\n        switch (i)\n        {\n            case not (\n            1\n            or 2\n            ):\n                break;\n        }\n    }\n}";
+        const string expected = "class C\n{\n    void M(int i)\n    {\n        switch (i)\n        {\n            case not (\n                         1\n                         or 2\n                 ):\n                break;\n        }\n    }\n}";
+
+        await AssertFormatsTarget(input, expected, SelectSingle<UnaryPatternSyntax>);
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
     /// Selects the only node of the given type in the root
     /// </summary>
     /// <typeparam name="TNode">Type of the node</typeparam>
