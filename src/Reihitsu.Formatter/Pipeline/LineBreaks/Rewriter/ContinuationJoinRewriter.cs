@@ -2,6 +2,7 @@
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 using Reihitsu.Core;
 using Reihitsu.Formatter.Data;
@@ -36,8 +37,11 @@ namespace Reihitsu.Formatter.Pipeline.LineBreaks.Rewriter;
 /// </para>
 /// <para>
 /// The phase runs it twice. The first run joins only the gaps of a declaration's head (FMT-BREAK-056, FMT-BREAK-057), before
-/// every other rewriter of the phase, so the constructs around a joined head — a pattern that holds a declaration pattern, a
-/// property's accessor list — are laid out as when the head is written on one line. The second run joins every other gap; it
+/// every other rewriter of the phase, so the constructs around a joined head — a pattern chain that holds a declaration
+/// pattern, a property's accessor list — are laid out as when the head is written on one line. A head's gap inside a construct
+/// FMT-BREAK-022 judges on the lines it is written on — a collection expression, a list, property, positional, or
+/// parenthesized pattern, a complex element initializer — is left to the second run, because a line break the join removes
+/// there still counts for that construct (FMT-BREAK-022, FMT-BREAK-056). The second run joins every other gap; it
 /// runs after the initializer rewriter, so a collection expression or an initializer that was written over several lines is
 /// decided as written, and before the list, binary-operator, and chain rewriters and the conditional rewriter's second run, so they decide on the joined
 /// lines. No gap it joins holds a comment, a directive, or disabled text, except the gap in front of a statement's <c>;</c>
@@ -60,7 +64,8 @@ internal sealed class ContinuationJoinRewriter : CSharpSyntaxRewriter
     private readonly FormattingContext _context;
 
     /// <summary>
-    /// Whether this run joins the gaps of a declaration's head (FMT-BREAK-056, FMT-BREAK-057) instead of every other gap
+    /// Whether this run joins the gaps of a declaration's head (FMT-BREAK-056, FMT-BREAK-057) outside a construct
+    /// FMT-BREAK-022 judges as written, instead of every other gap
     /// </summary>
     private readonly bool _joinsDeclarationHeads;
 
@@ -77,7 +82,7 @@ internal sealed class ContinuationJoinRewriter : CSharpSyntaxRewriter
     /// Constructor
     /// </summary>
     /// <param name="context">The formatting context</param>
-    /// <param name="joinsDeclarationHeads">Whether this run joins the gaps of a declaration's head (FMT-BREAK-056, FMT-BREAK-057) instead of every other gap</param>
+    /// <param name="joinsDeclarationHeads">Whether this run joins the gaps of a declaration's head (FMT-BREAK-056, FMT-BREAK-057) outside a construct FMT-BREAK-022 judges as written, instead of every other gap</param>
     /// <param name="cancellationToken">Cancellation token</param>
     public ContinuationJoinRewriter(FormattingContext context,
                                     bool joinsDeclarationHeads,
@@ -93,13 +98,35 @@ internal sealed class ContinuationJoinRewriter : CSharpSyntaxRewriter
     #region Methods
 
     /// <summary>
+    /// Determines whether a token stands inside a construct that FMT-BREAK-022 judges on the lines it is written on
+    /// (<see cref="LineBreakInitializerRewriter.IsJudgedAsWritten"/>), within the statement it belongs to. A statement inside
+    /// such a construct stands in the block of a lambda or an anonymous method, which already makes the construct span several
+    /// lines, so the walk stops at the first statement
+    /// </summary>
+    /// <param name="token">The token</param>
+    /// <returns><see langword="true"/> if the token stands inside such a construct; otherwise, <see langword="false"/></returns>
+    private static bool StandsInConstructJudgedAsWritten(SyntaxToken token)
+    {
+        for (var node = token.Parent; node != null && node is not StatementSyntax; node = node.Parent)
+        {
+            if (LineBreakInitializerRewriter.IsJudgedAsWritten(node))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
     /// Determines whether a gap is one this rewriter joins (FMT-BREAK-041, FMT-BREAK-048 to FMT-BREAK-054, FMT-BREAK-056,
     /// FMT-BREAK-057). The token behind the gap belongs to the node this rewriter visits, whose parents are intact, so
     /// FMT-BREAK-022's case-label condition is read from them and, at the formatting root, from the root's facts. The gap in
     /// front of a statement's <c>;</c> is not joined across a directive or disabled text, which the precheck leaves supported
     /// there (FMT-BREAK-051), and the gaps of a declaration's head are not joined across a comment, a directive, or disabled
     /// text, which the precheck leaves supported there (FMT-BREAK-056, FMT-BREAK-057). A run joins only the gaps of a
-    /// declaration's head or only the other gaps (<see cref="_joinsDeclarationHeads"/>)
+    /// declaration's head outside a construct FMT-BREAK-022 judges as written (<see cref="StandsInConstructJudgedAsWritten"/>),
+    /// or only the other gaps, those of a declaration's head inside such a construct included (<see cref="_joinsDeclarationHeads"/>)
     /// </summary>
     /// <param name="gap">The gap</param>
     /// <param name="previousToken">The token in front of the gap</param>
@@ -107,7 +134,10 @@ internal sealed class ContinuationJoinRewriter : CSharpSyntaxRewriter
     /// <returns><see langword="true"/> if the gap is joined; otherwise, <see langword="false"/></returns>
     private bool IsJoinedGap(JoinedGap gap, SyntaxToken previousToken, SyntaxToken token)
     {
-        if ((gap is JoinedGap.DeclarationTypeName or JoinedGap.DeclarationHeadKeyword) != _joinsDeclarationHeads)
+        var isEarlyHeadGap = gap is JoinedGap.DeclarationTypeName or JoinedGap.DeclarationHeadKeyword
+                             && StandsInConstructJudgedAsWritten(token) == false;
+
+        if (isEarlyHeadGap != _joinsDeclarationHeads)
         {
             return false;
         }
