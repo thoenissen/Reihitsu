@@ -33,6 +33,6 @@
 
 ## State
 
-- Last step finished: cleaner after repair (`08-cleaner.md`, clean, 4760c70).
-- Next: spec checker `09` → auditor `10` (repair only) → validator.
+- Last step finished: spec checker after repair (`09-spec-checker.md`, consistent, b1388cc). Release build green.
+- Next: auditor `10` (repair only) → validator.
 - Repair rounds used: 0 of 3.
