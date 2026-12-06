@@ -54,4 +54,6 @@ Both issue comments carry the agent footer, so they are agent text, not maintain
 - Test implementer (05) at ffa2f97: 3 new regression files + code-fix and node tests; 54 runs fail on head (expected), architecture passes.
 - Implementer (06) at 3842ad1/e0bf296: 4 production files, +91/-30, no new type; all tests pass except one disputed test.
 - Test implementer (07) at dc6b938: disputed test fixed (no-change assertion); formatter suite 8834 passed.
-- Next: cleaner (08), spec checker (09), merge main, auditor.
+- Cleaner (08) at 2bbd2b3: clean. Spec checker (09) at 8964209: consistent, no findings. main not moved (47eb0e4); build green.
+- Auditor (10) running on 8964209.
+- Next: validator, then publish.
