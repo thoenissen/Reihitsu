@@ -32,6 +32,7 @@
 | 10 | 03 skeptic | #1889 goal "SHARED-DIAG-010 exception goes away" | Adjusted to "narrows" (agent-filed goal) | Comment-holding lists stay split under 1A | RH5419 reporting unchanged | — |
 | 11 | 06 test implementer | Follow-up: `/** */` inside an indexer parameter list is placed differently per documentation mode | Dropped, not filed | A comment inside a parameter list is a rare input class (RH5035 reports it); policy drops candidates that only serve a rare class | The list stays split in every mode; tests pin today's output | — |
 | 12 | 07 implementer | Architecture finding: `LineBreakListRewriter` runs the later in-phase rewriters (`AttributeTargetFormattingRewriter`, `ChainLineBreakRewriter`) over a parameter to judge it as the phase leaves it | Fix narrowly (keep it); file the structural change (decide list joins after the in-phase chain/attribute joins, one owner) as a follow-up together with the FMT-BREAK-014 two-pass defect of the same cause | It calls the real rewriters — reads the computed result, copies no rule (FC-044 allows reading it); extends an existing attribute check; restructuring the phase order is outside the run's issues | Output is the one-pass result answer 3A chose | c7bf289 |
+| 13 | 11 spec author | RH5404's fix result now joins the indexer list (added to change doc); ask the maintainer? | Not asked: covered | Unchanged RH5404-003 demands the fix format through the formatter, and answer 4A chose that a fix's result matches the formatter; built code already produces it | Demanded by an unchanged requirement and covered by 4A's principle | 10abfff |
 
 ## Follow-up candidates
 
@@ -56,3 +57,4 @@
 - 09-spec-checker: consistent (a324235). Merged origin/main (6e1f798, self-hosting tooling only, no overlap); build.sh green.
 - 10-auditor: **pass, text cleanup** — audited SHA **4c1894c** (base 6e1f798). Findings 1–3 (spec/change doc text) → spec author (11); finding 4 + FormatNode test summary hint → cleaner (12). Prove with `scripts/verify-text-only.sh --base 4c1894c --head worktree`; passing proof needs no re-audit.
 - FMT-BREAK-014 two-pass candidate: auditor refines — only element-access index lists can be affected (angle-bracket lists hold only types).
+- 11-spec-author: findings 1–3 fixed (10abfff). Next: cleaner (12) for finding 4 + test summary hint, then verify-text-only vs 4c1894c.
