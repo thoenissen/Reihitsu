@@ -665,13 +665,13 @@ public class RH3205ExpressionStyleOperatorsShouldNotBeUsedAnalyzerTests : BatchC
     }
 
     /// <summary>
-    /// Verifying that the fix of an expression-bodied checked operator puts one space behind <c>checked</c>, as formatting the
-    /// document does
+    /// Verifying that the fix of an expression-bodied checked operator keeps <c>checked</c> glued to the operator token as
+    /// written, because the fix converts only the body and does not format the signature
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("FMT-SPACE-032")]
-    public async Task VerifyFixSpacesTheCheckedOfTheOperatorHead()
+    [Requirement("SHARED-BODY-003")]
+    public async Task VerifyFixKeepsTheCheckedOfTheOperatorHeadAsWritten()
     {
         const string testData = """
                                 internal class C
@@ -693,7 +693,7 @@ public class RH3205ExpressionStyleOperatorsShouldNotBeUsedAnalyzerTests : BatchC
                                           return a;
                                       }
 
-                                      public static C operator checked +(C a, C b)
+                                      public static C operator checked+(C a, C b)
                                       {
                                           return a;
                                       }

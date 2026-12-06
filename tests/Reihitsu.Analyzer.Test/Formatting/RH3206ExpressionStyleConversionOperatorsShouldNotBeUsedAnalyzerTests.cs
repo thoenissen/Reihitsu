@@ -479,13 +479,13 @@ public class RH3206ExpressionStyleConversionOperatorsShouldNotBeUsedAnalyzerTest
     }
 
     /// <summary>
-    /// Verifying that the fix of an expression-bodied checked conversion to a tuple type puts one space behind <c>checked</c>,
-    /// as formatting the document does
+    /// Verifying that the fix of an expression-bodied checked conversion to a tuple type keeps <c>checked</c> glued to the
+    /// tuple type as written, because the fix converts only the body and does not format the signature
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("FMT-SPACE-032")]
-    public async Task VerifyFixSpacesTheCheckedInFrontOfATupleType()
+    [Requirement("SHARED-BODY-003")]
+    public async Task VerifyFixKeepsTheCheckedInFrontOfATupleTypeAsWritten()
     {
         const string testData = """
                                 internal class C
@@ -507,7 +507,7 @@ public class RH3206ExpressionStyleConversionOperatorsShouldNotBeUsedAnalyzerTest
                                           return default;
                                       }
 
-                                      public static explicit operator checked (int, int)(C c)
+                                      public static explicit operator checked(int, int)(C c)
                                       {
                                           return default;
                                       }
