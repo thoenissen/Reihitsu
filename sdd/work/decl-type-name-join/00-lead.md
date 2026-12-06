@@ -43,4 +43,6 @@
 
 History: 01 shape question → batch 1 answered (1A 2A 3A, standing instruction). 02 full draft; 03 skeptic proceed; 04 change doc Accepted; 05 tests; 06 implementer (046efd9), 7 disputed → decisions 6–8; 07 spec fix; 08 tests green; 09 clean; 10 consistent; 11 audit at 5a63513491815c48d85f3d36c9670524eef36d06: 1 test-only finding → repair round 1: 12 tests (32ceae4), 13 clean, 14 consistent (49790df).
 
-Next: auditor on repair (15), then validator (16), then publish (section 8): lane check, issue manager with follow-ups 1, 2, 3, 5 and the #1830 note (4), usage + run note, delete sdd/work, trigger commit, PR body, ready, subscribe.
+Audit of repair passed (15, 2ef32e2); audited SHA for publish diff: 4d1de5001e072c1c215925f83d1eaf1b48beb51b.
+
+Next: validator (16) and issue manager (17) in parallel, then publish (section 8): lane check, issue manager with follow-ups 1, 2, 3, 5 and the #1830 note (4), usage + run note, delete sdd/work, trigger commit, PR body, ready, subscribe.
