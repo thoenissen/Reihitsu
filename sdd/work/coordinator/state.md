@@ -43,6 +43,7 @@ Watch: C1/C2 widen FMT-UNSUP-017 (more refused files) — an output question for
 
 ## Status
 
+Status 2026-12-06 (a): triage of 6 issues (#2114 #2115 #2117–#2120; #2015 #1982 stay unplaced). Merged since 12-05 (e): #2100 (#1927), #2101 (dependabot), #2112, #2113 (#955 #1639), #2116 (#1829 #2102); draft PR #2121 (#1830) in progress. Asked 1 (placements: close #2114 as completed — shipped by #2116 (FMT-BREAK-057); 1.7.0 own run `#2115 #2119` (keyword spacing after joins, horizontal-spacing.md, parallel to the chain if no file conflict); 1.8.0 run `#2117 #2118` (remaining declaration-head joins, line-breaks.md); 1.10.0 own run `#2120` (RH5408 RH5401 RH5419 report joined heads, P11); 1A apply, 1B change rows); recommended 1A.
 Status 2026-12-05 (e): triage applied (1A); 13 milestones set, 15 comments; chain updated.
 Status 2026-12-05 (d): triage of 13 issues (#2097–#2099, #2102–#2111; #2015 #1982 stay unplaced). Merged since 12-05 (c): #2094 (C1 #1648 #1863 #1646), #2095 (#2037), #2096 (#2031); open PR #2100 (#1927), #2101 (dependabot). Asked 1 (placements: 1.7.0 #2102 with #1829 — chain step `#955 #1639 #1829` split into `#955 #1639` → `#1829 #2102`; #2099 with #1291 as docs run `#1291 #2099`; 1.9.0 #2107 (comments), #2111 (doc-comment placement, after #1533 run); 1.10.0 join runs `#2103 #2104 #2108`, `#2097 #2105 #2106`, `#2098`, new rules `#2109 #2110`; 1A apply, 1B change rows); recommended 1A.
 Status 2026-12-05 (c): batch answered — no merges since (a); start now: chain head #1648 #1863 #1646, #2031, #2037.
@@ -66,4 +67,4 @@ Status 2026-11-28 (k, 1.6.0): finished 1.6.0, notes given.
 
 ## Next
 
-After PR #2100 merges: `/coordinator batch` (next chain run `#2022`). At `finish`: open the pull request with the collected coordinator command changes.
+Apply the answer to the triage question of 2026-12-06 (a) (see Status). Then: After PR #2100 merges: `/coordinator batch` (next chain run `#2022`). At `finish`: open the pull request with the collected coordinator command changes.
