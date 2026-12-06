@@ -210,12 +210,13 @@ public class DeclarationHeadKeywordJoinTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that <c>operator</c> joins <c>checked</c>, and that <c>checked</c> joins the operator token, which
-    /// the join writes without whitespace as the same tokens written on one line without a space, and the type of a
-    /// checked conversion
+    /// the join writes without whitespace and the spacing phase then separates by one space, and the type of a checked
+    /// conversion
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-057")]
     [Requirement("FMT-BREAK-031")]
+    [Requirement("FMT-SPACE-032")]
     public void CheckedOperatorKeywordsJoinTheTokensBehindThem()
     {
         // Arrange
@@ -255,7 +256,7 @@ public class DeclarationHeadKeywordJoinTests : FormatterTestsBase
                                         return a;
                                     }
 
-                                    public static C operator checked-(C a, C b)
+                                    public static C operator checked -(C a, C b)
                                     {
                                         return a;
                                     }

@@ -3671,6 +3671,33 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzerTests : B
         await Verify(testCode);
     }
 
+    /// <summary>
+    /// Verifies that the fix of a constraint clause whose <c>where</c> stands directly in front of a verbatim type parameter
+    /// puts one space between the two, as formatting the document does
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5110-003")]
+    [Requirement("FMT-SPACE-031")]
+    public async Task VerifyFixSpacesTheWhereInFrontOfAVerbatimTypeParameter()
+    {
+        const string testData = """
+                                class C<@T> {|#0:where|}@T : class
+                                {
+                                    T _x;
+                                }
+                                """;
+        const string fixedData = """
+                                 class C<@T>
+                                     where @T : class
+                                 {
+                                     T _x;
+                                 }
+                                 """;
+
+        await Verify(testData, fixedData, Diagnostics(RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzer.DiagnosticId, MessageFormat));
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

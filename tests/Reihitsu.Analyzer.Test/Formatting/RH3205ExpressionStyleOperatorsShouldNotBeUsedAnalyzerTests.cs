@@ -664,6 +664,45 @@ public class RH3205ExpressionStyleOperatorsShouldNotBeUsedAnalyzerTests : BatchC
         await VerifyCodeFixWithEndOfLine(testData, resultData, endOfLine);
     }
 
+    /// <summary>
+    /// Verifying that the fix of an expression-bodied checked operator keeps <c>checked</c> glued to the operator token as
+    /// written, because the fix converts only the body and does not format the signature
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-BODY-003")]
+    public async Task VerifyFixKeepsTheCheckedOfTheOperatorHeadAsWritten()
+    {
+        const string testData = """
+                                internal class C
+                                {
+                                    public static C operator +(C a, C b)
+                                    {
+                                        return a;
+                                    }
+
+                                    public static C operator checked+(C a, C b) {|#0:=> a|};
+                                }
+                                """;
+
+        const string resultData = """
+                                  internal class C
+                                  {
+                                      public static C operator +(C a, C b)
+                                      {
+                                          return a;
+                                      }
+
+                                      public static C operator checked+(C a, C b)
+                                      {
+                                          return a;
+                                      }
+                                  }
+                                  """;
+
+        await Verify(testData, resultData, Diagnostics(RH3205ExpressionStyleOperatorsShouldNotBeUsedAnalyzer.DiagnosticId, MessageFormat));
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase
