@@ -19,6 +19,7 @@
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Skeptic | Skeptic says do not make the change (fixed on main by #2121) for an agent-filed issue | Drop the production change and the issue's suggested fix; the test implementer writes the reproduction tests the skeptic lists; if they pass, follow *Not reproduced* (Refs #2058, escalation 4) | Issue is agent-filed; HEAD already gives the issue's required output in one pass | The required output is the issue's own and already shipped on main; no output changes | 8b39e4f |
 
 ## Follow-up candidates
 
@@ -26,5 +27,5 @@
 
 ## State
 
-- Last step finished: claim taken over, SDK installed (`scripts/prepare.sh` green).
-- Next step: skeptic.
+- Last step finished: skeptic (01-skeptic.md, verdict: do not make the change; not reproduced at HEAD).
+- Next step: test implementer (reproduction / characterization tests).
