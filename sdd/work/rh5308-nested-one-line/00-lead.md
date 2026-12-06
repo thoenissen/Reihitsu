@@ -22,7 +22,7 @@
 | 3 | Skeptic | New RH5308-001 `Why:` cites P11 for the rule's silence | Keep P11 only for the formatter side | P11 justifies the formatter doing more, not the rule's silence | Spec wording only | 21dc9c3 |
 | 4 | Skeptic | FMT-BREAK-018 `Why:` restates RH5308's reporting and drifted once | Adjacent docs fix: point it at RH5308-001 instead of restating | One rule stated in one place (findings.md) ; small, text only, same spec pair | Spec wording only | 21dc9c3 |
 | 5 | Skeptic | Issue goal "a conditional on one line" also covers a one-line conditional that is a branch of a multi-line one, which is reported today | Narrow to an outermost conditional on one line | Literal goal contradicts today's output and FMT-BREAK-018 | Narrowing keeps today's output | 21dc9c3 |
-| 6 | Skeptic | Covering test | Update `VerifyOperatorThatDoesNotStartItsLineIsReported` (tagged RH5308-001) to the new example rather than adding a test; test implementer decides further tests per its matrix | coverage-first | Tests only | test implementer |
+| 6 | Skeptic | Covering test | Update `VerifyOperatorThatDoesNotStartItsLineIsReported` (tagged RH5308-001) to the new example rather than adding a test; test implementer decides further tests per its matrix | coverage-first | Tests only | e5bb29f |
 
 ## Follow-up candidates
 
@@ -34,4 +34,5 @@
 - Done: skeptic (8392fae): one output question, wording fix. Pushed.
 - Done: Q1 answered A.
 - Done: spec author follow-up (21dc9c3): answer A and decisions 2-4 carried out; FMT-BREAK-018 `Why:` points at RH5308-001; no output questions, no follow-ups.
-- Next: test implementer (03-spec-author.md lists the tests).
+- Done: test implementer (e5bb29f): tagged covering test updated, 6 analyzer tests + 1 formatter parity test, all green; no follow-ups.
+- Next: cleaner; then spec checker; then validator; then publish.
