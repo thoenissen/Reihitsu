@@ -2825,19 +2825,16 @@ public class RH3202ExpressionStyleMethodsShouldNotBeUsedAnalyzerTests : BatchCod
     }
 
     /// <summary>
-    /// Verifies the change example through the code fix and Fix All: the fix lays out the converted method as the formatter
-    /// does, so a line break between the return type and the name is joined, and a return type that ends in <c>?</c> gets one
-    /// space in front of the name
+    /// Verifies through the code fix and Fix All that the fix replaces only the body and keeps the signature as written: a line
+    /// break between the return type and the name stays, and a return type that ends in <c>?</c> stays written against the name
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("SHARED-BODY-003")]
-    [Requirement("FMT-BREAK-056")]
-    [Requirement("FMT-SPACE-021")]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    public async Task VerifyFixJoinsTheReturnTypeAndTheNameAndSpacesANullableReturnType(string endOfLine)
+    public async Task VerifyFixKeepsALineBreakBehindTheReturnTypeAndANullableReturnTypeAgainstTheNameAsWritten(string endOfLine)
     {
         const string testData = """
                                 class C
@@ -2852,12 +2849,13 @@ public class RH3202ExpressionStyleMethodsShouldNotBeUsedAnalyzerTests : BatchCod
         const string resultData = """
                                   class C
                                   {
-                                      public int Get()
+                                      public int
+                                          Get()
                                       {
                                           return 1;
                                       }
 
-                                      public int? Find()
+                                      public int?Find()
                                       {
                                           return 1;
                                       }

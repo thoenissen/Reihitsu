@@ -631,17 +631,16 @@ public class RH3205ExpressionStyleOperatorsShouldNotBeUsedAnalyzerTests : BatchC
     }
 
     /// <summary>
-    /// Verifies the change example: the fix lays out the converted operator as the formatter does, so a line break between the
-    /// return type and the <c>operator</c> keyword is joined
+    /// Verifies that the fix replaces only the body and keeps the signature as written: a line break between the return type and
+    /// the <c>operator</c> keyword stays
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("SHARED-BODY-003")]
-    [Requirement("FMT-BREAK-056")]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    public async Task VerifyFixJoinsTheReturnTypeAndTheOperatorKeyword(string endOfLine)
+    public async Task VerifyFixKeepsALineBreakBetweenTheReturnTypeAndTheOperatorKeywordAsWritten(string endOfLine)
     {
         const string testData = """
                                 class C
@@ -654,7 +653,8 @@ public class RH3205ExpressionStyleOperatorsShouldNotBeUsedAnalyzerTests : BatchC
         const string resultData = """
                                   class C
                                   {
-                                      public static C operator +(C a, C b)
+                                      public static C
+                                          operator +(C a, C b)
                                       {
                                           return a;
                                       }

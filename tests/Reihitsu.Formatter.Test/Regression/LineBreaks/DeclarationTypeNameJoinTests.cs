@@ -127,7 +127,6 @@ public class DeclarationTypeNameJoinTests : FormatterTestsBase
 
                                         var q = from int w in xs
                                                 select w;
-
                                         int Local()
                                         {
                                             return 1;
