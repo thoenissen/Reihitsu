@@ -1,5 +1,5 @@
 Role: implementer
-Commit: (this commit; base 9b0040a)
+Commit: 6ccf295 (production; base 9b0040a)
 Verdict: tests pass
 
 Structural repair under lead decision 5 (audit 1, findings 1 and 2); not a repair round. My prompt carried no intended fix, suspected cause, or hoped-for verdict beyond the auditor's suggestion, which I re-derived rather than copied (see *Re-derivation*).
