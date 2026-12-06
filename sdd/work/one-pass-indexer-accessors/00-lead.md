@@ -13,7 +13,7 @@
 
 ## Maintainer answers
 
-(none yet)
+- Escalation 4 (not reproduced): maintainer chose option A (publish the characterization tests) but with `Closes #2058` instead of `Refs`.
 
 ## Decisions taken
 
