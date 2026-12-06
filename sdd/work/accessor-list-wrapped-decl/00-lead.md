@@ -32,13 +32,15 @@
 | 8 | Skeptic | "stays over several lines" reads as a closed list | Make it open ("for whatever reason — such as …") | Misses multi-line literals and spanning `/* */` | Spec wording | 8a0b3ff |
 | 9 | Skeptic | Show RH5111 result to maintainer though skeptic reads it as decided by RH5111-004 + B | Ask in batch 2 | The change doc lists it as a visible output change and the answer did not show it | – | – |
 | 10 | Test impl. | `ListFollowedByACommentAndAnInitializerOnTheNextLineStaysOnTheNameLine` pins today's column of `= 5` | Keep; an implementation that moves it is a finding back to the lead | Today's output, unchanged by FMT-BREAK-024 | Pins unchanged output | f385a53 |
+| 11 | Publish | Link thoenissen/Reihitsu#1442 from the PR? | No | Its item 15 (comment in front of `{`) is explicitly left undecided by this run; nothing of #1442 is met | Link only | – |
+| 12 | Publish | Issue manager has no GitHub MCP tools | It uses `gh api` (REST) for reads and writes | Only `gh api` works in this session | Tooling only | – |
 | 2 | Start | Is thoenissen/Reihitsu#1442 part of the run? | No: the prompt names only #1830. Where #1442 item 15's inputs coincide with #1830's case (an accessor list behind a declaration the phase cannot join), they are neighbours of the run's question; the PR may link #1442 with `Refs` | `lead.md` §1 and `several-issues.md`: only the prompt selects issues | Scope only | – |
 
 ## Follow-up candidates
 
-- Escalation 10 answer: declare a comment, directive, or disabled text between a declaration's type and its name (the gap FMT-BREAK-056 joins) unsupported, in a change of its own. The maintainer decided it; the follow-up must check which special cases it deletes (FMT-UNSUP contract) — 00-lead.
-- Maintainer wish (batch 1): a wrapped indexer signature such as `int this[int a,⏎int b] { get; }` should become single-line; may be a follow-up (maintainer said so). Carry it as an output question with concrete inputs — 00-lead.
-- RH5408 does not report a multi-line auto-accessor list behind a wrapped property signature that the formatter would collapse (rule gap per P11) — 01-spec-author.
+- Escalation 10 answer: declare a comment, directive, or disabled text between a declaration's type and its name (the gap FMT-BREAK-056 joins) unsupported, in a change of its own. The maintainer decided it; the follow-up must check which special cases it deletes (FMT-UNSUP contract) — 00-lead; details and neighbours in 05-spec-author.
+- Maintainer wish (batch 1): a wrapped indexer signature such as `int this[int a,⏎int b] { get; }` should become single-line; may be a follow-up (maintainer said so). Carry it as an output question with concrete inputs — 00-lead; details in 02-spec-author candidate 1.
+- RH5408 does not report a multi-line auto-accessor list behind a wrapped property signature that the formatter would collapse (rule gap per P11) — 02-spec-author candidate 2.
 
 ## Audited SHA
 
@@ -59,4 +61,5 @@ f845d29aa3f8e18ac45def08e81475fddf063794
 - 09-spec-checker: consistent, no findings (86b199b).
 - Build green on head. Auditor (10) spawned with main a13a84588e56248ecf3ad935a71cdee62a841f85, head 86b199bc2a34180528453bd88579287ce278548b.
 - 10-auditor: pass, one comment finding (FC-031, LineBreakRewriterTests.cs:795-797). Audited SHA f845d29aa3f8e18ac45def08e81475fddf063794. Routed to cleaner (11); prove with verify-text-only.
-- Next: validator (12), then issue manager, notes, publish.
+- 11-cleaner: comment fixed (0b65b92); TEXT-ONLY PROOF: PASS vs audited SHA — no second audit.
+- Next: validator (12) and issue manager (13) in parallel; then note, delete sdd/work, publish.
