@@ -33,6 +33,6 @@
 
 ## State
 
-- Last step finished: spec checker after repair (`09-spec-checker.md`, consistent, b1388cc). Release build green.
-- Next: auditor `10` (repair only) → validator.
+- Last step finished: repair audit (`10-auditor.md`, pass, 480e345). Audited SHA: 6161eed vs main c4d23ac. Auditor hint on pre-existing class-remarks wording: not taken (unchanged from main, not a finding).
+- Next: validator `11-validator.md`, then publish.
 - Repair rounds used: 0 of 3.
