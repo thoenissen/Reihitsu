@@ -33,6 +33,9 @@
 | 4 | Skeptic | #2099 internal choices: limit FMT-BREAK-022 sentence to line breaks a join removes and name the joins; drop the "other side" sentence (FMT-BREAK-012/018/039/046 own it); drop FMT-BREAK-017 from the joins; FMT-BREAK-041 refers to FMT-BREAK-022; correct FMT-BREAK-022 `Why:` "RH5305 and RH5306 report the same shapes" | Take all, subject to batch-2 answers | Skeptic's evidence; one statement per rule | Spec wording only | pending |
 | 5 | Skeptic | Architecture finding (spec only): which line breaks count stated in FMT-BREAK-039, -040, -053, -022, -041 | Change structure in this run: FMT-BREAK-022 owns the statement for collection expressions and patterns; the others refer to it instead of restating | Within the spec the run changes; the maintainer asked for one statement | Spec wording only | pending |
 | 6 | Skeptic | #2099 covering-test goal already met by the FMT-BREAK-041 tag | Test implementer writes a test tagged FMT-BREAK-022 from the new example | It is the meaningful covering test of the stated principle | Pins today's output | pending |
+| 7 | Spec author 03 | Change doc for 1A/3A/4A and the wording changes | None | Today's output is kept; 2A is a bug against `main`'s FMT-BREAK-022 (already required one element per line for a construct written over several lines) | No visible output changes in this run | 43438fdd |
+| 8 | Spec author 03 | Skeptic re-run on the amended spec | Not run; spec checker verifies the final spec | Amendment carries out the skeptic's own findings and the maintainer's answers | Spec wording only | n/a |
+| 9 | Spec author 03 | Tests for the FMT-BREAK-056 collection case (2A) and the nested-conditional idempotency case | Not tested in this run; both are follow-up bugs whose reproductions tag FMT-BREAK-022 | Both fail on today's code; no production change in the tests lane | Follow-ups carry them | n/a |
 
 ## Follow-up candidates
 
@@ -47,7 +50,9 @@
 - Lane check after 01 amendment: confirmed.
 - Done: skeptic 02 (07062155): #1291 proceed narrower; #2099 output questions (batch 2).
 - Batch 2 answered (1A 2A 3A 4A).
-- Next: a fresh spec author with 01, 02, answers and decisions 2–6; then test implementer.
+- Done: spec author 03 (43438fdd): both spec written; lane check confirmed.
+- No output question open before the test implementer.
+- Next: test implementer (04).
 
 ## Follow-up candidates (from 02-skeptic)
 
