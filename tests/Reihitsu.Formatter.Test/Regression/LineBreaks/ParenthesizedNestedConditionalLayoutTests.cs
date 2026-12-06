@@ -1,6 +1,3 @@
-using System;
-using System.Linq;
-
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
