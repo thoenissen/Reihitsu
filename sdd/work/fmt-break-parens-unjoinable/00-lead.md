@@ -15,7 +15,8 @@ Both issue comments carry the agent footer, so they are agent text, not maintain
 
 ## Maintainer answers
 
-(none yet)
+- Batch 1, Q1 (item 15, comment/directive/disabled text in front of an accessor list's `{`): **C** — declare that shape unsupported, in a change of its own (escalation 10). Not built in this run: it becomes a follow-up carrying the answer; this run leaves item 15's open shape at today's output.
+- Batch 1, Q2 (item 17, which conditionals count as nested): **A** — only a branch that is itself a conditional, with or without parentheses; a conditional inside an operand or argument (`(b ? 1 : 2) + 1`, `N(b ? 1 : 2)`), the condition, and a lambda body do not count.
 
 ## Decisions taken
 
@@ -23,11 +24,13 @@ Both issue comments carry the agent footer, so they are agent text, not maintain
 |---|---|---|---|---|---|---|
 | 1 | Spec author | Item 15's scope: re-ask the wrapped-declaration shape (`public⏎int B`)? | No; scope is the trivia gap before `{` only | Already shipped on `main` and decided by the maintainer's #1830 answer | Output on `main` unchanged for that shape | 4c2f781 |
 | 2 | Spec author | Item 18 needs an output question? | No; round 9 item 18 (b) decides it, reusing FMT-BREAK-022's existing `case`-introduction condition for `(` | One reading only | Decided by an earlier maintainer decision | 4c2f781 |
+| 4 | After batch 1 | Link of #1442 after answer 1C moves item 15's remaining shape to a change of its own | `Closes #1442`; item 15's remainder is a follow-up issue | Coordinator plan: the items 17/18 run closes the issue; the wrapped-declaration half of item 15 already ships | Maintainer chose C | — |
+| 5 | After batch 1 | Spec author 01 continue or fresh | Fresh | Context growth ~107k, cache cold | Internal | — |
 | 3 | Spec author | Requirement IDs in the change doc | Use the real IDs (FMT-BREAK-018, -022, -024/-025), not the issue's crossed mapping | Issue mapping is wrong | Internal | 4c2f781 |
 
 ## Follow-up candidates
 
-(none yet)
+- Declare unsupported: a comment, directive, or disabled text between the token in front of an accessor list's `{` and the `{` (properties and indexers, initializer included), as a change of its own — carries the maintainer's answer 1C of this run, with the Q1 input/outputs from `01-spec-author.md`. Source: maintainer answer, batch 1.
 
 ## Audited SHA
 
@@ -36,5 +39,5 @@ Both issue comments carry the agent footer, so they are agent text, not maintain
 ## Open worklist / next step
 
 - Spec author (01) handed over `shape question` at 4c2f781: item 15 partly open (only trivia between the token before `{` and `{`); item 17 open; item 18 open and decided by round 9 item 18 (b) — no question.
-- First batch asked (Q1 item 15 A/B/C with C = escalation 10; Q2 item 17 A/B). Waiting for the maintainer.
-- Next: continue (or respawn) spec author with the answers for the full draft and change doc.
+- First batch answered: 1C, 2A.
+- Next: fresh spec author (01 agent large and cold) for the full draft: items 17 (answer 2A) and 18; item 15's open shape not changed in this run.
