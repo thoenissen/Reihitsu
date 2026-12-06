@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2026-12 |
 | Affected requirements | FMT-BREAK-024 |
 | Depends on | [declaration-head-joins.md](declaration-head-joins.md) |
@@ -145,6 +145,10 @@ internal class C
 ### The list joins the line a wrapped declaration ends on, however it was written
 
 The maintainer chose option B for the run's shape question. Behind a declaration that stays over several lines, the list goes on the line the declaration ends on, also when the author wrote it over several lines. The maintainer added that the wrapped indexer signature itself (`int this[int a,⏎int b]`) should also become single-line, and that this can be a follow-up. The lead made it a follow-up, so this change keeps the declaration's own wraps as they are.
+
+### The RH5111 fix result keeps the one-line list; the comment's position is declared unsupported separately
+
+The maintainer was shown the RH5111 result above and answered that a comment between a declaration's type and its name, as in `public int // c⏎Q`, is not supported at that position. Asked whether to declare that shape unsupported in this run or in a separate change, the maintainer chose a separate change. This change therefore keeps the RH5111 result as shown, with the one-line list (`Q { get; set; } = 5;`), and declares nothing unsupported. A follow-up issue records the answer and declares the shape later; until then, FMT-BREAK-024 applies to it as to every declaration that stays over several lines.
 
 ## Alternatives considered
 
