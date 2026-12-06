@@ -24,15 +24,23 @@
 | 3 | 02 spec author | Whole-list guard (any comment/directive/disabled text between `[` and `]`) vs per-gap guard | Whole-list guard | Same check RH5419-004 and FMT-BREAK-014 use; a refused list keeps main's output | Refused lists keep main's output | 582a2e0 |
 | 4 | 02 spec author | Change `sdd/formatter-architecture.md`? | No | Its line-break row already covers list decisions | Internal doc | 582a2e0 |
 | 5 | 02 spec author | One change doc for both issues | Yes | Shared cause | Internal | 582a2e0 |
+| 6 | 03 skeptic | FMT-BREAK-058 judges a spanning parameter after only FMT-BREAK-015/016 joins, forcing a two-pass result (FMT-PIPE-004) | Correct it: judge the parameter as the phase leaves it (one pass), in spec and change doc | Only stable result under FMT-PIPE-004 and answer 1A; matches FMT-BREAK-014's code | The two-pass draft converges to the same joined output; one pass is the only stable reading | (amendment) |
+| 7 | 03 skeptic | Four statements overstate agreement between RH5419's fix and the formatter (fix joins lists with a spanning parameter) | (a) correct the statements; (b) withholding RH5419's own join for that class becomes a follow-up candidate | Narrow fix; no visible change | Wording of spec/change doc only | (amendment) |
+| 8 | 03 skeptic | Architecture finding: RH5419 fix and LineBreakPhase both decide the indexer-list join with different boundaries | Fix narrowly (decision 7), file the structural alignment as follow-up | An analyzer/formatter disagreement is governed by P11/SHARED-DIAG-010; RH5419 fix output unchanged | No output changes | — |
+| 9 | 03 skeptic | FMT-BREAK-058 omits extension-block and partial indexers | Add them to the requirement's statement and examples | Both compile and reach the phase | Covered by answer 1A (every indexer) | (amendment) |
+| 10 | 03 skeptic | #1889 goal "SHARED-DIAG-010 exception goes away" | Adjusted to "narrows" (agent-filed goal) | Comment-holding lists stay split under 1A | RH5419 reporting unchanged | — |
 
 ## Follow-up candidates
 
 - thoenissen/Reihitsu#1650: its "Before" and premise become stale with this change (02-spec-author) — extend/comment.
 - thoenissen/Reihitsu#2059: gains cases, its question unchanged (02-spec-author) — extend.
+- RH5419's fix joins an indexer list holding a parameter that spans lines, which the formatter keeps split under 2A: align the fix (withhold for that class / remove own join) — architecture finding, two owners of the join decision (03-skeptic).
+- FMT-BREAK-014's wording on when an element spans lines does not match the code (code joins in one pass); spec wording only (03-skeptic).
 
 ## Worklist / next step
 
 - Claim pushed (f17ca95), prepare.sh green.
 - 01-spec-author: shape question (Q1 which declarations join; Q2 a parameter that spans lines). Asked as the run's first batch; answered 1A, 2A.
 - 02-spec-author: change doc written (`sdd/changes/2026-12/indexer-parameter-list-join.md`), FMT-BREAK-058 added; lane check confirmed. Visible changes beyond 1A: RH5417 and RH5110 fix results change (they format the whole indexer).
-- Next: skeptic (03), then output batch (change-doc visible changes) before the test implementer.
+- 03-skeptic: proceed; corrections 1 (one-pass spanning judgment), 2 (RH5419 overstatements), extension/partial indexers. Escalation 10 named (declare comment/directive/disabled text inside a wrapped indexer parameter list unsupported; skeptic recommends not).
+- Next: fresh spec author amendment (04), then batch 2: RH5417 + RH5110 fix result changes, escalation 10. Then accept change doc, test implementer.
