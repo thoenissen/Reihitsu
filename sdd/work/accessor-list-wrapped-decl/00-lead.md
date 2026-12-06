@@ -31,6 +31,7 @@
 | 7 | Skeptic | FMT-BREAK-024 "not decided" sentence covers only a brace kept off the line | Take skeptic's wording: the requirement does not decide a list with a comment, directive, or disabled text between the token in front of `{` and `{` | Read literally, `int Q /* q */ { get; set; }` would be demanded on one line, which is #1442 item 15 and outside the run | Keeps today's output for that case | 8a0b3ff |
 | 8 | Skeptic | "stays over several lines" reads as a closed list | Make it open ("for whatever reason — such as …") | Misses multi-line literals and spanning `/* */` | Spec wording | 8a0b3ff |
 | 9 | Skeptic | Show RH5111 result to maintainer though skeptic reads it as decided by RH5111-004 + B | Ask in batch 2 | The change doc lists it as a visible output change and the answer did not show it | – | – |
+| 10 | Test impl. | `ListFollowedByACommentAndAnInitializerOnTheNextLineStaysOnTheNameLine` pins today's column of `= 5` | Keep; an implementation that moves it is a finding back to the lead | Today's output, unchanged by FMT-BREAK-024 | Pins unchanged output | f385a53 |
 | 2 | Start | Is thoenissen/Reihitsu#1442 part of the run? | No: the prompt names only #1830. Where #1442 item 15's inputs coincide with #1830's case (an accessor list behind a declaration the phase cannot join), they are neighbours of the run's question; the PR may link #1442 with `Refs` | `lead.md` §1 and `several-issues.md`: only the prompt selects issues | Scope only | – |
 
 ## Follow-up candidates
@@ -52,4 +53,5 @@
 - 04-spec-author: amendment done (8a0b3ff), Draft kept.
 - Batch 2 answered (see Maintainer answers).
 - 05-spec-author: change doc Accepted (3f5af75). Follow-up candidate for the shape declaration detailed in 05-spec-author.
-- Next: test implementer (06).
+- 06-test-implementer: 33 new/updated tests, 28 fail on 313f14a as expected (f385a53).
+- Next: implementer (07).
