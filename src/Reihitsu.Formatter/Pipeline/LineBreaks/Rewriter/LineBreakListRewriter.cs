@@ -452,8 +452,8 @@ internal sealed class LineBreakListRewriter : CSharpSyntaxRewriter
     }
 
     /// <summary>
-    /// Collapses a wrapped delimited list — an angle-bracket list, or an indexer's bracketed parameter list
-    /// (FMT-BREAK-058) — onto a single line when safe
+    /// Collapses a wrapped angle-bracket list (type arguments, type parameters, or function pointer parameters)
+    /// onto a single line when safe
     /// </summary>
     /// <typeparam name="TNode">The list syntax node type</typeparam>
     /// <typeparam name="TElement">The type of the elements in the list</typeparam>

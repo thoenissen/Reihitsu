@@ -1245,8 +1245,8 @@ public class IndexerParameterListJoinTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that formatting a detached indexer through <see cref="ReihitsuFormatter.FormatNode"/>, as RH5419's code fix
-    /// formats it, joins its wrapped parameter list
+    /// Verifies that formatting a detached indexer through <see cref="ReihitsuFormatter.FormatNode"/> joins its wrapped
+    /// parameter list like the document entry point does
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-058")]
