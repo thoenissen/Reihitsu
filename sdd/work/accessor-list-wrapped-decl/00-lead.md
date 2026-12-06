@@ -42,7 +42,7 @@
 
 ## Audited SHA
 
-(none yet)
+f845d29aa3f8e18ac45def08e81475fddf063794
 
 ## Worklist / next step
 
@@ -58,3 +58,5 @@
 - 08-cleaner: clean, 0 warnings (2be8e59).
 - 09-spec-checker: consistent, no findings (86b199b).
 - Build green on head. Auditor (10) spawned with main a13a84588e56248ecf3ad935a71cdee62a841f85, head 86b199bc2a34180528453bd88579287ce278548b.
+- 10-auditor: pass, one comment finding (FC-031, LineBreakRewriterTests.cs:795-797). Audited SHA f845d29aa3f8e18ac45def08e81475fddf063794. Routed to cleaner (11); prove with verify-text-only.
+- Next: validator (12), then issue manager, notes, publish.
