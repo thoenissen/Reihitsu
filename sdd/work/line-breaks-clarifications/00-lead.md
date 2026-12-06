@@ -54,7 +54,8 @@
 - No output question open before the test implementer.
 - Done: test implementer 04 (0d899c17): 7 tests in `LineBreakRequirementTests.cs`, all green; no new follow-ups.
 - Done: cleaner 05 (e0fcf22c): clean, Release build 0 warnings.
-- Next: spec checker (06).
+- Done: spec checker 06 (0ddf0366): consistent, no findings.
+- Next: validator (07) and issue manager (08) in parallel; then publish.
 
 ## Follow-up candidates (from 02-skeptic)
 
