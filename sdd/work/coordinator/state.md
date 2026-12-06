@@ -46,6 +46,7 @@ Watch: C1/C2 widen FMT-UNSUP-017 (more refused files) — an output question for
 
 ## Status
 
+Status 2026-12-06 (c): triage of 7 issues (#2122–#2124, #2127–#2130; #2015 #1982 stay unplaced). Merged since (b): #2112 (#2022), #2121 (#1830), #2125 (#2058), #2126 (#1291 #2099); 1.7.0 open: #1442 #956 #1889 #2060 #2061 #2115 #2119. Asked 1 (placements: 1.7.0 chain run `#2127 #2128` (FMT-BREAK-022 counting of joined/written breaks; defects in 1.7.0's FMT-BREAK-056/-022) after #1442; chain step `#956 #1889` split into `#1889 #2123` (same indexer parameter-list join question) and `#956`; 1.7.0 parallel docs run `#2129` (RH5308.md); 1.8.0 #2122 (FMT-UNSUP declaration, own change); 1.10.0 `#2120 #2124` (RH5408 P11), #2130 (docs, Why claims); 1A apply, 1B change rows); recommended 1A.
 Status 2026-12-06 (b): triage applied (1A); 5 milestones set, #2114 closed, 6 comments.
 Status 2026-12-06 (a): triage of 6 issues (#2114 #2115 #2117–#2120; #2015 #1982 stay unplaced). Merged since 12-05 (e): #2100 (#1927), #2101 (dependabot), #2112, #2113 (#955 #1639), #2116 (#1829 #2102); draft PR #2121 (#1830) in progress. Asked 1 (placements: close #2114 as completed — shipped by #2116 (FMT-BREAK-057); 1.7.0 own run `#2115 #2119` (keyword spacing after joins, horizontal-spacing.md, parallel to the chain if no file conflict); 1.8.0 run `#2117 #2118` (remaining declaration-head joins, line-breaks.md); 1.10.0 own run `#2120` (RH5408 RH5401 RH5419 report joined heads, P11); 1A apply, 1B change rows); recommended 1A.
 Status 2026-12-05 (e): triage applied (1A); 13 milestones set, 15 comments; chain updated.
@@ -71,4 +72,4 @@ Status 2026-11-28 (k, 1.6.0): finished 1.6.0, notes given.
 
 ## Next
 
-After PR #2100 merges: `/coordinator batch` (next chain run `#2022`). At `finish`: open the pull request with the collected coordinator command changes.
+Apply the answer to triage question 1 of 2026-12-06 (c) (milestones; comments on #2127 #2128 #1442 #956 #1889 #2123 #2129 #2122 #2120 #2124 #2130). Then `/coordinator batch`: chain head now `#1442`; parallel `#2115 #2119` and (if 1A) `#2129`.
