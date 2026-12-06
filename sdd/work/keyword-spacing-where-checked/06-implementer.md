@@ -1,5 +1,5 @@
 Role: implementer
-Commit: d8cd350 (base); the commit that holds this handover holds the change
+Commit: 4507c81
 Verdict: #2115: tests pass; #2119: test disputed (2 code-fix tests, see *Disputed tests or scope*)
 
 The prompt carried no intended fix, suspected cause, or hoped-for verdict. I worked from the handovers, the accepted change doc, and the spec diff.
@@ -37,7 +37,7 @@ The `var` of a `var` pattern is a `VarKeyword` token and is covered by the kind 
 
 ## Production diff size
 
-`git diff --shortstat origin/main...HEAD -- src`: 3 files changed, 69 insertions(+), 2 deletions(-). New types: `VerbatimIdentifierKeywordSpacingRule` and `CheckedOperatorSpacingRule`, both `internal sealed`, one per requirement, like the existing rules.
+`git diff --shortstat origin/main...HEAD -- src`: 3 files changed, 71 insertions(+), 2 deletions(-). New types: `VerbatimIdentifierKeywordSpacingRule` and `CheckedOperatorSpacingRule`, both `internal sealed`, one per requirement, like the existing rules.
 
 ## Deleted special cases
 
