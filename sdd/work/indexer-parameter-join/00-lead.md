@@ -54,4 +54,5 @@
 - 08-cleaner: clean (df4c07f).
 - (spec checker done)
 - 09-spec-checker: consistent (a324235). Merged origin/main (6e1f798, self-hosting tooling only, no overlap); build.sh green.
-- Next: auditor (10) against base 6e1f798ac2a5beb4b02d33133c021eb04e15843e.
+- 10-auditor: **pass, text cleanup** — audited SHA **4c1894c** (base 6e1f798). Findings 1–3 (spec/change doc text) → spec author (11); finding 4 + FormatNode test summary hint → cleaner (12). Prove with `scripts/verify-text-only.sh --base 4c1894c --head worktree`; passing proof needs no re-audit.
+- FMT-BREAK-014 two-pass candidate: auditor refines — only element-access index lists can be affected (angle-bracket lists hold only types).
