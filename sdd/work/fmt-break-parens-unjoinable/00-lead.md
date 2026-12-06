@@ -48,4 +48,5 @@ Both issue comments carry the agent footer, so they are agent text, not maintain
 - Spec author (02) at c41eb83: change doc `sdd/changes/2026-12/parenthesized-conditionals-and-case-patterns.md` (Draft); FMT-BREAK-018/-022 changed, -017/-041/FMT-PIPE-024 text, FMT-INDENT-020 clarified, FMT-INDENT-026 example. Lane check confirmed behavior-change. Offers a batch-2 question on the indentation inside `case not (`/`case 5⏎or (` (A keep FMT-INDENT-026, recommended). Notes `[a ? (b ? 1 : 2) : 3, 4]` reached its layout only on a second pass in its throwaway build — needs an idempotency test.
 - Skeptic (03) at 12d4534: proceed; premise holds for 17 and 18; item 17 exposes #2127 (one-line nested conditional inside argument/parameter/attribute-argument list, complex element initializer, collection expression needs two passes) — the parenthesized form, stable today, would join that two-pass path. Change doc gaps listed. No new output question.
 - Batch 2: not needed (decision 7).
-- Next: fresh spec author for the amendment (decision 8) + `Status: Accepted`; then test implementer (incl. #2127 class idempotency tests), implementer.
+- Spec author (04) at 846b1ab: amendment done, change doc Accepted, RH5308-001 clarified; decision 6 needs no spec text (FMT-BREAK-013/-022, FMT-PIPE-004 demand it).
+- Next: test implementer (05), then implementer.
