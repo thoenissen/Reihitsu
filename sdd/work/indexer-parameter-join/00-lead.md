@@ -58,3 +58,4 @@
 - 10-auditor: **pass, text cleanup** — audited SHA **4c1894c** (base 6e1f798). Findings 1–3 (spec/change doc text) → spec author (11); finding 4 + FormatNode test summary hint → cleaner (12). Prove with `scripts/verify-text-only.sh --base 4c1894c --head worktree`; passing proof needs no re-audit.
 - FMT-BREAK-014 two-pass candidate: auditor refines — only element-access index lists can be affected (angle-bracket lists hold only types).
 - 11-spec-author: findings 1–3 fixed (10abfff). Next: cleaner (12) for finding 4 + test summary hint, then verify-text-only vs 4c1894c.
+- 12-cleaner: comment fixes (7cd9161); text-only proof vs 4c1894c PASS — no re-audit. Next: validator (13).
