@@ -43,6 +43,7 @@ Both issue comments carry the agent footer, so they are agent text, not maintain
 ## Audited SHA
 
 8964209 (audit 1, 10-auditor.md: 2 medium, 2 low findings)
+674a320 (audit 2, 15-auditor.md: 1 low finding)
 
 ## Open worklist / next step
 
@@ -61,4 +62,6 @@ Both issue comments carry the agent footer, so they are agent text, not maintain
   2. (medium, FC-017) make `ParenthesizedNestedConditionalInATupleAndAnArrayInitializerIsSpreadAndStable` and `CommentsInsideTheParenthesesOfASpreadNestedConditionalAreKept` exact → test implementer.
   3. (low) change doc: add the accessor-list cell and the tuple / array-initializer / one-line switch-arm cells → spec author.
   4. (low, comment) stale remark in `ContinuationJoinRewriter` class comment → cleaner.
-- Next: test implementer (11), spec author (12), cleaner (13), spec checker (14), auditor on the repair (15), validator.
+- Repair round 1 done: 11 test impl (a8d81c4), 12 spec author (3bd87c1), 13 cleaner (ac4ed4d), 14 spec checker (674a320, consistent).
+- Auditor (15) at 718da02 on 674a320: findings 1–4 closed; new finding 5 (low, PR-introduced): unused `using System;`/`using System.Linq;` in `ParenthesizedNestedConditionalLayoutTests.cs`. Hint: long comment line in `ContinuationJoinRewriter.cs`.
+- Repair round 2: cleaner (16) → spec checker (17) → auditor on repair (18) → validator.
