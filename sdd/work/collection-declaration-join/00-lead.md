@@ -32,5 +32,5 @@
 
 ## State
 
-- Last step finished: implementer (`03-implementer.md`, tests pass, fix 51eaea8).
-- Next: cleaner (`04-cleaner.md`).
+- Last step finished: cleaner (`04-cleaner.md`, clean, 395350b).
+- Next: spec checker (`05-spec-checker.md`).
