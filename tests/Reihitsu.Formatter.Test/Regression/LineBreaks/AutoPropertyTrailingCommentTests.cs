@@ -319,11 +319,13 @@ public class AutoPropertyTrailingCommentTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that a property whose wrapped generic type refuses the join — an interior comment
-    /// sits inside the type-argument list — keeps its signature wrapped and its accessor list
-    /// expanded, and that the trailing comment after the accessor list stays untouched
+    /// sits inside the type-argument list — keeps its signature wrapped and its accessor list on
+    /// the line the declaration ends on, and that the trailing comment after the accessor list
+    /// stays untouched
     /// </summary>
     [TestMethod]
-    public void RefusedJoinSignatureWithTrailingCommentRemainsUnchanged()
+    [Requirement("FMT-BREAK-024")]
+    public void RefusedJoinSignatureWithTrailingCommentKeepsTheListOnTheNameLine()
     {
         // Arrange
         const string input = """
@@ -337,11 +339,7 @@ public class AutoPropertyTrailingCommentTests : FormatterTestsBase
                                 internal class TestClass
                                 {
                                     public System.Collections.Generic.Dictionary<string, // key
-                                                                                 int> Value
-                                    {
-                                        get;
-                                        set;
-                                    } // explanation
+                                                                                 int> Value { get; set; } // explanation
                                 }
                                 """;
 

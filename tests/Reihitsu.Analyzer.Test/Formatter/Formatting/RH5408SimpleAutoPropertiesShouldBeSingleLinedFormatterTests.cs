@@ -344,5 +344,37 @@ public class RH5408SimpleAutoPropertiesShouldBeSingleLinedFormatterTests : Forma
                               Diagnostics(RH5408SimpleAutoPropertiesShouldBeSingleLinedAnalyzer.DiagnosticId, MessageFormat));
     }
 
+    /// <summary>
+    /// Verifies that an expanded auto-property whose name a comment keeps on its own line, which the rule does not report,
+    /// gets its accessor list on the name's line from the formatter, and that the result is not reported either
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-BREAK-024")]
+    [Requirement("RH5408-002")]
+    public async Task VerifyFormatterPutsTheListBehindAWrappedSignatureOnTheNameLineWithoutDiagnostic()
+    {
+        const string input = """
+                             internal class Example
+                             {
+                                 internal int // c
+                                     Value
+                                 {
+                                     get;
+                                     set;
+                                 }
+                             }
+                             """;
+        const string fixedData = """
+                                 internal class Example
+                                 {
+                                     internal int // c
+                                         Value { get; set; }
+                                 }
+                                 """;
+
+        await VerifyFormatter(input, fixedData);
+    }
+
     #endregion // Tests
 }

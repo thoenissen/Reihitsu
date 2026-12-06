@@ -760,11 +760,14 @@ public class LineBreakRewriterTests
 
     /// <summary>
     /// Verifies that an auto-property whose wrapped generic type refuses the join — an interior
-    /// comment sits inside the type-argument list — keeps its signature wrapped and its accessor
-    /// list expanded, instead of collapsing to one line
+    /// comment sits inside the type-argument list — keeps its signature wrapped, and that its
+    /// accessor list collapses onto the line the declaration ends on, every join written without
+    /// whitespace
     /// </summary>
     [TestMethod]
-    public void DoesNotCollapseAutoPropertyWithRefusedJoinSignature()
+    [Requirement("FMT-BREAK-024")]
+    [Requirement("FMT-BREAK-031")]
+    public void CollapsesAutoPropertyWithRefusedJoinSignatureOntoTheNameLine()
     {
         // Arrange
         const string input = """
@@ -785,9 +788,8 @@ public class LineBreakRewriterTests
         var result = ExecuteLineBreakPhase(input);
 
         // Assert
-        Assert.DoesNotContain("{ get; set; }", result, "A refused join must not collapse the accessor list.");
         Assert.Contains("Dictionary<string, // key", result, "The interior comment must refuse the join and stay in place.");
-        Assert.Contains("get;", result, "Accessor declarations should be preserved.");
+        Assert.Contains("string> Prop{get;set;}", result, "The accessor list must collapse onto the line the declaration ends on.");
     }
 
     /// <summary>
