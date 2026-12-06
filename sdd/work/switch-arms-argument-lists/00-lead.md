@@ -29,11 +29,18 @@ First batch (questions 1–4 of 01-spec-author.md), answered "as recommended": 1
 | 1 | spec author | Does "argument list" in question 1 cover every parenthesized argument list (calls, object creations, constructor initializers, primary-constructor base arguments, collection-expression `with(…)`)? | Yes, one requirement for the node kind | One syntax kind, already treated alike by FMT-BREAK-012; listing kinds one by one would miss the next | The maintainer's answer to question 1 decides the output; the scope is the same node kind the existing comma requirement covers | — |
 | 2 | spec author | Treat the agent-written decision record on #918 (Q4, Q6) as maintainer answers? | No; ask questions 1 and 3 too | `sdd/policy.md` *Issue intake*: an agent-footer comment is agent text | Asking decides it | — |
 | 3 | spec author | Write the comma placement between switch arms as a new requirement, or extend FMT-BREAK-038? | Extend FMT-BREAK-038 | Same decision as the other comma lists | Answer 4A decides the output | 50b1d52 |
-| 4 | spec author | Specify whether a collection expression or conditional holding a nested `)`-wrapped argument counts as wrapped? | Leave unspecified; no test locks it | Rare shape; not in the issue | No output decided; tests do not lock it | 50b1d52 |
+| 4 | spec author | Specify whether a collection expression or conditional holding a nested `)`-wrapped argument counts as wrapped? | ~~Leave unspecified~~ Reversed at the skeptic (row 5) | — | — | — |
+| 5 | skeptic | Reverse row 4? | Yes: FMT-BREAK-022 (collection: counts) and FMT-BREAK-018 (conditional: does not count) already decide these; tests lock them | Unchanged requirements decide the output | Unchanged requirements decide it | — |
+| 6 | skeptic | Spec amendments: FMT-BREAK-059 in FMT-BREAK-040's one-sentence form; FMT-BREAK-014 names FMT-BREAK-059 joins; RH5101-003 + Uses name FMT-BREAK-059 and appear under the change doc's affected requirements | Take all | Covers every nesting depth; keeps FMT-BREAK-014 idempotent | Wording follows answered/unchanged outputs | — |
+| 7 | skeptic | Architecture finding: the removed-line-break rule is stated in ~9 requirements | Fix narrowly (row 6) and file a follow-up to state it once | Structural rewrite of the spec is outside the issue | Spec text only | — |
+| 8 | skeptic | Issue goals: leading-comma half and the RH5102 status note are stale; two PRs proposed | Drop the stale parts; one PR | Already done / not true on main | Nothing changes | — |
+| 9 | skeptic | Pre-existing `/** */` blank-line case in initializers/switch | Drop, no follow-up | Rare input class (`sdd/policy.md`, Code-fix coverage) | Not changed | — |
 
 ## Follow-up candidates
 
-(none yet)
+- New-rule candidate: closing `)` of an argument list on the line of its last argument (argument-list counterpart of RH5106; RH5106 title mentions "argument" but covers parameters) — 03-skeptic.md.
+- New-rule candidate: each switch-expression arm starts its own line — 03-skeptic.md.
+- Architecture: state once how a line break removed by a line-break-phase join counts for the surrounding construct (FMT-BREAK-012/014/018/022/039/040/041/047/058) — 03-skeptic.md.
 
 ## Audited SHA
 
