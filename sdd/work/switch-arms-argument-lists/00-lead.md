@@ -15,7 +15,12 @@
 
 ## Maintainer answers
 
-(none yet)
+First batch (questions 1–4 of 01-spec-author.md), answered "as recommended": 1A, 2A, 3A, 4A.
+
+1. `)` of an argument list on its own line: A — it joins the last argument (or `(` in an empty list), for calls, object creations, and constructor initializers, also behind a multi-line last argument such as a block lambda; a `//` comment in front of `)` keeps it on its own line.
+2. Attribute argument lists: A — they join too.
+3. Switch-expression arms: A — every arm starts its own line, commas (including a trailing comma) stay behind their arm, also after a multi-line arm value (nested switch, anonymous method, block lambda).
+4. A comma that starts a line between arms: A — it moves behind the previous arm, and the next arm starts its own line.
 
 ## Decisions taken
 
@@ -35,4 +40,4 @@
 ## Open worklist / next step
 
 - Spec author handed over `shape question` (01-spec-author.md). First batch (questions 1–4) asked in chat; waiting for the maintainer.
-- Next: continue the spec author with the answers for the full draft.
+- Answers received (1A–4A). Next: fresh spec author for the full draft (previous agent's cache is cold and its context near the threshold), then the skeptic.
