@@ -21,6 +21,8 @@
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | spec author | Does "argument list" in question 1 cover every parenthesized argument list (calls, object creations, constructor initializers, primary-constructor base arguments, collection-expression `with(…)`)? | Yes, one requirement for the node kind | One syntax kind, already treated alike by FMT-BREAK-012; listing kinds one by one would miss the next | The maintainer's answer to question 1 decides the output; the scope is the same node kind the existing comma requirement covers | — |
+| 2 | spec author | Treat the agent-written decision record on #918 (Q4, Q6) as maintainer answers? | No; ask questions 1 and 3 too | `sdd/policy.md` *Issue intake*: an agent-footer comment is agent text | Asking decides it | — |
 
 ## Follow-up candidates
 
@@ -32,4 +34,5 @@
 
 ## Open worklist / next step
 
-- Next: spawn the spec author.
+- Spec author handed over `shape question` (01-spec-author.md). First batch (questions 1–4) asked in chat; waiting for the maintainer.
+- Next: continue the spec author with the answers for the full draft.
