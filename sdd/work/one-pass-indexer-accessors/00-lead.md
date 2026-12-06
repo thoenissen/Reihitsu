@@ -28,4 +28,6 @@
 ## State
 
 - Last step finished: skeptic (01-skeptic.md, verdict: do not make the change; not reproduced at HEAD).
-- Next step: test implementer (reproduction / characterization tests).
+- Test implementer: not reproduced (02-test-implementer.md, commit 001f0e6); tests fail at a13a845, pass at HEAD.
+- Following *Not reproduced*: PR links `Refs #2058`; remaining roles skipped except spec checker and validator; then escalation 4.
+- Next step: spec checker, then validator, then escalation 4.
