@@ -14,6 +14,7 @@
 ## Maintainer answers
 
 - Batch 1 (shape questions from 01-spec-author), answered "as recommended": **1A** — every indexer (expression body or accessor list) joins a wrapped parameter list onto one line; methods and all other parameter lists stay wrapped; a list holding a comment, directive, or disabled text stays as written. **2A** — a list with a parameter that spans lines stays one parameter per line.
+- Batch 2 (after 03-skeptic, 04-spec-author), answered "as recommended": **3A** — a parameter counts as spanning lines only if it still does after the formatter's own joins (one pass); **4A** — RH5417 and RH5110 fix results join the indexer list like the formatter; **5A** (escalation 10) — do not declare a comment/directive/disabled text inside a wrapped indexer parameter list unsupported; the formatter leaves such a list as written.
 
 ## Decisions taken
 
@@ -43,4 +44,4 @@
 - 01-spec-author: shape question (Q1 which declarations join; Q2 a parameter that spans lines). Asked as the run's first batch; answered 1A, 2A.
 - 02-spec-author: change doc written (`sdd/changes/2026-12/indexer-parameter-list-join.md`), FMT-BREAK-058 added; lane check confirmed. Visible changes beyond 1A: RH5417 and RH5110 fix results change (they format the whole indexer).
 - 03-skeptic: proceed; corrections 1 (one-pass spanning judgment), 2 (RH5419 overstatements), extension/partial indexers. Escalation 10 named (declare comment/directive/disabled text inside a wrapped indexer parameter list unsupported; skeptic recommends not).
-- 04-spec-author: amendment written (8925f4a). Batch 2 asked: RH5417 + RH5110 fix result changes, escalation 10. Then accept change doc, test implementer.
+- 04-spec-author: amendment written (8925f4a). Batch 2 asked and answered (3A, 4A, 5A): RH5417 + RH5110 fix result changes, escalation 10. Next: spec author records answers in change doc Decisions + Status: Accepted (05), then test implementer (06).
