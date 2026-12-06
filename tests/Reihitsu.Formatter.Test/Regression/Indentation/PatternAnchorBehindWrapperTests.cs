@@ -633,8 +633,8 @@ public class PatternAnchorBehindWrapperTests : FormatterTestsBase
     /// <summary>
     /// Verifies the other side of the wrappers: a property pattern with a type in a <c>case</c> label and in a switch arm, a
     /// property pattern that starts a switch arm, and a property pattern inside a parenthesized pattern of a <c>case</c> label
-    /// keep the anchors they have without a wrapper; the opening parenthesis of the parenthesized pattern the label introduces
-    /// stays on the label line, and its content stands four columns right of it
+    /// keep the anchors they have without a wrapper; the opening parenthesis of the parenthesized pattern the label introduces,
+    /// written below the label, stays on the line it is written on, and its content stands four columns right of it
     /// </summary>
     [TestMethod]
     [Requirement("FMT-INDENT-026")]
@@ -681,47 +681,9 @@ public class PatternAnchorBehindWrapperTests : FormatterTestsBase
                                                 }
                                             }
                                             """;
-        const string expected = PropertyType + """
-                                               class C
-                                               {
-                                                   int M(object o)
-                                                   {
-                                                       switch (o)
-                                                       {
-                                                           case P {
-                                                                    A: 1
-                                                                }:
-                                                               break;
-
-                                                           case (
-                                                                    P
-                                                                    and
-                                                                    {
-                                                                        A: 3
-                                                                    }
-                                                                ):
-                                                               break;
-                                                       }
-
-                                                       return o switch
-                                                              {
-                                                                  P
-                                                                  {
-                                                                      A: 3,
-                                                                      B: 4
-                                                                  } => 3,
-                                                                  {
-                                                                      A: 5,
-                                                                      B: 6
-                                                                  } => 4,
-                                                                  _ => 0
-                                                              };
-                                                   }
-                                               }
-                                               """;
 
         // Act & Assert
-        AssertRuleResult(input, expected);
+        AssertRuleResult(input);
     }
 
     /// <summary>
