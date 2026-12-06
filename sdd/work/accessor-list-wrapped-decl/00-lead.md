@@ -17,6 +17,7 @@
 ## Maintainer answers
 
 - Batch 1, question 1 (auto-accessor list behind a declaration that stays over several lines): **B** — the list goes on the line the declaration ends on, however it was written (inputs 1–3 as shown in 01-spec-author). The maintainer added that the indexer itself (its wrapped signature, e.g. `int this[int a,⏎int b]`) should also become single-line, and said this may be a follow-up.
+- Batch 2 (RH5111 fix result) + ask-back (escalation 10): the maintainer said a comment between a declaration's type and its name is not supported at that position, and chose to declare that shape unsupported **in a separate change** (follow-up), not in this run. Meanwhile this run keeps RH5111 option A: the fix result has the one-line list (`Q { get; set; } = 5;`).
 
 ## Decisions taken
 
@@ -34,6 +35,7 @@
 
 ## Follow-up candidates
 
+- Escalation 10 answer: declare a comment, directive, or disabled text between a declaration's type and its name (the gap FMT-BREAK-056 joins) unsupported, in a change of its own. The maintainer decided it; the follow-up must check which special cases it deletes (FMT-UNSUP contract) — 00-lead.
 - Maintainer wish (batch 1): a wrapped indexer signature such as `int this[int a,⏎int b] { get; }` should become single-line; may be a follow-up (maintainer said so). Carry it as an output question with concrete inputs — 00-lead.
 - RH5408 does not report a multi-line auto-accessor list behind a wrapped property signature that the formatter would collapse (rule gap per P11) — 01-spec-author.
 
@@ -48,5 +50,5 @@
 - 03-skeptic: proceed, no output questions; 2 wording fixes (decisions 7, 8); three existing tests contradict new FMT-BREAK-024 and must be updated (named in 03-skeptic).
 - Batch 2 asked: RH5111 fix result. Spec-author amendment (04) runs meanwhile (fresh agent: first one is large).
 - 04-spec-author: amendment done (8a0b3ff), Draft kept.
-- Batch 2 answer: "unsuportted" — does not select A or B; asked back (escalation 10 reading vs withholding the fix). Waiting.
-- Next: after answer → spec author status-only follow-up (Accepted + Decisions entry), then test implementer.
+- Batch 2 answered (see Maintainer answers).
+- Next: spec author status follow-up (05: Accepted + Decisions), then test implementer (06).
