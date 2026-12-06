@@ -13,7 +13,7 @@
 
 ## Maintainer answers
 
-(none yet)
+- Batch 1 (shape questions from 01-spec-author), answered "as recommended": **1A** — every indexer (expression body or accessor list) joins a wrapped parameter list onto one line; methods and all other parameter lists stay wrapped; a list holding a comment, directive, or disabled text stays as written. **2A** — a list with a parameter that spans lines stays one parameter per line.
 
 ## Decisions taken
 
@@ -27,5 +27,5 @@
 ## Worklist / next step
 
 - Claim pushed (f17ca95), prepare.sh green.
-- 01-spec-author: shape question (Q1 which declarations join; Q2 a parameter that spans lines). Asked as the run's first batch; waiting for the maintainer.
+- 01-spec-author: shape question (Q1 which declarations join; Q2 a parameter that spans lines). Asked as the run's first batch; answered 1A, 2A.
 - Next: continue/spawn spec author with the answers for the full draft (change doc + spec diff).
