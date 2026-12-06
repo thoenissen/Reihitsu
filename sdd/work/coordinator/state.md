@@ -25,14 +25,14 @@ Milestone numbers: 1.7.0 = 15, 1.8.0 = 16, 1.9.0 = 17, 1.10.0 = 18, 1.11.0 = 19,
 
 ## Plan
 
-Open issues: 9 on milestone 15 (#2115 #2119 #2129 merged; #2134 added).
+Open issues: 7 on milestone 15 once PR #2132 merges (#1442 #2127 treated as done, per the maintainer): #2128 #1889 #2123 #956 #2060 #2061 #2134.
 
-Runs in progress: #1442 #2127 (PR #2132).
+Runs in progress: #1442 #2127 (PR #2132, merging); #2134 (given 2026-12-06, no PR yet).
 
-Start-now set: `/squad #2134` (parallel, horizontal spacing).
+Start-now set (given 2026-12-06 (g)): `/squad #2128` (PR #2132 does not mention it).
 
 After-merge list:
-- `line-breaks.md` chain, one at a time: #1442 #2127 (PR #2132) → #2128 (check whether #2132 covers it) → #1889 #2123 → #956 → #2060 #2061
+- `line-breaks.md` chain, one at a time: #2128 → #1889 #2123 → #956 → #2060 #2061
 
 Watch: C1/C2 widen FMT-UNSUP-017 (more refused files) — an output question for those runs. #956 #1889: if too large, #1889 runs alone after #956. #2058 may close with `Refs` if the #1830 run fixes it. #2061 moves to 1.8.0 if its run finds no shared mechanism with #2060. Refresh the "Before" blocks of #1927 #1863 #1646 #1639 #1905 in their runs.
 
@@ -46,6 +46,7 @@ Watch: C1/C2 widen FMT-UNSUP-017 (more refused files) — an output question for
 
 ## Status
 
+Status 2026-12-06 (g): batch answered — PR #2132 treated as merged (maintainer); #2128 not covered by it, starts now; #2134 assumed running.
 Status 2026-12-06 (f): triage applied (1A); 3 milestones set, 3 comments.
 Status 2026-12-06 (e): triage of 3 issues (#2134–#2136). Merged since (d): #2131 (#2115 #2119), #2133 (#2129); open PR #2132 (#1442 #2127). 1.7.0 open: #1442 #2127 (PR) #2128 #1889 #2123 #956 #2060 #2061. Asked 1 (placements: 1.7.0 own run #2134 (case + literal spacing, gap in 1.7.0's keyword spacing #2131; horizontal-spacing.md, parallel); 1.8.0 #2136 (FMT-UNSUP, own change, after #2122); 1.10.0 #2135 (RH5308 P11); 1A apply, 1B change rows); recommended 1A.
 Status 2026-12-06 (d): triage applied (1A); 7 milestones set, 10 comments; chain updated.
@@ -75,4 +76,4 @@ Status 2026-11-28 (k, 1.6.0): finished 1.6.0, notes given.
 
 ## Next
 
-After PR #2132 merges: `/coordinator batch` (check #2128 against #2132; then #1889 #2123). At `finish`: open the pull request with the collected coordinator command changes.
+Wait for merges; on the maintainer's report run `/coordinator batch` (after #2128: `#1889 #2123`). At `finish`: open the pull request with the collected coordinator command changes.
