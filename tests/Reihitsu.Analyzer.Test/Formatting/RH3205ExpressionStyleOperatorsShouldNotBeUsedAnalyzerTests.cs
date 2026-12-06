@@ -630,6 +630,40 @@ public class RH3205ExpressionStyleOperatorsShouldNotBeUsedAnalyzerTests : BatchC
         await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
     }
 
+    /// <summary>
+    /// Verifies that the fix replaces only the body and keeps the signature as written: a line break between the return type and
+    /// the <c>operator</c> keyword stays
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-BODY-003")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyFixKeepsALineBreakBetweenTheReturnTypeAndTheOperatorKeywordAsWritten(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    public static C
+                                        operator +(C a, C b) {|RH3205:=> a|};
+                                }
+                                """;
+
+        const string resultData = """
+                                  class C
+                                  {
+                                      public static C
+                                          operator +(C a, C b)
+                                      {
+                                          return a;
+                                      }
+                                  }
+                                  """;
+
+        await VerifyCodeFixWithEndOfLine(testData, resultData, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

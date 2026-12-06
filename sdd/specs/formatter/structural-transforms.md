@@ -5,7 +5,7 @@
 | ID prefix | FMT-STRUCT |
 | Status | Active |
 | Code owners | `StructuralTransformPhase`, `ConfigurableStructuralTransforms`, `ControlFlowBraceTransform`, `ExpressionBodiedMethodTransform`, `ExpressionBodiedConstructorTransform`, `ExpressionBodiedOperatorTransform`, `ExpressionBodiedConversionTransform`, `ExpressionBodiedFinalizerTransform`, `ExpressionBodiedLocalFunctionTransform`, `ExpressionBodiedTransformUtilities`, `ExpressionBodyToBlockConverter`, `AccessorExpressionBodyTransform`, `GetOnlyMemberExpressionBodyTransform`, `DeclarationClosingBraceSemicolonRemovalTransform`, `EmptyTypeDeclarationSemicolonTransform`, `EnumTrailingCommaRemovalTransform`, `InitializerTrailingCommaRemovalTransform`, `TrailingCommaRemovalUtilities`, `FieldDeclarationSplitTransform`, `AttributeListSplitTransform`, `AttributeListMergeTransform`, `AttributeListShapeUtilities` |
-| Uses | FMT-BLANK-011, FMT-BREAK-013, FMT-BREAK-014, FMT-BREAK-027, FMT-BREAK-032, FMT-BREAK-041, FMT-BREAK-046, FMT-CLEAN-005, FMT-CLEAN-006, FMT-CLEAN-007, FMT-CLEAN-010, FMT-INDENT-034, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-003, FMT-PIPE-004, FMT-PIPE-008, FMT-PIPE-011, FMT-PIPE-013, FMT-PIPE-021, FMT-PIPE-029, FMT-PIPE-034, FMT-SPACE-003, FMT-SPACE-004, FMT-SPACE-008, FMT-SPACE-012, FMT-SPACE-017, FMT-UNSUP-004, FMT-UNSUP-009, FMT-UNSUP-010, FMT-UNSUP-012, FMT-UNSUP-013, FMT-UNSUP-017, FMT-UNSUP-023, RH5110-005, RH5404-004, SHARED-ATTR-013, SHARED-BODY-001, SHARED-DIAG-010, SHARED-DOC-004, SHARED-EMPTY-005, SHARED-GETONLY-003, SHARED-GETONLY-007, SHARED-TRAIL-004 |
+| Uses | FMT-BLANK-011, FMT-BREAK-013, FMT-BREAK-014, FMT-BREAK-027, FMT-BREAK-032, FMT-BREAK-041, FMT-BREAK-046, FMT-BREAK-056, FMT-CLEAN-005, FMT-CLEAN-006, FMT-CLEAN-007, FMT-CLEAN-010, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-003, FMT-PIPE-004, FMT-PIPE-008, FMT-PIPE-011, FMT-PIPE-013, FMT-PIPE-021, FMT-PIPE-029, FMT-PIPE-034, FMT-SPACE-003, FMT-SPACE-004, FMT-SPACE-008, FMT-SPACE-012, FMT-SPACE-017, FMT-UNSUP-004, FMT-UNSUP-009, FMT-UNSUP-010, FMT-UNSUP-012, FMT-UNSUP-013, FMT-UNSUP-017, FMT-UNSUP-023, RH5110-005, RH5404-004, SHARED-ATTR-013, SHARED-BODY-001, SHARED-DIAG-010, SHARED-DOC-004, SHARED-EMPTY-005, SHARED-GETONLY-003, SHARED-GETONLY-007, SHARED-TRAIL-004 |
 
 This spec covers the phase that rewrites syntax shape before any layout is decided, right after the tabs in whitespace are replaced (FMT-PIPE-001): braces for `if`/`else` bodies, block bodies for expression-bodied functions, expression bodies for simple accessors and get-only members, semicolon declarations for empty types, removal of the semicolon behind a declaration's closing brace (FMT-STRUCT-031), removal of trailing commas, one field per declaration, one attribute per list on declarations (FMT-STRUCT-028), and the merge of attribute lists that name one target (FMT-STRUCT-029). Every rewrite produces equivalent code (FMT-PIPE-003) and is refused for a construct whose comments, directives, or disabled text it could not carry over (FMT-PIPE-002). The RH7101 code fix splits a field by formatting it with its type as context (FMT-PIPE-029), so the field split, laid out by the phases after this one, is also that fix's output.
 
@@ -1116,7 +1116,7 @@ The formatter MUST split a field declaration with several declarators in a class
 
 Every field MUST repeat the attributes, modifiers, and type together with the whitespace and line breaks the author wrote between them and behind the type, the first field and every later field alike: a line break behind the type, between two modifiers, or between the last modifier and the type stands in every field the split creates. What a field repeats is only this head. A later field does not repeat the trivia that belongs to a token in front of its declarator other than the head — the declaration's leading trivia, which stays on the first field (FMT-STRUCT-022), and the trivia of the `,` in front of the declarator, which the split removes, together with the declarator's own leading trivia — so a line break written behind a `,` stands in no field. Inside a field declaration with several declarators the head holds no comment, directive, or disabled text below its first token's leading trivia (FMT-UNSUP-004, FMT-UNSUP-010), so the trivia it repeats is whitespace and line breaks only. Whether a repeated line break stays is decided by the line-break phase as for a field written alone (FMT-BREAK), and the column of the line it starts by the indentation phase (FMT-INDENT); this requirement decides only that the split carries it to every field.
 
-Why: One field per line keeps each field's attributes, documentation, and diff history separate; the analyzer rule RH7101 reports combined fields. Repeating the attributes and modifiers keeps every field exactly what it was. The head is repeated as written, line breaks included, so that every field keeps the shape the author gave the declaration and is laid out as the same field written on its own: a line break behind a long type is kept for every repetition of that type, and the fields of one declaration do not differ from each other. A line break behind a `,` separated two declarators that are now separate fields, so it has nothing left to separate.
+Why: One field per line keeps each field's attributes, documentation, and diff history separate; the analyzer rule RH7101 reports combined fields. Repeating the attributes and modifiers keeps every field exactly what it was. The head is repeated as written, line breaks included, so that every field keeps the shape the author gave the declaration and is laid out as the same field written on its own: a line break behind the type stands in every repetition of that type, where the line-break phase joins it as in a field written alone (FMT-BREAK-056), and the fields of one declaration do not differ from each other. A line break behind a `,` separated two declarators that are now separate fields, so it has nothing left to separate.
 
 Example:
 
@@ -1148,7 +1148,7 @@ class C
 }
 ```
 
-Example — line breaks inside and behind the head are repeated in every field, behind the type and between two modifiers; a line break behind a `,` is not. The same output holds under CRLF line endings and for the RH7101 code fix (FMT-PIPE-029); a line that starts with a declarator is a continuation line of its field, one level deeper than the field's first line (FMT-INDENT-034), and the repeated line break between two modifiers is joined in every field, as in a field written alone (FMT-BREAK-041):
+Example — line breaks inside and behind the head are repeated in every field, behind the type and between two modifiers; a line break behind a `,` is not. The same output holds under CRLF line endings and for the RH7101 code fix (FMT-PIPE-029); the repeated line break behind the type and the one between two modifiers are joined in every field, as in a field written alone (FMT-BREAK-056, FMT-BREAK-041):
 
 ```csharp
 using System;
@@ -1174,10 +1174,8 @@ using System.Collections.Generic;
 
 class C
 {
-    private Dictionary<string, List<int>>
-        _map1;
-    private Dictionary<string, List<int>>
-        _map2 = new();
+    private Dictionary<string, List<int>> _map1;
+    private Dictionary<string, List<int>> _map2 = new();
 
     private static readonly int _g = 1;
     private static readonly int _h;

@@ -131,13 +131,12 @@ public class RH2001PrivateAutoPropertiesShouldNotBeUsedTriviaTests : BatchCodeFi
 
     /// <summary>
     /// Expected result of the fix applied to <see cref="NameOnItsOwnLineSource"/>: the field laid out as the formatter
-    /// lays it out
+    /// lays it out, its name joined onto the line of its type
     /// </summary>
     private const string NameOnItsOwnLineFixedSource = """
                                                        class C
                                                        {
-                                                           private int
-                                                               _value;
+                                                           private int _value;
                                                        }
                                                        """;
 
@@ -463,6 +462,7 @@ public class RH2001PrivateAutoPropertiesShouldNotBeUsedTriviaTests : BatchCodeFi
     [Requirement("RH2001-004")]
     [Requirement("RH2001-007")]
     [Requirement("SHARED-FIX-007")]
+    [Requirement("FMT-BREAK-056")]
     public async Task VerifyFixIsOfferedForANameOnItsOwnLineWithoutCommentOrDirective()
     {
         await Verify(NameOnItsOwnLineSource, NameOnItsOwnLineFixedSource);
@@ -477,6 +477,7 @@ public class RH2001PrivateAutoPropertiesShouldNotBeUsedTriviaTests : BatchCodeFi
     [Requirement("RH2001-004")]
     [Requirement("RH2001-007")]
     [Requirement("SHARED-FIX-007")]
+    [Requirement("FMT-BREAK-056")]
     public async Task VerifyFixIsOfferedForANameOnItsOwnLineWithoutCommentOrDirectiveCarriageReturnLineFeed()
     {
         await Verify(NormalizeToCarriageReturnLineFeed(NameOnItsOwnLineSource), NormalizeToCarriageReturnLineFeed(NameOnItsOwnLineFixedSource));

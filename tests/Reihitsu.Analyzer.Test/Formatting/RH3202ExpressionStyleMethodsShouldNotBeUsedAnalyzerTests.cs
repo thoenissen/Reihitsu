@@ -2825,6 +2825,47 @@ public class RH3202ExpressionStyleMethodsShouldNotBeUsedAnalyzerTests : BatchCod
     }
 
     /// <summary>
+    /// Verifies through the code fix and Fix All that the fix replaces only the body and keeps the signature as written: a line
+    /// break between the return type and the name stays, and a return type that ends in <c>?</c> stays written against the name
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-BODY-003")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyFixKeepsALineBreakBehindTheReturnTypeAndANullableReturnTypeAgainstTheNameAsWritten(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    public int
+                                        Get() {|RH3202:=> 1|};
+
+                                    public int?Find() {|RH3202:=> 1|};
+                                }
+                                """;
+
+        const string resultData = """
+                                  class C
+                                  {
+                                      public int
+                                          Get()
+                                      {
+                                          return 1;
+                                      }
+
+                                      public int?Find()
+                                      {
+                                          return 1;
+                                      }
+                                  }
+                                  """;
+
+        await Verify(ConvertEndOfLine(testData, endOfLine), ConvertEndOfLine(resultData, endOfLine));
+    }
+
+    /// <summary>
     /// Verifies the diagnostics marked in the source and the fix result under LF and under CRLF
     /// </summary>
     /// <param name="testCode">The source with markup and LF line endings</param>

@@ -148,8 +148,7 @@ public class QueryClauseKeywordJoinTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies the other side: a gap next to no keyword of the clause that holds it — between an ordering's comma and the next
-    /// ordering, between a range variable's type and its name, and between a clause and a query continuation's <c>into</c> —
-    /// keeps its line break
+    /// ordering, and between a clause and a query continuation's <c>into</c> — keeps its line break
     /// </summary>
     /// <param name="clauses">The clauses behind the query's <c>from</c> clause, with the line break</param>
     /// <param name="front">The text at the end of the line in front of the line break</param>
@@ -158,7 +157,6 @@ public class QueryClauseKeywordJoinTests : FormatterTestsBase
     [Requirement("FMT-BREAK-048")]
     [DataRow("from v in a\n                orderby v,\n                    -v\n                select v;", "orderby v,", "-v", DisplayName = "Behind an ordering's comma")]
     [DataRow("from v in a\n                orderby v\n                    , -v\n                select v;", "orderby v", ", -v", DisplayName = "In front of an ordering's comma")]
-    [DataRow("from int\n                    v in a\n                select v;", "from int", "v in a", DisplayName = "Between a range variable's type and its name")]
     [DataRow("from v in a\n                group v by v\n                into g\n                select g;", "group v by v", "into g", DisplayName = "In front of the into of a query continuation")]
     public void GapsNextToNoKeywordOfTheirClauseKeepTheirLineBreak(string clauses, string front, string behind)
     {

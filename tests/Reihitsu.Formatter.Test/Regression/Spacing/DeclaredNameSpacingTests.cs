@@ -1071,5 +1071,249 @@ public class DeclaredNameSpacingTests : FormatterTestsBase
         AssertRuleResult(input, expected);
     }
 
+    /// <summary>
+    /// Verifies the specification example for the members and the local function with a type in front of what they
+    /// declare: the return type of a method with an explicit interface specifier, of a delegate, of an operator,
+    /// and of a local function, and the type of a property, an indexer, and an event with an accessor list each get
+    /// one space in front of what the member declares
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-SPACE-021")]
+    public void SpecExampleMembersAndALocalFunctionAreSpacedFromWhatTheyDeclare()
+    {
+        // Arrange
+        const string input = """
+                             using System;
+
+                             interface I
+                             {
+                                 int? M();
+                             }
+
+                             delegate int?D();
+
+                             class C : I
+                             {
+                                 int?I.M()
+                                 {
+                                     return 1;
+                                 }
+
+                                 public int[]P { get; set; }
+
+                                 int[]this[int i] => null;
+
+                                 public event Action?E
+                                 {
+                                     add
+                                     {
+                                     }
+                                     remove
+                                     {
+                                     }
+                                 }
+
+                                 public static C?operator +(C a, C b)
+                                 {
+                                     return a;
+                                 }
+
+                                 void N()
+                                 {
+                                     (int, int)L()
+                                     {
+                                         return (1, 2);
+                                     }
+                                 }
+                             }
+                             """;
+        const string expected = """
+                                using System;
+
+                                interface I
+                                {
+                                    int? M();
+                                }
+
+                                delegate int? D();
+
+                                class C : I
+                                {
+                                    int? I.M()
+                                    {
+                                        return 1;
+                                    }
+
+                                    public int[] P { get; set; }
+
+                                    int[] this[int i] => null;
+
+                                    public event Action? E
+                                    {
+                                        add
+                                        {
+                                        }
+                                        remove
+                                        {
+                                        }
+                                    }
+
+                                    public static C? operator +(C a, C b)
+                                    {
+                                        return a;
+                                    }
+
+                                    void N()
+                                    {
+                                        (int, int) L()
+                                        {
+                                            return (1, 2);
+                                        }
+                                    }
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that a generic return type, a <c>ref</c> return type that ends in <c>?</c>, and an array of a type
+    /// parameter get one space in front of the method name, and that several spaces collapse to one
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-SPACE-021")]
+    public void GenericAndRefReturnTypesAreSpacedFromTheName()
+    {
+        // Arrange
+        const string input = """
+                             using System.Collections.Generic;
+
+                             class C
+                             {
+                                 private int? _x;
+
+                                 public List<int>Q()
+                                 {
+                                     return null;
+                                 }
+
+                                 public ref int?R()
+                                 {
+                                     return ref _x;
+                                 }
+
+                                 public T[]G<T>()
+                                 {
+                                     return null;
+                                 }
+
+                                 public int    S()
+                                 {
+                                     return 1;
+                                 }
+                             }
+                             """;
+        const string expected = """
+                                using System.Collections.Generic;
+
+                                class C
+                                {
+                                    private int? _x;
+
+                                    public List<int> Q()
+                                    {
+                                        return null;
+                                    }
+
+                                    public ref int? R()
+                                    {
+                                        return ref _x;
+                                    }
+
+                                    public T[] G<T>()
+                                    {
+                                        return null;
+                                    }
+
+                                    public int S()
+                                    {
+                                        return 1;
+                                    }
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that a method whose type that ends in <c>?</c> is joined with its name is spaced like the same
+    /// method written on one line without a space
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-SPACE-021")]
+    [Requirement("FMT-BREAK-056")]
+    [Requirement("FMT-BREAK-031")]
+    public void JoinedMemberTypeIsSpacedLikeTheSameMemberOnOneLine()
+    {
+        // Arrange
+        const string input = """
+                             class C
+                             {
+                                 public int?
+                                     Get()
+                                 {
+                                     return 1;
+                                 }
+
+                                 public int?Find()
+                                 {
+                                     return 1;
+                                 }
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    public int? Get()
+                                    {
+                                        return 1;
+                                    }
+
+                                    public int? Find()
+                                    {
+                                        return 1;
+                                    }
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that a conversion operator declares nothing behind its type, so the gap between a conversion's type
+    /// that ends in <c>?</c> and its parameter list stays without a space
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-SPACE-021")]
+    public void GapInFrontOfTheParameterListOfAConversionToANullableTypeIsNotDecidedByTheRule()
+    {
+        // Arrange
+        const string input = """
+                             class C
+                             {
+                                 public static implicit operator int?(C c)
+                                 {
+                                     return 0;
+                                 }
+                             }
+                             """;
+
+        // Act & Assert
+        AssertRuleResult(input);
+    }
+
     #endregion // Tests
 }
