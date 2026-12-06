@@ -9,7 +9,7 @@
 
 ## What
 
-A property or an indexer can have an accessor list whose accessors are all auto accessors with no attributes, comments, or directives. The line-break phase now puts such a list on one line, on the line the declaration ends on, also when the declaration stays over several lines (FMT-BREAK-024). A declaration stays over several lines when a comment or a directive keeps a line break inside it (FMT-BREAK-001), or when another requirement keeps a wrap inside it, such as an indexer's parameter list with one parameter per line (FMT-BREAK-012). The list joins that line whether the author wrote it there or over several lines below it.
+A property or an indexer can have an accessor list whose accessors are all auto accessors with no attributes, comments, or directives. The line-break phase now puts such a list on one line, on the line the declaration ends on, also when the declaration stays over several lines (FMT-BREAK-024). A declaration can stay over several lines for any reason; examples are a line break that a comment or a directive keeps inside it (FMT-BREAK-001), a wrap another requirement keeps inside it, such as an indexer's parameter list with one parameter per line (FMT-BREAK-012), and a literal or a comment that itself spans several lines. The list joins that line whether the author wrote it there or over several lines below it.
 
 Before this change, the list stayed on one line only behind a declaration that is on one line after the phase's joins. Behind any other declaration, the phase laid the list out over several lines, with its braces and each accessor on their own lines.
 
@@ -17,7 +17,7 @@ Nothing changes for these lists:
 
 - a list with an attribute on an accessor, which still depends on whether the declaration is on one line;
 - a list with a comment or a directive inside it, which is still laid out over several lines (FMT-BREAK-025);
-- a list whose opening brace a comment, a directive, or disabled text in front of it keeps off the declaration's last line, which this change does not decide.
+- a list with a comment, a directive, or disabled text in the gap between the token in front of its opening brace and the brace, whether or not that trivia keeps the brace off the token's line (`int R // r⏎{ get; set; }`, `int Q /* q */ { get; set; }`), which this change does not decide.
 
 A code fix that lays out such a property or indexer through the formatter now produces the one-line list, because the fix formats that code as the formatter does. No fix's requirement changes. Every code fix was run with `scripts/apply-fix.sh` on fixtures that hold the affected shapes, and the fixes whose providers name a property or an indexer were also run on fixtures that make them report there. Among the fixes measured, only the RH5111 fix formats such a property, and its result changes (below). The measured fixes are examples, not a complete list for every input. RH7107 reorders the accessors and keeps the layout as written. RH7103 moves the property and keeps its layout as written. RH5113 joins only the semicolon. RH2001 offers no fix behind the comment. RH5408 does not report a wrapped signature (RH5408-002).
 
