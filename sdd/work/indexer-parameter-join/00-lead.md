@@ -51,4 +51,5 @@
 - 05-spec-author: answers recorded, change doc Accepted (5153e56).
 - 06-test-implementer: tests written (78ba1d2); 25 formatter + 7 analyzer tests fail on the missing join; architecture green.
 - 07-implementer: tests pass (c7bf289 production, ab6ae14 handover); one file, ~58 lines net growth.
-- Next: cleaner (08).
+- 08-cleaner: clean (df4c07f).
+- Next: spec checker (09).
