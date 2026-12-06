@@ -165,5 +165,57 @@ public class RH5305CollectionExpressionsShouldBeFormattedCorrectlyFormatterTests
         await VerifyFormatter(testData);
     }
 
+    /// <summary>
+    /// Verifies that the formatter lays out a collection expression whose only line break stands between the type and the
+    /// designation of an <c>out</c> argument one element per line, so the analyzer no longer reports it
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-BREAK-022")]
+    [Requirement("FMT-BREAK-056")]
+    public async Task VerifyFormatterLaysOutCollectionExpressionWrappedOnlyBetweenTheTypeAndTheDesignationOfAnOutArgument()
+    {
+        const string input = """
+                             internal class Example
+                             {
+                                 private static int Ov(out int v)
+                                 {
+                                     v = 1;
+
+                                     return v;
+                                 }
+
+                                 private static void Method()
+                                 {
+                                     int[] values = {|#0:[Ov(out int
+                                         z), 2]|};
+                                 }
+                             }
+                             """;
+        const string fixedData = """
+                                 internal class Example
+                                 {
+                                     private static int Ov(out int v)
+                                     {
+                                         v = 1;
+
+                                         return v;
+                                     }
+
+                                     private static void Method()
+                                     {
+                                         int[] values = [
+                                                            Ov(out int z),
+                                                            2
+                                                        ];
+                                     }
+                                 }
+                                 """;
+
+        await VerifyFormatter(input,
+                              fixedData,
+                              Diagnostics(RH5305CollectionExpressionsShouldBeFormattedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
+    }
+
     #endregion // Tests
 }

@@ -804,6 +804,114 @@ public class RH5305CollectionExpressionsShouldBeFormattedCorrectlyAnalyzerTests 
         await VerifyNoCodeFixIsOffered(NormalizeToCarriageReturnLineFeed(source));
     }
 
+    /// <summary>
+    /// Verifies that the fix lays out a collection expression whose only line break stands between the type and the
+    /// designation of an <c>out</c> argument one element per line, with the type and the designation joined inside the element
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH5305-004")]
+    public async Task VerifyFixLaysOutACollectionExpressionWrappedOnlyBetweenTheTypeAndTheDesignationOfAnOutArgument(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    static int Ov(out int v)
+                                    {
+                                        v = 1;
+
+                                        return v;
+                                    }
+
+                                    void M()
+                                    {
+                                        int[] a = {|RH5305:[Ov(out int
+                                            z), 2]|};
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     static int Ov(out int v)
+                                     {
+                                         v = 1;
+
+                                         return v;
+                                     }
+
+                                     void M()
+                                     {
+                                         int[] a = [
+                                                       Ov(out int z),
+                                                       2
+                                                   ];
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that Fix All lays out two collection expressions of one document, each wrapped only between the type and the
+    /// designation of an <c>out</c> argument, one element per line in one application
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5305-004")]
+    public async Task VerifyFixAllLaysOutCollectionExpressionsWrappedOnlyBetweenTheTypeAndTheDesignationOfAnOutArgument()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    static int Ov(out int v)
+                                    {
+                                        v = 1;
+
+                                        return v;
+                                    }
+
+                                    void M()
+                                    {
+                                        int[] a = {|RH5305:[Ov(out int
+                                            z), 2]|};
+                                        int[] b = {|RH5305:[3, Ov(out var
+                                            y), 4]|};
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     static int Ov(out int v)
+                                     {
+                                         v = 1;
+
+                                         return v;
+                                     }
+
+                                     void M()
+                                     {
+                                         int[] a = [
+                                                       Ov(out int z),
+                                                       2
+                                                   ];
+                                         int[] b = [
+                                                       3,
+                                                       Ov(out var y),
+                                                       4
+                                                   ];
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testData, fixedData, static config => config.NumberOfFixAllIterations = 1);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

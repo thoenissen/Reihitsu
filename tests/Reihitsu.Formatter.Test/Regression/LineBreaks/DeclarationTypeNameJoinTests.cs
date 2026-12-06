@@ -914,10 +914,12 @@ public class DeclarationTypeNameJoinTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that a declaration pattern inside a property pattern, a positional pattern, a pattern combinator,
-    /// and a list pattern joins its designation onto the line of the type
+    /// and a list pattern joins its designation onto the line of the type, and that the property, positional, and
+    /// list pattern, whose only line break was that one, still get one subpattern per line
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-056")]
+    [Requirement("FMT-BREAK-022")]
     public void DeclarationPatternsInsideOtherPatternsJoinTheirDesignation()
     {
         // Arrange
@@ -942,10 +944,19 @@ public class DeclarationTypeNameJoinTests : FormatterTestsBase
                                 {
                                     void M(string s, (int, int) t, object o, int[] xs)
                                     {
-                                        var a = s is { Length: int n };
-                                        var b = t is (int x, int y);
+                                        var a = s is
+                                                  {
+                                                      Length: int n
+                                                  };
+                                        var b = t is (
+                                                         int x,
+                                                         int y
+                                                     );
                                         var c = o is int i and > 0;
-                                        var d = xs is [int f, ..];
+                                        var d = xs is [
+                                                          int f,
+                                                          ..
+                                                      ];
                                     }
                                 }
                                 """;
