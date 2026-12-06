@@ -11,7 +11,7 @@
 Two line-break decisions of round 9 of thoenissen/Reihitsu#912 (items 17 and 18), filed as thoenissen/Reihitsu#1442:
 
 - **A parenthesized nested conditional is a nested conditional (FMT-BREAK-018).** A branch holds a nested conditional when the branch, once the parenthesized expressions that wrap it are taken away, is itself a conditional expression. `a ? (b ? 1 : 2) : 3` and `a ? 1 : ((b ? 2 : 3))` are now spread like `a ? 1 : b ? 2 : 3`, and a parenthesized nested conditional inside a conditional that already spans several lines gets one branch per line too. A conditional elsewhere inside the conditional is not nested in it: in an operand or an argument of a branch (`a ? (b ? 1 : 2) + 1 : 3`, `a ? N(b ? 1 : 2) : 3`), in the condition (`(a ? b : c) ? 1 : 2`), or in the body of a lambda or an anonymous method in a branch (`a ? () => b ? 1 : 2 : null`). Since such a conditional is laid out over several lines, a collection expression or a pattern that holds one as an element gets one element per line (FMT-BREAK-022).
-- **A list that holds a nested conditional gets one element per line in one pass.** An argument list, a parameter list, or an attribute argument list (FMT-BREAK-013), and a collection expression or a complex element initializer (FMT-BREAK-022), whose element is a conditional with a nested conditional in a branch, gets one element per line on the first pass, as FMT-PIPE-004 requires. Both requirements already count a line break this phase writes inside an element, so their text does not change. Today a bare nested conditional written on one line inside such a list reaches this layout only on a second pass (thoenissen/Reihitsu#2127); the parenthesized form, which this change spreads, would join that path, so this change brings both forms to it in one pass.
+- **A list that holds a nested conditional gets one element per line in one pass.** An argument list, a parameter list, or an attribute argument list (FMT-BREAK-013), and a collection expression or a complex element initializer (FMT-BREAK-022), whose element is a conditional with a nested conditional in a branch, gets one element per line on the first pass, as FMT-PIPE-004 requires; so does an accessor list whose accessor carries an attribute that holds one, which FMT-BREAK-024 lays out over several lines once the declaration spans several lines. These requirements already count a line break this phase writes inside an element, so their text does not change. Today a bare nested conditional written on one line inside such a list reaches this layout only on a second pass (thoenissen/Reihitsu#2127); the parenthesized form, which this change spreads, would join that path, so this change brings both forms to it in one pass.
 - **RH5308 checks a conditional in parentheses as a conditional of its own (RH5308-001, clarified).** This is what the analyzer does today: a conditional in parentheses in a branch is not nested in that branch for the rule, so `var x = a ? (b ? 1 : 2) : 3;` on one line is not reported, and one in parentheses that spans several lines is checked from its own condition, in the columns FMT-INDENT-020 states.
 - **The columns of a conditional in parentheses stay as they are (FMT-INDENT-020, clarified).** A conditional in parentheses is the outermost conditional of a stair of its own: its `?` and `:` stand one level deeper than the first token of its own condition, as the formatter already places them.
 - **A `case` label keeps the opening parenthesis of its pattern (FMT-BREAK-022).** The opening parenthesis of a wrapped parenthesized pattern a `case` label introduces — the label's own pattern and every pattern reached from it through `and`, `or`, and `not` — stays on the line it is written on, as the opening brace of a property pattern already does there. Behind a combinator or a `not`, it joins that token's line (FMT-BREAK-017, FMT-BREAK-041). The pattern inside the parentheses keeps the one-element-per-line layout, and its columns are FMT-INDENT-026's, unchanged. A parenthesized pattern the label does not introduce — inside another parenthesized pattern, in a subpattern, or behind the `is` of the label's `when` clause — keeps its opening parenthesis on a line of its own. FMT-PIPE-024 names the parenthesis among the things the case-label pattern fact decides for a node-level root.
@@ -271,6 +271,125 @@ The bare form reaches the same layout in one pass too. On `main` its first pass 
 
 The *after* of the bare form is derived from FMT-BREAK-013 and FMT-PIPE-004: it is `main`'s second pass.
 
+An accessor list whose accessor carries an attribute that holds such a conditional changes the same way: once the conditional is spread, the declaration spans several lines, so FMT-BREAK-024 puts the braces and each accessor on lines of their own, and FMT-BREAK-027 the attribute list above its accessor.
+
+```csharp
+// input
+using System;
+
+[AttributeUsage(AttributeTargets.All)]
+class AAttribute : Attribute
+{
+    public AAttribute(int x)
+    {
+    }
+}
+
+class C
+{
+    const bool T = true;
+    const bool F = false;
+
+    int Q { get; [A(T ? (F ? 1 : 2) : 3)] set; }
+
+    int R { get; [A(T ? F ? 1 : 2 : 3)] set; }
+}
+```
+
+```csharp
+// before (first pass)
+    int Q { get; [A(T ? (F ? 1 : 2) : 3)] set; }
+
+    int R { get; [A(T
+                        ? F
+                            ? 1
+                            : 2
+                        : 3)] set; }
+```
+
+```csharp
+// after (first pass)
+    int Q
+    {
+        get;
+        [A(T
+               ? (F
+                      ? 1
+                      : 2)
+               : 3)]
+        set;
+    }
+
+    int R
+    {
+        get;
+        [A(T
+               ? F
+                   ? 1
+                   : 2
+               : 3)]
+        set;
+    }
+```
+
+On `main`, `Q` is stable on one line, and `R` reaches the *after* only on a second pass.
+
+### A container that keeps the author's layout of its elements
+
+A tuple expression keeps the author's line breaks (`line-breaks.md`, *Non-goals*), an array initializer keeps the author's layout of its element list (FMT-BREAK-046), and switch-expression arms are not put one per line (`line-breaks.md`, *Non-goals*; tracked in thoenissen/Reihitsu#956). When such a container holds a parenthesized nested conditional that is now spread, the element behind it stays on the conditional's last line. An array initializer that now spans several lines puts its braces on lines of their own (FMT-BREAK-046).
+
+```csharp
+// input
+class C
+{
+    int M(bool a, bool b, int i)
+    {
+        var t = (a ? (b ? 1 : 2) : 3, 4);
+        var r = new[] { a ? (b ? 1 : 2) : 3, 4 };
+        var w = i switch { 1 => a ? (b ? 1 : 2) : 3, _ => 0 };
+
+        return w + t.Item2 + r.Length;
+    }
+}
+```
+
+```csharp
+// before
+        var t = (a ? (b ? 1 : 2) : 3, 4);
+        var r = new[] { a ? (b ? 1 : 2) : 3, 4 };
+        var w = i switch
+                {
+                    1 => a ? (b ? 1 : 2) : 3, _ => 0
+                };
+```
+
+```csharp
+// after
+        var t = (a
+                     ? (b
+                            ? 1
+                            : 2)
+                     : 3, 4);
+        var r = new[]
+                {
+                    a
+                        ? (b
+                               ? 1
+                               : 2)
+                        : 3, 4
+                };
+        var w = i switch
+                {
+                    1 => a
+                             ? (b
+                                    ? 1
+                                    : 2)
+                             : 3, _ => 0
+                };
+```
+
+The bare form `a ? b ? 1 : 2 : 3` in these containers already gives this layout on `main`.
+
 ### RH5308 (conditional expressions should be formatted correctly): the fix result
 
 ```csharp
@@ -501,7 +620,7 @@ FMT-INDENT-026 is unchanged: the pattern inside the parentheses stands four colu
 
 ### A list that holds a newly spread conditional
 
-A one-line nested conditional inside an argument, parameter, or attribute argument list, a complex element initializer, or a collection expression reaches its layout only on a second pass today (thoenissen/Reihitsu#2127). This change would add the parenthesized form to that class, turning output that is stable today into output that is not, so the change brings the whole class — bare and parenthesized form — to its layout in one pass. The layout is the one FMT-BREAK-013 and FMT-BREAK-022 already state and FMT-PIPE-004 requires on the first pass; no requirement text changes for it.
+A one-line nested conditional inside an argument, parameter, or attribute argument list, a complex element initializer, a collection expression, or an attribute of an accessor reaches its layout only on a second pass today (thoenissen/Reihitsu#2127). This change would add the parenthesized form to that class, turning output that is stable today into output that is not, so the change brings the whole class — bare and parenthesized form — to its layout in one pass. The layout is the one FMT-BREAK-013, FMT-BREAK-022, and FMT-BREAK-024 already state and FMT-PIPE-004 requires on the first pass; no requirement text changes for it.
 
 ### RH5308 and a conditional in parentheses
 
