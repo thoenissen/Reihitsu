@@ -11,12 +11,15 @@
 
 ## Maintainer answers
 
-(none yet)
+- Batch 1 (shape questions from 01-spec-author.md), answered "1a 2a":
+  - Q1 (#2115): option A — every keyword directly followed by an identifier written with `@` gets one space (a rule, not a list); keywords followed by their own parenthesis (`typeof(@C)`, `nameof(@x)`, `checked(@x + 1)`) stay tight.
+  - Q2 (#2119): option A — one space behind the `checked` of every operator and conversion operator head, whatever follows it (`checked +`, `checked -`, `checked +=`, `checked (int, int)`); the `checked(...)` expression stays tight.
 
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | spec author | Continue the spec author with the answers? | Fresh spec-author agent | Its context growth was 64k with a cold cache (above the ~50k threshold) | Process only | — |
 
 ## Follow-up candidates
 
@@ -28,5 +31,4 @@
 
 ## Open worklist / next step
 
-- Spec author (01) handed over two shape questions; asked as the run's first batch (Q1 = #2115 keyword before `@` identifier, options A/B/C; Q2 = #2119 `checked` in operator heads, options A/B/C). Waiting for the maintainer.
-- Next: route the answers verbatim to the spec author (continue its agent) for the full draft, then the skeptic.
+- Batch 1 answered (1A, 2A). Next: fresh spec author writes the full draft (02), then the skeptic.
