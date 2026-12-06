@@ -33,6 +33,6 @@
 
 ## State
 
-- Last step finished: structural repair (`07-implementer.md`, tests pass, 6ccf295).
-- Next: cleaner `08` → spec checker `09` → auditor `10` (repair only) → validator.
+- Last step finished: cleaner after repair (`08-cleaner.md`, clean, 4760c70).
+- Next: spec checker `09` → auditor `10` (repair only) → validator.
 - Repair rounds used: 0 of 3.
