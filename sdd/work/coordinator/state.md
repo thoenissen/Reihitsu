@@ -7,6 +7,7 @@ Milestone numbers: 1.7.0 = 15, 1.8.0 = 16, 1.9.0 = 17, 1.10.0 = 18, 1.11.0 = 19,
 
 ## Decisions
 
+- 2026-12-06 · triage (a): 1A — #2114 closed as completed (shipped by #2116, FMT-BREAK-057); 1.7.0: run `#2115 #2119` (keyword spacing, parallel to the chain); 1.8.0: run `#2117 #2118`; 1.10.0: run `#2120`. Comments on all six.
 - 2026-12-05 · triage (d): 1A — 1.7.0: #2102 (run `#1829 #2102`; chain step `#955 #1639 #1829` split), #2099 (docs run `#1291 #2099`); 1.9.0: #2107, #2111 (after #1533 run); 1.10.0: runs `#2103 #2104 #2108`, `#2097 #2105 #2106`, `#2098`, `#2109 #2110`. Comments on all affected issues.
 - 2026-12-05 · triage: 1A — 1.8.0 runs `#2077 #2092 #2093` (before #2076) and `#2090 #2091`. Comments on #2076 #2077 #2090 #2091 #2092 #2093.
 - 2026-12-04 · 1.7.0 scope: 2C — no cut; the whole `line-breaks.md` chain stays in 1.7.0. Goal: one release per week; keep milestones lean at triage (strict placement), not by cutting. Merge chain issues into fewer runs where they share a mechanism (squad throughput is high; my multi-week estimate was wrong).
@@ -22,11 +23,13 @@ Milestone numbers: 1.7.0 = 15, 1.8.0 = 16, 1.9.0 = 17, 1.10.0 = 18, 1.11.0 = 19,
 
 ## Plan
 
-Open issues: 20 on milestone 15 (#2031 #2037 #1648 #1863 #1646 merged; #2102 #2099 added).
+Open issues: 10 on milestone 15 (2026-12-06; #2115 #2119 added). Earlier count: 20 (#2031 #2037 #1648 #1863 #1646 merged; #2102 #2099 added).
 
 Runs in progress: #1927 (PR #2100).
 
 Start-now set: none until PR #2100 merges; then `/squad #2022`.
+
+Parallel run (not on the chain, horizontal-spacing.md): `/squad #2115 #2119` — `batch` checks its file set against the running chain run.
 
 After-merge list:
 - `line-breaks.md` chain, one at a time: #1927 (PR #2100) → #2022 (FMT-BREAK-029) → #955 #1639 → #1829 #2102 → #1830 (+ #1442 item 15, `Refs #1442`) → #2058 → #1905 #1875 #1876 → #1291 #2099 (docs) → #1442 (items 17, 18) → #956 #1889 → #2060 #2061
@@ -43,6 +46,7 @@ Watch: C1/C2 widen FMT-UNSUP-017 (more refused files) — an output question for
 
 ## Status
 
+Status 2026-12-06 (b): triage applied (1A); 5 milestones set, #2114 closed, 6 comments.
 Status 2026-12-06 (a): triage of 6 issues (#2114 #2115 #2117–#2120; #2015 #1982 stay unplaced). Merged since 12-05 (e): #2100 (#1927), #2101 (dependabot), #2112, #2113 (#955 #1639), #2116 (#1829 #2102); draft PR #2121 (#1830) in progress. Asked 1 (placements: close #2114 as completed — shipped by #2116 (FMT-BREAK-057); 1.7.0 own run `#2115 #2119` (keyword spacing after joins, horizontal-spacing.md, parallel to the chain if no file conflict); 1.8.0 run `#2117 #2118` (remaining declaration-head joins, line-breaks.md); 1.10.0 own run `#2120` (RH5408 RH5401 RH5419 report joined heads, P11); 1A apply, 1B change rows); recommended 1A.
 Status 2026-12-05 (e): triage applied (1A); 13 milestones set, 15 comments; chain updated.
 Status 2026-12-05 (d): triage of 13 issues (#2097–#2099, #2102–#2111; #2015 #1982 stay unplaced). Merged since 12-05 (c): #2094 (C1 #1648 #1863 #1646), #2095 (#2037), #2096 (#2031); open PR #2100 (#1927), #2101 (dependabot). Asked 1 (placements: 1.7.0 #2102 with #1829 — chain step `#955 #1639 #1829` split into `#955 #1639` → `#1829 #2102`; #2099 with #1291 as docs run `#1291 #2099`; 1.9.0 #2107 (comments), #2111 (doc-comment placement, after #1533 run); 1.10.0 join runs `#2103 #2104 #2108`, `#2097 #2105 #2106`, `#2098`, new rules `#2109 #2110`; 1A apply, 1B change rows); recommended 1A.
@@ -67,4 +71,4 @@ Status 2026-11-28 (k, 1.6.0): finished 1.6.0, notes given.
 
 ## Next
 
-Apply the answer to the triage question of 2026-12-06 (a) (see Status). Then: After PR #2100 merges: `/coordinator batch` (next chain run `#2022`). At `finish`: open the pull request with the collected coordinator command changes.
+After PR #2100 merges: `/coordinator batch` (next chain run `#2022`). At `finish`: open the pull request with the collected coordinator command changes.
