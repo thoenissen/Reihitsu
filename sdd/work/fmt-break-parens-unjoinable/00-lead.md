@@ -30,6 +30,7 @@ Both issue comments carry the agent footer, so they are agent text, not maintain
 | 7 | Skeptic | Batch 2 before the test implementer | No batch: item 17's outputs are covered by answer 2A, item 18's by round 9 item 18 (b) (maintainer accepted all round-9 recommendations, #912, 2026-10-22), the `case not (` content column by unchanged FMT-INDENT-026, the list layouts by unchanged FMT-BREAK-013/-022 | Nothing visible is in question | Each output is demanded by an unchanged requirement or covered by an answer | — |
 | 8 | Skeptic | Change doc gaps; RH5308-001 wording | Spec author amends: list the RH5205 fix result and its class (fixes formatting a node holding a switch statement), the list layouts tied to #2127, `(a ? (b ? x : y) : z) ? 1 : 2`, a parenthesized conditional inside a bare stair; correct "no code fix formats a `case` label"; take the one-clause RH5308-001 wording (today's behavior) | Completeness of the change doc | Text only; outputs covered as in 7 | — |
 | 9 | Skeptic | Follow-up candidate 2 (`/** */` before `:` gets a blank line) | Dropped | Rare input class (a documentation comment inside an expression) | Not changed | — |
+| 10 | Implementer | `PropertyPatternsWithoutAWrapperKeepTheirAnchors` expects `case⏎(` joined to `case (`; FMT-BREAK-022 (changed per round 9 item 18 (b)) and the change doc keep `(` on the line it is written on, and `CaseLabelParenthesizedPatternLayoutTests.SpecExample…StaysOnItsLine` asserts that | The test is wrong; the test implementer corrects it (input or expectation) so it agrees with FMT-BREAK-022, keeping the test's purpose | Spec and the other test agree | Output covered by the round 9 answer | — |
 | 3 | Spec author | Requirement IDs in the change doc | Use the real IDs (FMT-BREAK-018, -022, -024/-025), not the issue's crossed mapping | Issue mapping is wrong | Internal | 4c2f781 |
 
 ## Follow-up candidates
@@ -51,4 +52,5 @@ Both issue comments carry the agent footer, so they are agent text, not maintain
 - Batch 2: not needed (decision 7).
 - Spec author (04) at 846b1ab: amendment done, change doc Accepted, RH5308-001 clarified; decision 6 needs no spec text (FMT-BREAK-013/-022, FMT-PIPE-004 demand it).
 - Test implementer (05) at ffa2f97: 3 new regression files + code-fix and node tests; 54 runs fail on head (expected), architecture passes.
-- Next: implementer (06).
+- Implementer (06) at 3842ad1/e0bf296: 4 production files, +91/-30, no new type; all tests pass except one disputed test.
+- Next: fresh test implementer (07) to correct `PatternAnchorBehindWrapperTests.PropertyPatternsWithoutAWrapperKeepTheirAnchors` (decision 10); then cleaner.
