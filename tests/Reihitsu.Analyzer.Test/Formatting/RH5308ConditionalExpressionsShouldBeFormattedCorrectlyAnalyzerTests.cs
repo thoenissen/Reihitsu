@@ -291,8 +291,8 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyAnalyzerTests
     /// Verifies the spec example: a wrapped conditional whose question mark is on the line of its condition, or whose colon
     /// is on the line of its true branch, is reported, as is a conditional on one line that is the false branch of a wrapped
     /// conditional, while an outermost conditional on one line is not reported, also where a branch is itself a
-    /// conditional, in parentheses or not, and neither is a conditional on one line in parentheses in a branch of a wrapped
-    /// conditional
+    /// conditional or holds one in parentheses, and neither is a conditional on one line in parentheses in a branch of a
+    /// wrapped conditional
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
