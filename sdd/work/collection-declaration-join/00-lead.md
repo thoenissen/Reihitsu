@@ -32,5 +32,5 @@
 
 ## State
 
-- Last step finished: cleaner (`04-cleaner.md`, clean, 395350b).
-- Next: spec checker (`05-spec-checker.md`).
+- Last step finished: spec checker (`05-spec-checker.md`, consistent, 58b6260). Main c4d23ac, no merge needed; Release build green. No open output questions.
+- Next: auditor (`06-auditor.md`) against main c4d23ac.
