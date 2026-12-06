@@ -2,15 +2,17 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | FMT-BREAK-018, FMT-BREAK-022, FMT-BREAK-017, FMT-BREAK-041, FMT-PIPE-024, FMT-INDENT-020 (clarified), and FMT-INDENT-026 (example only) |
+| Affected requirements | FMT-BREAK-018, FMT-BREAK-022, FMT-BREAK-017, FMT-BREAK-041, FMT-PIPE-024, FMT-INDENT-020 (clarified), RH5308-001 (clarified), and FMT-INDENT-026 (example only) |
 
 ## What
 
 Two line-break decisions of round 9 of thoenissen/Reihitsu#912 (items 17 and 18), filed as thoenissen/Reihitsu#1442:
 
 - **A parenthesized nested conditional is a nested conditional (FMT-BREAK-018).** A branch holds a nested conditional when the branch, once the parenthesized expressions that wrap it are taken away, is itself a conditional expression. `a ? (b ? 1 : 2) : 3` and `a ? 1 : ((b ? 2 : 3))` are now spread like `a ? 1 : b ? 2 : 3`, and a parenthesized nested conditional inside a conditional that already spans several lines gets one branch per line too. A conditional elsewhere inside the conditional is not nested in it: in an operand or an argument of a branch (`a ? (b ? 1 : 2) + 1 : 3`, `a ? N(b ? 1 : 2) : 3`), in the condition (`(a ? b : c) ? 1 : 2`), or in the body of a lambda or an anonymous method in a branch (`a ? () => b ? 1 : 2 : null`). Since such a conditional is laid out over several lines, a collection expression or a pattern that holds one as an element gets one element per line (FMT-BREAK-022).
+- **A list that holds a nested conditional gets one element per line in one pass.** An argument list, a parameter list, or an attribute argument list (FMT-BREAK-013), and a collection expression or a complex element initializer (FMT-BREAK-022), whose element is a conditional with a nested conditional in a branch, gets one element per line on the first pass, as FMT-PIPE-004 requires. Both requirements already count a line break this phase writes inside an element, so their text does not change. Today a bare nested conditional written on one line inside such a list reaches this layout only on a second pass (thoenissen/Reihitsu#2127); the parenthesized form, which this change spreads, would join that path, so this change brings both forms to it in one pass.
+- **RH5308 checks a conditional in parentheses as a conditional of its own (RH5308-001, clarified).** This is what the analyzer does today: a conditional in parentheses in a branch is not nested in that branch for the rule, so `var x = a ? (b ? 1 : 2) : 3;` on one line is not reported, and one in parentheses that spans several lines is checked from its own condition, in the columns FMT-INDENT-020 states.
 - **The columns of a conditional in parentheses stay as they are (FMT-INDENT-020, clarified).** A conditional in parentheses is the outermost conditional of a stair of its own: its `?` and `:` stand one level deeper than the first token of its own condition, as the formatter already places them.
 - **A `case` label keeps the opening parenthesis of its pattern (FMT-BREAK-022).** The opening parenthesis of a wrapped parenthesized pattern a `case` label introduces — the label's own pattern and every pattern reached from it through `and`, `or`, and `not` — stays on the line it is written on, as the opening brace of a property pattern already does there. Behind a combinator or a `not`, it joins that token's line (FMT-BREAK-017, FMT-BREAK-041). The pattern inside the parentheses keeps the one-element-per-line layout, and its columns are FMT-INDENT-026's, unchanged. A parenthesized pattern the label does not introduce — inside another parenthesized pattern, in a subpattern, or behind the `is` of the label's `when` clause — keeps its opening parenthesis on a line of its own. FMT-PIPE-024 names the parenthesis among the things the case-label pattern fact decides for a node-level root.
 
@@ -24,7 +26,7 @@ Item 15 of the issue, an accessor list that cannot be joined, is not changed her
 
 ## Visible output changes
 
-Every *before* below is the output of `main` (1cab3f5), produced with `scripts/format.sh` or `scripts/apply-fix.sh`. Every *after* was produced by the same commands on a local build that carries the change, except the collection expression, whose *after* is `main`'s output for the same expression written with a line break inside its conditional.
+Every *before* below is the output of `main` (1cab3f5), produced with `scripts/format.sh` or `scripts/apply-fix.sh`. Every *after* was produced by the same commands on a local build that carries the change and a second pass of it changed nothing, except where a section says otherwise. That build left the lists below on their one-pass defect (thoenissen/Reihitsu#2127), so their *after* is its second pass, which a further pass leaves unchanged and which `main` leaves unchanged too.
 
 ### A branch that is a conditional in parentheses
 
@@ -90,14 +92,93 @@ class C
         Func<int> f = a ? () => b ? 1 : 2 : null;
 ```
 
-### A collection expression that holds such a conditional
+### A nested conditional in parentheses inside a stair, and in a condition
 
 ```csharp
 // input
 class C
 {
-    void M(bool a, bool b)
+    void M(bool a, bool b, bool c, bool x, bool y, bool z)
     {
+        var r = a ? b ? (c ? 1 : 2) : 3 : 4;
+        var k = a ? 1 : b ? 2 : (c ? 3 : 4);
+        var u = (a ? (b ? x : y) : z) ? 1 : 2;
+    }
+}
+```
+
+```csharp
+// before
+        var r = a
+                    ? b
+                        ? (c ? 1 : 2)
+                        : 3
+                    : 4;
+        var k = a
+                    ? 1
+                    : b
+                        ? 2
+                        : (c ? 3 : 4);
+        var u = (a ? (b ? x : y) : z) ? 1 : 2;
+```
+
+```csharp
+// after
+        var r = a
+                    ? b
+                        ? (c
+                               ? 1
+                               : 2)
+                        : 3
+                    : 4;
+        var k = a
+                    ? 1
+                    : b
+                        ? 2
+                        : (c
+                               ? 3
+                               : 4);
+        var u = (a
+                     ? (b
+                            ? x
+                            : y)
+                     : z)
+                    ? 1
+                    : 2;
+```
+
+The conditional in the condition of `u` spans several lines once its own nested conditional is spread, so `u` is spread too, as `(a ? b ? x : y : z) ? 1 : 2` already is on `main`.
+
+### A list that holds such a conditional
+
+```csharp
+// input
+using System;
+using System.Collections.Generic;
+
+[AttributeUsage(AttributeTargets.All)]
+class AAttribute : Attribute
+{
+    public AAttribute(int x, int y)
+    {
+    }
+}
+
+class C
+{
+    const bool T = true;
+    const bool F = false;
+
+    int N(int i, int j)
+    {
+        return i + j;
+    }
+
+    [A(T ? (F ? 1 : 2) : 3, 4)]
+    void P(bool a, bool b, int p = T ? (F ? 1 : 2) : 3, int q = 0)
+    {
+        var n = N(a ? (b ? 1 : 2) : 3, 4);
+        var m = new Dictionary<string, int> { { "a", a ? (b ? 1 : 2) : 3 } };
         int[] e = [a ? (b ? 1 : 2) : 3, 4];
     }
 }
@@ -105,11 +186,52 @@ class C
 
 ```csharp
 // before
+    [A(T ? (F ? 1 : 2) : 3, 4)]
+    void P(bool a, bool b, int p = T ? (F ? 1 : 2) : 3, int q = 0)
+    {
+        var n = N(a ? (b ? 1 : 2) : 3, 4);
+        var m = new Dictionary<string, int>
+                {
+                    { "a", a ? (b ? 1 : 2) : 3 }
+                };
         int[] e = [a ? (b ? 1 : 2) : 3, 4];
+    }
 ```
 
 ```csharp
 // after
+    [A(T
+           ? (F
+                  ? 1
+                  : 2)
+           : 3,
+       4)]
+    void P(bool a,
+           bool b,
+           int p = T
+                       ? (F
+                              ? 1
+                              : 2)
+                       : 3,
+           int q = 0)
+    {
+        var n = N(a
+                      ? (b
+                             ? 1
+                             : 2)
+                      : 3,
+                  4);
+        var m = new Dictionary<string, int>
+                {
+                    {
+                        "a",
+                        a
+                            ? (b
+                                   ? 1
+                                   : 2)
+                            : 3
+                    }
+                };
         int[] e = [
                       a
                           ? (b
@@ -118,7 +240,36 @@ class C
                           : 3,
                       4
                   ];
+    }
 ```
+
+The bare form reaches the same layout in one pass too. On `main` its first pass leaves the list on the conditional's last line, and only a second pass gives one element per line:
+
+```csharp
+// input
+        var n = N(a ? b ? 1 : 2 : 3, 4);
+```
+
+```csharp
+// before (first pass)
+        var n = N(a
+                      ? b
+                          ? 1
+                          : 2
+                      : 3, 4);
+```
+
+```csharp
+// after (first pass)
+        var n = N(a
+                      ? b
+                          ? 1
+                          : 2
+                      : 3,
+                  4);
+```
+
+The *after* of the bare form is derived from FMT-BREAK-013 and FMT-PIPE-004: it is `main`'s second pass.
 
 ### RH5308 (conditional expressions should be formatted correctly): the fix result
 
@@ -260,7 +411,75 @@ class C
                 break;
 ```
 
-Unchanged: a parenthesized pattern written below `case` (`case⏎(8 or⏎9):`) keeps its parenthesis there; the one behind the `is` of a `when` clause and the one in a subpattern (`case P { A: (12 or⏎13) }:`) keep their parenthesis on a line of its own; and no code fix of the repository formats a `case` label, so no fix result changes (RH7501 and RH5014 were checked: both leave the label as written).
+Unchanged: a parenthesized pattern written below `case` (`case⏎(8 or⏎9):`) keeps its parenthesis there, and the one behind the `is` of a `when` clause and the one in a subpattern (`case P { A: (12 or⏎13) }:`) keep their parenthesis on a line of its own.
+
+### RH5205 (statement lambda opening braces should be aligned): the fix result
+
+A code fix that formats a node holding a switch statement — a statement lambda, an anonymous method, a block, or a member, also through an expression-bodied member whose expression holds such a lambda — formats its `case` labels with it, so its result changes like the formatter's. RH5205 is one:
+
+```csharp
+// input
+using System;
+
+class C
+{
+    void M()
+    {
+        Func<int, int> projector = obj =>
+                                                          {
+                                                              switch (obj)
+                                                              {
+                                                                  case (1 or
+                                                                        2):
+                                                                      return 1;
+                                                              }
+
+                                                              return 0;
+                                                          };
+    }
+}
+```
+
+```csharp
+// before
+        Func<int, int> projector = obj =>
+                                   {
+                                       switch (obj)
+                                       {
+                                           case
+                                               (
+                                                   1
+                                                   or 2
+                                               ):
+                                               {
+                                                   return 1;
+                                               }
+                                       }
+
+                                       return 0;
+                                   };
+```
+
+```csharp
+// after
+        Func<int, int> projector = obj =>
+                                   {
+                                       switch (obj)
+                                       {
+                                           case (
+                                                    1
+                                                    or 2
+                                                ):
+                                               {
+                                                   return 1;
+                                               }
+                                       }
+
+                                       return 0;
+                                   };
+```
+
+RH7501 and RH5014 were checked: neither fix formats a `case` label, and both leave it as written.
 
 ## Decisions
 
@@ -279,6 +498,14 @@ Round 9 of thoenissen/Reihitsu#912, item 18 (b), decided that the parenthesis fo
 ### The columns inside a parenthesis behind `case not` or a combinator
 
 FMT-INDENT-026 is unchanged: the pattern inside the parentheses stands four columns right of the opening parenthesis, and the closing parenthesis under the first token of the label's pattern.
+
+### A list that holds a newly spread conditional
+
+A one-line nested conditional inside an argument, parameter, or attribute argument list, a complex element initializer, or a collection expression reaches its layout only on a second pass today (thoenissen/Reihitsu#2127). This change would add the parenthesized form to that class, turning output that is stable today into output that is not, so the change brings the whole class — bare and parenthesized form — to its layout in one pass. The layout is the one FMT-BREAK-013 and FMT-BREAK-022 already state and FMT-PIPE-004 requires on the first pass; no requirement text changes for it.
+
+### RH5308 and a conditional in parentheses
+
+RH5308-001 says that a conditional in parentheses is checked as a conditional of its own, which is what the analyzer does today, so its "nested" is not read as FMT-BREAK-018's, which now includes the parenthesized form. Whether RH5308 should report a parenthesized nested conditional left on one line inside a wrapped conditional is a change of the rule of its own, not part of this one.
 
 ### Item 15
 
