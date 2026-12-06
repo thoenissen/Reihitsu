@@ -16,7 +16,7 @@
 
 ## Maintainer answers
 
-(none yet)
+- Batch 1, question 1 (auto-accessor list behind a declaration that stays over several lines): **B** — the list goes on the line the declaration ends on, however it was written (inputs 1–3 as shown in 01-spec-author). The maintainer added that the indexer itself (its wrapped signature, e.g. `int this[int a,⏎int b]`) should also become single-line, and said this may be a follow-up.
 
 ## Decisions taken
 
@@ -24,10 +24,12 @@
 |---|---|---|---|---|---|---|
 | 1 | Start | GitHub MCP server is not available in this session; how to read and write GitHub? | Use `gh api` (REST) read-only for issue reads by roles; the lead uses `gh api` for the PR | The session's environment offers only `gh api`; no MCP tools exist | Tooling only | – |
 | 3 | Spec author | Ask the issue's two questions as one? | Yes, one shape question (property behind a comment; declarations that stay wrapped) | One decision; separate answers could contradict | Internal question layout | 6865b2c |
+| 4 | Batch 1 | Join the wrapped indexer signature in this run or as follow-up? | Follow-up | Maintainer allowed a follow-up; joining a wrapped parameter list is another mechanism and would need its own output questions | Decided by the maintainer's answer; nothing built on it here | – |
 | 2 | Start | Is thoenissen/Reihitsu#1442 part of the run? | No: the prompt names only #1830. Where #1442 item 15's inputs coincide with #1830's case (an accessor list behind a declaration the phase cannot join), they are neighbours of the run's question; the PR may link #1442 with `Refs` | `lead.md` §1 and `several-issues.md`: only the prompt selects issues | Scope only | – |
 
 ## Follow-up candidates
 
+- Maintainer wish (batch 1): a wrapped indexer signature such as `int this[int a,⏎int b] { get; }` should become single-line; may be a follow-up (maintainer said so). Carry it as an output question with concrete inputs — 00-lead.
 - If B is chosen: RH5408 does not report a multi-line auto-accessor list behind a wrapped property signature that the formatter would collapse (rule gap per P11) — 01-spec-author.
 
 ## Audited SHA
@@ -36,5 +38,5 @@
 
 ## Worklist / next step
 
-- 01-spec-author: shape question (1 question, options A/B/C, recommended B). Asked to maintainer as batch 1; waiting.
+- 01-spec-author: shape question (1 question, options A/B/C, recommended B). Asked as batch 1; answered B.
 - Next: continue spec author with the answer for the full draft.
