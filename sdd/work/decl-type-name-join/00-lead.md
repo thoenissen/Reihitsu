@@ -39,6 +39,10 @@
 5. Analyzer (P11, rule's own gap, predates the run): RH5408 does not report `public int⏎P { … }` (RH5408-002), RH5401/RH5419 do not report `int⏎P => 1;` / `int⏎this[int i] => i;`; output question, recommends report — 03-skeptic.md.
 4. Not a new issue: note on #1830 that this run joins `public int⏎P { get; set; }`, leaving #1830 only the comment-in-gap case — 02-spec-author.md, 4.
 
+## Issue manager result (17, 706a3ae)
+
+Created #2117, #2118, #2119, #2120 (agent-filed); commented on #1830 and #1550. Open issue #2114 (header-keyword gaps `operator`/`event`/`delegate`) is covered by FMT-BREAK-057 in this run; not added to the run (not named in prompt) — PR Review notes mention it so the maintainer can close it.
+
 ## Next step
 
 History: 01 shape question → batch 1 answered (1A 2A 3A, standing instruction). 02 full draft; 03 skeptic proceed; 04 change doc Accepted; 05 tests; 06 implementer (046efd9), 7 disputed → decisions 6–8; 07 spec fix; 08 tests green; 09 clean; 10 consistent; 11 audit at 5a63513491815c48d85f3d36c9670524eef36d06: 1 test-only finding → repair round 1: 12 tests (32ceae4), 13 clean, 14 consistent (49790df).
