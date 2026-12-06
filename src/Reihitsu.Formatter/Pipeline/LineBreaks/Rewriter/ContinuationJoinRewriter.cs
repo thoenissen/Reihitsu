@@ -35,12 +35,11 @@ namespace Reihitsu.Formatter.Pipeline.LineBreaks.Rewriter;
 /// (<see cref="PatternLineStartUtilities.StartsOwnLine"/>).
 /// </para>
 /// <para>
-/// The phase runs it twice. The first run joins only the gaps of a declaration's head (FMT-BREAK-056, FMT-BREAK-057), before
-/// every other rewriter of the phase, so the constructs around a joined head — a pattern that holds a declaration pattern, a
-/// property's accessor list — are laid out as when the head is written on one line. The second run joins every other gap; it
-/// runs after the initializer rewriter, so a collection expression or an initializer that was written over several lines is
-/// decided as written, and before the list, binary-operator, and chain rewriters and the conditional rewriter's second run, so they decide on the joined
-/// lines. No gap it joins holds a comment, a directive, or disabled text, except the gap in front of a statement's <c>;</c>
+/// It runs after the initializer rewriter, so a collection expression, a list, property, positional, or parenthesized
+/// pattern, or an initializer that was written over several lines is decided as written, a line break in a gap this rewriter
+/// joins included (FMT-BREAK-022, FMT-BREAK-056), and before the list, property-layout, binary-operator, and chain rewriters
+/// and the conditional rewriter's second run, so they decide on the joined lines. No gap it joins holds a comment, a
+/// directive, or disabled text, except the gap in front of a statement's <c>;</c>
 /// and the gaps of a declaration's head: the precheck refuses an input that holds one in the other gaps (FMT-UNSUP-011,
 /// FMT-UNSUP-017); in front of a statement's <c>;</c> it refuses only a comment, and in the gaps of a declaration's head
 /// nothing but what FMT-UNSUP-004 and FMT-UNSUP-010 refuse inside a variable declaration, so these joins are refused across
@@ -60,11 +59,6 @@ internal sealed class ContinuationJoinRewriter : CSharpSyntaxRewriter
     private readonly FormattingContext _context;
 
     /// <summary>
-    /// Whether this run joins the gaps of a declaration's head (FMT-BREAK-056, FMT-BREAK-057) instead of every other gap
-    /// </summary>
-    private readonly bool _joinsDeclarationHeads;
-
-    /// <summary>
     /// Cancellation token
     /// </summary>
     private readonly CancellationToken _cancellationToken;
@@ -77,14 +71,11 @@ internal sealed class ContinuationJoinRewriter : CSharpSyntaxRewriter
     /// Constructor
     /// </summary>
     /// <param name="context">The formatting context</param>
-    /// <param name="joinsDeclarationHeads">Whether this run joins the gaps of a declaration's head (FMT-BREAK-056, FMT-BREAK-057) instead of every other gap</param>
     /// <param name="cancellationToken">Cancellation token</param>
     public ContinuationJoinRewriter(FormattingContext context,
-                                    bool joinsDeclarationHeads,
                                     CancellationToken cancellationToken)
     {
         _context = context;
-        _joinsDeclarationHeads = joinsDeclarationHeads;
         _cancellationToken = cancellationToken;
     }
 
@@ -98,8 +89,7 @@ internal sealed class ContinuationJoinRewriter : CSharpSyntaxRewriter
     /// FMT-BREAK-022's case-label condition is read from them and, at the formatting root, from the root's facts. The gap in
     /// front of a statement's <c>;</c> is not joined across a directive or disabled text, which the precheck leaves supported
     /// there (FMT-BREAK-051), and the gaps of a declaration's head are not joined across a comment, a directive, or disabled
-    /// text, which the precheck leaves supported there (FMT-BREAK-056, FMT-BREAK-057). A run joins only the gaps of a
-    /// declaration's head or only the other gaps (<see cref="_joinsDeclarationHeads"/>)
+    /// text, which the precheck leaves supported there (FMT-BREAK-056, FMT-BREAK-057)
     /// </summary>
     /// <param name="gap">The gap</param>
     /// <param name="previousToken">The token in front of the gap</param>
@@ -107,11 +97,6 @@ internal sealed class ContinuationJoinRewriter : CSharpSyntaxRewriter
     /// <returns><see langword="true"/> if the gap is joined; otherwise, <see langword="false"/></returns>
     private bool IsJoinedGap(JoinedGap gap, SyntaxToken previousToken, SyntaxToken token)
     {
-        if ((gap is JoinedGap.DeclarationTypeName or JoinedGap.DeclarationHeadKeyword) != _joinsDeclarationHeads)
-        {
-            return false;
-        }
-
         return gap switch
                {
                    JoinedGap.IsPattern => PatternLineStartUtilities.StartsOwnLine(token, _context.RootConstruct) == false,

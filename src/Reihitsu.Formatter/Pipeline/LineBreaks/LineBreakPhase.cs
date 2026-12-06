@@ -37,7 +37,6 @@ internal sealed class LineBreakPhase : IFormattingPhase
         var accessorListLayout = new AccessorListLayout(bracePlacer);
 
         return [
-                   new ContinuationJoinRewriter(context, true, cancellationToken),
                    new LineBreakBlockRewriter(gapNormalizer, bracePlacer, cancellationToken),
                    new TernaryLineBreakRewriter(context, true, cancellationToken),
                    new LineBreakInitializerRewriter(context, gapNormalizer, bracePlacer, cancellationToken),
@@ -45,7 +44,7 @@ internal sealed class LineBreakPhase : IFormattingPhase
                    new LineBreakAssignmentRewriter(cancellationToken),
                    new DeclarationSemicolonLineBreakRewriter(cancellationToken),
                    new AttachedPartLineStartRewriter(cancellationToken),
-                   new ContinuationJoinRewriter(context, false, cancellationToken),
+                   new ContinuationJoinRewriter(context, cancellationToken),
                    new ListElementInteriorJoinRewriter(context, cancellationToken),
                    new LineBreakListRewriter(context, cancellationToken),
                    new PropertyLayoutLineBreakRewriter(accessorListLayout, cancellationToken),
