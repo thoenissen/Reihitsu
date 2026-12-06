@@ -11,13 +11,18 @@
 
 ## Maintainer answers
 
-(none yet)
+- Q1 (asked after the skeptic, before the test implementer): does RH5308 report a one-line outermost conditional with a nested conditional (`var w = a ? 1 : b ? 2 : 3;`, `var v = a ? b ? 1 : 2 : 3;`)? A (recommended) not reported, as today; B reported, fix spreads it like the formatter (would become a follow-up behavior change). Answer: pending.
 
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 1 | Claim | Lane: issue proposes docs | tests | "Done when" needs a tagged covering test | Lane choice is internal | claim |
+| 2 | Skeptic | RH5308-001 sentence on nested one-line conditionals inside a multi-line one says "nested in a branch" | Tighten to a conditional that is itself the `true` or `false` branch (also RH5308-001 second sentence / RH5308-002 where they say the same) | Code and existing tests treat a conditional inside parentheses, an argument, or a lambda within a branch as its own outermost conditional | Spec wording matches today's behavior; no output changes | pending |
+| 3 | Skeptic | New RH5308-001 `Why:` cites P11 for the rule's silence | Keep P11 only for the formatter side | P11 justifies the formatter doing more, not the rule's silence | Spec wording only | pending |
+| 4 | Skeptic | FMT-BREAK-018 `Why:` restates RH5308's reporting and drifted once | Adjacent docs fix: point it at RH5308-001 instead of restating | One rule stated in one place (findings.md) ; small, text only, same spec pair | Spec wording only | pending |
+| 5 | Skeptic | Issue goal "a conditional on one line" also covers a one-line conditional that is a branch of a multi-line one, which is reported today | Narrow to an outermost conditional on one line | Literal goal contradicts today's output and FMT-BREAK-018 | Narrowing keeps today's output | pending |
+| 6 | Skeptic | Covering test | Update `VerifyOperatorThatDoesNotStartItsLineIsReported` (tagged RH5308-001) to the new example rather than adding a test; test implementer decides further tests per its matrix | coverage-first | Tests only | pending |
 
 ## Follow-up candidates
 
@@ -26,4 +31,5 @@
 ## Worklist / next step
 
 - Done: claim, prepare; spec author (050683e, spec written, no change doc, no output questions, no follow-ups; lane check: claimed tests, diff needs docs). Pushed.
-- Next: skeptic running (02-skeptic.md); then test implementer.
+- Done: skeptic (8392fae): one output question, wording fix. Pushed.
+- Next: wait for the maintainer's answer to Q1; then route decisions 2-4 (and the answer) to the spec author; then the test implementer.
