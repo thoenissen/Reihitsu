@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2026-12 |
 | Affected requirements | FMT-BREAK-058 (new), FMT-BREAK-011, FMT-BREAK-012, FMT-BREAK-013, FMT-BREAK-024, FMT-PIPE-014, SHARED-DIAG-010, RH5419-003 |
 
@@ -538,6 +538,16 @@ The maintainer chose option A of the run's first question: every indexer joins a
 The maintainer chose option A of the run's second question: a list with a parameter that spans lines keeps one parameter per line. FMT-BREAK-014 draws the same boundary for the index list of an element access and for type argument lists.
 
 A parameter spans lines when it still does once the line-break phase has joined every gap inside it that the phase joins, not only the wraps of FMT-BREAK-015 and FMT-BREAK-016. Judging it after those two alone would keep `int this[byte a, byte b = byte⏎.MaxValue]` split on the first pass, with the parameter joined, and join the list on the second, which FMT-PIPE-004 forbids. The one-pass judgment is the only stable reading of the maintainer's answer, and it is the one the index-list join already makes in the code.
+
+The maintainer confirmed this reading as option A of the run's third question: a parameter counts as spanning lines only if it still does after the formatter's own joins, so the list is decided in one pass.
+
+### Code fixes that format an indexer
+
+The maintainer chose option A of the run's fourth question: the results of RH5417 and RH5110 join a wrapped indexer parameter list as the formatter does, as *Code fixes* under *Visible output changes* shows. Both fixes format the indexer, or the type that holds it, through the formatter, so they follow FMT-BREAK-058 without a change of their own.
+
+### A comment, a directive, or disabled text inside the list is not declared unsupported
+
+The maintainer chose option A of the run's fifth question: a comment, a directive, or disabled text inside a wrapped indexer parameter list stays a supported input. The formatter leaves such a list as written, with the layout `main` gives it, and the run declares no shape unsupported, so this change doc has no `Special cases` section.
 
 ### The guard covers the whole list
 
