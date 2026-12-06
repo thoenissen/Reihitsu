@@ -614,11 +614,15 @@ public class ParenthesizedNestedConditionalLayoutTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that a conditional whose branch is a conditional in parentheses is spread as an element of a tuple and of an
-    /// array initializer, and that the output of the first pass is stable under LF and CRLF
+    /// array initializer: the tuple keeps the element behind the conditional on the conditional's last line, and the array
+    /// initializer, now spanning several lines, puts its braces on lines of their own at the column of its <c>new</c> while its
+    /// element list keeps the author's layout
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-018")]
-    public void ParenthesizedNestedConditionalInATupleAndAnArrayInitializerIsSpreadAndStable()
+    [Requirement("FMT-BREAK-046")]
+    [Requirement("FMT-INDENT-022")]
+    public void ParenthesizedNestedConditionalInATupleAndAnArrayInitializerIsSpreadAndTheirElementListsKeepTheirLayout()
     {
         // Arrange
         const string input = """
@@ -632,16 +636,31 @@ public class ParenthesizedNestedConditionalLayoutTests : FormatterTestsBase
                                  }
                              }
                              """;
+        const string expected = """
+                                class C
+                                {
+                                    void M(bool a, bool b)
+                                    {
+                                        var t = (a
+                                                     ? (b
+                                                            ? 1
+                                                            : 2)
+                                                     : 3, 4);
+
+                                        var r = new[]
+                                                {
+                                                    a
+                                                        ? (b
+                                                               ? 1
+                                                               : 2)
+                                                        : 3, 4
+                                                };
+                                    }
+                                }
+                                """;
 
         // Act & Assert
-        AssertSecondPassIsStable(input);
-
-        var actual = FormatterPass.Format(input, "\n", null);
-        var lines = actual.Split('\n').Select(line => line.Trim()).ToList();
-
-        Assert.HasCount(2, lines.Where(line => line.StartsWith("? (b", StringComparison.Ordinal)), actual);
-        Assert.HasCount(2, lines.Where(line => line.StartsWith("? 1", StringComparison.Ordinal)), actual);
-        Assert.HasCount(2, lines.Where(line => line.StartsWith(": 2)", StringComparison.Ordinal)), actual);
+        AssertRuleResult(input, expected);
     }
 
     /// <summary>
@@ -893,12 +912,13 @@ public class ParenthesizedNestedConditionalLayoutTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that delimited comments between the opening parenthesis and the condition and between the false branch and the
-    /// closing parenthesis of a nested conditional in parentheses are kept when that conditional is spread, and that the result
-    /// is stable under LF and CRLF
+    /// closing parenthesis of a nested conditional in parentheses stay behind the token that carries them when that conditional
+    /// is spread, and that the space between each comment and the token behind it follows the rule of that gap
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-018")]
-    public void CommentsInsideTheParenthesesOfASpreadNestedConditionalAreKept()
+    [Requirement("FMT-SPACE-013")]
+    public void CommentsInsideTheParenthesesOfASpreadNestedConditionalStayBehindTheirTokens()
     {
         // Arrange
         const string input = """
@@ -910,19 +930,22 @@ public class ParenthesizedNestedConditionalLayoutTests : FormatterTestsBase
                                  }
                              }
                              """;
+        const string expected = """
+                                class C
+                                {
+                                    void M(bool a, bool b)
+                                    {
+                                        var x = a
+                                                    ? ( /* e */b
+                                                                   ? 1
+                                                                   : 2 /* f */)
+                                                    : 3;
+                                    }
+                                }
+                                """;
 
         // Act & Assert
-        AssertSecondPassIsStable(input);
-
-        var actual = FormatterPass.Format(input, "\n", null);
-        var lines = actual.Split('\n').Select(line => line.Trim()).ToList();
-
-        Assert.Contains("/* e */", actual);
-        Assert.Contains("/* f */", actual);
-        Assert.Contains(line => line.StartsWith("? (", StringComparison.Ordinal), lines, actual);
-        Assert.Contains(line => line.StartsWith("? 1", StringComparison.Ordinal), lines, actual);
-        Assert.Contains(line => line.StartsWith(": 2", StringComparison.Ordinal), lines, actual);
-        Assert.Contains(line => line.StartsWith(": 3", StringComparison.Ordinal), lines, actual);
+        AssertRuleResult(input, expected);
     }
 
     #endregion // Methods

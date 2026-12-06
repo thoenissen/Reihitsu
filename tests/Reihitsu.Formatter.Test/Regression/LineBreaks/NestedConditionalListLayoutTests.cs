@@ -686,5 +686,133 @@ public class NestedConditionalListLayoutTests : FormatterTestsBase
         AssertRuleResult(input, expected);
     }
 
+    /// <summary>
+    /// Verifies that an accessor list whose accessor carries an attribute holding a conditional with a bare nested
+    /// conditional, written on one line, is laid out over several lines on the first pass: the spread conditional leaves the
+    /// declaration over several lines, so the list puts its braces and each accessor and attribute list on lines of their own
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-018")]
+    [Requirement("FMT-BREAK-024")]
+    [Requirement("FMT-PIPE-004")]
+    public void AccessorListWhoseAccessorAttributeHoldsABareNestedConditionalIsLaidOutOverSeveralLinesInOnePass()
+    {
+        // Arrange
+        const string input = """
+                             using System;
+
+                             [AttributeUsage(AttributeTargets.All)]
+                             class AAttribute : Attribute
+                             {
+                                 public AAttribute(int x)
+                                 {
+                                 }
+                             }
+
+                             class C
+                             {
+                                 const bool T = true;
+                                 const bool F = false;
+
+                                 int Q { get; [A(T ? F ? 1 : 2 : 3)] set; }
+                             }
+                             """;
+        const string expected = """
+                                using System;
+
+                                [AttributeUsage(AttributeTargets.All)]
+                                class AAttribute : Attribute
+                                {
+                                    public AAttribute(int x)
+                                    {
+                                    }
+                                }
+
+                                class C
+                                {
+                                    const bool T = true;
+                                    const bool F = false;
+
+                                    int Q
+                                    {
+                                        get;
+                                        [A(T
+                                               ? F
+                                                   ? 1
+                                                   : 2
+                                               : 3)]
+                                        set;
+                                    }
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that an accessor list whose accessor carries an attribute holding a conditional with a parenthesized nested
+    /// conditional, written on one line, is laid out over several lines on the first pass: the spread conditional leaves the
+    /// declaration over several lines, so the list puts its braces and each accessor and attribute list on lines of their own
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-018")]
+    [Requirement("FMT-BREAK-024")]
+    [Requirement("FMT-PIPE-004")]
+    public void AccessorListWhoseAccessorAttributeHoldsAParenthesizedNestedConditionalIsLaidOutOverSeveralLinesInOnePass()
+    {
+        // Arrange
+        const string input = """
+                             using System;
+
+                             [AttributeUsage(AttributeTargets.All)]
+                             class AAttribute : Attribute
+                             {
+                                 public AAttribute(int x)
+                                 {
+                                 }
+                             }
+
+                             class C
+                             {
+                                 const bool T = true;
+                                 const bool F = false;
+
+                                 int Q { get; [A(T ? (F ? 1 : 2) : 3)] set; }
+                             }
+                             """;
+        const string expected = """
+                                using System;
+
+                                [AttributeUsage(AttributeTargets.All)]
+                                class AAttribute : Attribute
+                                {
+                                    public AAttribute(int x)
+                                    {
+                                    }
+                                }
+
+                                class C
+                                {
+                                    const bool T = true;
+                                    const bool F = false;
+
+                                    int Q
+                                    {
+                                        get;
+                                        [A(T
+                                               ? (F
+                                                      ? 1
+                                                      : 2)
+                                               : 3)]
+                                        set;
+                                    }
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
     #endregion // Methods
 }
