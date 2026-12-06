@@ -25,12 +25,14 @@
 | 1 | Start | GitHub MCP server is not available in this session; how to read and write GitHub? | Use `gh api` (REST) read-only for issue reads by roles; the lead uses `gh api` for the PR | The session's environment offers only `gh api`; no MCP tools exist | Tooling only | – |
 | 3 | Spec author | Ask the issue's two questions as one? | Yes, one shape question (property behind a comment; declarations that stay wrapped) | One decision; separate answers could contradict | Internal question layout | 6865b2c |
 | 4 | Batch 1 | Join the wrapped indexer signature in this run or as follow-up? | Follow-up | Maintainer allowed a follow-up; joining a wrapped parameter list is another mechanism and would need its own output questions | Decided by the maintainer's answer; nothing built on it here | – |
+| 5 | Spec author | FMT-BREAK-024 changed in place vs new ID | In place | One rule, one statement | Spec structure only | b6c60b9 |
+| 6 | Spec author | State the comment/directive gap in front of `{` as not decided | Yes | Prevents reading the new wording as joining across `//` (item 15 of #1442, outside the run) | Wording; output unchanged there | b6c60b9 |
 | 2 | Start | Is thoenissen/Reihitsu#1442 part of the run? | No: the prompt names only #1830. Where #1442 item 15's inputs coincide with #1830's case (an accessor list behind a declaration the phase cannot join), they are neighbours of the run's question; the PR may link #1442 with `Refs` | `lead.md` §1 and `several-issues.md`: only the prompt selects issues | Scope only | – |
 
 ## Follow-up candidates
 
 - Maintainer wish (batch 1): a wrapped indexer signature such as `int this[int a,⏎int b] { get; }` should become single-line; may be a follow-up (maintainer said so). Carry it as an output question with concrete inputs — 00-lead.
-- If B is chosen: RH5408 does not report a multi-line auto-accessor list behind a wrapped property signature that the formatter would collapse (rule gap per P11) — 01-spec-author.
+- RH5408 does not report a multi-line auto-accessor list behind a wrapped property signature that the formatter would collapse (rule gap per P11) — 01-spec-author.
 
 ## Audited SHA
 
@@ -39,4 +41,5 @@
 ## Worklist / next step
 
 - 01-spec-author: shape question (1 question, options A/B/C, recommended B). Asked as batch 1; answered B.
-- Next: continue spec author with the answer for the full draft.
+- 02-spec-author: change doc written (`sdd/changes/2026-12/accessor-list-wrapped-declaration.md`, Draft). Visible change not covered by answer B: RH5111 code-fix result on `public int // c⏎Q { get; set; } =⏎5;` → goes into batch 2.
+- Next: skeptic (03), then batch 2 (RH5111 + skeptic questions) before test implementer.
