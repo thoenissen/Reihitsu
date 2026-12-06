@@ -673,12 +673,12 @@ public class AttributeListStructuralFinalOutputTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that a line break between the merged lists of a type parameter is joined with the rest of its list, and that
-    /// the same line break in an indexer parameter still wraps the indexer's parameter list, one parameter per line, as it
-    /// wraps a method's
+    /// the same line break in an indexer parameter, which the phase joins, does not keep the indexer's parameter list from
+    /// being joined onto one line in one pass
     /// </summary>
     [TestMethod]
     [Requirement("FMT-STRUCT-029")]
-    [Requirement("FMT-BREAK-013")]
+    [Requirement("FMT-BREAK-058")]
     public void LineBreakBetweenMergedListsOfBracketedListsIsJoined()
     {
         const string input = """
@@ -692,8 +692,7 @@ public class AttributeListStructuralFinalOutputTests : FormatterTestsBase
         const string expected = """
                                 class G<[A, B] T, U>
                                 {
-                                    int this[[A, B] int i,
-                                             int j] => i;
+                                    int this[[A, B] int i, int j] => i;
                                 }
                                 """;
 

@@ -5,8 +5,9 @@ using Reihitsu.Formatter.Test.Helpers;
 namespace Reihitsu.Formatter.Test.Regression.LineBreaks;
 
 /// <summary>
-/// Full-pipeline tests for the bracketed parameter list of an indexer, which the formatter lays out as the parameter list
-/// of a method (FMT-PIPE-014, FMT-BREAK-011 to FMT-BREAK-013)
+/// Full-pipeline tests for the bracketed parameter list of an indexer: its delimiters hug the declaration (FMT-BREAK-011),
+/// a wrapped list is joined onto one line (FMT-BREAK-058), and a list that a comment or a parameter spanning lines keeps on
+/// several lines is laid out as the parameter list of a method (FMT-PIPE-014, FMT-BREAK-011 to FMT-BREAK-013)
 /// </summary>
 [TestClass]
 public class IndexerParameterListLayoutTests : FormatterTestsBase
@@ -14,8 +15,9 @@ public class IndexerParameterListLayoutTests : FormatterTestsBase
     #region Tests
 
     /// <summary>
-    /// Verifies the specification example: the opening bracket joins <c>this</c>, a leading comma moves to the end of the
-    /// previous parameter's line, and a closing bracket on its own line joins the last parameter
+    /// Verifies the specification example: the opening bracket joins <c>this</c>, a list wrapped between its parameters is
+    /// joined, a closing bracket on its own line joins the last parameter, and a list that a comment keeps on several lines
+    /// has its comma at the end of the line and its closing bracket on the last parameter's line
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-011")]
@@ -33,6 +35,10 @@ public class IndexerParameterListLayoutTests : FormatterTestsBase
 
                                  int this[string a, string b
                                      ] => 0;
+
+                                 int this[long a, // a
+                                          long b
+                                     ] => 1;
                              }
                              """;
         const string expected = """
@@ -40,10 +46,12 @@ public class IndexerParameterListLayoutTests : FormatterTestsBase
                                 {
                                     int this[int a] => a;
 
-                                    int this[int a,
-                                             int b] => a;
+                                    int this[int a, int b] => a;
 
                                     int this[string a, string b] => 0;
+
+                                    int this[long a, // a
+                                             long b] => 1;
                                 }
                                 """;
 
@@ -51,11 +59,12 @@ public class IndexerParameterListLayoutTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the reported example: a comma at the start of the second parameter's line moves to the end of the first
+    /// Verifies that a list whose second parameter starts its line with the comma is joined onto one line, with the comma
+    /// behind the first parameter
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-BREAK-011")]
-    public void LeadingCommaOfIndexerParameterMovesToPreviousLine()
+    [Requirement("FMT-BREAK-058")]
+    public void IndexerParameterListWrappedInFrontOfALeadingCommaIsJoined()
     {
         const string input = """
                              class C
@@ -67,8 +76,7 @@ public class IndexerParameterListLayoutTests : FormatterTestsBase
         const string expected = """
                                 class C
                                 {
-                                    int this[int a,
-                                             int b] => a;
+                                    int this[int a, int b] => a;
                                 }
                                 """;
 
@@ -76,8 +84,8 @@ public class IndexerParameterListLayoutTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the specification example: an indexer parameter list wrapped between two parameters gets one parameter per
-    /// line
+    /// Verifies the specification example: an indexer parameter list that a comment keeps from being joined and that is
+    /// wrapped between two parameters gets one parameter per line
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-012")]
@@ -86,7 +94,7 @@ public class IndexerParameterListLayoutTests : FormatterTestsBase
         const string input = """
                              class C
                              {
-                                 int this[int a, int b,
+                                 int this[int a, int b, // b
                                           int c] => a;
                              }
                              """;
@@ -94,7 +102,7 @@ public class IndexerParameterListLayoutTests : FormatterTestsBase
                                 class C
                                 {
                                     int this[int a,
-                                             int b,
+                                             int b, // b
                                              int c] => a;
                                 }
                                 """;
@@ -179,11 +187,12 @@ public class IndexerParameterListLayoutTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the parameter list of an indexer with an accessor block is laid out like any other
+    /// Verifies that the wrapped parameter list of an indexer with an accessor block is joined like that of an
+    /// expression-bodied indexer
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-BREAK-011")]
-    public void IndexerWithAccessorBlockLeadingCommaMovesToPreviousLine()
+    [Requirement("FMT-BREAK-058")]
+    public void WrappedListOfIndexerWithAccessorBlockIsJoined()
     {
         const string input = """
                              class C
@@ -209,8 +218,7 @@ public class IndexerParameterListLayoutTests : FormatterTestsBase
                                 {
                                     private int _v;
 
-                                    int this[int a,
-                                             int b]
+                                    int this[int a, int b]
                                     {
                                         get => a;
                                         set => _v = value;
@@ -226,6 +234,7 @@ public class IndexerParameterListLayoutTests : FormatterTestsBase
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-013")]
+    [Requirement("FMT-BREAK-058")]
     public void MultiLineParameterSplitsIndexerParameterList()
     {
         const string input = """
@@ -327,6 +336,7 @@ public class IndexerParameterListLayoutTests : FormatterTestsBase
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-011")]
+    [Requirement("FMT-BREAK-058")]
     public void CommentBehindIndexerParameterKeepsCommaOnItsLine()
     {
         const string input = """

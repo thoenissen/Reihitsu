@@ -26,8 +26,8 @@ public class WrappedDeclarationAccessorListLayoutTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies the specification example of declarations that stay over several lines: a comment between the type and the
-    /// name keeps its line break, an indexer's parameter list keeps one parameter per line, and each accessor list stays on,
-    /// or joins, the line the declaration ends on
+    /// name keeps its line break, an indexer's parameter list that a comment keeps from being joined keeps one parameter per
+    /// line, and each accessor list stays on, or joins, the line the declaration ends on
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-024")]
@@ -50,10 +50,10 @@ public class WrappedDeclarationAccessorListLayoutTests : FormatterTestsBase
 
                              interface I
                              {
-                                 int this[int a,
+                                 int this[int a, // a
                                           int b] { get; }
 
-                                 int this[long a,
+                                 int this[long a, // a
                                           long b]
                                  {
                                      get;
@@ -73,10 +73,10 @@ public class WrappedDeclarationAccessorListLayoutTests : FormatterTestsBase
 
                                 interface I
                                 {
-                                    int this[int a,
+                                    int this[int a, // a
                                              int b] { get; }
 
-                                    int this[long a,
+                                    int this[long a, // a
                                              long b] { get; set; }
                                 }
                                 """;
@@ -640,8 +640,8 @@ public class WrappedDeclarationAccessorListLayoutTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the expanded list of an explicit interface indexer with one parameter per line joins the line of the
-    /// closing bracket
+    /// Verifies that the expanded list of an explicit interface indexer whose parameter list a comment keeps one parameter per
+    /// line joins the line of the closing bracket
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-024")]
@@ -656,7 +656,7 @@ public class WrappedDeclarationAccessorListLayoutTests : FormatterTestsBase
 
                              interface I : J
                              {
-                                 abstract int J.this[string a,
+                                 abstract int J.this[string a, // a
                                                      string b]
                                  {
                                      get;
@@ -671,7 +671,7 @@ public class WrappedDeclarationAccessorListLayoutTests : FormatterTestsBase
 
                                 interface I : J
                                 {
-                                    abstract int J.this[string a,
+                                    abstract int J.this[string a, // a
                                                         string b] { get; }
                                 }
                                 """;
@@ -681,8 +681,8 @@ public class WrappedDeclarationAccessorListLayoutTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the expanded list of an abstract class indexer with one parameter per line joins the line of the closing
-    /// bracket
+    /// Verifies that the expanded list of an abstract class indexer whose parameter list a comment keeps one parameter per line
+    /// joins the line of the closing bracket
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-024")]
@@ -692,7 +692,7 @@ public class WrappedDeclarationAccessorListLayoutTests : FormatterTestsBase
         const string input = """
                              abstract class L
                              {
-                                 public abstract int this[int a,
+                                 public abstract int this[int a, // a
                                                           int b]
                                  {
                                      get;
@@ -703,7 +703,7 @@ public class WrappedDeclarationAccessorListLayoutTests : FormatterTestsBase
         const string expected = """
                                 abstract class L
                                 {
-                                    public abstract int this[int a,
+                                    public abstract int this[int a, // a
                                                              int b] { get; set; }
                                 }
                                 """;
@@ -883,12 +883,13 @@ public class WrappedDeclarationAccessorListLayoutTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync"/> joins the expanded list of the target indexer
-    /// onto the line of its closing bracket, and leaves the same list of the indexer behind the target as written
+    /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync"/> joins the wrapped parameter list of the target
+    /// indexer and its expanded accessor list onto one line, and leaves both lists of the indexer behind the target as written
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
     [TestMethod]
     [Requirement("FMT-BREAK-024")]
+    [Requirement("FMT-BREAK-058")]
     public async Task FormatNodeInDocumentAsyncJoinsTheExpandedListOfTheTargetIndexerOnly()
     {
         const string input = """
@@ -910,8 +911,7 @@ public class WrappedDeclarationAccessorListLayoutTests : FormatterTestsBase
         const string expected = """
                                 interface I
                                 {
-                                    int this[int a,
-                                             int b] { get; }
+                                    int this[int a, int b] { get; }
 
                                     int this[long a,
                                              long b]

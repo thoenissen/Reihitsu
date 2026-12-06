@@ -298,7 +298,7 @@ public class GetOnlyMemberExpressionBodyTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that an indexer whose parameter list spans several lines takes the arrow onto the line of the
+    /// Verifies that an indexer whose parameter list a comment keeps on several lines takes the arrow onto the line of the
     /// closing bracket
     /// </summary>
     [TestMethod]
@@ -310,7 +310,7 @@ public class GetOnlyMemberExpressionBodyTests : FormatterTestsBase
                              {
                                  private readonly int[] _values = new int[3];
 
-                                 public int this[int first,
+                                 public int this[int first, // first
                                                  int second]
                                  {
                                      get => _values[first];
@@ -322,7 +322,7 @@ public class GetOnlyMemberExpressionBodyTests : FormatterTestsBase
                                 {
                                     private readonly int[] _values = new int[3];
 
-                                    public int this[int first,
+                                    public int this[int first, // first
                                                     int second] => _values[first];
                                 }
                                 """;
@@ -1351,11 +1351,11 @@ public class GetOnlyMemberExpressionBodyTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that an indexer with a multi-line parameter list and a multi-line expression produces the same output as
-    /// the hand-written expression-bodied indexer
+    /// Verifies that an indexer with a wrapped parameter list, which is joined, and a multi-line expression produces the
+    /// same output as the hand-written expression-bodied indexer
     /// </summary>
     [TestMethod]
-    public void MultiLineParameterAndExpressionIndexerMatchesHandWrittenExpressionBodiedIndexer()
+    public void WrappedParameterListAndMultiLineExpressionIndexerMatchesHandWrittenExpressionBodiedIndexer()
     {
         // Arrange
         const string accessorListInput = """
@@ -1384,9 +1384,8 @@ public class GetOnlyMemberExpressionBodyTests : FormatterTestsBase
         const string expected = """
                                 class C
                                 {
-                                    public int this[int first,
-                                                    int second] => Compute(first,
-                                                                           second);
+                                    public int this[int first, int second] => Compute(first,
+                                                                                      second);
 
                                     private static int Compute(int first, int second)
                                     {

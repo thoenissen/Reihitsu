@@ -1815,6 +1815,102 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzerTests : 
     }
 
     /// <summary>
+    /// Verifies the change document's example: the fix of an indexer accessor, which formats the indexer through the
+    /// formatter, joins the indexer's wrapped parameter list
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH5417-003")]
+    [Requirement("FMT-BREAK-058")]
+    public async Task VerifyIndexerAccessorFixJoinsTheWrappedParameterList(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    int this[int a,
+                                             int b]
+                                    {
+                                        get {|RH5417:{|} return a; }
+                                        set
+                                        {
+                                        }
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     int this[int a, int b]
+                                     {
+                                         get
+                                         {
+                                             return a;
+                                         }
+                                         set
+                                         {
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fixes of the accessors of two indexers in one document, applied one at a time and with Fix All,
+    /// join the wrapped parameter list of each indexer
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5417-003")]
+    [Requirement("FMT-BREAK-058")]
+    public async Task VerifyFixesOfTwoIndexerAccessorsJoinTheWrappedParameterLists()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    int this[int a,
+                                             int b]
+                                    {
+                                        get {|#0:{|} return a; }
+                                    }
+
+                                    int this[long a
+                                             , long b
+                                             , long c]
+                                    {
+                                        get {|#1:{|} return 1; }
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     int this[int a, int b]
+                                     {
+                                         get
+                                         {
+                                             return a;
+                                         }
+                                     }
+
+                                     int this[long a, long b, long c]
+                                     {
+                                         get
+                                         {
+                                             return 1;
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testCode, fixedCode, Diagnostics(RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzer.DiagnosticId, MessageFormat, 2));
+    }
+
+    /// <summary>
     /// Verifies the diagnostics marked in the source and the fix result under LF and under CRLF
     /// </summary>
     /// <param name="testCode">The source with markup and LF line endings</param>

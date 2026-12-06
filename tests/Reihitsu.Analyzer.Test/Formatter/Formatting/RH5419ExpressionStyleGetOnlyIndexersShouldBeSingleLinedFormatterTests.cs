@@ -129,23 +129,67 @@ public class RH5419ExpressionStyleGetOnlyIndexersShouldBeSingleLinedFormatterTes
     }
 
     /// <summary>
-    /// Verifies that the formatter keeps a parameter list on several lines, which the rule reports: with and without a
-    /// comment inside the list
+    /// Verifies that the formatter joins a wrapped parameter list that holds no comment, no directive, and no parameter that
+    /// spans lines, which clears the diagnostic
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-BREAK-058")]
+    [Requirement("SHARED-DIAG-010")]
+    public async Task VerifyFormatterJoinsAWrappedParameterList()
+    {
+        const string input = """
+                             internal class Example
+                             {
+                                 {|#0:int this[byte a,
+                                          byte b] => a;|}
+
+                                 {|#1:int this[long a
+                                          , long b
+                                          , long c] => 1;|}
+                             }
+                             """;
+        const string fixedData = """
+                                 internal class Example
+                                 {
+                                     int this[byte a, byte b] => a;
+
+                                     int this[long a, long b, long c] => 1;
+                                 }
+                                 """;
+
+        await VerifyFormatter(input,
+                              fixedData,
+                              Diagnostics(RH5419ExpressionStyleGetOnlyIndexersShouldBeSingleLinedAnalyzer.DiagnosticId, MessageFormat, 2));
+    }
+
+    /// <summary>
+    /// Verifies that the formatter keeps a parameter list on several lines where a comment, a directive, or a parameter that
+    /// spans lines keeps it from being joined, and that the rule reports it there
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5419-001")]
     [Requirement("SHARED-DIAG-010")]
-    public async Task VerifyFormatterKeepsAReportedParameterListOnSeveralLines()
+    public async Task VerifyFormatterKeepsAReportedParameterListThatACommentADirectiveOrASpanningParameterHolds()
     {
         const string input = """
                              internal class Example
                              {
-                                 {|RH5419:int this[byte a,
-                                          byte b] => a;|}
-
                                  {|RH5419:int this[short a, // note
                                           short b] => a;|}
+
+                                 {|RH5419:int this[byte a,
+                             #if DEBUG
+                                          byte b
+                             #else
+                                          int b
+                             #endif
+                                          ] => 1;|}
+
+                                 {|RH5419:int this[int a,
+                                          int b = 1
+                                                  + 2] => a;|}
                              }
                              """;
 

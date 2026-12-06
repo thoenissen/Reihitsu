@@ -464,8 +464,8 @@ public class AutoAccessorListLayoutTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the accessor list of an auto indexer whose parameter list keeps one parameter per line stays on the line
-    /// the declaration ends on, the line of the closing bracket
+    /// Verifies that the accessor list of an auto indexer whose parameter list a comment keeps one parameter per line stays on
+    /// the line the declaration ends on, the line of the closing bracket
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-024")]
@@ -475,7 +475,7 @@ public class AutoAccessorListLayoutTests : FormatterTestsBase
         const string input = """
                              interface I
                              {
-                                 int this[int row,
+                                 int this[int row, // row
                                           int column] { get; set; }
                              }
                              """;

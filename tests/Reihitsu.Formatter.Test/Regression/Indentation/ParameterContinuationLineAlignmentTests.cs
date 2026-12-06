@@ -727,12 +727,12 @@ public class ParameterContinuationLineAlignmentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a leading comma of an indexer parameter list moves to the end of the previous parameter's line, and
-    /// that the parameter behind it stays aligned with the first parameter
+    /// Verifies that an indexer parameter list wrapped in front of a leading comma is joined onto one line, with the comma
+    /// behind the first parameter
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-BREAK-011")]
-    public void IndexerLeadingCommaMovesToTheEndOfThePreviousParameterLine()
+    [Requirement("FMT-BREAK-058")]
+    public void IndexerParameterListWrappedInFrontOfALeadingCommaIsJoined()
     {
         // Arrange
         const string input = """
@@ -749,8 +749,7 @@ public class ParameterContinuationLineAlignmentTests : FormatterTestsBase
 
                                 internal class Example
                                 {
-                                    internal int this[int first,
-                                                      int second] => first;
+                                    internal int this[int first, int second] => first;
                                 }
                                 """;
 
