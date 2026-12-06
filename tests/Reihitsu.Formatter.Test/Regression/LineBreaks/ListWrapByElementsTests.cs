@@ -548,8 +548,8 @@ public class ListWrapByElementsTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the specification example: an indexer parameter list wrapped between two parameters gets one parameter per
-    /// line, and one wrapped only behind its opening bracket is joined
+    /// Verifies the specification example: an indexer parameter list that a comment keeps from being joined and that is
+    /// wrapped between two parameters gets one parameter per line, and one wrapped only behind its opening bracket is joined
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-012")]
@@ -559,7 +559,7 @@ public class ListWrapByElementsTests : FormatterTestsBase
         const string input = """
                              class C
                              {
-                                 int this[int a, int b,
+                                 int this[int a, int b, // b
                                           int c] => a;
 
                                  int this[
@@ -570,7 +570,7 @@ public class ListWrapByElementsTests : FormatterTestsBase
                                 class C
                                 {
                                     int this[int a,
-                                             int b,
+                                             int b, // b
                                              int c] => a;
 
                                     int this[string a, string b] => 0;

@@ -3698,6 +3698,78 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzerTests : B
         await Verify(testData, fixedData, Diagnostics(RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzer.DiagnosticId, MessageFormat));
     }
 
+    /// <summary>
+    /// Verifies the change document's example: the fix, which formats the whole type through the formatter, joins the
+    /// wrapped parameter list of an indexer the type declares
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH5110-003")]
+    [Requirement("FMT-BREAK-058")]
+    public async Task VerifyFixJoinsTheWrappedParameterListOfAnIndexerOfTheType(string endOfLine)
+    {
+        const string testCode = """
+                                class C<T> {|RH5110:where|} T : class
+                                {
+                                    int this[int a,
+                                             int b] => a;
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C<T>
+                                     where T : class
+                                 {
+                                     int this[int a, int b] => a;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fixes of two types in one document, applied one at a time and with Fix All, join the wrapped
+    /// parameter list of the indexer each type declares
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5110-003")]
+    [Requirement("FMT-BREAK-058")]
+    public async Task VerifyFixesOfTwoTypesJoinTheWrappedParameterListsOfTheirIndexers()
+    {
+        const string testCode = """
+                                class C<T> {|#0:where|} T : class
+                                {
+                                    int this[int a,
+                                             int b] => a;
+                                }
+
+                                class D<T> {|#1:where|} T : struct
+                                {
+                                    int this[long a
+                                             , long b
+                                             , long c] => 1;
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C<T>
+                                     where T : class
+                                 {
+                                     int this[int a, int b] => a;
+                                 }
+
+                                 class D<T>
+                                     where T : struct
+                                 {
+                                     int this[long a, long b, long c] => 1;
+                                 }
+                                 """;
+
+        await Verify(testCode, fixedCode, Diagnostics(RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzer.DiagnosticId, MessageFormat, 2));
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase
