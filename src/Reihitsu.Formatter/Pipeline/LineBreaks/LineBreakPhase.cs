@@ -12,7 +12,7 @@ namespace Reihitsu.Formatter.Pipeline.LineBreaks;
 
 /// <summary>
 /// Line breaks — determines where line breaks are placed.
-/// Handles Allman brace placement, one member per line in member declaration lists, argument wrapping, joining of an argument list, an element access, a conditional element access, and a null-forgiving operator onto the line in front of it, joining of the continuations behind a keyword, is, a modifier, a cast, an arm, a base list, a filter, a loop header, a lambda, and in front of with, joining of wraps inside list elements, chain link collapsing,
+/// Handles Allman brace placement, one member per line in member declaration lists, argument wrapping, joining of an argument list, an element access, a conditional element access, and a null-forgiving operator onto the line in front of it, joining of the continuations behind a keyword, is, a modifier, a cast, an arm, a base list, a filter, a loop header, a lambda, and in front of with, joining of a declaration's type and its name and of the keywords of a delegate, an event, or an operator head, joining of wraps inside list elements, chain link collapsing,
 /// the braces of a multi-line array initializer, operator position, ternary placement, constructor initializer placement,
 /// generic constraint placement, expression-bodied property collapse, and accessor-list layout
 /// (one accessor per line, or a single-line auto-accessor list).
@@ -37,13 +37,14 @@ internal sealed class LineBreakPhase : IFormattingPhase
         var accessorListLayout = new AccessorListLayout(bracePlacer);
 
         return [
+                   new ContinuationJoinRewriter(context, true, cancellationToken),
                    new LineBreakBlockRewriter(gapNormalizer, bracePlacer, cancellationToken),
                    new LineBreakInitializerRewriter(context, gapNormalizer, bracePlacer, cancellationToken),
                    new LineBreakContainedBlockRewriter(bracePlacer, cancellationToken),
                    new LineBreakAssignmentRewriter(cancellationToken),
                    new DeclarationSemicolonLineBreakRewriter(cancellationToken),
                    new AttachedPartLineStartRewriter(cancellationToken),
-                   new ContinuationJoinRewriter(context, cancellationToken),
+                   new ContinuationJoinRewriter(context, false, cancellationToken),
                    new ListElementInteriorJoinRewriter(context, cancellationToken),
                    new LineBreakListRewriter(context, cancellationToken),
                    new PropertyLayoutLineBreakRewriter(accessorListLayout, cancellationToken),

@@ -14,9 +14,13 @@ namespace Reihitsu.Formatter.Pipeline.Core.Utilities;
 /// (FMT-BREAK-048), behind a relational pattern's or a prefix operator (FMT-BREAK-049, FMT-BREAK-050), in front of a statement's
 /// <c>;</c> (FMT-BREAK-051), on both sides of a name's separator (FMT-BREAK-052), and in front of a postfix <c>++</c> or
 /// <c>--</c> and of an array rank specifier (FMT-BREAK-053, FMT-BREAK-054), which the precheck refuses when they hold a
-/// comment, a directive, or disabled text (FMT-UNSUP-017), and of the gap in front of the <c>;</c> of an expression body the
-/// formatter converts into a block, which the precheck refuses as well and no requirement joins. Each gap lies between two
-/// neighbouring tokens and is decided by the syntax tree alone, from the roles of those two tokens
+/// comment, a directive, or disabled text (FMT-UNSUP-017), of the gap in front of the <c>;</c> of an expression body the
+/// formatter converts into a block, which the precheck refuses as well and no requirement joins, and of the gaps of a
+/// declaration's head — between a declaration's type and the name it declares (FMT-BREAK-056) and behind the <c>delegate</c>,
+/// <c>event</c>, <c>implicit</c>, <c>explicit</c>, <c>operator</c>, or <c>checked</c> keyword of a declaration head
+/// (FMT-BREAK-057) —, which the precheck does not refuse and whose join keeps a comment, a directive, or disabled text on its
+/// line (FMT-BREAK-001). Each gap lies between two neighbouring tokens and is decided by the syntax tree alone, from the roles
+/// of those two tokens
 /// </summary>
 internal static class JoinedGapUtilities
 {
@@ -80,6 +84,50 @@ internal static class JoinedGapUtilities
     }
 
     /// <summary>
+    /// Gets the declaration whose type ends with a token, for the declarations whose type stands directly in front of what
+    /// they declare (FMT-BREAK-056): a variable declaration; a property, an indexer, and an event declared with an accessor
+    /// list; a method, a local function, a delegate, and an operator; a <c>foreach</c> statement that declares one loop
+    /// variable; a <c>catch</c> declaration that has a name; a declaration expression; a declaration pattern; and a <c>from</c> or
+    /// <c>join</c> clause whose range variable has a type. A parameter, a tuple element, a lambda's return type, and a conversion
+    /// operator, whose type stands behind its <c>operator</c> keyword, are none of these
+    /// </summary>
+    /// <param name="token">The token that may be the last token of a declaration's type</param>
+    /// <returns>The declaration, or <see langword="null"/> when the token ends no such type</returns>
+    public static SyntaxNode GetDeclarationOfTypeEndingWith(SyntaxToken token)
+    {
+        // A node that holds the token ends with it when its span ends where the token's does (only a missing token of code with
+        // syntax errors, which the formatter leaves alone, has no width); comparing the spans keeps the walk up the ancestors
+        // linear, where asking each ancestor for its last token would descend it again
+        for (var node = token.Parent; node != null && node.Span.End == token.Span.End; node = node.Parent)
+        {
+            var isDeclaredType = node.Parent switch
+                                 {
+                                     VariableDeclarationSyntax declaration => declaration.Type == node,
+                                     BasePropertyDeclarationSyntax property => property.Type == node,
+                                     MethodDeclarationSyntax method => method.ReturnType == node,
+                                     LocalFunctionStatementSyntax localFunction => localFunction.ReturnType == node,
+                                     DelegateDeclarationSyntax delegateDeclaration => delegateDeclaration.ReturnType == node,
+                                     OperatorDeclarationSyntax operatorDeclaration => operatorDeclaration.ReturnType == node,
+                                     ForEachStatementSyntax forEach => forEach.Type == node,
+                                     CatchDeclarationSyntax catchDeclaration => catchDeclaration.Type == node
+                                                                                && catchDeclaration.Identifier.IsKind(SyntaxKind.None) == false,
+                                     DeclarationExpressionSyntax declarationExpression => declarationExpression.Type == node,
+                                     DeclarationPatternSyntax declarationPattern => declarationPattern.Type == node,
+                                     FromClauseSyntax fromClause => fromClause.Type == node,
+                                     JoinClauseSyntax joinClause => joinClause.Type == node,
+                                     _ => false
+                                 };
+
+            if (isDeclaredType)
+            {
+                return node.Parent;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>
     /// Determines the joined gap behind a token, decided by the role of the token in front of the gap
     /// </summary>
     /// <param name="previousToken">The token in front of the gap</param>
@@ -93,15 +141,23 @@ internal static class JoinedGapUtilities
             gap = GetPunctuationGapBehind(previousToken);
         }
 
+        if (gap == JoinedGap.None)
+        {
+            gap = GetModifierGap(previousToken);
+        }
+
         return gap == JoinedGap.None
-                   ? GetModifierGap(previousToken)
+               && GetDeclarationOfTypeEndingWith(previousToken) != null
+                   ? JoinedGap.DeclarationTypeName
                    : gap;
     }
 
     /// <summary>
     /// Determines the joined gap behind a keyword that takes an operand: <c>return</c>, <c>throw</c>, <c>await</c>,
     /// <c>new</c>, <c>stackalloc</c>, <c>is</c>, <c>and</c>, <c>or</c>, <c>not</c>, and the <c>in</c> of a <c>foreach</c>
-    /// statement
+    /// statement; behind the <c>var</c> of a <c>var</c> pattern, which stands in front of its designation as a type does
+    /// (FMT-BREAK-056); and behind the <c>delegate</c>, <c>event</c>, <c>implicit</c>, <c>explicit</c>, <c>operator</c>, or
+    /// <c>checked</c> keyword of a declaration head (FMT-BREAK-057)
     /// </summary>
     /// <param name="previousToken">The token in front of the gap</param>
     /// <returns>The gap, or <see cref="JoinedGap.None"/></returns>
@@ -119,6 +175,11 @@ internal static class JoinedGapUtilities
                    (SyntaxKind.AndKeyword or SyntaxKind.OrKeyword, BinaryPatternSyntax) => JoinedGap.PatternCombinator,
                    (SyntaxKind.NotKeyword, UnaryPatternSyntax) => JoinedGap.PatternCombinator,
                    (SyntaxKind.InKeyword, CommonForEachStatementSyntax) => JoinedGap.ForEachExpression,
+                   (SyntaxKind.VarKeyword, VarPatternSyntax) => JoinedGap.DeclarationTypeName,
+                   (SyntaxKind.DelegateKeyword, DelegateDeclarationSyntax) => JoinedGap.DeclarationHeadKeyword,
+                   (SyntaxKind.EventKeyword, EventFieldDeclarationSyntax or EventDeclarationSyntax) => JoinedGap.DeclarationHeadKeyword,
+                   (SyntaxKind.ImplicitKeyword or SyntaxKind.ExplicitKeyword, ConversionOperatorDeclarationSyntax) => JoinedGap.DeclarationHeadKeyword,
+                   (SyntaxKind.OperatorKeyword or SyntaxKind.CheckedKeyword, OperatorDeclarationSyntax or ConversionOperatorDeclarationSyntax) => JoinedGap.DeclarationHeadKeyword,
                    _ => JoinedGap.None
                };
     }

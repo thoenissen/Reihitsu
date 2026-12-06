@@ -2,8 +2,10 @@
 
 /// <summary>
 /// The gaps between two tokens that the line-break phase joins onto one line (FMT-BREAK-016, FMT-BREAK-017, FMT-BREAK-041,
-/// FMT-BREAK-048 to FMT-BREAK-054) and that the precheck refuses when they hold a comment, a directive, or disabled text
-/// (FMT-UNSUP-017); in front of a statement's <c>;</c> and of the <c>;</c> of a converted expression body only a comment
+/// FMT-BREAK-048 to FMT-BREAK-054, FMT-BREAK-056, FMT-BREAK-057). The precheck refuses each of them when it holds a comment, a
+/// directive, or disabled text (FMT-UNSUP-017) — in front of a statement's <c>;</c> and of the <c>;</c> of a converted
+/// expression body only a comment —, except the gaps of a declaration's head (FMT-BREAK-056, FMT-BREAK-057), which keep such
+/// trivia on its line instead (FMT-BREAK-001)
 /// </summary>
 internal enum JoinedGap
 {
@@ -154,5 +156,19 @@ internal enum JoinedGap
     /// <summary>
     /// In front of the <c>[</c> of an array rank specifier; joined by FMT-BREAK-054
     /// </summary>
-    ArrayRankSpecifier
+    ArrayRankSpecifier,
+
+    /// <summary>
+    /// Between the last token of a declaration's type, or the <c>var</c> of a <c>var</c> pattern, and the token behind it that
+    /// starts what the declaration declares; joined by FMT-BREAK-056, kept across a comment, a directive, or disabled text
+    /// (FMT-BREAK-001), and not refused by FMT-UNSUP-017
+    /// </summary>
+    DeclarationTypeName,
+
+    /// <summary>
+    /// Behind the <c>delegate</c>, <c>event</c>, <c>implicit</c>, <c>explicit</c>, <c>operator</c>, or <c>checked</c> keyword of
+    /// a declaration head; joined by FMT-BREAK-057, kept across a comment, a directive, or disabled text (FMT-BREAK-001), and
+    /// not refused by FMT-UNSUP-017
+    /// </summary>
+    DeclarationHeadKeyword
 }
