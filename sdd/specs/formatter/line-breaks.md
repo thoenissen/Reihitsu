@@ -2115,7 +2115,7 @@ is left unchanged.
 
 A conditional expression written on one line MUST stay on one line. A conditional expression that spans several lines, and every conditional expression that contains a nested conditional in a branch, MUST put `?` and `:` at the start of their own lines, each followed by its branch; nested conditionals are laid out the same way.
 
-Why: A partly wrapped conditional mixes the two shapes and hides a branch at the end of a line. A nested conditional on one line is hard to parse, so it is always spread out. RH5308 reports the same shapes. The join of a branch onto its operator's line never meets a comment, a directive, or disabled text: the formatter refuses an input that holds one there (FMT-UNSUP-008), so FMT-BREAK-001 never has to refuse this join.
+Why: A partly wrapped conditional mixes the two shapes and hides a branch at the end of a line. A nested conditional on one line is hard to parse, so it is always spread out. RH5308 reports a conditional expression that spans several lines and is not laid out this way; it does not report a conditional expression written on one line, also when it contains a nested conditional, which the formatter spreads nonetheless: the formatter may do more than the rules ([P11](../../README.md#the-formatter-may-do-more-than-the-analyzers-p11)). The join of a branch onto its operator's line never meets a comment, a directive, or disabled text: the formatter refuses an input that holds one there (FMT-UNSUP-008), so FMT-BREAK-001 never has to refuse this join.
 
 Example:
 
@@ -2238,7 +2238,7 @@ class C
 
 The initializer of an object creation (`new Foo { … }`, `new() { … }`), a collection initializer, an anonymous object creation, and the initializer of a `with` expression MUST put the opening brace, every element, and the closing brace on their own lines, also when the author wrote it on one line. An initializer assigned inside an object initializer (FMT-BREAK-016) — a collection initializer (`Items = { … }`), an object initializer that sets members or entries (`Inner = { … }`, `[0] = { … }`, `Headers = { ["a"] = … }`), or an empty one — keeps its opening brace on the `=` line, where FMT-BREAK-016 keeps or joins it, and puts every element and its closing brace on their own lines; this requirement does not decide the gap in front of that brace. Array initializers (`new int[] { 1, 2 }`, `int[] f = { 1, 2 }`) keep the author's layout, apart from the lines of their braces, which FMT-BREAK-046 decides, and a comma that starts a line, which FMT-BREAK-038 moves. The commas of every initializer this requirement names are FMT-BREAK-038's.
 
-Why: An initializer sets several independent values; one per line makes each visible and gives each its own diff line. A `with` initializer sets values the same way. Array initializers are often long lists of literal data, for which one element per line would explode the file. Moving a comma that starts a line keeps the number of lines: only the side of the comma the line break stands on changes, so the array keeps its author's line count (FMT-BREAK-038). RH5301 and RH5303 report the same shapes, apart from the `with` initializer, which no rule reports.
+Why: An initializer sets several independent values; one per line makes each visible and gives each its own diff line. A `with` initializer sets values the same way. Array initializers are often long lists of literal data, for which one element per line would explode the file. Moving a comma that starts a line keeps the number of lines: only the side of the comma the line break stands on changes, so the array keeps its author's line count (FMT-BREAK-038). RH5301 reports the object initializer of an object creation, and RH5303 its collection initializer, also when it is written on one line. RH5304 reports a collection initializer assigned inside an object initializer only when it is split from its `=` or wrapped without being laid out as a block, so it does not report one written on one line (`L = { 1, 2 }`); and no rule reports an object initializer assigned inside an object initializer (`Inner = { X = 1 }`), an anonymous object creation, or the initializer of a `with` expression. The formatter lays out each of them over several lines nonetheless: it may do more than the rules ([P11](../../README.md#the-formatter-may-do-more-than-the-analyzers-p11)).
 
 Example:
 
@@ -2308,6 +2308,63 @@ class C
                       X = 1,
                       Y = 2
                   };
+    }
+}
+```
+
+Example — an initializer assigned inside an object initializer and written on one line keeps its opening brace on the `=` line and puts its elements and its closing brace on their own lines, though no rule reports it:
+
+```csharp
+using System.Collections.Generic;
+
+class D
+{
+    public int X { get; set; }
+}
+
+class C
+{
+    public List<int> L { get; } = new List<int>();
+
+    public D Inner { get; } = new D();
+
+    void M()
+    {
+        var o = new C
+                {
+                    L = { 1, 2 },
+                    Inner = { X = 1 }
+                };
+    }
+}
+```
+
+```csharp
+using System.Collections.Generic;
+
+class D
+{
+    public int X { get; set; }
+}
+
+class C
+{
+    public List<int> L { get; } = new List<int>();
+
+    public D Inner { get; } = new D();
+
+    void M()
+    {
+        var o = new C
+                {
+                    L = {
+                            1,
+                            2
+                        },
+                    Inner = {
+                                X = 1
+                            }
+                };
     }
 }
 ```
