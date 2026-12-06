@@ -2825,6 +2825,49 @@ public class RH3202ExpressionStyleMethodsShouldNotBeUsedAnalyzerTests : BatchCod
     }
 
     /// <summary>
+    /// Verifies the change example through the code fix and Fix All: the fix lays out the converted method as the formatter
+    /// does, so a line break between the return type and the name is joined, and a return type that ends in <c>?</c> gets one
+    /// space in front of the name
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-BODY-003")]
+    [Requirement("FMT-BREAK-056")]
+    [Requirement("FMT-SPACE-021")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyFixJoinsTheReturnTypeAndTheNameAndSpacesANullableReturnType(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    public int
+                                        Get() {|RH3202:=> 1|};
+
+                                    public int?Find() {|RH3202:=> 1|};
+                                }
+                                """;
+
+        const string resultData = """
+                                  class C
+                                  {
+                                      public int Get()
+                                      {
+                                          return 1;
+                                      }
+
+                                      public int? Find()
+                                      {
+                                          return 1;
+                                      }
+                                  }
+                                  """;
+
+        await Verify(ConvertEndOfLine(testData, endOfLine), ConvertEndOfLine(resultData, endOfLine));
+    }
+
+    /// <summary>
     /// Verifies the diagnostics marked in the source and the fix result under LF and under CRLF
     /// </summary>
     /// <param name="testCode">The source with markup and LF line endings</param>

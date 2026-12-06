@@ -251,10 +251,11 @@ public class ContinuationJoinTests : FormatterTestsBase
     /// <summary>
     /// Verifies the specification example: the <c>in</c> of a <c>foreach</c> statement joins the line of the loop variable, also
     /// behind a deconstruction and across a blank line, <c>stackalloc</c> joins what it allocates, and the line break between the
-    /// loop variable's type and its name stays
+    /// loop variable's type and its name is joined as well, by the join of a declaration's type and its name
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-041")]
+    [Requirement("FMT-BREAK-056")]
     public void SpecExampleInOfAForEachStatementAndStackallocJoin()
     {
         // Arrange
@@ -303,8 +304,7 @@ public class ContinuationJoinTests : FormatterTestsBase
                                         {
                                         }
 
-                                        foreach (var
-                                            y in xs)
+                                        foreach (var y in xs)
                                         {
                                         }
 

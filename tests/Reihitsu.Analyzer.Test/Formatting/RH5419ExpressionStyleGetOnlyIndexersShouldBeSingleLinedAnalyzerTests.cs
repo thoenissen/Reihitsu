@@ -1003,8 +1003,39 @@ public class RH5419ExpressionStyleGetOnlyIndexersShouldBeSingleLinedAnalyzerTest
     }
 
     /// <summary>
-    /// Verifies that a line break between the type and <c>this</c>, which the formatter keeps, withholds the fix, while the
-    /// diagnostic stays
+    /// Verifies that a bare line break between the type and <c>this</c>, which the formatter joins, does not withhold the fix,
+    /// and that the fix puts the indexer on one line
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH5419-003")]
+    [Requirement("RH5419-004")]
+    public async Task VerifyFixJoinsALineBreakBetweenTheTypeAndThis(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    {|RH5419:int
+                                        this[int a,
+                                             int b] => a;|}
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     int this[int a, int b] => a;
+                                 }
+                                 """;
+
+        await Verify(ConvertEndOfLine(testCode, endOfLine), ConvertEndOfLine(fixedCode, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that a line comment between the type and <c>this</c>, which keeps the line break the formatter would
+    /// otherwise join, withholds the fix, while the diagnostic stays
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -1012,12 +1043,38 @@ public class RH5419ExpressionStyleGetOnlyIndexersShouldBeSingleLinedAnalyzerTest
     [DataRow("\n")]
     [DataRow("\r\n")]
     [Requirement("RH5419-004")]
-    public async Task VerifyFixIsWithheldForALineBreakBetweenTheTypeAndThis(string endOfLine)
+    public async Task VerifyFixIsWithheldForALineCommentBetweenTheTypeAndThis(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  {|RH5419:int // note
+                                      this[int a,
+                                           int b] => a;|}
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that a directive between the type and <c>this</c>, which keeps the line break the formatter would otherwise
+    /// join, withholds the fix, while the diagnostic stays
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH5419-004")]
+    public async Task VerifyFixIsWithheldForADirectiveBetweenTheTypeAndThis(string endOfLine)
     {
         const string source = """
                               class C
                               {
                                   {|RH5419:int
+                              #if DEBUG
+                              #endif
                                       this[int a,
                                            int b] => a;|}
                               }
@@ -1110,8 +1167,49 @@ public class RH5419ExpressionStyleGetOnlyIndexersShouldBeSingleLinedAnalyzerTest
     }
 
     /// <summary>
-    /// Verifies that a line break between the type and an explicit interface name, which the formatter keeps, withholds the
-    /// fix, while the diagnostic stays
+    /// Verifies that a bare line break between the type and an explicit interface name, which the formatter joins, does not
+    /// withhold the fix, and that the fix puts the indexer on one line
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH5419-003")]
+    [Requirement("RH5419-004")]
+    public async Task VerifyFixJoinsALineBreakBetweenTheTypeAndAnExplicitInterfaceName(string endOfLine)
+    {
+        const string testCode = """
+                                interface I
+                                {
+                                    int this[int a, int b] { get; }
+                                }
+
+                                class C : I
+                                {
+                                    {|RH5419:int
+                                        I.this[int a,
+                                               int b] => a;|}
+                                }
+                                """;
+        const string fixedCode = """
+                                 interface I
+                                 {
+                                     int this[int a, int b] { get; }
+                                 }
+
+                                 class C : I
+                                 {
+                                     int I.this[int a, int b] => a;
+                                 }
+                                 """;
+
+        await Verify(ConvertEndOfLine(testCode, endOfLine), ConvertEndOfLine(fixedCode, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the specification example: a bare line break between the type and <c>this</c>, and one between the type and an
+    /// explicit interface specifier, do not withhold the fix, and the fix puts each indexer on one line
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -1119,23 +1217,40 @@ public class RH5419ExpressionStyleGetOnlyIndexersShouldBeSingleLinedAnalyzerTest
     [DataRow("\n")]
     [DataRow("\r\n")]
     [Requirement("RH5419-004")]
-    public async Task VerifyFixIsWithheldForALineBreakBetweenTheTypeAndAnExplicitInterfaceName(string endOfLine)
+    public async Task VerifySpecificationExampleLineBreakBehindTheTypeDoesNotWithholdTheFix(string endOfLine)
     {
-        const string source = """
-                              interface I
-                              {
-                                  int this[int a, int b] { get; }
-                              }
+        const string testCode = """
+                                interface I
+                                {
+                                    int this[decimal a, decimal b] { get; }
+                                }
 
-                              class C : I
-                              {
-                                  {|RH5419:int
-                                      I.this[int a,
-                                             int b] => a;|}
-                              }
-                              """;
+                                class C : I
+                                {
+                                    {|RH5419:int
+                                        this[double a,
+                                             double b] => 1;|}
 
-        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
+                                    {|RH5419:int
+                                        I.this[decimal a,
+                                               decimal b] => 1;|}
+                                }
+                                """;
+        const string fixedCode = """
+                                 interface I
+                                 {
+                                     int this[decimal a, decimal b] { get; }
+                                 }
+
+                                 class C : I
+                                 {
+                                     int this[double a, double b] => 1;
+
+                                     int I.this[decimal a, decimal b] => 1;
+                                 }
+                                 """;
+
+        await Verify(ConvertEndOfLine(testCode, endOfLine), ConvertEndOfLine(fixedCode, endOfLine));
     }
 
     /// <summary>
@@ -1466,7 +1581,7 @@ public class RH5419ExpressionStyleGetOnlyIndexersShouldBeSingleLinedAnalyzerTest
                                       [double d]
                                       => 1;|}
 
-                                  {|RH5419:int
+                                  {|RH5419:int // note
                                       this[decimal a,
                                            decimal b] => 1;|}
 

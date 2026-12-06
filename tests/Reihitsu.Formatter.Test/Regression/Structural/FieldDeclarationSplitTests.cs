@@ -331,10 +331,8 @@ public class FieldDeclarationSplitTests : FormatterTestsBase
         const string expected = """
                                 internal class TestClass
                                 {
-                                    private int
-                                        _first;
-                                    private int
-                                        _second;
+                                    private int _first;
+                                    private int _second;
                                 }
                                 """;
 
@@ -343,13 +341,14 @@ public class FieldDeclarationSplitTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the specification example: a line break behind the type is repeated in every field the split creates and the
-    /// line behind it is a continuation line of its field, a line break between two modifiers is joined in every field, and a
-    /// line break behind a <c>,</c> stands in no field
+    /// Verifies the specification example: a line break behind the type is repeated in every field the split creates and
+    /// joined there as in a field written alone, a line break between two modifiers is joined in every field, and a line break
+    /// behind a <c>,</c> stands in no field
     /// </summary>
     [TestMethod]
     [Requirement("FMT-STRUCT-021")]
-    public void LineBreaksInsideAndBehindTheHeadAreRepeatedInEveryField()
+    [Requirement("FMT-BREAK-056")]
+    public void LineBreaksInsideAndBehindTheHeadAreRepeatedAndJoinedInEveryField()
     {
         // Arrange
         const string input = """
@@ -375,10 +374,8 @@ public class FieldDeclarationSplitTests : FormatterTestsBase
 
                                 class C
                                 {
-                                    private Dictionary<string, List<int>>
-                                        _map1;
-                                    private Dictionary<string, List<int>>
-                                        _map2 = new();
+                                    private Dictionary<string, List<int>> _map1;
+                                    private Dictionary<string, List<int>> _map2 = new();
 
                                     private static readonly int _g = 1;
                                     private static readonly int _h;
@@ -396,11 +393,12 @@ public class FieldDeclarationSplitTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that a line break behind the type of a field with several declarators, with the first declarator on a
-    /// deeper column, is repeated in every field the split creates
+    /// deeper column, is repeated in every field the split creates and joined there
     /// </summary>
     [TestMethod]
     [Requirement("FMT-STRUCT-021")]
-    public void LineBreakBehindTheTypeIsRepeatedInEveryField()
+    [Requirement("FMT-BREAK-056")]
+    public void LineBreakBehindTheTypeIsJoinedInEveryField()
     {
         // Arrange
         const string input = """
@@ -413,10 +411,8 @@ public class FieldDeclarationSplitTests : FormatterTestsBase
         const string expected = """
                                 internal class TestClass
                                 {
-                                    private int
-                                        _g;
-                                    private int
-                                        _h;
+                                    private int _g;
+                                    private int _h;
                                 }
                                 """;
 
@@ -425,12 +421,13 @@ public class FieldDeclarationSplitTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a line break behind a generic type is repeated in every field the split creates, and that the
-    /// initializer of the later declarator stays with its field
+    /// Verifies that a line break behind a generic type is repeated in every field the split creates and joined there, and
+    /// that the initializer of the later declarator stays with its field
     /// </summary>
     [TestMethod]
     [Requirement("FMT-STRUCT-021")]
-    public void LineBreakBehindAGenericTypeIsRepeatedInEveryField()
+    [Requirement("FMT-BREAK-056")]
+    public void LineBreakBehindAGenericTypeIsJoinedInEveryField()
     {
         // Arrange
         const string input = """
@@ -443,10 +440,8 @@ public class FieldDeclarationSplitTests : FormatterTestsBase
         const string expected = """
                                 internal class TestClass
                                 {
-                                    private Dictionary<string, List<int>>
-                                        _map1;
-                                    private Dictionary<string, List<int>>
-                                        _map2 = new();
+                                    private Dictionary<string, List<int>> _map1;
+                                    private Dictionary<string, List<int>> _map2 = new();
                                 }
                                 """;
 
@@ -455,12 +450,13 @@ public class FieldDeclarationSplitTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a line break behind the type is repeated in every field when several declarators carry
-    /// initializers, and that each field keeps its own initializer
+    /// Verifies that a line break behind the type is joined in every field when several declarators carry initializers,
+    /// with three fields, and that each field keeps its own initializer
     /// </summary>
     [TestMethod]
     [Requirement("FMT-STRUCT-021")]
-    public void LineBreakBehindTheTypeIsRepeatedForDeclaratorsWithInitializers()
+    [Requirement("FMT-BREAK-056")]
+    public void LineBreakBehindTheTypeIsJoinedForDeclaratorsWithInitializers()
     {
         // Arrange
         const string input = """
@@ -473,12 +469,9 @@ public class FieldDeclarationSplitTests : FormatterTestsBase
         const string expected = """
                                 internal class TestClass
                                 {
-                                    private int
-                                        _g = 1;
-                                    private int
-                                        _h = 2;
-                                    private int
-                                        _i;
+                                    private int _g = 1;
+                                    private int _h = 2;
+                                    private int _i;
                                 }
                                 """;
 
@@ -575,11 +568,12 @@ public class FieldDeclarationSplitTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that in a declaration with a line break behind the type and a line break behind a <c>,</c>, every field
-    /// repeats the line break behind the type and none takes the line break behind the <c>,</c>
+    /// repeats the line break behind the type, where it is joined, and none takes the line break behind the <c>,</c>
     /// </summary>
     [TestMethod]
     [Requirement("FMT-STRUCT-021")]
-    public void LineBreakBehindTheTypeIsRepeatedAndLineBreakBehindACommaIsNot()
+    [Requirement("FMT-BREAK-056")]
+    public void LineBreakBehindTheTypeIsJoinedAndLineBreakBehindACommaStandsInNoField()
     {
         // Arrange
         const string input = """
@@ -593,10 +587,8 @@ public class FieldDeclarationSplitTests : FormatterTestsBase
         const string expected = """
                                 internal class TestClass
                                 {
-                                    private int
-                                        _a;
-                                    private int
-                                        _b;
+                                    private int _a;
+                                    private int _b;
                                 }
                                 """;
 
@@ -605,11 +597,12 @@ public class FieldDeclarationSplitTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a field with a single declarator and a line break behind its type, which is not split, is laid out
-    /// as each field the split creates from a declaration with several declarators
+    /// Verifies that a field with a single declarator and a line break behind its type, which is not split, is joined as
+    /// each field the split creates from a declaration with several declarators
     /// </summary>
     [TestMethod]
-    public void SingleDeclaratorWithLineBreakBehindTheTypeIsLaidOutAsASplitField()
+    [Requirement("FMT-BREAK-056")]
+    public void SingleDeclaratorWithLineBreakBehindTheTypeIsJoinedAsASplitField()
     {
         // Arrange
         const string input = """
@@ -622,8 +615,7 @@ public class FieldDeclarationSplitTests : FormatterTestsBase
         const string expected = """
                                 internal class TestClass
                                 {
-                                    private int
-                                        _x;
+                                    private int _x;
                                 }
                                 """;
 
