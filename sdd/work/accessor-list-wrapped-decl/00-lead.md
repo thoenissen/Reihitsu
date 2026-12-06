@@ -48,5 +48,5 @@
 - 03-skeptic: proceed, no output questions; 2 wording fixes (decisions 7, 8); three existing tests contradict new FMT-BREAK-024 and must be updated (named in 03-skeptic).
 - Batch 2 asked: RH5111 fix result. Spec-author amendment (04) runs meanwhile (fresh agent: first one is large).
 - 04-spec-author: amendment done (8a0b3ff), Draft kept.
-- Waiting: maintainer answer to batch 2 (RH5111 A/B).
+- Batch 2 answer: "unsuportted" — does not select A or B; asked back (escalation 10 reading vs withholding the fix). Waiting.
 - Next: after answer → spec author status-only follow-up (Accepted + Decisions entry), then test implementer.
