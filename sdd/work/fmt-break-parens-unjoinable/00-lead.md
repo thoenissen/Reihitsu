@@ -35,6 +35,7 @@ Both issue comments carry the agent footer, so they are agent text, not maintain
 ## Follow-up candidates
 
 - RH5308 does not report a parenthesized nested conditional left on one line inside a wrapped conditional (`a⏎? (b ? 1 : 2)⏎: 3`); behavior change of RH5308 (P11, the rule's own gap). Carries the output question in `03-skeptic.md`, *Follow-up candidates* 1 (A recommended: report at the inner `?`, fix spreads it). Source: 03-skeptic.md.
+- Spec gap: no requirement lays out a tuple expression or an array initializer once an element spans several lines (`(a ? b ? 1 : 2 : 3, 4)`, `new[] { a ? b ? 1 : 2 : 3, 4 }` keep `: 3, 4` on the conditional's last line, unlike FMT-BREAK-013's lists); whether to split is an output question. Source: 05-test-implementer.md.
 - Declare unsupported: a comment, directive, or disabled text between the token in front of an accessor list's `{` and the `{` (properties and indexers, initializer included), as a change of its own — carries the maintainer's answer 1C of this run, with the Q1 input/outputs from `01-spec-author.md`. Source: maintainer answer, batch 1.
 
 ## Audited SHA
@@ -49,4 +50,5 @@ Both issue comments carry the agent footer, so they are agent text, not maintain
 - Skeptic (03) at 12d4534: proceed; premise holds for 17 and 18; item 17 exposes #2127 (one-line nested conditional inside argument/parameter/attribute-argument list, complex element initializer, collection expression needs two passes) — the parenthesized form, stable today, would join that two-pass path. Change doc gaps listed. No new output question.
 - Batch 2: not needed (decision 7).
 - Spec author (04) at 846b1ab: amendment done, change doc Accepted, RH5308-001 clarified; decision 6 needs no spec text (FMT-BREAK-013/-022, FMT-PIPE-004 demand it).
-- Next: test implementer (05), then implementer.
+- Test implementer (05) at ffa2f97: 3 new regression files + code-fix and node tests; 54 runs fail on head (expected), architecture passes.
+- Next: implementer (06).
