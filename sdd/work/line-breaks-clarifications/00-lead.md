@@ -16,7 +16,11 @@
 
 ## Maintainer answers
 
-- Batch 2 (skeptic 02, all shape): Q1 formatter-inserted line break inside an element (collection / complex element initializer; with neighbour Q4 conditional), Q2 FMT-BREAK-056 type/name join inside a collection or list pattern, Q3 confirm batch-1 answer for thoenissen/Reihitsu#2061 inputs (option labels as the skeptic drafted; #2061's own labels are inverted): asked, waiting.
+- Batch 2 (skeptic 02, all shape): Q1 formatter-inserted line break inside an element (collection / complex element initializer; with neighbour Q4 conditional), Q2 FMT-BREAK-056 type/name join inside a collection or list pattern, Q3 confirm batch-1 answer for thoenissen/Reihitsu#2061 inputs (option labels as the skeptic drafted; #2061's own labels are inverted): answered "as recommended" = **1A, 2A, 3A, 4A**.
+  - 1A: a line break the formatter itself writes inside an element (e.g. `[new D { X = 1 }]`, `[() => { return 1; }]`) counts like an authored one; the collection (and a complex element initializer) goes one element per line — today's output.
+  - 2A: the FMT-BREAK-056 join (declaration type/name, `[Ov(out int⏎z), 2]`, `q is [var⏎y, 2]`) follows the same rule as every other join: one element per line. Today's output is one line, so this needs a production fix outside the tests lane → follow-up bug.
+  - 3A: batch-1 answer confirmed for thoenissen/Reihitsu#2061's inputs (`[x⏎+= 1, y]`, `[Ov(out⏎var z), y]`, `[e.⏎B, y]`): one element per line, today's output; #2061's recommendation is not taken.
+  - 4A (neighbour asked by the lead): `i > 0 ? new D { X = 1 } : null` — a line break the formatter writes inside a branch counts; the conditional goes one branch per line — today's output.
 - Batch 1 (shape question from 01-spec-author, #2099 Q1: collection expressions and patterns judged on lines as written vs after this phase's joins): answered **A** — a collection expression or pattern is judged on the lines as written; today's output stays (`[` on the `=` line, one element per line); the spec states it once for every FMT-BREAK-022 construct and every gap this phase joins inside one (`=>`, `not`, `or`, cast, `new`).
 
 ## Decisions taken
@@ -42,9 +46,12 @@
 - Batch 1 answered (A). Spec author continued: #2099 spec written (117a5dff).
 - Lane check after 01 amendment: confirmed.
 - Done: skeptic 02 (07062155): #1291 proceed narrower; #2099 output questions (batch 2).
-- Next: wait for batch 2; then a fresh spec author with 01, 02, answers and decisions 2–6; then test implementer.
+- Batch 2 answered (1A 2A 3A 4A).
+- Next: a fresh spec author with 01, 02, answers and decisions 2–6; then test implementer.
 
 ## Follow-up candidates (from 02-skeptic)
 
 - **bug, safety rail on `main`**: second pass changes output (FMT-PIPE-004) for a one-line nested conditional inside an argument list, parameter list, attribute argument list, collection expression, complex element initializer, e.g. `N(b ? 1 : c ? 2 : 3, 4)`; not in array/collection initializers, tuples, bracketed argument lists. Needs a production fix — 02-skeptic.
+- **bug** (from batch-2 answer 2A): a collection expression or list pattern whose only line break is the FMT-BREAK-056 gap (`[Ov(out int⏎z), 2]`, `q is [var⏎y, 2]`) ends on one line; the maintainer chose one element per line — lead, batch 2.
+- thoenissen/Reihitsu#2061: the maintainer answered its question with today's output kept (batch-1 answer A, confirmed in batch 2 as 3A); extend #2061 with that answer so it can be closed — lead, batch 2.
 - Unchecked `Why:` lines claiming a rule "reports the same shape(s)": `line-breaks.md` lines 567, 778, 1315, 1872, 2794, 2898, 3079, 3184, `structural-transforms.md` line 31 — 02-skeptic.
