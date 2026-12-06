@@ -21,6 +21,9 @@ Both issue comments carry the agent footer, so they are agent text, not maintain
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Spec author | Item 15's scope: re-ask the wrapped-declaration shape (`public⏎int B`)? | No; scope is the trivia gap before `{` only | Already shipped on `main` and decided by the maintainer's #1830 answer | Output on `main` unchanged for that shape | 4c2f781 |
+| 2 | Spec author | Item 18 needs an output question? | No; round 9 item 18 (b) decides it, reusing FMT-BREAK-022's existing `case`-introduction condition for `(` | One reading only | Decided by an earlier maintainer decision | 4c2f781 |
+| 3 | Spec author | Requirement IDs in the change doc | Use the real IDs (FMT-BREAK-018, -022, -024/-025), not the issue's crossed mapping | Issue mapping is wrong | Internal | 4c2f781 |
 
 ## Follow-up candidates
 
@@ -32,4 +35,6 @@ Both issue comments carry the agent footer, so they are agent text, not maintain
 
 ## Open worklist / next step
 
-- Next: spawn spec author.
+- Spec author (01) handed over `shape question` at 4c2f781: item 15 partly open (only trivia between the token before `{` and `{`); item 17 open; item 18 open and decided by round 9 item 18 (b) — no question.
+- First batch asked (Q1 item 15 A/B/C with C = escalation 10; Q2 item 17 A/B). Waiting for the maintainer.
+- Next: continue (or respawn) spec author with the answers for the full draft and change doc.
