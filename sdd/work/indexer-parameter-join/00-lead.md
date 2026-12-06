@@ -59,3 +59,5 @@
 - FMT-BREAK-014 two-pass candidate: auditor refines — only element-access index lists can be affected (angle-bracket lists hold only types).
 - 11-spec-author: findings 1–3 fixed (10abfff). Next: cleaner (12) for finding 4 + test summary hint, then verify-text-only vs 4c1894c.
 - 12-cleaner: comment fixes (7cd9161); text-only proof vs 4c1894c PASS — no re-audit. Next: validator (13).
+- 13-validator: pass (d27c821, tree 1be185c).
+- Next: issue manager (14) with the follow-up candidates, then note + delete sdd/work, trigger commit, PR.
