@@ -2113,9 +2113,14 @@ is left unchanged.
 
 ### FMT-BREAK-018 — Conditional expressions are on one line or one branch per line
 
-A conditional expression written on one line MUST stay on one line. A conditional expression that spans several lines, and every conditional expression that contains a nested conditional in a branch, MUST put `?` and `:` at the start of their own lines, each followed by its branch; nested conditionals are laid out the same way.
+A conditional expression on one line MUST stay on one line. A conditional expression that spans several lines, and every conditional expression that contains a nested conditional in a branch, MUST put `?` and `:` at the start of their own lines, each followed by its branch; nested conditionals are laid out the same way.
 
-Why: A partly wrapped conditional mixes the two shapes and hides a branch at the end of a line. A nested conditional on one line is hard to parse, so it is always spread out. RH5308 reports a conditional expression that spans several lines and is not laid out this way; it does not report a conditional expression written on one line, also when it contains a nested conditional, which the formatter spreads nonetheless: the formatter may do more than the rules ([P11](../../README.md#the-formatter-may-do-more-than-the-analyzers-p11)). The join of a branch onto its operator's line never meets a comment, a directive, or disabled text: the formatter refuses an input that holds one there (FMT-UNSUP-008), so FMT-BREAK-001 never has to refuse this join.
+Whether a conditional expression is on one line is judged on the lines the other requirements of this phase leave inside it:
+
+- A line break this phase writes inside a branch counts as one the author wrote: a conditional written on one line whose branch this phase lays out over several lines — an initializer (FMT-BREAK-021), the block of a lambda or an anonymous method (FMT-BREAK-002, FMT-BREAK-006), a collection expression or a pattern FMT-BREAK-022 wraps — spans several lines and gets one branch per line, so `i > 0 ? new D { X = 1 } : null` puts `?` and `:` at the start of their own lines.
+- A line break that a join of this phase removes inside a branch does not count: the conditional is judged as the line it becomes, as FMT-BREAK-039 states for the line break in front of an argument list, so `b ? x⏎=> x : null` stays on one line as `b ? x => x : null`.
+
+Why: A partly wrapped conditional mixes the two shapes and hides a branch at the end of a line. A nested conditional on one line is hard to parse, so it is always spread out. A branch that the phase lays out over several lines already breaks the one-line shape, as a multi-line element splits its list (FMT-BREAK-013); keeping `?` and `:` on its lines would hide the other branch behind it; the maintainer decided that such a branch counts. RH5308 reports a conditional expression that spans several lines and is not laid out this way; it does not report a conditional expression written on one line, also when one of its branches is a nested conditional or is laid out over several lines by this phase, which the formatter spreads nonetheless: the formatter may do more than the rules ([P11](../../README.md#the-formatter-may-do-more-than-the-analyzers-p11)). The join of a branch onto its operator's line never meets a comment, a directive, or disabled text: the formatter refuses an input that holds one there (FMT-UNSUP-008), so FMT-BREAK-001 never has to refuse this join.
 
 Example:
 
@@ -2149,6 +2154,57 @@ class C
                    : b
                        ? 2
                        : 3;
+    }
+}
+```
+
+Example — a conditional written on one line whose branch this phase lays out over several lines gets one branch per line, while a branch that a join returns to one line leaves the conditional on one line:
+
+```csharp
+using System;
+
+class D
+{
+    public int X { get; set; }
+}
+
+class C
+{
+    void M(int i, bool b)
+    {
+        var t = i > 0 ? new D { X = 1 } : null;
+        Func<int> f = b ? () => { return 1; } : null;
+        Func<int, int> g = b ? x
+            => x : null;
+    }
+}
+```
+
+```csharp
+using System;
+
+class D
+{
+    public int X { get; set; }
+}
+
+class C
+{
+    void M(int i, bool b)
+    {
+        var t = i > 0
+                    ? new D
+                      {
+                          X = 1
+                      }
+                    : null;
+        Func<int> f = b
+                          ? () =>
+                            {
+                                return 1;
+                            }
+                          : null;
+        Func<int, int> g = b ? x => x : null;
     }
 }
 ```
@@ -2238,7 +2294,7 @@ class C
 
 The initializer of an object creation (`new Foo { … }`, `new() { … }`), a collection initializer, an anonymous object creation, and the initializer of a `with` expression MUST put the opening brace, every element, and the closing brace on their own lines, also when the author wrote it on one line. An initializer assigned inside an object initializer (FMT-BREAK-016) — a collection initializer (`Items = { … }`), an object initializer that sets members or entries (`Inner = { … }`, `[0] = { … }`, `Headers = { ["a"] = … }`), or an empty one — keeps its opening brace on the `=` line, where FMT-BREAK-016 keeps or joins it, and puts every element and its closing brace on their own lines; this requirement does not decide the gap in front of that brace. Array initializers (`new int[] { 1, 2 }`, `int[] f = { 1, 2 }`) keep the author's layout, apart from the lines of their braces, which FMT-BREAK-046 decides, and a comma that starts a line, which FMT-BREAK-038 moves. The commas of every initializer this requirement names are FMT-BREAK-038's.
 
-Why: An initializer sets several independent values; one per line makes each visible and gives each its own diff line. A `with` initializer sets values the same way. Array initializers are often long lists of literal data, for which one element per line would explode the file. Moving a comma that starts a line keeps the number of lines: only the side of the comma the line break stands on changes, so the array keeps its author's line count (FMT-BREAK-038). RH5301 reports the object initializer of an object creation, and RH5303 its collection initializer, also when it is written on one line. RH5304 reports a collection initializer assigned inside an object initializer only when it is split from its `=` or wrapped without being laid out as a block, so it does not report one written on one line (`L = { 1, 2 }`); and no rule reports an object initializer assigned inside an object initializer (`Inner = { X = 1 }`), an anonymous object creation, or the initializer of a `with` expression. The formatter lays out each of them over several lines nonetheless: it may do more than the rules ([P11](../../README.md#the-formatter-may-do-more-than-the-analyzers-p11)).
+Why: An initializer sets several independent values; one per line makes each visible and gives each its own diff line. A `with` initializer sets values the same way. Array initializers are often long lists of literal data, for which one element per line would explode the file. Moving a comma that starts a line keeps the number of lines: only the side of the comma the line break stands on changes, so the array keeps its author's line count (FMT-BREAK-038). RH5301 reports the object initializer of an object creation, and RH5303 its collection initializer, also when it is written on one line. RH5304 reports a collection initializer assigned inside an object initializer when its target, its `=`, and its opening brace are not on one line, or when it is wrapped without being laid out as a block, so it does not report one written on one line (`L = { 1, 2 }`); and no rule reports an object initializer assigned inside an object initializer (`Inner = { X = 1 }`), an anonymous object creation, or the initializer of a `with` expression. The formatter lays out each of them over several lines nonetheless: it may do more than the rules ([P11](../../README.md#the-formatter-may-do-more-than-the-analyzers-p11)).
 
 Example:
 
@@ -2523,9 +2579,12 @@ A collection expression, a list pattern, a property pattern clause, a parenthesi
 
 A `with(…)` element of a collection expression (`[with(comparer), "a"]`) is an element like any other: in a wrapped collection expression it starts its own line, the first line after the `[`.
 
-Whether one of them spans several lines is judged on the line breaks the author wrote inside it: a line break inside it that another requirement of this phase removes still counts, so the construct gets one element per line and the join is made inside its element. This holds for every join of this phase inside one of them, such as the gap in front of a lambda's `=>`, behind `not`, `is`, a cast, `new`, or a modifier (FMT-BREAK-041), behind a pattern combinator (FMT-BREAK-017), and in front of an argument list (FMT-BREAK-039): `[x⏎=> x]` becomes `[⏎x => x⏎]`, and `o is [not⏎null]` becomes `o is [⏎not null⏎]`, while `[x => x]` written on one line stays on one line. A list FMT-BREAK-012 lays out, an array initializer (FMT-BREAK-046), and a conditional expression (FMT-BREAK-018) are the other side: they are judged on the lines those joins leave, so `N(x⏎=> x, 1)` becomes `N(x => x, 1)`.
+Whether one of them spans several lines is judged on the line breaks inside it, whoever writes them and whether or not this phase later removes them:
 
-Why: These constructs are expressions inside an expression; on one line they read as a value. Once wrapped, the same one-element-per-line rule as for initializers applies. The `case` exception keeps the pattern from being mistaken for the section body. It follows the label's pattern through its combinators and `not`, which stand on the label's lines, and stops at a parenthesized pattern and at a subpattern, whose own delimiters already set the pattern apart from the section body; one condition, stated here, decides it for this requirement and for the joins of FMT-BREAK-017 and FMT-BREAK-041 alike, so a pattern is never laid out by two readings. A positional pattern is a list of subpatterns like a list pattern, so once wrapped it gets the same layout; its opening parenthesis belongs to the type or the `is` in front of it, as the bracket of a list pattern belongs to its `is`. The `with(…)` element passes arguments to the collection's construction rather than adding an item, but it is written in the element list and separated by a comma like an item, so it is laid out like one. The maintainer decided that these constructs are judged on the lines the author wrote, whichever join of this phase removes a line break inside one of them: an author who wrapped the construct gets the one-element-per-line layout, and the next pass, which finds it over several lines, gives the same layout (FMT-PIPE-004). RH5305 and RH5306 report the same shapes.
+- A line break the author wrote inside it counts, also when another requirement of this phase removes it: the construct gets one element per line, and the join is made inside its element. This holds whichever requirement of this phase removes the line break, such as the join of a gap in front of a lambda's `=>` or behind `not`, `is`, a cast, `new`, or a modifier (FMT-BREAK-041), of an assignment operator (FMT-BREAK-016), of a wrap inside an argument (FMT-BREAK-015), of a split member access (FMT-BREAK-020), in front of an argument list (FMT-BREAK-039) or an element access (FMT-BREAK-040), of a prefix or postfix operator (FMT-BREAK-050, FMT-BREAK-053), of a relational pattern's value (FMT-BREAK-049), and of a declaration's type and the name it declares (FMT-BREAK-056): `[x⏎=> x]` becomes `[⏎x => x⏎]`, `[x⏎+= 1, y]` becomes `[⏎x += 1,⏎y⏎]`, `o is [not⏎null]` becomes `o is [⏎not null⏎]`, and `[Ov(out int⏎z), 2]` and `q is [var⏎y, 2]` become `[⏎Ov(out int z),⏎2⏎]` and `q is [⏎var y,⏎2⏎]`, while `[x => x]` written on one line stays on one line.
+- A line break this phase writes inside an element counts as one the author wrote: an element that this phase lays out over several lines — an initializer (FMT-BREAK-021), the block of a lambda or an anonymous method (FMT-BREAK-002, FMT-BREAK-006), a conditional expression with a nested conditional in a branch (FMT-BREAK-018) — makes the construct span several lines, so `[new D { X = 1 }]`, `[() => { return 1; }]`, and the complex element initializer `{ "a", new D { X = 1 } }` get one element per line, also when they are written on one line.
+
+Why: These constructs are expressions inside an expression; on one line they read as a value. Once wrapped, the same one-element-per-line rule as for initializers applies. The `case` exception keeps the pattern from being mistaken for the section body. It follows the label's pattern through its combinators and `not`, which stand on the label's lines, and stops at a parenthesized pattern and at a subpattern, whose own delimiters already set the pattern apart from the section body; one condition, stated here, decides it for this requirement and for the joins of FMT-BREAK-017 and FMT-BREAK-041 alike, so a pattern is never laid out by two readings. A positional pattern is a list of subpatterns like a list pattern, so once wrapped it gets the same layout; its opening parenthesis belongs to the type or the `is` in front of it, as the bracket of a list pattern belongs to its `is`. The `with(…)` element passes arguments to the collection's construction rather than adding an item, but it is written in the element list and separated by a comma like an item, so it is laid out like one. The maintainer decided that a line break inside one of these constructs counts whether the author wrote it or this phase writes it, and whichever requirement of this phase removes it: an author who wrapped the construct gets the one-element-per-line layout; an element laid out over several lines breaks the one-line shape, as it splits a list (FMT-BREAK-013); and the next pass, which finds the construct over several lines, gives the same layout (FMT-PIPE-004). RH5305 reports a collection expression that spans several lines and is not laid out this way, RH5306 such a list pattern when each of its inner patterns is on one line and no comment or directive stands in it, and RH5303 a complex element initializer that is not aligned. No rule reports a collection expression or a list pattern written on one line whose element this phase lays out over several lines, a list pattern with an inner pattern over several lines, a property pattern clause, a positional pattern clause, or a parenthesized pattern; the formatter lays each of them out nonetheless: it may do more than the rules ([P11](../../README.md#the-formatter-may-do-more-than-the-analyzers-p11)).
 
 Example:
 
@@ -2739,26 +2798,35 @@ class C
 }
 ```
 
-Example — a collection expression and a list pattern written over several lines only at a gap this phase joins keep one element per line, while an argument list is judged on the line the join leaves:
+Example — a collection expression and a list pattern written over several lines only at a gap this phase joins keep one element per line, and the join is made inside the element:
 
 ```csharp
 using System;
 
 class C
 {
-    void M(object[] o)
+    void M(object[] o, int x, int y, C e)
     {
         Func<int, int>[] a = [x
             => x];
         Func<int, int>[] b = [x => x];
         var c = o is [not
             null];
-        N(x
-            => x, 1);
+        int[] d = [x
+            += 1, y];
+        int[] f = [Ov(out
+            var z), y];
+        int[] g = [e.
+            B, y];
     }
 
-    void N(Func<int, int> f, int i)
+    int B => 0;
+
+    int Ov(out int v)
     {
+        v = 0;
+
+        return v;
     }
 }
 ```
@@ -2768,7 +2836,7 @@ using System;
 
 class C
 {
-    void M(object[] o)
+    void M(object[] o, int x, int y, C e)
     {
         Func<int, int>[] a = [
                                  x => x
@@ -2777,12 +2845,88 @@ class C
         var c = o is [
                          not null
                      ];
-
-        N(x => x, 1);
+        int[] d = [
+                      x += 1,
+                      y
+                  ];
+        int[] f = [
+                      Ov(out var z),
+                      y
+                  ];
+        int[] g = [
+                      e.B,
+                      y
+                  ];
     }
 
-    void N(Func<int, int> f, int i)
+    int B => 0;
+
+    int Ov(out int v)
     {
+        v = 0;
+
+        return v;
+    }
+}
+```
+
+Example — a collection expression and a complex element initializer written on one line get one element per line when this phase lays out one of their elements over several lines:
+
+```csharp
+using System;
+using System.Collections.Generic;
+
+class D
+{
+    public int X { get; set; }
+}
+
+class C
+{
+    void M()
+    {
+        D[] d = [new D { X = 1 }];
+        Func<int>[] f = [() => { return 1; }];
+        var g = new Dictionary<string, D> { { "a", new D { X = 1 } } };
+    }
+}
+```
+
+```csharp
+using System;
+using System.Collections.Generic;
+
+class D
+{
+    public int X { get; set; }
+}
+
+class C
+{
+    void M()
+    {
+        D[] d = [
+                    new D
+                    {
+                        X = 1
+                    }
+                ];
+        Func<int>[] f = [
+                            () =>
+                            {
+                                return 1;
+                            }
+                        ];
+        var g = new Dictionary<string, D>
+                {
+                    {
+                        "a",
+                        new D
+                        {
+                            X = 1
+                        }
+                    }
+                };
     }
 }
 ```
@@ -4583,12 +4727,12 @@ When a line break separates the opening parenthesis of an argument list from the
 
 Where a construct around the argument list is laid out by whether it spans several lines, the line break the join removes counts as follows:
 
-- For every construct FMT-BREAK-022 decides — a collection expression, a list pattern, a property pattern clause, a parenthesized pattern, a complex element initializer — it still counts: one that spans several lines only because of it gets one element per line, as it does when FMT-BREAK-020 rejoins a split inside one of its elements.
+- For every construct FMT-BREAK-022 decides it still counts, as FMT-BREAK-022 states for every line break this phase removes inside one: one that spans several lines only because of it gets one element per line.
 - For a list FMT-BREAK-012 lays out and for a conditional expression (FMT-BREAK-018) it does not count: the list or the conditional is judged as the line it becomes. For a list this holds wherever the argument list stands inside an element: directly in the element, and also inside a construct nested in the element whose lines FMT-BREAK-015 does not join, such as an interpolation hole, a query clause after the first, or an array or `stackalloc` initializer (`Baz($"{Bar⏎(1)}", 2)` becomes `Baz($"{Bar(1)}", 2)`), in a chain or not. The constructs of the first bullet are the other side: a collection expression nested in an element is judged as written.
 
 This requirement specifies the outcome only for the argument lists it names. It does not decide the gap in front of the `[` of a bracketed argument list, nor in front of the `(` of an attribute argument list.
 
-Why: An argument list belongs to the expression or keyword in front of it; on a line of its own it reads as a parenthesized expression that starts a new line, and no column the indentation phase can give it shows that it belongs to the code above. The phase already joined such an argument list in a chain (FMT-BREAK-020) and inside a list element (FMT-BREAK-015); this requirement makes the join everywhere and states it once. A surrounding construct counts the removed line break as it counts the phase's other joins inside it: the constructs of FMT-BREAK-022 keep the one-element-per-line layout their author's line breaks give them, as after FMT-BREAK-020 rejoins a split inside an element, and lists and conditional expressions are judged as the line they become, as after a join of FMT-BREAK-015 inside a list and the joins of FMT-BREAK-015 and FMT-BREAK-020 inside a conditional expression. A list is judged so wherever the argument list stands in an element, also inside an interpolation hole, a query clause after the first, or an array or `stackalloc` initializer of the element, so the line break the join removes never counts for the list itself; it reaches the list only through a construct of the first bullet nested in the element, such as a collection expression, which is judged as written. No analyzer rule reports such an argument list ([P11](../../README.md#the-formatter-may-do-more-than-the-analyzers-p11)); RH5105 reports the opening parenthesis of a parameter list only. The join never meets a comment, a directive, or disabled text: the formatter refuses an input that holds one in the gap (FMT-UNSUP-014), so FMT-BREAK-001 never has to refuse this join.
+Why: An argument list belongs to the expression or keyword in front of it; on a line of its own it reads as a parenthesized expression that starts a new line, and no column the indentation phase can give it shows that it belongs to the code above. The phase already joined such an argument list in a chain (FMT-BREAK-020) and inside a list element (FMT-BREAK-015); this requirement makes the join everywhere and states it once. A surrounding construct counts the removed line break as it counts the phase's other joins inside it: the constructs of FMT-BREAK-022 keep the one-element-per-line layout their author's line breaks give them (FMT-BREAK-022), and lists and conditional expressions are judged as the line they become, as after a join of FMT-BREAK-015 inside a list and the joins of FMT-BREAK-015 and FMT-BREAK-020 inside a conditional expression. A list is judged so wherever the argument list stands in an element, also inside an interpolation hole, a query clause after the first, or an array or `stackalloc` initializer of the element, so the line break the join removes never counts for the list itself; it reaches the list only through a construct of the first bullet nested in the element, such as a collection expression, which is judged as written. No analyzer rule reports such an argument list ([P11](../../README.md#the-formatter-may-do-more-than-the-analyzers-p11)); RH5105 reports the opening parenthesis of a parameter list only. The join never meets a comment, a directive, or disabled text: the formatter refuses an input that holds one in the gap (FMT-UNSUP-014), so FMT-BREAK-001 never has to refuse this join.
 
 Example:
 
@@ -4869,7 +5013,7 @@ When a line break separates an element access, a conditional element access, or 
 
 A null-forgiving operator is an attached part only when no `.` or `?.` follows it (SHARED-CHAIN-001). In `s⏎!;` and `s⏎! + ""` the `!` is one and joins `s`; in `s⏎!.Length` the `!` is the first token of the link operator `!.`, whose gap is laid out as the gap in front of a link (FMT-BREAK-019), not by this requirement. The `[` this requirement joins is the opening bracket of the bracketed argument list of an `ElementAccessExpressionSyntax`, or of the `ElementBindingExpressionSyntax` that a conditional element access holds behind its `?`. Every other `[` is not the first token of an attached part, and this requirement does not decide the gap in front of it. For example: the bracketed argument list of an implicit element access (`ImplicitElementAccessSyntax`, the `["a"]` of `["a"] = 1` in an object or dictionary initializer), which has no element in front of it, only the initializer's `{` or a `,`; the `[` of an implicit array creation (`new[] { 1 }`) and of an implicit `stackalloc` array creation (`stackalloc [] { 1 }`), which belongs to the `new` or `stackalloc` expression itself and whose gap FMT-BREAK-041 joins; an array rank specifier (`new int[3]`, `stackalloc int[3]`, `int[]`), whose gap FMT-BREAK-054 joins; a collection expression; a list pattern; an attribute list; an indexer's parameter list; and a function pointer's calling-convention list.
 
-Where a construct around the part is laid out by whether it spans several lines, the line break the join removes counts as FMT-BREAK-039 states for the line break in front of an argument list: a construct FMT-BREAK-022 decides still counts it, and a list FMT-BREAK-012 lays out and a conditional expression (FMT-BREAK-018) are judged as the line they become, also where the part stands inside an interpolation hole, a query clause after the first, or an array or `stackalloc` initializer of a list element.
+Where a construct around the part is laid out by whether it spans several lines, the line break the join removes counts as FMT-BREAK-039 states for the line break in front of an argument list: a construct FMT-BREAK-022 decides still counts it, as FMT-BREAK-022 states, and a list FMT-BREAK-012 lays out and a conditional expression (FMT-BREAK-018) are judged as the line they become, also where the part stands inside an interpolation hole, a query clause after the first, or an array or `stackalloc` initializer of a list element.
 
 Why: An element access and a null-forgiving operator belong to the expression in front of them, as an argument list does (FMT-BREAK-039): `[0]` on a line of its own reads as a collection expression or an attribute list, and `!` as a negation of what follows, and no column the indentation phase can give the line shows that it belongs to the code above. The phase already joined these parts in a chain with at least one link, and a conditional element access everywhere; this requirement makes the join everywhere and states it once. The removed line break counts for a surrounding construct as FMT-BREAK-039's does, so an attached part split from its element lays out alike whichever part it is. RH5115 reports such an element access or conditional element access, and RH5116 such a null-forgiving operator. Neither the join in front of the part's first token nor the removal of a line break between a conditional element access's `?` and `[` ever meets a comment, a directive, or disabled text: the formatter refuses an input that holds one in either gap (FMT-UNSUP-014), so FMT-BREAK-001 never has to refuse it there.
 
@@ -5029,7 +5173,7 @@ The pattern behind `is` or `not` is not joined where FMT-BREAK-022 starts its fi
 
 The join writes the minimal separator (FMT-BREAK-031); the `in` of a `foreach` statement joined onto the `)` of a deconstruction then gets its space from FMT-SPACE-029, as it does when written on one line. It never meets a comment, a directive, or disabled text: the formatter refuses an input that holds one in these gaps (FMT-UNSUP-011, FMT-UNSUP-017), the gap in front of a lambda's `=>` included, so FMT-BREAK-001 never has to refuse this join. The join applies wherever the gap stands, also inside a list element, and in a node-level root as in a whole document. This requirement is the one owner of each gap of the list: inside a list element, FMT-BREAK-015 leaves it to it, as FMT-BREAK-015 states.
 
-The join removes only the line breaks of the gap. The construct the gap stands in — the statement, expression, pattern, or declaration whose two tokens the gap separates — is then laid out by the requirements that lay that construct out when it is written on one line, which this requirement does not override: the initializer behind a joined `with` starts its own line (FMT-BREAK-021), the block of an anonymous method behind a joined modifier has its braces and statements on lines of their own (FMT-BREAK-002, FMT-BREAK-006), and an empty type behind a joined modifier becomes a semicolon declaration (FMT-STRUCT-017). A construct around that one that is laid out by whether it spans several lines counts the removed line break as FMT-BREAK-039 states for the line break in front of an argument list: a construct FMT-BREAK-022 decides still counts it, so a collection expression or a pattern written over several lines only at the gap keeps one element per line (`[x⏎=> x]` becomes `[⏎x => x⏎]`), while a list FMT-BREAK-012 lays out and a conditional expression (FMT-BREAK-018) are judged as the line they become (`N(x⏎=> x, 1)` becomes `N(x => x, 1)`).
+The join removes only the line breaks of the gap. The construct the gap stands in — the statement, expression, pattern, or declaration whose two tokens the gap separates — is then laid out by the requirements that lay that construct out when it is written on one line, which this requirement does not override: the initializer behind a joined `with` starts its own line (FMT-BREAK-021), the block of an anonymous method behind a joined modifier has its braces and statements on lines of their own (FMT-BREAK-002, FMT-BREAK-006), and an empty type behind a joined modifier becomes a semicolon declaration (FMT-STRUCT-017). A construct around that one that is laid out by whether it spans several lines counts the removed line break as follows: a construct FMT-BREAK-022 decides still counts it, as FMT-BREAK-022 states, so a collection expression or a pattern written over several lines only at the gap keeps one element per line (`[x⏎=> x]` becomes `[⏎x => x⏎]`); a list FMT-BREAK-012 lays out and a conditional expression (FMT-BREAK-018) are judged as the line they become, as FMT-BREAK-039 states for the line break in front of an argument list (`N(x⏎=> x, 1)` becomes `N(x => x, 1)`).
 
 Why: The token behind each of these gaps belongs to the token in front of it: a `return` and its value, an `await` and the loop or `using` it makes asynchronous, a `new` or a `stackalloc` and what it creates, a pattern or a type and its `is`, a `not` and its pattern, an arm and its guard and arrow, a type and its base list, a modifier and the declaration it modifies, a catch clause and its filter, the three parts of a `for` header, a `foreach` loop's variable, its `in`, and the collection it iterates, a cast and its operand, a lambda's parameter list and its arrow, a lambda and its body, an expression and the `with` that copies it. A line break there carries no meaning, and the line it leaves reads as a new statement or needs a column of its own; joining it makes the construct read as one, as the maintainer decided for every gap of the list. The arrow of a lambda belongs to its parameter list whatever the body is, so the gap in front of it is joined for a lambda with a block body too, whose block then gets the layout it has when written as `x => {`; a lambda inside an argument list was already joined there by FMT-BREAK-015, and a switch arm's arrow by this requirement. A comment, a directive, or disabled text in front of a lambda's `=>` is refused (FMT-UNSUP-017), as the maintainer decided, as in every other gap of the list: the join then needs no refusal of its own, and no `=>` is left alone on a continuation line behind a comment. A blank line there separates nothing, so it goes with the join, as for every join of this phase (FMT-BREAK-030). The gap in front of a `foreach` statement's `in` and the gaps behind `stackalloc` joined the list on the maintainer's answer, so that a loop header reads as one line on both sides of its `in`, as it already did behind it, and `stackalloc`, the `new` of an array on the stack, lays out as `new` does; a line break between the loop variable's type and its name is not in the list: FMT-BREAK-056 joins it. The opening delimiter of a multi-line property or parenthesized pattern starts its own line so that its content reads as a block below the `is` (FMT-INDENT-026); joining it onto the `is` would undo that layout. In a pattern a `case` label introduces, FMT-BREAK-022 leaves the brace of a property pattern where it is written, and then nothing stands in the gap behind `not`, so it joins like every other gap of the list, as the maintainer's scheme decides; reading FMT-BREAK-022's condition rather than a copy of it gives one layout for one tree.
 
@@ -5970,7 +6114,7 @@ namespace A.B
 
 The formatter MUST remove the line breaks, and the blank lines with them, between the last token of the operand of a postfix `++` or `--` and the operator, wherever the expression stands. The null-forgiving `!`, the only other postfix operator, is FMT-BREAK-040's.
 
-The removed line break counts for a construct around the expression as FMT-BREAK-039 states for the line break in front of an argument list: a list FMT-BREAK-012 lays out and a conditional expression (FMT-BREAK-018) are judged as the line they become, and a construct FMT-BREAK-022 decides still counts it.
+The removed line break counts for a construct around the expression as FMT-BREAK-039 states for the line break in front of an argument list: a list FMT-BREAK-012 lays out and a conditional expression (FMT-BREAK-018) are judged as the line they become, and a construct FMT-BREAK-022 decides still counts it, as FMT-BREAK-022 states.
 
 The join writes the minimal separator (FMT-BREAK-031) and never meets a comment, a directive, or disabled text: the formatter refuses an input that holds one in the gap (FMT-UNSUP-017), so FMT-BREAK-001 never has to refuse it.
 
@@ -6085,7 +6229,7 @@ The conditions, each with both sides:
 
 A comment, a directive, or disabled text in the gap keeps its line breaks (FMT-BREAK-001), also on its own line, and the line behind it is a continuation line (FMT-INDENT-034); this requirement refuses no input. Inside a variable declaration, a comment in the gap refuses the input (FMT-UNSUP-004), and so does a directive or disabled text in a field declaration with several declarators (FMT-UNSUP-010); a directive or disabled text in any other variable declaration keeps the line breaks as well.
 
-The join writes the minimal separator (FMT-BREAK-031): no whitespace behind a type that ends in `?`, `]`, `>`, `*`, or `)`, and one space behind a type that ends in an identifier or a keyword. The space between the type and the name is then FMT-SPACE-021's, and the space between `var` and a parenthesized designation FMT-SPACE-024's, as when the declaration is written on one line. The join removes only the line breaks of the gap: the declaration is then laid out by the requirements that lay it out when it is written on one line, which this requirement does not override, so the accessor list of a simple auto-property joins the property's line (FMT-BREAK-024), and every field that the field split creates from one declaration (FMT-STRUCT-021) is joined as a field written alone. This requirement is the one owner of these gaps wherever they stand: inside a list element, FMT-BREAK-015 leaves them to it.
+The join writes the minimal separator (FMT-BREAK-031): no whitespace behind a type that ends in `?`, `]`, `>`, `*`, or `)`, and one space behind a type that ends in an identifier or a keyword. The space between the type and the name is then FMT-SPACE-021's, and the space between `var` and a parenthesized designation FMT-SPACE-024's, as when the declaration is written on one line. The join removes only the line breaks of the gap: the declaration is then laid out by the requirements that lay it out when it is written on one line, which this requirement does not override, so the accessor list of a simple auto-property joins the property's line (FMT-BREAK-024), and every field that the field split creates from one declaration (FMT-STRUCT-021) is joined as a field written alone. This requirement is the one owner of these gaps wherever they stand: inside a list element, FMT-BREAK-015 leaves them to it. A construct FMT-BREAK-022 decides around the declaration still counts the removed line break, as FMT-BREAK-022 states, so `[Ov(out int⏎z), 2]` gets one element per line; a list FMT-BREAK-012 lays out and a conditional expression (FMT-BREAK-018) are judged as the line they become, as FMT-BREAK-039 states for the line break in front of an argument list, so `N(Ov(out int⏎z), 2)` becomes `N(Ov(out int z), 2)`.
 
 Why: A declaration's type and its name are the head of one declaration. The formatter already joined the gaps around them — every modifier gap in front of the type (FMT-BREAK-041), the type and the name of a parameter and of a tuple element (FMT-BREAK-015) — so the gap behind the type was the one place where a head stayed split, and the line it left behind read as a statement of its own. The maintainer decided to join it on every declaration kind, a long type included: the formatter has no line-length rule, and a long parameter type is joined as well. A comment in the gap is kept rather than refused, as the maintainer decided: the guard every join of the phase shares (FMT-BREAK-001) already keeps its line, and refusing the shape would let no special case go. A later declarator is a declaration of its own, separated from the one in front by a `,`; this requirement joins the head, not the list of declarators.
 
