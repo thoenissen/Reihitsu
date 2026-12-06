@@ -28,4 +28,5 @@
 
 ## Open worklist / next step
 
-- Next: spawn the spec author.
+- Spec author (01) handed over two shape questions; asked as the run's first batch (Q1 = #2115 keyword before `@` identifier, options A/B/C; Q2 = #2119 `checked` in operator heads, options A/B/C). Waiting for the maintainer.
+- Next: route the answers verbatim to the spec author (continue its agent) for the full draft, then the skeptic.
