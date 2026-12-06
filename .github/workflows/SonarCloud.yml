@@ -13,7 +13,8 @@ permissions:
 jobs:
   sonarcloud:
     runs-on: ubuntu-latest
-    # A backstop far above a normal run of about 45 minutes; a hung test already fails
+    # The self-hosting scans run in their own workflow (SelfHosting.yml).
+    # A backstop far above a normal run; a hung test already fails
     # within the hang timeout of the test steps (scripts/README.md, "Hang timeout").
     timeout-minutes: 120
     env:
@@ -58,7 +59,7 @@ jobs:
       - name: Test
         if: env.SONAR_ENABLED == 'true'
         run: |
-          for project in Reihitsu.Analyzer.Test Reihitsu.Formatter.Test Reihitsu.Core.Test Reihitsu.Cli.Test Reihitsu.Tooling.Test Reihitsu.Playground.Test Reihitsu.SelfHosting.Test; do
+          for project in Reihitsu.Analyzer.Test Reihitsu.Formatter.Test Reihitsu.Core.Test Reihitsu.Cli.Test Reihitsu.Tooling.Test Reihitsu.Playground.Test; do
             dotnet-coverage collect "dotnet test tests/$project/$project.csproj --no-build --configuration Release -m --blame-hang-timeout 10min --blame-hang-dump-type none" -f xml -o "coverage-$project.xml"
           done
           dotnet-coverage merge coverage-*.xml -f xml -o coverage.xml --remove-input-files
@@ -71,4 +72,4 @@ jobs:
 
       - name: Test (without Sonar)
         if: env.SONAR_ENABLED != 'true'
-        run: dotnet test --no-build --configuration Release -m --blame-hang-timeout 10min --blame-hang-dump-type none
+        run: scripts/test.sh --no-install --no-build
