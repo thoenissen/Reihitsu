@@ -31,6 +31,7 @@
 | 9 | 03 skeptic | FMT-BREAK-058 omits extension-block and partial indexers | Add them to the requirement's statement and examples | Both compile and reach the phase | Covered by answer 1A (every indexer) | (amendment) |
 | 10 | 03 skeptic | #1889 goal "SHARED-DIAG-010 exception goes away" | Adjusted to "narrows" (agent-filed goal) | Comment-holding lists stay split under 1A | RH5419 reporting unchanged | — |
 | 11 | 06 test implementer | Follow-up: `/** */` inside an indexer parameter list is placed differently per documentation mode | Dropped, not filed | A comment inside a parameter list is a rare input class (RH5035 reports it); policy drops candidates that only serve a rare class | The list stays split in every mode; tests pin today's output | — |
+| 12 | 07 implementer | Architecture finding: `LineBreakListRewriter` runs the later in-phase rewriters (`AttributeTargetFormattingRewriter`, `ChainLineBreakRewriter`) over a parameter to judge it as the phase leaves it | Fix narrowly (keep it); file the structural change (decide list joins after the in-phase chain/attribute joins, one owner) as a follow-up together with the FMT-BREAK-014 two-pass defect of the same cause | It calls the real rewriters — reads the computed result, copies no rule (FC-044 allows reading it); extends an existing attribute check; restructuring the phase order is outside the run's issues | Output is the one-pass result answer 3A chose | c7bf289 |
 
 ## Follow-up candidates
 
@@ -38,6 +39,7 @@
 - thoenissen/Reihitsu#2059: gains cases, its question unchanged (02-spec-author) — extend.
 - RH5419's fix joins an indexer list holding a parameter that spans lines, which the formatter keeps split under 2A: align the fix (withhold for that class / remove own join) — architecture finding, two owners of the join decision (03-skeptic).
 - FMT-BREAK-014's wording on when an element spans lines does not match the code (code joins in one pass); spec wording only (03-skeptic).
+- FMT-BREAK-014 two-pass defect (breaks FMT-PIPE-004): `m[1,⏎int⏎.MaxValue]` → `m[1,⏎int.MaxValue]` in pass 1, joined only in pass 2; index lists (likely angle-bracket lists) judge a spanning element without the chain join. Structural cause shared with decision 12: list-join decisions predict later in-phase rewriters; one owner/order would fix both (07-implementer). Merge with the 03-skeptic FMT-BREAK-014 wording candidate.
 
 ## Worklist / next step
 
@@ -48,4 +50,5 @@
 - 04-spec-author: amendment written (8925f4a). Batch 2 asked and answered (3A, 4A, 5A): RH5417 + RH5110 fix result changes, escalation 10. Next: spec author records answers in change doc Decisions + Status: Accepted (05), then test implementer (06).
 - 05-spec-author: answers recorded, change doc Accepted (5153e56).
 - 06-test-implementer: tests written (78ba1d2); 25 formatter + 7 analyzer tests fail on the missing join; architecture green.
-- Next: implementer (07).
+- 07-implementer: tests pass (c7bf289 production, ab6ae14 handover); one file, ~58 lines net growth.
+- Next: cleaner (08).
