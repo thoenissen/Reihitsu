@@ -16,7 +16,7 @@
 
 ## Maintainer answers
 
-- Batch 1 (shape question from 01-spec-author, #2099 Q1: collection expressions and patterns judged on lines as written vs after this phase's joins): asked, waiting.
+- Batch 1 (shape question from 01-spec-author, #2099 Q1: collection expressions and patterns judged on lines as written vs after this phase's joins): answered **A** — a collection expression or pattern is judged on the lines as written; today's output stays (`[` on the `=` line, one element per line); the spec states it once for every FMT-BREAK-022 construct and every gap this phase joins inside one (`=>`, `not`, `or`, cast, `new`).
 
 ## Decisions taken
 
@@ -32,4 +32,4 @@
 
 - Done: spec author 01 (addc0d57): #1291 spec written; #2099 shape question.
 - Lane check after 01: confirmed (claimed tests, diff needs docs).
-- Next: wait for maintainer answer to batch 1, then continue the spec author with it for #2099's draft; then skeptic.
+- Batch 1 answered (A). Next: spec author continued with the answer for #2099's draft; then skeptic.
