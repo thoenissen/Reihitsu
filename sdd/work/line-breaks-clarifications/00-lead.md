@@ -16,6 +16,7 @@
 
 ## Maintainer answers
 
+- Batch 2 (skeptic 02, all shape): Q1 formatter-inserted line break inside an element (collection / complex element initializer; with neighbour Q4 conditional), Q2 FMT-BREAK-056 type/name join inside a collection or list pattern, Q3 confirm batch-1 answer for thoenissen/Reihitsu#2061 inputs (option labels as the skeptic drafted; #2061's own labels are inverted): asked, waiting.
 - Batch 1 (shape question from 01-spec-author, #2099 Q1: collection expressions and patterns judged on lines as written vs after this phase's joins): answered **A** — a collection expression or pattern is judged on the lines as written; today's output stays (`[` on the `=` line, one element per line); the spec states it once for every FMT-BREAK-022 construct and every gap this phase joins inside one (`=>`, `not`, `or`, cast, `new`).
 
 ## Decisions taken
@@ -23,11 +24,16 @@
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 1 | Claim | Lane for a run the triage comment calls "docs" | tests | The requirement tag #2099 asks for is a compiled attribute in a test file | Lane is internal | claim |
+| 2 | Skeptic | #1291: FMT-BREAK-018 `Why:` overclaims ("contains a nested conditional") | Narrow to the normative sentence's "a nested conditional in a branch" | Skeptic showed four one-line shapes that stay on one line | Spec wording only; output unchanged | pending |
+| 3 | Skeptic | #1291 goals: update `requirement-ids.txt`; struct-equality wording | Dropped (no ID added; struct-equality already stated) | Already met / not needed | Nothing visible changes | n/a |
+| 4 | Skeptic | #2099 internal choices: limit FMT-BREAK-022 sentence to line breaks a join removes and name the joins; drop the "other side" sentence (FMT-BREAK-012/018/039/046 own it); drop FMT-BREAK-017 from the joins; FMT-BREAK-041 refers to FMT-BREAK-022; correct FMT-BREAK-022 `Why:` "RH5305 and RH5306 report the same shapes" | Take all, subject to batch-2 answers | Skeptic's evidence; one statement per rule | Spec wording only | pending |
+| 5 | Skeptic | Architecture finding (spec only): which line breaks count stated in FMT-BREAK-039, -040, -053, -022, -041 | Change structure in this run: FMT-BREAK-022 owns the statement for collection expressions and patterns; the others refer to it instead of restating | Within the spec the run changes; the maintainer asked for one statement | Spec wording only | pending |
+| 6 | Skeptic | #2099 covering-test goal already met by the FMT-BREAK-041 tag | Test implementer writes a test tagged FMT-BREAK-022 from the new example | It is the meaningful covering test of the stated principle | Pins today's output | pending |
 
 ## Follow-up candidates
 
 - RH5308-001 does not state that a one-line conditional containing a nested conditional is not reported (analyzer does not report it); spec wording only, `sdd/specs/analyzer/RH5308.md` — 01-spec-author.
-- Output question outside the run: FMT-BREAK-022 says a collection written on one line stays on one line, but `[() => { return 1; }]` becomes one element per line because the lambda block's braces and statement get their own lines (FMT-BREAK-002, FMT-BREAK-006); the two requirements conflict for this input. Readings and C# in 01-spec-author (#2099 section); spec author recommends A (today's output) — 01-spec-author.
+- (Now asked in batch 2 Q1, no longer a follow-up) FMT-BREAK-022 vs `[() => { return 1; }]` becomes one element per line because the lambda block's braces and statement get their own lines (FMT-BREAK-002, FMT-BREAK-006); the two requirements conflict for this input. Readings and C# in 01-spec-author (#2099 section); spec author recommends A (today's output) — 01-spec-author.
 
 ## Worklist / next step
 
@@ -35,4 +41,10 @@
 - Lane check after 01: confirmed (claimed tests, diff needs docs).
 - Batch 1 answered (A). Spec author continued: #2099 spec written (117a5dff).
 - Lane check after 01 amendment: confirmed.
-- Next: skeptic (02).
+- Done: skeptic 02 (07062155): #1291 proceed narrower; #2099 output questions (batch 2).
+- Next: wait for batch 2; then a fresh spec author with 01, 02, answers and decisions 2–6; then test implementer.
+
+## Follow-up candidates (from 02-skeptic)
+
+- **bug, safety rail on `main`**: second pass changes output (FMT-PIPE-004) for a one-line nested conditional inside an argument list, parameter list, attribute argument list, collection expression, complex element initializer, e.g. `N(b ? 1 : c ? 2 : 3, 4)`; not in array/collection initializers, tuples, bracketed argument lists. Needs a production fix — 02-skeptic.
+- Unchecked `Why:` lines claiming a rule "reports the same shape(s)": `line-breaks.md` lines 567, 778, 1315, 1872, 2794, 2898, 3079, 3184, `structural-transforms.md` line 31 — 02-skeptic.
