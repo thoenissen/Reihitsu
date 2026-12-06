@@ -27,9 +27,12 @@
 ## Follow-up candidates
 
 - RH5308-001 does not state that a one-line conditional containing a nested conditional is not reported (analyzer does not report it); spec wording only, `sdd/specs/analyzer/RH5308.md` — 01-spec-author.
+- Output question outside the run: FMT-BREAK-022 says a collection written on one line stays on one line, but `[() => { return 1; }]` becomes one element per line because the lambda block's braces and statement get their own lines (FMT-BREAK-002, FMT-BREAK-006); the two requirements conflict for this input. Readings and C# in 01-spec-author (#2099 section); spec author recommends A (today's output) — 01-spec-author.
 
 ## Worklist / next step
 
 - Done: spec author 01 (addc0d57): #1291 spec written; #2099 shape question.
 - Lane check after 01: confirmed (claimed tests, diff needs docs).
-- Batch 1 answered (A). Next: spec author continued with the answer for #2099's draft; then skeptic.
+- Batch 1 answered (A). Spec author continued: #2099 spec written (117a5dff).
+- Lane check after 01 amendment: confirmed.
+- Next: skeptic (02).
