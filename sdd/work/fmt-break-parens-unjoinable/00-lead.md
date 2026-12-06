@@ -31,17 +31,18 @@ Both issue comments carry the agent footer, so they are agent text, not maintain
 | 8 | Skeptic | Change doc gaps; RH5308-001 wording | Spec author amends: list the RH5205 fix result and its class (fixes formatting a node holding a switch statement), the list layouts tied to #2127, `(a ? (b ? x : y) : z) ? 1 : 2`, a parenthesized conditional inside a bare stair; correct "no code fix formats a `case` label"; take the one-clause RH5308-001 wording (today's behavior) | Completeness of the change doc | Text only; outputs covered as in 7 | — |
 | 9 | Skeptic | Follow-up candidate 2 (`/** */` before `:` gets a blank line) | Dropped | Rare input class (a documentation comment inside an expression) | Not changed | — |
 | 10 | Implementer | `PropertyPatternsWithoutAWrapperKeepTheirAnchors` expects `case⏎(` joined to `case (`; FMT-BREAK-022 (changed per round 9 item 18 (b)) and the change doc keep `(` on the line it is written on, and `CaseLabelParenthesizedPatternLayoutTests.SpecExample…StaysOnItsLine` asserts that | The test is wrong; the test implementer corrects it (input or expectation) so it agrees with FMT-BREAK-022, keeping the test's purpose | Spec and the other test agree | Output covered by the round 9 answer | — |
+| 11 | Audit 1 | Tuple/array-initializer follow-up candidate from 05 | Dropped | Already decided: Non-goals of `line-breaks.md` and FMT-BREAK-046; switch arms tracked in #956 | Not changed | — |
+| 12 | Audit 1 | Classification of the four findings | All PR-introduced / same requirement; one repair round | Tests and docs of this run's change | Outputs already demanded by unchanged requirements or answer 2A | — |
 | 3 | Spec author | Requirement IDs in the change doc | Use the real IDs (FMT-BREAK-018, -022, -024/-025), not the issue's crossed mapping | Issue mapping is wrong | Internal | 4c2f781 |
 
 ## Follow-up candidates
 
 - RH5308 does not report a parenthesized nested conditional left on one line inside a wrapped conditional (`a⏎? (b ? 1 : 2)⏎: 3`); behavior change of RH5308 (P11, the rule's own gap). Carries the output question in `03-skeptic.md`, *Follow-up candidates* 1 (A recommended: report at the inner `?`, fix spreads it). Source: 03-skeptic.md.
-- Spec gap: no requirement lays out a tuple expression or an array initializer once an element spans several lines (`(a ? b ? 1 : 2 : 3, 4)`, `new[] { a ? b ? 1 : 2 : 3, 4 }` keep `: 3, 4` on the conditional's last line, unlike FMT-BREAK-013's lists); whether to split is an output question. Source: 05-test-implementer.md.
 - Declare unsupported: a comment, directive, or disabled text between the token in front of an accessor list's `{` and the `{` (properties and indexers, initializer included), as a change of its own — carries the maintainer's answer 1C of this run, with the Q1 input/outputs from `01-spec-author.md`. Source: maintainer answer, batch 1.
 
 ## Audited SHA
 
-(none yet)
+8964209 (audit 1, 10-auditor.md: 2 medium, 2 low findings)
 
 ## Open worklist / next step
 
@@ -55,5 +56,9 @@ Both issue comments carry the agent footer, so they are agent text, not maintain
 - Implementer (06) at 3842ad1/e0bf296: 4 production files, +91/-30, no new type; all tests pass except one disputed test.
 - Test implementer (07) at dc6b938: disputed test fixed (no-change assertion); formatter suite 8834 passed.
 - Cleaner (08) at 2bbd2b3: clean. Spec checker (09) at 8964209: consistent, no findings. main not moved (47eb0e4); build green.
-- Auditor (10) running on 8964209.
-- Next: validator, then publish.
+- Auditor (10) at 5a27226 on 8964209: findings. Repair round 1 worklist:
+  1. (medium, same requirement) test the #2127-class accessor-attribute container, bare and parenthesized (`int Q { get; [A(T ? F ? 1 : 2 : 3)] set; }`) → test implementer.
+  2. (medium, FC-017) make `ParenthesizedNestedConditionalInATupleAndAnArrayInitializerIsSpreadAndStable` and `CommentsInsideTheParenthesesOfASpreadNestedConditionalAreKept` exact → test implementer.
+  3. (low) change doc: add the accessor-list cell and the tuple / array-initializer / one-line switch-arm cells → spec author.
+  4. (low, comment) stale remark in `ContinuationJoinRewriter` class comment → cleaner.
+- Next: test implementer (11), spec author (12), cleaner (13), spec checker (14), auditor on the repair (15), validator.
