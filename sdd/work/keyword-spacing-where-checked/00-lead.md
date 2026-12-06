@@ -20,6 +20,8 @@
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 1 | spec author | Continue the spec author with the answers? | Fresh spec-author agent | Its context growth was 64k with a cold cache (above the ~50k threshold) | Process only | — |
+| 2 | skeptic | P11 new-rule candidate (an analyzer reporting `keyword@identifier` / `operator checked+`), from 03-skeptic.md | Dropped, not filed | Only serves a rare input class (a keyword glued to an `@` identifier is seldom written), which the formatter now corrects | Nothing changes; no issue filed | — |
+| 3 | skeptic | `where /** b */@U` documentation comment moved onto its own line (observation, 03-skeptic.md) | Dropped, not filed | Rare input class: a delimited documentation comment inside a constraint clause; existing behavior outside the run | Nothing changes | — |
 
 ## Follow-up candidates
 
@@ -31,4 +33,4 @@
 
 ## Open worklist / next step
 
-- Batch 1 answered (1A, 2A). Spec author 02 wrote FMT-SPACE-031/032 and change doc (Draft), commit 835782b; lane check passed. Next: skeptic (03).
+- Batch 1 answered (1A, 2A). Spec author 02 wrote FMT-SPACE-031/032 and change doc (Draft), commit 835782b; lane check passed. Skeptic 03 (bc8b205): #2119 proceed; #2115 shape output question on `var` in a var pattern (`o is var@v`, options A space / B keep). Asked as batch 2, waiting. Afterwards: route the answer + the internal spec corrections (FMT-SPACE-031 `var@v` sentence, FMT-SPACE-021 out-of-scope bullet near line 1016) to a fresh spec author; then accept change doc, status follow-up, test implementer.
