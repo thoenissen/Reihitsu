@@ -25,6 +25,7 @@
 | 2 | Skeptic | Widen the issue's "Done when" from collection expressions and list patterns to every FMT-BREAK-022 construct (property, positional, parenthesized pattern, complex element initializer) and every FMT-BREAK-056 declaration shape, plus the RH5305 fix result | Yes, take the whole class (01-skeptic.md) | One mechanism; repairing two cells leaves the rest for the next audit | FMT-BREAK-022 and FMT-BREAK-056 (unchanged) demand every cell's output | — |
 | 3 | Skeptic | `DeclarationTypeNameJoinTests.DeclarationPatternsInsideOtherPatternsJoinTheirDesignation` asserts one-line output for `var a`, `var b`, `var d` | The test is wrong; the test implementer updates those cases (`var c` stays) | Contradicts FMT-BREAK-022/056 | The unchanged requirements decide the output | — |
 | 4 | Skeptic | Follow-up for `/** */` comment in a declaration-expression gap moving to its own line with a blank line | Drop, no follow-up | A doc comment inside an expression is a rare input class (`sdd/policy.md`, *Code-fix coverage*); the code stays intact | No output changes in this run | — |
+| 5 | Audit 1 | Architecture finding (06-auditor.md, finding 1): the fix adds a second list of the FMT-BREAK-022 constructs (`IsJudgedAsWritten`) and an ancestor walk while keeping an early head-join run that the auditor showed has no observable effect | Change the structure in this run: route finding 1 (and finding 2, which it removes) to a fresh implementer as a structural repair; not a repair round | The narrow fix itself added a second statement of the rule (`findings.md`, *Architecture findings*); the structural change removes code, stays within the line-break phase, adds no type, far below 100 lines, so no escalation 9 | Auditor showed byte-identical formatter output and all formatter/analyzer tests green with the early run removed; FMT-BREAK-022/056 unchanged | — |
 
 ## Follow-up candidates
 
@@ -32,5 +33,6 @@
 
 ## State
 
-- Last step finished: spec checker (`05-spec-checker.md`, consistent, 58b6260). Main c4d23ac, no merge needed; Release build green. No open output questions.
-- Next: auditor (`06-auditor.md`) against main c4d23ac.
+- Last step finished: audit 1 (`06-auditor.md`, findings: 1 medium architecture, 1 low comment; audited 8f72f82 vs main c4d23ac).
+- Next: structural repair (decision 5): implementer `07-implementer.md` → cleaner `08` → spec checker `09` → auditor `10` (repair only) → validator.
+- Repair rounds used: 0 of 3.
