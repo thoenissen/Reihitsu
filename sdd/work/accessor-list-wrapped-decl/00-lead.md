@@ -27,8 +27,8 @@
 | 4 | Batch 1 | Join the wrapped indexer signature in this run or as follow-up? | Follow-up | Maintainer allowed a follow-up; joining a wrapped parameter list is another mechanism and would need its own output questions | Decided by the maintainer's answer; nothing built on it here | – |
 | 5 | Spec author | FMT-BREAK-024 changed in place vs new ID | In place | One rule, one statement | Spec structure only | b6c60b9 |
 | 6 | Spec author | State the comment/directive gap in front of `{` as not decided | Yes | Prevents reading the new wording as joining across `//` (item 15 of #1442, outside the run) | Wording; output unchanged there | b6c60b9 |
-| 7 | Skeptic | FMT-BREAK-024 "not decided" sentence covers only a brace kept off the line | Take skeptic's wording: the requirement does not decide a list with a comment, directive, or disabled text between the token in front of `{` and `{` | Read literally, `int Q /* q */ { get; set; }` would be demanded on one line, which is #1442 item 15 and outside the run | Keeps today's output for that case | (pending) |
-| 8 | Skeptic | "stays over several lines" reads as a closed list | Make it open ("for whatever reason — such as …") | Misses multi-line literals and spanning `/* */` | Spec wording | (pending) |
+| 7 | Skeptic | FMT-BREAK-024 "not decided" sentence covers only a brace kept off the line | Take skeptic's wording: the requirement does not decide a list with a comment, directive, or disabled text between the token in front of `{` and `{` | Read literally, `int Q /* q */ { get; set; }` would be demanded on one line, which is #1442 item 15 and outside the run | Keeps today's output for that case | 8a0b3ff |
+| 8 | Skeptic | "stays over several lines" reads as a closed list | Make it open ("for whatever reason — such as …") | Misses multi-line literals and spanning `/* */` | Spec wording | 8a0b3ff |
 | 9 | Skeptic | Show RH5111 result to maintainer though skeptic reads it as decided by RH5111-004 + B | Ask in batch 2 | The change doc lists it as a visible output change and the answer did not show it | – | – |
 | 2 | Start | Is thoenissen/Reihitsu#1442 part of the run? | No: the prompt names only #1830. Where #1442 item 15's inputs coincide with #1830's case (an accessor list behind a declaration the phase cannot join), they are neighbours of the run's question; the PR may link #1442 with `Refs` | `lead.md` §1 and `several-issues.md`: only the prompt selects issues | Scope only | – |
 
@@ -47,4 +47,6 @@
 - 02-spec-author: change doc written (`sdd/changes/2026-12/accessor-list-wrapped-declaration.md`, Draft). Visible change not covered by answer B: RH5111 code-fix result on `public int // c⏎Q { get; set; } =⏎5;` → goes into batch 2.
 - 03-skeptic: proceed, no output questions; 2 wording fixes (decisions 7, 8); three existing tests contradict new FMT-BREAK-024 and must be updated (named in 03-skeptic).
 - Batch 2 asked: RH5111 fix result. Spec-author amendment (04) runs meanwhile (fresh agent: first one is large).
-- Next: after answer → spec author sets Status: Accepted (+ any change), then test implementer.
+- 04-spec-author: amendment done (8a0b3ff), Draft kept.
+- Waiting: maintainer answer to batch 2 (RH5111 A/B).
+- Next: after answer → spec author status-only follow-up (Accepted + Decisions entry), then test implementer.
