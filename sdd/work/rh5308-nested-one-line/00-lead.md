@@ -25,5 +25,5 @@
 
 ## Worklist / next step
 
-- Done: claim, prepare.
-- Next: spawn spec author.
+- Done: claim, prepare; spec author (050683e, spec written, no change doc, no output questions, no follow-ups; lane check: claimed tests, diff needs docs). Pushed.
+- Next: skeptic running (02-skeptic.md); then test implementer.
