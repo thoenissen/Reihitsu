@@ -19,13 +19,20 @@
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Claim | GitHub MCP server not connected; how roles read issues | Roles read issues read-only with `gh api` | Only working route in this session | Internal tooling | — |
+| 2 | 01 spec author | Continue or spawn fresh for the full draft | Fresh (context growth ~54k, cache cold) | Lead table, section 4 | Internal | — |
+| 3 | 02 spec author | Whole-list guard (any comment/directive/disabled text between `[` and `]`) vs per-gap guard | Whole-list guard | Same check RH5419-004 and FMT-BREAK-014 use; a refused list keeps main's output | Refused lists keep main's output | 582a2e0 |
+| 4 | 02 spec author | Change `sdd/formatter-architecture.md`? | No | Its line-break row already covers list decisions | Internal doc | 582a2e0 |
+| 5 | 02 spec author | One change doc for both issues | Yes | Shared cause | Internal | 582a2e0 |
 
 ## Follow-up candidates
 
-(none yet)
+- thoenissen/Reihitsu#1650: its "Before" and premise become stale with this change (02-spec-author) — extend/comment.
+- thoenissen/Reihitsu#2059: gains cases, its question unchanged (02-spec-author) — extend.
 
 ## Worklist / next step
 
 - Claim pushed (f17ca95), prepare.sh green.
 - 01-spec-author: shape question (Q1 which declarations join; Q2 a parameter that spans lines). Asked as the run's first batch; answered 1A, 2A.
-- Next: continue/spawn spec author with the answers for the full draft (change doc + spec diff).
+- 02-spec-author: change doc written (`sdd/changes/2026-12/indexer-parameter-list-join.md`), FMT-BREAK-058 added; lane check confirmed. Visible changes beyond 1A: RH5417 and RH5110 fix results change (they format the whole indexer).
+- Next: skeptic (03), then output batch (change-doc visible changes) before the test implementer.
