@@ -1,0 +1,33 @@
+# Lead — line-breaks-clarifications
+
+- Issues: thoenissen/Reihitsu#1291 (`agent-filed`), thoenissen/Reihitsu#2099 (`agent-filed`) — both goals are proposals.
+- Slug: `line-breaks-clarifications`
+- Branch: `claude/eloquent-hamilton-a31fu4` (session-designated); draft PR thoenissen/Reihitsu#2126.
+- Lane: **tests**.
+  - #2099: its "Done when" asks for the covering test to carry the requirement's tag. The tag is the compiled `[Requirement("...")]` attribute, so the change touches a test path; the run is claimed as tests from the start (`lead.md`, section 3).
+  - #1291: spec text only on its own (docs), which the tests lane admits; it shares the lane and the spec file (`sdd/specs/formatter/line-breaks.md`) with #2099.
+- Roles run: spec author → skeptic → test implementer → cleaner → spec checker → validator. Skipped by the lane: implementer, auditor (no production change in the tests lane).
+
+## Maintainer clarifications
+
+- Triage 2026-12-05 (maintainer decision recorded on both issues): milestone 1.7.0, both issues in one run, same spec file. The comment calls it a "docs run"; the lane is set by the diff (see above).
+- #1291: the issue text and its later comments carry the agent footer, so they are proposals. They report that the struct-equality part is already stated in `sdd/specs/shared/struct-equality.md` and that only FMT-BREAK-018 (still says RH5308 reports the same shapes) and FMT-BREAK-021 (no P11 statement for what the formatter does beyond RH5304) remain. The run verifies this.
+- #2099: proposes that the closing sentence of FMT-BREAK-041 about a joined gap ("the construct around it is then laid out by the requirements that lay it out when it is written on one line") names what it applies to, and that a surrounding collection written over several lines keeps its lines (FMT-BREAK-022); the issue asks that the before/after be confirmed with `scripts/format.sh` on `main`.
+
+## Maintainer answers
+
+(none yet)
+
+## Decisions taken
+
+| # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
+|---|---|---|---|---|---|---|
+| 1 | Claim | Lane for a run the triage comment calls "docs" | tests | The requirement tag #2099 asks for is a compiled attribute in a test file | Lane is internal | claim |
+
+## Follow-up candidates
+
+(none yet)
+
+## Worklist / next step
+
+- Next: spec author (01).
