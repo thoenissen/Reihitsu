@@ -16,7 +16,7 @@
 
 ## Maintainer answers
 
-(none yet)
+- Batch 1 (shape question from 01-spec-author, #2099 Q1: collection expressions and patterns judged on lines as written vs after this phase's joins): asked, waiting.
 
 ## Decisions taken
 
@@ -26,8 +26,10 @@
 
 ## Follow-up candidates
 
-(none yet)
+- RH5308-001 does not state that a one-line conditional containing a nested conditional is not reported (analyzer does not report it); spec wording only, `sdd/specs/analyzer/RH5308.md` — 01-spec-author.
 
 ## Worklist / next step
 
-- Next: spec author (01).
+- Done: spec author 01 (addc0d57): #1291 spec written; #2099 shape question.
+- Lane check after 01: confirmed (claimed tests, diff needs docs).
+- Next: wait for maintainer answer to batch 1, then continue the spec author with it for #2099's draft; then skeptic.
