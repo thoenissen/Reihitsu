@@ -30,6 +30,7 @@
 | 8 | 03 skeptic | Architecture finding: RH5419 fix and LineBreakPhase both decide the indexer-list join with different boundaries | Fix narrowly (decision 7), file the structural alignment as follow-up | An analyzer/formatter disagreement is governed by P11/SHARED-DIAG-010; RH5419 fix output unchanged | No output changes | — |
 | 9 | 03 skeptic | FMT-BREAK-058 omits extension-block and partial indexers | Add them to the requirement's statement and examples | Both compile and reach the phase | Covered by answer 1A (every indexer) | (amendment) |
 | 10 | 03 skeptic | #1889 goal "SHARED-DIAG-010 exception goes away" | Adjusted to "narrows" (agent-filed goal) | Comment-holding lists stay split under 1A | RH5419 reporting unchanged | — |
+| 11 | 06 test implementer | Follow-up: `/** */` inside an indexer parameter list is placed differently per documentation mode | Dropped, not filed | A comment inside a parameter list is a rare input class (RH5035 reports it); policy drops candidates that only serve a rare class | The list stays split in every mode; tests pin today's output | — |
 
 ## Follow-up candidates
 
@@ -46,4 +47,5 @@
 - 03-skeptic: proceed; corrections 1 (one-pass spanning judgment), 2 (RH5419 overstatements), extension/partial indexers. Escalation 10 named (declare comment/directive/disabled text inside a wrapped indexer parameter list unsupported; skeptic recommends not).
 - 04-spec-author: amendment written (8925f4a). Batch 2 asked and answered (3A, 4A, 5A): RH5417 + RH5110 fix result changes, escalation 10. Next: spec author records answers in change doc Decisions + Status: Accepted (05), then test implementer (06).
 - 05-spec-author: answers recorded, change doc Accepted (5153e56).
-- Next: test implementer (06).
+- 06-test-implementer: tests written (78ba1d2); 25 formatter + 7 analyzer tests fail on the missing join; architecture green.
+- Next: implementer (07).
