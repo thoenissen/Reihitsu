@@ -43,4 +43,4 @@
 - 01-spec-author: shape question (Q1 which declarations join; Q2 a parameter that spans lines). Asked as the run's first batch; answered 1A, 2A.
 - 02-spec-author: change doc written (`sdd/changes/2026-12/indexer-parameter-list-join.md`), FMT-BREAK-058 added; lane check confirmed. Visible changes beyond 1A: RH5417 and RH5110 fix results change (they format the whole indexer).
 - 03-skeptic: proceed; corrections 1 (one-pass spanning judgment), 2 (RH5419 overstatements), extension/partial indexers. Escalation 10 named (declare comment/directive/disabled text inside a wrapped indexer parameter list unsupported; skeptic recommends not).
-- Next: fresh spec author amendment (04), then batch 2: RH5417 + RH5110 fix result changes, escalation 10. Then accept change doc, test implementer.
+- 04-spec-author: amendment written (8925f4a). Batch 2 asked: RH5417 + RH5110 fix result changes, escalation 10. Then accept change doc, test implementer.
