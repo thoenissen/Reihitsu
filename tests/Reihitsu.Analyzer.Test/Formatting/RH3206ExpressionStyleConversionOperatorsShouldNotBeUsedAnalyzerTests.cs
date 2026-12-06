@@ -478,6 +478,45 @@ public class RH3206ExpressionStyleConversionOperatorsShouldNotBeUsedAnalyzerTest
         await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
     }
 
+    /// <summary>
+    /// Verifying that the fix of an expression-bodied checked conversion to a tuple type puts one space behind <c>checked</c>,
+    /// as formatting the document does
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-SPACE-032")]
+    public async Task VerifyFixSpacesTheCheckedInFrontOfATupleType()
+    {
+        const string testData = """
+                                internal class C
+                                {
+                                    public static explicit operator (int, int)(C c)
+                                    {
+                                        return default;
+                                    }
+
+                                    public static explicit operator checked(int, int)(C c) {|#0:=> default|};
+                                }
+                                """;
+
+        const string resultData = """
+                                  internal class C
+                                  {
+                                      public static explicit operator (int, int)(C c)
+                                      {
+                                          return default;
+                                      }
+
+                                      public static explicit operator checked (int, int)(C c)
+                                      {
+                                          return default;
+                                      }
+                                  }
+                                  """;
+
+        await Verify(testData, resultData, Diagnostics(RH3206ExpressionStyleConversionOperatorsShouldNotBeUsedAnalyzer.DiagnosticId, MessageFormat));
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

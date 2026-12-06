@@ -664,6 +664,45 @@ public class RH3205ExpressionStyleOperatorsShouldNotBeUsedAnalyzerTests : BatchC
         await VerifyCodeFixWithEndOfLine(testData, resultData, endOfLine);
     }
 
+    /// <summary>
+    /// Verifying that the fix of an expression-bodied checked operator puts one space behind <c>checked</c>, as formatting the
+    /// document does
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-SPACE-032")]
+    public async Task VerifyFixSpacesTheCheckedOfTheOperatorHead()
+    {
+        const string testData = """
+                                internal class C
+                                {
+                                    public static C operator +(C a, C b)
+                                    {
+                                        return a;
+                                    }
+
+                                    public static C operator checked+(C a, C b) {|#0:=> a|};
+                                }
+                                """;
+
+        const string resultData = """
+                                  internal class C
+                                  {
+                                      public static C operator +(C a, C b)
+                                      {
+                                          return a;
+                                      }
+
+                                      public static C operator checked +(C a, C b)
+                                      {
+                                          return a;
+                                      }
+                                  }
+                                  """;
+
+        await Verify(testData, resultData, Diagnostics(RH3205ExpressionStyleOperatorsShouldNotBeUsedAnalyzer.DiagnosticId, MessageFormat));
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase
