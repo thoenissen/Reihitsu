@@ -5,7 +5,7 @@
 | ID prefix | FMT-INDENT |
 | Status | Active |
 | Code owners | `IndentationPhase`, `LayoutComputer`, `LayoutModel`, `TokenLayout`, `IndentationRewriter`, `ListElementAligner`, `SyntaxIndentationUtilities`, `ArgumentAlignmentContributor`, `AngleBracketListAlignmentContributor`, `AnonymousObjectContributor`, `BaseTypeListContributor`, `BinaryExpressionContributor`, `CaseWhenClauseContributor`, `CollectionExpressionContributor`, `CommentIndentationContributor`, `ConditionalExpressionContributor`, `ConstructorInitializerContributor`, `ContinuationLineContributor`, `GenericConstraintContributor`, `LambdaAlignmentContributor`, `ListPatternContributor`, `MethodChainAlignmentContributor`, `ObjectInitializerContributor`, `ParenthesizedPatternContributor`, `PatternAnchor`, `QueryClauseContributor`, `RecursivePatternContributor`, `SwitchExpressionContributor` |
-| Uses | FMT-BLANK-011, FMT-BREAK-001, FMT-BREAK-002, FMT-BREAK-006, FMT-BREAK-014, FMT-BREAK-016, FMT-BREAK-017, FMT-BREAK-022, FMT-BREAK-037, FMT-BREAK-038, FMT-BREAK-041, FMT-BREAK-042, FMT-BREAK-043, FMT-BREAK-044, FMT-BREAK-046, FMT-BREAK-048, FMT-BREAK-049, FMT-BREAK-050, FMT-BREAK-051, FMT-BREAK-052, FMT-BREAK-053, FMT-BREAK-054, FMT-DOC-003, FMT-DOC-012, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-004, FMT-PIPE-014, FMT-PIPE-015, FMT-PIPE-018, FMT-PIPE-023, FMT-PIPE-024, FMT-RAW-001, FMT-RAW-005, FMT-RAW-007, FMT-RAW-010, FMT-REGION-006, FMT-REGION-007, FMT-STRUCT-031, FMT-SWITCH-001, FMT-TAB-001, FMT-TAB-002, FMT-TAB-003, FMT-UNSUP-004, FMT-UNSUP-009, FMT-UNSUP-011, FMT-UNSUP-017, FMT-UNSUP-018, FMT-UNSUP-020, FMT-UNSUP-021, FMT-UNSUP-022, FMT-UNSUP-023, SHARED-BLANK-002, SHARED-BLANK-007, SHARED-BLANK-008, SHARED-CHAIN-007 |
+| Uses | FMT-BLANK-011, FMT-BREAK-001, FMT-BREAK-002, FMT-BREAK-006, FMT-BREAK-014, FMT-BREAK-016, FMT-BREAK-017, FMT-BREAK-018, FMT-BREAK-022, FMT-BREAK-037, FMT-BREAK-038, FMT-BREAK-041, FMT-BREAK-042, FMT-BREAK-043, FMT-BREAK-044, FMT-BREAK-046, FMT-BREAK-048, FMT-BREAK-049, FMT-BREAK-050, FMT-BREAK-051, FMT-BREAK-052, FMT-BREAK-053, FMT-BREAK-054, FMT-DOC-003, FMT-DOC-012, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-004, FMT-PIPE-014, FMT-PIPE-015, FMT-PIPE-018, FMT-PIPE-023, FMT-PIPE-024, FMT-RAW-001, FMT-RAW-005, FMT-RAW-007, FMT-RAW-010, FMT-REGION-006, FMT-REGION-007, FMT-STRUCT-031, FMT-SWITCH-001, FMT-TAB-001, FMT-TAB-002, FMT-TAB-003, FMT-UNSUP-004, FMT-UNSUP-009, FMT-UNSUP-011, FMT-UNSUP-017, FMT-UNSUP-018, FMT-UNSUP-020, FMT-UNSUP-021, FMT-UNSUP-022, FMT-UNSUP-023, SHARED-BLANK-002, SHARED-BLANK-007, SHARED-BLANK-008, SHARED-CHAIN-007 |
 
 This spec covers the indentation phase: the column at which every line that starts with a token begins — block indentation by scope depth, the alignment of wrapped constructs to an anchor token, and the re-indentation of comments and directives that start a line. Line breaks are already decided when this phase runs (FMT-PIPE-001); it only changes the whitespace in front of the first token or trivia of a line. The same phase moves the lines of multi-line raw string literals as FMT-RAW specifies, so the column it gives a line is final (FMT-PIPE-015).
 
@@ -1243,7 +1243,9 @@ class C
 
 When the `?` or `:` of a conditional expression starts a line, the formatter MUST indent it one level deeper than the first token of the outermost condition. Each conditional nested in the `true` or `false` branch MUST indent its own `?` and `:` one further level.
 
-Why: The stair makes the nesting visible: every branch of a nested conditional sits under the operator that leads to it.
+A conditional is nested here only when it is the branch itself, with no parentheses around it. A conditional in parentheses — also one that is a whole branch, which FMT-BREAK-018 lays out as a nested conditional — is not part of the outer stair: it is the outermost conditional of a stair of its own, and its `?` and `:` stand one level deeper than the first token of its own condition, so in `a ? (b ? 1 : 2) : 3` they stand four columns right of the `b`.
+
+Why: The stair makes the nesting visible: every branch of a nested conditional sits under the operator that leads to it. The parentheses already set a conditional in them apart from the outer one, and its operators read as part of the parenthesized expression, so they take their column from the condition that opens it, as the maintainer's answer about parenthesized branches showed.
 
 Example:
 
@@ -1271,6 +1273,36 @@ class C
                    : b
                        ? 2
                        : 3;
+    }
+}
+```
+
+Example — a conditional in parentheses starts a stair of its own from its own condition:
+
+```csharp
+class C
+{
+    int M(bool a, bool b)
+    {
+        return a
+        ? (b
+        ? 1
+        : 2)
+        : 3;
+    }
+}
+```
+
+```csharp
+class C
+{
+    int M(bool a, bool b)
+    {
+        return a
+                   ? (b
+                          ? 1
+                          : 2)
+                   : 3;
     }
 }
 ```
@@ -1924,7 +1956,7 @@ class C
 }
 ```
 
-Example — behind `and`, `or`, and `not`, the braces of a typed property pattern and the parentheses of a parenthesized pattern stand under the first token of the arm's, the element's, the slice's, or the label's pattern, not under the type or one level right of `case`; a pattern with no wrapper, such as the first `P { … }`, keeps its own first token:
+Example — behind `and`, `or`, and `not`, the braces of a typed property pattern and the parentheses of a parenthesized pattern that start a line stand under the first token of the arm's, the element's, the slice's, or the label's pattern, not under the type or one level right of `case`; a pattern with no wrapper, such as the first `P { … }`, keeps its own first token. In the label, the opening parenthesis stays on the line of the combinator or the `not` (FMT-BREAK-022), and the pattern inside it stands four columns right of it:
 
 ```csharp
 class P
@@ -2154,25 +2186,22 @@ class C
         switch (i)
         {
             case > 5
-                 and
-                 (
-                     < 10
-                     or > 20
+                 and (
+                         < 10
+                         or > 20
                  ):
                 break;
 
             case 3
-                 or
-                 (
-                     4
-                     or 5
+                 or (
+                        4
+                        or 5
                  ):
                 break;
 
-            case not
-                 (
-                     1
-                     or 2
+            case not (
+                         1
+                         or 2
                  ):
                 break;
         }
