@@ -133,14 +133,14 @@ public sealed class TestScriptProjectSelectionTests
 
     /// <summary>
     /// Verifies that the SonarCloud test loop runs every test project of the solution except the architecture tests,
-    /// which the build workflow runs on its own, so a pull request runs the self-hosting scans in CI
+    /// which the build workflow runs on its own, and the self-hosting scans, which the self-hosting workflow runs on its own
     /// </summary>
     [TestMethod]
     public void SonarCloudTestLoopRunsEverySolutionTestProjectExceptArchitecture()
     {
         // Arrange
         var repositoryRoot = RepositoryRoot.Find();
-        var expected = SolutionTestProjects(repositoryRoot).Where(path => path != ArchitectureTestProject)
+        var expected = SolutionTestProjects(repositoryRoot).Where(path => path != ArchitectureTestProject && path != SelfHostingTestProject)
                                                            .ToArray();
 
         // Act
@@ -151,10 +151,10 @@ public sealed class TestScriptProjectSelectionTests
     }
 
     /// <summary>
-    /// Verifies that the SonarCloud test loop names the self-hosting project
+    /// Verifies that the SonarCloud test loop leaves out the self-hosting project
     /// </summary>
     [TestMethod]
-    public void SonarCloudTestLoopRunsTheSelfHostingProject()
+    public void SonarCloudTestLoopLeavesOutTheSelfHostingProject()
     {
         // Arrange
         var repositoryRoot = RepositoryRoot.Find();
@@ -163,7 +163,7 @@ public sealed class TestScriptProjectSelectionTests
         var looped = SonarCloudLoopProjects(repositoryRoot);
 
         // Assert
-        Assert.Contains(SelfHostingTestProject, looped);
+        Assert.DoesNotContain(SelfHostingTestProject, looped);
     }
 
     /// <summary>
