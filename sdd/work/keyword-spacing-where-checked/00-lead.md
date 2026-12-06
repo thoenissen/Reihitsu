@@ -23,7 +23,7 @@
 
 ## Follow-up candidates
 
-(none yet)
+- `case` directly followed by a string or character literal (`case"x":`, `case@"y":`, `case'c':`) stays tight while `is"z"` becomes `is "z"`; output question A space (recommended) / B keep — from 02-spec-author.md (#2115 section). Outside the run's issues.
 
 ## Audited SHA
 
@@ -31,4 +31,4 @@
 
 ## Open worklist / next step
 
-- Batch 1 answered (1A, 2A). Next: fresh spec author writes the full draft (02), then the skeptic.
+- Batch 1 answered (1A, 2A). Spec author 02 wrote FMT-SPACE-031/032 and change doc (Draft), commit 835782b; lane check passed. Next: skeptic (03).
