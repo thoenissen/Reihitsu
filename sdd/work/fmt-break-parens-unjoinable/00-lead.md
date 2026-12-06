@@ -53,4 +53,5 @@ Both issue comments carry the agent footer, so they are agent text, not maintain
 - Spec author (04) at 846b1ab: amendment done, change doc Accepted, RH5308-001 clarified; decision 6 needs no spec text (FMT-BREAK-013/-022, FMT-PIPE-004 demand it).
 - Test implementer (05) at ffa2f97: 3 new regression files + code-fix and node tests; 54 runs fail on head (expected), architecture passes.
 - Implementer (06) at 3842ad1/e0bf296: 4 production files, +91/-30, no new type; all tests pass except one disputed test.
-- Next: fresh test implementer (07) to correct `PatternAnchorBehindWrapperTests.PropertyPatternsWithoutAWrapperKeepTheirAnchors` (decision 10); then cleaner.
+- Test implementer (07) at dc6b938: disputed test fixed (no-change assertion); formatter suite 8834 passed.
+- Next: cleaner (08), spec checker (09), merge main, auditor.
