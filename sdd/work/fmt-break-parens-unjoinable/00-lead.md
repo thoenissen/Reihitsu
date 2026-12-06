@@ -44,6 +44,7 @@ Both issue comments carry the agent footer, so they are agent text, not maintain
 
 8964209 (audit 1, 10-auditor.md: 2 medium, 2 low findings)
 674a320 (audit 2, 15-auditor.md: 1 low finding)
+**510cd65 (audit 3, 18-auditor.md: pass) — the audited SHA.**
 
 ## Open worklist / next step
 
@@ -64,4 +65,5 @@ Both issue comments carry the agent footer, so they are agent text, not maintain
   4. (low, comment) stale remark in `ContinuationJoinRewriter` class comment → cleaner.
 - Repair round 1 done: 11 test impl (a8d81c4), 12 spec author (3bd87c1), 13 cleaner (ac4ed4d), 14 spec checker (674a320, consistent).
 - Auditor (15) at 718da02 on 674a320: findings 1–4 closed; new finding 5 (low, PR-introduced): unused `using System;`/`using System.Linq;` in `ParenthesizedNestedConditionalLayoutTests.cs`. Hint: long comment line in `ContinuationJoinRewriter.cs`.
-- Repair round 2: cleaner (16) → spec checker (17) → auditor on repair (18) → validator.
+- Repair round 2 done: cleaner (16) 9ad7568, spec checker (17) 510cd65 consistent, auditor (18) 8f26133 pass. Two repair rounds used.
+- Next: validator (19) and issue manager (20) in parallel; then note, delete sdd/work, trigger commit, PR.
