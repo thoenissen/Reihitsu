@@ -795,7 +795,7 @@ public class LineBreakRewriterTests
     /// <summary>
     /// Verifies that an auto-property whose wrapped generic type can safely join — no interior
     /// comment or directive — has its signature joined onto one line and its accessor list
-    /// collapsed, since the joined signature becomes single-line.
+    /// collapsed onto the line the declaration ends on.
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-031")]
