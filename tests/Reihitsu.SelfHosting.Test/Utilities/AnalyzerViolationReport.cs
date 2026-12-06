@@ -71,7 +71,8 @@ internal static class AnalyzerViolationReport
     /// <summary>
     /// Runs every given analyzer over every compilation in one analysis pass per compilation, each with the analyzer
     /// options given for it, and collects the violations of each analyzer; one pass binds each compilation once for all
-    /// analyzers instead of once per analyzer
+    /// analyzers instead of once per analyzer. A diagnostic suppressed in source, such as by <c>#pragma warning disable</c>,
+    /// is not a violation, as it is not for <see cref="CompilationWithAnalyzers.GetAnalyzerDiagnosticsAsync(CancellationToken)"/>
     /// </summary>
     /// <param name="analyzers">The analyzers to run</param>
     /// <param name="compilations">The compilations to analyze</param>
@@ -100,7 +101,8 @@ internal static class AnalyzerViolationReport
             foreach (var analyzer in analyzers)
             {
                 diagnosticsByAnalyzer[analyzer].AddRange(result.GetAllDiagnostics(analyzer)
-                                                               .Where(diagnostic => diagnostic.Location.SourceTree != null));
+                                                               .Where(diagnostic => diagnostic.Location.SourceTree != null
+                                                                                    && diagnostic.IsSuppressed == false));
             }
         }
 

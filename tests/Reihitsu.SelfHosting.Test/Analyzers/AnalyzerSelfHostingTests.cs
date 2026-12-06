@@ -1,5 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
 using System.Threading;
@@ -25,11 +24,15 @@ public sealed class AnalyzerSelfHostingTests
     #region Fields
 
     /// <summary>
-    /// The violations of every analyzer, by analyzer type name, collected on first use by one shared analysis pass;
-    /// <see cref="LazyThreadSafetyMode.ExecutionAndPublication"/> lets exactly one row run the pass while concurrent rows
-    /// wait for its result, and a failure of the pass is rethrown to every row
+    /// Guards <see cref="_violationsByAnalyzer"/>: exactly one row runs the shared pass while concurrent rows wait for it
     /// </summary>
-    private static readonly Lazy<IReadOnlyDictionary<string, IReadOnlyList<string>>> _violationsByAnalyzer = new(CollectAllViolations, LazyThreadSafetyMode.ExecutionAndPublication);
+    private static readonly Lock _violationsLock = new();
+
+    /// <summary>
+    /// The violations of every analyzer, by analyzer type name, once the shared pass has completed; a pass that fails or
+    /// is cancelled leaves it unset, so the next row runs the pass again instead of inheriting the failure
+    /// </summary>
+    private static IReadOnlyDictionary<string, IReadOnlyList<string>> _violationsByAnalyzer;
 
     #endregion // Fields
 
@@ -60,7 +63,7 @@ public sealed class AnalyzerSelfHostingTests
     public void AnalyzerReportsNoViolationsOnOwnSourceCode(string analyzerName)
     {
         // Act
-        var violations = _violationsByAnalyzer.Value[analyzerName];
+        var violations = GetViolationsByAnalyzer(TestContext.CancellationToken)[analyzerName];
 
         // Assert
         if (violations.Count > 0)
@@ -70,21 +73,31 @@ public sealed class AnalyzerSelfHostingTests
     }
 
     /// <summary>
-    /// Runs every shipped analyzer over the solution's own compilations in one analysis pass per compilation
+    /// Gets the violations of every shipped analyzer on the solution's own compilations, running the shared analysis pass
+    /// on first use, one pass per compilation
     /// </summary>
+    /// <param name="cancellationToken">Cancellation token of the row that runs or waits for the pass</param>
     /// <returns>The violations of every analyzer, by analyzer type name</returns>
-    private static IReadOnlyDictionary<string, IReadOnlyList<string>> CollectAllViolations()
+    private static IReadOnlyDictionary<string, IReadOnlyList<string>> GetViolationsByAnalyzer(CancellationToken cancellationToken)
     {
-        var solution = SelfHostingSolution.Instance;
-        var analyzers = AnalyzerCatalog.DiscoverAnalyzerTypes()
-                                       .Select(type => AnalyzerCatalog.CreateAnalyzer(type.Name))
-                                       .ToImmutableArray();
+        lock (_violationsLock)
+        {
+            if (_violationsByAnalyzer == null)
+            {
+                var solution = SelfHostingSolution.Instance;
+                var analyzers = AnalyzerCatalog.DiscoverAnalyzerTypes()
+                                               .Select(AnalyzerCatalog.CreateAnalyzer)
+                                               .ToImmutableArray();
 
-        return AnalyzerViolationReport.CollectAll(analyzers,
-                                                  solution.Compilations,
-                                                  compilation => solution.GetAnalyzerOptions(compilation.AssemblyName),
-                                                  solution.SolutionRoot,
-                                                  CancellationToken.None);
+                _violationsByAnalyzer = AnalyzerViolationReport.CollectAll(analyzers,
+                                                                           solution.Compilations,
+                                                                           compilation => solution.GetAnalyzerOptions(compilation.AssemblyName),
+                                                                           solution.SolutionRoot,
+                                                                           cancellationToken);
+            }
+
+            return _violationsByAnalyzer;
+        }
     }
 
     #endregion // Methods
