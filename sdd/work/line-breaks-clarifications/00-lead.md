@@ -63,3 +63,7 @@
 - **bug** (from batch-2 answer 2A): a collection expression or list pattern whose only line break is the FMT-BREAK-056 gap (`[Ov(out int⏎z), 2]`, `q is [var⏎y, 2]`) ends on one line; the maintainer chose one element per line — lead, batch 2.
 - thoenissen/Reihitsu#2061: the maintainer answered its question with today's output kept (batch-1 answer A, confirmed in batch 2 as 3A); extend #2061 with that answer so it can be closed — lead, batch 2.
 - Unchecked `Why:` lines claiming a rule "reports the same shape(s)": `line-breaks.md` lines 567, 778, 1315, 1872, 2794, 2898, 3079, 3184, `structural-transforms.md` line 31 — 02-skeptic.
+
+## Issue manager (08)
+
+- thoenissen/Reihitsu#2127 (bug: FMT-PIPE-004 nested conditional second pass), thoenissen/Reihitsu#2128 (bug: FMT-BREAK-056 gap in collection / list pattern, answer 2A), thoenissen/Reihitsu#2129 (RH5308-001 wording), thoenissen/Reihitsu#2130 (unchecked "reports the same shape" `Why:` lines); thoenissen/Reihitsu#2061 extended with the maintainer's answer, left open.
