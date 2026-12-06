@@ -35,4 +35,5 @@
 - Done: Q1 answered A.
 - Done: spec author follow-up (21dc9c3): answer A and decisions 2-4 carried out; FMT-BREAK-018 `Why:` points at RH5308-001; no output questions, no follow-ups.
 - Done: test implementer (e5bb29f): tagged covering test updated, 6 analyzer tests + 1 formatter parity test, all green; no follow-ups.
-- Next: cleaner; then spec checker; then validator; then publish.
+- Done: cleaner (4b1dbb1): clean, no changes, build 0 warnings.
+- Next: spec checker and validator in parallel (neither changes the tree); then publish.
