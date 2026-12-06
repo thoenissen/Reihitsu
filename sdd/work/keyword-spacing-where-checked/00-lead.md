@@ -15,6 +15,8 @@
   - Q1 (#2115): option A — every keyword directly followed by an identifier written with `@` gets one space (a rule, not a list); keywords followed by their own parenthesis (`typeof(@C)`, `nameof(@x)`, `checked(@x + 1)`) stay tight.
   - Q2 (#2119): option A — one space behind the `checked` of every operator and conversion operator head, whatever follows it (`checked +`, `checked -`, `checked +=`, `checked (int, int)`); the `checked(...)` expression stays tight.
 
+- Batch 2 (shape question from 03-skeptic.md, `var` in a var pattern), answered "a": option A — `var` in a pattern gets one space before an `@` identifier like every other keyword (`o is var @v`, `{ P: var @w }`, `var @u => 1`, `case var @t:`).
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -33,4 +35,4 @@
 
 ## Open worklist / next step
 
-- Batch 1 answered (1A, 2A). Spec author 02 wrote FMT-SPACE-031/032 and change doc (Draft), commit 835782b; lane check passed. Skeptic 03 (bc8b205): #2119 proceed; #2115 shape output question on `var` in a var pattern (`o is var@v`, options A space / B keep). Asked as batch 2, waiting. Afterwards: route the answer + the internal spec corrections (FMT-SPACE-031 `var@v` sentence, FMT-SPACE-021 out-of-scope bullet near line 1016) to a fresh spec author; then accept change doc, status follow-up, test implementer.
+- Batch 1 answered (1A, 2A). Spec author 02 wrote FMT-SPACE-031/032 and change doc (Draft), commit 835782b; lane check passed. Skeptic 03 (bc8b205): #2119 proceed; #2115 shape output question on `var` in a var pattern (`o is var@v`, options A space / B keep). Batch 2 answered (A). Now: route the answer + the internal spec corrections (FMT-SPACE-031 `var@v` sentence, FMT-SPACE-021 out-of-scope bullet near line 1016) to a fresh spec author; then accept change doc, status follow-up, test implementer.
