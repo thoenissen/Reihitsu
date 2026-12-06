@@ -1133,7 +1133,7 @@ class C
 }
 ```
 
-Example — an indexer's parameter list that a comment keeps from being joined (FMT-BREAK-058) and that is wrapped between two of its parameters gets one parameter per line, and one wrapped only behind its opening bracket is joined:
+Example — an indexer's parameter list that a comment keeps from being joined (FMT-BREAK-058) and that is wrapped between two of its parameters gets one parameter per line, and one wrapped only behind its opening bracket is joined, by FMT-BREAK-058:
 
 ```csharp
 class C
@@ -1154,111 +1154,6 @@ class C
              int c] => a;
 
     int this[string a, string b] => 0;
-}
-```
-
-Example — a line break inside a parameter that the phase joins, such as a member-access link or the line break behind an attribute list, does not keep the list from being joined, in one pass; a line break the phase keeps inside a parameter, such as a binary operator wrap, a tuple type, or an attribute list over several lines, keeps one parameter per line:
-
-```csharp
-using System;
-
-class A : Attribute;
-
-class B : Attribute;
-
-class C
-{
-    int this[byte a, byte b = byte
-                 .MaxValue] => 1;
-
-    int this[[A]
-             ushort a, ushort b] => 1;
-
-    int this[sbyte a, [A]
-                 [B]
-                 int b] => 1;
-
-    int this[decimal a, int b = 1, int c = int
-                 .MaxValue] => 1;
-
-    int this[short a, short b = 1 +
-                 2] => 1;
-
-    int this[long a, (int X,
-                      int Y) b] => 1;
-
-    int this[uint a, [A,
-                      B] uint b] => 1;
-}
-```
-
-```csharp
-using System;
-
-class A : Attribute;
-
-class B : Attribute;
-
-class C
-{
-    int this[byte a, byte b = byte.MaxValue] => 1;
-
-    int this[[A] ushort a, ushort b] => 1;
-
-    int this[sbyte a, [A, B] int b] => 1;
-
-    int this[decimal a, int b = 1, int c = int.MaxValue] => 1;
-
-    int this[short a,
-             short b = 1
-                       + 2] => 1;
-
-    int this[long a,
-             (int X,
-              int Y) b] => 1;
-
-    int this[uint a,
-             [A,
-              B] uint b] => 1;
-}
-```
-
-Example — the indexers of an extension block and both parts of a partial indexer are joined like any other (C# 15):
-
-```csharp
-static class E
-{
-    extension(string s)
-    {
-        public int this[int a,
-                        int b] => a;
-    }
-}
-
-partial class P
-{
-    public partial int this[int a,
-                            int b] { get; }
-
-    public partial int this[int a,
-                            int b] => a;
-}
-```
-
-```csharp
-static class E
-{
-    extension(string s)
-    {
-        public int this[int a, int b] => a;
-    }
-}
-
-partial class P
-{
-    public partial int this[int a, int b] { get; }
-
-    public partial int this[int a, int b] => a;
 }
 ```
 
@@ -1377,14 +1272,14 @@ class C
 
 ### FMT-BREAK-058 — An indexer's parameter list is joined onto one line
 
-The bracketed parameter list of an indexer that is multi-line as FMT-BREAK-012 counts it — two of its parameters start on different lines — MUST be joined onto one line: every parameter, every comma, and the closing bracket join the line of the opening bracket, which stays on the line of `this` (FMT-BREAK-011). This holds for every bracketed parameter list in the syntax tree (`BracketedParameterListSyntax`), whose parent is always an indexer declaration, so for every indexer, whatever its body and wherever and however it is declared; the rule does not look at the indexer's container or modifiers. For example, the indexer may have an expression body or an accessor list, may be declared in a class, a struct, a record, an interface, or an extension block (`extension(string s) { int this[int a, int b] => a; }`), may be abstract or partial — both the declaring and the implementing part — and may be an explicit interface implementation (`int I.this[int a, int b]`). The blank lines of a joined gap go with the join, as in every gap the phase joins (FMT-BREAK-030). Every other parameter list — of a method, a constructor, an operator, a delegate, a local function, a record, a union, an anonymous method, or a lambda — is not joined by this requirement and keeps the layout of FMT-BREAK-012.
+The bracketed parameter list of an indexer whose `[` and `]` are on different lines MUST be joined onto one line: every parameter, every comma, and the closing bracket join the line of the opening bracket, which stays on the line of `this` (FMT-BREAK-011). Whatever puts the `]` on a later line than the `[` counts: two parameters that start on different lines, a line break behind the `[` or in front of the `]`, or a line break inside a parameter, also where every parameter starts on the line of the `[` (`int this[byte a, byte b = byte⏎.MaxValue]`). A list whose `[` and `]` stand on one line has nothing to join. A line break inside a parameter is not joined by this requirement but by the requirement of this phase that owns its gap, such as FMT-BREAK-019 for that member-access link; where none joins it, the parameter spans several lines and the first condition below keeps the list on several lines. This holds for every bracketed parameter list in the syntax tree (`BracketedParameterListSyntax`), whose parent is always an indexer declaration, so for every indexer, whatever its body and wherever and however it is declared; the rule does not look at the indexer's container or modifiers. For example, the indexer may have an expression body or an accessor list, may be declared in a class, a struct, a record, an interface, or an extension block (`extension(string s) { int this[int a, int b] => a; }`), may be abstract or partial — both the declaring and the implementing part — and may be an explicit interface implementation (`int I.this[int a, int b]`). The blank lines of a joined gap go with the join, as in every gap the phase joins (FMT-BREAK-030). Every other parameter list — of a method, a constructor, an operator, a delegate, a local function, a record, a union, an anonymous method, or a lambda — is not joined by this requirement and keeps the layout of FMT-BREAK-012.
 
 Two conditions keep the list from being joined. A list that either of them holds is laid out as every other parameter list is, with one parameter per line (FMT-BREAK-011, FMT-BREAK-012, FMT-BREAK-013):
 
 - **A parameter that spans several lines.** Whether a parameter spans several lines is judged on the parameter as this phase leaves it: every line break inside it that a requirement of this phase joins does not count, and every line break the phase keeps inside it does. The joins that do not count are not only those of FMT-BREAK-015 and FMT-BREAK-016: they include, for example, a member-access link the phase joins (`byte b = byte⏎.MaxValue`, FMT-BREAK-019) and a line break behind a parameter's attribute lists, which stay on the parameter's line (`[A]⏎ushort a`, FMT-BREAK-027). The line breaks that count include, for example, those of a multi-line raw string, of a binary operator wrap the phase keeps (`short b = 1 +⏎2`, FMT-BREAK-017), and of a tuple type or an attribute list inside the parameter that the phase keeps over several lines. A list is therefore decided in one pass (FMT-PIPE-004): a list joined only on a second pass, after the first pass had joined its parameters, would not be stable. A multi-line raw string as a default value keeps the list on several lines; a line break between a parameter's type and its name (`uint⏎a`), which FMT-BREAK-015 joins, does not.
 - **A comment, a directive, or disabled text inside the list** — in the trivia of a token from the `[` through the `]`, other than the leading trivia of the `[` and the trailing trivia of the `]`. It keeps the whole list from being joined, wherever in the list it stands, also when it is a block comment on one line in a gap the join would not cross (`short a /* a */,⏎short b`). A comment in front of the `[`, such as `this /* c */ [`, is outside the list and does not keep it from being joined.
 
-Why: An indexer's signature is short and reads like the index it takes, which the formatter already always joins in an element access (FMT-BREAK-014); the maintainer decided that every indexer gets one line for its parameter list, whatever its body, while methods and the other parameter lists keep one parameter per line. RH5419 asks for an expression-bodied indexer on one line, its parameter list included; formatting now gives that layout for every list without a comment, a directive, or a parameter that spans lines. A parameter that spans lines cannot be put on one line with the others, and continuing the list on its last line would hide the parameters behind it (FMT-BREAK-013), the same boundary FMT-BREAK-014 draws for an index list. A join must not cross a comment, a directive, or disabled text (FMT-BREAK-001); refusing the whole list for one inside it is the cheap check FMT-BREAK-014 applies to an index list and RH5419-004 applies to the same brackets, so the formatter and RH5419's fix agree on which lists a comment, a directive, or disabled text keeps from being joined. They do not agree on a list that only a parameter spanning lines keeps on several lines: RH5419's fix joins it, the parameter included (RH5419-003). Such a list is rare: RH5035 reports a comment inside a parameter list.
+Why: An indexer's signature is short and reads like the index it takes, which the formatter already always joins in an element access (FMT-BREAK-014); the maintainer decided that every indexer gets one line for its parameter list, whatever its body, while methods and the other parameter lists keep one parameter per line. RH5419 asks for an expression-bodied indexer on one line, its parameter list included; formatting now gives that layout for every list without a comment, a directive, or a parameter that spans lines. A parameter that spans lines cannot be put on one line with the others, and continuing the list on its last line would hide the parameters behind it (FMT-BREAK-013), the same boundary FMT-BREAK-014 draws for an index list. A join must not cross a comment, a directive, or disabled text (FMT-BREAK-001); refusing the whole list for one inside it is the cheap check FMT-BREAK-014 applies to an index list and RH5419-004 applies to the same brackets, so the formatter and RH5419's fix agree on which lists a comment, a directive, or disabled text keeps from being joined. They do not agree on every list that a parameter spanning lines keeps on several lines: where the parameter spans lines only through line breaks in trivia, such as a binary operator wrap the formatter keeps, RH5419's fix joins the list, the parameter included (RH5419-003); where a token inside it spans lines, such as a multi-line raw string literal, the fix cannot put the indexer on one line and is withheld (RH5419-004). Such a list is rare: RH5035 reports a comment inside a parameter list.
 
 Example — wrapped parameter lists of expression-bodied indexers, of indexers with an accessor list, and of explicit interface implementations are joined, also across a blank line; the methods keep one parameter per line:
 
@@ -1545,6 +1440,111 @@ class C
     int this[uint a, uint b = 1] => 1;
 
     int this /* c */ [ulong a, ulong b] => 1;
+}
+```
+
+Example — a line break inside a parameter that the phase joins, such as a member-access link or the line break behind an attribute list, does not keep the list from being joined, in one pass, also where every parameter starts on the line of the `[`; a line break the phase keeps inside a parameter, such as a binary operator wrap, a tuple type, or an attribute list over several lines, keeps one parameter per line:
+
+```csharp
+using System;
+
+class A : Attribute;
+
+class B : Attribute;
+
+class C
+{
+    int this[byte a, byte b = byte
+                 .MaxValue] => 1;
+
+    int this[[A]
+             ushort a, ushort b] => 1;
+
+    int this[sbyte a, [A]
+                 [B]
+                 int b] => 1;
+
+    int this[decimal a, int b = 1, int c = int
+                 .MaxValue] => 1;
+
+    int this[short a, short b = 1 +
+                 2] => 1;
+
+    int this[long a, (int X,
+                      int Y) b] => 1;
+
+    int this[uint a, [A,
+                      B] uint b] => 1;
+}
+```
+
+```csharp
+using System;
+
+class A : Attribute;
+
+class B : Attribute;
+
+class C
+{
+    int this[byte a, byte b = byte.MaxValue] => 1;
+
+    int this[[A] ushort a, ushort b] => 1;
+
+    int this[sbyte a, [A, B] int b] => 1;
+
+    int this[decimal a, int b = 1, int c = int.MaxValue] => 1;
+
+    int this[short a,
+             short b = 1
+                       + 2] => 1;
+
+    int this[long a,
+             (int X,
+              int Y) b] => 1;
+
+    int this[uint a,
+             [A,
+              B] uint b] => 1;
+}
+```
+
+Example — the indexers of an extension block and both parts of a partial indexer are joined like any other (C# 15):
+
+```csharp
+static class E
+{
+    extension(string s)
+    {
+        public int this[int a,
+                        int b] => a;
+    }
+}
+
+partial class P
+{
+    public partial int this[int a,
+                            int b] { get; }
+
+    public partial int this[int a,
+                            int b] => a;
+}
+```
+
+```csharp
+static class E
+{
+    extension(string s)
+    {
+        public int this[int a, int b] => a;
+    }
+}
+
+partial class P
+{
+    public partial int this[int a, int b] { get; }
+
+    public partial int this[int a, int b] => a;
 }
 ```
 
