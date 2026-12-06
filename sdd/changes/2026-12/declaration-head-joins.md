@@ -23,7 +23,9 @@ A comment, a directive, or disabled text in one of these gaps keeps the line bre
 
 The horizontal-spacing phase writes one space between a member's type and what the member declares, as it already did for a variable's type and name (FMT-SPACE-021). This applies to the return type of a method, a local function, a delegate, and an operator, and to the type of a property, an indexer, and an event with an accessor list. It applies to the space a join leaves and to a declaration the author wrote on one line without the space.
 
-Every code fix that lays out its result through the formatter now produces the joined head wherever its result holds a declaration's head, because each such fix formats as the formatter does. This needs no change to any fix's requirement. The results shown under *Code-fix results* (RH3202, RH7101, RH3205, RH2001, RH5419, and RH5401) are examples, and the fixes named here are the ones measured, not a complete list. Besides the examples, RH3206, RH3208, RH3209, RH3210, RH5110, RH5113, and RH5417 were measured to keep the line break behind the type, or behind `implicit`, in their results before this change. RH5111's result does not change, because its target starts behind the gap. The RH5419 fix is now offered for an indexer whose only line break outside the parameter list stands between the type and `this` (RH5419-004).
+A code fix that lays out a declaration's head through the formatter now produces the joined head, because such a fix formats that code as the formatter does. This needs no change to any fix's requirement. The results shown under *Code-fix results* (RH7101, RH2001, RH5417, RH5419, and RH5401) are examples, and the fixes named here are the ones measured, not a complete list. Besides the examples, RH5110 was measured to keep the line break behind the type in its result before this change and to join it after. The RH5419 fix is now offered for an indexer whose only line break outside the parameter list stands between the type and `this` (RH5419-004).
+
+A code fix whose requirement keeps the code in front of what it changes as written (SHARED-FIX-006) does not join the head, because the head is not the code it changes. Its result is unchanged, and the formatter joins the head when the document is formatted. This holds for the expression-body conversions RH3202, RH3205, RH3206, and RH3208, which keep the member's signature as written (SHARED-BODY-003); for the get-only conversions RH3209 and RH3210, which keep the member's type and name as written (SHARED-GETONLY-005); for RH5113, which keeps the declaration's code in front of the semicolon as written (RH5113-003); and for RH5111, whose target starts behind the gap.
 
 ## Why
 
@@ -33,7 +35,7 @@ Once the type and the name are joined, a type that ends in `?`, `]`, `>`, `*`, o
 
 ## Visible output changes
 
-Every *before* below is the output of `main` at 5662d19, produced with `scripts/format.sh` or `scripts/apply-fix.sh`. Every *after* is derived from the requirements, because the change is not built yet.
+Every *before* below is the output of `main` at 5662d19, produced with `scripts/format.sh` or `scripts/apply-fix.sh`. Every *after* was derived from the requirements before the change was built; every code-fix result under *Code-fix results* was then measured with `scripts/apply-fix.sh` on the built change.
 
 ### The type and the name are joined
 
@@ -365,54 +367,7 @@ class C
 
 ### Code-fix results
 
-Every fix that formats a declaration through the formatter joins its head, as the formatter does. The results below are examples of that principle. *What* names the other fixes measured; any further fix whose formatted result holds a declaration's head changes in the same way.
-
-RH3202 · Expression-style methods should not be used:
-
-```csharp
-class C
-{
-    public int
-        Get() => 1;
-
-    public int?Find() => 1;
-}
-```
-
-Before:
-
-```csharp
-class C
-{
-    public int
-        Get()
-    {
-        return 1;
-    }
-
-    public int?Find()
-    {
-        return 1;
-    }
-}
-```
-
-After:
-
-```csharp
-class C
-{
-    public int Get()
-    {
-        return 1;
-    }
-
-    public int? Find()
-    {
-        return 1;
-    }
-}
-```
+Every fix that lays out a declaration's head through the formatter joins it, as the formatter does. The results below are examples of that principle. *What* names the other fixes measured; any further fix that lays out a declaration's head changes in the same way. A fix that keeps the head as written does not change, as the last example shows.
 
 RH7101 · the field split:
 
@@ -446,41 +401,6 @@ class C
 }
 ```
 
-RH3205 · Expression style operators should not be used:
-
-```csharp
-class C
-{
-    public static C
-        operator +(C a, C b) => a;
-}
-```
-
-Before:
-
-```csharp
-class C
-{
-    public static C
-        operator +(C a, C b)
-    {
-        return a;
-    }
-}
-```
-
-After:
-
-```csharp
-class C
-{
-    public static C operator +(C a, C b)
-    {
-        return a;
-    }
-}
-```
-
 RH2001 · Private auto-implemented properties should not be used:
 
 ```csharp
@@ -507,6 +427,41 @@ After:
 class C
 {
     private int _value;
+}
+```
+
+RH5417 · Function and accessor body braces must not share a line:
+
+```csharp
+class C
+{
+    public int
+        Get() { return 1; }
+}
+```
+
+Before:
+
+```csharp
+class C
+{
+    public int
+        Get()
+    {
+        return 1;
+    }
+}
+```
+
+After:
+
+```csharp
+class C
+{
+    public int Get()
+    {
+        return 1;
+    }
 }
 ```
 
@@ -551,6 +506,36 @@ After:
 class C
 {
     int P => 1;
+}
+```
+
+RH3202 · Expression-style methods should not be used. The fix keeps the signature as written (SHARED-BODY-003), so its result does not change; the formatter joins the head and spaces `int?` from `Find` when the document is formatted:
+
+```csharp
+class C
+{
+    public int
+        Get() => 1;
+
+    public int?Find() => 1;
+}
+```
+
+Before and after:
+
+```csharp
+class C
+{
+    public int
+        Get()
+    {
+        return 1;
+    }
+
+    public int?Find()
+    {
+        return 1;
+    }
 }
 ```
 
