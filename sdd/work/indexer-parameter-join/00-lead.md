@@ -27,4 +27,5 @@
 ## Worklist / next step
 
 - Claim pushed (f17ca95), prepare.sh green.
-- Next: spawn spec author (01).
+- 01-spec-author: shape question (Q1 which declarations join; Q2 a parameter that spans lines). Asked as the run's first batch; waiting for the maintainer.
+- Next: continue/spawn spec author with the answers for the full draft (change doc + spec diff).
