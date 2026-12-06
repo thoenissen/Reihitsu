@@ -1013,7 +1013,7 @@ Three other gaps in front of a declared name are outside this requirement:
 
 - `var` in front of a parenthesized designation (`var (x, y)`), in a deconstruction, a `foreach`, or a pattern: FMT-SPACE-024 decides it.
 - A name inside a parenthesized designation stands behind `(` or `,`: FMT-SPACE-004 and FMT-SPACE-008 decide it.
-- The designation of a `var` pattern (`o is var v`): no rule decides it, and two identifiers always keep a whitespace run between them, so FMT-SPACE-002 leaves exactly one space.
+- The designation of a `var` pattern (`o is var v`): the `var` of a `var` pattern is a keyword token, not a type. In front of an identifier written with `@` (`o is var@v`), FMT-SPACE-031 decides the gap; in front of an identifier written without `@`, the gap always holds whitespace, because the two words would otherwise read as one, and FMT-SPACE-002 leaves exactly one space.
 
 Example:
 
@@ -1842,15 +1842,15 @@ class C
 
 ### FMT-SPACE-031 — One space between a keyword and an identifier written with `@` behind it
 
-The formatter MUST put exactly one space between a keyword and the token directly behind it when that token is an identifier written with the verbatim prefix `@`. The pair is decided by the kinds of its two tokens in the syntax tree, not by a list of keywords: the left token is a keyword token — a reserved keyword, or a contextual keyword the parser gives its keyword kind, such as the `where` of a constraint clause, the `record` of a record declaration, or the `when` of a `case` guard — and the right token is an identifier token whose text starts with `@`, whatever name it holds and whatever construct the two tokens belong to. The conditions, each with both sides:
+The formatter MUST put exactly one space between a keyword and the token directly behind it when that token is an identifier written with the verbatim prefix `@`. The pair is decided by the kinds of its two tokens in the syntax tree, not by a list of keywords: the left token is a keyword token — a reserved keyword, or a contextual keyword the parser gives its keyword kind, such as the `where` of a constraint clause, the `record` of a record declaration, the `when` of a `case` guard, or the `var` of a `var` pattern — and the right token is an identifier token whose text starts with `@`, whatever name it holds and whatever construct the two tokens belong to. The conditions, each with both sides:
 
-- **A keyword token on the left.** `namespace@N`, `class@C`, `where@T`, `case@N.K.V`, `goto@L`, `when@b`, and `public@T` get the space. A word that reads as a contextual keyword but is an identifier token in the tree, such as `var`, `nameof`, or `dynamic`, is no keyword token and is not this rule's: `var@v` gets its space as a type in front of the name it declares (FMT-SPACE-021). Punctuation in front of a verbatim identifier is no keyword either and keeps what its own rule decides: `(@x)` and `<@T>` stay tight (FMT-SPACE-004, FMT-SPACE-005).
+- **A keyword token on the left.** `namespace@N`, `class@C`, `where@T`, `case@N.K.V`, `goto@L`, `when@b`, and `public@T` get the space, and so does the `var` of a `var` pattern, which the parser gives its keyword kind: `o is var@v`, `{ P: var@w }`, the arm `var@u => 1`, and `case var@t:` get the space. A word that reads as a contextual keyword but is an identifier token in the tree, such as `nameof`, `dynamic`, or the `var` of a declaration, is no keyword token and is not this rule's: the `var` of `var@z = 1;` is the type of the local it declares, and the space in front of the name is FMT-SPACE-021's. Punctuation in front of a verbatim identifier is no keyword either and keeps what its own rule decides: `(@x)` and `<@T>` stay tight (FMT-SPACE-004, FMT-SPACE-005).
 - **The identifier directly behind the keyword.** The identifier is the next token behind the keyword. A keyword followed by its own parenthesis is followed by the `(`, not by the identifier, and keeps its gap: `typeof(@T)`, `default(@T)`, and `checked(@x + 1)` stay as written. A comment between the keyword and the identifier is trivia, so the identifier is still the next token, and the space is written between the comment and the identifier, as for every rule (FMT-SPACE-013, FMT-SPACE-014).
 - **An identifier written with `@`.** An identifier written without `@` cannot stand directly behind a keyword without whitespace — the two would read as one word — so that gap always holds whitespace, which FMT-SPACE-002 makes one space; this rule does not decide it. A verbatim string literal such as `@"s"` is a literal token, not an identifier, and is not this rule's.
 - **Written on one line or joined.** The space is written for a gap the author wrote on one line (`where@T : class`) and for one the line-break phase joined (`where⏎@T : class`, FMT-BREAK-037) alike, as every spacing rule decides a joined gap (FMT-SPACE-002).
 - **An earlier rule first.** Where a rule earlier in FMT-SPACE-002's order decides the pair, it decides, and each such rule puts one space here too: `return @x` (FMT-SPACE-012), `await @t` (FMT-SPACE-024), and `select @x` (FMT-SPACE-030). No earlier rule puts no space between a keyword and an identifier: the rules that put none decide a parenthesis, a bracket, a generic angle bracket, a nullable `?`, a comma, a semicolon, a member-access symbol, a unary operator, or the colon of an attribute target or a name (FMT-SPACE-004 to FMT-SPACE-007, FMT-SPACE-016, FMT-SPACE-019), and the keyword rules only a semicolon, a parenthesis, or a bracket behind their keyword (FMT-SPACE-012, FMT-SPACE-028).
 
-Why: Written without the `@`, every keyword needs a space in front of the identifier behind it to stay two words, and the `@` form still reads as a keyword and a name, as `return @x` already does. The `@` lets the pair lex without the space, so a join leaves the gap empty (FMT-BREAK-031) and a gap written on one line kept what the author wrote. The maintainer chose to space every keyword in front of such an identifier rather than the `where` of a constraint clause alone, so that the output does not depend on which keyword it is.
+Why: Written without the `@`, every keyword needs a space in front of the identifier behind it to stay two words, and the `@` form still reads as a keyword and a name, as `return @x` already does. The `@` lets the pair lex without the space, so a join leaves the gap empty (FMT-BREAK-031) and a gap written on one line kept what the author wrote. The maintainer chose to space every keyword in front of such an identifier rather than the `where` of a constraint clause alone, so that the output does not depend on which keyword it is. The `var` of a `var` pattern is spaced like every other keyword, as the maintainer decided: a reader sees it as a keyword, and the `var` of a declaration already gets its space in front of the name it declares (FMT-SPACE-021).
 
 Example:
 
@@ -1922,6 +1922,65 @@ class C<@T>
     where @T : class
 {
     T _x;
+}
+```
+
+Example — the `var` of a `var` pattern gets the space, written on one line or joined, and the `var` of a declaration gets its space from FMT-SPACE-021:
+
+```csharp
+class @A
+{
+    public int P { get; set; }
+}
+
+class C
+{
+    void M(object o)
+    {
+        var@z = 1;
+        var c = o is var@v;
+        var d = o is @A { P: var@w };
+        var e = o switch
+                {
+                    var@u => 1
+                };
+        var f = o is var
+            @j;
+
+        switch (o)
+        {
+            case var@t:
+                break;
+        }
+    }
+}
+```
+
+```csharp
+class @A
+{
+    public int P { get; set; }
+}
+
+class C
+{
+    void M(object o)
+    {
+        var @z = 1;
+        var c = o is var @v;
+        var d = o is @A { P: var @w };
+        var e = o switch
+                {
+                    var @u => 1
+                };
+        var f = o is var @j;
+
+        switch (o)
+        {
+            case var @t:
+                break;
+        }
+    }
 }
 ```
 

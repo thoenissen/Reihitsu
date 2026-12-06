@@ -2,15 +2,15 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | FMT-SPACE-002, FMT-SPACE-031, FMT-SPACE-032 |
+| Affected requirements | FMT-SPACE-002, FMT-SPACE-021, FMT-SPACE-031, FMT-SPACE-032 |
 
 ## What
 
 The horizontal-spacing phase gains two spacing rules:
 
-- **FMT-SPACE-031** — a keyword directly followed by an identifier written with the verbatim prefix `@` gets exactly one space between the two: `where@T` becomes `where @T`, `class@C` becomes `class @C`, `namespace@N`, `case@N.K.V`, and `goto@L` likewise. The rule is stated by token kinds, not as a list of keywords: the left token is a keyword token, reserved or contextual, and the right token is an identifier token whose text starts with `@`. A keyword followed by its own parenthesis — `typeof(@T)`, `nameof(@x)`, `checked(@x + 1)`, `default(@T)` — is not followed by the identifier and keeps its gap.
+- **FMT-SPACE-031** — a keyword directly followed by an identifier written with the verbatim prefix `@` gets exactly one space between the two: `where@T` becomes `where @T`, `class@C` becomes `class @C`, `namespace@N`, `case@N.K.V`, `goto@L`, and the `var` of a `var` pattern (`o is var@v`, `case var@t:`) likewise. The rule is stated by token kinds, not as a list of keywords: the left token is a keyword token, reserved or contextual, and the right token is an identifier token whose text starts with `@`. A keyword followed by its own parenthesis — `typeof(@T)`, `nameof(@x)`, `checked(@x + 1)`, `default(@T)` — is not followed by the identifier and keeps its gap.
 - **FMT-SPACE-032** — the `checked` keyword of an operator or a conversion operator declaration gets exactly one space behind it, whatever token follows: `operator checked+` becomes `operator checked +`, `checked-`, `checked+=`, and a conversion's tuple type `checked(int, int)` likewise. A `checked` expression or statement is no operator head and keeps its gap.
 
 Both rules hold for a gap written on one line and for one the line-break phase joins (FMT-BREAK-037 joins `where⏎@T`, FMT-BREAK-057 joins `checked⏎+`), as every spacing rule does (FMT-SPACE-002). FMT-SPACE-002's rule order gains both rules at its end.
@@ -110,6 +110,97 @@ class C<@T>
     where @T : class
 {
     T _x;
+}
+```
+
+### Formatter — the `var` of a `var` pattern in front of a verbatim identifier (FMT-SPACE-031)
+
+```csharp
+class @A
+{
+    public int P { get; set; }
+}
+
+class C
+{
+    void M(object o)
+    {
+        var@z = 1;
+        var c = o is var@v;
+        var d = o is @A { P: var@w };
+        var e = o switch
+                {
+                    var@u => 1
+                };
+        var f = o is var
+            @j;
+
+        switch (o)
+        {
+            case var@t:
+                break;
+        }
+    }
+}
+```
+
+Before: the declaration `var@z = 1;` already becomes `var @z = 1;` (FMT-SPACE-021); every `var` pattern stays tight, and the joined one becomes tight:
+
+```csharp
+class @A
+{
+    public int P { get; set; }
+}
+
+class C
+{
+    void M(object o)
+    {
+        var @z = 1;
+        var c = o is var@v;
+        var d = o is @A { P: var@w };
+        var e = o switch
+                {
+                    var@u => 1
+                };
+        var f = o is var@j;
+
+        switch (o)
+        {
+            case var@t:
+                break;
+        }
+    }
+}
+```
+
+After:
+
+```csharp
+class @A
+{
+    public int P { get; set; }
+}
+
+class C
+{
+    void M(object o)
+    {
+        var @z = 1;
+        var c = o is var @v;
+        var d = o is @A { P: var @w };
+        var e = o switch
+                {
+                    var @u => 1
+                };
+        var f = o is var @j;
+
+        switch (o)
+        {
+            case var @t:
+                break;
+        }
+    }
 }
 ```
 
@@ -287,12 +378,17 @@ The maintainer chose option A of the second question of the run: one space behin
 
 ### Rule scope stated by token kind
 
-FMT-SPACE-031 is stated by the kinds of the two tokens in the syntax tree — a keyword token, reserved or contextual, and an identifier token written with `@` — not as a list of keywords, so a keyword no list names is covered too. An identifier token is no keyword token even where it reads as one, such as `var` or `nameof`; for `var@v`, the type and the name it declares already get their space (FMT-SPACE-021). An identifier without `@` cannot follow a keyword without whitespace, so its gap already holds a space, which FMT-SPACE-002 collapses to one; the rule does not have to name it.
+FMT-SPACE-031 is stated by the kinds of the two tokens in the syntax tree — a keyword token, reserved or contextual, and an identifier token written with `@` — not as a list of keywords, so a keyword no list names is covered too. An identifier token is no keyword token even where it reads as one, such as `nameof`, `dynamic`, or the `var` of a declaration, whose space in front of the name it declares is FMT-SPACE-021's (`var @z = 1;`). The `var` of a `var` pattern, by contrast, is a keyword token in the tree (`SyntaxKind.VarKeyword`, verified by parsing `o is var@v`, `{ P: var@w }`, `var@u => 1`, and `case var@t:`), so the token-kind statement covers it. An identifier without `@` cannot follow a keyword without whitespace, so its gap already holds a space, which FMT-SPACE-002 collapses to one; the rule does not have to name it.
+
+### The `var` of a `var` pattern is spaced
+
+The maintainer chose option A of the run's question about the `var` of a `var` pattern: `o is var@v`, `{ P: var@w }`, `var@u => 1`, and `case var@t:` get one space, like every other keyword, as the declaration `var @z = 1;` already does. This also corrects FMT-SPACE-021, whose list of gaps outside it said that the designation of a `var` pattern always keeps a whitespace run; `var@v` keeps none.
 
 ## Alternatives considered
 
 - **Only the `where` of a constraint clause** — rejected by the maintainer: `class@C`, `namespace@N`, `case@N.K.V`, and `goto@L` would keep their empty gaps beside a spaced `where @T`.
 - **Leave `where@T` as written** — rejected by the maintainer.
+- **Leave the `var` of a `var` pattern tight** (`o is var@v`), reading `var` as an identifier — rejected by the maintainer: `var` would be the one keyword left glued to a verbatim identifier, beside a spaced `var @z = 1;`.
 - **Space `checked` only in front of an operator token** — rejected by the maintainer: `checked(int, int)` of a conversion would keep reading like a `checked` expression.
 - **Leave `checked+` as written** — rejected by the maintainer.
 - **Have the line-break joins write the space** — rejected: the spaces of a joined gap are FMT-SPACE's (FMT-BREAK-031), and a join that spaced would leave the same pair written on one line tight.
