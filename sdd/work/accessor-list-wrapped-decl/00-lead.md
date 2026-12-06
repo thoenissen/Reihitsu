@@ -23,11 +23,12 @@
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 1 | Start | GitHub MCP server is not available in this session; how to read and write GitHub? | Use `gh api` (REST) read-only for issue reads by roles; the lead uses `gh api` for the PR | The session's environment offers only `gh api`; no MCP tools exist | Tooling only | – |
+| 3 | Spec author | Ask the issue's two questions as one? | Yes, one shape question (property behind a comment; declarations that stay wrapped) | One decision; separate answers could contradict | Internal question layout | 6865b2c |
 | 2 | Start | Is thoenissen/Reihitsu#1442 part of the run? | No: the prompt names only #1830. Where #1442 item 15's inputs coincide with #1830's case (an accessor list behind a declaration the phase cannot join), they are neighbours of the run's question; the PR may link #1442 with `Refs` | `lead.md` §1 and `several-issues.md`: only the prompt selects issues | Scope only | – |
 
 ## Follow-up candidates
 
-(none yet)
+- If B is chosen: RH5408 does not report a multi-line auto-accessor list behind a wrapped property signature that the formatter would collapse (rule gap per P11) — 01-spec-author.
 
 ## Audited SHA
 
@@ -35,4 +36,5 @@
 
 ## Worklist / next step
 
-- Next: spawn spec author (01).
+- 01-spec-author: shape question (1 question, options A/B/C, recommended B). Asked to maintainer as batch 1; waiting.
+- Next: continue spec author with the answer for the full draft.
