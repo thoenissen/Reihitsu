@@ -54,4 +54,5 @@
 - Batch 2 answered (see Maintainer answers).
 - 05-spec-author: change doc Accepted (3f5af75). Follow-up candidate for the shape declaration detailed in 05-spec-author.
 - 06-test-implementer: 33 new/updated tests, 28 fail on 313f14a as expected (f385a53).
-- Next: implementer (07).
+- 07-implementer: tests pass (8d5114f), one file changed (AccessorListLayout.Apply).
+- Next: cleaner (08).
