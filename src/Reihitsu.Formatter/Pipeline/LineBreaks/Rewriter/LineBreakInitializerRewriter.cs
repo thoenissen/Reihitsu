@@ -82,23 +82,6 @@ internal sealed class LineBreakInitializerRewriter : CSharpSyntaxRewriter
     }
 
     /// <summary>
-    /// Determines whether a node is one of the constructs this rewriter judges on the lines it is written on (FMT-BREAK-022): a
-    /// collection expression, a list pattern, a property or positional pattern clause, a parenthesized pattern, or a complex
-    /// element initializer
-    /// </summary>
-    /// <param name="node">The node</param>
-    /// <returns><see langword="true"/> if the node is such a construct; otherwise, <see langword="false"/></returns>
-    internal static bool IsJudgedAsWritten(SyntaxNode node)
-    {
-        return node is CollectionExpressionSyntax
-                    or ListPatternSyntax
-                    or PropertyPatternClauseSyntax
-                    or PositionalPatternClauseSyntax
-                    or ParenthesizedPatternSyntax
-               || node.IsKind(SyntaxKind.ComplexElementInitializerExpression);
-    }
-
-    /// <summary>
     /// Determines whether an initializer stands on the right of an assignment, so that its opening brace stays on the
     /// assignment's line, where the assignment's line-break rules put it (FMT-BREAK-016). Inside the tree this holds for
     /// every kind of initializer, whatever it holds — elements, members, entries through an index, or nothing. The
