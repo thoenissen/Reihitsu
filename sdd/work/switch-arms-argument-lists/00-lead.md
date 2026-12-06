@@ -28,6 +28,8 @@ First batch (questions 1–4 of 01-spec-author.md), answered "as recommended": 1
 |---|---|---|---|---|---|---|
 | 1 | spec author | Does "argument list" in question 1 cover every parenthesized argument list (calls, object creations, constructor initializers, primary-constructor base arguments, collection-expression `with(…)`)? | Yes, one requirement for the node kind | One syntax kind, already treated alike by FMT-BREAK-012; listing kinds one by one would miss the next | The maintainer's answer to question 1 decides the output; the scope is the same node kind the existing comma requirement covers | — |
 | 2 | spec author | Treat the agent-written decision record on #918 (Q4, Q6) as maintainer answers? | No; ask questions 1 and 3 too | `sdd/policy.md` *Issue intake*: an agent-footer comment is agent text | Asking decides it | — |
+| 3 | spec author | Write the comma placement between switch arms as a new requirement, or extend FMT-BREAK-038? | Extend FMT-BREAK-038 | Same decision as the other comma lists | Answer 4A decides the output | 50b1d52 |
+| 4 | spec author | Specify whether a collection expression or conditional holding a nested `)`-wrapped argument counts as wrapped? | Leave unspecified; no test locks it | Rare shape; not in the issue | No output decided; tests do not lock it | 50b1d52 |
 
 ## Follow-up candidates
 
