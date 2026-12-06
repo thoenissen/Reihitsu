@@ -53,7 +53,8 @@
 - Done: spec author 03 (43438fdd): both spec written; lane check confirmed.
 - No output question open before the test implementer.
 - Done: test implementer 04 (0d899c17): 7 tests in `LineBreakRequirementTests.cs`, all green; no new follow-ups.
-- Next: cleaner (05).
+- Done: cleaner 05 (e0fcf22c): clean, Release build 0 warnings.
+- Next: spec checker (06).
 
 ## Follow-up candidates (from 02-skeptic)
 
