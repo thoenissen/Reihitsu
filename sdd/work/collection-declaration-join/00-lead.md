@@ -22,6 +22,9 @@
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 1 | Start | Include #2127 as the triage comment proposes? | No; run #2128 alone | The prompt sets the batch; #2127 is closed | Not a visible output | — |
+| 2 | Skeptic | Widen the issue's "Done when" from collection expressions and list patterns to every FMT-BREAK-022 construct (property, positional, parenthesized pattern, complex element initializer) and every FMT-BREAK-056 declaration shape, plus the RH5305 fix result | Yes, take the whole class (01-skeptic.md) | One mechanism; repairing two cells leaves the rest for the next audit | FMT-BREAK-022 and FMT-BREAK-056 (unchanged) demand every cell's output | — |
+| 3 | Skeptic | `DeclarationTypeNameJoinTests.DeclarationPatternsInsideOtherPatternsJoinTheirDesignation` asserts one-line output for `var a`, `var b`, `var d` | The test is wrong; the test implementer updates those cases (`var c` stays) | Contradicts FMT-BREAK-022/056 | The unchanged requirements decide the output | — |
+| 4 | Skeptic | Follow-up for `/** */` comment in a declaration-expression gap moving to its own line with a blank line | Drop, no follow-up | A doc comment inside an expression is a rare input class (`sdd/policy.md`, *Code-fix coverage*); the code stays intact | No output changes in this run | — |
 
 ## Follow-up candidates
 
@@ -29,5 +32,5 @@
 
 ## State
 
-- Last step finished: claim, prepare.
-- Next: skeptic (`01-skeptic.md`).
+- Last step finished: skeptic (`01-skeptic.md`, proceed, no output questions, no architecture findings).
+- Next: test implementer (`02-test-implementer.md`).
