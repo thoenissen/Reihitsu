@@ -39,7 +39,7 @@ namespace Reihitsu.Formatter.Pipeline.LineBreaks.Rewriter;
 /// every other rewriter of the phase, so the constructs around a joined head — a pattern that holds a declaration pattern, a
 /// property's accessor list — are laid out as when the head is written on one line. The second run joins every other gap; it
 /// runs after the initializer rewriter, so a collection expression or an initializer that was written over several lines is
-/// decided as written, and before the list, binary-operator, chain, and conditional rewriters, so they decide on the joined
+/// decided as written, and before the list, binary-operator, and chain rewriters and the conditional rewriter's second run, so they decide on the joined
 /// lines. No gap it joins holds a comment, a directive, or disabled text, except the gap in front of a statement's <c>;</c>
 /// and the gaps of a declaration's head: the precheck refuses an input that holds one in the other gaps (FMT-UNSUP-011,
 /// FMT-UNSUP-017); in front of a statement's <c>;</c> it refuses only a comment, and in the gaps of a declaration's head
