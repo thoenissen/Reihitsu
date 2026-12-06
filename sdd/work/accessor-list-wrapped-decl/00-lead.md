@@ -51,4 +51,5 @@
 - Batch 2 asked: RH5111 fix result. Spec-author amendment (04) runs meanwhile (fresh agent: first one is large).
 - 04-spec-author: amendment done (8a0b3ff), Draft kept.
 - Batch 2 answered (see Maintainer answers).
-- Next: spec author status follow-up (05: Accepted + Decisions), then test implementer (06).
+- 05-spec-author: change doc Accepted (3f5af75). Follow-up candidate for the shape declaration detailed in 05-spec-author.
+- Next: test implementer (06).
