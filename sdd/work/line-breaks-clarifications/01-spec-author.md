@@ -1,6 +1,6 @@
 Role: spec author
-Commit: 3b52b7d4
-Verdict: #1291: spec written; #2099: shape question
+Commit: 3b52b7d4 (#1291), 335010b1 (#2099)
+Verdict: #1291: spec written; #2099: spec written
 
 ## thoenissen/Reihitsu#1291
 
@@ -45,15 +45,29 @@ _None._
 
 ## thoenissen/Reihitsu#2099
 
-Only the shape question below is written. No spec text is drafted for this issue yet.
+The spec draft is written on the maintainer's answer to Q1, reading A, recorded in `00-lead.md` under `Maintainer answers`. It is stated once in FMT-BREAK-022 for every construct FMT-BREAK-022 decides and every join of this phase inside one. Q1 is kept below as asked.
 
 ### Changed requirements
 
-None yet. The draft waits for the answer below.
+- FMT-BREAK-022 — Wrapped collection expressions and patterns get one element per line — clarified. It writes down existing behavior and adds no ID.
+  - A new normative paragraph says that whether a construct spans several lines is judged on the line breaks the author wrote inside it, so a line break that another requirement of this phase removes still counts. It names the verified joins: FMT-BREAK-041's gaps (lambda `=>`, `not`, `is`, cast, `new`, modifier), FMT-BREAK-017's combinator, and FMT-BREAK-039.
+  - It gives the other side in one sentence: an FMT-BREAK-012 list, an array initializer (FMT-BREAK-046), and a conditional expression (FMT-BREAK-018) are judged on the lines the joins leave.
+  - The `Why:` gains the maintainer's decision and the second-pass stability argument (FMT-PIPE-004, already under `Uses`).
+  - A new example covers `[x⏎=> x]`, `[x => x]`, `o is [not⏎null]`, and `N(x⏎=> x, 1)`.
+- FMT-BREAK-041 — clarified. Its closing sentence now names what it applies to: "the construct the gap stands in — the statement, expression, pattern, or declaration whose two tokens the gap separates". A new sentence says that an enclosing construct laid out by whether it spans several lines counts the removed line break as FMT-BREAK-039 states:
+  - an FMT-BREAK-022 construct still counts it (`[x⏎=> x]` becomes `[⏎x => x⏎]`);
+  - an FMT-BREAK-012 list and a conditional expression are judged as the line they become (`N(x⏎=> x, 1)` becomes `N(x => x, 1)`).
+
+  This is the wording FMT-BREAK-039, FMT-BREAK-040, and FMT-BREAK-053 already use for their own joins.
+
+The issue's proposed "after" (`col =⏎[` with the `[` on a line of its own) was not used, because it is not today's output: the `[` stays on the `=` line. No ID, `Uses` row, or code owner changed. No rule page changed.
 
 ### Examples for the tests
 
-None yet. The covering row the issue names is `ArrowJoinsTheParameterListInEveryForm`, DataRow "Element of a collection expression", in `tests/Reihitsu.Formatter.Test/Regression/LineBreaks/LambdaArrowJoinTests.cs`. Its method already carries `[Requirement("FMT-BREAK-041")]`, so "the covering test carries the tag" already holds for FMT-BREAK-041.
+- FMT-BREAK-022: the new example, "a collection expression and a list pattern written over several lines only at a gap this phase joins". Its parts are the lambda-arrow case, the one-line collection that stays, the list pattern behind `not`, and the contrasting argument list.
+- FMT-BREAK-041: the new sentence about the enclosing construct, with the same `[x⏎=> x]` and `N(x⏎=> x, 1)` pair.
+- The covering row the issue names is `ArrowJoinsTheParameterListInEveryForm`, DataRow "Element of a collection expression", in `tests/Reihitsu.Formatter.Test/Regression/LineBreaks/LambdaArrowJoinTests.cs`. It already carries `[Requirement("FMT-BREAK-041")]` on its method, and it now also verifies the FMT-BREAK-022 qualifier.
+- The "Conditional branch" row of `ArrowJoinsTheParameterListInEveryEnclosingConstruct` in the same file already pins the conditional-expression side: `b ? x⏎=> x : x => -x` becomes one line.
 
 ### Examples checked
 
@@ -72,6 +86,8 @@ Every command below ran `scripts/format.sh` on a fixture of the input, inside `v
   - `o is [1 or⏎2]` (the combinator join of FMT-BREAK-017)
 
   All compile (`scripts/compile-fixture.sh`).
+- FMT-BREAK-022's new example: `scripts/format.sh` run twice on a copy of the input matches the output block both times, apart from the final newline the cleanup phase removes. `scripts/compile-fixture.sh` compiles both blocks.
+- The claims of FMT-BREAK-041's new sentence: `[x⏎=> x]` and `N(x⏎=> x, 1)` are part of the same example, and the "Conditional branch" test row pins the conditional-expression side.
 
 ### Output questions
 
@@ -135,17 +151,39 @@ class C
 
 - Recommendation: A. It is today's output, an existing test pins it, and it is stable on the second pass. FMT-BREAK-022's "written on one line" wording already leans that way. The issue only asks to write it down. B would be a formatter behavior change that no issue of this run asks for.
 
-**Shape, within A (internal):** I recommend stating it once in FMT-BREAK-022 as a principle, for every construct it names and every join of this phase inside one, rather than only for a lambda in a collection expression. FMT-BREAK-041's closing sentence would then name the joined gap's own construct and refer to FMT-BREAK-022. The alternative is a sentence in FMT-BREAK-041 only, as the issue proposes. It would miss the same behavior behind `not`, `or`, casts, and `new`.
+Answered: **A** (maintainer, batch 1; recorded in `00-lead.md`).
 
 ### Internal choices
 
-- If the answer is A, the covering row already carries FMT-BREAK-041. Whether the collection-expression row also gets FMT-BREAK-022 is the test implementer's decision, for example by moving that row into a method of its own. Tagging the whole DataRow method with FMT-BREAK-022 would over-tag its other rows.
-- If the answer is A, the change is spec text plus possibly a requirement tag, so the tests lane holds. If no tag changes, the diff is docs-only. That is the lead's call.
+- The principle is stated once in FMT-BREAK-022, as the maintainer's answer asks, and FMT-BREAK-041 refers to it with the wording FMT-BREAK-039, FMT-BREAK-040, and FMT-BREAK-053 already use. No new requirement ID was added. The alternative was a sentence in FMT-BREAK-041 only, which would miss `or` (FMT-BREAK-017) and FMT-BREAK-039.
+- The principle sentence says "every join of this phase inside one of them". The joins it names are verified by running them. The general claim rests on code order: in `LineBreakPhase`, `LineBreakInitializerRewriter`, which lays out these constructs, runs before every rewriter that joins a gap except `LineBreakBlockRewriter` and the declaration-head `ContinuationJoinRewriter`. Those two only act inside a block, and a block makes the construct span several lines anyway. Also verified: `[static⏎x => x]`, `[(int⏎x) => x]`, `[delegate⏎(int x) { … }]`, `[o is⏎null]`, `[-⏎x]`, and `[N(⏎1)]` all keep one element per line.
+- Tagging is the test implementer's call. The collection row now verifies FMT-BREAK-022's qualifier, but tagging the whole DataRow method with FMT-BREAK-022 would over-tag its other rows, so one option is to move that row, or a test from the new example, into a method of its own tagged FMT-BREAK-022 and FMT-BREAK-041. If no tag changes, the diff is docs-only; the lane is the lead's call.
 
 ### Follow-up candidates
 
-_None._
+- **Output question, outside this run's issues.** FMT-BREAK-022 says a collection expression "written on one line MUST stay on one line". Yet `Func<int>[] f = [() => { return 1; }];` becomes one element per line, because the lambda's block gets its braces and statements on lines of their own first (FMT-BREAK-002, FMT-BREAK-006). Real output (`scripts/format.sh`, compiles):
+
+```csharp
+        Func<int>[] f = [
+                            () =>
+                            {
+                                return 1;
+                            }
+                        ];
+```
+
+  The two requirements conflict for this input. Reading A keeps today's output and adds an exception to FMT-BREAK-022 for a line break this phase inserts inside an element. Reading B keeps the collection on one line around a multi-line block:
+
+```csharp
+        Func<int>[] f = [() =>
+                         {
+                             return 1;
+                         }];
+```
+
+  Recommendation: A (today's output, consistent with the rest of FMT-BREAK-022). This draft states only the removed-line-break side and does not decide this case.
+- RH5308-001's one-line nested conditional: see the #1291 section.
 
 ## Whole run
 
-No architecture test run was needed: no requirement ID, `Uses` row, or code owner was added or removed. Changed file: `sdd/specs/formatter/line-breaks.md` (FMT-BREAK-018 and FMT-BREAK-021 only).
+`scripts/test.sh --project architecture`: Passed 282, Failed 0, after both drafts. No requirement ID, `Uses` row, or code owner was added or removed. Changed file: `sdd/specs/formatter/line-breaks.md` (FMT-BREAK-018, FMT-BREAK-021, FMT-BREAK-022, FMT-BREAK-041).
