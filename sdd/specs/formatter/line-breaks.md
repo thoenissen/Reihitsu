@@ -5,7 +5,7 @@
 | ID prefix | FMT-BREAK |
 | Status | Active |
 | Code owners | `LineBreakPhase`, `LineBreakBlockRewriter`, `LineBreakInitializerRewriter`, `LineBreakContainedBlockRewriter`, `LineBreakAssignmentRewriter`, `DeclarationSemicolonLineBreakRewriter`, `ListElementInteriorJoinRewriter`, `ListElementInteriorUtilities`, `AttachedPartLineStartRewriter`, `AttachedPartGapUtilities`, `ContinuationJoinRewriter`, `JoinedGap`, `JoinedGapUtilities`, `PatternLineStartUtilities`, `LineBreakListRewriter`, `PropertyLayoutLineBreakRewriter`, `GenericConstraintLineBreakRewriter`, `DeclarationBraceLineBreakRewriter`, `MemberLineStartRewriter`, `AttributeTargetFormattingRewriter`, `AttributeTargetFormattingShared`, `BinaryOperatorLineBreakRewriter`, `ChainLineBreakRewriter`, `TernaryLineBreakRewriter`, `SwitchCaseWhenLineBreakRewriter`, `BracePlacer`, `TokenGapNormalizer`, `AccessorListLayout`, `LineBreakDetection`, `LineBreakTriviaUtilities` |
-| Uses | FMT-BLANK-001, FMT-BLANK-002, FMT-BLANK-003, FMT-BLANK-004, FMT-BLANK-005, FMT-BLANK-012, FMT-BLANK-018, FMT-CLEAN-001, FMT-CLEAN-010, FMT-DOC-001, FMT-INDENT-003, FMT-INDENT-012, FMT-INDENT-016, FMT-INDENT-019, FMT-INDENT-020, FMT-INDENT-022, FMT-INDENT-023, FMT-INDENT-026, FMT-INDENT-028, FMT-INDENT-032, FMT-INDENT-034, FMT-INDENT-035, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-003, FMT-PIPE-004, FMT-PIPE-008, FMT-PIPE-010, FMT-PIPE-014, FMT-PIPE-021, FMT-PIPE-024, FMT-PIPE-025, FMT-PIPE-026, FMT-PIPE-034, FMT-SPACE-001, FMT-SPACE-002, FMT-SPACE-003, FMT-SPACE-008, FMT-SPACE-009, FMT-SPACE-017, FMT-SPACE-021, FMT-SPACE-022, FMT-SPACE-024, FMT-SPACE-026, FMT-SPACE-029, FMT-SPACE-030, FMT-SPACE-031, FMT-STRUCT-001, FMT-STRUCT-009, FMT-STRUCT-014, FMT-STRUCT-017, FMT-STRUCT-021, FMT-STRUCT-026, FMT-STRUCT-028, FMT-STRUCT-029, FMT-SWITCH-003, FMT-SWITCH-017, FMT-UNSUP-004, FMT-UNSUP-008, FMT-UNSUP-009, FMT-UNSUP-010, FMT-UNSUP-011, FMT-UNSUP-012, FMT-UNSUP-013, FMT-UNSUP-014, FMT-UNSUP-015, FMT-UNSUP-016, FMT-UNSUP-017, FMT-UNSUP-020, FMT-UNSUP-021, FMT-UNSUP-022, RH5308-001, RH5419-004, SHARED-ATTR-014, SHARED-ATTR-018, SHARED-BLANK-008, SHARED-CHAIN-001, SHARED-CHAIN-002, SHARED-CHAIN-003, SHARED-CHAIN-004, SHARED-CHAIN-005, SHARED-CHAIN-006, SHARED-COMMENT-012, SHARED-STMT-001 |
+| Uses | FMT-BLANK-001, FMT-BLANK-002, FMT-BLANK-003, FMT-BLANK-004, FMT-BLANK-005, FMT-BLANK-012, FMT-BLANK-018, FMT-CLEAN-001, FMT-CLEAN-010, FMT-DOC-001, FMT-INDENT-003, FMT-INDENT-012, FMT-INDENT-016, FMT-INDENT-019, FMT-INDENT-020, FMT-INDENT-022, FMT-INDENT-023, FMT-INDENT-026, FMT-INDENT-028, FMT-INDENT-032, FMT-INDENT-034, FMT-INDENT-035, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-003, FMT-PIPE-004, FMT-PIPE-008, FMT-PIPE-010, FMT-PIPE-014, FMT-PIPE-021, FMT-PIPE-024, FMT-PIPE-025, FMT-PIPE-026, FMT-PIPE-034, FMT-SPACE-001, FMT-SPACE-002, FMT-SPACE-003, FMT-SPACE-008, FMT-SPACE-009, FMT-SPACE-017, FMT-SPACE-021, FMT-SPACE-022, FMT-SPACE-024, FMT-SPACE-026, FMT-SPACE-029, FMT-SPACE-030, FMT-SPACE-031, FMT-STRUCT-001, FMT-STRUCT-009, FMT-STRUCT-014, FMT-STRUCT-017, FMT-STRUCT-021, FMT-STRUCT-026, FMT-STRUCT-028, FMT-STRUCT-029, FMT-SWITCH-003, FMT-SWITCH-017, FMT-UNSUP-004, FMT-UNSUP-008, FMT-UNSUP-009, FMT-UNSUP-010, FMT-UNSUP-011, FMT-UNSUP-012, FMT-UNSUP-013, FMT-UNSUP-014, FMT-UNSUP-015, FMT-UNSUP-016, FMT-UNSUP-017, FMT-UNSUP-020, FMT-UNSUP-021, FMT-UNSUP-022, RH5308-001, RH5419-003, RH5419-004, SHARED-ATTR-014, SHARED-ATTR-018, SHARED-BLANK-008, SHARED-CHAIN-001, SHARED-CHAIN-002, SHARED-CHAIN-003, SHARED-CHAIN-004, SHARED-CHAIN-005, SHARED-CHAIN-006, SHARED-COMMENT-012, SHARED-STMT-001 |
 
 This spec covers `LineBreakPhase`, the phase of the pipeline that decides where lines break (its position in the phase order is FMT-PIPE-001): brace placement, one statement and one member per line, the layout of argument, parameter, attribute, and type-argument lists, initializers and patterns, assignments, operators, conditionals, chains, generic constraints, attribute lists, accessor lists, the lines that switch sections, their labels, and their first statements start, and `case … when` guards. The phase adds and removes line breaks and keeps the blank lines it finds (FMT-BREAK-030), and it changes tokens only where it shapes an accessor's attribute lists (FMT-BREAK-032). The columns the resulting lines start in are decided later by FMT-INDENT, and the spaces between tokens on a line by FMT-SPACE.
 
@@ -1157,6 +1157,111 @@ class C
 }
 ```
 
+Example — a line break inside a parameter that the phase joins, such as a member-access link or the line break behind an attribute list, does not keep the list from being joined, in one pass; a line break the phase keeps inside a parameter, such as a binary operator wrap, a tuple type, or an attribute list over several lines, keeps one parameter per line:
+
+```csharp
+using System;
+
+class A : Attribute;
+
+class B : Attribute;
+
+class C
+{
+    int this[byte a, byte b = byte
+                 .MaxValue] => 1;
+
+    int this[[A]
+             ushort a, ushort b] => 1;
+
+    int this[sbyte a, [A]
+                 [B]
+                 int b] => 1;
+
+    int this[decimal a, int b = 1, int c = int
+                 .MaxValue] => 1;
+
+    int this[short a, short b = 1 +
+                 2] => 1;
+
+    int this[long a, (int X,
+                      int Y) b] => 1;
+
+    int this[uint a, [A,
+                      B] uint b] => 1;
+}
+```
+
+```csharp
+using System;
+
+class A : Attribute;
+
+class B : Attribute;
+
+class C
+{
+    int this[byte a, byte b = byte.MaxValue] => 1;
+
+    int this[[A] ushort a, ushort b] => 1;
+
+    int this[sbyte a, [A, B] int b] => 1;
+
+    int this[decimal a, int b = 1, int c = int.MaxValue] => 1;
+
+    int this[short a,
+             short b = 1
+                       + 2] => 1;
+
+    int this[long a,
+             (int X,
+              int Y) b] => 1;
+
+    int this[uint a,
+             [A,
+              B] uint b] => 1;
+}
+```
+
+Example — the indexers of an extension block and both parts of a partial indexer are joined like any other (C# 15):
+
+```csharp
+static class E
+{
+    extension(string s)
+    {
+        public int this[int a,
+                        int b] => a;
+    }
+}
+
+partial class P
+{
+    public partial int this[int a,
+                            int b] { get; }
+
+    public partial int this[int a,
+                            int b] => a;
+}
+```
+
+```csharp
+static class E
+{
+    extension(string s)
+    {
+        public int this[int a, int b] => a;
+    }
+}
+
+partial class P
+{
+    public partial int this[int a, int b] { get; }
+
+    public partial int this[int a, int b] => a;
+}
+```
+
 ### FMT-BREAK-013 — A multi-line element splits its list
 
 When an element of an argument, parameter, or attribute argument list spans several lines — a nested wrapped list, a lambda with a block body, an initializer — the list MUST put every element on its own line, as if it were wrapped. This holds for the bracketed parameter list of an indexer as for any other parameter list (FMT-BREAK-011): a parameter that spans several lines keeps FMT-BREAK-058 from joining the list.
@@ -1272,14 +1377,14 @@ class C
 
 ### FMT-BREAK-058 — An indexer's parameter list is joined onto one line
 
-The bracketed parameter list of an indexer that is multi-line as FMT-BREAK-012 counts it — two of its parameters start on different lines — MUST be joined onto one line: every parameter, every comma, and the closing bracket join the line of the opening bracket, which stays on the line of `this` (FMT-BREAK-011). This holds for every indexer, whatever its body — an expression body or an accessor list — and wherever it is declared: in a class, a struct, a record, or an interface, abstract or not, and as an explicit interface implementation (`int I.this[int a, int b]`). The blank lines of a joined gap go with the join, as in every gap the phase joins (FMT-BREAK-030). Every other parameter list — of a method, a constructor, an operator, a delegate, a local function, a record, a union, an anonymous method, or a lambda — is not joined by this requirement and keeps the layout of FMT-BREAK-012.
+The bracketed parameter list of an indexer that is multi-line as FMT-BREAK-012 counts it — two of its parameters start on different lines — MUST be joined onto one line: every parameter, every comma, and the closing bracket join the line of the opening bracket, which stays on the line of `this` (FMT-BREAK-011). This holds for every bracketed parameter list in the syntax tree (`BracketedParameterListSyntax`), whose parent is always an indexer declaration, so for every indexer, whatever its body and wherever and however it is declared; the rule does not look at the indexer's container or modifiers. For example, the indexer may have an expression body or an accessor list, may be declared in a class, a struct, a record, an interface, or an extension block (`extension(string s) { int this[int a, int b] => a; }`), may be abstract or partial — both the declaring and the implementing part — and may be an explicit interface implementation (`int I.this[int a, int b]`). The blank lines of a joined gap go with the join, as in every gap the phase joins (FMT-BREAK-030). Every other parameter list — of a method, a constructor, an operator, a delegate, a local function, a record, a union, an anonymous method, or a lambda — is not joined by this requirement and keeps the layout of FMT-BREAK-012.
 
 Two conditions keep the list from being joined. A list that either of them holds is laid out as every other parameter list is, with one parameter per line (FMT-BREAK-011, FMT-BREAK-012, FMT-BREAK-013):
 
-- **A parameter that spans several lines.** Whether a parameter spans several lines is judged as FMT-BREAK-012 judges it for any list element: once the wraps inside it that FMT-BREAK-015 joins, and the line breaks around an assignment operator inside it that FMT-BREAK-016 joins, are joined. A multi-line raw string as a default value keeps the list on several lines; a line break between a parameter's type and its name (`uint⏎a`), which FMT-BREAK-015 joins, does not.
+- **A parameter that spans several lines.** Whether a parameter spans several lines is judged on the parameter as this phase leaves it: every line break inside it that a requirement of this phase joins does not count, and every line break the phase keeps inside it does. The joins that do not count are not only those of FMT-BREAK-015 and FMT-BREAK-016: they include, for example, a member-access link the phase joins (`byte b = byte⏎.MaxValue`, FMT-BREAK-019) and a line break behind a parameter's attribute lists, which stay on the parameter's line (`[A]⏎ushort a`, FMT-BREAK-027). The line breaks that count include, for example, those of a multi-line raw string, of a binary operator wrap the phase keeps (`short b = 1 +⏎2`, FMT-BREAK-017), and of a tuple type or an attribute list inside the parameter that the phase keeps over several lines. A list is therefore decided in one pass (FMT-PIPE-004): a list joined only on a second pass, after the first pass had joined its parameters, would not be stable. A multi-line raw string as a default value keeps the list on several lines; a line break between a parameter's type and its name (`uint⏎a`), which FMT-BREAK-015 joins, does not.
 - **A comment, a directive, or disabled text inside the list** — in the trivia of a token from the `[` through the `]`, other than the leading trivia of the `[` and the trailing trivia of the `]`. It keeps the whole list from being joined, wherever in the list it stands, also when it is a block comment on one line in a gap the join would not cross (`short a /* a */,⏎short b`). A comment in front of the `[`, such as `this /* c */ [`, is outside the list and does not keep it from being joined.
 
-Why: An indexer's signature is short and reads like the index it takes, which the formatter already always joins in an element access (FMT-BREAK-014); the maintainer decided that every indexer gets one line for its parameter list, whatever its body, while methods and the other parameter lists keep one parameter per line. RH5419 asks for an expression-bodied indexer on one line, its parameter list included; formatting now gives that layout for every list without a comment, a directive, or a parameter that spans lines. A parameter that spans lines cannot be put on one line with the others, and continuing the list on its last line would hide the parameters behind it (FMT-BREAK-013), the same boundary FMT-BREAK-014 draws for an index list. A join must not cross a comment, a directive, or disabled text (FMT-BREAK-001); refusing the whole list for one inside it is the cheap check FMT-BREAK-014 and RH5419-004 apply to the same brackets, so the formatter, RH5419, and its fix agree on which lists can be joined. Such a list is rare: RH5035 reports a comment inside a parameter list.
+Why: An indexer's signature is short and reads like the index it takes, which the formatter already always joins in an element access (FMT-BREAK-014); the maintainer decided that every indexer gets one line for its parameter list, whatever its body, while methods and the other parameter lists keep one parameter per line. RH5419 asks for an expression-bodied indexer on one line, its parameter list included; formatting now gives that layout for every list without a comment, a directive, or a parameter that spans lines. A parameter that spans lines cannot be put on one line with the others, and continuing the list on its last line would hide the parameters behind it (FMT-BREAK-013), the same boundary FMT-BREAK-014 draws for an index list. A join must not cross a comment, a directive, or disabled text (FMT-BREAK-001); refusing the whole list for one inside it is the cheap check FMT-BREAK-014 applies to an index list and RH5419-004 applies to the same brackets, so the formatter and RH5419's fix agree on which lists a comment, a directive, or disabled text keeps from being joined. They do not agree on a list that only a parameter spanning lines keeps on several lines: RH5419's fix joins it, the parameter included (RH5419-003). Such a list is rare: RH5035 reports a comment inside a parameter list.
 
 Example — wrapped parameter lists of expression-bodied indexers, of indexers with an accessor list, and of explicit interface implementations are joined, also across a blank line; the methods keep one parameter per line:
 

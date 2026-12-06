@@ -8,16 +8,16 @@
 
 ## What
 
-The line-break phase now joins an indexer's bracketed parameter list onto one line when two of its parameters start on different lines (FMT-BREAK-058). This applies to every indexer: one with an expression body, one with an accessor list, an interface or abstract indexer, and an explicit interface implementation. Before this change, such a list got one parameter per line, as a method's parameter list does (FMT-BREAK-011, FMT-BREAK-012).
+The line-break phase now joins an indexer's bracketed parameter list onto one line when two of its parameters start on different lines (FMT-BREAK-058). This applies to every indexer: one with an expression body, one with an accessor list, an interface or abstract indexer, an indexer in an extension block, both parts of a partial indexer, and an explicit interface implementation. Before this change, such a list got one parameter per line, as a method's parameter list does (FMT-BREAK-011, FMT-BREAK-012).
 
 Two conditions keep the list on several lines, with one parameter per line as before:
 
-- a parameter that spans several lines, judged as FMT-BREAK-012 judges a list element, after the wraps that FMT-BREAK-015 and FMT-BREAK-016 join inside it are joined;
+- a parameter that spans several lines, judged on the parameter as the line-break phase leaves it: a line break inside it that the phase joins does not count — not only the wraps of FMT-BREAK-015 and FMT-BREAK-016, but also, for example, a member-access link (`byte⏎.MaxValue`) or the line break behind the parameter's attribute lists — and a line break the phase keeps does, so the list is decided in one pass;
 - a comment, a directive, or disabled text anywhere between the list's `[` and `]`. A comment in front of the `[`, such as `this /* c */ [`, is outside the list and does not count.
 
 Every other parameter list keeps its layout. That covers methods, constructors, operators, delegates, local functions, records, unions, anonymous methods, and lambdas. FMT-PIPE-014 now names the indexer join as a choice of its own inside the parameter-list family, like the join of a function-pointer parameter list (FMT-BREAK-014).
 
-RH5419 reports the same indexers as before. Formatting now clears its diagnostic for every expression-bodied indexer whose list holds no comment, no directive, and no parameter that spans lines. The RH5419 exception in SHARED-DIAG-010 narrows to the lists the formatter keeps. RH5419's own requirements do not change; only the reasoning of RH5419-003 and the spec's non-goal now point at FMT-BREAK-058.
+RH5419 reports the same indexers as before. Formatting now clears its diagnostic for every expression-bodied indexer whose list holds no comment, no directive, and no parameter that spans lines. The RH5419 exception in SHARED-DIAG-010 narrows to the lists the formatter keeps. RH5419's own requirements and its fix do not change; only the reasoning of RH5419-003 and the spec's non-goal now point at FMT-BREAK-058. The fix keeps joining more than the formatter: a list that only a parameter spanning lines keeps on several lines is joined by the fix, the parameter included, and kept on several lines by the formatter.
 
 ## Why
 
@@ -27,7 +27,7 @@ An indexer's signature is short and reads like the index it takes. The formatter
 
 ## Visible output changes
 
-Every *before* below is the output of `main` at 8756aec, produced with `scripts/format.sh` or `scripts/apply-fix.sh`. Every *after* is derived from the requirement; it is not built yet. Each *after* was checked to compile and to be left unchanged by today's formatter.
+Every *before* below is the output of `main` at 8756aec, produced with `scripts/format.sh` or `scripts/apply-fix.sh`; the two sections on parameters that span lines and on extension-block and partial indexers were produced at 7b3b9a2, whose production code is `main`'s. Every *after* is derived from the requirement; it is not built yet. Each *after* was checked to compile and to be left unchanged by today's formatter.
 
 ### Formatter — wrapped indexer parameter lists are joined
 
@@ -282,6 +282,157 @@ class C
 }
 ```
 
+### Formatter — a line break inside a parameter that the phase joins does not keep the list split
+
+Input:
+
+```csharp
+using System;
+
+class A : Attribute;
+
+class B : Attribute;
+
+class C
+{
+    int this[byte a, byte b = byte
+                 .MaxValue] => 1;
+
+    int this[[A]
+             ushort a, ushort b] => 1;
+
+    int this[sbyte a, [A]
+                 [B]
+                 int b] => 1;
+
+    int this[decimal a, int b = 1, int c = int
+                 .MaxValue] => 1;
+
+    int this[short a, short b = 1 +
+                 2] => 1;
+
+    int this[long a, (int X,
+                      int Y) b] => 1;
+
+    int this[uint a, [A,
+                      B] uint b] => 1;
+}
+```
+
+Before:
+
+```csharp
+using System;
+
+class A : Attribute;
+
+class B : Attribute;
+
+class C
+{
+    int this[byte a,
+             byte b = byte.MaxValue] => 1;
+
+    int this[[A] ushort a,
+             ushort b] => 1;
+
+    int this[sbyte a,
+             [A, B] int b] => 1;
+
+    int this[decimal a,
+             int b = 1,
+             int c = int.MaxValue] => 1;
+
+    int this[short a,
+             short b = 1
+                       + 2] => 1;
+
+    int this[long a,
+             (int X,
+              int Y) b] => 1;
+
+    int this[uint a,
+             [A,
+              B] uint b] => 1;
+}
+```
+
+After — the first four lists are joined in one pass; the last three, whose parameter still spans lines, are unchanged:
+
+```csharp
+using System;
+
+class A : Attribute;
+
+class B : Attribute;
+
+class C
+{
+    int this[byte a, byte b = byte.MaxValue] => 1;
+
+    int this[[A] ushort a, ushort b] => 1;
+
+    int this[sbyte a, [A, B] int b] => 1;
+
+    int this[decimal a, int b = 1, int c = int.MaxValue] => 1;
+
+    int this[short a,
+             short b = 1
+                       + 2] => 1;
+
+    int this[long a,
+             (int X,
+              int Y) b] => 1;
+
+    int this[uint a,
+             [A,
+              B] uint b] => 1;
+}
+```
+
+### Formatter — indexers of an extension block and partial indexers
+
+Input (C# 15), also the output before — today's formatter leaves it unchanged:
+
+```csharp
+static class E
+{
+    extension(string s)
+    {
+        public int this[int a,
+                        int b] => a;
+    }
+}
+
+partial class P
+{
+    public partial int this[int a,
+                            int b] { get; }
+
+    public partial int this[int a,
+                            int b] => a;
+}
+```
+
+After:
+
+```csharp
+static class E
+{
+    extension(string s)
+    {
+        public int this[int a, int b] => a;
+    }
+}
+
+partial class P
+{
+    public partial int this[int a, int b] { get; }
+
+    public partial int this[int a, int b] => a;
+}
+```
+
 ### Code fixes
 
 A code fix that formats a whole indexer, or a node that holds one, through the formatter now joins the indexer's wrapped parameter list. Every code fix that calls the formatter was checked for the node it formats, and the candidates were run with `scripts/apply-fix.sh` on an indexer whose list was written with a leading comma, which today's formatter moves. These two fixes reformat that list today, so their results change:
@@ -386,13 +537,15 @@ The maintainer chose option A of the run's first question: every indexer joins a
 
 The maintainer chose option A of the run's second question: a list with a parameter that spans lines keeps one parameter per line. FMT-BREAK-014 draws the same boundary for the index list of an element access and for type argument lists.
 
+A parameter spans lines when it still does once the line-break phase has joined every gap inside it that the phase joins, not only the wraps of FMT-BREAK-015 and FMT-BREAK-016. Judging it after those two alone would keep `int this[byte a, byte b = byte⏎.MaxValue]` split on the first pass, with the parameter joined, and join the list on the second, which FMT-PIPE-004 forbids. The one-pass judgment is the only stable reading of the maintainer's answer, and it is the one the index-list join already makes in the code.
+
 ### The guard covers the whole list
 
-A comment, a directive, or disabled text anywhere between the `[` and the `]` keeps the whole list from being joined. It does so even in a gap the join would not cross, such as a block comment in front of a comma on a parameter's own line. FMT-BREAK-014 applies this cheap check to an index list, and RH5419-004 applies it to the same brackets to decide whether its fix is offered. Using the same check means the formatter, RH5419, and its fix agree on which lists can be joined. A list the guard refuses keeps the layout `main` gives it, so its output does not change.
+A comment, a directive, or disabled text anywhere between the `[` and the `]` keeps the whole list from being joined. It does so even in a gap the join would not cross, such as a block comment in front of a comma on a parameter's own line. FMT-BREAK-014 applies this cheap check to an index list, and RH5419-004 applies it to the same brackets to decide whether its fix is offered. Using the same check means the formatter and RH5419's fix agree on which lists a comment, a directive, or disabled text keeps from being joined. They do not agree on a list that only a parameter spanning lines keeps on several lines: RH5419's fix, unchanged, joins it with the parameter onto one line (RH5419-003), and the formatter keeps it split. That disagreement leaves no diagnostic behind, because the fix's result is one line, which the formatter keeps; this run does not change the fix. A list the guard refuses keeps the layout `main` gives it, so its output does not change.
 
 ### RH5419 keeps reporting the lists the formatter keeps
 
-RH5419 still reports an expression-bodied indexer whose list a comment, a directive, or a parameter that spans lines keeps on several lines, and its fix is still withheld there (RH5419-001, RH5419-004). SHARED-DIAG-010 keeps an RH5419 exception for these lists only. thoenissen/Reihitsu#1889 expected the exception to go away completely, which would mean no longer reporting these lists. That changes a diagnostic, and neither issue asks for it.
+RH5419 still reports an expression-bodied indexer whose list a comment, a directive, or a parameter that spans lines keeps on several lines (RH5419-001). Its fix stays as it is: withheld where a comment, a directive, or disabled text stands inside the list (RH5419-004), and offered where only a parameter that spans lines keeps the list split, joining the list and the parameter (RH5419-003). SHARED-DIAG-010 keeps an RH5419 exception for these lists only. thoenissen/Reihitsu#1889 expected the exception to go away completely, which would mean no longer reporting these lists. That changes a diagnostic nobody asked for, so the run adjusts that goal: the exception narrows.
 
 ## Alternatives considered
 
@@ -400,4 +553,5 @@ RH5419 still reports an expression-bodied indexer whose list a comment, a direct
 - **Every parameter list joins, methods included** — rejected by the maintainer: it changes every wrapped parameter list in every file for a request about indexers.
 - **No formatter change; only RH5419's fix joins** — rejected by the maintainer: the diagnostic would keep surviving formatting.
 - **A list with a parameter that spans lines joins too**, with the remaining lines of the parameter aligned on the joined line — rejected by the maintainer: it continues the list on a line that the multi-line parameter has already broken (FMT-BREAK-013).
+- **RH5419's fix stops joining a list that a parameter spanning lines keeps split**, so the fix and the formatter draw the same boundary — not taken in this run: it withholds a fix that is offered today and changes RH5419-003 and RH5419-004, and neither issue asks for it. It is left to a follow-up that lets the fix delegate the join to the formatter.
 - **A guard per gap instead of for the whole list** — rejected: it would join lists that RH5419-004 withholds its fix for, so the formatter and the fix would disagree on the same brackets, and it is not the check FMT-BREAK-014 uses.
