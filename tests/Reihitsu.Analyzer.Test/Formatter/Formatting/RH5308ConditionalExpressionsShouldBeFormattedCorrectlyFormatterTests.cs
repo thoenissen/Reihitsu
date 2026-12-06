@@ -78,5 +78,51 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyFormatterTest
         await VerifyFormatter(testData);
     }
 
+    /// <summary>
+    /// Verifies that a conditional on one line whose branch is a conditional is not reported, that the formatter spreads it
+    /// one branch per line nonetheless, and that its output is not reported either
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5308-001")]
+    [Requirement("FMT-BREAK-018")]
+    public async Task VerifyFormatterSpreadsUnreportedOneLineConditionalWithANestedConditional()
+    {
+        const string input = """
+                             class C
+                             {
+                                 int M(bool a, bool b)
+                                 {
+                                     var w = a ? 1 : b ? 2 : 3;
+                                     var v = a ? b ? 1 : 2 : 3;
+
+                                     return w + v;
+                                 }
+                             }
+                             """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     int M(bool a, bool b)
+                                     {
+                                         var w = a
+                                                     ? 1
+                                                     : b
+                                                         ? 2
+                                                         : 3;
+                                         var v = a
+                                                     ? b
+                                                         ? 1
+                                                         : 2
+                                                     : 3;
+
+                                         return w + v;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyFormatter(input, fixedData);
+    }
+
     #endregion // Tests
 }

@@ -288,15 +288,20 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyAnalyzerTests
     }
 
     /// <summary>
-    /// Verifies the specification example: a wrapped conditional whose question mark is on the line of its condition, or
-    /// whose colon is on the line of its true branch, is reported, while a conditional on one line is not reported, also when
-    /// its branch is a conditional in parentheses
+    /// Verifies the spec example: a wrapped conditional whose question mark is on the line of its condition, or whose colon
+    /// is on the line of its true branch, is reported, as is a conditional on one line that is the false branch of a wrapped
+    /// conditional, while an outermost conditional on one line is not reported, also where a branch is itself a
+    /// conditional, in parentheses or not, and neither is a conditional on one line in parentheses in a branch of a wrapped
+    /// conditional
     /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5308-001")]
     [Requirement("RH5308-003")]
-    public async Task VerifyOperatorThatDoesNotStartItsLineIsReported()
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyOperatorThatDoesNotStartItsLineIsReported(string endOfLine)
     {
         const string testCode = """
                                 class C
@@ -309,14 +314,22 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyAnalyzerTests
                                         var y = a
                                                     ? 1 {|RH5308::|} 2;
                                         var z = a ? 1 : 2;
-                                        var w = a ? (b ? 1 : 2) : 3;
+                                        var w = a ? 1 : b ? 2 : 3;
+                                        var v = a ? b ? 1 : 2 : 3;
+                                        var u = a
+                                                    ? 1
+                                                    : b {|RH5308:?|} 2 : 3;
+                                        var t = a
+                                                    ? 1
+                                                    : (b ? 2 : 3);
+                                        var s = a ? (b ? 1 : 2) : 3;
 
                                         return x;
                                     }
                                 }
                                 """;
 
-        await Verify(testCode);
+        await Verify(ConvertEndOfLine(testCode, endOfLine));
     }
 
     /// <summary>
@@ -346,6 +359,176 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyAnalyzerTests
                                 """;
 
         await Verify(testCode);
+    }
+
+    /// <summary>
+    /// Verifies that a conditional on one line whose true and false branches are both conditionals is not reported
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5308-001")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyOneLineConditionalWithAConditionalInBothBranchesIsNotReported(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    int M(bool a, bool b, bool c)
+                                    {
+                                        var x = a ? b ? 1 : 2 : c ? 3 : 4;
+
+                                        return x;
+                                    }
+                                }
+                                """;
+
+        await Verify(ConvertEndOfLine(testCode, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that a conditional on one line whose false branch holds a conditional two levels deep is not reported
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5308-001")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyOneLineConditionalWithAConditionalTwoLevelsDeepIsNotReported(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    int M(bool a, bool b, bool c)
+                                    {
+                                        var x = a ? 1 : b ? 2 : c ? 3 : 4;
+
+                                        return x;
+                                    }
+                                }
+                                """;
+
+        await Verify(ConvertEndOfLine(testCode, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that a conditional on one line whose false branch is a conditional with a comment behind its question mark is not reported
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5308-001")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyOneLineConditionalWithACommentInItsNestedConditionalIsNotReported(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    int M(bool a, bool b)
+                                    {
+                                        var x = a ? 1 : b ? /* c */ 2 : 3;
+
+                                        return x;
+                                    }
+                                }
+                                """;
+
+        await Verify(ConvertEndOfLine(testCode, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that a conditional on one line that is the true branch of a wrapped conditional is checked with it and reported on its question mark
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5308-001")]
+    [Requirement("RH5308-003")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyOneLineConditionalInTheTrueBranchOfAWrappedConditionalIsReported(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    int M(bool a, bool b)
+                                    {
+                                        var x = a
+                                                    ? b {|RH5308:?|} 1 : 2
+                                                    : 3;
+
+                                        return x;
+                                    }
+                                }
+                                """;
+
+        await Verify(ConvertEndOfLine(testCode, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that a conditional on one line in an argument in a branch of a wrapped conditional is not a branch, so it is an outermost conditional on one line and is not reported
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5308-001")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyOneLineConditionalInAnArgumentInABranchOfAWrappedConditionalIsNotReported(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    int M(bool a, bool b)
+                                    {
+                                        var x = a
+                                                    ? 1
+                                                    : N(b ? 2 : 3);
+
+                                        return x;
+                                    }
+
+                                    int N(int v)
+                                    {
+                                        return v;
+                                    }
+                                }
+                                """;
+
+        await Verify(ConvertEndOfLine(testCode, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that a conditional on one line in a lambda body in a branch of a wrapped conditional is not a branch, so it is an outermost conditional on one line and is not reported
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5308-001")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyOneLineConditionalInALambdaBodyInABranchOfAWrappedConditionalIsNotReported(string endOfLine)
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    Func<int> M(bool a, bool b)
+                                    {
+                                        Func<int> x = a
+                                                          ? () => 1
+                                                          : () => b ? 2 : 3;
+
+                                        return x;
+                                    }
+                                }
+                                """;
+
+        await Verify(ConvertEndOfLine(testCode, endOfLine));
     }
 
     /// <summary>
