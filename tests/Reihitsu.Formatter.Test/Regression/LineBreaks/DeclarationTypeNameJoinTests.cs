@@ -1383,17 +1383,18 @@ public class DeclarationTypeNameJoinTests : FormatterTestsBase
                              """;
 
         // Act & Assert
+        AssertLineBreakIsKept(input, "public int", string.Empty);
         AssertLineBreakIsKept(input, "/* c */", "Get()");
     }
 
     /// <summary>
     /// Verifies that a delimited documentation comment on a line of its own between the type and the name keeps the
-    /// line break in front of the name
+    /// line breaks on both sides of it
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-056")]
     [Requirement("FMT-BREAK-001")]
-    public void DelimitedDocumentationCommentOnItsOwnLineKeepsTheLineBreak()
+    public void DelimitedDocumentationCommentOnItsOwnLineKeepsTheLineBreaks()
     {
         // Arrange
         const string input = """
@@ -1409,17 +1410,18 @@ public class DeclarationTypeNameJoinTests : FormatterTestsBase
                              """;
 
         // Act & Assert
+        AssertLineBreakIsKept(input, "public int", string.Empty);
         AssertLineBreakIsKept(input, "/** c */", "Get()");
     }
 
     /// <summary>
     /// Verifies that a single-line documentation comment on a line of its own between the type and the name keeps
-    /// the line break in front of the name
+    /// the line breaks on both sides of it
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-056")]
     [Requirement("FMT-BREAK-001")]
-    public void SingleLineDocumentationCommentOnItsOwnLineKeepsTheLineBreak()
+    public void SingleLineDocumentationCommentOnItsOwnLineKeepsTheLineBreaks()
     {
         // Arrange
         const string input = """
@@ -1435,6 +1437,7 @@ public class DeclarationTypeNameJoinTests : FormatterTestsBase
                              """;
 
         // Act & Assert
+        AssertLineBreakIsKept(input, "public int", string.Empty);
         AssertLineBreakIsKept(input, "/// </summary>", "Get()");
     }
 

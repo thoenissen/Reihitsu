@@ -436,6 +436,7 @@ public class DeclarationHeadKeywordJoinTests : FormatterTestsBase
                              """;
 
         // Act & Assert
+        AssertLineBreakIsKept(input, "delegate", string.Empty);
         AssertLineBreakIsKept(input, "/* c */", "int D();");
     }
 
