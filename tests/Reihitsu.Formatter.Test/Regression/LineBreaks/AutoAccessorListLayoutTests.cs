@@ -464,11 +464,12 @@ public class AutoAccessorListLayoutTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that an auto indexer whose parameter list spans several lines is laid out with each accessor on its own
-    /// line, because its signature cannot share a single line with the accessor list
+    /// Verifies that the accessor list of an auto indexer whose parameter list keeps one parameter per line stays on the line
+    /// the declaration ends on, the line of the closing bracket
     /// </summary>
     [TestMethod]
-    public void AutoIndexerWithMultiLineParameterListIsLaidOut()
+    [Requirement("FMT-BREAK-024")]
+    public void AutoIndexerWithMultiLineParameterListKeepsTheListOnTheClosingBracketLine()
     {
         // Arrange
         const string input = """
@@ -478,20 +479,9 @@ public class AutoAccessorListLayoutTests : FormatterTestsBase
                                           int column] { get; set; }
                              }
                              """;
-        const string expected = """
-                                interface I
-                                {
-                                    int this[int row,
-                                             int column]
-                                    {
-                                        get;
-                                        set;
-                                    }
-                                }
-                                """;
 
         // Act & Assert
-        AssertRuleResult(input, expected);
+        AssertRuleResult(input);
     }
 
     /// <summary>

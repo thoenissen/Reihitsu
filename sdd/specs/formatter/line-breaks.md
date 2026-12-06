@@ -2777,11 +2777,18 @@ static class E
 
 ### FMT-BREAK-024 — Simple auto-property accessor lists are on one line
 
-The accessor list of a property or indexer whose accessors are all auto accessors without bodies, comments, or directives MUST be on one line together with the declaration (`int P { get; set; }`), also when an initializer follows. An accessor list with an attribute on an accessor MUST stay on its line when the declaration is on one line and MUST otherwise be laid out over several lines; the spaces inside a list on one line are decided by FMT-SPACE-022.
+The accessor list of a property or indexer whose accessors are all auto accessors without bodies, comments, or directives MUST be on one line, starting on the line the declaration ends on — the line of the token in front of the list's opening brace (`int P { get; set; }`) —, also when an initializer follows. An accessor list with an attribute on an accessor MUST stay on its line when the declaration is on one line and MUST otherwise be laid out over several lines; the spaces inside a list on one line are decided by FMT-SPACE-022.
 
-An accessor without a body or an expression body counts as an auto accessor here wherever the member is declared: the `get;` and `set;` of an interface member and of an abstract member are laid out as those of an auto-property. For the requirement's first sentence, which covers a list of auto accessors none of which carries an attribute, the declaration is judged on the lines this phase gives it, not on the lines it was written on: a line break inside the declaration that the phase joins — such as one in front of an indexer's opening bracket or in front of its closing bracket (FMT-BREAK-011) — does not keep such a list off the declaration's line, and the list joins the line the joined declaration ends on, whether it was written on that line or over several lines. This holds for that sentence only. For the requirement's second sentence, on an accessor list with an attribute on an accessor, whether a declaration that the phase joins onto one line counts as on one line is not decided by this requirement.
+An accessor without a body or an expression body counts as an auto accessor here wherever the member is declared: the `get;` and `set;` of an interface member and of an abstract member are laid out as those of an auto-property.
 
-Why: An auto-property is a single declaration; spreading `get;` and `set;` over four lines adds height without information. RH5408 reports the same shape. An interface or abstract member's accessors are written exactly like an auto-property's and read the same way. A wrap that the phase removes no longer shows in the output, so it must not change how a list of auto accessors without attributes is laid out: the same indexer written without the wrap gets the one-line list.
+For the requirement's first sentence, which covers a list of auto accessors none of which carries an attribute, only the line the declaration ends on counts, never the lines in front of it, and the list joins that line whether it was written on it or over several lines:
+
+- **A declaration the phase joins.** A line break inside the declaration that the phase joins — such as one in front of an indexer's opening bracket or in front of its closing bracket (FMT-BREAK-011), or one between the declaration's type and its name (FMT-BREAK-056) — no longer shows in the output, and the list joins the line the joined declaration ends on.
+- **A declaration that stays over several lines, for whatever reason.** Examples of such a reason are a line break the phase keeps behind a comment or a directive (FMT-BREAK-001), a wrap that another requirement lays out over several lines (an indexer's parameter list with one parameter per line, FMT-BREAK-012), and a literal or a comment that itself spans several lines; the reasons are not limited to these. The list still joins the line the declaration ends on: `int this[int a,⏎         int b] { get; }`, not the list laid out over several lines below it.
+
+This holds for that sentence only. For the requirement's second sentence, on an accessor list with an attribute on an accessor, whether a declaration that the phase joins onto one line counts as on one line is not decided by this requirement. Nor does this requirement decide a list with a comment, a directive, or disabled text in the gap between the token in front of its opening brace and the brace, whether that trivia keeps the brace off the token's line (`int R // r⏎{ get; set; }`) or not (`int Q /* q */ { get; set; }`).
+
+Why: An auto-property is a single declaration; spreading `get;` and `set;` over four lines adds height without information. RH5408 reports the same shape. An interface or abstract member's accessors are written exactly like an auto-property's and read the same way. The list belongs to the end of the declaration, not to its whole height: a wrap in front of it, whether the phase removes it or keeps it, says nothing about the accessors, so it must not change how a list of auto accessors without attributes is laid out — the same declaration written without the wrap gets the one-line list, and so does the same list written over several lines. The maintainer decided that the list joins the line the declaration ends on also behind a declaration that stays over several lines, however the list was written.
 
 Example:
 
@@ -2851,6 +2858,56 @@ abstract class C
 abstract class C
 {
     public abstract int this[int a] { get; set; }
+}
+```
+
+Example — a declaration that stays over several lines: a comment between the type and the name keeps its line break (FMT-BREAK-001, FMT-BREAK-056), and an indexer's parameter list keeps one parameter per line (FMT-BREAK-012); the list stays on, or joins, the line the declaration ends on:
+
+```csharp
+class C
+{
+    public int // c
+        P { get; set; }
+
+    public int // c
+        Q
+    {
+        get;
+        set;
+    } = 5;
+}
+
+interface I
+{
+    int this[int a,
+             int b] { get; }
+
+    int this[long a,
+             long b]
+    {
+        get;
+        set;
+    }
+}
+```
+
+```csharp
+class C
+{
+    public int // c
+        P { get; set; }
+
+    public int // c
+        Q { get; set; } = 5;
+}
+
+interface I
+{
+    int this[int a,
+             int b] { get; }
+
+    int this[long a,
+             long b] { get; set; }
 }
 ```
 

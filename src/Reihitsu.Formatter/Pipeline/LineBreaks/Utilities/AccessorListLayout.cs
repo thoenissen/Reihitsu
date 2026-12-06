@@ -7,8 +7,8 @@ namespace Reihitsu.Formatter.Pipeline.LineBreaks.Utilities;
 
 /// <summary>
 /// Lays out the accessor list of a property or an indexer: a simple auto-accessor list collapses to a single
-/// line, a single-line declaration whose auto accessors carry attributes stays on its line, and every other
-/// accessor list is laid out over several lines with each accessor starting its own line
+/// line on the line the declaration ends on, a single-line declaration whose auto accessors carry attributes stays
+/// on its line, and every other accessor list is laid out over several lines with each accessor starting its own line
 /// </summary>
 internal sealed class AccessorListLayout
 {
@@ -48,9 +48,12 @@ internal sealed class AccessorListLayout
     /// declaration occupies a single line — the same condition under which <c>AttributeTargetFormattingRewriter</c>
     /// keeps the accessor attributes inline — and is laid out like every other list otherwise, so the attribute
     /// placement that follows never meets a list that is neither single-line nor laid out. An unattributed list
-    /// collapses only when the signature joins onto its opening brace
-    /// (<see cref="SyntaxNodeUtilities.CanJoinSignatureOntoAccessorList"/>); the initializer of a property follows the
-    /// accessor list and is laid out by other subphases, so a multi-line initializer does not keep the list apart.
+    /// collapses onto the line the declaration ends on, the line of the token in front of its opening brace, whether
+    /// the declaration is on one line or stays over several lines, so the lines in front of that token do not count
+    /// (FMT-BREAK-024). A comment, a directive, or disabled text in the gap in front of the opening brace
+    /// (<see cref="SyntaxTriviaUtilities.WouldJoinAcrossUnjoinableTrivia"/>) is not crossed: such a list is laid out
+    /// like every other list. The initializer of a property follows the accessor list and is laid out by other
+    /// subphases, so a multi-line initializer does not keep the list apart.
     /// </remarks>
     public TNode Apply<TNode>(TNode node)
         where TNode : BasePropertyDeclarationSyntax
@@ -71,7 +74,8 @@ internal sealed class AccessorListLayout
                     return node;
                 }
             }
-            else if (SyntaxNodeUtilities.CanJoinSignatureOntoAccessorList(node))
+            else if (SyntaxTriviaUtilities.WouldJoinAcrossUnjoinableTrivia(SyntaxTokenNavigationUtilities.GetPreviousToken(accessorList.OpenBraceToken),
+                                                                           accessorList.OpenBraceToken) == false)
             {
                 return CollapseAutoAccessorList(node);
             }
