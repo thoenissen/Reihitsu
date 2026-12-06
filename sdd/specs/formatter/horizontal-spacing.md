@@ -4,8 +4,8 @@
 |---|---|
 | ID prefix | FMT-SPACE |
 | Status | Active |
-| Code owners | `HorizontalSpacingPhase`, `HorizontalSpacingRewriter`, `SpacingPolicy`, `ISpacingRule`, `AttributeListCloseBracketSpacingRule`, `NoSpaceSpacingRule`, `CommaSpacingRule`, `SingleSpaceSpacingRule`, `OperatorSpacingRule`, `ForLoopSemicolonSpacingRule`, `KeywordSpacingRule`, `AttributeTargetColonSpacingRule`, `ArrowSpacingRule`, `ConditionalOperatorSpacingRule`, `NameColonSpacingRule`, `WhenSpacingRule`, `DeclaredNameSpacingRule`, `AccessorListSpacingRule`, `RelationalPatternSpacingRule`, `PrefixKeywordSpacingRule`, `WithSpacingRule`, `LambdaReturnTypeSpacingRule`, `FunctionPointerCallingConventionSpacingRule`, `ForEachInSpacingRule`, `QueryKeywordSpacingRule`, `TrailingWhitespaceWriter`, `CommaSpacingUtilities`, `UnaryOperatorSpacingUtilities` |
-| Uses | FMT-BREAK-015, FMT-BREAK-016, FMT-BREAK-017, FMT-BREAK-018, FMT-BREAK-021, FMT-BREAK-024, FMT-BREAK-031, FMT-BREAK-037, FMT-BREAK-041, FMT-BREAK-048, FMT-BREAK-056, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-003, FMT-PIPE-004, FMT-PIPE-014, FMT-UNSUP-014, FMT-UNSUP-017, SHARED-BLANK-008 |
+| Code owners | `HorizontalSpacingPhase`, `HorizontalSpacingRewriter`, `SpacingPolicy`, `ISpacingRule`, `AttributeListCloseBracketSpacingRule`, `NoSpaceSpacingRule`, `CommaSpacingRule`, `SingleSpaceSpacingRule`, `OperatorSpacingRule`, `ForLoopSemicolonSpacingRule`, `KeywordSpacingRule`, `AttributeTargetColonSpacingRule`, `ArrowSpacingRule`, `ConditionalOperatorSpacingRule`, `NameColonSpacingRule`, `WhenSpacingRule`, `DeclaredNameSpacingRule`, `AccessorListSpacingRule`, `RelationalPatternSpacingRule`, `PrefixKeywordSpacingRule`, `WithSpacingRule`, `LambdaReturnTypeSpacingRule`, `FunctionPointerCallingConventionSpacingRule`, `ForEachInSpacingRule`, `QueryKeywordSpacingRule`, `VerbatimIdentifierKeywordSpacingRule`, `CheckedOperatorSpacingRule`, `TrailingWhitespaceWriter`, `CommaSpacingUtilities`, `UnaryOperatorSpacingUtilities` |
+| Uses | FMT-BREAK-015, FMT-BREAK-016, FMT-BREAK-017, FMT-BREAK-018, FMT-BREAK-021, FMT-BREAK-024, FMT-BREAK-031, FMT-BREAK-037, FMT-BREAK-041, FMT-BREAK-048, FMT-BREAK-056, FMT-BREAK-057, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-003, FMT-PIPE-004, FMT-PIPE-014, FMT-UNSUP-014, FMT-UNSUP-017, SHARED-BLANK-008 |
 
 This spec covers `HorizontalSpacingPhase`: the whitespace between two adjacent tokens on the same line, as decided by the ordered spacing rules of `SpacingPolicy`, how that decision is applied when a comment sits in the gap, and the gaps the phase leaves alone.
 
@@ -14,7 +14,7 @@ This spec covers `HorizontalSpacingPhase`: the whitespace between two adjacent t
 - Whitespace in a gap that contains a line break: indentation and continuation columns belong to [indentation.md](indentation.md) (FMT-INDENT), and whether a line break exists at all to [line-breaks.md](line-breaks.md) (FMT-BREAK).
 - Whitespace at the end of a line and the final newline — [cleanup.md](cleanup.md) (FMT-CLEAN); tabs in whitespace, which are replaced before this phase runs — [tab-replacement.md](tab-replacement.md) (FMT-TAB).
 - The text of literals, interpolated-string text, comments, and disabled text, which the phase never edits (FMT-PIPE-002).
-- Token pairs no rule covers, such as the `case` colon, the space between a method name and its argument list, the `[` of an element access, the `::` alias qualifier, the parenthesis behind `typeof` or `default`, the space after `when`, or the inside of a one-line initializer's braces. The phase only collapses their whitespace (FMT-SPACE-002). Spacing rules for the space before an argument list or an element access, `::`, and initializer braces are a decided behavior change, tracked in thoenissen/Reihitsu#1440.
+- Token pairs no rule covers, such as the `case` colon, the space between a method name and its argument list, the `[` of an element access, the `::` alias qualifier, the parenthesis behind `typeof` or `default`, the space after `when` in front of anything but an identifier written with `@` (FMT-SPACE-031), or the inside of a one-line initializer's braces. The phase only collapses their whitespace (FMT-SPACE-002). Spacing rules for the space before an argument list or an element access, `::`, and initializer braces are a decided behavior change, tracked in thoenissen/Reihitsu#1440.
 
 ## Requirements
 
@@ -46,7 +46,7 @@ delegate void D()    /// stray
 
 ### FMT-SPACE-002 — Whitespace no rule covers is only collapsed
 
-When no spacing rule applies to a token pair, the formatter MUST replace each run of whitespace between the two tokens by a single space and MUST NOT insert or remove a gap. A run of tabs, or of tabs and spaces, counts as a run and becomes one space. This holds for a gap the line-break phase joined as for one the author wrote on one line: the phase decides a gap by its two tokens, never by whether the gap held a line break before, so a joined pair that no rule covers keeps the separator the join wrote (FMT-BREAK-031). When several rules apply to one pair, the first rule in this order MUST decide: attribute close bracket (FMT-SPACE-003), no-space (FMT-SPACE-004 to FMT-SPACE-007), comma (FMT-SPACE-008), single-space (FMT-SPACE-009), operator (FMT-SPACE-010), for-loop semicolon (FMT-SPACE-011), attribute-target colon (FMT-SPACE-016), keyword (FMT-SPACE-012), arrow (FMT-SPACE-017), conditional operator (FMT-SPACE-018), name colon (FMT-SPACE-019), `when` (FMT-SPACE-020), declared name (FMT-SPACE-021), accessor list (FMT-SPACE-022), relational pattern (FMT-SPACE-023), modifier and prefix keyword (FMT-SPACE-024), `with` (FMT-SPACE-025, FMT-SPACE-028), lambda return type (FMT-SPACE-026), function-pointer calling convention (FMT-SPACE-027), the `in` of a `foreach` statement (FMT-SPACE-029), a query clause's keyword (FMT-SPACE-030).
+When no spacing rule applies to a token pair, the formatter MUST replace each run of whitespace between the two tokens by a single space and MUST NOT insert or remove a gap. A run of tabs, or of tabs and spaces, counts as a run and becomes one space. This holds for a gap the line-break phase joined as for one the author wrote on one line: the phase decides a gap by its two tokens, never by whether the gap held a line break before, so a joined pair that no rule covers keeps the separator the join wrote (FMT-BREAK-031). When several rules apply to one pair, the first rule in this order MUST decide: attribute close bracket (FMT-SPACE-003), no-space (FMT-SPACE-004 to FMT-SPACE-007), comma (FMT-SPACE-008), single-space (FMT-SPACE-009), operator (FMT-SPACE-010), for-loop semicolon (FMT-SPACE-011), attribute-target colon (FMT-SPACE-016), keyword (FMT-SPACE-012), arrow (FMT-SPACE-017), conditional operator (FMT-SPACE-018), name colon (FMT-SPACE-019), `when` (FMT-SPACE-020), declared name (FMT-SPACE-021), accessor list (FMT-SPACE-022), relational pattern (FMT-SPACE-023), modifier and prefix keyword (FMT-SPACE-024), `with` (FMT-SPACE-025, FMT-SPACE-028), lambda return type (FMT-SPACE-026), function-pointer calling convention (FMT-SPACE-027), the `in` of a `foreach` statement (FMT-SPACE-029), a query clause's keyword (FMT-SPACE-030), a keyword in front of an identifier written with `@` (FMT-SPACE-031), the `checked` of an operator head (FMT-SPACE-032).
 
 Why: The phase only enforces a spacing it has a rule for. Where it has none — the space after a cast, for instance — both forms are acceptable and the author's choice is kept; only the clearly accidental double space or tab goes. A joined pair is decided like the same pair written on one line, so the output does not depend on where the author broke the line; a rule that applied to joined gaps only would keep that difference. A tab is collapsed even when it is alone, because a tab the phase kept would later be expanded to spaces and collapsed on the next run, and the output would never become stable (FMT-PIPE-004).
 
@@ -1013,7 +1013,7 @@ Three other gaps in front of a declared name are outside this requirement:
 
 - `var` in front of a parenthesized designation (`var (x, y)`), in a deconstruction, a `foreach`, or a pattern: FMT-SPACE-024 decides it.
 - A name inside a parenthesized designation stands behind `(` or `,`: FMT-SPACE-004 and FMT-SPACE-008 decide it.
-- The designation of a `var` pattern (`o is var v`): no rule decides it, and two identifiers always keep a whitespace run between them, so FMT-SPACE-002 leaves exactly one space.
+- The designation of a `var` pattern (`o is var v`): the `var` of a `var` pattern is a keyword token, not a type. In front of an identifier written with `@` (`o is var@v`), FMT-SPACE-031 decides the gap; in front of an identifier written without `@`, the gap always holds whitespace, because the two words would otherwise read as one, and FMT-SPACE-002 leaves exactly one space.
 
 Example:
 
@@ -1300,7 +1300,7 @@ The formatter MUST put exactly one space between each of these keywords and the 
 - the `not` of a pattern;
 - the `in` of a `foreach` statement and of a `from` or `join` clause.
 
-A keyword whose next token is its own parenthesis, such as `typeof`, `sizeof`, `default`, `checked`, `unchecked`, `nameof`, or `__arglist`, is not one of these keywords, and `new` is decided by FMT-SPACE-012. A modifier of a member or local declaration is not decided by this rule either: in `static (int, int) F() => default;` and `public(int, int) G;` the gap behind `static` and `public` is kept as written, while in `N(static(int v) => v)` and `static void E(this(int, int) t)` the lambda modifier and the parameter modifier get the space.
+A keyword whose next token is its own parenthesis, such as `typeof`, `sizeof`, `default`, `checked`, `unchecked`, `nameof`, or `__arglist`, is not one of these keywords, `new` is decided by FMT-SPACE-012, and the `checked` of an operator head by FMT-SPACE-032. A modifier of a member or local declaration is not decided by this rule either: in `static (int, int) F() => default;` and `public(int, int) G;` the gap behind `static` and `public` is kept as written — in front of an identifier written with `@`, as in `public@T G;`, the space is FMT-SPACE-031's — while in `N(static(int v) => v)` and `static void E(this(int, int) t)` the lambda modifier and the parameter modifier get the space.
 
 Each of these positions is decided as follows, wherever the token behind the keyword is a `(`, a `[`, or a `*`:
 
@@ -1836,6 +1836,307 @@ class C
     static int F(int x)
     {
         return x;
+    }
+}
+```
+
+### FMT-SPACE-031 — One space between a keyword and an identifier written with `@` behind it
+
+The formatter MUST put exactly one space between a keyword and the token directly behind it when that token is an identifier written with the verbatim prefix `@`. The pair is decided by the kinds of its two tokens in the syntax tree, not by a list of keywords: the left token is a keyword token — a reserved keyword, or a contextual keyword the parser gives its keyword kind, such as the `where` of a constraint clause, the `record` of a record declaration, the `when` of a `case` guard, or the `var` of a `var` pattern — and the right token is an identifier token whose text starts with `@`, whatever name it holds and whatever construct the two tokens belong to. The conditions, each with both sides:
+
+- **A keyword token on the left.** `namespace@N`, `class@C`, `where@T`, `case@N.K.V`, `goto@L`, `when@b`, and `public@T` get the space, and so does the `var` of a `var` pattern, which the parser gives its keyword kind: `o is var@v`, `{ P: var@w }`, the arm `var@u => 1`, and `case var@t:` get the space. A word that reads as a contextual keyword but is an identifier token in the tree, such as `nameof`, `dynamic`, or the `var` of a declaration, is no keyword token and is not this rule's: the `var` of `var@z = 1;` is the type of the local it declares, and the space in front of the name is FMT-SPACE-021's. Punctuation in front of a verbatim identifier is no keyword either and keeps what its own rule decides: `(@x)` and `<@T>` stay tight (FMT-SPACE-004, FMT-SPACE-005).
+- **The identifier directly behind the keyword.** The identifier is the next token behind the keyword. A keyword followed by its own parenthesis is followed by the `(`, not by the identifier, and keeps its gap: `typeof(@T)`, `default(@T)`, and `checked(@x + 1)` stay as written. A comment between the keyword and the identifier is trivia, so the identifier is still the next token, and the space is written between the comment and the identifier, as for every rule (FMT-SPACE-013, FMT-SPACE-014).
+- **An identifier written with `@`.** An identifier written without `@` cannot stand directly behind a keyword without whitespace — the two would read as one word — so that gap always holds whitespace, which FMT-SPACE-002 makes one space; this rule does not decide it. A verbatim string literal such as `@"s"` is a literal token, not an identifier, and is not this rule's.
+- **Written on one line or joined.** The space is written for a gap the author wrote on one line (`where@T : class`) and for one the line-break phase joined (`where⏎@T : class`, FMT-BREAK-037) alike, as every spacing rule decides a joined gap (FMT-SPACE-002).
+- **An earlier rule first.** Where a rule earlier in FMT-SPACE-002's order decides the pair, it decides, and each such rule puts one space here too: `return @x` (FMT-SPACE-012), `await @t` (FMT-SPACE-024), and `select @x` (FMT-SPACE-030). No earlier rule puts no space between a keyword and an identifier: the rules that put none decide a parenthesis, a bracket, a generic angle bracket, a nullable `?`, a comma, a semicolon, a member-access symbol, a unary operator, or the colon of an attribute target or a name (FMT-SPACE-004 to FMT-SPACE-007, FMT-SPACE-016, FMT-SPACE-019), and the keyword rules only a semicolon, a parenthesis, or a bracket behind their keyword (FMT-SPACE-012, FMT-SPACE-028).
+
+Why: Written without the `@`, every keyword needs a space in front of the identifier behind it to stay two words, and the `@` form still reads as a keyword and a name, as `return @x` already does. The `@` lets the pair lex without the space, so a join leaves the gap empty (FMT-BREAK-031) and a gap written on one line kept what the author wrote. The maintainer chose to space every keyword in front of such an identifier rather than the `where` of a constraint clause alone, so that the output does not depend on which keyword it is. The `var` of a `var` pattern is spaced like every other keyword, as the maintainer decided: a reader sees it as a keyword, and the `var` of a declaration already gets its space in front of the name it declares (FMT-SPACE-021).
+
+Example:
+
+```csharp
+namespace@N
+{
+    class@C<@T>
+        where@T : class
+    {
+        int M(int @x)
+        {
+            switch (x)
+            {
+                case@N.K.V:
+                    goto@L;
+            }
+
+            @L:
+            return@x;
+        }
+    }
+
+    static class K
+    {
+        public const int V = 1;
+    }
+}
+```
+
+```csharp
+namespace @N
+{
+    class @C<@T>
+        where @T : class
+    {
+        int M(int @x)
+        {
+            switch (x)
+            {
+                case @N.K.V:
+                    goto @L;
+            }
+
+            @L:
+            return @x;
+        }
+    }
+
+    static class K
+    {
+        public const int V = 1;
+    }
+}
+```
+
+Example — a joined gap gets the space too:
+
+```csharp
+class C<@T>
+    where
+        @T : class
+{
+    T _x;
+}
+```
+
+```csharp
+class C<@T>
+    where @T : class
+{
+    T _x;
+}
+```
+
+Example — the `var` of a `var` pattern gets the space, written on one line or joined, and the `var` of a declaration gets its space from FMT-SPACE-021:
+
+```csharp
+class @A
+{
+    public int P { get; set; }
+}
+
+class C
+{
+    void M(object o)
+    {
+        var@z = 1;
+        var c = o is var@v;
+        var d = o is @A { P: var@w };
+        var e = o switch
+                {
+                    var@u => 1
+                };
+        var f = o is var
+            @j;
+
+        switch (o)
+        {
+            case var@t:
+                break;
+        }
+    }
+}
+```
+
+```csharp
+class @A
+{
+    public int P { get; set; }
+}
+
+class C
+{
+    void M(object o)
+    {
+        var @z = 1;
+        var c = o is var @v;
+        var d = o is @A { P: var @w };
+        var e = o switch
+                {
+                    var @u => 1
+                };
+        var f = o is var @j;
+
+        switch (o)
+        {
+            case var @t:
+                break;
+        }
+    }
+}
+```
+
+Example — a keyword followed by its own parenthesis keeps its gap, and this input is left unchanged:
+
+```csharp
+class C
+{
+    void M<@T>(int @x)
+    {
+        var a = typeof(@T);
+        var c = checked(@x + 1);
+        var d = default(@T);
+    }
+}
+```
+
+### FMT-SPACE-032 — One space behind the `checked` of an operator head
+
+The formatter MUST put exactly one space between the `checked` keyword of an operator declaration or a conversion operator declaration and the token behind it, whatever that token is: the operator token of an operator (`checked +`, `checked -`, `checked +=`), or the first token of a conversion's type, the `(` of a tuple type included (`checked (int, int)`). The conditions, each with both sides:
+
+- **The `checked` of an operator head.** The rule decides the `checked` keyword that belongs to an operator declaration or a conversion operator declaration in the syntax tree. The `checked` of a checked expression and of a checked statement belongs to no operator head and is not this rule's: `checked(a + 1)` keeps its gap, and the brace of `checked {` gets its space from FMT-SPACE-009.
+- **Whatever follows.** The space is written in front of punctuation — an operator token, the `(` of a tuple type — as in front of a word. A word behind `checked`, such as `int` in `checked int`, needs whitespace anyway, which this rule makes one space; an identifier written with `@`, as in `checked @T`, gets the same one space from FMT-SPACE-031, which comes first.
+- **Written on one line or joined.** The space is written for a gap the author wrote on one line (`checked+`) and for one the line-break phase joined (`checked⏎+`, FMT-BREAK-057) alike (FMT-SPACE-002).
+
+The gap in front of `checked` is the `operator` keyword's, which gets its one space from FMT-SPACE-012.
+
+Why: The `checked` of an operator head belongs to `operator checked` and is spaced as `operator` is: `operator +` already gets its space, so `operator checked+` glues the operator to the keyword where the unchecked form does not, and `checked(int, int)` without the space reads like a `checked` expression. The maintainer chose to space it whatever follows, the tuple type of a conversion included, not only in front of an operator token.
+
+Example:
+
+```csharp
+class C
+{
+    public static C operator +(C a, C b)
+    {
+        return a;
+    }
+
+    public static C operator checked+(C a, C b)
+    {
+        return a;
+    }
+
+    public static C operator -(C a)
+    {
+        return a;
+    }
+
+    public static C operator checked-(C a)
+    {
+        return a;
+    }
+
+    public void operator +=(C b)
+    {
+    }
+
+    public void operator checked+=(C b)
+    {
+    }
+
+    public static explicit operator (int, int)(C c)
+    {
+        return default;
+    }
+
+    public static explicit operator checked(int, int)(C c)
+    {
+        return default;
+    }
+
+    int M(int a)
+    {
+        return checked(a + 1);
+    }
+}
+```
+
+```csharp
+class C
+{
+    public static C operator +(C a, C b)
+    {
+        return a;
+    }
+
+    public static C operator checked +(C a, C b)
+    {
+        return a;
+    }
+
+    public static C operator -(C a)
+    {
+        return a;
+    }
+
+    public static C operator checked -(C a)
+    {
+        return a;
+    }
+
+    public void operator +=(C b)
+    {
+    }
+
+    public void operator checked +=(C b)
+    {
+    }
+
+    public static explicit operator (int, int)(C c)
+    {
+        return default;
+    }
+
+    public static explicit operator checked (int, int)(C c)
+    {
+        return default;
+    }
+
+    int M(int a)
+    {
+        return checked(a + 1);
+    }
+}
+```
+
+Example — a joined gap gets the space too:
+
+```csharp
+class C
+{
+    public static C operator +(C a, C b)
+    {
+        return a;
+    }
+
+    public static C operator checked
+        +(C a, C b)
+    {
+        return a;
+    }
+}
+```
+
+```csharp
+class C
+{
+    public static C operator +(C a, C b)
+    {
+        return a;
+    }
+
+    public static C operator checked +(C a, C b)
+    {
+        return a;
     }
 }
 ```
