@@ -468,6 +468,10 @@ internal sealed class LineBreakInitializerRewriter : CSharpSyntaxRewriter
     {
         _cancellationToken.ThrowIfCancellationRequested();
 
+        // A pattern a case label introduces keeps its open parenthesis on the line it is written on (FMT-BREAK-022). This is
+        // determined before the rewrite because the parent is unreachable once the node is rebuilt
+        var keepOpenParenInline = PatternLineStartUtilities.IsIntroducedByCaseLabel(node, _context.RootConstruct);
+
         node = (ParenthesizedPatternSyntax)base.VisitParenthesizedPattern(node);
 
         if (node == null)
@@ -480,7 +484,8 @@ internal sealed class LineBreakInitializerRewriter : CSharpSyntaxRewriter
             return node;
         }
 
-        if (LineBreakTriviaUtilities.HasLeadingEndOfLine(node.OpenParenToken) == false)
+        if (keepOpenParenInline == false
+            && LineBreakTriviaUtilities.HasLeadingEndOfLine(node.OpenParenToken) == false)
         {
             node = LineBreakTriviaUtilities.MoveTokenToNewLine(node, node.OpenParenToken, _context.EndOfLine);
         }
