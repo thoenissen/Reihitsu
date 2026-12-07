@@ -91,4 +91,6 @@ None yet.
 
 Spec author repair 2: c025518, 181090d.
 
-Next step: spec checker on repair 2 → `10-spec-checker.md`, then auditor on the repair.
+Spec checker repair 2: 926604b, one low finding (change doc), fixed by the spec author in bbdefc4, ee2d2ed (continued once). The auditor of the repair covers that fix; no further spec check.
+
+Next step: auditor on repair 2 → `11-auditor.md`.
