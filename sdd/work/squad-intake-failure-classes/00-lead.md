@@ -115,4 +115,6 @@ Implementer: e318e7b, 3c94c04.
 
 Spec author: 202c5a0, 532a20b.
 
-Next step: spec checker → `18-spec-checker.md` and auditor → `19-auditor.md` on the FC-045 repair.
+Spec checker `18-spec-checker.md` (21c77a3): consistent. Auditor `19-auditor.md` (6a70173): pass. **Audited SHA: f4024c8661c30c8bd8e950bfddee9665afb0fd72.** PR body must point to the FC-045 matrix, not restate the boundary.
+
+Next step: validator → `20-validator.md`; then publish (section 8).
