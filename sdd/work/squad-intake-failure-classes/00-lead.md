@@ -105,4 +105,6 @@ Implementer: d3c3c2c, 0414b75.
 
 Spec author: eaa7f60, b973de2.
 
-Next step: spec checker → `14-spec-checker.md`; auditor on that repair → `15-auditor.md`.
+Spec checker: `14-spec-checker.md` (a7c16f2): consistent.
+
+Next step: auditor on that repair → `15-auditor.md`.
