@@ -65,4 +65,5 @@
 - Spec checker 13 (8bada0a): consistent, no findings.
 - Auditor 14 (d3602f4, audited 412c37c): #2060 pass, text cleanup (finding 3); #2061 pass. Audited SHA: 412c37c.
 - Spec author 15 (3ccfc25): citations fixed; text-only proof vs 412c37c PASS (lead re-ran on HEAD). No second audit.
-- Next: validator (16), then issue manager (17), then publish.
+- Issue manager 17 (55232f8): filed #2148 (param attribute list), #2149 (one owner for element-span judgment), #2150 (RH5109 fix vs formatter).
+- Validator 16 running. Next: note, delete sdd/work, trigger, publish.
