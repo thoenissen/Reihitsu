@@ -2,18 +2,9 @@
 
 Condensed from the Phase 6 roadmap (decided by the maintainer 2026-11-16, additions through 2026-11-21) and its themes T1–T16. Open issue lists checked against GitHub on 2026-11-21. Notation: `(OQ)` = needs an output question; `→` = runs after. Run lists are the planned order; `start` and `batch` re-derive the real graph against `main`. Long-term, no release: #122 (Visual Studio extension, vNext).
 
-## 1.8.0 — code-fix layout equals formatter layout (milestone 16, 31 open)
+## 1.8.0 — code-fix layout equals formatter layout (milestone 16, active)
 
-Theme: T1 code-fix layout (partial write-back, shared lines); T11 part B attribute-list layout; T14 code-fix coverage and shared helpers. Needs the formatter output of 1.6.0/1.7.0 settled.
-
-Runs, in order:
-- **Formatter entry point/partial write-back design, first:** `#1774 #1140` (escalation A/B/C; the design gate of the release). Output questions come in two rounds: at start #1774 #1447 #1549 #1552 #1554 #1606 #1689 #1777; after the design #1140 #1773 #1775.
-- **Node-level write-back:** `#1521 #1474 #1684 #1835` → after #1774 (#1684 may close if it needs the layout-only mode).
-- **Shared-line members and hand-laid fixes:** `#1773 #1775 #1447 #1443 #1758 #1957 #1961` → after #1774 (#1957 narrowed to the line ending; #1443 re-checked against #1760 first; #1758 before #1739 in 1.10.0).
-- **Formatter/attribute-list layout (OQ):** `#1549 #1552 #1554 #1557 #1131`; `#1555` judged there (check on `main`, close if no reachable difference).
-- **Code fixes/decided output extensions:** `#1435 #1436 #1437 #1689 #1777` (#1689 carries #1601's raw-string remainder, cheap checks only).
-- **Core and code-fix cleanups:** `#1032 #1475 #1582 #1583 #1740 #1789`.
-- **Specs:** `#1606` (item 2 split as a fix-output bug) `#1081 #1772`.
+Theme: T1 code-fix layout (partial write-back, shared lines); T11 part B attribute-list layout; T14 code-fix coverage and shared helpers. The run plan lives in `state.md` (`Plan`) and `inventory/runs-1.8.0.md`.
 
 ## 1.9.0 — comments and blank lines (milestone 17, 35 open)
 
