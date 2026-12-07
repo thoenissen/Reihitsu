@@ -59,4 +59,5 @@
 - Auditor 09 (a952f98, audited 941b03a, main 1bdd5c1): #2060 findings (1 medium architecture, 1 low text), #2061 pass.
 - Repair round 1 worklist: spec author (decisions 11, 12) → cleaner (decision 13) → spec checker → auditor (repair only).
 - Spec author 10 (648abe3): decisions 11, 12 done, text only.
-- Next: test implementer (11) for decision 14, then cleaner (12) for decision 13, spec checker, auditor (repair only).
+- Test implementer 11 (603830d): decision 14 tests added, pass.
+- Next: cleaner (12) for decision 13 and formatting, then spec checker (13), auditor (14, repair only).
