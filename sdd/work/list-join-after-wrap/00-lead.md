@@ -49,4 +49,5 @@
 - Spec author 04 (b950277): amendment done, change doc Accepted. No output questions open before tests (the chain-layout case `M(e⏎.G().H(), y)` keeps today's output).
 - Test implementer 05 (16b888f): #2060 51 formatter tests (32 fail for the right reason) + 5 code-fix tests (10 rows fail); #2061 two tests, pass. No follow-up candidates.
 - Implementer 06 (08d004b): all tests pass (Debug); one file `LineBreakListRewriter.cs`, +42/-18; one chain-layout owner shared by every list kind of the run. Angle-bracket lists keep `IsMultiLineAfterAttributeFormatting` (decision-8 follow-up).
-- Next: cleaner (07).
+- Cleaner 07 (cd175c5): clean, Release 0 warnings.
+- Next: spec checker (08).
