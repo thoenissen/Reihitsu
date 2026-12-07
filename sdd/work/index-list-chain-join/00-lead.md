@@ -22,5 +22,5 @@ None yet.
 
 ## State
 
-- Last step: claim, prepare.sh green (SDK 11.0.100 installed).
-- Next: spec author (01).
+- Spec author (01, commit 51fa350): spec written — FMT-BREAK-014 clarified, no change doc, no output questions. Reports the issue's input already formats in one pass on main since 0bbb05c (thoenissen/Reihitsu#2147). Lane check: confirmed.
+- Next: skeptic (02) running; then test implementer (reproduction). If not reproduced: Refs #2142, escalation 4.
