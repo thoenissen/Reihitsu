@@ -1223,6 +1223,75 @@ public class LineBreakRequirementTests : FormatterTestsBase
     }
 
     /// <summary>
+    /// Verifies that a collection expression written over several lines only behind the dot of a member access whose name is
+    /// invoked keeps one element per line with the member access joined inside the element
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-022")]
+    public void CollectionWrappedOnlyBehindTheDotOfAnInvokedMemberKeepsOneElementPerLine()
+    {
+        // Arrange
+        const string input = """
+                             class C
+                             {
+                                 void M(int x, int y)
+                                 {
+                                     int[] d = [x.
+                                         GetHashCode(), y];
+                                 }
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    void M(int x, int y)
+                                    {
+                                        int[] d = [
+                                                      x.GetHashCode(),
+                                                      y
+                                                  ];
+                                    }
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that an array initializer written over several lines only in front of the operator of an assignment inside an
+    /// element is judged once the assignment is joined, and stays on one line
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-046")]
+    public void ArrayInitializerWrappedOnlyInFrontOfAnAssignmentOperatorStaysOnOneLine()
+    {
+        // Arrange
+        const string input = """
+                             class C
+                             {
+                                 void M(int x, int y)
+                                 {
+                                     var b = new[] { x
+                                         += 1, y };
+                                 }
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    void M(int x, int y)
+                                    {
+                                        var b = new[] { x += 1, y };
+                                    }
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
     /// Verifies the specification example: a collection expression and a complex element initializer written on
     /// one line get one element per line when this phase lays out one of their elements over several lines
     /// </summary>

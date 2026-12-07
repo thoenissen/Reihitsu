@@ -1385,6 +1385,64 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyAnalyzerTests
         await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies that the fix, which formats the conditional expression, leaves the argument list in its branch on one line when
+    /// the list's only line break split a member access inside the first argument
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("FMT-BREAK-061")]
+    public async Task VerifyFixLeavesTheArgumentListInABranchOnOneLineWhenAnArgumentSplitAMemberAccess(string endOfLine)
+    {
+        const string testCode = """
+                                class E
+                                {
+                                    public int B;
+                                }
+
+                                class C
+                                {
+                                    int M(int a, int b)
+                                    {
+                                        return a;
+                                    }
+
+                                    int N(E e, int y, bool c)
+                                    {
+                                        return c {|RH5308:?|} M(e.
+                                            B, y)
+                                            : 0;
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class E
+                                 {
+                                     public int B;
+                                 }
+
+                                 class C
+                                 {
+                                     int M(int a, int b)
+                                     {
+                                         return a;
+                                     }
+
+                                     int N(E e, int y, bool c)
+                                     {
+                                         return c
+                                                    ? M(e.B, y)
+                                                    : 0;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

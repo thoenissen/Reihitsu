@@ -2770,6 +2770,66 @@ public class RH5111AssignmentsMustHaveProperLineBreaksAnalyzerTests : BatchCodeF
     }
 
     /// <summary>
+    /// Verifies that the fix, which formats the assignment, leaves the argument list of its value on one line when the list's
+    /// only line break split a member access inside the first argument
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("FMT-BREAK-061")]
+    public async Task VerifyFixLeavesTheArgumentListOfTheValueOnOneLineWhenAnArgumentSplitAMemberAccess(string endOfLine)
+    {
+        const string testCode = """
+                                class E
+                                {
+                                    public int B;
+                                }
+
+                                class C
+                                {
+                                    int x;
+
+                                    int M(int a, int b)
+                                    {
+                                        return a;
+                                    }
+
+                                    void N(E e, int y)
+                                    {
+                                        {|RH5111:x =
+                                            M(e.
+                                            B, y)|};
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class E
+                                 {
+                                     public int B;
+                                 }
+
+                                 class C
+                                 {
+                                     int x;
+
+                                     int M(int a, int b)
+                                     {
+                                         return a;
+                                     }
+
+                                     void N(E e, int y)
+                                     {
+                                         x = M(e.B, y);
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
     /// Verifies the one diagnostic marked in the source and the fix result under LF and under CRLF
     /// </summary>
     /// <param name="testData">The source with LF line endings</param>
