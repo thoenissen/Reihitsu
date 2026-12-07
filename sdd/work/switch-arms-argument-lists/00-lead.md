@@ -65,4 +65,5 @@ bf96b88368cbe1a4d99058716ca8bbec283f9100 (auditor 10: pass, text cleanup; base o
 - Output question 7 answered 7A; page already holds that wording. Change doc's Decisions records the conflict; the spec author records 7A there only if the auditor finds it missing.
 - Spec author 09 recorded 7A in the change doc (c6dac68).
 - Auditor 10 (a0ab181): pass, two comment findings (RH5206 analyzer comment l.95-96; summaries in LineBreakTriviaUtilities.CollapseSeparatorsToPreviousElementLine and LineBreakPhase).
-- Next: cleaner (11) fixes the comments; prove with verify-text-only --base bf96b88; then validator (12), publish.
+- Cleaner 11 fixed the comments (993cd9b); TEXT-ONLY PROOF: PASS against bf96b88, no second audit.
+- Next: validator (12), then publish.
