@@ -53,7 +53,7 @@ Third batch (04-spec-author.md, question 7), answered "as recommended": 7A — t
 
 ## Audited SHA
 
-(none yet)
+bf96b88368cbe1a4d99058716ca8bbec283f9100 (auditor 10: pass, text cleanup; base origin/main 2647cdf)
 
 ## Open worklist / next step
 
@@ -64,4 +64,5 @@ Third batch (04-spec-author.md, question 7), answered "as recommended": 7A — t
 - Spec checker 08 consistent, no findings (fbdcc45).
 - Output question 7 answered 7A; page already holds that wording. Change doc's Decisions records the conflict; the spec author records 7A there only if the auditor finds it missing.
 - Spec author 09 recorded 7A in the change doc (c6dac68).
-- Next: auditor (10), validator.
+- Auditor 10 (a0ab181): pass, two comment findings (RH5206 analyzer comment l.95-96; summaries in LineBreakTriviaUtilities.CollapseSeparatorsToPreviousElementLine and LineBreakPhase).
+- Next: cleaner (11) fixes the comments; prove with verify-text-only --base bf96b88; then validator (12), publish.
