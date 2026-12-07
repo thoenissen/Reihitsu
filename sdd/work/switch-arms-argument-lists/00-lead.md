@@ -22,6 +22,11 @@ First batch (questions 1–4 of 01-spec-author.md), answered "as recommended": 1
 3. Switch-expression arms: A — every arm starts its own line, commas (including a trailing comma) stay behind their arm, also after a multi-line arm value (nested switch, anonymous method, block lambda).
 4. A comma that starts a line between arms: A — it moves behind the previous arm, and the next arm starts its own line.
 
+Second batch (03-skeptic.md, questions 5 and 6), answered "as recommended": 5A, 6A.
+
+5. An argument that spans lines only because a nested argument list's `)` was on its own line: A — the `)` join counts like the `(` join; `Foo(Bar(1⏎), 2)` → `Foo(Bar(1), 2)`, `Foo($"{Bar(1⏎)}", 2)` → `Foo($"{Bar(1)}", 2)`; a collection expression in between still counts it (stays one element per line).
+6. RH5206 rule page: A — the last sentence of the passage becomes "The code fix lays the switch expression out as the formatter does, which also puts each arm on a line of its own."
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
