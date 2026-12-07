@@ -519,8 +519,8 @@ public class VerbatimIdentifierKeywordSpacingTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the other side of the identifier condition: a verbatim string literal directly behind <c>case</c> is a literal
-    /// token, not an identifier, and keeps its gap
+    /// Verifies the other side of the identifier condition: a verbatim string literal directly behind the <c>when</c> of a
+    /// <c>case</c> guard is a literal token, not an identifier, and keeps its gap
     /// </summary>
     [TestMethod]
     [Requirement("FMT-SPACE-031")]
@@ -534,7 +534,7 @@ public class VerbatimIdentifierKeywordSpacingTests : FormatterTestsBase
                                  {
                                      switch (s)
                                      {
-                                         case@"y":
+                                         case string t when@"y" == t:
                                              return 2;
                                      }
 
