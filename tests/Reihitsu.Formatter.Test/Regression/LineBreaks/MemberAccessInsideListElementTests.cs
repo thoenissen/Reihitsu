@@ -1699,5 +1699,82 @@ public class MemberAccessInsideListElementTests : FormatterTestsBase
         AssertRuleResult(input, expected);
     }
 
+    /// <summary>
+    /// Verifies the indexer example of FMT-BREAK-061: a comment keeps FMT-BREAK-058 from joining an indexer's parameter list,
+    /// and once the member access in a default value is joined, the parameters stay on one line
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-061")]
+    public void SpecExampleIndexerParameterListThatACommentKeepsFromBeingJoinedIsOneLine()
+    {
+        // Arrange
+        const string input = """
+                             class K
+                             {
+                                 public const int V = 1;
+                             }
+
+                             class C
+                             {
+                                 int this[int a = K
+                                     .V, /* c */ int b = 0] => a;
+                             }
+                             """;
+        const string expected = """
+                                class K
+                                {
+                                    public const int V = 1;
+                                }
+
+                                class C
+                                {
+                                    int this[int a = K.V, /* c */ int b = 0] => a;
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies the other side of the indexer example of FMT-BREAK-061: when a line break stays between the parameters of an
+    /// indexer's parameter list that a comment keeps from being joined, the member access in a default value is joined and the
+    /// parameters keep one parameter per line
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-061")]
+    public void LineBreakBetweenIndexerParametersThatACommentKeepsFromBeingJoinedKeepsOneParameterPerLine()
+    {
+        // Arrange
+        const string input = """
+                             class K
+                             {
+                                 public const int V = 1;
+                             }
+
+                             class C
+                             {
+                                 int this[int a = K
+                                     .V, /* c */
+                                     int b = 0] => a;
+                             }
+                             """;
+        const string expected = """
+                                class K
+                                {
+                                    public const int V = 1;
+                                }
+
+                                class C
+                                {
+                                    int this[int a = K.V, /* c */
+                                             int b = 0] => a;
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
     #endregion // Tests
 }
