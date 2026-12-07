@@ -1347,11 +1347,13 @@ class C
 
 When a line break separates the closing parenthesis of an argument list or of an attribute argument list from the token in front of it, the parenthesis MUST be joined onto that token's line: behind the last token of the last argument, or behind the opening parenthesis in a list without arguments. This holds for the argument list of an invocation, of an object creation and an implicit object creation, of a constructor initializer, of a primary-constructor base type, and of the `with(…)` element of a collection expression — every parenthesized argument list, the one syntax node kind those constructs share — and for the argument list of an attribute. It holds whatever the list's layout: on one line, one element per line (FMT-BREAK-012), and behind a last argument that spans several lines, such as a lambda or an anonymous method with a block body, an object initializer, a nested multi-line argument list, or a multi-line raw string literal, where the parenthesis joins the line on which that argument ends. Blank lines in the gap go with the join (FMT-BREAK-030).
 
+Where a construct around the argument list is laid out by whether it spans several lines, the line break the join removes counts as FMT-BREAK-039 states for the line break in front of an argument list: a construct FMT-BREAK-022 decides still counts it, as FMT-BREAK-022 states, and a list FMT-BREAK-012 lays out, a bracketed argument list FMT-BREAK-014 joins, and a conditional expression (FMT-BREAK-018) are judged as the line they become, also where the argument list stands inside an interpolation hole, a query clause after the first, or an array or `stackalloc` initializer of a list element, and at every depth of nested argument lists.
+
 A comment, a preprocessor directive, or disabled text in the gap between the token in front of the parenthesis and the parenthesis keeps the line break (FMT-BREAK-001): the parenthesis stays at the start of its line. That gap holds a `//` or a `/* */` comment behind the last argument on its line, and a comment or a directive on a line of its own in front of the parenthesis. A comment in front of the last argument, or inside it, is not in the gap and does not keep the parenthesis on its own line.
 
 The bracketed argument list of an element access is joined by FMT-BREAK-014, and the closing parenthesis or bracket of a parameter list is placed by FMT-BREAK-011. This requirement specifies the closing parenthesis only of the argument lists it names and leaves every other parenthesized construct as the requirements that name it decide; a tuple expression keeps the line breaks the author wrote (Non-goals).
 
-Why: A closing parenthesis alone on a line carries nothing and makes a call look unfinished on the line above it. A parameter list keeps its closing parenthesis on the line of the last parameter (FMT-BREAK-011), and the commas of an argument list already follow the parameter list (FMT-BREAK-012); the closing parenthesis follows them, so an argument list and a parameter list end alike. A `//` comment ends its line, and a directive must start one, so the parenthesis cannot join across either; a block comment in the gap stays where the author put it, as everywhere else this phase joins (FMT-BREAK-001). RH5102 does not report a closing parenthesis on its own line, and no rule reports it; the formatter may do more than the rules ([P11](../../README.md#the-formatter-may-do-more-than-the-analyzers-p11)).
+Why: A closing parenthesis alone on a line carries nothing and makes a call look unfinished on the line above it. A parameter list keeps its closing parenthesis on the line of the last parameter (FMT-BREAK-011), and the commas of an argument list already follow the parameter list (FMT-BREAK-012); the closing parenthesis follows them, so an argument list and a parameter list end alike. A `//` comment ends its line, and a directive must start one, so the parenthesis cannot join across either; a block comment in the gap stays where the author put it, as everywhere else this phase joins (FMT-BREAK-001). The removed line break counts for a surrounding construct as FMT-BREAK-039's does, so an argument list split in front of either of its parentheses lays out alike; the maintainer decided this for the list around the argument list, at every depth. RH5102 does not report a closing parenthesis on its own line, and no rule reports it; the formatter may do more than the rules ([P11](../../README.md#the-formatter-may-do-more-than-the-analyzers-p11)).
 
 Example — in an invocation, an object creation, and a constructor initializer, behind a single-line and a multi-line list, in an empty list, and behind a last argument with a block body:
 
@@ -1655,9 +1657,84 @@ class C
 }
 ```
 
+Example — the same at other depths and in the constructs around the argument list: inside an interpolation hole, in a bracketed argument list (FMT-BREAK-014), and in a conditional expression (FMT-BREAK-018) the removed line break does not count, and the construct stays on one line; a collection expression still counts it (FMT-BREAK-022) and gets one element per line:
+
+```csharp
+class C
+{
+    int this[int a, int b] => a + b;
+
+    int Bar(int a)
+    {
+        return a;
+    }
+
+    void M(bool c)
+    {
+        Foo($"{Bar(1
+            )}", 2);
+        Baz([Bar(1
+            )], 2);
+        var x = this[Bar(1
+            ),
+            2];
+        var y = c ? Bar(1
+            ) : 2;
+        int[] z = [Bar(1
+            ), 2];
+    }
+
+    void Foo(params object[] values)
+    {
+    }
+
+    void Baz(int[] a, int b)
+    {
+    }
+}
+```
+
+```csharp
+class C
+{
+    int this[int a, int b] => a + b;
+
+    int Bar(int a)
+    {
+        return a;
+    }
+
+    void M(bool c)
+    {
+        Foo($"{Bar(1)}", 2);
+        Baz([
+                Bar(1)
+            ],
+            2);
+
+        var x = this[Bar(1), 2];
+        var y = c ? Bar(1) : 2;
+        int[] z = [
+                      Bar(1),
+                      2
+                  ];
+    }
+
+    void Foo(params object[] values)
+    {
+    }
+
+    void Baz(int[] a, int b)
+    {
+    }
+}
+```
+
+The blank line in front of `var x` is FMT-BLANK-001's.
+
 ### FMT-BREAK-014 — Indexer arguments and angle-bracket lists are joined
 
-A wrapped bracketed argument list that holds an index, type argument list, type parameter list, and function-pointer parameter list MUST be joined onto one line, unless an element itself spans several lines. Whether an element of a bracketed argument list spans several lines is judged once the line breaks around an assignment operator inside it that FMT-BREAK-016 joins are joined (FMT-BREAK-047). The join only rewrites the gaps between the delimiters and the elements, so a comment behind the closing delimiter does not block it.
+A wrapped bracketed argument list that holds an index, type argument list, type parameter list, and function-pointer parameter list MUST be joined onto one line, unless an element itself spans several lines. Whether an element of a bracketed argument list spans several lines is judged once the line breaks around an assignment operator inside it that FMT-BREAK-016 joins (FMT-BREAK-047), and the line breaks in front of the closing parenthesis of an argument list or an attribute argument list inside it that FMT-BREAK-059 joins, are joined. The join only rewrites the gaps between the delimiters and the elements, so a comment behind the closing delimiter does not block it.
 
 A bracketed argument list holds an index when its parent in the syntax tree is an `ElementAccessExpressionSyntax` (`m[1, 2]`, also behind a null-forgiving operator, `d![1, 2]`), the `ElementBindingExpressionSyntax` of a conditional element access (the `[1, 2]` of `c?[1, 2]`), or an `ImplicitElementAccessSyntax` (`[1, 2] = 3` in an object or dictionary initializer). Which of the three it is MUST NOT change whether the list is joined: `m[1,⏎2]`, `d![1,⏎2]`, and `c?[1,⏎2]` all become one line. The bracketed argument list of a fixed-size buffer's declarator (`fixed int b[3];`, parent `VariableDeclaratorSyntax`) holds a size, not an index, and this requirement does not decide it. For a conditional element access, this requirement owns the gaps from the list's `[` to its `]`; the gap in front of the `?` and the gap between the `?` and the `[` are FMT-BREAK-040's.
 
@@ -3396,7 +3473,7 @@ A `with(…)` element of a collection expression (`[with(comparer), "a"]`) is an
 
 Whether one of them spans several lines is judged on the line breaks inside it, whoever writes them and whether or not this phase later removes them:
 
-- A line break the author wrote inside it counts, also when another requirement of this phase removes it: the construct gets one element per line, and the join is made inside its element. This holds whichever requirement of this phase removes the line break, such as the join of a gap in front of a lambda's `=>` or behind `not`, `is`, a cast, `new`, or a modifier (FMT-BREAK-041), of an assignment operator (FMT-BREAK-016), of a wrap inside an argument (FMT-BREAK-015), of a split member access (FMT-BREAK-020), in front of an argument list (FMT-BREAK-039) or an element access (FMT-BREAK-040), of a prefix or postfix operator (FMT-BREAK-050, FMT-BREAK-053), of a relational pattern's value (FMT-BREAK-049), and of a declaration's type and the name it declares (FMT-BREAK-056): `[x⏎=> x]` becomes `[⏎x => x⏎]`, `[x⏎+= 1, y]` becomes `[⏎x += 1,⏎y⏎]`, `o is [not⏎null]` becomes `o is [⏎not null⏎]`, and `[Ov(out int⏎z), 2]` and `q is [var⏎y, 2]` become `[⏎Ov(out int z),⏎2⏎]` and `q is [⏎var y,⏎2⏎]`, while `[x => x]` written on one line stays on one line.
+- A line break the author wrote inside it counts, also when another requirement of this phase removes it: the construct gets one element per line, and the join is made inside its element. This holds whichever requirement of this phase removes the line break, such as the join of a gap in front of a lambda's `=>` or behind `not`, `is`, a cast, `new`, or a modifier (FMT-BREAK-041), of an assignment operator (FMT-BREAK-016), of a wrap inside an argument (FMT-BREAK-015), of a split member access (FMT-BREAK-020), in front of an argument list (FMT-BREAK-039) or an element access (FMT-BREAK-040), in front of the closing parenthesis of an argument list (FMT-BREAK-059), of a prefix or postfix operator (FMT-BREAK-050, FMT-BREAK-053), of a relational pattern's value (FMT-BREAK-049), and of a declaration's type and the name it declares (FMT-BREAK-056): `[x⏎=> x]` becomes `[⏎x => x⏎]`, `[x⏎+= 1, y]` becomes `[⏎x += 1,⏎y⏎]`, `o is [not⏎null]` becomes `o is [⏎not null⏎]`, and `[Ov(out int⏎z), 2]` and `q is [var⏎y, 2]` become `[⏎Ov(out int z),⏎2⏎]` and `q is [⏎var y,⏎2⏎]`, while `[x => x]` written on one line stays on one line.
 - A line break this phase writes inside an element counts as one the author wrote: an element that this phase lays out over several lines — an initializer (FMT-BREAK-021), the block of a lambda or an anonymous method (FMT-BREAK-002, FMT-BREAK-006), a conditional expression with a nested conditional in a branch (FMT-BREAK-018), also one in parentheses — makes the construct span several lines, so `[new D { X = 1 }]`, `[() => { return 1; }]`, `[a ? (b ? 1 : 2) : 3, 4]`, and the complex element initializer `{ "a", new D { X = 1 } }` get one element per line, also when they are written on one line.
 
 Why: These constructs are expressions inside an expression; on one line they read as a value. Once wrapped, the same one-element-per-line rule as for initializers applies. The `case` exception keeps the pattern from being mistaken for the section body; the maintainer decided that the opening parenthesis of a parenthesized pattern follows the same exception as the brace, so `case` and the `(` of its pattern stay on one line as `case` and `{` do. It follows the label's pattern through its combinators and `not`, which stand on the label's lines, and stops at a parenthesized pattern and at a subpattern, whose own delimiters already set the pattern apart from the section body; one condition, stated here, decides it for this requirement and for the joins of FMT-BREAK-017 and FMT-BREAK-041 alike, so a pattern is never laid out by two readings. A positional pattern is a list of subpatterns like a list pattern, so once wrapped it gets the same layout; its opening parenthesis belongs to the type or the `is` in front of it, as the bracket of a list pattern belongs to its `is`. The `with(…)` element passes arguments to the collection's construction rather than adding an item, but it is written in the element list and separated by a comma like an item, so it is laid out like one. The maintainer decided that a line break inside one of these constructs counts whether the author wrote it or this phase writes it, and whichever requirement of this phase removes it: an author who wrapped the construct gets the one-element-per-line layout; an element laid out over several lines breaks the one-line shape, as it splits a list (FMT-BREAK-013); and the next pass, which finds the construct over several lines, gives the same layout (FMT-PIPE-004). RH5305 reports a collection expression that spans several lines and is not laid out this way, RH5306 such a list pattern when each of its inner patterns is on one line and no comment or directive stands in it, and RH5303 a complex element initializer that is not aligned. No rule reports a collection expression or a list pattern written on one line whose element this phase lays out over several lines, a list pattern with an inner pattern over several lines, a property pattern clause, a positional pattern clause, or a parenthesized pattern; the formatter lays each of them out nonetheless: it may do more than the rules ([P11](../../README.md#the-formatter-may-do-more-than-the-analyzers-p11)).

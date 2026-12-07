@@ -2,15 +2,15 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | FMT-BREAK-059 (new), FMT-BREAK-060 (new), FMT-BREAK-008, FMT-BREAK-012, FMT-BREAK-038, FMT-BLANK-019, FMT-PIPE-014, RH5102-001, RH5102-003, RH5206-003 |
+| Affected requirements | FMT-BREAK-059 (new), FMT-BREAK-060 (new), FMT-BREAK-008, FMT-BREAK-012, FMT-BREAK-014, FMT-BREAK-022, FMT-BREAK-038, FMT-BLANK-019, FMT-PIPE-014, RH5101-003, RH5102-001, RH5102-003, RH5206-003 |
 
 ## What
 
 The line-break phase gains two layouts that the line-breaks spec listed as non-goals until now.
 
-- **The closing parenthesis of an argument list joins the last argument** (FMT-BREAK-059). When a line break separates the `)` of a parenthesized argument list or of an attribute argument list from the token in front of it, the `)` joins that token's line: behind the last argument, or behind the `(` of an empty list. This covers every parenthesized argument list — invocations, object creations and implicit object creations, constructor initializers, primary-constructor base types, and the `with(…)` element of a collection expression — and attribute argument lists. It also covers a last argument that spans several lines, such as a block lambda, an object initializer, or a multi-line raw string literal: the `)` joins the line on which that argument ends. Blank lines in the gap go with the join. A comment, a directive, or disabled text in the gap keeps the line break, as every join of the phase is kept apart by one (FMT-BREAK-001). An argument that spans several lines only because of such a line break inside it no longer counts as spanning lines for the layout of the list around it (FMT-BREAK-012).
+- **The closing parenthesis of an argument list joins the last argument** (FMT-BREAK-059). When a line break separates the `)` of a parenthesized argument list or of an attribute argument list from the token in front of it, the `)` joins that token's line: behind the last argument, or behind the `(` of an empty list. This covers every parenthesized argument list — invocations, object creations and implicit object creations, constructor initializers, primary-constructor base types, and the `with(…)` element of a collection expression — and attribute argument lists. It also covers a last argument that spans several lines, such as a block lambda, an object initializer, or a multi-line raw string literal: the `)` joins the line on which that argument ends. Blank lines in the gap go with the join. A comment, a directive, or disabled text in the gap keeps the line break, as every join of the phase is kept apart by one (FMT-BREAK-001). The line break the join removes counts for the construct around the argument list as the line break in front of an argument list already does (FMT-BREAK-039): an argument list, an attribute argument list, a bracketed argument list, or a conditional expression around it is judged as the line it becomes, at every depth (FMT-BREAK-012, FMT-BREAK-014, FMT-BREAK-018), and a collection expression around it still counts it and gets one element per line (FMT-BREAK-022).
 - **Every switch-expression arm starts its own line** (FMT-BREAK-060). The comma behind an arm and a trailing comma behind the last arm stay at the end of the arm's line. An arm behind a multi-line arm value, such as a nested switch expression or an anonymous method, starts the line behind that value's closing brace. A comma that starts a line between two arms moves behind the arm in front of it, as it already does in initializers, collection expressions, patterns, and base lists (FMT-BREAK-038). Inside an interpolation that cannot hold a line break before C# 11, nothing changes (FMT-BREAK-044).
 
 The analyzers report what they reported before. RH5102 does not report a `)` on its own line, and RH5206 does not report arms that share a line. The code fixes that format an argument list or a switch expression through the formatter now produce the new layout: RH5101, RH5102, and RH5206, and every other fix whose formatted node holds such an argument list or switch expression.
@@ -431,9 +431,17 @@ class C
     {
         Foo(Bar(1
             ), 2);
+        Foo($"{Bar(1
+            )}", 2);
+        Baz([Bar(1
+            )], 2);
     }
 
     void Foo(params object[] values)
+    {
+    }
+
+    void Baz(int[] a, int b)
     {
     }
 }
@@ -454,15 +462,27 @@ class C
         Foo(Bar(1
                 ),
             2);
+        Foo($"{Bar(1
+                   )}",
+            2);
+        Baz([
+                Bar(1
+                    )
+            ],
+            2);
     }
 
     void Foo(params object[] values)
     {
     }
+
+    void Baz(int[] a, int b)
+    {
+    }
 }
 ```
 
-After — the outer list is judged with the nested parenthesis joined, so it stays on one line:
+After — the outer list is judged with the nested parenthesis joined, also inside an interpolation hole, so it stays on one line; a collection expression in between still counts the line break and keeps one element per line:
 
 ```csharp
 class C
@@ -475,9 +495,18 @@ class C
     void M()
     {
         Foo(Bar(1), 2);
+        Foo($"{Bar(1)}", 2);
+        Baz([
+                Bar(1)
+            ],
+            2);
     }
 
     void Foo(params object[] values)
+    {
+    }
+
+    void Baz(int[] a, int b)
     {
     }
 }
@@ -888,7 +917,19 @@ class C
 }
 ```
 
-Every other code fix that formats a node holding an argument list with its `)` on its own line, or a switch expression whose arms share a line, changes the same way. No diagnostic and no rule page changes.
+Every other code fix that formats a node holding an argument list with its `)` on its own line, or a switch expression whose arms share a line, changes the same way. No diagnostic changes.
+
+### Rule page — RH5206, *How to fix it*
+
+Before:
+
+> Align the opening brace, closing brace, and each arm that starts its own line under the start of the governing expression. Arms that share a line with a previous arm are not required to align — the rule never asks you to split arms apart. The code fix applies this layout automatically.
+
+After:
+
+> Align the opening brace, closing brace, and each arm that starts its own line under the start of the governing expression. Arms that share a line with a previous arm are not required to align — the rule never asks you to split arms apart. The code fix applies this layout automatically, and it also puts each arm on a line of its own.
+
+No other rule page changes.
 
 ## Decisions
 
@@ -908,13 +949,17 @@ The maintainer answered option A: every arm starts its own line, a comma and a t
 
 The maintainer answered option A: FMT-BREAK-038 covers the arms of a switch expression like the elements of an initializer. A comment or a directive in front of such a comma is already refused (FMT-UNSUP-009), so the move needs no guard.
 
-### An argument is judged with its nested closing parenthesis joined
+### The line break the closing-parenthesis join removes counts like the one in front of an argument list
 
-An argument that spans several lines only because of a line break in front of a nested argument list's `)` is judged as it is once that `)` is joined, so the list around it does not become one element per line (FMT-BREAK-012). This is how the list already treats the join of a nested argument list's `(` (FMT-BREAK-039): `Foo(Bar⏎(1), 2)` becomes `Foo(Bar(1), 2)` today. Judging the argument as written would split the outer list over a line break the same run removes. This decision is open: it is listed under *Visible output changes* and waits for the maintainer's answer.
+The maintainer answered option A: the line break the join of FMT-BREAK-059 removes counts for the construct around the argument list as the line break in front of an argument list does (FMT-BREAK-039), at every depth. `Foo(Bar(1⏎), 2)` becomes `Foo(Bar(1), 2)` and `Foo($"{Bar(1⏎)}", 2)` becomes `Foo($"{Bar(1)}", 2)`, as `Foo(Bar⏎(1), 2)` and `Foo($"{Bar⏎(1)}", 2)` already do; a collection expression in between still counts it and keeps one element per line (FMT-BREAK-022). FMT-BREAK-059 states this once, in the form FMT-BREAK-040 uses, so it also decides a bracketed argument list (FMT-BREAK-014, which now names the join) and a conditional expression (FMT-BREAK-018), whose unchanged requirements already give the same outcome for the `(` join. Judging the argument as written would split the outer list over a line break the same run removes, and would make a bracketed argument list take two passes to reach its layout.
+
+### The RH5206 rule page says that the fix splits arms
+
+The maintainer answered option A: the rule page's *How to fix it* says that the code fix also puts each arm on a line of its own, because a reader told that the rule never asks to split arms, who then sees the fix split them, takes the fix for a bug. The answer's sentence read "The code fix lays the switch expression out as the formatter does, which also puts each arm on a line of its own." A rule page never mentions the formatter (`create-rule-doc`; `RuleDocumentationConventionTests` fails on it), so the page carries the same statement without it: "The code fix applies this layout automatically, and it also puts each arm on a line of its own." That wording waits for the maintainer's confirmation.
 
 ### No analyzer change
 
-The analyzers report what they reported before; the formatter may do more than the rules (P11). RH5102 keeps its non-goal on the position of the `)`. Its reasoning no longer rests on SHARED-DIAG-010, because the formatter now changes that shape. RH5206 keeps its non-goal on arms that share a line, and its fix, which lays the switch expression out as the formatter does, now also splits those arms. No rule page changes: neither what is reported nor how to fix it changes in the normal case.
+The analyzers report what they reported before; the formatter may do more than the rules (P11). RH5102 keeps its non-goal on the position of the `)`. Its reasoning no longer rests on SHARED-DIAG-010, because the formatter now changes that shape. RH5206 keeps its non-goal on arms that share a line, and its fix, which lays the switch expression out as the formatter does, now also splits those arms; its rule page says so (see above). No other rule page changes: for RH5101 and RH5102, neither what is reported nor how to fix it changes in the normal case.
 
 ## Alternatives considered
 
@@ -923,3 +968,6 @@ The analyzers report what they reported before; the formatter may do more than t
 - **Keep the arms of a switch expression as the author wrote them** (option B of the third question) — rejected by the maintainer's answer.
 - **Keep a comma that starts a line between arms at the start of its line, in the arms' column** (option B of the fourth question) — rejected: every other list moves such a comma behind the element in front of it, and the column it would need is a layout of its own.
 - **List the argument-list kinds one by one** — rejected: they are one syntax node kind, and a list misses the next kind.
+- **Judge an argument as written, so a nested closing parenthesis on its own line still wraps the list around it** (option B of the fifth question) — rejected by the maintainer's answer: the outer list would be split over a line break the same run removes, unlike the line break in front of the opening parenthesis.
+- **Leave the RH5206 rule page unchanged** (option B of the sixth question) — rejected by the maintainer's answer: the page would say the rule never asks to split arms while its fix splits them.
+- **Leave the collection-expression and conditional cases of the closing-parenthesis join unspecified** — rejected: FMT-BREAK-022 and FMT-BREAK-018 already decide them, and leaving them open would let the join land on either side of the rewriters that judge those constructs.
