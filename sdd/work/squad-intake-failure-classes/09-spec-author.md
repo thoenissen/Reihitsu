@@ -64,3 +64,11 @@ _None._
 - Amendment commit: c025518 (one file). Handover commit: this file.
 - Decision 24 needs no doc change, because the doc does not restate the general cell rule or the FC-045 examples beyond those the catalog gives.
 - Output questions: _None._ Follow-up candidates: _None._
+
+## Follow-up
+
+This follow-up fixes the low finding in `10-spec-checker.md` (head 926604b), committed in bbdefc4. I added one passage to the four-matrices bullet in *What*. It covers the catalog row edits in `squad/failure-classes.md`:
+- The FC-045 row now covers every implicit conversion, the `null` literal included.
+- The FC-046 row now has the bound "quadratically or worse, or faster than the code it replaces".
+
+Nothing else changed. `Status: Accepted` is kept, and the doc names no run note. `scripts/test.sh --project architecture`: 282 passed, 0 failed.
