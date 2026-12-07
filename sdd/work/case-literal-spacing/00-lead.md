@@ -43,4 +43,5 @@
 - Merged origin/main 95c9303 at e3ec93f (no overlap: line-breaks spec and tests only); build green.
 - 09-auditor: pass, no findings (34af714). **Audited SHA: e3ec93f.** One text hint: change doc's Decisions sentence about rejecting a widening of FMT-SPACE-012 reads as a statement about code.
 - 10-spec-author: text written (2df8046); TEXT-ONLY PROOF: PASS against e3ec93f.
-- Next: validator (11) and issue manager (12) in parallel; note; publish.
+- 12-issue-manager: extended #1077, created #2153 (e55928f).
+- Validator (11) running. Next: note, delete sdd/work, trigger, publish.
