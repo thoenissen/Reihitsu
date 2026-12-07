@@ -19,9 +19,9 @@
 
 ## Follow-up candidates
 
-(none yet)
+- Only if the answer to question 1 is B, C, or D: `case>9:` becomes `case> 9:` (relational pattern spaced on one side) — 01-spec-author.md.
 
 ## State
 
-- Last step: claim, prepare.sh green.
-- Next: spec author (01).
+- Last step: spec author 01 — shape question (1: gap behind `case`, options A–D, A recommended). Asked as the first batch.
+- Next: wait for the maintainer's answer; then continue the spec author (agent a2879ef1771168c89) with it for the full draft.
