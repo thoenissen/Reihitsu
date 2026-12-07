@@ -24,4 +24,5 @@
 ## State
 
 - Last step: spec author 01 — shape question (1: gap behind `case`, options A–D, A recommended). Asked as the first batch.
-- Answer 1A received. Next: spec author full draft (continued agent), then skeptic.
+- 02-spec-author: change doc `sdd/changes/2026-12/case-keyword-spacing.md` (Draft) + FMT-SPACE-033; commit 2f3ca54; lane check confirmed. Architecture test fails only on the uncovered FMT-SPACE-033 (expected until tests).
+- Next: skeptic (03) running; then decide whether the comment rows and the RH5205 row of the change doc are covered by answer 1A, accept the doc, test implementer.
