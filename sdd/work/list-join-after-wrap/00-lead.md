@@ -34,4 +34,6 @@
 
 ## Worklist / next step
 
-- Next: spawn the spec author for #2060 and #2061.
+- Spec author (01, commit 9737da2): #2060 shape question (1: argument lists A/B; 2: parameter and attribute argument lists, only if 1 is A); #2061 no spec change needed (FMT-BREAK-022 already states answer B). Internal choice pending answer: new FMT-BREAK-061 modelled on FMT-BREAK-047 vs. extending FMT-BREAK-012 only.
+- Asked: first batch of output questions (1 and 2 for #2060) — waiting for the maintainer.
+- Next: route the answer to the spec author (continue it) for the full draft, then the skeptic.
