@@ -59,4 +59,6 @@ Second batch (03-skeptic.md, questions 5 and 6), answered "as recommended": 5A, 
 - Open output question 7 (04-spec-author.md): RH5206 page wording vs. rule-page convention — ask in the batch before the auditor.
 - Implementer 06 done (99ff0c3 production, c000892 handover): all tests pass in Debug.
 - Cleaner 07 clean (f7499c4).
-- Next: spec checker (08), then output question 7, auditor, validator.
+- Spec checker 08 consistent, no findings (fbdcc45).
+- Asked output question 7 (batch before the auditor); waiting.
+- Next: merge main if behind, build, auditor (09), validator.
