@@ -10,7 +10,7 @@
 
 ## Maintainer answers
 
-(none yet)
+- Q1 (shape, first batch) — gap behind `case` when no space is written: maintainer chose **A** ("as recommended"): one space behind every `case` keyword, in a `case` label and in `goto case`, whatever token follows (literals of every form, `(`, `-`, `>`, `~`, `[`, ...).
 
 ## Decisions taken
 
@@ -19,9 +19,9 @@
 
 ## Follow-up candidates
 
-- Only if the answer to question 1 is B, C, or D: `case>9:` becomes `case> 9:` (relational pattern spaced on one side) — 01-spec-author.md.
+- (dropped) `case>9:` → `case> 9:` — covered by answer 1A; no follow-up.
 
 ## State
 
 - Last step: spec author 01 — shape question (1: gap behind `case`, options A–D, A recommended). Asked as the first batch.
-- Next: wait for the maintainer's answer; then continue the spec author (agent a2879ef1771168c89) with it for the full draft.
+- Answer 1A received. Next: spec author full draft (continued agent), then skeptic.
