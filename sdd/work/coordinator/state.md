@@ -41,6 +41,7 @@ Runs in progress: none.
 
 ## Status
 
+Status 2026-12-07 (e): finish 1.7.0 started — milestone empty, no open PR; release check delegated on origin/main 3cb9f17b6 (inventory `release-check-1.7.0.md`), previous tag v1.6.0.
 Status 2026-12-07 (d): triage applied (1A); #2153 → 1.9.0. 1.7.0 done.
 Status 2026-12-07 (c): triage of 1 issue (#2153). Merged since (b): #2151 (#2142), #2152 (#2134); 1.7.0 has no open issue and no run in progress. Asked 1 (placement: #2153 `when` spacing (OQ, low priority) → 1.9.0 spacing run; 1A apply, 1B → 1.7.0); recommended 1A.
 Status 2026-12-07 (b): triage applied (1A); 8 milestones set, 9 comments.
@@ -75,4 +76,4 @@ Status 2026-11-28 (k, 1.6.0): finished 1.6.0, notes given.
 
 ## Next
 
-`/coordinator finish` (release check 1.7.0); at `finish` also open the pull request with the collected coordinator command changes.
+Read `inventory/release-check-1.7.0.md` (if missing, rerun the check from origin/main), ask the findings question (A enters / B roadmap / C drop), then write notes and close out per command section 5. Also ask whether to open the pull request with the collected coordinator command changes.
