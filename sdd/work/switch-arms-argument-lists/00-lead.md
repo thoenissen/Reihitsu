@@ -39,6 +39,8 @@ Second batch (03-skeptic.md, questions 5 and 6), answered "as recommended": 5A, 
 | 6 | skeptic | Spec amendments: FMT-BREAK-059 in FMT-BREAK-040's one-sentence form; FMT-BREAK-014 names FMT-BREAK-059 joins; RH5101-003 + Uses name FMT-BREAK-059 and appear under the change doc's affected requirements | Take all | Covers every nesting depth; keeps FMT-BREAK-014 idempotent | Wording follows answered/unchanged outputs | — |
 | 7 | skeptic | Architecture finding: the removed-line-break rule is stated in ~9 requirements | Fix narrowly (row 6) and file a follow-up to state it once | Structural rewrite of the spec is outside the issue | Spec text only | — |
 | 8 | skeptic | Issue goals: leading-comma half and the RH5102 status note are stale; two PRs proposed | Drop the stale parts; one PR | Already done / not true on main | Nothing changes | — |
+| 10 | spec author (04) | FMT-BREAK-022 also names FMT-BREAK-059; FMT-BREAK-012 keeps its explicit mention; FMT-BREAK-046 not named | Accept | Wording only, no behavior change | Spec text | 2bc9e7f |
+| 11 | lead | Answer 6A's sentence mentions the formatter, which rule-page conventions forbid (RuleDocumentationConventionTests) | Keep the convention-compliant wording for now; ask output question 7 (04-spec-author.md) in the batch before the auditor | Not blocking tests | Asked as Q7 | 2bc9e7f |
 | 9 | skeptic | Pre-existing `/** */` blank-line case in initializers/switch | Drop, no follow-up | Rare input class (`sdd/policy.md`, Code-fix coverage) | Not changed | — |
 
 ## Follow-up candidates
