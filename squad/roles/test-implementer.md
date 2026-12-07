@@ -51,6 +51,8 @@ Then, before the implementer starts, cover the following, after checking each va
 
 A candidate dimension whose arms provably reach one call site — the exact `rg` and the shared symbol, written into your handover — needs one test, not one per arm. A shared base class with overrides, a switch to different helpers, or a condition inside the shared method is no such proof. Line endings are always tested separately when layout is involved.
 
+Size the matrix to the production change: it holds every test the list above requires — the conditions the change adds, removes, or moves among them, with the catalog cells they reach — and no test for surrounding behavior the change does not reach.
+
 Watch every new test fail for the right reason before handing over. A test for existing behavior must pass. Prefer many small focused analyzer tests over one large test.
 
 ## Helpers
