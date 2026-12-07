@@ -7,6 +7,7 @@ Milestone numbers: 1.7.0 = 15, 1.8.0 = 16, 1.9.0 = 17, 1.10.0 = 18, 1.11.0 = 19,
 
 ## Decisions
 
+- 2026-12-07 · triage (c): 1A — #2153 → 1.9.0 (spacing runs). Comment posted.
 - 2026-12-07 · triage (a): 1A — 1.7.0: #2142 (own run); 1.8.0: #2148 → `#2149 #2146`, #2141, #2150; 1.10.0: `#2144 #2145` after `#2109 #2110`. Comments on all eight.
 - 2026-12-06 · triage (e): 1A — 1.7.0: #2134 (own run, parallel); 1.8.0: #2136 (after #2122); 1.10.0: #2135. Comments on all three.
 - 2026-12-06 · triage (c): 1A — 1.7.0: chain run `#2127 #2128` after #1442; `#956 #1889` split into `#1889 #2123` then `#956`; parallel docs run `#2129`; 1.8.0: #2122; 1.10.0: `#2120 #2124`, #2130. Comments on all affected issues.
@@ -40,6 +41,7 @@ Runs in progress: none.
 
 ## Status
 
+Status 2026-12-07 (d): triage applied (1A); #2153 → 1.9.0. 1.7.0 done.
 Status 2026-12-07 (c): triage of 1 issue (#2153). Merged since (b): #2151 (#2142), #2152 (#2134); 1.7.0 has no open issue and no run in progress. Asked 1 (placement: #2153 `when` spacing (OQ, low priority) → 1.9.0 spacing run; 1A apply, 1B → 1.7.0); recommended 1A.
 Status 2026-12-07 (b): triage applied (1A); 8 milestones set, 9 comments.
 Status 2026-12-07 (a): triage of 8 issues (#2141 #2142 #2144 #2145 #2146 #2148 #2149 #2150). Merged since 12-06 (g): #2132 (#1442 #2127), #2137 (#2128), #2139 (#1889 #2123), #2143 (#956), #2147 (#2060 #2061), #2138 #2140 (self-hosting tooling). 1.7.0 open: #2134 only (no PR). Asked 1 (placements: 1.7.0 own run #2142 (FMT-PIPE-004 on FMT-BREAK-014, 1.7.0 join); 1.8.0 #2148 → `#2149 #2146` (one owner for the element-spans-lines judgment + one spec statement), #2141, #2150 (fixes follow the formatter's parameter-list joins); 1.10.0 `#2144 #2145` (new counterpart rules, after `#2109 #2110`); 1A apply, 1B change rows); recommended 1A.
@@ -73,4 +75,4 @@ Status 2026-11-28 (k, 1.6.0): finished 1.6.0, notes given.
 
 ## Next
 
-Apply the answer to triage question 1 of 2026-12-07 (c). Then `/coordinator finish` (release check 1.7.0); at `finish` also open the pull request with the collected coordinator command changes.
+`/coordinator finish` (release check 1.7.0); at `finish` also open the pull request with the collected coordinator command changes.
