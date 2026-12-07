@@ -27,6 +27,8 @@ Second batch (03-skeptic.md, questions 5 and 6), answered "as recommended": 5A, 
 5. An argument that spans lines only because a nested argument list's `)` was on its own line: A — the `)` join counts like the `(` join; `Foo(Bar(1⏎), 2)` → `Foo(Bar(1), 2)`, `Foo($"{Bar(1⏎)}", 2)` → `Foo($"{Bar(1)}", 2)`; a collection expression in between still counts it (stays one element per line).
 6. RH5206 rule page: A — the last sentence of the passage becomes "The code fix lays the switch expression out as the formatter does, which also puts each arm on a line of its own."
 
+Third batch (04-spec-author.md, question 7), answered "as recommended": 7A — the RH5206 page keeps "The code fix applies this layout automatically, and it also puts each arm on a line of its own." (no formatter mention; convention unchanged).
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -60,5 +62,5 @@ Second batch (03-skeptic.md, questions 5 and 6), answered "as recommended": 5A, 
 - Implementer 06 done (99ff0c3 production, c000892 handover): all tests pass in Debug.
 - Cleaner 07 clean (f7499c4).
 - Spec checker 08 consistent, no findings (fbdcc45).
-- Asked output question 7 (batch before the auditor); waiting.
+- Output question 7 answered 7A; page already holds that wording. Change doc's Decisions records the conflict; the spec author records 7A there only if the auditor finds it missing.
 - Next: merge main if behind, build, auditor (09), validator.
