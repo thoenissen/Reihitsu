@@ -63,4 +63,5 @@ Third batch (04-spec-author.md, question 7), answered "as recommended": 7A — t
 - Cleaner 07 clean (f7499c4).
 - Spec checker 08 consistent, no findings (fbdcc45).
 - Output question 7 answered 7A; page already holds that wording. Change doc's Decisions records the conflict; the spec author records 7A there only if the auditor finds it missing.
-- Next: merge main if behind, build, auditor (09), validator.
+- Spec author 09 recorded 7A in the change doc (c6dac68).
+- Next: auditor (10), validator.
