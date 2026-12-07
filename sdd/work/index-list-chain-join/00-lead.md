@@ -9,7 +9,7 @@
 
 ## Maintainer answers
 
-None yet.
+- Escalation 4 (not reproduced): the maintainer chose A — accept today's behavior (fixed by thoenissen/Reihitsu#2147); publish the spec clarification and the tests with no production change — and asked for the PR to link the issue with `Closes #2142` instead of `Refs`.
 
 ## Decisions taken
 
@@ -29,5 +29,5 @@ None yet.
 - Skeptic (02, 2ea165d): proceed narrower — reachable via CLI; not reproduced at 51fa350 (real before 0bbb05c, fixed by thoenissen/Reihitsu#2147); spec wording too broad (decision 1).
 - Spec author (03, 90fb8fc): spec amended (decision 1a).
 - Test implementer (04, c33b60b): **not reproduced** at 6e0dca9 — 13 tests added (12 in `IndexListElementJudgedAsThePhaseLeavesItTests`, 1 RH5307 formatter test), all green; the reproduction fails at 1bdd5c1 (before thoenissen/Reihitsu#2147) on exactly the issue's difference. Kept as characterization tests. PR changed to `Refs #2142`. Remaining roles skipped except spec checker and validator.
-- Escalation 4 asked; waiting for the maintainer.
+- Escalation 4 answered (A, with Closes). PR back to `Closes #2142`.
 - Next after the answer: spec checker (05), validator (06), then publish. Old next: then test implementer (reproduction). If not reproduced: Refs #2142, escalation 4.
