@@ -44,6 +44,12 @@ None yet.
 | 1 | Lane | Who writes the process change doc the notes rule requires? | Spawn the spec author first, for the change doc only, outside the tooling lane's table | `squad/notes/README.md` requires it; the previous tooling run (#2161) only found this at its audit | Process files only | (spec author's commit) |
 | 2 | Lane | Run test implementer and cleaner? | Skip both | No tool with tests and no C# or build file changes | Process files only | – |
 | 3 | Start | Split the batch? | No | Both are squad process text drawn from the same run-note evaluation; the coordinator ordered them as one run | – | – |
+| 4 | Spec author | #2157 intake: goal already holds | Take the spec author's version: tests-only run that closes the issue only for requested behavior that already holds; a bug that does not reproduce keeps the *Not reproduced* handling (Refs, escalation 4), moved to intake; "already answered by a change doc" asks the maintainer whether to close, naming the doc | The issue's version conflicts with `sdd/policy.md` *Issue intake* and lead.md *Not reproduced*; agent-filed goal adjusted | Process files only | 34b3215 |
+| 5 | Spec author | #2157 follow-up cases of an answered pattern | Take the spec author's version: a case follows the pattern only when the reason in the maintainer's answer gives exactly one output; recorded where the answer is recorded, plus a *Decisions taken* row, and listed in the PR as input/output code blocks (no table); auditor check 10 counts it as covered; adjust lead.md s5/Never, maintainer.md, asking-the-maintainer.md, auditor.md, sdd/README.md as needed | Keeps `sdd/README.md` *Open questions* and auditor check 10 consistent; the PR names this as a decision the maintainer could overrule, since the issue's "maintainer accepted" is agent text | It narrows what reaches the maintainer but changes no product output; named in Review notes | 34b3215 |
+| 6 | Spec author | #2157 adjacent fix | Fix the last sentence of `sdd/asking-the-maintainer.md` (decisions recorded in 00-lead and the note, not the PR) | Small, in a file the run changes, already wrong | Process text | (implementer) |
+| 7 | Spec author | #2157 role-file lines | Take the proposed wordings: validator line without the 10-minute figure; test-implementer line drops no required catalog cell; implementer line points to `sdd/README.md` *Code owners* | Avoid tool-specific numbers and restated rules | Process text | (implementer) |
+| 8 | Spec author | #2158 placement | Two new classes FC-045 (converted vs declared type) and FC-046 (cost on the analyzer path, incl. time-bounded test sizing); anchor-token matrix under FC-013/FC-015; directive-in-moved-span matrix under FC-004/FC-020; no new trigger in skeptic/test-implementer role files | Fits the catalog's existing classes | Process text | (implementer) |
+| 9 | Spec author | Accept the change doc | Accepted; spec author sets `Status: Accepted` | No visible output change, no skeptic in lane | – | (spec author) |
 
 ## Follow-up candidates
 
@@ -52,9 +58,10 @@ None yet.
 ## Worklist
 
 - [x] Claim (draft PR #2162), prepare.
-- [ ] Spec author: process change doc → `01-spec-author.md`.
+- [x] Spec author: process change doc → `01-spec-author.md` (34b3215, fd2a68d).
+- [ ] Spec author: status-only follow-up → Accepted.
 - [ ] Implementer → `02-implementer.md`.
 - [ ] Spec checker, auditor (audited SHA), validator.
 - [ ] Note, delete `sdd/work/`, trigger commit, PR body, ready for review, watch CI.
 
-Next step: spawn the spec author.
+Next step: status follow-up, then spawn the implementer.
