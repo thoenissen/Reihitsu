@@ -955,7 +955,7 @@ The maintainer answered option A: the line break the join of FMT-BREAK-059 remov
 
 ### The RH5206 rule page says that the fix splits arms
 
-The maintainer answered option A: the rule page's *How to fix it* says that the code fix also puts each arm on a line of its own, because a reader told that the rule never asks to split arms, who then sees the fix split them, takes the fix for a bug. The answer's sentence read "The code fix lays the switch expression out as the formatter does, which also puts each arm on a line of its own." A rule page never mentions the formatter (`create-rule-doc`; `RuleDocumentationConventionTests` fails on it), so the page carries the same statement without it: "The code fix applies this layout automatically, and it also puts each arm on a line of its own." That wording waits for the maintainer's confirmation.
+The maintainer answered option A: the rule page's *How to fix it* says that the code fix also puts each arm on a line of its own, because a reader told that the rule never asks to split arms, who then sees the fix split them, takes the fix for a bug. The answer's sentence read "The code fix lays the switch expression out as the formatter does, which also puts each arm on a line of its own." A rule page never mentions the formatter (`create-rule-doc`; `RuleDocumentationConventionTests` fails on it), so the page carries the same statement without it: "The code fix applies this layout automatically, and it also puts each arm on a line of its own." The maintainer confirmed that wording with option A of the seventh question.
 
 ### No analyzer change
 
@@ -970,4 +970,5 @@ The analyzers report what they reported before; the formatter may do more than t
 - **List the argument-list kinds one by one** — rejected: they are one syntax node kind, and a list misses the next kind.
 - **Judge an argument as written, so a nested closing parenthesis on its own line still wraps the list around it** (option B of the fifth question) — rejected by the maintainer's answer: the outer list would be split over a line break the same run removes, unlike the line break in front of the opening parenthesis.
 - **Leave the RH5206 rule page unchanged** (option B of the sixth question) — rejected by the maintainer's answer: the page would say the rule never asks to split arms while its fix splits them.
+- **Put the answered sentence, which mentions the formatter, on the RH5206 rule page and change `create-rule-doc` and the convention test to allow it** (option B of the seventh question) — rejected by the maintainer's answer: rule pages never mention the formatter, because users run the analyzer without it.
 - **Leave the collection-expression and conditional cases of the closing-parenthesis join unspecified** — rejected: FMT-BREAK-022 and FMT-BREAK-018 already decide them, and leaving them open would let the join land on either side of the rewriters that judge those constructs.
