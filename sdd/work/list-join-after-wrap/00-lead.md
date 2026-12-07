@@ -46,4 +46,5 @@
 - Spec author (01, commit 9737da2): #2060 shape question (1: argument lists A/B; 2: parameter and attribute argument lists, only if 1 is A); #2061 no spec change needed (FMT-BREAK-022 already states answer B). Internal choice pending answer: new FMT-BREAK-061 modelled on FMT-BREAK-047 vs. extending FMT-BREAK-012 only.
 - Batch 1 answered (1A, 2A). Spec author 02 (bc45283): FMT-BREAK-061 added, change doc `sdd/changes/2026-12/member-access-join-list-layout.md` (Draft). Lane check confirmed.
 - Skeptic 03 (8541c06): #2060 proceed; #2061 proceed narrower (tests only). No output questions.
-- Next: fresh spec author amendment (04) incl. `Status: Accepted`; then test implementer.
+- Spec author 04 (b950277): amendment done, change doc Accepted. No output questions open before tests (the chain-layout case `M(e⏎.G().H(), y)` keeps today's output).
+- Next: test implementer (05).
