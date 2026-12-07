@@ -175,8 +175,8 @@ public class PositionalPatternClosingParenthesisBlankLineTests : FormatterTestsB
     }
 
     /// <summary>
-    /// Verifies the specification example: the closing parenthesis of an argument list is not named, so the blank line in
-    /// front of it is kept
+    /// Verifies the specification example: the closing parenthesis of an argument list is not named, so where a comment keeps
+    /// it on its own line, the blank line in front of it is kept
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BLANK-019")]
@@ -188,7 +188,7 @@ public class PositionalPatternClosingParenthesisBlankLineTests : FormatterTestsB
                                  void M()
                                  {
                                      var b = N(1,
-                                               2
+                                               2 // c
 
                                                );
                                  }

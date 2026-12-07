@@ -491,22 +491,20 @@ public class AssignmentInsideArgumentListTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a line break in front of the closing parenthesis stays while the arguments, joined around an assignment
+    /// Verifies that a line break in front of the closing parenthesis is joined while the arguments, joined around an assignment
     /// operator, stay on one line
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-047")]
-    public void LineBreakInFrontOfClosingParenthesisStaysWhileArgumentsStayOnOneLine()
+    [Requirement("FMT-BREAK-059")]
+    public void LineBreakInFrontOfClosingParenthesisIsJoinedWhileArgumentsStayOnOneLine()
     {
         var input = InMethod("""
                              M(x
                                  += 1, y
                              );
                              """);
-        var expected = InMethod("""
-                                M(x += 1, y
-                                  );
-                                """);
+        var expected = InMethod("M(x += 1, y);");
 
         AssertRuleResult(input, expected);
     }
@@ -767,7 +765,8 @@ public class AssignmentInsideArgumentListTests : FormatterTestsBase
         var expected = InMethod("""
                                 M(c switch
                                   {
-                                      true => x += 1, _ => 0
+                                      true => x += 1,
+                                      _ => 0
                                   },
                                   y);
                                 """);

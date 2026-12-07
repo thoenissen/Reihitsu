@@ -728,7 +728,8 @@ public class ThrowOperandPrecedenceExpressionBodyTests : FormatterTestsBase
 
                                     public int X => throw _value switch
                                                           {
-                                                              0 => new System.Exception(), _ => new System.InvalidOperationException()
+                                                              0 => new System.Exception(),
+                                                              _ => new System.InvalidOperationException()
                                                           };
                                 }
                                 """;

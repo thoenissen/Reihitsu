@@ -1091,6 +1091,48 @@ public class RH5101FirstArgumentShouldBeOnSameLineAnalyzerTests : BatchCodeFixTe
         await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies the example of RH5101-003 for a closing parenthesis on its own line: the fix joins the first argument and puts
+    /// the closing parenthesis on the line of the last argument, in one pass, under LF and CRLF line endings
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5101-003")]
+    public async Task FixJoinsTheClosingParenthesisOntoTheLastArgument()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void N()
+                                    {
+                                        M(
+                                            {|RH5101:1|}, 2
+                                            );
+                                    }
+
+                                    void M(params int[] values)
+                                    {
+                                    }
+                                }
+                                """;
+        const string resultData = """
+                                  class C
+                                  {
+                                      void N()
+                                      {
+                                          M(1, 2);
+                                      }
+
+                                      void M(params int[] values)
+                                      {
+                                      }
+                                  }
+                                  """;
+
+        await VerifyCodeFixWithEndOfLine(testData, resultData, "\n");
+        await VerifyCodeFixWithEndOfLine(testData, resultData, "\r\n");
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

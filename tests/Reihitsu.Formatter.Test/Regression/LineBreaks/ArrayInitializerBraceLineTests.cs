@@ -563,7 +563,8 @@ public class ArrayInitializerBraceLineTests : FormatterTestsBase
                                                 {
                                                     x switch
                                                     {
-                                                        1 => 2, _ => 3
+                                                        1 => 2,
+                                                        _ => 3
                                                     }
                                                 };
                                     }
