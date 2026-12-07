@@ -65,6 +65,11 @@ None yet.
 | 22 | Auditor | Lead note 5: catalog's Origin *audits* names former gates | Adjacent fix, one line | Pre-existing, small, in a file the run changes | Process text | 44ddb8e |
 | 23 | Implementer (repair 2) | Lead note 1 needs closing a draft PR: extend the `squad/github.md` PR row with `-f state=closed` | Keep | REST PATCH on the pull request closes it; no branch deletion; one row in the file that lists the calls | Process text | 44ddb8e |
 | 24 | Implementer (repair 2) | Open points: other typeless expressions in FC-045; general cell rule vs cost cells | Keep as written: the cost matrix states its own cell rule (round 1); the two examples suffice for an open "none" axis | Further cells are not needed for the matrix's purpose | Process text | – |
+| 25 | Auditor (11) | #11 repeats #10 (directive matrix vs RH7309) — architecture finding | Refuse by the cause: the matrix covers only the fixes the shared ordering spec governs; a fix whose own spec states its directive refusals (RH7309: RH7309-005..007) takes its cells from that spec, named in one line, not as matrix cells | Repeated class; an enumeration missed a member again | Process text | (arch fix) |
+| 26 | Auditor (11) | #12 repeats #1 (intake gate wording) — architecture finding | One wording for the gate everywhere: a script runs the input, or the goal is spec, documentation, or tooling text read on `main`; the no-check case is only an input no script runs, whose lane runs a skeptic | Removes the premise-without-owner gap | Process text | (arch fix) |
+| 27 | Auditor (11) | #13 repeats #7 (FC-045 row vs boundary cell) — architecture finding | Row says the types differ at an implicit conversion other than identity; the identity cell stays the boundary | Row and matrix agree | Process text | (arch fix) |
+| 28 | Auditor (11) | Hints: close paragraph vs *Not reproduced*; implementer step 5 "checks both" | Fix both: the close-and-drop paragraph excludes *Not reproduced*, which keeps its characterization test and `Refs`; step 5 states only what the architecture run checks | Cheap, in the run's own text | Process text | (arch fix) |
+| 29 | Auditor (11) | Round accounting | Decisions 25–27 are architecture-finding repairs, not a repair round (`findings.md`); rounds used: 2 of 3 | – | – | – |
 
 ## Follow-up candidates
 
@@ -93,4 +98,6 @@ Spec author repair 2: c025518, 181090d.
 
 Spec checker repair 2: 926604b, one low finding (change doc), fixed by the spec author in bbdefc4, ee2d2ed (continued once). The auditor of the repair covers that fix; no further spec check.
 
-Next step: auditor on repair 2 → `11-auditor.md`.
+Auditor on repair 2: `11-auditor.md` (85dad97): #1–#10 closed; three new findings repeating earlier classes → architecture findings, decisions 25–29.
+
+Next step: implementer (fresh) → `12-implementer.md`; spec author → `13-spec-author.md`; spec checker; auditor on that repair.
