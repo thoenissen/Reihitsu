@@ -91,3 +91,7 @@ _None._
 - Commit 03343b5 holds the process edits: 9 files, about 80 lines added.
 - Lane: every changed path is under `squad/` or `sdd/` Markdown. No C# or build file changed.
 - `scripts/test.sh --project architecture`: `Passed!  - Failed: 0, Passed: 282, Skipped: 0, Total: 282` (`SquadNoteReferenceTests` included). It ran before a wording-only change to the test-implementer line, and again on the final tree with the same result (282 passed, 0 failed).
+
+## Follow-up
+
+Commit c7dea58 carries the lead's decision on item 3 (`00-lead.md`, rows 10–14). It adds one sentence to `squad/lead.md` section 1, step 4: the lane picked there is provisional, the intake check runs after the claim, and a result that changes an issue's lane is handled by section 3, either by widening or by a split asked as escalation 8. Items 1, 2, 4, 5, and 6 stand as written. `scripts/test.sh --project architecture`: 282 passed, 0 failed.
