@@ -1,5 +1,5 @@
 Role: implementer
-Commit: add266f
+Commit: 8875043
 Verdict: tests pass
 
 No test handover (none ran in this tooling run). I read thoenissen/Reihitsu#2156 and its one comment through `gh api` REST. The launch prompt carried no intended fix or suspected cause.
@@ -32,11 +32,12 @@ _N/A._
 ## Tests run
 - `scripts/test.sh --configuration Debug --project architecture --filter "FullyQualifiedName~MarkdownLinkTests"`: Passed 12/12 (new anchors `#reaching-github` resolve)
 - `scripts/test.sh --configuration Debug --project architecture`: Passed 282/282
-- `scripts/lane-check.sh tooling --head worktree`: `LANE CHECK: confirmed — claimed tooling, diff needs tooling`
+- `scripts/lane-check.sh tooling --head worktree` (re-run after `8875043`): `LANE CHECK: confirmed — claimed tooling, diff needs tooling`
 
 ## Disputed tests or scope
-- **`squad/lead.md` section 8 step 7 (ready for review):** REST has no call that marks a draft PR ready. It is the GraphQL mutation `markPullRequestReadyForReview`, and the issue reports the proxy refuses GraphQL. The issue did not name this gap. I added the narrowest wording: the final message asks the maintainer to mark the PR ready. That changes what the maintainer is asked to do, so it is the lead's decision. The alternatives are to publish the PR as non-draft from the start (which changes the claim mechanism) or to keep the step and accept that it fails.
-- **Coordinator milestones:** the old text barred milestone creation and closing only because MCP could not do it. REST can. I kept the maintainer as the one who does it ("stays with the maintainer: ask for it"), which matches `triage.md` section 4 and coordinator `start` step 2. I did not add milestone-write calls to the README table.
+Both points were decided by the lead (`00-lead.md`, decisions 2 and 3) and carried out:
+- **Ready for review:** in commit `8875043`, *Reaching GitHub* in `squad/README.md` and `squad/lead.md` section 8 step 7 now use the cloud proxy's endpoint `gh api -X POST repos/thoenissen/Reihitsu/pulls/<N>/ccr/ready_for_review`. Only where that endpoint is unavailable, as in a local session, does the final message ask the maintainer to mark the PR ready. The owner/repo is written `thoenissen/Reihitsu` to match the rest of the table; GitHub matches owner and repo names case-insensitively. I did not run the call. I documented only the endpoint the decision names, not the proxy's other `ccr/` endpoints.
+- **Coordinator milestones:** milestone writes stay with the maintainer, as written in `add266f`. No change.
 
 ## Architecture findings
 _None._
