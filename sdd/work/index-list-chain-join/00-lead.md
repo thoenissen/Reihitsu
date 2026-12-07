@@ -28,4 +28,6 @@ None yet.
 - Spec author (01, commit 51fa350): spec written — FMT-BREAK-014 clarified, no change doc, no output questions. Reports the issue's input already formats in one pass on main since 0bbb05c (thoenissen/Reihitsu#2147). Lane check: confirmed.
 - Skeptic (02, 2ea165d): proceed narrower — reachable via CLI; not reproduced at 51fa350 (real before 0bbb05c, fixed by thoenissen/Reihitsu#2147); spec wording too broad (decision 1).
 - Spec author (03, 90fb8fc): spec amended (decision 1a).
-- Next: test implementer (04); then test implementer (reproduction). If not reproduced: Refs #2142, escalation 4.
+- Test implementer (04, c33b60b): **not reproduced** at 6e0dca9 — 13 tests added (12 in `IndexListElementJudgedAsThePhaseLeavesItTests`, 1 RH5307 formatter test), all green; the reproduction fails at 1bdd5c1 (before thoenissen/Reihitsu#2147) on exactly the issue's difference. Kept as characterization tests. PR changed to `Refs #2142`. Remaining roles skipped except spec checker and validator.
+- Escalation 4 asked; waiting for the maintainer.
+- Next after the answer: spec checker (05), validator (06), then publish. Old next: then test implementer (reproduction). If not reproduced: Refs #2142, escalation 4.
