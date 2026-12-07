@@ -71,8 +71,8 @@ None yet.
 | 28 | Auditor (11) | Hints: close paragraph vs *Not reproduced*; implementer step 5 "checks both" | Fix both: the close-and-drop paragraph excludes *Not reproduced*, which keeps its characterization test and `Refs`; step 5 states only what the architecture run checks | Cheap, in the run's own text | Process text | d3c3c2c |
 | 29 | Auditor (11) | Round accounting | Decisions 25–27 are architecture-finding repairs, not a repair round (`findings.md`); rounds used: 2 of 3 | – | – | – |
 | 30 | Implementer (12) | Gate also names "the wording of a diagnostic or code fix" as a text goal | Keep | The wording lane runs no skeptic; without it the premise has no owner, the gap of #12 | Process text | d3c3c2c |
-| 31 | Auditor (15) | #14 repeats #13/#7: the FC-045 "types differ/agree" line is stated in three places and drifted three times — architecture finding | One statement: the matrix in `squad/failure-classes.md` holds the boundary (type equality, identity conversions included); the FC-045 row only names the failure and points to the matrix; the change doc does likewise | Refuse by the cause: remove the copies instead of rewording them | Process text | (arch fix 2) |
-| 32 | Auditor (15) | Hint: RH7309 pointer wider than needed | Narrow to RH7309-005 in the catalog and the change doc | Cheap, exact | Process text | (arch fix 2) |
+| 31 | Auditor (15) | #14 repeats #13/#7: the FC-045 "types differ/agree" line is stated in three places and drifted three times — architecture finding | One statement: the matrix in `squad/failure-classes.md` holds the boundary (type equality, identity conversions included); the FC-045 row only names the failure and points to the matrix; the change doc does likewise | Refuse by the cause: remove the copies instead of rewording them | Process text | e318e7b |
+| 32 | Auditor (15) | Hint: RH7309 pointer wider than needed | Narrow to RH7309-005 in the catalog and the change doc | Cheap, exact | Process text | e318e7b |
 
 ## Follow-up candidates
 
@@ -111,4 +111,6 @@ Spec checker: `14-spec-checker.md` (a7c16f2): consistent.
 
 Auditor: `15-auditor.md` (3052161): #11–#13 closed; #14 repeats #13 → architecture finding, decisions 31–32.
 
-Next step: implementer (fresh) → `16-implementer.md`; spec author → `17-spec-author.md`; auditor on that repair → `18-auditor.md`.
+Implementer: e318e7b, 3c94c04.
+
+Next step: spec author → `17-spec-author.md`; auditor on that repair → `18-auditor.md`.
