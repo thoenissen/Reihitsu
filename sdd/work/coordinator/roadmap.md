@@ -1,23 +1,6 @@
-# Roadmap 1.7.0 – 1.11.0
+# Roadmap 1.8.0 – 1.11.0
 
 Condensed from the Phase 6 roadmap (decided by the maintainer 2026-11-16, additions through 2026-11-21) and its themes T1–T16. Open issue lists checked against GitHub on 2026-11-21. Notation: `(OQ)` = needs an output question; `→` = runs after. Run lists are the planned order; `start` and `batch` re-derive the real graph against `main`. Long-term, no release: #122 (Visual Studio extension, vNext).
-
-## 1.7.0 — line-break ownership, clarity/design rule scope (milestone 15, 46 open)
-
-Theme: T11 part A (line-break joins, extension blocks, switch arms, one-owner refactors); T7 clarity/design/performance/organization rule scope; Playground.
-
-Runs, in order:
-- **Formatter/LineBreakPhase one-owner refactors, first in their files:** `#1517 #1519 #1654 #862 #1937 #1989` (#1989 same ownership pattern as #1654; #1937 after #1935 and 1.6.0's indentation runs).
-- **Formatter/unowned joins (one OQ round):** `#1639 #1645 #1646 #1648 #1652 #1653 #1829 #1830 #1927` → after #953 (1.6.0). #1645 may already be shipped by #1920: check and close first. #1927's inputs are run before its output question.
-- **Formatter/extension blocks (owner set once, OQ):** `#1636 #1785 #1446 #1845 #1959 #1960` (#1959 2A and #1960 3C/4A decided).
-- **Formatter/lists and switch arms:** `#956` (narrowed, OQ) `#955 #1442` (#956 before #1739 in 1.10.0).
-- **Analyzer/RH1001–RH1002 equality judgement:** `#1290` → `#1295 #1296 #1297`.
-- **Analyzer/small widenings:** `#973 #968 #1298 #1299 #1300 #1338 #1350 #1452`.
-- **Analyzer/RH3002:** `#877` (item 1) `#1603` → `#1278`.
-- **Playground and formatter query:** `/squad #1816 #1723` (one run; #1816 covers #1723; the new public formatter member is decided there); `#976` → `#1950` (Playground typing speed; shares `Home.razor`).
-- **Docs filler:** `#1291` (spec text, joins any docs run).
-- **Judge in its run:** `#1602` (goal stale; close or re-scope).
-- **Placed later, run not yet planned:** `#1863 #1867 #1875 #1876 #1889 #1905 #1916` (T7 and line-break follow-ups of the 1.5.0 runs; #1905 joins a run of its theme).
 
 ## 1.8.0 — code-fix layout equals formatter layout (milestone 16, 31 open)
 
