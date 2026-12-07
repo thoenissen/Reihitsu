@@ -39,7 +39,7 @@ Known ways a change in this repository goes wrong. The skeptic names the classes
 | FC-028 | Detached-node formatting (`FormatNode`) and document-scoped formatting (`FormatNodeInDocumentAsync`) disagree | audits |
 | FC-029 | Paired key/value layout is tested on some of its four combinations of single-line and multi-line key and value | audits |
 | FC-036 | A rename is treated as behavior-preserving, although it reaches `nameof`, reflection, serialization, source generators, public API, and named arguments | audits |
-| FC-045 | A rule reads an expression's converted type where its own type decides, or the reverse; the two differ wherever an implicit conversion other than an identity conversion applies — for example where `object` or `dynamic` stands on one side, or where the expression has no type of its own, such as the `null` literal — and a rule tested at one of them misses the others | audits |
+| FC-045 | A rule reads an expression's converted type where its own type decides, or the reverse, and is tested only where the two agree or at one of the inputs where they differ; the matrix [*Converted type and declared type*](#converted-type-and-declared-type) states where they differ | audits |
 
 ## Code fixes
 
@@ -174,7 +174,7 @@ Classes: FC-003, FC-045. Applies when a rule or a code fix changes whether it re
 | Own type | `object`; `dynamic`; another type; none — such as the `null` literal, or a lambda without a natural type |
 | Converted type | `object`; `dynamic`; another type, different from the own type, such as `int` converted to `long` |
 
-Every cell where the two types differ is required; a cell that no compiling input reaches, such as `object` converted implicitly to another type, is left out. One further cell, where the converted type is the own type, is the boundary (FC-003). A cell holds when the rule reports, and the fix rewrites, as the requirement states for the type it names.
+The two types differ wherever the converted type is not the same type as the own type — also at an identity conversion between unequal types, such as `object` converted to `dynamic` or a tuple converted to a tuple type whose element names differ — and wherever the expression has no type of its own. Every cell where they differ is required; a cell that no compiling input reaches, such as `object` converted implicitly to another type, is left out. One further cell, where the converted type is the same type as the own type, is the boundary (FC-003). A cell holds when the rule reports, and the fix rewrites, as the requirement states for the type it names.
 
 #### Cost on the analyzer path
 
@@ -200,7 +200,7 @@ A cell holds when the formatter's output is analyzer-clean, and the formatter ke
 
 #### A directive in the span an ordering fix moves
 
-Classes: FC-004, FC-020. Applies when a change touches what an ordering fix moves or when it refuses a move — the moved or the crossed span (SHARED-ORDER-003), the trivia that travels, or `OrderingMoveSafety`. The decision is whether the move is offered, and what moves with the declaration. The components are the ordering fix and `OrderingMoveSafety`. The matrix covers the fixes that move one declaration in front of an earlier sibling, as the scope statement of [`ordering-move-safety.md`](../sdd/specs/shared/ordering-move-safety.md) names them; their directive guards are that spec's. A fix that reorders larger units states its directive refusals in its own spec and takes its cells from there, also when a change touches only `OrderingMoveSafety` — RH7309, which reorders region blocks, from RH7309-005 to RH7309-007.
+Classes: FC-004, FC-020. Applies when a change touches what an ordering fix moves or when it refuses a move — the moved or the crossed span (SHARED-ORDER-003), the trivia that travels, or `OrderingMoveSafety`. The decision is whether the move is offered, and what moves with the declaration. The components are the ordering fix and `OrderingMoveSafety`. The matrix covers the fixes that move one declaration in front of an earlier sibling, as the scope statement of [`ordering-move-safety.md`](../sdd/specs/shared/ordering-move-safety.md) names them; their directive guards are that spec's. A fix that reorders larger units states its directive refusals in its own spec and takes its cells from there, also when a change touches only `OrderingMoveSafety` — RH7309, which reorders region blocks, from RH7309-005.
 
 | Axis | Members |
 |---|---|
