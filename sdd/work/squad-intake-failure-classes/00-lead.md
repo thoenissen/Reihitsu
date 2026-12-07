@@ -56,6 +56,7 @@ None yet.
 | 13 | Implementer | `sdd/README.md` has no *Code owners* section | Keep the link to `#spec-format`; the change doc and decision 7 are corrected to name *Spec format* | Section name was wrong | Process text | 03d76da |
 | 14 | Implementer | Where the answered-pattern rule's one statement lives | `maintainer.md` (defines "in question", read by auditor check 10); `lead.md` section 5 points there. Overrides the file named in decision 5 | One statement where the definition lives | Process text | 03343b5; 03d76da |
 | 16 | Spec author | Reasons of decisions 10, 11 also under the change doc's *Decisions* | Keep | Each departure from the issue text keeps its reason | Process text | 03d76da |
+| 17 | Spec checker | Repair round 1 routing (2 low findings) | Both to the spec author in one worklist (continued once, small): change doc names the adjacent fix in `sdd/asking-the-maintainer.md`; `sdd/README.md` line 115 names the section outright | `sdd/README.md` is text, within the spec author's paths; one agent for the whole worklist | Process text | (repair) |
 | 15 | Implementer | Continue or fresh | Implementer continued once (warm, 98k); spec author fresh for the amendment (cold, 72k) | Usage table in lead.md section 4 | – | – |
 
 ## Follow-up candidates
@@ -73,4 +74,7 @@ None yet.
 - [ ] Spec checker, auditor (audited SHA), validator.
 - [ ] Note, delete `sdd/work/`, trigger commit, PR body, ready for review, watch CI.
 
-Next step: spec checker → `04-spec-checker.md`.
+- [x] Spec checker → `04-spec-checker.md` (073e877): 2 low findings.
+- [ ] Repair round 1: spec author → `05-spec-author.md`; then fresh spec checker.
+
+Next step: repair round 1.
