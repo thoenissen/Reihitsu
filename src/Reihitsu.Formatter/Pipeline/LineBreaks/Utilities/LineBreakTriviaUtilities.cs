@@ -147,8 +147,8 @@ internal static class LineBreakTriviaUtilities
     /// <summary>
     /// Moves every comma of a separated list that starts a line behind the token in front of it, a trailing comma behind
     /// the last element included: in a parameter list — parenthesized, or an indexer's bracketed one — an argument list,
-    /// and an attribute argument list (FMT-BREAK-011, FMT-BREAK-012), and in initializers, collection expressions, and
-    /// patterns (FMT-BREAK-038). The gap in front of such a comma holds only whitespace and line breaks, because the
+    /// and an attribute argument list (FMT-BREAK-011, FMT-BREAK-012), and in initializers, collection expressions,
+    /// patterns, and the arms of a switch expression (FMT-BREAK-038). The gap in front of such a comma holds only whitespace and line breaks, because the
     /// precheck refuses a comment, a directive, or disabled text there (FMT-UNSUP-009). When no line break separates the
     /// moved comma from the token behind it, a line break is appended to the comma's trailing trivia
     /// (<see cref="EndLineInFrontOf"/>), so a comment behind the comma moves with it and stays in front of the line break;
