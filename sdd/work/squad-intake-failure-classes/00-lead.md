@@ -52,7 +52,7 @@ None yet.
 | 9 | Spec author | Accept the change doc | Accepted; spec author sets `Status: Accepted` | No visible output change, no skeptic in lane | – | bfd0230 |
 | 10 | Implementer | Who writes the characterization test when a bug does not show at intake | Keep the implementer's version: the test implementer runs first for the reproduction; `not reproduced` then triggers *Not reproduced* | No test exists at intake otherwise | Process text | 03343b5; change doc amendment pending |
 | 11 | Implementer | Escalation number for the intake close-the-issue questions | Extend escalation 4, no eleventh | Same kind of question (premise does not hold) | Process text | 03343b5; change doc amendment pending |
-| 12 | Implementer | Section 1 step 4 picks lanes before the claim, intake runs after it | Add one line to section 1 step 4: the lane picked there is provisional; an intake result that changes it is handled by section 3 (widening, or a split asked as escalation 8) | Removes the ordering contradiction cheaply | Process text | (implementer follow-up) |
+| 12 | Implementer | Section 1 step 4 picks lanes before the claim, intake runs after it | Add one line to section 1 step 4: the lane picked there is provisional; an intake result that changes it is handled by section 3 (widening, or a split asked as escalation 8) | Removes the ordering contradiction cheaply | Process text | c7dea58 |
 | 13 | Implementer | `sdd/README.md` has no *Code owners* section | Keep the link to `#spec-format`; the change doc and decision 7 are corrected to name *Spec format* | Section name was wrong | Process text | change doc amendment pending |
 | 14 | Implementer | Where the answered-pattern rule's one statement lives | `maintainer.md` (defines "in question", read by auditor check 10); `lead.md` section 5 points there. Overrides the file named in decision 5 | One statement where the definition lives | Process text | 03343b5; change doc amendment pending |
 | 15 | Implementer | Continue or fresh | Implementer continued once (warm, 98k); spec author fresh for the amendment (cold, 72k) | Usage table in lead.md section 4 | – | – |
@@ -67,7 +67,7 @@ None yet.
 - [x] Spec author: process change doc → `01-spec-author.md` (34b3215, fd2a68d).
 - [x] Spec author: status-only follow-up → Accepted (bfd0230).
 - [x] Implementer → `02-implementer.md` (03343b5, 49488a5).
-- [ ] Implementer follow-up: decision 12.
+- [x] Implementer follow-up: decision 12 (c7dea58, 9d04e2f).
 - [ ] Spec author (fresh): change doc amendment for decisions 10, 11, 13, 14, and 12.
 - [ ] Spec checker, auditor (audited SHA), validator.
 - [ ] Note, delete `sdd/work/`, trigger commit, PR body, ready for review, watch CI.
