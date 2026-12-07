@@ -61,4 +61,5 @@
 - Spec author 10 (648abe3): decisions 11, 12 done, text only.
 - Test implementer 11 (603830d): decision 14 tests added, pass.
 - Cleaner 12 (0a1fb2e): clean, decision 13 done, text-only proof PASS.
-- Next: spec checker (13), then auditor (14, repair only since 941b03a).
+- Spec checker 13 (8bada0a): consistent, no findings.
+- Next: auditor (14, repair only since 941b03a).
