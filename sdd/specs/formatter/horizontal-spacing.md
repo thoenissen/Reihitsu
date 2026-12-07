@@ -46,7 +46,7 @@ delegate void D()    /// stray
 
 ### FMT-SPACE-002 — Whitespace no rule covers is only collapsed
 
-When no spacing rule applies to a token pair, the formatter MUST replace each run of whitespace between the two tokens by a single space and MUST NOT insert or remove a gap. A run of tabs, or of tabs and spaces, counts as a run and becomes one space. This holds for a gap the line-break phase joined as for one the author wrote on one line: the phase decides a gap by its two tokens, never by whether the gap held a line break before, so a joined pair that no rule covers keeps the separator the join wrote (FMT-BREAK-031). When several rules apply to one pair, the first rule in this order MUST decide: attribute close bracket (FMT-SPACE-003), no-space (FMT-SPACE-004 to FMT-SPACE-007), comma (FMT-SPACE-008), single-space (FMT-SPACE-009), operator (FMT-SPACE-010), for-loop semicolon (FMT-SPACE-011), attribute-target colon (FMT-SPACE-016), keyword (FMT-SPACE-012), arrow (FMT-SPACE-017), conditional operator (FMT-SPACE-018), name colon (FMT-SPACE-019), `when` (FMT-SPACE-020), declared name (FMT-SPACE-021), accessor list (FMT-SPACE-022), relational pattern (FMT-SPACE-023), modifier and prefix keyword (FMT-SPACE-024), `with` (FMT-SPACE-025, FMT-SPACE-028), lambda return type (FMT-SPACE-026), function-pointer calling convention (FMT-SPACE-027), the `in` of a `foreach` statement (FMT-SPACE-029), a query clause's keyword (FMT-SPACE-030), a keyword in front of an identifier written with `@` (FMT-SPACE-031), the `checked` of an operator head (FMT-SPACE-032).
+When no spacing rule applies to a token pair, the formatter MUST replace each run of whitespace between the two tokens by a single space and MUST NOT insert or remove a gap. A run of tabs, or of tabs and spaces, counts as a run and becomes one space. This holds for a gap the line-break phase joined as for one the author wrote on one line: the phase decides a gap by its two tokens, never by whether the gap held a line break before, so a joined pair that no rule covers keeps the separator the join wrote (FMT-BREAK-031). When several rules apply to one pair, the first rule in this order MUST decide: attribute close bracket (FMT-SPACE-003), no-space (FMT-SPACE-004 to FMT-SPACE-007), comma (FMT-SPACE-008), single-space (FMT-SPACE-009), operator (FMT-SPACE-010), for-loop semicolon (FMT-SPACE-011), attribute-target colon (FMT-SPACE-016), keyword (FMT-SPACE-012), arrow (FMT-SPACE-017), conditional operator (FMT-SPACE-018), name colon (FMT-SPACE-019), `when` (FMT-SPACE-020), declared name (FMT-SPACE-021), accessor list (FMT-SPACE-022), relational pattern (FMT-SPACE-023), modifier and prefix keyword (FMT-SPACE-024), `with` (FMT-SPACE-025, FMT-SPACE-028), lambda return type (FMT-SPACE-026), function-pointer calling convention (FMT-SPACE-027), the `in` of a `foreach` statement (FMT-SPACE-029), a query clause's keyword (FMT-SPACE-030), a keyword in front of an identifier written with `@` (FMT-SPACE-031), the `checked` of an operator head (FMT-SPACE-032), the `case` keyword (FMT-SPACE-033).
 
 Why: The phase only enforces a spacing it has a rule for. Where it has none — the space after a cast, for instance — both forms are acceptable and the author's choice is kept; only the clearly accidental double space or tab goes. A joined pair is decided like the same pair written on one line, so the output does not depend on where the author broke the line; a rule that applied to joined gaps only would keep that difference. A tab is collapsed even when it is alone, because a tab the phase kept would later be expanded to spaces and collapsed on the next run, and the output would never become stable (FMT-PIPE-004).
 
@@ -2137,6 +2137,155 @@ class C
     public static C operator checked +(C a, C b)
     {
         return a;
+    }
+}
+```
+
+### FMT-SPACE-033 — One space behind the `case` keyword
+
+The formatter MUST put exactly one space between the `case` keyword of a `case` label or of a `goto case` statement and the token behind it, whatever that token is. The conditions, each with both sides:
+
+- **The `case` keyword of a label or a `goto case` statement.** The rule decides the `case` keyword token of a `case` label, a constant label (`case 1:`) as a pattern label (`case > 9:`), and of a `goto case` statement (`goto case -2;`). The gap in front of `case` is not this rule's. The `default` of a `default` label and of a `goto default` statement is no `case` keyword and is not decided by this rule.
+- **Whatever follows.** The space is written in front of a token that can follow `case` without whitespace — a string or character literal of any form (`"x"`, `@"y"`, `'c'`, `$"z"`, `"""r"""`), a parenthesis, a prefix operator such as `-` or `~`, a relational pattern's operator, or the `[` of a list pattern — as in front of a word. A word behind `case`, such as `null` or `int` in `case int n:`, needs whitespace anyway, which this rule makes one space as FMT-SPACE-002 did. Where a rule earlier in FMT-SPACE-002's order decides the pair, it decides, and each such rule puts one space here too: the brace of a property pattern, `case { }` (FMT-SPACE-009), and an identifier written with `@`, `case @N.K.V` (FMT-SPACE-031). The relational pattern rule decides only the gap behind its operator (FMT-SPACE-023), so `case>9:` gets the space in front of `>` from this rule and the one behind it from FMT-SPACE-023.
+- **Written on one line.** The rule decides a gap that stays on one line. A line break between `case` and the token behind it is kept, and the gap is not this phase's (FMT-SPACE-001): the line-break phase joins no such gap, so `case⏎"z":` keeps its line break.
+- **A comment in the gap.** A comment between `case` and the token behind it keeps its place, and the space is written between the comment and the token, as for every rule (FMT-SPACE-013, FMT-SPACE-014): `case/*a*/"x":` becomes `case/*a*/ "x":`, and `case /*b*/"y":` becomes `case /*b*/ "y":`.
+
+Why: The `case` keyword introduces the label's constant or pattern, as `is` introduces the pattern behind it, and `is` already gets one space in front of any operand: `o is"z"` becomes `o is "z"` and `i is(1)` becomes `i is (1)` (FMT-SPACE-010), as `not"x"` becomes `not "x"` (FMT-SPACE-024). Without the space, `case"x":` and `case'c':` glue the keyword to the literal, `case(1):` reads like a call of a method named `case`, and `case>9:` became `case> 9:`, a relational pattern spaced on one side only. A word behind `case` needs the space to stay two tokens, a literal, a parenthesis, or an operator does not, so the gap kept what the author wrote. The maintainer chose to space every `case` keyword whatever follows, in a label and in `goto case`, rather than only in front of a string or character literal.
+
+Example:
+
+```csharp
+class C
+{
+    int M(string s, char c, int i, int[] a)
+    {
+        switch (s)
+        {
+            case"x":
+                return 1;
+            case@"y":
+                return 2;
+            case$"z":
+                return 3;
+            case"""r""":
+                goto case"x";
+        }
+
+        switch (c)
+        {
+            case'c':
+                return 4;
+        }
+
+        switch (i)
+        {
+            case(1):
+                return 5;
+            case-2:
+                return 6;
+            case>9:
+                return 7;
+            case~7:
+                goto case-2;
+        }
+
+        switch (a)
+        {
+            case[1]:
+                return 8;
+        }
+
+        return 0;
+    }
+}
+```
+
+```csharp
+class C
+{
+    int M(string s, char c, int i, int[] a)
+    {
+        switch (s)
+        {
+            case "x":
+                return 1;
+            case @"y":
+                return 2;
+            case $"z":
+                return 3;
+            case """r""":
+                goto case "x";
+        }
+
+        switch (c)
+        {
+            case 'c':
+                return 4;
+        }
+
+        switch (i)
+        {
+            case (1):
+                return 5;
+            case -2:
+                return 6;
+            case > 9:
+                return 7;
+            case ~7:
+                goto case -2;
+        }
+
+        switch (a)
+        {
+            case [1]:
+                return 8;
+        }
+
+        return 0;
+    }
+}
+```
+
+Example — a comment in the gap keeps its place, the space is written behind it, and a gap with a line break is kept:
+
+```csharp
+class D
+{
+    int M(string s)
+    {
+        switch (s)
+        {
+            case/*a*/"x":
+                return 1;
+            case /*b*/"y":
+                return 2;
+            case
+                "z":
+                goto case/*d*/"x";
+        }
+
+        return 0;
+    }
+}
+```
+
+```csharp
+class D
+{
+    int M(string s)
+    {
+        switch (s)
+        {
+            case/*a*/ "x":
+                return 1;
+            case /*b*/ "y":
+                return 2;
+            case
+                "z":
+                goto case/*d*/ "x";
+        }
+
+        return 0;
     }
 }
 ```
