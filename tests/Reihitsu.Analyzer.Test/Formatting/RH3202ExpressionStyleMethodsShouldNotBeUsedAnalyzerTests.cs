@@ -2901,6 +2901,58 @@ public class RH3202ExpressionStyleMethodsShouldNotBeUsedAnalyzerTests : BatchCod
     }
 
     /// <summary>
+    /// Verifies that the fix, which formats the method it converts, leaves the argument list in the returned expression on one
+    /// line when the list's only line break split a member access inside the first argument
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("FMT-BREAK-061")]
+    public async Task VerifyFixLeavesTheArgumentListOfTheReturnedExpressionOnOneLineWhenAnArgumentSplitAMemberAccess(string endOfLine)
+    {
+        const string testCode = """
+                                class E
+                                {
+                                    public int B;
+                                }
+
+                                class C
+                                {
+                                    int M(int a, int b)
+                                    {
+                                        return a;
+                                    }
+
+                                    int N(E e, int y) {|RH3202:=> M(e.
+                                        B, y)|};
+                                }
+                                """;
+        const string fixedCode = """
+                                 class E
+                                 {
+                                     public int B;
+                                 }
+
+                                 class C
+                                 {
+                                     int M(int a, int b)
+                                     {
+                                         return a;
+                                     }
+
+                                     int N(E e, int y)
+                                     {
+                                         return M(e.B, y);
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
     /// Verifies the diagnostics marked in the source and the fix result under LF and under CRLF
     /// </summary>
     /// <param name="testCode">The source with markup and LF line endings</param>
