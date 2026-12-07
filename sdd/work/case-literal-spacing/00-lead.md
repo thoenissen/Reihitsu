@@ -16,13 +16,22 @@
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | after skeptic | Are the change doc's comment rows (`case/*a*/"x":` → `case/*a*/ "x":`) and RH5205 row covered? | Yes; no output question | They follow from answer 1A plus unchanged FMT-SPACE-013/014 and the RH5205 fix formatting its node through the formatter | Unchanged requirements plus answer 1A decide them | (change doc) |
+| 2 | after skeptic | Existing tests pinning `case@"y":` (FMT-SPACE-031 boundary) and `case(1) or (2):` (FMT-SPACE-010) | Test implementer updates them; move the FMT-SPACE-031 boundary to a keyword no rule spaces | Answer 1A changes those outputs | Answer 1A covers the new values | (tests) |
+| 3 | after skeptic | Lines aligned to the token behind `case` shift one column | Not an output question; change doc amendment states it and that it reverses continuation-join's "gap behind `case` keeps what it has" | Follows from unchanged FMT-INDENT-019 / FMT-RAW plus answer 1A | Unchanged requirements decide it | (change doc) |
+| 4 | after skeptic | Owner of FMT-SPACE-033: new rule type vs. one line in an existing keyword rule | The requirement stays its own (FMT-SPACE-033); which code carries it is the implementer's choice, smallest correct owner; the implementer updates `Code owners` in the spec header and `sdd/specs/README.md` | Spec ownership is internal; avoids prescribing a type | Identical output either way | (impl) |
+| 5 | after skeptic | Analyzer for a tight `case` (P11 new-rule candidate) | Dropped, not filed | Rare shape; the formatter covers it | Nothing changes | – |
+| 6 | after skeptic | Change doc acceptance | Accepted with the skeptic's amendment (decision 3); no output questions open, so no stop before the test implementer | – | – | (change doc) |
 
 ## Follow-up candidates
 
 - (dropped) `case>9:` → `case> 9:` — covered by answer 1A; no follow-up.
+- Extend thoenissen/Reihitsu#1077 with `case/** d */"x":` → `case⏎⏎/** d */"x":` (the `/* */` form stays on one line) — 03-skeptic.md.
+- The same gap behind `when` (`when!b`, `when-i > 0`, `when(b)` stay tight): agent-filed output-question follow-up, low priority — 03-skeptic.md.
 
 ## State
 
 - Last step: spec author 01 — shape question (1: gap behind `case`, options A–D, A recommended). Asked as the first batch.
 - 02-spec-author: change doc `sdd/changes/2026-12/case-keyword-spacing.md` (Draft) + FMT-SPACE-033; commit 2f3ca54; lane check confirmed. Architecture test fails only on the uncovered FMT-SPACE-033 (expected until tests).
-- Next: skeptic (03) running; then decide whether the comment rows and the RH5205 row of the change doc are covered by answer 1A, accept the doc, test implementer.
+- 03-skeptic: proceed (aa4aa22). Decisions 1–6 taken.
+- Next: fresh spec author (04) for the amendment + Status Accepted; then test implementer.
