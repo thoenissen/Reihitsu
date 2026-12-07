@@ -60,4 +60,5 @@
 - Repair round 1 worklist: spec author (decisions 11, 12) → cleaner (decision 13) → spec checker → auditor (repair only).
 - Spec author 10 (648abe3): decisions 11, 12 done, text only.
 - Test implementer 11 (603830d): decision 14 tests added, pass.
-- Next: cleaner (12) for decision 13 and formatting, then spec checker (13), auditor (14, repair only).
+- Cleaner 12 (0a1fb2e): clean, decision 13 done, text-only proof PASS.
+- Next: spec checker (13), then auditor (14, repair only since 941b03a).
