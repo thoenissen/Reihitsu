@@ -1734,7 +1734,7 @@ The blank line in front of `var x` is FMT-BLANK-001's.
 
 ### FMT-BREAK-014 — Indexer arguments and angle-bracket lists are joined
 
-A wrapped bracketed argument list that holds an index, type argument list, type parameter list, and function-pointer parameter list MUST be joined onto one line, unless an element itself spans several lines. Whether an element of a bracketed argument list spans several lines is judged once the line breaks around an assignment operator inside it that FMT-BREAK-016 joins (FMT-BREAK-047), the line breaks of a member access inside it that FMT-BREAK-020 and the chain layout join (FMT-BREAK-061), and the line breaks in front of the closing parenthesis of an argument list or an attribute argument list inside it that FMT-BREAK-059 joins, are joined. The join only rewrites the gaps between the delimiters and the elements, so a comment behind the closing delimiter does not block it.
+A wrapped bracketed argument list that holds an index, type argument list, type parameter list, and function-pointer parameter list MUST be joined onto one line, unless an element itself spans several lines. Whether an element of a bracketed argument list spans several lines is judged on the element as this phase leaves it: every line break inside it that a requirement of this phase joins does not count, and every line break the phase keeps or writes inside it does. This holds whichever rewriter of the phase makes the join and whether it runs before or after the list is decided, so the list is decided in the first pass (FMT-PIPE-004): a list joined only on a second pass, after the first pass had joined its elements, would not be stable. The joins that do not count include, for example, the line breaks around an assignment operator that FMT-BREAK-016 joins (FMT-BREAK-047), the line breaks of a member access that FMT-BREAK-020 and the chain layout join (FMT-BREAK-061, `m[1,⏎int⏎.MaxValue]`), the line break behind a cast that FMT-BREAK-041 joins (`m[(int)⏎a,⏎2]`), and the line breaks in front of the closing parenthesis of an argument list or an attribute argument list that FMT-BREAK-059 joins. The line breaks that count include, for example, a binary operator wrap the phase keeps, whose operator FMT-BREAK-017 moves to the start of the next line (`m[a +⏎b,⏎2]`). The join only rewrites the gaps between the delimiters and the elements, so a comment behind the closing delimiter does not block it.
 
 A bracketed argument list holds an index when its parent in the syntax tree is an `ElementAccessExpressionSyntax` (`m[1, 2]`, also behind a null-forgiving operator, `d![1, 2]`), the `ElementBindingExpressionSyntax` of a conditional element access (the `[1, 2]` of `c?[1, 2]`), or an `ImplicitElementAccessSyntax` (`[1, 2] = 3` in an object or dictionary initializer). Which of the three it is MUST NOT change whether the list is joined: `m[1,⏎2]`, `d![1,⏎2]`, and `c?[1,⏎2]` all become one line. The bracketed argument list of a fixed-size buffer's declarator (`fixed int b[3];`, parent `VariableDeclaratorSyntax`) holds a size, not an index, and this requirement does not decide it. For a conditional element access, this requirement owns the gaps from the list's `[` to its `]`; the gap in front of the `?` and the gap between the `?` and the `[` are FMT-BREAK-040's.
 
@@ -1807,6 +1807,45 @@ class C
     }
 }
 ```
+
+Example — an element is judged as the phase leaves it: a member access and a cast that the phase joins leave their lists on one line in the first pass, and a binary operator wrap that the phase keeps makes its element span two lines, so that list stays wrapped:
+
+```csharp
+class C
+{
+    int M(int[,] m, int a, int b)
+    {
+        var x = m[1,
+                  int
+                  .MaxValue];
+        var z = m[(int)
+                  a,
+                  2];
+        var w = m[a +
+                  b,
+                  2];
+        return x + z + w;
+    }
+}
+```
+
+```csharp
+class C
+{
+    int M(int[,] m, int a, int b)
+    {
+        var x = m[1, int.MaxValue];
+        var z = m[(int)a, 2];
+        var w = m[a
+                  + b,
+                  2];
+
+        return x + z + w;
+    }
+}
+```
+
+The blank line in front of `return` is FMT-BLANK-001's.
 
 ### FMT-BREAK-058 — An indexer's parameter list is joined onto one line
 
