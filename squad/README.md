@@ -33,6 +33,7 @@ The rest of the process is split into parts. Each role file names the parts it r
 | [`coverage-first.md`](coverage-first.md) | When an existing test already pins a value, so no new test is written |
 | [`repairs.md`](repairs.md) | Repair rounds, their limit, and narrowing |
 | [`several-issues.md`](several-issues.md) | The lead's rules for a run of several issues: batching, the shared lane, change docs, escalations, scope, and links |
+| [`github.md`](github.md) | The route to GitHub's API, the routes the proxy refuses, and the `gh api` calls the process uses |
 
 Words a handover uses and where they are defined: a **lane** and the lane check ([`lanes.md`](lanes.md)); a **visible output**, an **output question**, an **escalation** by its number, and the **decisions taken** ([`maintainer.md`](maintainer.md)); an **adjacent fix**, an **architecture finding**, and a **failure class** enumerated as a class ([`findings.md`](findings.md)); a **rare input class**, withholding a fix, and declaring a shape unsupported ([`sdd/policy.md`](../sdd/policy.md#code-fix-coverage)); a **repair round** ([`repairs.md`](repairs.md)).
 
@@ -80,3 +81,7 @@ Most issues are written by agents, not by the maintainer. An issue an agent writ
 - Never use `git stash` in the shared tree: another role's uncommitted work lands in your stash, or yours in its. Commit, or use a separate worktree.
 - Write fixtures that carry escapes (`\u0053`, `\n`, `@"..."`, `$$`) byte-exact, with a quoted here-document or a file you copy, and check the written bytes with `rg`; tools decode escapes on the way.
 - English only.
+
+## Reaching GitHub
+
+Every call to GitHub's API goes through `gh api`, the REST API, from `Bash` — an issue is read with `gh api repos/thoenissen/Reihitsu/issues/<N>` and its comments with `gh api --paginate repos/thoenissen/Reihitsu/issues/<N>/comments`. [`github.md`](github.md) states why, which routes are refused, and the further calls the process uses.

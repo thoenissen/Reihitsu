@@ -48,9 +48,9 @@ The state file holds state only; the working agreements are the rules of this co
 
 ### Reading and writing GitHub
 
-- Read through the public REST API with `curl`, as `/triage` section 1 shows: milestones, issues per milestone (`milestone=<number>`, all pages), comments, merged pull requests (`pulls?state=closed&base=main`, `merged_at` set), tags.
-- Write with the GitHub MCP tools: milestones and labels with `mcp__github__issue_write`, comments with `mcp__github__add_issue_comment`. The MCP tools cannot create, close, or clear a milestone: ask the maintainer to do that.
-- Every comment and issue body ends with the footer below. The MCP tools strip it from issue bodies; that is accepted, comments keep it.
+- Read and write through `gh api` REST calls, as [`squad/github.md`](../../squad/github.md) lists them. Read milestones, issues per milestone (`milestone=<number>`, `--paginate`), comments, merged pull requests (`pulls` with `state=closed` and `base=main`, `merged_at` set), and tags (`repos/thoenissen/Reihitsu/tags`).
+- Write an issue's milestone and labels with `gh api -X PATCH repos/thoenissen/Reihitsu/issues/<N>`, and comments with `gh api repos/thoenissen/Reihitsu/issues/<N>/comments -F body=@<file>`. Creating or closing a milestone, and clearing an issue's milestone, stay with the maintainer: ask for it.
+- Every comment and issue body ends with the footer below.
 
   ```markdown
 
@@ -83,7 +83,7 @@ Then ask the maintainer in **one** numbered message, as `sdd/asking-the-maintain
 
 Triage asks only where an issue goes. It does not check an issue's premise or reachability, and it does not pose the output questions an issue carries: the squad run that takes the issue does both, under *Issue intake* and *Supported inputs* in `sdd/policy.md`. Mark an issue that carries an output question with `(OQ)` in the table.
 
-On the answer: set the milestones and labels (labels as `/triage` section 2 determines them; never remove one, and never `agent-filed`); post one comment on each issue where a decision was taken — scope, order, the run it joins, a close — and only there; close what was decided closed, with `state_reason`; record each decision in `Decisions`; update `Plan` when an issue joins the active milestone.
+On the answer: set the milestones and labels (labels as `/triage` section 2 determines them; never remove one, and never `agent-filed`); post one comment on each issue where a decision was taken — scope, order, the run it joins, a close — and only there; close what was decided closed, with `state_reason` (`squad/github.md`, *Calls*); record each decision in `Decisions`; update `Plan` when an issue joins the active milestone.
 
 When nothing is without a milestone, say so in one line.
 

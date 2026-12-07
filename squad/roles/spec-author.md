@@ -26,7 +26,7 @@ Read [`../README.md`](../README.md) and [`sdd/README.md`](../../sdd/README.md) f
 
 ## Inputs
 
-- Every issue of the run, by number, through the GitHub MCP server, with its comments and the maintainer decisions on other issues it links, and the maintainer's clarifications and answers summarized in `00-lead.md`. A case an earlier decision settles is not asked again.
+- Every issue of the run, by number, through `gh api` ([`../README.md`](../README.md#reaching-github)), with its comments and the maintainer decisions on other issues it links, and the maintainer's clarifications and answers summarized in `00-lead.md`. A case an earlier decision settles is not asked again.
 - The specs the issues touch (`sdd/specs/README.md` maps code owners to specs) and the `shared/` specs they use.
 - `documentation/rules/RH####.md` when a rule is in scope; it is derived from the spec.
 
