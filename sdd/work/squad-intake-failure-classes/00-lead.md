@@ -113,4 +113,6 @@ Auditor: `15-auditor.md` (3052161): #11–#13 closed; #14 repeats #13 → archit
 
 Implementer: e318e7b, 3c94c04.
 
-Next step: spec author → `17-spec-author.md`; auditor on that repair → `18-auditor.md`.
+Spec author: 202c5a0, 532a20b.
+
+Next step: spec checker → `18-spec-checker.md` and auditor → `19-auditor.md` on the FC-045 repair.
