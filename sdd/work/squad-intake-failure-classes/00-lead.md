@@ -49,7 +49,7 @@ None yet.
 | 6 | Spec author | #2157 adjacent fix | Fix the last sentence of `sdd/asking-the-maintainer.md` (decisions recorded in 00-lead and the note, not the PR) | Small, in a file the run changes, already wrong | Process text | (implementer) |
 | 7 | Spec author | #2157 role-file lines | Take the proposed wordings: validator line without the 10-minute figure; test-implementer line drops no required catalog cell; implementer line points to `sdd/README.md` *Code owners* | Avoid tool-specific numbers and restated rules | Process text | (implementer) |
 | 8 | Spec author | #2158 placement | Two new classes FC-045 (converted vs declared type) and FC-046 (cost on the analyzer path, incl. time-bounded test sizing); anchor-token matrix under FC-013/FC-015; directive-in-moved-span matrix under FC-004/FC-020; no new trigger in skeptic/test-implementer role files | Fits the catalog's existing classes | Process text | (implementer) |
-| 9 | Spec author | Accept the change doc | Accepted; spec author sets `Status: Accepted` | No visible output change, no skeptic in lane | – | (spec author) |
+| 9 | Spec author | Accept the change doc | Accepted; spec author sets `Status: Accepted` | No visible output change, no skeptic in lane | – | bfd0230 |
 
 ## Follow-up candidates
 
@@ -59,9 +59,9 @@ None yet.
 
 - [x] Claim (draft PR #2162), prepare.
 - [x] Spec author: process change doc → `01-spec-author.md` (34b3215, fd2a68d).
-- [ ] Spec author: status-only follow-up → Accepted.
+- [x] Spec author: status-only follow-up → Accepted (bfd0230).
 - [ ] Implementer → `02-implementer.md`.
 - [ ] Spec checker, auditor (audited SHA), validator.
 - [ ] Note, delete `sdd/work/`, trigger commit, PR body, ready for review, watch CI.
 
-Next step: status follow-up, then spawn the implementer.
+Next step: implementer → `02-implementer.md`.
