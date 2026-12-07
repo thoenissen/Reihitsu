@@ -25,6 +25,8 @@ Read [`../README.md`](../README.md) and [`../failure-classes.md`](../failure-cla
 
 Every issue of the run by number, `00-lead.md`, the spec author's and skeptic's handovers, and the specs they name. Expected values come from the spec examples and requirements — never from a patched copy of the code (FC-035).
 
+When the lead spawns you at intake because its check did not show a reported bug ([`../lead.md`](../lead.md), section 3), that pass writes the reproduction alone (*The reproduction*): no spec author's or skeptic's handover exists yet, and you write no matrix. When the bug reproduces, you run again after the skeptic, with its handover, for the matrix (*The test matrix*).
+
 ## The reproduction (bug fix)
 
 1. **Characterization first.** `rg` the test projects for the rule ID, phase, or construct. A test that asserts the issue's reported *observed* output for its reported input, and that you have **run green on this head**, already is the reproduction: rewrite its assertion to the specified output and continue. A red candidate means the defect changed; ignore it.
@@ -35,7 +37,7 @@ Every issue of the run by number, `00-lead.md`, the spec author's and skeptic's 
 
 ## The test matrix
 
-Then, before the implementer starts, cover the following, after checking each value for an existing test that already pins it (`coverage-first.md`) — a pinned value gets no new test, and the `Not covered, and why` section names the test that pins it:
+Then — after the skeptic when the reproduction came from an intake pass (*Inputs*) — and before the implementer starts, cover the following, after checking each value for an existing test that already pins it (`coverage-first.md`) — a pinned value gets no new test, and the `Not covered, and why` section names the test that pins it:
 
 - every example of the requirements the spec author named, and every candidate input the skeptic listed;
 - every existing test that asserts an output the change doc or the spec diff changes: `rg` the test projects, code-fix tests included, for each changed output separately, not only the tests the handovers name, and report each one you change or leave;

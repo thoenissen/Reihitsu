@@ -24,7 +24,7 @@ Every call to GitHub's API — by the lead, by a role, and by the slash commands
 | Find pull requests for a branch | `gh api -X GET repos/thoenissen/Reihitsu/pulls -f state=all -f head=thoenissen:<branch>` |
 | Open a draft pull request | `gh api repos/thoenissen/Reihitsu/pulls -f title='<title>' -f head=<branch> -f base=main -F draft=true -F body=@<file>` |
 | Read a pull request | `gh api repos/thoenissen/Reihitsu/pulls/<N>` |
-| Change its title or body | `gh api -X PATCH repos/thoenissen/Reihitsu/pulls/<N> -f title='<title>' -F body=@<file>` |
+| Change its title or body, or close it | `gh api -X PATCH repos/thoenissen/Reihitsu/pulls/<N> -f title='<title>' -F body=@<file>`, or `-f state=closed` to close it |
 | Mark a draft pull request ready for review | [Ready for review](#ready-for-review) below |
 | Read the checks of a commit | [Checks of a commit](#checks-of-a-commit) below |
 | List merged pull requests | `gh api --paginate -X GET repos/thoenissen/Reihitsu/pulls -f state=closed -f base=main`, keeping those with `merged_at` set |
