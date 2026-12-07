@@ -1069,6 +1069,106 @@ public class RH5109ParametersMustBeOnSameLineOrSeparateLinesAnalyzerTests : Batc
     }
 
     /// <summary>
+    /// Verifies the example of RH5109-003 for a list wrapped only inside a parameter: the fix keeps the wrap inside the
+    /// default value and puts every parameter on its own line, while the formatter joins the wrap and puts the same lists on
+    /// one line, under LF and CRLF line endings
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5109-003")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyListWrappedOnlyInsideAParameterKeepsTheWrapAndGetsOneParameterPerLine(string endOfLine)
+    {
+        const string testData = """
+                                class K
+                                {
+                                    public const int V = 1;
+                                }
+
+                                class C
+                                {
+                                    void P{|RH5109:(|}int a = K
+                                        .V, int b = 0, int c = 0)
+                                    {
+                                    }
+
+                                    void Q{|RH5109:(|}int a
+                                        = 1, int b = 0, int c = 0)
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class K
+                                 {
+                                     public const int V = 1;
+                                 }
+
+                                 class C
+                                 {
+                                     void P(int a = K
+                                         .V,
+                                            int b = 0,
+                                            int c = 0)
+                                     {
+                                     }
+
+                                     void Q(int a
+                                         = 1,
+                                            int b = 0,
+                                            int c = 0)
+                                     {
+                                     }
+                                 }
+                                 """;
+        const string formattedData = """
+                                     class K
+                                     {
+                                         public const int V = 1;
+                                     }
+
+                                     class C
+                                     {
+                                         void P(int a = K.V, int b = 0, int c = 0)
+                                         {
+                                         }
+
+                                         void Q(int a = 1, int b = 0, int c = 0)
+                                         {
+                                         }
+                                     }
+                                     """;
+        const string formattedFixedData = """
+                                          class K
+                                          {
+                                              public const int V = 1;
+                                          }
+
+                                          class C
+                                          {
+                                              void P(int a = K.V,
+                                                     int b = 0,
+                                                     int c = 0)
+                                              {
+                                              }
+
+                                              void Q(int a = 1,
+                                                     int b = 0,
+                                                     int c = 0)
+                                              {
+                                              }
+                                          }
+                                          """;
+
+        await VerifyEachCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+
+        Assert.AreEqual(ConvertEndOfLine(formattedData, endOfLine), Format(RemoveMarkup(ConvertEndOfLine(testData, endOfLine))));
+        Assert.AreEqual(ConvertEndOfLine(formattedFixedData, endOfLine), Format(ConvertEndOfLine(fixedData, endOfLine)));
+    }
+
+    /// <summary>
     /// Verifies the input of the conditional directive report: a list with a conditional directive whose excluded code holds a parameter is reported without a fix, with and without the symbol defined, under LF and CRLF line endings
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
@@ -1115,9 +1215,7 @@ public class RH5109ParametersMustBeOnSameLineOrSeparateLinesAnalyzerTests : Batc
                                         long);
                                 """;
 
-        var unionSupport = await UnionSupport.GetReferenceAsync();
-
-        await Verify(testCode, test => test.TestState.AdditionalReferences.Add(unionSupport));
+        await Verify(testCode);
     }
 
     #endregion // Tests

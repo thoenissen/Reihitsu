@@ -513,6 +513,61 @@ public class RH2008MethodsShouldNotExceedTheLineLimitAnalyzerTests : AnalyzerTes
     }
 
     /// <summary>
+    /// Verifies the examples of SHARED-LIMIT-001 and RH0001-009 under which the first occurrence of a repeated setting
+    /// or section holds the limit of two, so <c>N</c> is reported against it
+    /// </summary>
+    /// <param name="configuration">Configuration whose first occurrence sets the limit to two</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-LIMIT-001")]
+    [Requirement("RH0001-009")]
+    [DataRow("""{ "design": { "maximumMethodLines": 2, "maximumMethodLines": 0 } }""")]
+    [DataRow("""{ "design": { "maximumMethodLines": 2, "maximumMethodLines": 80 } }""")]
+    [DataRow("""{ "design": { "maximumMethodLines": 2, "maximumMethodLines": 50, "maximumMethodLines": 80 } }""")]
+    [DataRow("""{ "design": { "maximumMethodLines": 2 }, "design": { "maximumMethodLines": 80 } }""")]
+    [DataRow("""{ "design": { "maximumMethodLines": 2 }, "design": { "maximumMethodLines": 80, "maximumFileLines": 900 } }""")]
+    [DataRow("""{ "design": { "maximumMethodLines": 2 }, "design": { "maximumMethodLines": 50 }, "design": { "maximumMethodLines": 80 } }""")]
+    public async Task FirstOccurrenceOfRepeatedSettingHoldsTheLimit(string configuration)
+    {
+        await VerifyLines(TwoAndThreeLineMethods, configuration, LineLimit(0, 3, 2));
+    }
+
+    /// <summary>
+    /// Verifies the examples of SHARED-LIMIT-001 and RH0001-009 under which the first occurrence of a repeated setting
+    /// or section leaves the setting without a valid value, so the default of 60 applies and <c>N</c> is not reported,
+    /// although a later occurrence sets the limit to two
+    /// </summary>
+    /// <param name="configuration">Configuration whose later occurrence sets the limit to two</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-LIMIT-001")]
+    [Requirement("RH0001-009")]
+    [DataRow("""{ "design": { "maximumMethodLines": 0, "maximumMethodLines": 2 } }""")]
+    [DataRow("""{ "design": 1, "design": { "maximumMethodLines": 2 } }""")]
+    [DataRow("""{ "design": { "maximumTypeLines": 400 }, "design": { "maximumMethodLines": 2 } }""")]
+    public async Task LaterOccurrenceOfRepeatedSettingDoesNotTakeEffect(string configuration)
+    {
+        await VerifyLines(TwoAndThreeLineMethods.Replace("{|#0:N|}", "N"), configuration);
+    }
+
+    /// <summary>
+    /// Verifies the examples of RH0001-010 that a configuration holding an unpaired surrogate escape cannot be parsed,
+    /// so the default production limit of 60 applies although a valid limit of 40 comes before the escape
+    /// </summary>
+    /// <param name="configuration">Configuration with a valid limit of 40 and an unpaired surrogate escape</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-010")]
+    [Requirement("SHARED-LIMIT-001")]
+    [DataRow("""{ "design": { "maximumMethodLines": 40, "maximumMethodLines": "\uD800" } }""")]
+    [DataRow("""{ "design": { "maximumMethodLines": 40 }, "Copyright": [ { "a": "\uD800" } ] }""")]
+    [DataRow("""{ "design": { "maximumMethodLines": 40 }, "naming": { "allowedNamespaceDeclarations": ["\uD800"] } }""")]
+    public async Task UnpairedSurrogateEscapeLeavesDefaultProductionLimit(string configuration)
+    {
+        await VerifyLines(CreateMethodsAround(60), configuration, LineLimit(0, 61, 60));
+    }
+
+    /// <summary>
     /// Verifies that without a configuration file the default production limit of 60 applies, so neither method of the
     /// example of SHARED-LINES-002 is reported
     /// </summary>

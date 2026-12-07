@@ -666,9 +666,7 @@ public class RH8101ElementParametersMustBeDocumentedAnalyzerTests : AnalyzerTest
                               }
                               """;
 
-        var unionSupport = await UnionSupport.GetReferenceAsync();
-
-        await Verify(source, test => test.TestState.AdditionalReferences.Add(unionSupport));
+        await Verify(source);
     }
 
     #endregion // Tests

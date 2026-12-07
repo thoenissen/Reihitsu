@@ -439,8 +439,6 @@ public class RH3209GetOnlyPropertiesShouldUseAnExpressionBodyAnalyzerTests : Bat
                                   private int _value;
 
                                   public int A {|RH3209:{ get => _value /* c */; }|}
-
-                                  public int B {|RH3209:{ get { return _value /* d */; } }|}
                               }
                               """;
 
@@ -450,12 +448,32 @@ public class RH3209GetOnlyPropertiesShouldUseAnExpressionBodyAnalyzerTests : Bat
                                        private int _value;
 
                                        public int A => _value /* c */;
-
-                                       public int B => _value /* d */;
                                    }
                                    """;
 
         await Verify(source, fixedSource);
+    }
+
+    /// <summary>
+    /// Verifying that a delimited comment behind the returned expression of a getter block, which stands in front of the
+    /// <c>return</c> statement's semicolon, is reported, and no fix is offered
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-GETONLY-003")]
+    [Requirement("SHARED-GETONLY-006")]
+    public async Task DelimitedCommentInFrontOfTheReturnSemicolonOnTheExpressionsLineWithholdsFix()
+    {
+        const string source = """
+                              class C
+                              {
+                                  private int _value;
+
+                                  public int B {|RH3209:{ get { return _value /* d */; } }|}
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(source);
     }
 
     /// <summary>

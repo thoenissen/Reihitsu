@@ -454,6 +454,69 @@ public class RH3206ExpressionStyleConversionOperatorsShouldNotBeUsedAnalyzerTest
         await VerifyNoCodeFixIsOffered(source);
     }
 
+    /// <summary>
+    /// Verifies that a comment between the expression and the semicolon withholds the fix, because the formatter refuses the
+    /// conversion operator it would format, while the diagnostic stays
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-BODY-001")]
+    [Requirement("SHARED-FIX-010")]
+    [Requirement("FMT-UNSUP-017")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyNoFixIsOfferedForACommentInFrontOfTheSemicolon(string endOfLine)
+    {
+        const string source = """
+                              internal class RH3206
+                              {
+                                  public static implicit operator int(RH3206 instance) {|RH3206:=> 0|} /* c */;
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifying that the fix of an expression-bodied checked conversion to a tuple type keeps <c>checked</c> glued to the
+    /// tuple type as written, because the fix converts only the body and does not format the signature
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-BODY-003")]
+    public async Task VerifyFixKeepsTheCheckedInFrontOfATupleTypeAsWritten()
+    {
+        const string testData = """
+                                internal class C
+                                {
+                                    public static explicit operator (int, int)(C c)
+                                    {
+                                        return default;
+                                    }
+
+                                    public static explicit operator checked(int, int)(C c) {|#0:=> default|};
+                                }
+                                """;
+
+        const string resultData = """
+                                  internal class C
+                                  {
+                                      public static explicit operator (int, int)(C c)
+                                      {
+                                          return default;
+                                      }
+
+                                      public static explicit operator checked(int, int)(C c)
+                                      {
+                                          return default;
+                                      }
+                                  }
+                                  """;
+
+        await Verify(testData, resultData, Diagnostics(RH3206ExpressionStyleConversionOperatorsShouldNotBeUsedAnalyzer.DiagnosticId, MessageFormat));
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

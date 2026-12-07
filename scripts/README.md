@@ -15,6 +15,7 @@ Paths are resolved against **your** working directory, not the repository root: 
 | `trace.sh` | Trace source changes at each top-level formatter phase without modifying the input |
 | `benchmark.sh` | Time released `reihitsu-format` versions from NuGet on a fixed corpus, in total and per file |
 | `apply-fix.sh` | Run one diagnostic's code-fix surface over a fixture directory, under LF and CRLF |
+| `compile-fixture.sh` | Compile a fixture file or every fixture below a directory and print its compiler errors |
 | `verify-text-only.sh` | Prove that a change carries no compiled behavior |
 | `lane-check.sh` | Confirm the squad lane a run claimed against the paths its diff changes |
 | `usage.sh` | Report the token usage of a Claude Code session and of every subagent it spawned |
@@ -31,6 +32,7 @@ scripts/format.sh src/Reihitsu.Formatter/Pipeline/LineBreaks/LineBreakDetection.
 scripts/trace.sh samples/Example.cs --passes 3 --no-install
 scripts/benchmark.sh --version 1.2.0 --version 1.3.0 --repetitions 5
 scripts/apply-fix.sh RH7101 /tmp/sweep
+scripts/compile-fixture.sh /tmp/examples --lang-version 12
 scripts/verify-text-only.sh --base a1b2c3d --head worktree
 scripts/lane-check.sh bug-fix --head worktree
 scripts/usage.sh --json
@@ -80,7 +82,7 @@ Each arm prints a header, an optional line-ending note, an optional document-ren
 |---|---|
 | `fixed (N action(s), M iteration(s))` | The fix was applied until the diagnostic stopped being reported. `N` above one means the provider offered several actions and the first was taken |
 | `no-diagnostic` | The analyzer never reported — the fixture does not reproduce |
-| `no-fix-offered` | Reported, but the provider registered no action. A **supported end state**, per the code-fix coverage policy in `AGENTS.md`, not a failure |
+| `no-fix-offered` | Reported, but the provider registered no action. A **supported end state**, per the code-fix coverage policy in `sdd/policy.md`, not a failure |
 | `not-converged (M iteration(s))` | Still reported when the iteration cap was reached |
 | `no-progress (M iteration(s))` | An action was applied but changed nothing, so the diagnostic can never clear. Reported apart from the cap because an ineffective fix is a defect in the rule and a cap is not |
 | `analyzer-failure` | An analyzer threw. Roslyn reports this as `AD0001` rather than as a failure, so the runner surfaces it explicitly — filtering it away would make a crashed analyzer read as "does not reproduce" |
@@ -94,11 +96,21 @@ Exit codes are `0` when every fixture reached a supported end state, `1` when a 
 
 The implementation lives in `Reihitsu.Tooling`, a non-packable project inside `Reihitsu.sln`, with `scripts/apply-fix/apply-fix.cs` as a thin file-based shim over it. Unlike the trace and proof apps it is a real project, because the runner adds classification behavior — fixture selection, target resolution, convergence, exit-code mapping — that needs test coverage; `Reihitsu.Tooling.Test` provides it through `scripts/test.sh --project tooling`. It needs no formatter internals and widens no public API.
 
+## The fixture compiler
+
+`compile-fixture.sh <fixture-file-or-directory> [--lang-version <version>] [--no-install]` compiles C# fixtures and prints their compiler errors. `apply-fix.sh` checks that a fixture parses and that a fix result compiles, but not that the fixture itself compiles; this command does, without any analyzer or code fix, so an example of a change that is not built yet can be checked to compile before a test exists for it.
+
+A file argument is compiled under its file name; a directory argument compiles every `*.cs` file below it, nested directories included, in ordinal path order, each under its forward-slash path relative to the directory. Every fixture is compiled on its own, in the ad-hoc project the code-fix fixture runner analyzes in, so two fixtures that declare the same type do not collide. That project references every assembly the running host was started with — the .NET 11 framework, Roslyn, and the Reihitsu assemblies. The analyzer tests compile against the .NET 11 reference assemblies too, so a framework API compiles in both; what differs is that the tests do not reference Roslyn or the Reihitsu assemblies, so a fixture that uses a Roslyn or Reihitsu type compiles here and still fails in a test. A spec example is user code and uses neither, so for it the difference does not matter. Unlike `apply-fix.sh`, which keeps the workspace's default output kind, a console application, this command compiles each fixture as a library: a fixture of type declarations needs no entry point, and a fixture of top-level statements reports CS8805. `--lang-version` takes the values `reihitsu-format` accepts for its option of that name and resolves them the same way: without it, and with `latest`, the newest C# version the formatter supports is used, and a newer value such as `preview` is lowered to that version with a warning on standard error. A value that is not a C# language version, a missing value, and a repeated option are argument errors, and everything after a literal `--` is taken as the fixture path.
+
+Each fixture prints `== <path> == compiles`, or `== <path> == <N> error(s)` followed by one line per error in source order, in the compiler's own form `<path>(<line>,<column>): error <ID>: <message>`. Parse errors count as compile errors; warnings are neither printed nor counted. One quotable `COMPILE-FIXTURE: <F> fixture(s) — <C> compiled, <E> with errors` line ends the run.
+
+Exit codes are `0` when every fixture compiles, `1` when a fixture has a compile error, and `2` when the command could not run — bad arguments, a path that names neither a file nor a directory, a directory without a C# file, or a tool failure. The implementation is `CompileFixtureCommand` in `Reihitsu.Tooling`, with `scripts/compile-fixture/compile-fixture.cs` as a thin file-based shim over it, covered by `scripts/test.sh --project tooling`.
+
 ## The default test run
 
 `scripts/test.sh` without `--project`, or with `--project all`, is the default run: it runs every test project of the solution except `Reihitsu.SelfHosting.Test`, the self-hosting scans. The `all)` branch of `test.sh` defines the set, and `TestScriptProjectSelectionTests` in `Reihitsu.ArchitectureTests` keeps it equal to the solution's test projects minus the scans. This section is the one statement of what the default run covers; every other document that names the run links here instead of listing its projects.
 
-`Reihitsu.SelfHosting.Test` runs the repository's own analyzers and formatter over the repository's own source: one test row per analyzer, and one row per source file for formatter idempotency, for formatter stability, and for the stability of the formatted output under each formatter phase run alone. It is a second safety net rather than a requirement check, and it takes long enough that the default run leaves it out. CI runs it on every pull request, and `scripts/test.sh --project selfhosting` runs it locally, narrowed with `--filter` to one analyzer or one file when needed. A violation fails the row of the analyzer or the file that found it and names the file, the line, and the rule.
+`Reihitsu.SelfHosting.Test` runs the repository's own analyzers and formatter over the repository's own source: one test row per analyzer, and one row per source file for formatter idempotency, for formatter stability, and for the stability of the formatted output under each formatter phase run alone. It is a second safety net rather than a requirement check, and it takes long enough that the default run leaves it out. CI runs it on every pull request in its own workflow (`.github/workflows/SelfHosting.yml`), apart from the SonarCloud run, and `scripts/test.sh --project selfhosting` runs it locally, narrowed with `--filter` to one analyzer or one file when needed. A violation fails the row of the analyzer or the file that found it and names the file, the line, and the rule.
 
 ### The line-count rows
 
@@ -108,7 +120,7 @@ The solution build passes the root `reihitsu.json` to the analyzers it loads fro
 scripts/test.sh --no-build --project selfhosting --filter "Name~RH2008|Name~RH2111"
 ```
 
-`--no-build` assumes a Release build of the same tree, as `scripts/build.sh` leaves it. The filter selects every self-hosting row whose name carries one of the two rule IDs: the two analyzer rows, the two ruleset rows of each rule (`ReleaseRulesetReportsRuleAsError`, `DebugRulesetHasNoEntryForLineCountRule`), and the formatter rows of the source files named after the two rules — 18 tests today, none of them a `LineCountSelfHostingTests` method, which name no rule ID. They took 41 seconds after the build in a cloud sandbox, most of it loading the solution, where the rows of every analyzer had not finished after nine minutes. The squad's validator runs them when a run adds lines to a test file ([`squad/roles/validator.md`](../squad/roles/validator.md)); this section is the one statement of which rows they are.
+`--no-build` assumes a Release build of the same tree, as `scripts/build.sh` leaves it. The filter selects every self-hosting row whose name carries one of the two rule IDs: the two analyzer rows, the two ruleset rows of each rule (`ReleaseRulesetReportsRuleAsError`, `DebugRulesetHasNoEntryForLineCountRule`), and the formatter rows of the source files named after the two rules — 18 tests today, none of them a `LineCountSelfHostingTests` method, which name no rule ID. They took 72 seconds after the build in a cloud sandbox, about as long as the rows of every analyzer: those rows share one analysis pass per project that runs every analyzer, so a filtered run pays for that pass in full. The squad's validator runs them when a run adds lines to a test file ([`squad/roles/validator.md`](../squad/roles/validator.md)); this section is the one statement of which rows they are.
 
 ## Hang timeout
 
@@ -133,7 +145,7 @@ It is syntax-aware rather than line-based, because a `grep` over the diff does n
 - every changed syntax element belongs to an allowed comment, documentation, or layout trivia category;
 - both versions parse without errors, so a malformed comment cannot slip through.
 
-Generated XML-documentation impact is **reported separately** instead of folded into the verdict, because a documentation edit is exactly what a comment-only change is allowed to be. No assembly of this repository is a public API (`AGENTS.md`, *Supported inputs*), and the analyzer package ships no XML documentation, so a documentation change never fails the proof, whatever the member's accessibility.
+Generated XML-documentation impact is **reported separately** instead of folded into the verdict, because a documentation edit is exactly what a comment-only change is allowed to be. No assembly of this repository is a public API (`sdd/policy.md`, *Supported inputs*), and the analyzer package ships no XML documentation, so a documentation change never fails the proof, whatever the member's accessibility.
 
 A file that is neither C# nor a known non-compiled text path (Markdown, `.claude/**`, `documentation/**`, issue and PR templates) is reported as carrying behavior. Markdown is text wherever it lives, `scripts/**` included, because nothing in it executes, even where it documents what a script does. Every other file under `scripts/**` and `.github/workflows/**` is behavioral regardless of extension: nothing there compiles, but everything there executes. This decides only the proof's verdict; [the lane check](#the-lane-check) still classifies every path under `scripts/**`, Markdown included, as tooling. A renamed file, and an added or deleted C# file, is never text-only.
 
@@ -156,8 +168,8 @@ It first runs the text-only proof over the same range, with one `--exclude` for 
 | Category | Paths |
 |---|---|
 | Change doc | `sdd/changes/**` |
-| Text | the rest of `sdd/**`, `squad/notes/**`, `documentation/**`, `.github/ISSUE_TEMPLATE/**`, `.github/PULL_REQUEST_TEMPLATE.md`, every Markdown file at the repository root except `AGENTS.md` and `CLAUDE.md`, `LICENSE`, and, outside `src/Reihitsu.Tooling/`, Markdown under `src/` and `tests/` and C# under `src/` and `tests/` when the proof passed |
-| Tooling | `.claude/**`, `squad/**`, `scripts/**`, `.github/**`, `binaries/**`, `src/Reihitsu.Tooling/**`, `AGENTS.md`, `CLAUDE.md`, the solution files, `.gitignore`, `.gitattributes`, the root `reihitsu.json`, and every `*.csproj`, `*.props`, `*.targets`, `*.ruleset`, `.editorconfig` |
+| Text | the rest of `sdd/**` apart from the three agent-instruction files below, `squad/notes/**`, `documentation/**`, `.github/ISSUE_TEMPLATE/**`, `.github/PULL_REQUEST_TEMPLATE.md`, every Markdown file at the repository root except `AGENTS.md` and `CLAUDE.md`, `LICENSE`, and, outside `src/Reihitsu.Tooling/`, Markdown under `src/` and `tests/` and C# under `src/` and `tests/` when the proof passed |
+| Tooling | `.claude/**`, `squad/**`, `scripts/**`, `.github/**`, `binaries/**`, `src/Reihitsu.Tooling/**`, `AGENTS.md`, `CLAUDE.md`, the agent instructions under `sdd/` (`sdd/policy.md`, `sdd/asking-the-maintainer.md`, `sdd/formatter-architecture.md`), the solution files, `.gitignore`, `.gitattributes`, the root `reihitsu.json`, and every `*.csproj`, `*.props`, `*.targets`, `*.ruleset`, `.editorconfig` |
 | Wording | `src/Reihitsu.Analyzer/AnalyzerResources.resx` and `src/Reihitsu.Analyzer.CodeFixes/CodeFixResources.resx`, the resources that hold the diagnostic titles and messages and the code-fix titles; every other `*.resx` is production |
 | Test | files of test projects (`tests/**`) |
 | Production | every other file under `src/` |
@@ -186,7 +198,8 @@ This table is the one statement of the classification, and other documents link 
 - **Spawns stay apart.** Every subagent has its own transcript, so a role spawned three times is three rows, numbered per agent type in start order. A subagent resumed through `SendMessage` writes to the same transcript and stays one row; its `Prompts` column counts the instructions it received, and `--json` breaks the row down per prompt.
 - **Responses are counted once.** The transcript holds one line per content block of an API response, all with the same usage, so the report counts per message id.
 - **No prices.** The transcript carries tokens, not costs. Every row names its model so a cost can be computed from the counts.
-- **Context growth.** A response's context is its whole prompt: input, cache read, and cache write added together. Every spawn carries the context of its first and of its latest response, over all its prompts and tiers, and the growth between them; the Markdown table shows the growth in its *Context growth* column, repeated on each tier row of a spawn. The lead reads it as the agent's size when it chooses between continuing an agent and spawning a fresh one (`squad/lead.md`, section 4).
-- **`--json` holds everything the transcripts record:** cache writes by lifetime, thinking tokens, web search and fetch requests, effort levels, and the first and last message of each model; and per spawn `first_context_tokens`, `last_context_tokens`, `context_growth_tokens`, and `last_response_at`, the time of the spawn's latest response.
+- **Context growth.** A response's context is its whole prompt: input, cache read, and cache write added together. Every spawn carries the context of its first and of its latest response, over all its prompts and tiers, and the growth between them; the Markdown table shows the first context in its *First context* column and the growth in its *Context growth* column, both repeated on each tier row of a spawn. The lead reads the growth as the agent's size when it chooses between continuing an agent and spawning a fresh one (`squad/lead.md`, section 4).
+- **Cache writes by lifetime.** Next to the whole *Cache write*, the Markdown table shows its two parts, *Cache write 5m* and *Cache write 1h*, the tokens written with a 5-minute and with a 1-hour cache lifetime, on every spawn row, every tier row, and the total.
+- **`--json` holds everything the transcripts record:** cache writes by lifetime (per model of a spawn, per tier, and in the total), thinking tokens, web search and fetch requests, effort levels, and the first and last message of each model; and per spawn `first_context_tokens`, `last_context_tokens`, `context_growth_tokens`, and `last_response_at`, the time of the spawn's latest response.
 
 Exit codes are `0` when the report is printed and `2` for bad arguments, a missing transcript, or a missing `jq`. The report covers the session up to the moment it runs; a pull request's CI repairs after that are not in it.

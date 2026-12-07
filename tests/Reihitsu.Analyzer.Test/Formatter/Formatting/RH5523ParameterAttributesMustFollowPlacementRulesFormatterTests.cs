@@ -52,5 +52,36 @@ public class RH5523ParameterAttributesMustFollowPlacementRulesFormatterTests : F
                               Diagnostics(RH5523ParameterAttributesMustFollowPlacementRulesAnalyzer.DiagnosticId, MessageFormat));
     }
 
+    /// <summary>
+    /// Verifies that the formatter fixes the rule violation on an interface indexer's parameter and gives the indexer its
+    /// one-line accessor list in the same pass
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task VerifyFormatterFixesRuleViolationOnInterfaceIndexerParameterAndKeepsTheAccessorListOnOneLine()
+    {
+        const string input = """
+                             internal interface IExample
+                             {
+                                 int this[{|#0:[First]|}
+                                          int value] { get; }
+                             }
+
+                             internal sealed class FirstAttribute : System.Attribute;
+                             """;
+        const string fixedData = """
+                                 internal interface IExample
+                                 {
+                                     int this[[First] int value] { get; }
+                                 }
+
+                                 internal sealed class FirstAttribute : System.Attribute;
+                                 """;
+
+        await VerifyFormatter(input,
+                              fixedData,
+                              Diagnostics(RH5523ParameterAttributesMustFollowPlacementRulesAnalyzer.DiagnosticId, MessageFormat));
+    }
+
     #endregion // Tests
 }

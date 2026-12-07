@@ -1,6 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using System.Threading.Tasks;
 
 using Microsoft.AspNetCore.Components;
 using Microsoft.CodeAnalysis;
@@ -33,7 +34,7 @@ public partial class Home
     private RenderFragment _outputContent;
 
     /// <summary>
-    /// The lines of the message describing why the input could not be formatted; empty when the last format succeeded
+    /// The lines of the message describing why the input was left unchanged; empty when the last format formatted it
     /// </summary>
     private List<string> _messageLines = [];
 
@@ -41,6 +42,23 @@ public partial class Home
     /// The input coloured by its syntax tree, with the marks of the last format until the first change of the input (PLAY-014)
     /// </summary>
     private PlaygroundHighlighting _inputHighlighting;
+
+    /// <summary>
+    /// The highlighting of the input the page showed when it decided to render last; the page skips a render while the
+    /// highlighting is the same (<see cref="ShouldRender"/>)
+    /// </summary>
+    private PlaygroundHighlighting _renderedInputHighlighting;
+
+    /// <summary>
+    /// Whether an input event is being handled: its own text is highlighted at once, and the handling then lets input events
+    /// queued meanwhile arrive; a later input event only records its change and leaves its highlighting to that handling
+    /// </summary>
+    private bool _isInputHighlightingDeferred;
+
+    /// <summary>
+    /// Whether the input changed since its last highlighting by an input event left to the deferred handling
+    /// </summary>
+    private bool _isInputHighlightPending;
 
     #endregion // Fields
 
@@ -81,7 +99,8 @@ public partial class Home
     }
 
     /// <summary>
-    /// Formats the current input and updates the output, the message, and the input's marks
+    /// Formats the current input and updates the output, the message, and the input's marks; the input's colours then follow
+    /// its latest text, so a change an input event left to the deferred highlighting is covered
     /// </summary>
     private void FormatInput()
     {
@@ -102,6 +121,12 @@ public partial class Home
             _messageLines = [CreateUnsupportedMessage(result.Unsupported)];
             marks = [PlaygroundHighlighter.GetMarkSpan(result.Unsupported.Location.SourceSpan, _input)];
         }
+        else if (result.IsGenerated)
+        {
+            // The formatter reports no location for generated input, so nothing is marked (PLAY-014)
+            _messageLines = ["The input is marked as generated and was left unchanged."];
+            marks = [];
+        }
         else if (result.HoldsHiddenCode)
         {
             // The formatter reports no location for hidden code, so nothing is marked (PLAY-014)
@@ -116,15 +141,60 @@ public partial class Home
         }
 
         _inputHighlighting = PlaygroundHighlighter.Highlight(_input, marks, _inputHighlighting);
+
+        // The format coloured the latest text, so a change an input event recorded is covered
+        _isInputHighlightPending = false;
+    }
+
+    /// <summary>
+    /// Colours the input again without marks
+    /// </summary>
+    private void HighlightInput()
+    {
+        _inputHighlighting = PlaygroundHighlighter.Highlight(_input, [], _inputHighlighting);
     }
 
     /// <summary>
     /// Colours the input again at a change of it and removes every mark, because a mark can point at code it was not about
-    /// after an edit; the message stays until the next format (PLAY-014)
+    /// after an edit; the message stays until the next format (PLAY-014). The first change is coloured at once. Changes whose
+    /// input events reach the page before its handling finishes, as queued events do while the page is busy, are coalesced:
+    /// each only records the change, and the handling colours the latest text once after them, again until no change is
+    /// left, so a backlog costs one highlighting instead of one per event. A format in between colours the text itself, and
+    /// the handling then leaves the format's marks in place
     /// </summary>
-    private void OnInputChanged()
+    /// <returns>A task that completes when the input's colours follow its latest text</returns>
+    private async Task OnInputChanged()
     {
-        _inputHighlighting = PlaygroundHighlighter.Highlight(_input, [], _inputHighlighting);
+        if (_isInputHighlightingDeferred)
+        {
+            _isInputHighlightPending = true;
+
+            return;
+        }
+
+        _isInputHighlightingDeferred = true;
+
+        try
+        {
+            HighlightInput();
+
+            // Yielding renders the highlighting and lets input events queued meanwhile reach the page first
+            await Task.Yield();
+
+            while (_isInputHighlightPending)
+            {
+                _isInputHighlightPending = false;
+
+                HighlightInput();
+                StateHasChanged();
+
+                await Task.Yield();
+            }
+        }
+        finally
+        {
+            _isInputHighlightingDeferred = false;
+        }
     }
 
     #endregion // Methods
@@ -135,6 +205,22 @@ public partial class Home
     protected override void OnInitialized()
     {
         FormatInput();
+    }
+
+    /// <inheritdoc/>
+    protected override bool ShouldRender()
+    {
+        // Every format and every highlighting replaces the input's highlighting, and they are the only changes of the output,
+        // the message, and the coloured copy. An input event left to the deferred highlighting changes only the input's text,
+        // which the text area already shows, so the page renders only when the highlighting changed
+        if (ReferenceEquals(_inputHighlighting, _renderedInputHighlighting))
+        {
+            return false;
+        }
+
+        _renderedInputHighlighting = _inputHighlighting;
+
+        return true;
     }
 
     #endregion // ComponentBase

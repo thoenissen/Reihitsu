@@ -40,37 +40,22 @@ public class RH5408SimpleAutoPropertiesShouldBeSingleLinedAnalyzer : DiagnosticA
     #region Methods
 
     /// <summary>
-    /// Determines whether the given accessor list belongs to a simple auto-property
-    /// (all accessors have neither a body nor an expression body)
-    /// </summary>
-    /// <param name="accessorList">The accessor list to inspect</param>
-    /// <returns><see langword="true"/> if every accessor is body-free; otherwise, <see langword="false"/></returns>
-    private static bool IsAutoPropertyAccessorList(AccessorListSyntax accessorList)
-    {
-        foreach (var accessor in accessorList.Accessors)
-        {
-            if (accessor.Body != null || accessor.ExpressionBody != null)
-            {
-                return false;
-            }
-        }
-
-        return true;
-    }
-
-    /// <summary>
-    /// Gets the first token of the property signature while skipping property-level attributes
+    /// Determines whether the given property is a simple auto-property that can be collapsed to a single line without
+    /// losing readability: an auto-property accessor list with no comment or directive inside it, no accessor that carries an
+    /// attribute list, a signature that joins onto the opening brace, and an initializer and semicolon that join too. An
+    /// attribute on an accessor makes the property no longer simple: RH5530 and RH5531 own the accessor's attribute layout
+    /// instead, and forcing the declaration onto one line would fight whichever layout those rules already produce for it.
+    /// This is the one statement of the rule's eligibility; the code fix asks it again for the diagnostic it fixes
     /// </summary>
     /// <param name="propertyDeclaration">The property declaration to inspect</param>
-    /// <returns>The first signature token</returns>
-    private static SyntaxToken GetSingleLineSignatureStartToken(PropertyDeclarationSyntax propertyDeclaration)
+    /// <returns><see langword="true"/> if the declaration can be collapsed to a single line; otherwise, <see langword="false"/></returns>
+    internal static bool IsEligibleSimpleAutoProperty(PropertyDeclarationSyntax propertyDeclaration)
     {
-        if (propertyDeclaration.Modifiers.Count > 0)
-        {
-            return propertyDeclaration.Modifiers[0];
-        }
-
-        return propertyDeclaration.Type.GetFirstToken();
+        return propertyDeclaration.AccessorList != null
+               && SyntaxNodeUtilities.IsAutoPropertyAccessorListWithoutInteriorCommentOrDirective(propertyDeclaration.AccessorList)
+               && SyntaxNodeUtilities.HasAttributedAccessor(propertyDeclaration.AccessorList) == false
+               && SyntaxNodeUtilities.CanJoinSignatureOntoAccessorList(propertyDeclaration)
+               && IsInitializerCollapsible(propertyDeclaration);
     }
 
     /// <summary>
@@ -80,67 +65,9 @@ public class RH5408SimpleAutoPropertiesShouldBeSingleLinedAnalyzer : DiagnosticA
     /// <returns>The relevant property span</returns>
     private static TextSpan GetRelevantPropertySpan(PropertyDeclarationSyntax propertyDeclaration)
     {
-        var signatureStartToken = GetSingleLineSignatureStartToken(propertyDeclaration);
+        var signatureStartToken = SyntaxNodeUtilities.GetSignatureStartToken(propertyDeclaration);
 
         return TextSpan.FromBounds(signatureStartToken.SpanStart, propertyDeclaration.Span.End);
-    }
-
-    /// <summary>
-    /// Determines whether any accessor in the accessor list carries its own attribute list. Such a property is
-    /// no longer simple: RH5530 and RH5531 own the accessor's attribute layout instead, and forcing the
-    /// declaration onto one line would fight whichever layout those rules already produce for it
-    /// </summary>
-    /// <param name="accessorList">The accessor list to inspect</param>
-    /// <returns><see langword="true"/> if at least one accessor carries an attribute list; otherwise, <see langword="false"/></returns>
-    private static bool HasAttributedAccessor(AccessorListSyntax accessorList)
-    {
-        foreach (var accessor in accessorList.Accessors)
-        {
-            if (accessor.AttributeLists.Count > 0)
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    /// <summary>
-    /// Determines whether the given property can be collapsed to a single line without losing readability
-    /// </summary>
-    /// <param name="propertyDeclaration">The property declaration to inspect</param>
-    /// <returns><see langword="true"/> if the declaration can be collapsed to a single line; otherwise, <see langword="false"/></returns>
-    private static bool IsEligibleSimpleAutoProperty(PropertyDeclarationSyntax propertyDeclaration)
-    {
-        return propertyDeclaration.AccessorList != null
-               && HasAttributedAccessor(propertyDeclaration.AccessorList) == false
-               && IsSignatureCollapsible(propertyDeclaration)
-               && IsInitializerCollapsible(propertyDeclaration);
-    }
-
-    /// <summary>
-    /// Determines whether the property signature and accessor-list opener can be joined safely
-    /// </summary>
-    /// <param name="propertyDeclaration">The property declaration to inspect</param>
-    /// <returns><see langword="true"/> when the signature can be collapsed; otherwise, <see langword="false"/></returns>
-    private static bool IsSignatureCollapsible(PropertyDeclarationSyntax propertyDeclaration)
-    {
-        var accessorList = propertyDeclaration.AccessorList;
-
-        if (accessorList == null || SyntaxNodeUtilities.InteriorContainsCommentOrDirective(accessorList))
-        {
-            return false;
-        }
-
-        var tokenBeforeOpenBrace = accessorList.OpenBraceToken.GetPreviousToken();
-        var signatureStartToken = GetSingleLineSignatureStartToken(propertyDeclaration);
-
-        return signatureStartToken != default
-               && signatureStartToken.IsKind(SyntaxKind.None) == false
-               && tokenBeforeOpenBrace != default
-               && tokenBeforeOpenBrace.IsKind(SyntaxKind.None) == false
-               && SyntaxTriviaUtilities.WouldJoinAcrossUnjoinableTrivia(tokenBeforeOpenBrace, accessorList.OpenBraceToken) == false
-               && SyntaxNodeUtilities.IsSingleLineSpan(propertyDeclaration.SyntaxTree, TextSpan.FromBounds(signatureStartToken.SpanStart, tokenBeforeOpenBrace.Span.End));
     }
 
     /// <summary>
@@ -200,11 +127,6 @@ public class RH5408SimpleAutoPropertiesShouldBeSingleLinedAnalyzer : DiagnosticA
         }
 
         if (propertyDeclaration.ExpressionBody is not null)
-        {
-            return;
-        }
-
-        if (IsAutoPropertyAccessorList(propertyDeclaration.AccessorList) == false)
         {
             return;
         }

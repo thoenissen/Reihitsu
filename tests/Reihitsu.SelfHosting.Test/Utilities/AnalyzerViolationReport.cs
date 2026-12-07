@@ -65,6 +65,61 @@ internal static class AnalyzerViolationReport
                                                          .Where(diagnostic => diagnostic.Location.SourceTree != null));
         }
 
+        return Render(diagnostics, analyzerName, solutionRoot);
+    }
+
+    /// <summary>
+    /// Runs every given analyzer over every compilation in one analysis pass per compilation, each with the analyzer
+    /// options given for it, and collects the violations of each analyzer; one pass binds each compilation once for all
+    /// analyzers instead of once per analyzer. A diagnostic suppressed in source, such as by <c>#pragma warning disable</c>,
+    /// is not a violation, as it is not for <see cref="CompilationWithAnalyzers.GetAnalyzerDiagnosticsAsync(CancellationToken)"/>
+    /// </summary>
+    /// <param name="analyzers">The analyzers to run</param>
+    /// <param name="compilations">The compilations to analyze</param>
+    /// <param name="getOptions">Gives the analyzer options of a compilation, or <see langword="null"/> for none</param>
+    /// <param name="solutionRoot">Root that the reported file paths are made relative to</param>
+    /// <param name="cancellationToken">Cancellation token</param>
+    /// <returns>The violations of each analyzer, by analyzer type name, each list in the form <see cref="Collect(DiagnosticAnalyzer, IEnumerable{CSharpCompilation}, Func{CSharpCompilation, AnalyzerOptions}, string, CancellationToken)"/> returns</returns>
+    internal static IReadOnlyDictionary<string, IReadOnlyList<string>> CollectAll(ImmutableArray<DiagnosticAnalyzer> analyzers,
+                                                                                  IEnumerable<CSharpCompilation> compilations,
+                                                                                  Func<CSharpCompilation, AnalyzerOptions> getOptions,
+                                                                                  string solutionRoot,
+                                                                                  CancellationToken cancellationToken)
+    {
+        var diagnosticsByAnalyzer = analyzers.ToDictionary(analyzer => analyzer, _ => new List<Diagnostic>());
+
+        foreach (var compilation in compilations)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            var options = new CompilationWithAnalyzersOptions(getOptions(compilation), null, true, false);
+            var result = compilation.WithAnalyzers(analyzers, options)
+                                    .GetAnalysisResultAsync(cancellationToken)
+                                    .GetAwaiter()
+                                    .GetResult();
+
+            foreach (var analyzer in analyzers)
+            {
+                diagnosticsByAnalyzer[analyzer].AddRange(result.GetAllDiagnostics(analyzer)
+                                                               .Where(diagnostic => diagnostic.Location.SourceTree != null
+                                                                                    && diagnostic.IsSuppressed == false));
+            }
+        }
+
+        return diagnosticsByAnalyzer.ToDictionary(pair => pair.Key.GetType().Name,
+                                                  pair => Render(pair.Value, pair.Key.GetType().Name, solutionRoot),
+                                                  StringComparer.Ordinal);
+    }
+
+    /// <summary>
+    /// Orders diagnostics by file and position and renders each as a report line
+    /// </summary>
+    /// <param name="diagnostics">Diagnostics with a source location</param>
+    /// <param name="analyzerName">Name of the analyzer that reported them</param>
+    /// <param name="solutionRoot">Root that the file paths are made relative to</param>
+    /// <returns>The report lines</returns>
+    private static IReadOnlyList<string> Render(IEnumerable<Diagnostic> diagnostics, string analyzerName, string solutionRoot)
+    {
         return diagnostics.OrderBy(diagnostic => diagnostic.Location.SourceTree.FilePath, StringComparer.OrdinalIgnoreCase)
                           .ThenBy(diagnostic => diagnostic.Location.SourceSpan.Start)
                           .Select(diagnostic => Describe(diagnostic, analyzerName, solutionRoot))

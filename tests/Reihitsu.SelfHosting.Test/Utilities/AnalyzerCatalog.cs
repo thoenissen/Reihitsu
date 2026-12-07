@@ -39,8 +39,16 @@ internal static class AnalyzerCatalog
     /// <returns>The created analyzer</returns>
     internal static DiagnosticAnalyzer CreateAnalyzer(string analyzerName)
     {
-        var analyzerType = DiscoverAnalyzerTypes().Single(type => string.Equals(type.Name, analyzerName, StringComparison.Ordinal));
+        return CreateAnalyzer(DiscoverAnalyzerTypes().Single(type => string.Equals(type.Name, analyzerName, StringComparison.Ordinal)));
+    }
 
+    /// <summary>
+    /// Creates an analyzer of the given type
+    /// </summary>
+    /// <param name="analyzerType">An analyzer type that <see cref="DiscoverAnalyzerTypes"/> returns</param>
+    /// <returns>The created analyzer</returns>
+    internal static DiagnosticAnalyzer CreateAnalyzer(Type analyzerType)
+    {
         return Activator.CreateInstance(analyzerType) as DiagnosticAnalyzer
                    ?? throw new InvalidOperationException($"Failed to create analyzer type '{analyzerType.FullName}'.");
     }

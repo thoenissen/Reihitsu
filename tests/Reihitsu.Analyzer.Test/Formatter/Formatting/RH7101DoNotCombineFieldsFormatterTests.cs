@@ -43,12 +43,13 @@ public class RH7101DoNotCombineFieldsFormatterTests : FormatterTestsBase<RH7101D
 
     /// <summary>
     /// Verifies the specification example through the formatter: a line break behind the type and a line break between
-    /// two modifiers are repeated in every field the split creates, a line break behind a <c>,</c> stands in no field,
-    /// and no field is reported afterwards
+    /// two modifiers are repeated in every field the split creates and joined there, a line break behind a <c>,</c> stands
+    /// in no field, and no field is reported afterwards
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("FMT-STRUCT-021")]
+    [Requirement("FMT-BREAK-056")]
     public async Task VerifyFormatterRepeatsLineBreaksInsideAndBehindTheHeadInEveryField()
     {
         const string input = """
@@ -74,10 +75,8 @@ public class RH7101DoNotCombineFieldsFormatterTests : FormatterTestsBase<RH7101D
 
                                  class C
                                  {
-                                     private Dictionary<string, List<int>>
-                                         _map1;
-                                     private Dictionary<string, List<int>>
-                                         _map2 = new();
+                                     private Dictionary<string, List<int>> _map1;
+                                     private Dictionary<string, List<int>> _map2 = new();
 
                                      private static readonly int _g = 1;
                                      private static readonly int _h;

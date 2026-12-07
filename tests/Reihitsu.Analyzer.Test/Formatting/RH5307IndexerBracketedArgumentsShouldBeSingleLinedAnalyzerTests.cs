@@ -3,7 +3,6 @@ using System.Threading;
 using System.Threading.Tasks;
 
 using Microsoft.CodeAnalysis.CSharp.Syntax;
-using Microsoft.CodeAnalysis.Testing;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using Reihitsu.Analyzer.CodeFixes.Rules.Layout;
@@ -33,7 +32,7 @@ public class RH5307IndexerBracketedArgumentsShouldBeSingleLinedAnalyzerTests : B
                    {
                        TestCode = source,
                        FixedCode = fixedSource,
-                       ReferenceAssemblies = ReferenceAssemblies.Net.Net90
+                       ReferenceAssemblies = TestReferenceAssemblies.Value
                    };
 
         await test.RunAsync(CancellationToken.None);

@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
-using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -11,7 +10,6 @@ using Microsoft.CodeAnalysis.CodeActions;
 using Microsoft.CodeAnalysis.CodeFixes;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Diagnostics;
-using Microsoft.CodeAnalysis.Testing;
 using Microsoft.CodeAnalysis.Text;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
@@ -1110,7 +1108,7 @@ public class RH4102EventNameCasingAnalyzerTests : BatchCodeFixTestsBase<RH4102Ev
                    {
                        TestCode = testCode,
                        FixedCode = fixedCode,
-                       ReferenceAssemblies = ReferenceAssemblies.Net.Net90
+                       ReferenceAssemblies = TestReferenceAssemblies.Value
                    };
 
         test.ExpectedDiagnostics.AddRange(Diagnostics(RH4102EventNameCasingAnalyzer.DiagnosticId, MessageFormat, diagnosticCount));
@@ -1286,8 +1284,7 @@ public class RH4102EventNameCasingAnalyzerTests : BatchCodeFixTestsBase<RH4102Ev
     {
         var projectId = ProjectId.CreateNewId();
         var documentId = DocumentId.CreateNewId(projectId);
-        var trustedPlatformAssemblies = AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES") as string;
-        var references = (trustedPlatformAssemblies?.Split(Path.PathSeparator) ?? []).Select(static path => MetadataReference.CreateFromFile(path));
+        var references = HostMetadataReferences.Create();
         var solution = workspace.CurrentSolution
                                 .AddProject(projectId, "TestProject", "TestProject", LanguageNames.CSharp)
                                 .WithProjectCompilationOptions(projectId, new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary))

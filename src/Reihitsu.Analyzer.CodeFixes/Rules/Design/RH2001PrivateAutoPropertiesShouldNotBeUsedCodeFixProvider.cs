@@ -568,8 +568,7 @@ public class RH2001PrivateAutoPropertiesShouldNotBeUsedCodeFixProvider : Reihits
         {
             if (accessor.AttributeLists.Count > 0
                 || accessor.Modifiers.Count > 0
-                || accessor.Body != null
-                || accessor.ExpressionBody != null)
+                || SyntaxNodeUtilities.IsAccessorWithoutBody(accessor) == false)
             {
                 return false;
             }

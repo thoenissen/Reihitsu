@@ -340,12 +340,15 @@ public class RH2002AsyncVoidShouldNotBeUsedAnalyzerTests : AnalyzerTestsBase<RH2
     }
 
     /// <summary>
-    /// Characterizes an async void explicit interface implementation: it is not reported, while the implicit
-    /// implementation is. This test pins today's behavior without stating it as intended
+    /// Verifies the specification example of async void explicit interface implementations: an instance member and a
+    /// <see langword="static"/> <see langword="abstract"/> member are reported on their identifier, like the implicit
+    /// implementation next to them
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task VerifyAsyncVoidExplicitInterfaceImplementationIsNotReported()
+    [Requirement("RH2002-006")]
+    [Requirement("RH2002-005")]
+    public async Task VerifyAsyncVoidExplicitInterfaceImplementationsAreReported()
     {
         const string testData = """
                                 using System.Threading.Tasks;
@@ -355,16 +358,180 @@ public class RH2002AsyncVoidShouldNotBeUsedAnalyzerTests : AnalyzerTestsBase<RH2
                                     void M();
 
                                     void N();
+
+                                    static abstract void S();
                                 }
 
                                 class C : I
                                 {
-                                    async void I.M()
+                                    async void I.{|#0:M|}()
                                     {
                                         await Task.Delay(1);
                                     }
 
-                                    public async void {|#0:N|}()
+                                    public async void {|#1:N|}()
+                                    {
+                                        await Task.Delay(1);
+                                    }
+
+                                    static async void I.{|#2:S|}()
+                                    {
+                                        await Task.Delay(1);
+                                    }
+                                }
+                                """;
+
+        await Verify(testData, Diagnostics(RH2002AsyncVoidShouldNotBeUsedAnalyzer.DiagnosticId, MessageFormat, 3));
+    }
+
+    /// <summary>
+    /// Verifies the specification example of explicit interface implementations that return a task or are not
+    /// <see langword="async"/>: neither is reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH2002-006")]
+    [Requirement("RH2002-004")]
+    public async Task VerifyTaskReturningAndSynchronousExplicitInterfaceImplementationsAreNotReported()
+    {
+        const string testData = """
+                                using System.Threading.Tasks;
+
+                                interface I
+                                {
+                                    void M();
+
+                                    Task O();
+                                }
+
+                                class C : I
+                                {
+                                    void I.M()
+                                    {
+                                    }
+
+                                    async Task I.O()
+                                    {
+                                        await Task.Delay(1);
+                                    }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that an async void explicit implementation of a <see langword="static"/> <see langword="virtual"/>
+    /// interface member is reported on its identifier
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH2002-006")]
+    [Requirement("RH2002-005")]
+    public async Task VerifyAsyncVoidExplicitImplementationOfStaticVirtualMemberIsReported()
+    {
+        const string testData = """
+                                using System.Threading.Tasks;
+
+                                interface I
+                                {
+                                    static virtual void V()
+                                    {
+                                    }
+                                }
+
+                                class C : I
+                                {
+                                    static async void I.{|#0:V|}()
+                                    {
+                                        await Task.Delay(1);
+                                    }
+                                }
+                                """;
+
+        await Verify(testData, Diagnostics(RH2002AsyncVoidShouldNotBeUsedAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
+    /// Verifies that async void explicit interface implementations are reported in a struct, a record, and an
+    /// interface that implements its base interface's member, and for a generic interface, in block and expression body
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH2002-006")]
+    [Requirement("RH2002-005")]
+    public async Task VerifyAsyncVoidExplicitInterfaceImplementationsInEveryContainingTypeAreReported()
+    {
+        const string testData = """
+                                using System.Threading.Tasks;
+
+                                interface I
+                                {
+                                    void M();
+                                }
+
+                                interface IG<T>
+                                {
+                                    void G(T value);
+                                }
+
+                                interface J : I
+                                {
+                                    async void I.{|#0:M|}()
+                                    {
+                                        await Task.Delay(1);
+                                    }
+                                }
+
+                                struct S : I
+                                {
+                                    async void I.{|#1:M|}()
+                                    {
+                                        await Task.Delay(1);
+                                    }
+                                }
+
+                                record R : IG<int>
+                                {
+                                    async void IG<int>.{|#2:G|}(int value)
+                                    {
+                                        await Task.Delay(value);
+                                    }
+                                }
+
+                                class E : IG<string>
+                                {
+                                    async void IG<string>.{|#3:G|}(string value) => await Task.Delay(1);
+                                }
+                                """;
+
+        await Verify(testData, Diagnostics(RH2002AsyncVoidShouldNotBeUsedAnalyzer.DiagnosticId, MessageFormat, 4));
+    }
+
+    /// <summary>
+    /// Verifies that an async void explicit interface implementation whose interface is written with its namespace is
+    /// reported once, on its identifier and not on the interface name in front of it
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH2002-006")]
+    [Requirement("RH2002-005")]
+    public async Task VerifyAsyncVoidExplicitImplementationOfQualifiedInterfaceIsReportedOnIdentifier()
+    {
+        const string testData = """
+                                using System.Threading.Tasks;
+
+                                namespace Contracts
+                                {
+                                    interface I
+                                    {
+                                        void M();
+                                    }
+                                }
+
+                                class C : Contracts.I
+                                {
+                                    async void Contracts.I.{|#0:M|}()
                                     {
                                         await Task.Delay(1);
                                     }

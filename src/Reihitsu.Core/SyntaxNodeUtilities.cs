@@ -253,6 +253,96 @@ public static class SyntaxNodeUtilities
     }
 
     /// <summary>
+    /// Determines whether an accessor has neither a block body nor an expression body
+    /// </summary>
+    /// <param name="accessor">The accessor to inspect</param>
+    /// <returns><see langword="true"/> if the accessor has no body; otherwise, <see langword="false"/></returns>
+    public static bool IsAccessorWithoutBody(AccessorDeclarationSyntax accessor)
+    {
+        return accessor.Body == null && accessor.ExpressionBody == null;
+    }
+
+    /// <summary>
+    /// Determines whether an accessor list is an auto-property accessor list: none of its accessors has a block body or an
+    /// expression body. This is the one statement of that test for the analyzers, the code fixes, and the formatter; a
+    /// caller that applies it only to the accessor lists of certain declarations checks the owner itself
+    /// </summary>
+    /// <param name="accessorList">The accessor list to inspect</param>
+    /// <returns><see langword="true"/> if every accessor of the list has no body; otherwise, <see langword="false"/></returns>
+    public static bool IsAutoPropertyAccessorList(AccessorListSyntax accessorList)
+    {
+        return accessorList.Accessors.All(IsAccessorWithoutBody);
+    }
+
+    /// <summary>
+    /// Determines whether an accessor list is an auto-property accessor list (<see cref="IsAutoPropertyAccessorList"/>) that
+    /// holds no comment or directive inside it (<see cref="InteriorContainsCommentOrDirective"/>). Trivia outside the list,
+    /// such as a comment behind its closing brace or in front of its opening brace, does not count. This is the one
+    /// statement of that test for the analyzers, the code fixes, and the formatter; it does not decide on its own whether the
+    /// formatter keeps the list on one line
+    /// </summary>
+    /// <param name="accessorList">The accessor list to inspect</param>
+    /// <returns><see langword="true"/> if every accessor of the list has no body and the list holds no comment or directive; otherwise, <see langword="false"/></returns>
+    public static bool IsAutoPropertyAccessorListWithoutInteriorCommentOrDirective(AccessorListSyntax accessorList)
+    {
+        return IsAutoPropertyAccessorList(accessorList)
+               && InteriorContainsCommentOrDirective(accessorList) == false;
+    }
+
+    /// <summary>
+    /// Determines whether any accessor of an accessor list carries an attribute list of its own. An attribute list of the
+    /// declaration does not count. This is the one statement of that test for the analyzers, the code fixes, and the formatter
+    /// </summary>
+    /// <param name="accessorList">The accessor list to inspect</param>
+    /// <returns><see langword="true"/> if at least one accessor carries an attribute list; otherwise, <see langword="false"/></returns>
+    public static bool HasAttributedAccessor(AccessorListSyntax accessorList)
+    {
+        return accessorList.Accessors.Any(static accessor => accessor.AttributeLists.Count > 0);
+    }
+
+    /// <summary>
+    /// Gets the first token of a property or indexer declaration's signature, skipping the declaration's attribute
+    /// lists: its first modifier, or the first token of its type when it has none
+    /// </summary>
+    /// <param name="declaration">The declaration to inspect</param>
+    /// <returns>The first signature token</returns>
+    public static SyntaxToken GetSignatureStartToken(BasePropertyDeclarationSyntax declaration)
+    {
+        return declaration.Modifiers.Count > 0
+                   ? declaration.Modifiers[0]
+                   : declaration.Type.GetFirstToken();
+    }
+
+    /// <summary>
+    /// Determines whether the signature of a property or indexer declaration can be joined onto the line of its
+    /// accessor list's opening brace: the signature, from <see cref="GetSignatureStartToken"/> through the token in front of
+    /// the opening brace, occupies a single line, and the gap in front of the opening brace holds no trivia a join cannot
+    /// cross (<see cref="SyntaxTriviaUtilities.WouldJoinAcrossUnjoinableTrivia"/>). Trivia inside the accessor list is not
+    /// part of this test; <see cref="IsAutoPropertyAccessorListWithoutInteriorCommentOrDirective"/> covers it
+    /// </summary>
+    /// <param name="declaration">The declaration to inspect</param>
+    /// <returns><see langword="true"/> if the signature can be joined onto the opening brace; otherwise, <see langword="false"/></returns>
+    public static bool CanJoinSignatureOntoAccessorList(BasePropertyDeclarationSyntax declaration)
+    {
+        var accessorList = declaration.AccessorList;
+
+        if (accessorList == null)
+        {
+            return false;
+        }
+
+        var tokenBeforeOpenBrace = SyntaxTokenNavigationUtilities.GetPreviousToken(accessorList.OpenBraceToken);
+        var signatureStartToken = GetSignatureStartToken(declaration);
+
+        return signatureStartToken != default
+               && signatureStartToken.IsKind(SyntaxKind.None) == false
+               && tokenBeforeOpenBrace != default
+               && tokenBeforeOpenBrace.IsKind(SyntaxKind.None) == false
+               && SyntaxTriviaUtilities.WouldJoinAcrossUnjoinableTrivia(tokenBeforeOpenBrace, accessorList.OpenBraceToken) == false
+               && IsSingleLineSpan(declaration.SyntaxTree, TextSpan.FromBounds(signatureStartToken.SpanStart, tokenBeforeOpenBrace.Span.End));
+    }
+
+    /// <summary>
     /// Determines whether every node in the sequence occupies a single source line
     /// </summary>
     /// <typeparam name="TNode">The node type</typeparam>

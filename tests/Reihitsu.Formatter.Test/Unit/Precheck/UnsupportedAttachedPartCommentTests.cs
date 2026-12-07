@@ -407,7 +407,7 @@ public class UnsupportedAttachedPartCommentTests : FormatterTestsBase
     /// Verifies the first condition's other side: a comment in front of a parenthesis, a bracket, a question mark, or an
     /// exclamation mark that starts no part FMT-BREAK-039 or FMT-BREAK-040 joins does not refuse the input — a parameter list, an
     /// attribute's argument list, a parenthesized expression, a cast, a tuple, <c>typeof</c>, <c>default</c>, a statement's
-    /// parenthesis, an implicit element access, an array rank specifier, <c>new[]</c>, <c>stackalloc []</c>, a collection
+    /// parenthesis, an implicit element access, <c>new[]</c>, a collection
     /// expression, a list pattern, an attribute list, an indexer's parameter list, a conditional member access, a conditional
     /// expression, a <c>!</c> followed by <c>.</c> or <c>?.</c>, and a logical negation
     /// </summary>
@@ -423,8 +423,6 @@ public class UnsupportedAttachedPartCommentTests : FormatterTestsBase
     [DataRow("        Use(default /* c */ (int));", DisplayName = "Default")]
     [DataRow("        if /* c */ (b)\n        {\n            Use(1);\n        }", DisplayName = "Parenthesis of an if statement")]
     [DataRow("        Use(new Dictionary<string, int> { /* c */ [\"a\"] = 1 });", DisplayName = "Implicit element access")]
-    [DataRow("        Use(new int /* c */ [3]);", DisplayName = "Array rank specifier")]
-    [DataRow("        Span<int> sp = stackalloc /* c */ [] { 1 };", DisplayName = "Implicit stackalloc array creation")]
     [DataRow("        Use(/* c */ [1]);", DisplayName = "Collection expression")]
     [DataRow("        Use(n /* c */ ?.Length);", DisplayName = "Conditional member access")]
     [DataRow("        Use(b /* c */ ? 1 : 2);", DisplayName = "Conditional expression")]
@@ -437,8 +435,9 @@ public class UnsupportedAttachedPartCommentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a comment in front of the <c>[</c> of an implicitly typed array creation or of a list pattern behind
-    /// <c>is</c> is not this shape: it stands in a gap the line-break phase joins, and the input is refused with that gap's reason
+    /// Verifies that a comment in front of the <c>[</c> of an implicitly typed array creation, of an implicitly typed
+    /// <c>stackalloc</c> array creation, of an array rank specifier, or of a list pattern behind <c>is</c> is not this shape: it
+    /// stands in a gap the line-break phase joins, and the input is refused with that gap's reason
     /// </summary>
     /// <param name="reason">The reason that is reported</param>
     /// <param name="statement">The statement that holds the comment</param>
@@ -447,6 +446,8 @@ public class UnsupportedAttachedPartCommentTests : FormatterTestsBase
     [Requirement("FMT-UNSUP-017")]
     [DataRow(KeywordOperandCommentReason, "        Use(new /* c */ [] { 1 });", DisplayName = "Implicit array creation")]
     [DataRow(IsPatternCommentReason, "        if (o is /* c */ [1])\n        {\n            Use(1);\n        }", DisplayName = "List pattern")]
+    [DataRow(ArrayRankSpecifierCommentReason, "        Use(new int /* c */ [3]);", DisplayName = "Array rank specifier")]
+    [DataRow(StackallocCommentReason, "        Span<int> sp = stackalloc /* c */ [] { 1 };", DisplayName = "Implicit stackalloc array creation")]
     public void CommentInFrontOfABracketBehindNewOrIsGivesTheReasonOfTheJoinedGap(string reason, string statement)
     {
         AssertUnsupportedFor(reason, WrapInMethod(statement), "/* c */");

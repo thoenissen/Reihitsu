@@ -460,6 +460,27 @@ public class RH5530AccessorAttributesMustFollowPlacementRulesAnalyzerTests : Bat
                      Diagnostics(RH5530AccessorAttributesMustFollowPlacementRulesAnalyzer.DiagnosticId, MessageFormat));
     }
 
+    /// <summary>
+    /// Verifies that an accessor attribute list with a comment between its brackets, on a single-line auto-property, is
+    /// not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task VerifyNoDiagnosticForCommentInsideAccessorAttributeListOfSingleLineProperty()
+    {
+        const string testData = """
+                                sealed class FirstAttribute : System.Attribute
+                                {
+                                }
+                                internal class Example
+                                {
+                                    internal int Value { [First /* c */] get; set; }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

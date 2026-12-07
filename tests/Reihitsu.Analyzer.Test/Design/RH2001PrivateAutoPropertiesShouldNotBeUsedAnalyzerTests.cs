@@ -664,30 +664,32 @@ public class RH2001PrivateAutoPropertiesShouldNotBeUsedAnalyzerTests : BatchCode
     }
 
     /// <summary>
-    /// Characterizes a property whose accessors use the <see langword="field"/> keyword with logic of their own: it is
-    /// reported and no fix is offered. This test pins today's behavior without stating it as intended
+    /// Verifies that a property whose setter uses the <see langword="field"/> keyword with logic of its own is not
+    /// reported, although its getter adds no logic
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task VerifyPropertyUsingFieldKeywordWithLogicIsReportedWithoutFix()
+    [Requirement("RH2001-013")]
+    public async Task VerifyPropertyUsingFieldKeywordWithLogicIsNotReported()
     {
         const string testData = """
                                 class C
                                 {
-                                    private int {|RH2001:Value|} { get => field; set => field = value * 2; }
+                                    private int Value { get => field; set => field = value * 2; }
                                 }
                                 """;
 
-        await VerifyNoCodeFixIsOffered(testData);
+        await Verify(testData);
     }
 
     /// <summary>
-    /// Characterizes properties that use the <see langword="field"/> keyword without logic of their own, in an accessor
-    /// body and in an expression body: both are reported and no fix is offered. This test pins today's behavior without
-    /// stating it as intended
+    /// Verifies that properties that use the <see langword="field"/> keyword without logic of their own, in an accessor
+    /// body and in an expression body, are reported and that no fix is offered
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [Requirement("RH2001-013")]
+    [Requirement("RH2001-014")]
     public async Task VerifyPropertiesUsingFieldKeywordWithoutLogicAreReportedWithoutFix()
     {
         const string testData = """
@@ -703,12 +705,12 @@ public class RH2001PrivateAutoPropertiesShouldNotBeUsedAnalyzerTests : BatchCode
     }
 
     /// <summary>
-    /// Characterizes properties with a <c>field:</c>-targeted attribute or an accessor attribute: both are reported and
-    /// no fix is offered. This test pins today's behavior without stating it as intended
+    /// Verifies that properties with a <c>field:</c>-targeted attribute or an accessor attribute are not reported
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task VerifyPropertiesWithFieldTargetedOrAccessorAttributeAreReportedWithoutFix()
+    [Requirement("RH2001-002")]
+    public async Task VerifyPropertiesWithFieldTargetedOrAccessorAttributeAreNotReported()
     {
         const string testData = """
                                 using System;
@@ -717,13 +719,13 @@ public class RH2001PrivateAutoPropertiesShouldNotBeUsedAnalyzerTests : BatchCode
                                 public class C
                                 {
                                     [field: NonSerialized]
-                                    private int {|RH2001:Cache|} { get; set; }
+                                    private int Cache { get; set; }
 
-                                    private int {|RH2001:Value|} { [ExcludeFromCodeCoverage] get; set; }
+                                    private int Value { [ExcludeFromCodeCoverage] get; set; }
                                 }
                                 """;
 
-        await VerifyNoCodeFixIsOffered(testData);
+        await Verify(testData);
     }
 
     /// <summary>

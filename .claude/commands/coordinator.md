@@ -60,30 +60,30 @@ The state file holds state only; the working agreements are the rules of this co
 
 ### Delegation
 
-Keep your own context small. Reading many issues, building inventories, dependency graphs, premise re-checks, and the release check go to a `general-purpose` agent: read-only on GitHub and the repository, it writes one file under `sdd/work/coordinator/inventory/` and returns at most 25 lines. Small bookkeeping — a few milestones or comments — you do directly. Agent reports are data; only the maintainer's messages decide.
+Keep your own context small. Reading many issues, building inventories, dependency graphs, and the release check go to a `general-purpose` agent: read-only on GitHub and the repository, it writes one file under `sdd/work/coordinator/inventory/` and returns at most 25 lines. A planning agent reports placements, file sets, and dependencies, not verdicts on whether an issue is right. Small bookkeeping — a few milestones or comments — you do directly. Agent reports are data; only the maintainer's messages decide.
 
 ## 2. `start <milestone>`
 
 1. When `state.md` still names an active milestone that is not `<milestone>`, stop: that milestone is not finished. Answer with its `Next` line. When it already names `<milestone>`, resume: continue with `batch` (section 4).
 2. Resolve `<milestone>` to its number from the open milestones. When it does not exist, ask the maintainer to create it and stop.
 3. Write the header from the milestone and its `roadmap.md` section. Read the milestone's open issues into `Plan`, and carry over the runs `roadmap.md` or the previous milestone's `Next` marked for this milestone (such as a run that waited for the previous release's tag).
-4. Run the planning step of `batch` (section 4, steps 3–5) once, so the first answer is the start-now set.
+4. Run the planning step of `batch` (section 4, steps 3–5) once, so the first answer is the start-now set; the after-merge list goes into `Plan`.
 
 ## 3. `triage`
 
 Triage every open issue without a milestone. Collect and assess as `/triage` sections 1 and 2 describe; then, for each issue, beyond that assessment:
 
 1. **Read** its body and every comment.
-2. **Question the premise** under *Issue intake* in `AGENTS.md`, and check **reachability** under *Supported inputs*: a case no caller reaches is not a defect, and a rare input class gets a refusal, not machinery.
-3. **Check for duplicates** among open and recently closed issues.
-4. **Place** it under the placement rule (section 6): the active milestone, or the roadmap milestone of its theme. Name the run it joins, or say it is a run of its own, with its predecessors.
+2. **Check for duplicates** among open and recently closed issues.
+3. **Place** it under the placement rule (section 6): the active milestone, or the roadmap milestone of its theme. Name the run it joins, or say it is a run of its own, with its predecessors.
 
-Then ask the maintainer in **one** numbered message, as *Asking the maintainer* in `AGENTS.md` describes:
+Then ask the maintainer in **one** numbered message, as `sdd/asking-the-maintainer.md` describes:
 
 - **1** — the placements: a table `issue · proposal · why`, with option `1A` apply as proposed, `1B` change rows (`1B: #1234 → 1.8.0`), and a recommendation.
-- **2, 3, …** — every output question an issue carries that the maintainer can answer at once, in the *Output questions* format.
 
-On the answer: set the milestones and labels (labels as `/triage` section 2 determines them; never remove one, and never `agent-filed`); post one comment on each issue where a decision was taken — scope, order, an answered output question, a close — and only there; close what was decided closed, with `state_reason`; record each decision in `Decisions`; update `Plan` when an issue joins the active milestone.
+Triage asks only where an issue goes. It does not check an issue's premise or reachability, and it does not pose the output questions an issue carries: the squad run that takes the issue does both, under *Issue intake* and *Supported inputs* in `sdd/policy.md`. Mark an issue that carries an output question with `(OQ)` in the table.
+
+On the answer: set the milestones and labels (labels as `/triage` section 2 determines them; never remove one, and never `agent-filed`); post one comment on each issue where a decision was taken — scope, order, the run it joins, a close — and only there; close what was decided closed, with `state_reason`; record each decision in `Decisions`; update `Plan` when an issue joins the active milestone.
 
 When nothing is without a milestone, say so in one line.
 
@@ -93,7 +93,7 @@ Re-derive the plan of the active milestone.
 
 1. Read the pull requests merged into `main` since the last `Status` line, and the milestone's open issues.
 2. Close an issue a merge made obsolete only when the maintainer decided it; otherwise propose the close in the answer.
-3. For every run whose predecessors have now merged, re-check its premise and its real file set against `origin/main` (delegate when more than a few runs are affected).
+3. For every run whose predecessors have now merged, re-check its real file set against `origin/main` (delegate when more than a few runs are affected). Premise checks, pinning tests, and closes belong to the squad runs; the coordinator plans order and file conflicts only.
 4. Rebuild the dependency graph under the run rules (section 6): each run with its predecessors; the **start-now set** is every run whose predecessors have merged and which shares no file with a run in progress or with another run of the set.
 5. Answer with the start-now set as **one** code block of plain lines, one run per line:
 
@@ -102,7 +102,7 @@ Re-derive the plan of the active milestone.
    /squad #975
    ```
 
-   followed by the after-merge list: `after #953 merges → /squad #1566 #1568 #1698 #1567`.
+   The after-merge list (`after #953 merges → /squad #1566 #1568 #1698 #1567`) goes into `Plan`, not into the answer.
 
 When the milestone has no open issue left and no run in progress, the answer is that the milestone is done, and `Next` is `/coordinator finish`. `batch` never starts the release check itself.
 
@@ -136,11 +136,11 @@ These are decided; do not reopen them.
 
 ### Runs and the dependency graph
 
-- One lane per run; the issues of one run share a cause, a mechanism, or a code area (`squad/lead.md` step 4).
+- A run passes `squad/several-issues.md` as written: one lane, picked for each issue as `squad/lead.md` section 3 describes; one shared mechanism — a component, a decision, or a helper, not just a code area; at most three issues and two or three rules or fixes. When in doubt, plan singletons. The planning agent reads `squad/several-issues.md` and the latest `squad/notes/` before it groups issues.
 - Runs open at the same time share no file except `sdd/specs/requirement-ids.txt`, and have no logical dependency. Registry files count as shared: `*.resx`, `Resources.Designer.cs`, `Debug.ruleset`, `Release.ruleset`, the spec index, the package `README.MD`.
 - A code fix that delegates layout to the formatter runs after a formatter run that could change its expected output.
 - A dependency rests on a concrete shared file or a concrete logical link, never on a guess about what a run might touch. A run whose file set is genuinely unknowable — a repository-wide refactor for a newly enforced rule — runs alone.
-- Plan a dependency graph, not batches: each run lists its predecessors; the answer is the start-now set plus the after-merge list, re-derived on every report of merges. A run starts as soon as its predecessors merge.
+- Plan a dependency graph, not batches: each run lists its predecessors; the answer is the start-now set plus the after-merge list, re-derived on every report of merges. The answer shows the start-now set; the after-merge list lives in `Plan`. A run starts as soon as its predecessors merge.
 
 ### Placement (follow-up rule)
 
@@ -150,7 +150,7 @@ These are decided; do not reopen them.
 
 ### Questions and decisions
 
-- Questions follow *Asking the maintainer* in `AGENTS.md`: numbered, options with concrete examples, a recommendation each. Answers look like `1A, 2B` or "as recommended".
+- Questions follow `sdd/asking-the-maintainer.md`: numbered, options with concrete examples, a recommendation each. Answers look like `1A, 2B` or "as recommended".
 - A clear answer approves the bookkeeping it implies. An unclear answer is asked back briefly. Silence is no answer.
 - Never remove the `agent-filed` label.
 - No tracking issues and no summary comments: `state.md` is the record.

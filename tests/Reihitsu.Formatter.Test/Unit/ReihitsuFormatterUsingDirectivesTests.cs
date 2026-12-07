@@ -53,6 +53,40 @@ public class ReihitsuFormatterUsingDirectivesTests : FormatterTestsBase
     }
 
     /// <summary>
+    /// Verifies that a directive whose name holds a comment next to its <c>.</c>, which formatting a document refuses, is
+    /// organized by the value of its name: the method refuses no input, so the directive joins the <c>System</c> group
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("SHARED-USING-004")]
+    [Requirement("FMT-UNSUP-002")]
+    public async Task DirectiveWithACommentNextToTheDotOfItsNameIsOrganizedByItsValue()
+    {
+        const string input = """
+                             using Microsoft.Win32;
+                             using System/* x */.IO;
+                             using System;
+
+                             class C
+                             {
+                             }
+                             """;
+
+        const string expected = """
+                                using System;
+                                using System/* x */.IO;
+
+                                using Microsoft.Win32;
+
+                                class C
+                                {
+                                }
+                                """;
+
+        await AssertOrganizes(input, expected, root => root);
+    }
+
+    /// <summary>
     /// Verifies that the using block of a document that the formatter refuses as unsupported is organized: the method runs no
     /// formatting phase but the using phase and refuses no input
     /// </summary>
@@ -1233,6 +1267,36 @@ public class ReihitsuFormatterUsingDirectivesTests : FormatterTestsBase
                                     int x;
                                 }
                                 """;
+
+        await AssertOrganizes(input, expected, root => root);
+    }
+
+    /// <summary>
+    /// Verifies the second example of FMT-CLEAN-010: the spaces between two directives that shared a line are not left at the
+    /// end of the line of the directive in front, although no cleanup phase runs on this path
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-CLEAN-010")]
+    public async Task SpacesBetweenDirectivesThatSharedALineAreNotLeftAtTheEndOfALine()
+    {
+        const string input = "using Foo;   using System;\n\nclass C { }";
+        const string expected = "using System;\n\nusing Foo;\n\nclass C { }";
+
+        await AssertOrganizes(input, expected, root => root);
+    }
+
+    /// <summary>
+    /// Verifies the other order of FMT-CLEAN-010's second example: the spaces behind the directive that stays first, where the
+    /// line break the phase writes stands, are not left at the end of its line
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-CLEAN-010")]
+    public async Task SpacesBehindTheFirstOfTwoDirectivesThatSharedALineAreNotLeftAtTheEndOfItsLine()
+    {
+        const string input = "using System;   using System.Linq;\n\nclass C { }";
+        const string expected = "using System;\nusing System.Linq;\n\nclass C { }";
 
         await AssertOrganizes(input, expected, root => root);
     }

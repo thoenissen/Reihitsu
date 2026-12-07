@@ -2,17 +2,18 @@
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
+using Reihitsu.Core;
 using Reihitsu.Formatter.Data;
 using Reihitsu.Formatter.Pipeline.LineBreaks.Utilities;
 
 namespace Reihitsu.Formatter.Pipeline.LineBreaks.Rewriter;
 
 /// <summary>
-/// Applies Allman brace placement for type and namespace declarations and the accessor lists of
+/// Applies Allman brace placement for type, extension block, and namespace declarations and the accessor lists of
 /// indexer declarations — including the accessor-list layout that indexers share with properties —
 /// collapses parameter-list openers onto the declaration line, and places constructor initializers
-/// on their own line. The braces of member bodies and event accessor lists are placed by
-/// <see cref="LineBreakBlockRewriter"/>
+/// on their own line with their <c>this</c> or <c>base</c> keyword on the colon's line. The braces of member bodies and
+/// event accessor lists are placed by <see cref="LineBreakBlockRewriter"/>
 /// </summary>
 internal sealed class DeclarationBraceLineBreakRewriter : CSharpSyntaxRewriter
 {
@@ -65,15 +66,32 @@ internal sealed class DeclarationBraceLineBreakRewriter : CSharpSyntaxRewriter
     #region Methods
 
     /// <summary>
-    /// Determines whether a type declaration is a class, struct, interface, record, or union declaration whose opening
-    /// brace is not missing
+    /// Determines whether a type declaration is a class, struct, interface, record, union, or extension block declaration
+    /// whose opening brace is not missing
     /// </summary>
     /// <param name="node">The type declaration</param>
     /// <returns><see langword="true"/> if the declaration's braces are normalized</returns>
     private static bool IsBracedTypeDeclaration(BaseTypeDeclarationSyntax node)
     {
-        return node is ClassDeclarationSyntax or StructDeclarationSyntax or InterfaceDeclarationSyntax or RecordDeclarationSyntax or UnionDeclarationSyntax
+        return node is ClassDeclarationSyntax or StructDeclarationSyntax or InterfaceDeclarationSyntax or RecordDeclarationSyntax or UnionDeclarationSyntax or ExtensionBlockDeclarationSyntax
                && node.OpenBraceToken.IsMissing == false;
+    }
+
+    /// <summary>
+    /// Joins the <c>this</c> or <c>base</c> keyword of a constructor initializer onto the line of its colon
+    /// (FMT-BREAK-055), removing the line breaks and blank lines between them. A gap that no line break separates is left
+    /// as it is, also where a multi-line comment puts the keyword on a later line of the text
+    /// (<see cref="SyntaxTriviaUtilities.AreSeparatedByEndOfLine"/>), and the shared collapse
+    /// (<see cref="LineBreakTriviaUtilities.CollapseTokenToSameLine"/>) refuses a gap that holds a comment, a directive, or
+    /// disabled text (FMT-BREAK-001)
+    /// </summary>
+    /// <param name="initializer">The constructor initializer</param>
+    /// <returns>The initializer with the keyword joined, or the initializer unchanged</returns>
+    private static ConstructorInitializerSyntax JoinInitializerKeywordToColonLine(ConstructorInitializerSyntax initializer)
+    {
+        return SyntaxTriviaUtilities.AreSeparatedByEndOfLine(initializer.ColonToken, initializer.ThisOrBaseKeyword)
+                   ? LineBreakTriviaUtilities.CollapseTokenToSameLine(initializer, initializer.ThisOrBaseKeyword)
+                   : initializer;
     }
 
     /// <summary>
@@ -139,7 +157,8 @@ internal sealed class DeclarationBraceLineBreakRewriter : CSharpSyntaxRewriter
     }
 
     /// <summary>
-    /// Normalizes a constructor declaration's parameter-list opener and initializer
+    /// Normalizes a constructor declaration's parameter-list opener and initializer: the initializer's keyword joins the
+    /// colon's line (FMT-BREAK-055), and the colon starts its own line (FMT-BREAK-010)
     /// </summary>
     /// <param name="node">The constructor declaration node</param>
     /// <returns>The updated constructor declaration</returns>
@@ -149,6 +168,7 @@ internal sealed class DeclarationBraceLineBreakRewriter : CSharpSyntaxRewriter
 
         if (node.Initializer != null)
         {
+            node = node.WithInitializer(JoinInitializerKeywordToColonLine(node.Initializer));
             node = EnsureConstructorInitializerOnNewLine(node);
         }
 

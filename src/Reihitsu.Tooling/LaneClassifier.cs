@@ -10,7 +10,14 @@ public static class LaneClassifier
     #region Fields
 
     /// <summary>
-    /// Path prefixes whose files are text, checked after the change-doc prefix
+    /// Files under <c>sdd/</c> that hold agent instructions — the policy, the guide for asking the maintainer, and the
+    /// formatter architecture — which are tooling like <c>AGENTS.md</c>; checked after the change-doc prefix and before
+    /// the text prefixes
+    /// </summary>
+    private static readonly string[] _toolingInstructionFiles = ["sdd/policy.md", "sdd/asking-the-maintainer.md", "sdd/formatter-architecture.md"];
+
+    /// <summary>
+    /// Path prefixes whose files are text, checked after the agent instructions under <c>sdd/</c>
     /// </summary>
     private static readonly string[] _textPrefixes = ["sdd/", "squad/notes/", "documentation/", ".github/ISSUE_TEMPLATE/"];
 
@@ -55,6 +62,11 @@ public static class LaneClassifier
         if (path.StartsWith("sdd/changes/", StringComparison.OrdinalIgnoreCase))
         {
             return PathCategory.ChangeDoc;
+        }
+
+        if (_toolingInstructionFiles.Contains(path, StringComparer.OrdinalIgnoreCase))
+        {
+            return PathCategory.Tooling;
         }
 
         if (_textPrefixes.Any(prefix => path.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))

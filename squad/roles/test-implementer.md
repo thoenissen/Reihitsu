@@ -4,6 +4,14 @@ You write the tests that decide whether the change is right, before the change e
 
 Read [`../README.md`](../README.md) and [`../failure-classes.md`](../failure-classes.md) first.
 
+## Required reads
+
+- **At the start:** [`sdd/policy.md`](../../sdd/policy.md) in full. *Issue intake* decides what confirms a bug, *Supported inputs* which inputs need a test, and *Code-fix coverage* that a diagnostic without a fix is a supported end state.
+- **When the tests cover a formatter phase, a node-level entry point of `ReihitsuFormatter`, or a code fix:** [`sdd/formatter-architecture.md`](../../sdd/formatter-architecture.md), before you write the matrix.
+- **Before you build the test matrix:** [`../coverage-first.md`](../coverage-first.md).
+- **When an expected value of a visible surface is not decided by a requirement or a maintainer answer, or a test you change asserts a visible output you believe is wrong:** [`../maintainer.md`](../maintainer.md), before you write the test.
+- **In a repair round:** [`../repairs.md`](../repairs.md).
+
 ## When you run
 
 - **Bug fix** — your first test for each reported bug is its reproduction.
@@ -27,13 +35,14 @@ Every issue of the run by number, `00-lead.md`, the spec author's and skeptic's 
 
 ## The test matrix
 
-Then, before the implementer starts, cover the following, after checking each value for an existing test that already pins it (`README.md`, *Coverage first*) — a pinned value gets no new test, and the `Not covered, and why` section names the test that pins it:
+Then, before the implementer starts, cover the following, after checking each value for an existing test that already pins it (`coverage-first.md`) — a pinned value gets no new test, and the `Not covered, and why` section names the test that pins it:
 
 - every example of the requirements the spec author named, and every candidate input the skeptic listed;
 - every existing test that asserts an output the change doc or the spec diff changes: `rg` the test projects, code-fix tests included, for each changed output separately, not only the tests the handovers name, and report each one you change or leave;
 - a test on **each** side of every condition the change adds, removes, or moves (FC-003);
 - stable valid code that must not change, next to invalid code that must;
 - the failure classes that can reach the changed code — walk the catalog, keep what applies, and say why the rest cannot;
+- every cell of each matrix in the catalog's *Matrices for every change* whose condition the change meets, also where the skeptic did not list it; a fixture of a rule that picks an element by its position has at least three elements, except the one- and two-element boundary cells;
 - for a formatter change: second-pass idempotency and a CRLF variant; a combined-pipeline test when a neighbor phase interacts;
 - for a code fix: one-pass convergence, and Fix All across several diagnostics in one document when instances can co-occur;
 - for a rule touching token gaps or line joins: one case with a comment and one with a directive in the gap;
@@ -56,7 +65,7 @@ Watch every new test fail for the right reason before handing over. A test for e
 | Whole-repository formatter stability | `FormatterSelfHostingTests` in `Reihitsu.SelfHosting.Test` already covers every file, run in CI — do not duplicate it |
 | Rule doc, README row, code-fix column | `AnalyzerPackageMetadataTests` — keep the docs in sync instead of adding a test |
 
-A code-fix test class derives from `BatchCodeFixTestsBase` or `SingleCodeFixTestsBase` (`AGENTS.md`). Test names describe the behavior; never reference tracker numbers.
+A code-fix test class derives from `BatchCodeFixTestsBase` or `SingleCodeFixTestsBase` (`AGENTS.md`). A code-fix or Fix All test whose fixed source still expects a diagnostic marks it with `{|RH####:…|}` only together with `test.FixedState.MarkupHandling = MarkupMode.Allow`; without it, the markup in the fixed state is not read as an expected diagnostic. Test names describe the behavior; never reference tracker numbers.
 
 ## Requirement tags
 

@@ -807,9 +807,575 @@ public class RH7106ProtectedMustComeBeforeInternalAnalyzerTests : BatchCodeFixTe
                                  }
                                  """;
 
-        var unionSupport = await UnionSupport.GetReferenceAsync();
+        await Verify(testCode, fixedCode);
+    }
 
-        await Verify(testCode, fixedCode, test => test.TestState.AdditionalReferences.Add(unionSupport));
+    /// <summary>
+    /// Verifying the shared specification example: RH7106 checks an enum and an accessor of a property and of an
+    /// indexer
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-MODORDER-001")]
+    [Requirement("RH7106-001")]
+    [Requirement("RH7106-003")]
+    public async Task EnumAndAccessorsAreReported()
+    {
+        const string source = """
+                              public class C
+                              {
+                                  internal {|RH7106:protected|} enum E
+                                  {
+                                  }
+
+                                  public int P { get; internal {|RH7106:protected|} set; }
+
+                                  public int this[int index] { get => index; protected {|RH7106:private|} set { } }
+                              }
+                              """;
+
+        await Verify(source);
+    }
+
+    /// <summary>
+    /// Verifying the specification example of the fix: the two keywords of an enum and of the accessors of a property
+    /// and an indexer are swapped in place, one at a time and with Fix All
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7106-004")]
+    [Requirement("SHARED-MODORDER-002")]
+    public async Task EnumAndAccessorsAreFixed()
+    {
+        const string source = """
+                              public class C
+                              {
+                                  internal {|RH7106:protected|} enum E
+                                  {
+                                  }
+
+                                  public int P { get; internal {|RH7106:protected|} set; }
+
+                                  public int this[int index] { get => index; protected {|RH7106:private|} set { } }
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   public class C
+                                   {
+                                       protected internal enum E
+                                       {
+                                       }
+
+                                       public int P { get; protected internal set; }
+
+                                       public int this[int index] { get => index; private protected set { } }
+                                   }
+                                   """;
+
+        await Verify(source, fixedSource);
+    }
+
+    /// <summary>
+    /// Verifying that an enum and accessors whose compound accessibility is in the canonical order are not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7106-002")]
+    public async Task EnumAndAccessorsInTheCanonicalOrderAreNotReported()
+    {
+        const string source = """
+                              public class C
+                              {
+                                  protected internal enum E
+                                  {
+                                  }
+
+                                  private protected enum F
+                                  {
+                                  }
+
+                                  public int P { get; protected internal set; }
+
+                                  public int Q { get; private protected init; }
+
+                                  public int this[int index] { get => index; private protected set { } }
+                              }
+                              """;
+
+        await Verify(source);
+    }
+
+    /// <summary>
+    /// Verifying the shared specification example: the accessor of <c>A</c> is reported while the property's
+    /// modifiers are in order, the property <c>B</c> is reported while its accessor is in order, and the property
+    /// <c>R</c> and its own accessor are both reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-MODORDER-001")]
+    [Requirement("RH7106-001")]
+    public async Task AccessorAndPropertyAreJudgedApart()
+    {
+        const string source = """
+                              public class C
+                              {
+                                  public int A { get; internal {|RH7106:protected|} set; }
+
+                                  internal {|RH7106:protected|} int B { get; private set; }
+
+                                  internal {|RH7106:protected|} int R { get; protected {|RH7106:private|} set; }
+                              }
+                              """;
+
+        await Verify(source);
+    }
+
+    /// <summary>
+    /// Verifying that the fix of an accessor leaves its property's modifiers as written and the fix of a property leaves
+    /// its accessors' modifiers as written, and that a property and its own accessor, both misordered, are corrected
+    /// together
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-MODORDER-001")]
+    [Requirement("RH7106-004")]
+    public async Task AccessorAndPropertyAreFixedApart()
+    {
+        const string source = """
+                              public class C
+                              {
+                                  public int A { get; internal {|RH7106:protected|} set; }
+
+                                  internal {|RH7106:protected|} int B { get; private protected set; }
+
+                                  internal {|RH7106:protected|} int R { get; protected {|RH7106:private|} set; }
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   public class C
+                                   {
+                                       public int A { get; protected internal set; }
+
+                                       protected internal int B { get; private protected set; }
+
+                                       protected internal int R { get; private protected set; }
+                                   }
+                                   """;
+
+        await Verify(source, fixedSource);
+    }
+
+    /// <summary>
+    /// Verifying that the fix of the diagnostic on a misordered property changes only the property's modifiers and the
+    /// fix of the diagnostic on its misordered accessor changes only the accessor's modifiers
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-MODORDER-001")]
+    [Requirement("RH7106-004")]
+    public async Task FixOfEachDiagnosticOfAPropertyAndItsAccessorChangesOnlyItsOwnModifiers()
+    {
+        const string source = """
+                              public class C
+                              {
+                                  internal protected int R { get; protected private set; }
+                              }
+                              """;
+
+        const string propertyFixed = """
+                                     public class C
+                                     {
+                                         protected internal int R { get; protected private set; }
+                                     }
+                                     """;
+
+        const string accessorFixed = """
+                                     public class C
+                                     {
+                                         internal protected int R { get; private protected set; }
+                                     }
+                                     """;
+
+        Assert.AreEqual(propertyFixed, await TryApplyCodeFixAtAsync(source, RH7106ProtectedMustComeBeforeInternalAnalyzer.DiagnosticId, root => FindToken(root, SyntaxKind.ProtectedKeyword, 0).GetLocation()));
+        Assert.AreEqual(accessorFixed, await TryApplyCodeFixAtAsync(source, RH7106ProtectedMustComeBeforeInternalAnalyzer.DiagnosticId, root => FindToken(root, SyntaxKind.PrivateKeyword, 0).GetLocation()));
+    }
+
+    /// <summary>
+    /// Verifying that accessors are reported and fixed in every enclosing declaration: an <c>init</c> accessor, an
+    /// accessor of an interface property, of an abstract property, of a record, and an accessor list that spans several
+    /// lines
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-MODORDER-001")]
+    [Requirement("RH7106-001")]
+    [Requirement("RH7106-004")]
+    public async Task AccessorsInEveryEnclosingDeclarationAreReportedAndFixed()
+    {
+        const string source = """
+                              public interface I
+                              {
+                                  int P
+                                  {
+                                      get => 0;
+                                      internal {|RH7106:protected|} set { }
+                                  }
+                              }
+
+                              public abstract class A
+                              {
+                                  public abstract int P { get; protected {|RH7106:private|} set; }
+
+                                  public int Q { get; internal {|RH7106:protected|} init; }
+                              }
+
+                              public record R
+                              {
+                                  public int P
+                                  {
+                                      get;
+                                      internal {|RH7106:protected|} set;
+                                  }
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   public interface I
+                                   {
+                                       int P
+                                       {
+                                           get => 0;
+                                           protected internal set { }
+                                       }
+                                   }
+
+                                   public abstract class A
+                                   {
+                                       public abstract int P { get; private protected set; }
+
+                                       public int Q { get; protected internal init; }
+                                   }
+
+                                   public record R
+                                   {
+                                       public int P
+                                       {
+                                           get;
+                                           protected internal set;
+                                       }
+                                   }
+                                   """;
+
+        await Verify(source, fixedSource);
+    }
+
+    /// <summary>
+    /// Verifying that a line break between the two keywords of an accessor, with no comment and no directive, does not
+    /// withhold the fix, which writes the keywords each followed by a single space
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-MODORDER-002")]
+    [Requirement("RH7106-004")]
+    public async Task LineBreakBetweenTheKeywordsOfAnAccessorDoesNotWithholdTheFix()
+    {
+        const string source = """
+                              public class C
+                              {
+                                  public int P
+                                  {
+                                      get;
+                                      internal
+                                      {|RH7106:protected|} set;
+                                  }
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   public class C
+                                   {
+                                       public int P
+                                       {
+                                           get;
+                                           protected internal set;
+                                       }
+                                   }
+                                   """;
+
+        await Verify(source, fixedSource);
+    }
+
+    /// <summary>
+    /// Verifying that the fix of an accessor keeps the document's line endings
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH7106-004")]
+    [Requirement("SHARED-MODORDER-002")]
+    public async Task FixOfAnAccessorKeepsTheLineEndings(string endOfLine)
+    {
+        const string source = """
+                              public class C
+                              {
+                                  public int P
+                                  {
+                                      get;
+                                      internal {|RH7106:protected|} set;
+                                  }
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   public class C
+                                   {
+                                       public int P
+                                       {
+                                           get;
+                                           protected internal set;
+                                       }
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifying that a comment or a directive between the two keywords of an accessor, or between the last keyword
+    /// and the accessor keyword, keeps the report and withholds the fix
+    /// </summary>
+    /// <param name="firstGap">Text between the two keywords</param>
+    /// <param name="secondGap">Text between the last keyword and the accessor keyword</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow(" /* c */ ", " ", DisplayName = "Comment between the keywords")]
+    [DataRow(" /** c */ ", " ", DisplayName = "Documentation-style comment between the keywords")]
+    [DataRow(" // c\n        ", " ", DisplayName = "End-of-line comment after a keyword")]
+    [DataRow("\n#pragma warning disable CS0169\n        ", " ", DisplayName = "Pragma in front of the second keyword")]
+    [DataRow("\n#if X\n#endif\n        ", " ", DisplayName = "Conditional directive in front of the second keyword")]
+    [DataRow(" ", " /* c */ ", DisplayName = "Comment in front of the accessor keyword")]
+    [DataRow(" ", "\n        // c\n        ", DisplayName = "Comment line in front of the accessor keyword")]
+    [DataRow(" ", "\n#pragma warning disable CS0169\n        ", DisplayName = "Pragma in front of the accessor keyword")]
+    [DataRow(" ", "\n#if X\n#endif\n        ", DisplayName = "Conditional directive in front of the accessor keyword")]
+    [Requirement("SHARED-MODORDER-003")]
+    [Requirement("RH7106-004")]
+    public async Task TriviaBetweenTheKeywordsOfAnAccessorKeepsTheReportAndWithholdsTheFix(string firstGap, string secondGap)
+    {
+        var source = $$"""
+                       public class C
+                       {
+                           public int P
+                           {
+                               get;
+                               internal{{firstGap}}{|RH7106:protected|}{{secondGap}}set;
+                           }
+                       }
+                       """;
+
+        await VerifyNoCodeFixIsOffered(source);
+        await VerifyNoCodeFixIsOffered(source, DocumentationMode.Parse, "X");
+    }
+
+    /// <summary>
+    /// Verifying that a comment or an attribute list in front of the first keyword of an accessor does not withhold the
+    /// fix and stays in front of the accessor
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-MODORDER-002")]
+    [Requirement("SHARED-MODORDER-003")]
+    public async Task CommentOrAttributeInFrontOfTheFirstKeywordOfAnAccessorStaysInFront()
+    {
+        const string source = """
+                              using System;
+
+                              [AttributeUsage(AttributeTargets.All)]
+                              public sealed class AAttribute : Attribute
+                              {
+                              }
+
+                              public class C
+                              {
+                                  public int P
+                                  {
+                                      get;
+                                      [A] internal {|RH7106:protected|} set;
+                                  }
+
+                                  public int Q
+                                  {
+                                      get;
+                                      // the setter
+                                      /** c */ internal {|RH7106:protected|} set;
+                                  }
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   using System;
+
+                                   [AttributeUsage(AttributeTargets.All)]
+                                   public sealed class AAttribute : Attribute
+                                   {
+                                   }
+
+                                   public class C
+                                   {
+                                       public int P
+                                       {
+                                           get;
+                                           [A] protected internal set;
+                                       }
+
+                                       public int Q
+                                       {
+                                           get;
+                                           // the setter
+                                           /** c */ protected internal set;
+                                       }
+                                   }
+                                   """;
+
+        await Verify(source, fixedSource);
+    }
+
+    /// <summary>
+    /// Verifying that the accessor of each part of a partial property and of a partial indexer is reported and fixed on
+    /// its own, also when the other part writes its keywords in the canonical order
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-MODORDER-001")]
+    [Requirement("SHARED-DIAG-004")]
+    [Requirement("RH7106-004")]
+    public async Task AccessorOfEachPartOfAPartialPropertyAndIndexerIsReportedAndFixedOnItsOwn()
+    {
+        const string source = """
+                              public partial class C
+                              {
+                                  public partial int P { get; internal {|RH7106:protected|} set; }
+
+                                  public partial int P { get => 0; internal {|RH7106:protected|} set { } }
+
+                                  public partial int this[int index] { get; protected internal set; }
+
+                                  public partial int this[int index] { get => index; internal {|RH7106:protected|} set { } }
+
+                                  public partial int Q { get; internal {|RH7106:protected|} set; }
+
+                                  public partial int Q { get => 0; protected internal set { } }
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   public partial class C
+                                   {
+                                       public partial int P { get; protected internal set; }
+
+                                       public partial int P { get => 0; protected internal set { } }
+
+                                       public partial int this[int index] { get; protected internal set; }
+
+                                       public partial int this[int index] { get => index; protected internal set { } }
+
+                                       public partial int Q { get; protected internal set; }
+
+                                       public partial int Q { get => 0; protected internal set { } }
+                                   }
+                                   """;
+
+        await Verify(source, fixedSource);
+    }
+
+    /// <summary>
+    /// Verifying that the accessor of the defining part of a partial property is reported when the implementing part
+    /// lies in another file
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-MODORDER-001")]
+    [Requirement("SHARED-DIAG-004")]
+    public async Task AccessorOfTheDefiningPartOfAPartialPropertyIsReportedWhenTheImplementingPartIsInAnotherFile()
+    {
+        const string definingPart = """
+                                    public partial class C
+                                    {
+                                        public partial int P { get; internal {|RH7106:protected|} set; }
+                                    }
+                                    """;
+
+        const string implementingPart = """
+                                        public partial class C
+                                        {
+                                            public partial int P { get => 0; protected internal set { } }
+                                        }
+                                        """;
+
+        await Verify(definingPart, test => test.TestState.Sources.Add(("/0/Test1.cs", implementingPart)));
+    }
+
+    /// <summary>
+    /// Verifying that an enum that RH7105 has already fixed is reported by RH7106 and swapped to the order both rules
+    /// accept, and that an enum RH7106 fixes first keeps <c>new</c> where it stands for RH7105
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7106-004")]
+    public async Task EnumWithNewIsSwappedInPlace()
+    {
+        const string source = """
+                              public class B
+                              {
+                                  protected internal enum E
+                                  {
+                                  }
+
+                                  protected internal enum F
+                                  {
+                                  }
+                              }
+
+                              public class C : B
+                              {
+                                  internal {|RH7106:protected|} new enum E
+                                  {
+                                  }
+
+                                  new internal {|RH7106:protected|} enum F
+                                  {
+                                  }
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   public class B
+                                   {
+                                       protected internal enum E
+                                       {
+                                       }
+
+                                       protected internal enum F
+                                       {
+                                       }
+                                   }
+
+                                   public class C : B
+                                   {
+                                       protected internal new enum E
+                                       {
+                                       }
+
+                                       new protected internal enum F
+                                       {
+                                       }
+                                   }
+                                   """;
+
+        await Verify(source, fixedSource);
     }
 
     #endregion // Tests
@@ -827,6 +1393,20 @@ public class RH7106ProtectedMustComeBeforeInternalAnalyzerTests : BatchCodeFixTe
         return solution.GetProject(projectId)?.ParseOptions is CSharpParseOptions parseOptions
                    ? solution.WithProjectParseOptions(projectId, parseOptions.WithPreprocessorSymbols("DEBUG"))
                    : solution;
+    }
+
+    /// <summary>
+    /// Finds the token of the given kind at the given position among the tokens of that kind in the tree
+    /// </summary>
+    /// <param name="root">Root node</param>
+    /// <param name="kind">Kind of the token</param>
+    /// <param name="index">Zero-based position among the tokens of that kind</param>
+    /// <returns>The token</returns>
+    private static SyntaxToken FindToken(SyntaxNode root, SyntaxKind kind, int index)
+    {
+        return root.DescendantTokens()
+                   .Where(token => token.IsKind(kind))
+                   .ElementAt(index);
     }
 
     #endregion // Methods

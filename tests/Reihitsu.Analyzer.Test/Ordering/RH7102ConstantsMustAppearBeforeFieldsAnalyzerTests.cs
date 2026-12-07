@@ -288,22 +288,32 @@ public class RH7102ConstantsMustAppearBeforeFieldsAnalyzerTests : BatchCodeFixTe
     }
 
     /// <summary>
-    /// Characterizes current behavior that no requirement states: a private constant after a field without
-    /// accessibility modifier is not reported, because the written modifiers form different groups
+    /// Verifying a private constant after a field without accessibility modifier is reported and moved in front of it,
+    /// because the field is private in a class
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task PrivateConstantAfterFieldWithoutAccessibilityModifierIsNotReported()
+    [Requirement("RH7102-001")]
+    [Requirement("SHARED-ORDACC-002")]
+    public async Task PrivateConstantAfterFieldWithoutAccessibilityModifierIsReported()
     {
         const string source = """
                               class C
                               {
                                   int _a;
-                                  private const int B = 1;
+                                  private const int {|RH7102:B|} = 1;
                               }
                               """;
 
-        await Verify(source);
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       private const int B = 1;
+                                       int _a;
+                                   }
+                                   """;
+
+        await Verify(source, fixedSource);
     }
 
     /// <summary>
@@ -1023,9 +1033,7 @@ public class RH7102ConstantsMustAppearBeforeFieldsAnalyzerTests : BatchCodeFixTe
                                  }
                                  """;
 
-        var unionSupport = await UnionSupport.GetReferenceAsync();
-
-        await Verify(testCode, fixedCode, test => test.TestState.AdditionalReferences.Add(unionSupport));
+        await Verify(testCode, fixedCode);
     }
 
     #endregion // Tests

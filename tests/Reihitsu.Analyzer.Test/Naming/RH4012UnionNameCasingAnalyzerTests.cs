@@ -38,9 +38,7 @@ public class RH4012UnionNameCasingAnalyzerTests : BatchCodeFixTestsBase<RH4012Un
                                  public union Pet(int, string);
                                  """;
 
-        var unionSupport = await UnionSupport.GetReferenceAsync();
-
-        await Verify(testCode, fixedCode, test => test.TestState.AdditionalReferences.Add(unionSupport), Diagnostics(RH4012UnionNameCasingAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(testCode, fixedCode, Diagnostics(RH4012UnionNameCasingAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -68,9 +66,7 @@ public class RH4012UnionNameCasingAnalyzerTests : BatchCodeFixTestsBase<RH4012Un
                                 }
                                 """;
 
-        var unionSupport = await UnionSupport.GetReferenceAsync();
-
-        await Verify(testCode, testCode, test => test.TestState.AdditionalReferences.Add(unionSupport));
+        await Verify(testCode, testCode);
     }
 
     /// <summary>
@@ -118,9 +114,7 @@ public class RH4012UnionNameCasingAnalyzerTests : BatchCodeFixTestsBase<RH4012Un
                                  }
                                  """;
 
-        var unionSupport = await UnionSupport.GetReferenceAsync();
-
-        await Verify(testCode, fixedCode, test => test.TestState.AdditionalReferences.Add(unionSupport));
+        await Verify(testCode, fixedCode);
     }
 
     /// <summary>
@@ -179,9 +173,7 @@ public class RH4012UnionNameCasingAnalyzerTests : BatchCodeFixTestsBase<RH4012Un
                                  }
                                  """;
 
-        var unionSupport = await UnionSupport.GetReferenceAsync();
-
-        await Verify(testCode, fixedCode, test => test.TestState.AdditionalReferences.Add(unionSupport));
+        await Verify(testCode, fixedCode);
     }
 
     /// <summary>
@@ -215,9 +207,7 @@ public class RH4012UnionNameCasingAnalyzerTests : BatchCodeFixTestsBase<RH4012Un
                                  }
                                  """;
 
-        var unionSupport = await UnionSupport.GetReferenceAsync();
-
-        await Verify(testCode, fixedCode, test => test.TestState.AdditionalReferences.Add(unionSupport));
+        await Verify(testCode, fixedCode);
     }
 
     /// <summary>
@@ -248,9 +238,7 @@ public class RH4012UnionNameCasingAnalyzerTests : BatchCodeFixTestsBase<RH4012Un
                                  }
                                  """;
 
-        var unionSupport = await UnionSupport.GetReferenceAsync();
-
-        await Verify(testCode, fixedCode, test => test.TestState.AdditionalReferences.Add(unionSupport));
+        await Verify(testCode, fixedCode);
     }
 
     /// <summary>
@@ -280,9 +268,7 @@ public class RH4012UnionNameCasingAnalyzerTests : BatchCodeFixTestsBase<RH4012Un
                                  }
                                  """;
 
-        var unionSupport = await UnionSupport.GetReferenceAsync();
-
-        await Verify(testCode, fixedCode, test => test.TestState.AdditionalReferences.Add(unionSupport));
+        await Verify(testCode, fixedCode);
     }
 
     /// <summary>
@@ -298,9 +284,7 @@ public class RH4012UnionNameCasingAnalyzerTests : BatchCodeFixTestsBase<RH4012Un
                                 public union {|RH4012:value|}(int, string);
                                 """;
 
-        var unionSupport = await UnionSupport.GetReferenceAsync();
-
-        await Verify(testCode, testCode, test => test.TestState.AdditionalReferences.Add(unionSupport));
+        await Verify(testCode, testCode);
     }
 
     /// <summary>
@@ -327,9 +311,7 @@ public class RH4012UnionNameCasingAnalyzerTests : BatchCodeFixTestsBase<RH4012Un
                                 }
                                 """;
 
-        var unionSupport = await UnionSupport.GetReferenceAsync();
-
-        await Verify(testCode, testCode, test => test.TestState.AdditionalReferences.Add(unionSupport));
+        await Verify(testCode, testCode);
     }
 
     #endregion // Tests
@@ -375,8 +357,7 @@ public class RH4012UnionNameCasingAnalyzerTests : BatchCodeFixTestsBase<RH4012Un
         // rename changes as well
         return new FixAllScenario(testCode,
                                   fixedCode,
-                                  Diagnostics(RH4012UnionNameCasingAnalyzer.DiagnosticId, MessageFormat, 2),
-                                  test => test.TestState.AdditionalReferences.Add(UnionSupport.GetReference()));
+                                  Diagnostics(RH4012UnionNameCasingAnalyzer.DiagnosticId, MessageFormat, 2));
     }
 
     #endregion // BatchCodeFixTestsBase

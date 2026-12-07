@@ -1,32 +1,37 @@
+using System.Collections.Generic;
 using System.Collections.Immutable;
 
 using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Operations;
+
+using Reihitsu.Analyzer.Core;
 
 namespace Reihitsu.Analyzer.Base;
 
 /// <summary>
-/// Utilities for detecting explicitly supplied equality comparers
+/// Utilities for detecting explicitly supplied equality comparers. Parentheses, <c>!</c>, and <see langword="throw"/>
+/// branches are judged as <see cref="ValueTransparencyUtilities"/> defines their transparency (SHARED-DIAG-005)
 /// </summary>
 internal static class EqualityComparerArgumentUtilities
 {
     #region Methods
 
     /// <summary>
-    /// Determines whether an argument list passes an explicit, non-<see langword="null"/>
-    /// <see cref="System.Collections.Generic.IEqualityComparer{T}"/> argument
+    /// Determines whether an argument list passes a custom <see cref="System.Collections.Generic.IEqualityComparer{T}"/>
+    /// argument to a comparer parameter that compares the type the operation compares. The value comparer of a
+    /// dictionary never counts, whatever its argument (SHARED-EQUAL-004)
     /// </summary>
     /// <param name="semanticModel">Semantic model</param>
     /// <param name="argumentList">Argument list</param>
     /// <param name="parameters">Parameters of the bound method or constructor</param>
     /// <returns><see langword="true"/> if a custom equality comparer is explicitly supplied</returns>
-    internal static bool HasExplicitEqualityComparerArgument(SemanticModel semanticModel, ArgumentListSyntax argumentList, ImmutableArray<IParameterSymbol> parameters)
+    internal static bool HasExplicitEqualityComparerArgument(SemanticModel semanticModel, BaseArgumentListSyntax argumentList, ImmutableArray<IParameterSymbol> parameters)
     {
         var comparerType = semanticModel.Compilation.GetTypeByMetadataName("System.Collections.Generic.IEqualityComparer`1")?.ConstructUnboundGenericType();
 
-        if (comparerType == null)
+        if (comparerType == null
+            || argumentList == null)
         {
             return false;
         }
@@ -52,7 +57,7 @@ internal static class EqualityComparerArgumentUtilities
             // named arguments), so every argument advances the positional count, named or not
             positionalIndex++;
 
-            if (parameter is { Type: INamedTypeSymbol { IsGenericType: true } parameterType }
+            if (parameter is { Name: not "valueComparer", Type: INamedTypeSymbol { IsGenericType: true } parameterType }
                 && SymbolEqualityComparer.Default.Equals(parameterType.ConstructUnboundGenericType(), comparerType)
                 && IsDefinitelyNonCustomEqualityComparerExpression(semanticModel, argument.Expression) == false)
             {
@@ -65,7 +70,8 @@ internal static class EqualityComparerArgumentUtilities
 
     /// <summary>
     /// Determines whether an expression can only produce <see langword="null"/> or the framework's
-    /// <c>EqualityComparer&lt;T&gt;.Default</c>, neither of which bypasses the compared type's equality behavior
+    /// <c>EqualityComparer&lt;T&gt;.Default</c>, neither of which bypasses the compared type's equality behavior.
+    /// The expression is judged as the expression inside its transparent wrappers
     /// </summary>
     /// <param name="semanticModel">Semantic model</param>
     /// <param name="expression">Expression</param>
@@ -74,10 +80,7 @@ internal static class EqualityComparerArgumentUtilities
     {
         var equalityComparerType = semanticModel.Compilation.GetTypeByMetadataName("System.Collections.Generic.EqualityComparer`1")?.ConstructUnboundGenericType();
 
-        return IsNullLikeExpression(semanticModel, expression)
-               || (equalityComparerType != null
-                   && (IsFrameworkDefaultEqualityComparerExpression(semanticModel, expression)
-                       || IsDefinitelyNonCustomEqualityComparerOperation(semanticModel.GetOperation(expression), equalityComparerType)));
+        return IsDefinitelyNonCustomEqualityComparerOperation(semanticModel.GetOperation(ValueTransparencyUtilities.SkipTransparentWrappers(expression)), equalityComparerType);
     }
 
     /// <summary>
@@ -101,8 +104,7 @@ internal static class EqualityComparerArgumentUtilities
                {
                    ICoalesceOperation coalesce => IsDefinitelyNonCustomEqualityComparerOperation(coalesce.Value, equalityComparerType)
                                                   && IsDefinitelyNonCustomEqualityComparerOperation(coalesce.WhenNull, equalityComparerType),
-                   IConditionalOperation conditional => IsDefinitelyNonCustomConditional(conditional, equalityComparerType),
-                   ISwitchExpressionOperation { Arms.Length: > 0 } switchExpression => switchExpression.Arms.All(arm => IsDefinitelyNonCustomEqualityComparerOperation(arm.Value, equalityComparerType)),
+                   IConditionalOperation or ISwitchExpressionOperation => ValueTransparencyUtilities.DoValueBranchesSatisfy(GetReachableBranches(operation), static branch => branch.Syntax, branch => IsDefinitelyNonCustomEqualityComparerOperation(branch, equalityComparerType)),
                    IConditionalAccessOperation conditionalAccess => IsNullLikeOperation(conditionalAccess.Operation)
                                                                     || IsDefinitelyNonCustomEqualityComparerOperation(conditionalAccess.WhenNotNull, equalityComparerType),
                    _ => false
@@ -110,48 +112,25 @@ internal static class EqualityComparerArgumentUtilities
     }
 
     /// <summary>
-    /// Determines whether every reachable branch of a conditional operation is non-custom
+    /// Gets the branches of a conditional operation that can be taken — only the chosen one when its condition is a
+    /// constant — or the arm values of a <see langword="switch"/> expression
     /// </summary>
-    /// <param name="conditional">Conditional operation</param>
-    /// <param name="equalityComparerType">Unbound <c>EqualityComparer&lt;T&gt;</c> type</param>
-    /// <returns><see langword="true"/> when every reachable branch is non-custom; otherwise, <see langword="false"/></returns>
-    private static bool IsDefinitelyNonCustomConditional(IConditionalOperation conditional, INamedTypeSymbol equalityComparerType)
+    /// <param name="operation">Conditional or <see langword="switch"/> expression operation</param>
+    /// <returns>The branches that can produce the value of the operation</returns>
+    private static IEnumerable<IOperation> GetReachableBranches(IOperation operation)
     {
-        if (conditional.Condition.ConstantValue is { HasValue: true, Value: bool conditionValue })
-        {
-            var reachableBranch = conditionValue ? conditional.WhenTrue : conditional.WhenFalse;
-
-            return IsDefinitelyNonCustomEqualityComparerOperation(reachableBranch, equalityComparerType);
-        }
-
-        return IsDefinitelyNonCustomEqualityComparerOperation(conditional.WhenTrue, equalityComparerType)
-               && IsDefinitelyNonCustomEqualityComparerOperation(conditional.WhenFalse, equalityComparerType);
+        return operation switch
+               {
+                   IConditionalOperation { Condition.ConstantValue: { HasValue: true, Value: bool conditionValue } } conditional => [conditionValue ? conditional.WhenTrue : conditional.WhenFalse],
+                   IConditionalOperation conditional => [conditional.WhenTrue, conditional.WhenFalse],
+                   ISwitchExpressionOperation switchExpression => switchExpression.Arms.Select(static arm => arm.Value),
+                   _ => []
+               };
     }
 
     /// <summary>
-    /// Determines whether an expression evaluates to <see langword="null"/>, including through parentheses,
-    /// built-in conversions, null-forgiving syntax, or a default expression
-    /// </summary>
-    /// <param name="semanticModel">Semantic model</param>
-    /// <param name="expression">Expression</param>
-    /// <returns><see langword="true"/> if the expression is null-like</returns>
-    private static bool IsNullLikeExpression(SemanticModel semanticModel, ExpressionSyntax expression)
-    {
-        var constantValue = semanticModel.GetConstantValue(expression);
-
-        if (constantValue.HasValue)
-        {
-            return constantValue.Value == null;
-        }
-
-        return IsNullLikeOperation(semanticModel.GetOperation(expression))
-               || expression.IsKind(SyntaxKind.NullLiteralExpression)
-               || IsNullLikeDefaultExpression(semanticModel, expression);
-    }
-
-    /// <summary>
-    /// Determines whether an operation evaluates to <see langword="null"/> after unwrapping semantics-preserving
-    /// parentheses and built-in conversions
+    /// Determines whether an operation evaluates to <see langword="null"/> after unwrapping built-in conversions,
+    /// where a <see langword="throw"/> branch or arm of a conditional or switch expression is skipped
     /// </summary>
     /// <param name="operation">Operation</param>
     /// <returns><see langword="true"/> if the operation is null-like</returns>
@@ -173,8 +152,7 @@ internal static class EqualityComparerArgumentUtilities
                {
                    IDefaultValueOperation defaultValue => IsNullLikeDefaultType(defaultValue.Type),
                    ICoalesceOperation coalesce => IsNullLikeOperation(coalesce.Value) && IsNullLikeOperation(coalesce.WhenNull),
-                   IConditionalOperation conditional => IsNullLikeConditional(conditional),
-                   ISwitchExpressionOperation { Arms.Length: > 0 } switchExpression => switchExpression.Arms.All(static arm => IsNullLikeOperation(arm.Value)),
+                   IConditionalOperation or ISwitchExpressionOperation => ValueTransparencyUtilities.DoValueBranchesSatisfy(GetReachableBranches(operation), static branch => branch.Syntax, IsNullLikeOperation),
                    IConditionalAccessOperation conditionalAccess => IsNullLikeOperation(conditionalAccess.Operation)
                                                                     || IsNullLikeOperation(conditionalAccess.WhenNotNull),
                    _ => false
@@ -182,95 +160,18 @@ internal static class EqualityComparerArgumentUtilities
     }
 
     /// <summary>
-    /// Determines whether every reachable branch of a conditional operation is null-like
+    /// Determines whether an operation necessarily produces the framework's default equality comparer
     /// </summary>
-    /// <param name="conditional">Conditional operation</param>
-    /// <returns><see langword="true"/> when every reachable branch is null-like; otherwise, <see langword="false"/></returns>
-    private static bool IsNullLikeConditional(IConditionalOperation conditional)
+    /// <param name="operation">Operation</param>
+    /// <param name="equalityComparerType">Unbound <c>EqualityComparer&lt;T&gt;</c> type, or <see langword="null"/> when the compilation lacks it</param>
+    /// <returns><see langword="true"/> if the operation produces the framework default comparer</returns>
+    private static bool IsFrameworkDefaultEqualityComparerOperation(IOperation operation, INamedTypeSymbol equalityComparerType)
     {
-        if (conditional.Condition.ConstantValue is { HasValue: true, Value: bool conditionValue })
-        {
-            var reachableBranch = conditionValue ? conditional.WhenTrue : conditional.WhenFalse;
-
-            return IsNullLikeOperation(reachableBranch);
-        }
-
-        return IsNullLikeOperation(conditional.WhenTrue) && IsNullLikeOperation(conditional.WhenFalse);
-    }
-
-    /// <summary>
-    /// Determines whether an expression resolves to the framework's <c>EqualityComparer&lt;T&gt;.Default</c>,
-    /// which uses the compared type's own equality behavior and therefore is not a custom comparer
-    /// </summary>
-    /// <param name="semanticModel">Semantic model</param>
-    /// <param name="expression">Expression</param>
-    /// <returns><see langword="true"/> if the expression resolves to the framework default comparer</returns>
-    private static bool IsFrameworkDefaultEqualityComparerExpression(SemanticModel semanticModel, ExpressionSyntax expression)
-    {
-        var equalityComparerType = semanticModel.Compilation.GetTypeByMetadataName("System.Collections.Generic.EqualityComparer`1")?.ConstructUnboundGenericType();
-
         if (equalityComparerType == null)
         {
             return false;
         }
 
-        while (true)
-        {
-            switch (expression)
-            {
-                case ParenthesizedExpressionSyntax parenthesized:
-                    {
-                        expression = parenthesized.Expression;
-                    }
-                    break;
-
-                case PostfixUnaryExpressionSyntax postfixUnary when postfixUnary.IsKind(SyntaxKind.SuppressNullableWarningExpression):
-                    {
-                        expression = postfixUnary.Operand;
-                    }
-                    break;
-
-                case CastExpressionSyntax castExpression when semanticModel.GetOperation(castExpression) is IConversionOperation { Conversion.IsUserDefined: false }:
-                    {
-                        expression = castExpression.Expression;
-                    }
-                    break;
-
-                default:
-                    {
-                        return IsFrameworkDefaultEqualityComparerProperty(semanticModel, expression, equalityComparerType)
-                               || IsFrameworkDefaultEqualityComparerOperation(semanticModel.GetOperation(expression), equalityComparerType);
-                    }
-            }
-        }
-    }
-
-    /// <summary>
-    /// Determines whether an expression directly references <c>EqualityComparer&lt;T&gt;.Default</c>
-    /// </summary>
-    /// <param name="semanticModel">Semantic model</param>
-    /// <param name="expression">Expression</param>
-    /// <param name="equalityComparerType">Unbound <c>EqualityComparer&lt;T&gt;</c> type</param>
-    /// <returns><see langword="true"/> if the expression is the framework default comparer property</returns>
-    private static bool IsFrameworkDefaultEqualityComparerProperty(SemanticModel semanticModel, ExpressionSyntax expression, INamedTypeSymbol equalityComparerType)
-    {
-        return semanticModel.GetSymbolInfo(expression).Symbol is IPropertySymbol
-                                                              {
-                                                                  IsStatic: true,
-                                                                  Name: "Default",
-                                                                  ContainingType: { IsGenericType: true } containingType
-                                                              }
-               && SymbolEqualityComparer.Default.Equals(containingType.ConstructUnboundGenericType(), equalityComparerType);
-    }
-
-    /// <summary>
-    /// Determines whether an operation necessarily produces the framework's default equality comparer
-    /// </summary>
-    /// <param name="operation">Operation</param>
-    /// <param name="equalityComparerType">Unbound <c>EqualityComparer&lt;T&gt;</c> type</param>
-    /// <returns><see langword="true"/> if the operation produces the framework default comparer</returns>
-    private static bool IsFrameworkDefaultEqualityComparerOperation(IOperation operation, INamedTypeSymbol equalityComparerType)
-    {
         operation = UnwrapOperation(operation);
 
         return operation switch
@@ -287,81 +188,46 @@ internal static class EqualityComparerArgumentUtilities
                    ICoalesceOperation coalesce => IsFrameworkDefaultEqualityComparerOperation(coalesce.Value, equalityComparerType)
                                                   || (IsNullLikeOperation(coalesce.Value)
                                                       && IsFrameworkDefaultEqualityComparerOperation(coalesce.WhenNull, equalityComparerType)),
-                   IConditionalOperation conditional => IsFrameworkDefaultConditional(conditional, equalityComparerType),
-                   ISwitchExpressionOperation { Arms.Length: > 0 } switchExpression => switchExpression.Arms.All(arm => IsFrameworkDefaultEqualityComparerOperation(arm.Value, equalityComparerType)),
+                   IConditionalOperation or ISwitchExpressionOperation => ValueTransparencyUtilities.DoValueBranchesSatisfy(GetReachableBranches(operation), static branch => branch.Syntax, branch => IsFrameworkDefaultEqualityComparerOperation(branch, equalityComparerType)),
                    _ => false
                };
     }
 
     /// <summary>
-    /// Determines whether every reachable branch of a conditional operation is the framework default comparer
-    /// </summary>
-    /// <param name="conditional">Conditional operation</param>
-    /// <param name="equalityComparerType">Unbound <c>EqualityComparer&lt;T&gt;</c> type</param>
-    /// <returns><see langword="true"/> when every reachable branch is the framework default; otherwise, <see langword="false"/></returns>
-    private static bool IsFrameworkDefaultConditional(IConditionalOperation conditional, INamedTypeSymbol equalityComparerType)
-    {
-        if (conditional.Condition.ConstantValue is { HasValue: true, Value: bool conditionValue })
-        {
-            var reachableBranch = conditionValue ? conditional.WhenTrue : conditional.WhenFalse;
-
-            return IsFrameworkDefaultEqualityComparerOperation(reachableBranch, equalityComparerType);
-        }
-
-        return IsFrameworkDefaultEqualityComparerOperation(conditional.WhenTrue, equalityComparerType)
-               && IsFrameworkDefaultEqualityComparerOperation(conditional.WhenFalse, equalityComparerType);
-    }
-
-    /// <summary>
-    /// Removes parentheses and built-in conversions that do not change comparer semantics
+    /// Removes the built-in conversions that do not change comparer semantics. Parentheses and <c>!</c> produce no
+    /// operation of their own in C#, so an operation is already the value inside them
     /// </summary>
     /// <param name="operation">Operation to unwrap</param>
     /// <returns>The first operation whose wrapper can affect comparer semantics</returns>
     private static IOperation UnwrapOperation(IOperation operation)
     {
-        while (operation is IConversionOperation { Conversion.IsUserDefined: false }
-               || operation is IParenthesizedOperation)
+        while (operation is IConversionOperation { Conversion.IsUserDefined: false } conversionOperation)
         {
-            operation = operation is IConversionOperation conversionOperation
-                            ? conversionOperation.Operand
-                            : ((IParenthesizedOperation)operation).Operand;
+            operation = conversionOperation.Operand;
         }
 
         return operation;
     }
 
     /// <summary>
-    /// Determines whether a default expression produces <see langword="null"/> when converted to the comparer
-    /// parameter. A non-nullable value-type comparer is boxed as a real comparer, while reference types,
-    /// nullable value types, and types that cannot be resolved conservatively remain null-like
-    /// </summary>
-    /// <param name="semanticModel">Semantic model</param>
-    /// <param name="expression">Expression</param>
-    /// <returns><see langword="true"/> if the default expression is null-like</returns>
-    private static bool IsNullLikeDefaultExpression(SemanticModel semanticModel, ExpressionSyntax expression)
-    {
-        if (expression.IsKind(SyntaxKind.DefaultLiteralExpression) == false
-            && expression.IsKind(SyntaxKind.DefaultExpression) == false)
-        {
-            return false;
-        }
-
-        var expressionType = semanticModel.GetTypeInfo(expression).Type;
-
-        return IsNullLikeDefaultType(expressionType);
-    }
-
-    /// <summary>
     /// Determines whether the default value of a type produces <see langword="null"/> when converted to the
-    /// comparer parameter
+    /// comparer parameter. A type parameter does so only when the compiler knows it to be a reference type
+    /// (<see cref="ITypeSymbol.IsReferenceType"/>: a <c>class</c> or <c>class?</c> constraint, or a class-type
+    /// constraint reached directly or through other type parameters), because any other type parameter can be a
+    /// struct comparer (SHARED-EQUAL-005); a non-nullable value type is boxed as a real
+    /// comparer, while reference types, nullable value types, and types that cannot be resolved remain null-like
     /// </summary>
     /// <param name="type">Type of the default value</param>
     /// <returns><see langword="true"/> if the default value is null-like</returns>
     private static bool IsNullLikeDefaultType(ITypeSymbol type)
     {
-        return type == null
-               || type.IsValueType == false
-               || type is INamedTypeSymbol { OriginalDefinition.SpecialType: SpecialType.System_Nullable_T };
+        return type switch
+               {
+                   null => true,
+                   ITypeParameterSymbol typeParameter => typeParameter.IsReferenceType,
+                   INamedTypeSymbol { OriginalDefinition.SpecialType: SpecialType.System_Nullable_T } => true,
+                   _ => type.IsValueType == false
+               };
     }
 
     /// <summary>

@@ -91,7 +91,7 @@ internal sealed class CognitiveComplexityWalker : CSharpSyntaxWalker
     /// <summary>
     /// Computes the cognitive complexity of a judged body
     /// </summary>
-    /// <param name="body">Block body, or the expression of an expression body</param>
+    /// <param name="body">Block body, the expression of an expression body, or the value of a field, event, or property initializer</param>
     /// <param name="semanticModel">Semantic model of the body's syntax tree</param>
     /// <param name="member">The judged method or local function, whose invocations count as recursion, or <see langword="null"/> for a member that cannot be invoked</param>
     /// <param name="cancellationToken">Cancellation token</param>

@@ -51,10 +51,12 @@ internal static class BlockWrapTriviaUtilities
 
     /// <summary>
     /// Builds the trailing trivia that the wrapped code carries across the brace behind it. The comments are kept with the
-    /// whitespace in front of and between them as written. When <paramref name="endsLine"/> is set, the trivia ends behind
-    /// the last comment with <paramref name="lineBreak"/>, because the caller's brace starts the next line. Otherwise the
-    /// trivia is kept as written, its line break included, and gets <paramref name="lineBreak"/> only when a single-line
-    /// comment ends it without one, because the brace behind it would otherwise be part of the comment
+    /// whitespace in front of and between them as written. When <paramref name="endsLine"/> is set, the trivia is kept as
+    /// written up to its first line break and then ends with <paramref name="lineBreak"/>, because the caller's brace starts
+    /// the next line; whitespace in front of that line break stays for the cleanup phase, which alone removes it
+    /// (FMT-CLEAN-010). Otherwise the trivia is kept as written, its line break included, and gets
+    /// <paramref name="lineBreak"/> only when a single-line comment ends it without one, because the brace behind it would
+    /// otherwise be part of the comment
     /// </summary>
     /// <param name="trailingTrivia">The original trailing trivia of the wrapped code</param>
     /// <param name="lineBreak">The line break the separator uses</param>
@@ -64,17 +66,7 @@ internal static class BlockWrapTriviaUtilities
     {
         if (endsLine)
         {
-            var lastCommentIndex = -1;
-
-            for (var triviaIndex = 0; triviaIndex < trailingTrivia.Count; triviaIndex++)
-            {
-                if (SyntaxTriviaUtilities.IsCommentTrivia(trailingTrivia[triviaIndex]))
-                {
-                    lastCommentIndex = triviaIndex;
-                }
-            }
-
-            return SyntaxFactory.TriviaList(trailingTrivia.Take(lastCommentIndex + 1))
+            return SyntaxFactory.TriviaList(trailingTrivia.TakeWhile(static trivia => trivia.IsKind(SyntaxKind.EndOfLineTrivia) == false))
                                 .Add(lineBreak);
         }
 

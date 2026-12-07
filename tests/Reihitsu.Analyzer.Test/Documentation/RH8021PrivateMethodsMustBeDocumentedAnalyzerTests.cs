@@ -413,9 +413,7 @@ public class RH8021PrivateMethodsMustBeDocumentedAnalyzerTests : AnalyzerTestsBa
                               }
                               """;
 
-        var unionSupport = await UnionSupport.GetReferenceAsync();
-
-        await Verify(source, test => test.TestState.AdditionalReferences.Add(unionSupport));
+        await Verify(source);
     }
 
     #endregion // Tests

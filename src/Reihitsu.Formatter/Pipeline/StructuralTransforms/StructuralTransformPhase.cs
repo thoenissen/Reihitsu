@@ -12,8 +12,9 @@ namespace Reihitsu.Formatter.Pipeline.StructuralTransforms;
 /// <summary>
 /// Structural transforms that convert expression-bodied members to block body, single-statement
 /// property and indexer accessors to expression body, and get-only properties and indexers to
-/// expression-bodied members, split field declarations, and shape attribute lists (FMT-STRUCT-028, FMT-STRUCT-029).
-/// Runs every enabled structural transform rewriter sequentially
+/// expression-bodied members, remove the semicolon behind a declaration's closing brace (FMT-STRUCT-031), split field
+/// declarations, and shape attribute lists (FMT-STRUCT-028, FMT-STRUCT-029). Runs every enabled structural transform rewriter
+/// sequentially
 /// </summary>
 internal sealed class StructuralTransformPhase : IFormattingPhase
 {
@@ -35,7 +36,9 @@ internal sealed class StructuralTransformPhase : IFormattingPhase
     /// running after the accessor-level transform and still lifts a getter in C# 6.0, where that transform is absent.
     /// Version gates read <see cref="FormattingContext.LanguageVersion"/> rather than a node's parse options: a node that
     /// an earlier rewriter replaced belongs to a new tree whose options fall back to the defaults, which would silently
-    /// lift the gate
+    /// lift the gate. <see cref="DeclarationClosingBraceSemicolonRemovalTransform"/> runs in front of
+    /// <see cref="EmptyTypeDeclarationSemicolonTransform"/>, so an empty type is converted as the same declaration written without
+    /// the semicolon behind its closing brace (FMT-STRUCT-017, FMT-STRUCT-031)
     /// </remarks>
     private static IReadOnlyList<CSharpSyntaxRewriter> CreateRewriters(FormattingContext context, CancellationToken cancellationToken)
     {
@@ -64,6 +67,7 @@ internal sealed class StructuralTransformPhase : IFormattingPhase
                                new ExpressionBodiedConversionTransform(cancellationToken),
                                new ExpressionBodiedFinalizerTransform(cancellationToken),
                                new ExpressionBodiedLocalFunctionTransform(cancellationToken),
+                               new DeclarationClosingBraceSemicolonRemovalTransform(cancellationToken),
                                new EmptyTypeDeclarationSemicolonTransform(context, cancellationToken),
                                new EnumTrailingCommaRemovalTransform(cancellationToken),
                                new InitializerTrailingCommaRemovalTransform(cancellationToken),

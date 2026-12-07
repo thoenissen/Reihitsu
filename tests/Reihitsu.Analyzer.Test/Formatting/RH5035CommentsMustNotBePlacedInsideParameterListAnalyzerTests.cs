@@ -703,9 +703,7 @@ public class RH5035CommentsMustNotBePlacedInsideParameterListAnalyzerTests : Ana
                                 union U(int {|RH5035:/* number */|}, string);
                                 """;
 
-        var unionSupport = await UnionSupport.GetReferenceAsync();
-
-        await Verify(testCode, test => test.TestState.AdditionalReferences.Add(unionSupport));
+        await Verify(testCode);
     }
 
     #endregion // Tests

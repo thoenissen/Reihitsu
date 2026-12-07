@@ -92,8 +92,8 @@ public class RH5206SwitchExpressionBracesShouldBeAnchoredAnalyzer : DiagnosticAn
                                                                .Character;
         var armColumn = anchorColumn + SyntaxIndentationUtilities.IndentSize;
 
-        // Only arms that start their own line are anchored by the formatter; arms that share a line with a
-        // previous arm are never split, so checking their column would flag shapes the formatter leaves intact.
+        // Whether arms share a line is not this rule's question (the formatter splits them, FMT-BREAK-060), so only
+        // arms that start a line are checked for their column.
         if (IsTokenAligned(switchExpression.OpenBraceToken, anchorColumn) == false
             || IsTokenAligned(switchExpression.CloseBraceToken, anchorColumn) == false
             || switchExpression.Arms.Any(arm => IsFirstTokenOnLine(arm.GetFirstToken())

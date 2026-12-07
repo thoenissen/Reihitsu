@@ -331,6 +331,82 @@ public class RH5111AssignmentsMustHaveProperLineBreaksAnalyzerTests : BatchCodeF
     }
 
     /// <summary>
+    /// Verifies that the fix, which lays out the property as the formatter does, puts the accessor list of a property whose
+    /// name a comment keeps on its own line on the name's line, with the joined value behind it, in one pass under LF and
+    /// CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5111-004")]
+    [Requirement("FMT-BREAK-024")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyCodeFixPutsTheAccessorListOfAPropertyBehindAnEndOfLineCommentOnTheNameLine(string endOfLine)
+    {
+        const string testData = """
+                                internal class C
+                                {
+                                    {|RH5111:public int // c
+                                        Q { get; set; } =
+                                            5;|}
+                                }
+                                """;
+        const string fixedData = """
+                                 internal class C
+                                 {
+                                     public int // c
+                                         Q { get; set; } = 5;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that fixing two properties whose names a comment keeps on their own lines, one after the other and through
+    /// Fix All, puts each accessor list on its name's line, also the list written over several lines, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5111-004")]
+    [Requirement("FMT-BREAK-024")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyEachCodeFixPutsTheAccessorListsOfPropertiesBehindEndOfLineCommentsOnTheirNameLines(string endOfLine)
+    {
+        const string testData = """
+                                internal class C
+                                {
+                                    {|RH5111:public int // c
+                                        Q { get; set; } =
+                                            5;|}
+
+                                    {|RH5111:public int // d
+                                        R
+                                    {
+                                        get;
+                                        set;
+                                    } =
+                                        6;|}
+                                }
+                                """;
+        const string fixedData = """
+                                 internal class C
+                                 {
+                                     public int // c
+                                         Q { get; set; } = 5;
+
+                                     public int // d
+                                         R { get; set; } = 6;
+                                 }
+                                 """;
+
+        await VerifyEachCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
     /// Verifying diagnostics for assignment expression with equals on new line
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -970,13 +1046,15 @@ public class RH5111AssignmentsMustHaveProperLineBreaksAnalyzerTests : BatchCodeF
     }
 
     /// <summary>
-    /// Verifying no diagnostics for an object-initializer member whose value is a nested initializer expression on
-    /// the next line, because the formatter never collapses that shape onto the operator line.
+    /// Verifying that an object-initializer member whose value is an initializer that sets members, with its opening brace
+    /// on the line below the equals sign, is reported, and that the fix joins the brace to the equals sign and lays out the
+    /// members and the closing brace from it, while the object creation around it stays as written
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5111-002")]
-    public async Task VerifyNoDiagnosticsForNestedInitializerMemberValue()
+    [Requirement("RH5111-004")]
+    public async Task VerifyMemberSettingInitializerBelowTheEqualsSignIsReportedAndFixed()
     {
         const string testData = """
                                 namespace TestNamespace
@@ -987,10 +1065,10 @@ public class RH5111AssignmentsMustHaveProperLineBreaksAnalyzerTests : BatchCodeF
                                         {
                                             var value = new Parent
                                             {
-                                                Child =
+                                                {|#0:Child =
                                                 {
                                                     Name = "test"
-                                                }
+                                                }|}
                                             };
                                         }
                                     }
@@ -1006,8 +1084,35 @@ public class RH5111AssignmentsMustHaveProperLineBreaksAnalyzerTests : BatchCodeF
                                     }
                                 }
                                 """;
+        const string fixedData = """
+                                 namespace TestNamespace
+                                 {
+                                     class TestClass
+                                     {
+                                         public void TestMethod()
+                                         {
+                                             var value = new Parent
+                                             {
+                                                 Child = {
+                                                             Name = "test"
+                                                         }
+                                             };
+                                         }
+                                     }
 
-        await Verify(testData);
+                                     class ChildData
+                                     {
+                                         public string Name { get; set; }
+                                     }
+
+                                     class Parent
+                                     {
+                                         public ChildData Child { get; } = new ChildData();
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testData, fixedData, Diagnostics(RH5111AssignmentsMustHaveProperLineBreaksAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -1339,7 +1444,7 @@ public class RH5111AssignmentsMustHaveProperLineBreaksAnalyzerTests : BatchCodeF
 
     /// <summary>
     /// Verifying that an object-initializer member whose collection initializer starts a line below the equals sign is
-    /// reported, unlike a nested object initializer
+    /// reported
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -1600,14 +1705,18 @@ public class RH5111AssignmentsMustHaveProperLineBreaksAnalyzerTests : BatchCodeF
     }
 
     /// <summary>
-    /// Verifying the specification example: a conditional directive between the target and its equals sign, and one
-    /// inside the value, withhold only the fix
+    /// Verifying the specification example: a conditional directive between the target and its equals sign keeps the
+    /// report and withholds the fix, and one inside the value, behind its first token, keeps the report but not the fix,
+    /// which joins the value onto the equals sign in one application, under LF and CRLF
     /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5111-005")]
     [Requirement("SHARED-DIAG-008")]
-    public async Task VerifyConditionalDirectiveInTheJudgedSpanOrInsideTheValueWithholdsOnlyTheFix()
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyConditionalDirectiveInFrontOfTheEqualsSignWithholdsTheFixAndOneInsideTheValueDoesNot(string endOfLine)
     {
         const string testData = """
                                 class C
@@ -1618,6 +1727,7 @@ public class RH5111AssignmentsMustHaveProperLineBreaksAnalyzerTests : BatchCodeF
                                 #if DEBUG
                                 #endif
                                             = 1|};
+
                                         var {|RH5111:other
                                             = N(1,
                                 #if DEBUG
@@ -1628,8 +1738,45 @@ public class RH5111AssignmentsMustHaveProperLineBreaksAnalyzerTests : BatchCodeF
                                     int N(int a, int b) => a + b;
                                 }
                                 """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void M()
+                                     {
+                                         var {|RH5111:value
+                                 #if DEBUG
+                                 #endif
+                                             = 1|};
 
-        await VerifyNoCodeFixIsOffered(testData);
+                                         var other = N(1,
+                                 #if DEBUG
+                                 #endif
+                                                       2);
+                                     }
+
+                                     int N(int a, int b) => a + b;
+                                 }
+                                 """;
+        var source = ConvertEndOfLine(testData, endOfLine);
+        var fixedSource = ConvertEndOfLine(fixedData, endOfLine);
+
+        await Verify(source,
+                     fixedSource,
+                     static test =>
+                            {
+                                // The diagnostic whose fix is withheld stays and is marked in the expected source
+                                test.FixedState.MarkupHandling = MarkupMode.Allow;
+                                test.BatchFixedState.MarkupHandling = MarkupMode.Allow;
+                            });
+
+        var actual = await TryApplyCodeFixAtAsync(RemoveMarkup(source),
+                                                  RH5111AssignmentsMustHaveProperLineBreaksAnalyzer.DiagnosticId,
+                                                  static root => root.DescendantNodes()
+                                                                     .OfType<VariableDeclaratorSyntax>()
+                                                                     .Single(declarator => declarator.Identifier.ValueText == "other")
+                                                                     .GetLocation());
+
+        Assert.AreEqual(RemoveMarkup(fixedSource), actual);
     }
 
     /// <summary>
@@ -2620,6 +2767,66 @@ public class RH5111AssignmentsMustHaveProperLineBreaksAnalyzerTests : BatchCodeF
                                  """;
 
         await Verify(ConvertEndOfLine(testCode, endOfLine), ConvertEndOfLine(fixedCode, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that the fix, which formats the assignment, leaves the argument list of its value on one line when the list's
+    /// only line break split a member access inside the first argument
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("FMT-BREAK-061")]
+    public async Task VerifyFixLeavesTheArgumentListOfTheValueOnOneLineWhenAnArgumentSplitAMemberAccess(string endOfLine)
+    {
+        const string testCode = """
+                                class E
+                                {
+                                    public int B;
+                                }
+
+                                class C
+                                {
+                                    int x;
+
+                                    int M(int a, int b)
+                                    {
+                                        return a;
+                                    }
+
+                                    void N(E e, int y)
+                                    {
+                                        {|RH5111:x =
+                                            M(e.
+                                            B, y)|};
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class E
+                                 {
+                                     public int B;
+                                 }
+
+                                 class C
+                                 {
+                                     int x;
+
+                                     int M(int a, int b)
+                                     {
+                                         return a;
+                                     }
+
+                                     void N(E e, int y)
+                                     {
+                                         x = M(e.B, y);
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }
 
     /// <summary>

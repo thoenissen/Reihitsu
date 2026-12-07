@@ -7,12 +7,10 @@ using System.Threading.Tasks;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CodeActions;
 using Microsoft.CodeAnalysis.CodeFixes;
-using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 using Reihitsu.Analyzer.CodeFixes.Base;
 using Reihitsu.Analyzer.Rules.Clarity;
-using Reihitsu.Core;
 
 namespace Reihitsu.Analyzer.CodeFixes.Rules.Clarity;
 
@@ -38,7 +36,7 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesCodeFixProvider : Re
         parenthesizedExpression = root.FindNode(diagnostic.Location.SourceSpan, getInnermostNodeForTie: true) as ParenthesizedExpressionSyntax;
 
         return parenthesizedExpression != null
-               && SyntaxNodeUtilities.InteriorContainsCommentOrDirective(parenthesizedExpression) == false;
+               && RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.IsFixable(parenthesizedExpression);
     }
 
     /// <summary>
@@ -57,7 +55,7 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesCodeFixProvider : Re
             return document;
         }
 
-        var updatedRoot = root.ReplaceNode(parenthesizedExpression, CreateReplacement(parenthesizedExpression, parenthesizedExpression.Expression));
+        var updatedRoot = root.ReplaceNode(parenthesizedExpression, RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.CreateReplacement(parenthesizedExpression, parenthesizedExpression.Expression));
 
         return document.WithSyntaxRoot(updatedRoot);
     }
@@ -95,45 +93,9 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesCodeFixProvider : Re
             return document;
         }
 
-        var updatedRoot = root.ReplaceNodes(parenthesizedExpressions, static (original, rewritten) => CreateReplacement(original, rewritten.Expression));
+        var updatedRoot = root.ReplaceNodes(parenthesizedExpressions, static (original, rewritten) => RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.CreateReplacement(original, rewritten.Expression));
 
         return document.WithSyntaxRoot(updatedRoot);
-    }
-
-    /// <summary>
-    /// Create the expression replacing the parentheses. The outer trivia of the parentheses moves onto the expression,
-    /// and a single space is added on a side whose gap carries no trivia when the neighboring tokens would otherwise be
-    /// read as one token, as in <c>throw(value)</c> or <c>await (task)is string</c>.
-    /// </summary>
-    /// <param name="parenthesizedExpression">Parenthesized expression of the original tree, which decides the neighboring tokens</param>
-    /// <param name="expression">Inner expression, which may already be rewritten</param>
-    /// <returns>The replacement expression</returns>
-    private static ExpressionSyntax CreateReplacement(ParenthesizedExpressionSyntax parenthesizedExpression, ExpressionSyntax expression)
-    {
-        var replacement = expression.WithTriviaFrom(parenthesizedExpression);
-        var openParenToken = parenthesizedExpression.OpenParenToken;
-        var previousToken = openParenToken.GetPreviousToken();
-
-        if (openParenToken.LeadingTrivia.Count == 0
-            && previousToken.RawKind != 0
-            && previousToken.TrailingTrivia.Count == 0
-            && TokenSeparationUtilities.WouldMergeIntoOneToken(previousToken.Text, TokenSeparationUtilities.GetLexicalUnitText(replacement.GetFirstToken())))
-        {
-            replacement = replacement.WithLeadingTrivia(SyntaxFactory.Space);
-        }
-
-        var closeParenToken = parenthesizedExpression.CloseParenToken;
-        var nextToken = closeParenToken.GetNextToken();
-
-        if (closeParenToken.TrailingTrivia.Count == 0
-            && nextToken.RawKind != 0
-            && nextToken.LeadingTrivia.Count == 0
-            && TokenSeparationUtilities.WouldMergeIntoOneToken(TokenSeparationUtilities.GetLexicalUnitText(replacement.GetLastToken()), nextToken.Text))
-        {
-            replacement = replacement.WithTrailingTrivia(SyntaxFactory.Space);
-        }
-
-        return replacement;
     }
 
     #endregion // Methods

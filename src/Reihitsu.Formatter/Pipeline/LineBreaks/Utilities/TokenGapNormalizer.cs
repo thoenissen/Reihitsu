@@ -37,7 +37,8 @@ internal sealed class TokenGapNormalizer
     #region Methods
 
     /// <summary>
-    /// Moves a token onto its own line behind the previous token, keeping every blank line of its gap (FMT-BREAK-030)
+    /// Moves a token owned directly by a syntax node onto its own line behind the previous token, even when the previous
+    /// token lies outside that node, keeping every blank line of its gap (FMT-BREAK-030)
     /// </summary>
     /// <typeparam name="TNode">The syntax node type containing the token</typeparam>
     /// <param name="node">The containing node</param>
@@ -47,29 +48,12 @@ internal sealed class TokenGapNormalizer
     /// <remarks>
     /// The previous token's trailing whitespace stays; the cleanup phase removes it (FMT-BREAK-029)
     /// </remarks>
-    public TNode NormalizeGapBeforeOwnedTokenPreservingPreviousTrivia<TNode>(TNode node,
-                                                                             SyntaxToken token,
-                                                                             Func<TNode, SyntaxToken, TNode> withToken)
-        where TNode : SyntaxNode
-    {
-        return PlaceTokenOnOwnLine(node, token, withToken, trimPreviousWhitespace: false);
-    }
-
-    /// <summary>
-    /// Moves a token owned directly by a syntax node onto its own line behind the previous token, even when the previous
-    /// token lies outside that node, keeping every blank line of its gap (FMT-BREAK-030)
-    /// </summary>
-    /// <typeparam name="TNode">The syntax node type containing the token</typeparam>
-    /// <param name="node">The containing node</param>
-    /// <param name="token">The token that should start its own line</param>
-    /// <param name="withToken">Function that updates the token on the owning node</param>
-    /// <returns>The updated node</returns>
     public TNode NormalizeGapBeforeOwnedToken<TNode>(TNode node,
                                                      SyntaxToken token,
                                                      Func<TNode, SyntaxToken, TNode> withToken)
         where TNode : SyntaxNode
     {
-        return PlaceTokenOnOwnLine(node, token, withToken, trimPreviousWhitespace: true);
+        return PlaceTokenOnOwnLine(node, token, withToken);
     }
 
     /// <summary>
@@ -79,13 +63,16 @@ internal sealed class TokenGapNormalizer
     /// <param name="node">The containing node</param>
     /// <param name="token">The token that should start its own line</param>
     /// <returns>The updated node</returns>
+    /// <remarks>
+    /// The previous token's trailing whitespace stays; the cleanup phase removes it (FMT-BREAK-029)
+    /// </remarks>
     public TNode NormalizeGapBeforeToken<TNode>(TNode node,
                                                 SyntaxToken token)
         where TNode : SyntaxNode
     {
         token = TokenLocator.GetCurrentToken(node, token);
 
-        return PlaceTokenOnOwnLine(node, token, (owner, newToken) => owner.ReplaceToken(token, newToken), trimPreviousWhitespace: true);
+        return PlaceTokenOnOwnLine(node, token, (owner, newToken) => owner.ReplaceToken(token, newToken));
     }
 
     /// <summary>
@@ -165,18 +152,18 @@ internal sealed class TokenGapNormalizer
     /// <summary>
     /// Moves a token onto its own line when no line break separates it from the previous token. A gap that already holds
     /// a line break is left as it is, together with its blank lines, which the blank-line phase decides after this phase (FMT-BREAK-030).
-    /// The only exception is a gap that ends with a documentation comment, see <see cref="TryPlaceTokenBehindLeadingDocumentationComment"/>
+    /// The only exception is a gap that ends with a documentation comment, see <see cref="TryPlaceTokenBehindLeadingDocumentationComment"/>.
+    /// The previous token's trailing trivia is never rewritten: the whitespace that ends it stays in front of the new line
+    /// break, and the cleanup phase removes it (FMT-BREAK-029)
     /// </summary>
     /// <typeparam name="TNode">The syntax node type containing the token</typeparam>
     /// <param name="node">The containing node</param>
     /// <param name="token">The token that should start its own line</param>
     /// <param name="withToken">Function that updates the token on the owning node</param>
-    /// <param name="trimPreviousWhitespace">Whether the trailing whitespace of a previous token inside the node is removed</param>
     /// <returns>The updated node</returns>
     private TNode PlaceTokenOnOwnLine<TNode>(TNode node,
                                              SyntaxToken token,
-                                             Func<TNode, SyntaxToken, TNode> withToken,
-                                             bool trimPreviousWhitespace)
+                                             Func<TNode, SyntaxToken, TNode> withToken)
         where TNode : SyntaxNode
     {
         token = TokenLocator.GetCurrentToken(node, token);
@@ -199,9 +186,7 @@ internal sealed class TokenGapNormalizer
                        : withToken(node, placedToken);
         }
 
-        var previousInsideNode = TokenContainmentUtilities.ContainsToken(node, previousToken);
-
-        if (previousInsideNode)
+        if (TokenContainmentUtilities.ContainsToken(node, previousToken))
         {
             previousToken = TokenLocator.GetCurrentToken(node, previousToken);
         }
@@ -213,20 +198,7 @@ internal sealed class TokenGapNormalizer
 
         // Without a line break in the gap, the gap holds no blank line either; one line break in front of its trivia
         // moves the token, and every comment glued to it, onto a new line
-        var newToken = token.WithLeadingTrivia(token.LeadingTrivia.Insert(0, SyntaxFactory.EndOfLine(_endOfLine)));
-
-        if (previousInsideNode == false
-            || trimPreviousWhitespace == false)
-        {
-            return withToken(node, newToken);
-        }
-
-        var newPreviousToken = previousToken.WithTrailingTrivia(LineBreakTriviaUtilities.RemoveTrailingWhitespace(previousToken.TrailingTrivia));
-
-        return node.ReplaceTokens(new[] { previousToken, token },
-                                  (originalToken, _) => originalToken == previousToken
-                                                            ? newPreviousToken
-                                                            : newToken);
+        return withToken(node, token.WithLeadingTrivia(token.LeadingTrivia.Insert(0, SyntaxFactory.EndOfLine(_endOfLine))));
     }
 
     /// <summary>

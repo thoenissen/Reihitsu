@@ -160,7 +160,7 @@ public class NullCharacterTests
         {
             var page = context.Render<Home>();
 
-            page.Find("#playground-input").Input(input);
+            PlaygroundMarkup.Type(page, input);
 
             AssertText(input, PlaygroundMarkup.GetInputCopy(PlaygroundBrowserDocument.Build(context, page)).TextContent, "copy");
         }

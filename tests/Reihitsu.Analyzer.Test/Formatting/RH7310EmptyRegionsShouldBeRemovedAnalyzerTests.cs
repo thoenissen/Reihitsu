@@ -1260,6 +1260,49 @@ public class RH7310EmptyRegionsShouldBeRemovedAnalyzerTests : BatchCodeFixTestsB
         await VerifyNoCodeFixIsOffered(source);
     }
 
+    /// <summary>
+    /// Verifies that an empty region among the members of an extension block is reported and that the code fix removes
+    /// it with the blank line after it
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the fixed source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7310-001")]
+    [Requirement("SHARED-TYPEREGION-005")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task EmptyRegionInAnExtensionBlockIsReportedAndRemoved(string endOfLine)
+    {
+        const string testData = """
+                                public static class E
+                                {
+                                    extension(int value)
+                                    {
+                                        public int Twice() => value * 2;
+
+                                        {|RH7310:#region Empty|}
+
+                                        #endregion
+
+                                        public int Thrice() => value * 3;
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 public static class E
+                                 {
+                                     extension(int value)
+                                     {
+                                         public int Twice() => value * 2;
+
+                                         public int Thrice() => value * 3;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

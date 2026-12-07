@@ -47,11 +47,13 @@ public class RH6003SemicolonsMustBeSpacedCorrectlyFormatterTests : FormatterTest
     }
 
     /// <summary>
-    /// Verifies that continuation-line indentation is stable and analyzer-clean with LF and CRLF line endings
+    /// Verifies that a statement's semicolon on a line of its own is joined onto the line of the token in front of it, and the
+    /// output is analyzer-clean with LF and CRLF line endings
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task VerifyContinuationLineSemicolonStaysAnalyzerClean()
+    [Requirement("FMT-BREAK-051")]
+    public async Task VerifyJoinedSemicolonStaysAnalyzerClean()
     {
         const string testData = """
                                 internal class TestClass
@@ -63,8 +65,17 @@ public class RH6003SemicolonsMustBeSpacedCorrectlyFormatterTests : FormatterTest
                                     }
                                 }
                                 """;
+        const string fixedData = """
+                                 internal class TestClass
+                                 {
+                                     void Method()
+                                     {
+                                         int value = 1;
+                                     }
+                                 }
+                                 """;
 
-        await VerifyFormatter(testData);
+        await VerifyFormatter(testData, fixedData);
     }
 
     /// <summary>

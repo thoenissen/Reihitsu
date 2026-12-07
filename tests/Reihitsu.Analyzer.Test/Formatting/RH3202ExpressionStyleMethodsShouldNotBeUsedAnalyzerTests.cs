@@ -2766,6 +2766,193 @@ public class RH3202ExpressionStyleMethodsShouldNotBeUsedAnalyzerTests : BatchCod
     }
 
     /// <summary>
+    /// Verifies the specification example: a comment between the expression and the semicolon withholds the fix, because the
+    /// formatter refuses the member it would format, while the diagnostic stays
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-BODY-001")]
+    [Requirement("SHARED-FIX-010")]
+    [Requirement("FMT-UNSUP-017")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifySpecExampleNoFixIsOfferedForACommentInFrontOfTheSemicolon(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  int M() {|RH3202:=> 1|} /* c */;
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that the fix, which converts the expression body, leaves a constraint clause whose type parameter is wrapped
+    /// below <c>where</c> as written: the header is not the code its diagnostic is about
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-006")]
+    public async Task VerifyFixLeavesATypeParameterWrappedBelowWhereAsWritten(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    int M<T>()
+                                        where
+                                            T : class {|RH3202:=> 1|};
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     int M<T>()
+                                         where
+                                             T : class
+                                     {
+                                         return 1;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies through the code fix and Fix All that the fix replaces only the body and keeps the signature as written: a line
+    /// break between the return type and the name stays, and a return type that ends in <c>?</c> stays written against the name
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-BODY-003")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyFixKeepsALineBreakBehindTheReturnTypeAndANullableReturnTypeAgainstTheNameAsWritten(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    public int
+                                        Get() {|RH3202:=> 1|};
+
+                                    public int?Find() {|RH3202:=> 1|};
+                                }
+                                """;
+
+        const string resultData = """
+                                  class C
+                                  {
+                                      public int
+                                          Get()
+                                      {
+                                          return 1;
+                                      }
+
+                                      public int?Find()
+                                      {
+                                          return 1;
+                                      }
+                                  }
+                                  """;
+
+        await Verify(ConvertEndOfLine(testData, endOfLine), ConvertEndOfLine(resultData, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that the fix, which formats the method it converts, spreads a returned conditional whose branch is a conditional in
+    /// parentheses, with the operators of the parenthesized conditional one level deeper than its own condition
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("FMT-BREAK-018")]
+    public async Task VerifyFixSpreadsAConditionalWhoseBranchIsAConditionalInParentheses(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    int M(bool a, bool b) {|RH3202:=> a ? (b ? 1 : 2) : 3|};
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     int M(bool a, bool b)
+                                     {
+                                         return a
+                                                    ? (b
+                                                           ? 1
+                                                           : 2)
+                                                    : 3;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix, which formats the method it converts, leaves the argument list in the returned expression on one
+    /// line when the list's only line break split a member access inside the first argument
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("FMT-BREAK-061")]
+    public async Task VerifyFixLeavesTheArgumentListOfTheReturnedExpressionOnOneLineWhenAnArgumentSplitAMemberAccess(string endOfLine)
+    {
+        const string testCode = """
+                                class E
+                                {
+                                    public int B;
+                                }
+
+                                class C
+                                {
+                                    int M(int a, int b)
+                                    {
+                                        return a;
+                                    }
+
+                                    int N(E e, int y) {|RH3202:=> M(e.
+                                        B, y)|};
+                                }
+                                """;
+        const string fixedCode = """
+                                 class E
+                                 {
+                                     public int B;
+                                 }
+
+                                 class C
+                                 {
+                                     int M(int a, int b)
+                                     {
+                                         return a;
+                                     }
+
+                                     int N(E e, int y)
+                                     {
+                                         return M(e.B, y);
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
     /// Verifies the diagnostics marked in the source and the fix result under LF and under CRLF
     /// </summary>
     /// <param name="testCode">The source with markup and LF line endings</param>

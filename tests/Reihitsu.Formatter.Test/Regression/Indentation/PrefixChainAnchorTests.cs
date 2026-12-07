@@ -471,9 +471,8 @@ public class PrefixChainAnchorTests : FormatterTestsBase
                                     public object M(dynamic get)
                                     {
                                         var a = get(1,
-                                                    2
-                                                    ).Next.Next
-                                                          .Self();
+                                                    2).Next.Next
+                                                           .Self();
                                         var b = new C
                                                 {
                                                 }.Next.Next

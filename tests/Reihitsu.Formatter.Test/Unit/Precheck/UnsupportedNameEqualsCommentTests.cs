@@ -202,7 +202,7 @@ public class UnsupportedNameEqualsCommentTests : FormatterTestsBase
     [TestMethod]
     [Requirement("FMT-UNSUP-022")]
     [DataRow("using Text /* c */ = System.Text;\n\nclass C\n{\n}", DisplayName = "In front of a using alias's =")]
-    [DataRow("using Text = System /* c */ .Text;\n\nclass C\n{\n}", DisplayName = "Inside the alias's target behind its first token")]
+    [DataRow("using Text = System.Text /* c */;\n\nclass C\n{\n}", DisplayName = "Behind the alias's target")]
     [DataRow("// c\nusing Text = System.Text;\n\nclass C\n{\n}", DisplayName = "Above the using alias")]
     [DataRow("using Text = System.Text; // c\n\nclass C\n{\n}", DisplayName = "Behind the using alias")]
     [DataRow("using System;\n\nclass NAttribute : Attribute\n{\n    public int Name { get; set; }\n}\n\nclass C\n{\n    [N(Name /* c */ = 1)]\n    void M()\n    {\n    }\n}", DisplayName = "In front of an attribute argument's =")]

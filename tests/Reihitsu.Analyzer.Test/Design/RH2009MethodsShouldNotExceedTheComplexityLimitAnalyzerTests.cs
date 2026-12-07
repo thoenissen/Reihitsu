@@ -253,6 +253,19 @@ public class RH2009MethodsShouldNotExceedTheComplexityLimitAnalyzerTests : Analy
     }
 
     /// <summary>
+    /// Verifies that the first occurrence of a repeated complexity limit takes effect: <c>Score</c> is reported against
+    /// 10, not against the later 16
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-LIMIT-001")]
+    [Requirement("RH0001-009")]
+    public async Task FirstOccurrenceOfRepeatedComplexityLimitHoldsTheLimit()
+    {
+        await VerifyComplexity(ScoreExample, """{ "design": { "maximumMethodComplexity": 10, "maximumMethodComplexity": 16 } }""", Complexity(0, 16, 10));
+    }
+
+    /// <summary>
     /// Verifies the example of RH2009-001 in a test project: the configured limit applies to test code as to
     /// production code
     /// </summary>
@@ -319,6 +332,22 @@ public class RH2009MethodsShouldNotExceedTheComplexityLimitAnalyzerTests : Analy
     [DataRow("{ } junk")]
     [DataRow("""{ "design": { "maximumMethodComplexity": 10 """)]
     public async Task SettingWithoutValidValueKeepsTheDefaultLimit(string configuration)
+    {
+        await VerifyComplexity(ScoreExample, configuration, Complexity(0, 16, 15));
+    }
+
+    /// <summary>
+    /// Verifies that a configuration holding an unpaired surrogate escape cannot be parsed (RH0001-010), so the default
+    /// limit of 15 applies although a valid limit of 10 comes before the escape
+    /// </summary>
+    /// <param name="configuration">Configuration with a valid limit of 10 and an unpaired surrogate escape</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-010")]
+    [Requirement("SHARED-LIMIT-001")]
+    [DataRow("""{ "design": { "maximumMethodComplexity": 10 }, "Copyright": "\uD800" }""")]
+    [DataRow("""{ "design": { "maximumMethodComplexity": 10 }, "naming": { "allowedNamespaceDeclarations": ["\uD800"] } }""")]
+    public async Task UnpairedSurrogateEscapeKeepsTheDefaultLimit(string configuration)
     {
         await VerifyComplexity(ScoreExample, configuration, Complexity(0, 16, 15));
     }
@@ -2660,12 +2689,13 @@ public class RH2009MethodsShouldNotExceedTheComplexityLimitAnalyzerTests : Analy
     }
 
     /// <summary>
-    /// Verifies that a local function inside a lambda of a field initializer is judged on its own, while the lambda is
-    /// not
+    /// Verifies that a local function inside a lambda of a field initializer is judged on its own (3), while the field
+    /// is judged by its initializer without the local function (5)
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH2009-005")]
+    [Requirement("RH2009-007")]
     public async Task LocalFunctionInsideFieldInitializerLambdaIsJudged()
     {
         const string source = """
@@ -2673,7 +2703,7 @@ public class RH2009MethodsShouldNotExceedTheComplexityLimitAnalyzerTests : Analy
 
                               class C
                               {
-                                  private static readonly Func<int, int> Compute = value =>
+                                  private static readonly Func<int, int> {|#1:Compute|} = value =>
                                   {
                                       if (value > 0)
                                       {
@@ -2701,7 +2731,7 @@ public class RH2009MethodsShouldNotExceedTheComplexityLimitAnalyzerTests : Analy
                               }
                               """;
 
-        await VerifyComplexity(source, Limit(1), Complexity(0, 3, 1));
+        await VerifyComplexity(source, Limit(1), Complexity(0, 3, 1), Complexity(1, 5, 1));
     }
 
     /// <summary>
@@ -2738,19 +2768,87 @@ public class RH2009MethodsShouldNotExceedTheComplexityLimitAnalyzerTests : Analy
     }
 
     /// <summary>
-    /// Verifies the third example of RH2009-005: a lambda in a field initializer is not judged
+    /// Verifies that the lambda of a local declaration in top-level statements is not judged
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH2009-005")]
-    public async Task LambdaInFieldInitializerIsNotJudged()
+    public async Task LambdaInTopLevelLocalDeclarationIsNotJudged()
+    {
+        const string source = """
+                              using System;
+
+                              Func<int, int> compute = value =>
+                              {
+                                  if (value > 0)
+                                  {
+                                      if (value > 1)
+                                      {
+                                          return 2;
+                                      }
+                                  }
+
+                                  return 0;
+                              };
+
+                              Console.WriteLine(compute(args.Length));
+                              """;
+
+        await VerifyComplexity(source, Limit(1), test => test.TestState.OutputKind = OutputKind.ConsoleApplication);
+    }
+
+    /// <summary>
+    /// Verifies that the lambda of a local declaration in a method counts toward the method (5), and that the local
+    /// variable is not judged on its own
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH2009-005")]
+    public async Task LambdaInLocalDeclarationCountsTowardTheMethodOnly()
     {
         const string source = """
                               using System;
 
                               class C
                               {
-                                  private static readonly Func<int, int> Compute = value =>
+                                  int {|#0:M|}(int input)
+                                  {
+                                      Func<int, int> compute = value =>
+                                      {
+                                          if (value > 0)
+                                          {
+                                              if (value > 1)
+                                              {
+                                                  return 2;
+                                              }
+                                          }
+
+                                          return 0;
+                                      };
+
+                                      return compute(input);
+                                  }
+                              }
+                              """;
+
+        await VerifyComplexity(source, Limit(1), Complexity(0, 5, 1));
+    }
+
+    /// <summary>
+    /// Verifies that a lambda in a field initializer counts toward the field one level deeper: <c>Compute</c> has 5
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH2009-005")]
+    [Requirement("RH2009-007")]
+    public async Task LambdaInFieldInitializerCountsTowardTheField()
+    {
+        const string source = """
+                              using System;
+
+                              class C
+                              {
+                                  private static readonly Func<int, int> {|#0:Compute|} = value =>
                                   {
                                       if (value > 0)
                                       {
@@ -2765,18 +2863,19 @@ public class RH2009MethodsShouldNotExceedTheComplexityLimitAnalyzerTests : Analy
                               }
                               """;
 
-        await VerifyComplexity(source, Limit(1));
+        await VerifyComplexity(source, Limit(1), Complexity(0, 5, 1));
     }
 
     /// <summary>
-    /// Verifies that a lambda in a property initializer, an anonymous method in a field initializer, a lambda in an
-    /// event initializer, and a lambda in a constructor initializer are not judged, and that the constructor with an
-    /// empty body is not reported
+    /// Verifies that a lambda in a property initializer, an anonymous method in a field initializer, and a lambda in an
+    /// event initializer count toward their member, 5 each, while a lambda in a constructor initializer is not judged
+    /// and the constructor with an empty body is not reported
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH2009-005")]
-    public async Task LambdaOutsideEveryJudgedBodyIsNotJudged()
+    [Requirement("RH2009-007")]
+    public async Task InitializerLambdasCountTowardTheirMemberAndConstructorInitializerLambdaDoesNot()
     {
         const string source = """
                               using System;
@@ -2790,7 +2889,7 @@ public class RH2009MethodsShouldNotExceedTheComplexityLimitAnalyzerTests : Analy
 
                               class C : B
                               {
-                                  public Func<int> Factory { get; } = () =>
+                                  public Func<int> {|#0:Factory|} { get; } = () =>
                                   {
                                       if (Environment.TickCount > 0)
                                       {
@@ -2803,7 +2902,7 @@ public class RH2009MethodsShouldNotExceedTheComplexityLimitAnalyzerTests : Analy
                                       return 0;
                                   };
 
-                                  private readonly Func<int> _other = delegate
+                                  private readonly Func<int> {|#1:_other|} = delegate
                                   {
                                       if (Environment.TickCount > 0)
                                       {
@@ -2816,7 +2915,7 @@ public class RH2009MethodsShouldNotExceedTheComplexityLimitAnalyzerTests : Analy
                                       return 0;
                                   };
 
-                                  public event Action Changed = () =>
+                                  public event Action {|#2:Changed|} = () =>
                                   {
                                       if (Environment.TickCount > 0)
                                       {
@@ -2843,6 +2942,61 @@ public class RH2009MethodsShouldNotExceedTheComplexityLimitAnalyzerTests : Analy
                                   {
                                   }
                               }
+                              """;
+
+        await VerifyComplexity(source, Limit(1), Complexity(0, 5, 1), Complexity(1, 5, 1), Complexity(2, 5, 1));
+    }
+
+    /// <summary>
+    /// Verifies the third example of RH2009-005: a lambda in a constructor initializer and a lambda in the arguments of
+    /// a primary constructor's base type count toward nothing
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH2009-005")]
+    public async Task ConstructorInitializerAndBaseTypeArgumentLambdasAreNotJudged()
+    {
+        const string source = """
+                              using System;
+
+                              class B
+                              {
+                                  public B(Func<int, int> compute)
+                                  {
+                                  }
+                              }
+
+                              class C : B
+                              {
+                                  public C()
+                                      : base(value =>
+                                      {
+                                          if (value > 0)
+                                          {
+                                              if (value > 1)
+                                              {
+                                                  return 2;
+                                              }
+                                          }
+
+                                          return 0;
+                                      })
+                                  {
+                                  }
+                              }
+
+                              class D(int start) : B(value =>
+                              {
+                                  if (value > start)
+                                  {
+                                      if (value > 1)
+                                      {
+                                          return 2;
+                                      }
+                                  }
+
+                                  return 0;
+                              });
                               """;
 
         await VerifyComplexity(source, Limit(1));

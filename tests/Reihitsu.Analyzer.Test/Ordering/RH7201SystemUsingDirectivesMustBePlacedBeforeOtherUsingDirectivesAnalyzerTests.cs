@@ -259,6 +259,42 @@ public class RH7201SystemUsingDirectivesMustBePlacedBeforeOtherUsingDirectivesAn
     }
 
     /// <summary>
+    /// Verifies the second example of FMT-CLEAN-010: when the System directive shared a line with the directive in front of it,
+    /// the spaces between them are not left at the end of a line of the fixed code, although no cleanup phase runs on the fix's path
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-CLEAN-010")]
+    public async Task SpacesBetweenDirectivesThatSharedALineAreNotLeftAtTheEndOfALine()
+    {
+        const string testCode = """
+                                using Alpha;   using {|#0:System|};
+
+                                namespace Alpha
+                                {
+                                    public class Helper
+                                    {
+                                    }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 using System;
+
+                                 using Alpha;
+
+                                 namespace Alpha
+                                 {
+                                     public class Helper
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testCode, fixedCode, Diagnostics(RH7201SystemUsingDirectivesMustBePlacedBeforeOtherUsingDirectivesAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
     /// Verifies that every System directive below a directive of another root is reported on its name, a global qualifier included, while static directives between them do not matter
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>

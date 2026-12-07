@@ -43,7 +43,7 @@ The **Formatter** column indicates whether running the Reihitsu formatter can au
 | [RH2106](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH2106.md)| Nested records should not be used.| ✔| ❌| ❌|
 | [RH2107](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH2107.md)| Nested enums should not be used.| ✔| ❌| ❌|
 | [RH2108](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH2108.md)| Nested delegates should not be used.| ✔| ❌| ❌|
-| [RH2109](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH2109.md)| Razor @code blocks should not be used.| ✔| ❌| ❌|
+| [RH2109](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH2109.md)| Razor @code and @functions blocks should not be used.| ✔| ❌| ❌|
 | [RH2110](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH2110.md)| Nested unions should not be used.| ✔| ❌| ❌|
 | [RH2111](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH2111.md)| Types should not exceed the line limit.| ✔| ❌| ❌|
 || **Clarity**||||

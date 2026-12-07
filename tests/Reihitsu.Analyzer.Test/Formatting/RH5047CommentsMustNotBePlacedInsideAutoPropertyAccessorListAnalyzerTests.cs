@@ -339,5 +339,53 @@ public class RH5047CommentsMustNotBePlacedInsideAutoPropertyAccessorListAnalyzer
         await Verify(testData, test => test.SolutionTransforms.Add(ApplyDocumentationModeNoneToTestProject), Diagnostics(RH5047CommentsMustNotBePlacedInsideAutoPropertyAccessorListAnalyzer.DiagnosticId, MessageFormat));
     }
 
+    /// <summary>
+    /// Verifies that a comment inside an accessor list whose first accessor has no body and whose second accessor has an
+    /// expression body is not reported, because not all of its accessors are without a body
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5047-001")]
+    public async Task VerifyNoDiagnosticForCommentInsideAccessorListWhoseSecondAccessorHasAnExpressionBody()
+    {
+        const string testData = """
+                                internal class TestClass
+                                {
+                                    public int Value
+                                    {
+                                        // stored
+                                        get;
+                                        set => field = value;
+                                    }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that a comment inside an accessor list whose first accessor has a block body and whose second accessor has no
+    /// body is not reported, because not all of its accessors are without a body
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5047-001")]
+    public async Task VerifyNoDiagnosticForCommentInsideAccessorListWhoseFirstAccessorHasABlockBody()
+    {
+        const string testData = """
+                                internal class TestClass
+                                {
+                                    public int Value
+                                    {
+                                        // computed
+                                        get { return field; }
+                                        set;
+                                    }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
     #endregion // Tests
 }

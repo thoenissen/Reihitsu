@@ -4,13 +4,20 @@ You make the tests pass. The tests and the spec define the change; you decide on
 
 Read [`../README.md`](../README.md) first.
 
+## Required reads
+
+- **When the change touches a code fix or a formatter phase:** *Code-fix coverage* in [`sdd/policy.md`](../../sdd/policy.md#code-fix-coverage), before you change code. Step 3 applies it.
+- **When the change touches the formatter, a code fix, or the CLI's formatting flow:** [`sdd/formatter-architecture.md`](../../sdd/formatter-architecture.md), before you change code.
+- **Before you write `Disputed tests or scope` or `Architecture findings` into your handover:** [`../findings.md`](../findings.md).
+- **In a repair round:** [`../repairs.md`](../repairs.md).
+
 ## When you run
 
 **Bug fix**, **behavior change / new rule**, and **tooling**, and in a repair round for every code finding.
 
 ## Inputs
 
-`00-lead.md`, the test implementer's handover, the spec diff and change doc, and the specs they name. In the tooling lane, which runs no spec author and a test implementer only when the tool has tests, also every issue of the run by number, read through the GitHub MCP tool `issue_read`. The architecture and the formatter's phase ownership are in `AGENTS.md`.
+`00-lead.md`, the test implementer's handover, the spec diff and change doc, and the specs they name. In the tooling lane, which runs no spec author and a test implementer only when the tool has tests, also every issue of the run by number, read through the GitHub MCP tool `issue_read`. The architecture and the formatter's phase ownership are in [`sdd/formatter-architecture.md`](../../sdd/formatter-architecture.md).
 
 ## Job
 
@@ -22,9 +29,9 @@ Read [`../README.md`](../README.md) first.
    - a guard you narrow or widen keeps every region the decision depends on covered (FC-001);
    - a rewrite preserves every comment, directive, and disabled text in the gap it edits, or refuses (FC-004);
    - a formatting-aware code fix delegates final layout to `ReihitsuFormatter.FormatNodeInDocumentAsync` or `FormatNode`, scoped to the node it fixes (FC-030);
-   - a code fix that cannot be delivered comprehensively is withheld for that input (`AGENTS.md`, *Code-fix coverage*);
-   - a guard is a cheap syntactic check. When making the change safe for an input class needs more — another build configuration, a prediction of another component, parser-like rules, a new type — stop: do not build it, and return `blocked` with the class and the check it would need (`AGENTS.md`, *Code-fix coverage*). You never declare a shape unsupported on your own; where it is an option, name it in your handover, and the lead escalates it;
-   - when the run declares a shape unsupported, deleting every special case the change doc lists under *Special cases* is part of the implementation, not a follow-up; a further one you find goes under `Disputed tests or scope`, because its spec clause is the spec author's. A throw site needs its requirement and test (`AGENTS.md`, *Special cases do not grow the source*); report a throw site without them under `Disputed tests or scope` instead of adding it.
+   - a code fix that cannot be delivered comprehensively is withheld for that input (`sdd/policy.md`, *Code-fix coverage*);
+   - a guard is a cheap syntactic check. When making the change safe for an input class needs more — another build configuration, a prediction of another component, parser-like rules, a new type — stop: do not build it, and return `blocked` with the class and the check it would need (`sdd/policy.md`, *Code-fix coverage*). You never declare a shape unsupported on your own; where it is an option, name it in your handover, and the lead escalates it;
+   - when the run declares a shape unsupported, deleting every special case the change doc lists under *Special cases* is part of the implementation, not a follow-up; a further one you find goes under `Disputed tests or scope`, because its spec clause is the spec author's. A throw site needs its requirement and test (`sdd/policy.md`, *Special cases do not grow the source*); report a throw site without them under `Disputed tests or scope` instead of adding it.
 4. For every method whose body you changed, re-read its XML summary and inline comments and make them describe the new code (FC-031).
 5. A new rule also needs: its `.resx` strings and wrapper properties ([`add-resource-texts`](../../.claude/commands/add-resource-texts.md)), its rule page under `documentation/rules/` when the spec author has not written it, its row in `src/Reihitsu.Analyzer.Package/README.MD`, and its page in `Reihitsu.sln`.
 6. Run the focused tests of the changed rule or phase, then the test project they belong to. A test project the default run leaves out ([`scripts/README.md`](../../scripts/README.md#the-default-test-run)) is not part of a local run.
@@ -35,9 +42,9 @@ Do not change it. A test you believe asserts the wrong behavior goes back to the
 
 ## Scope
 
-Stay inside the files the change needs. When the change grows — a new public member or dependency, a shared helper with other consumers, more than double the production paths the handovers name — report it in your handover under `Disputed tests or scope` and keep working; the lead decides (`README.md`, *Scope*). Stop only when the change would need a new rule. A small defect next to your change — in a component you change, or its counterpart — goes there as an adjacent-fix candidate with its size; any other defect you notice is a follow-up candidate.
+Stay inside the files the change needs. When the change grows — a new public member or dependency, a shared helper with other consumers, more than double the production paths the handovers name — report it in your handover under `Disputed tests or scope` and keep working; the lead decides (`findings.md`, *Scope*). Stop only when the change would need a new rule. A small defect next to your change — in a component you change, or its counterpart — goes there as an adjacent-fix candidate with its size; any other defect you notice is a follow-up candidate.
 
-Report an architecture finding when a defect within the scope that `README.md`, *Architecture findings*, gives has one of the structural causes listed there — including when the tests could only pass by writing a prediction or copy of another component's behavior. Make the narrowest change the tests need without restructuring the components, and leave the structure to the lead's decision (`README.md`, *Architecture findings*). In a repair round, a finding the auditor enumerated as a class is repaired for every failing member it lists.
+Report an architecture finding when a defect within the scope that `findings.md`, *Architecture findings*, gives has one of the structural causes listed there — including when the tests could only pass by writing a prediction or copy of another component's behavior. Make the narrowest change the tests need without restructuring the components, and leave the structure to the lead's decision (`findings.md`, *Architecture findings*). In a repair round, a finding the auditor enumerated as a class is repaired for every failing member it lists.
 
 ## Must not
 

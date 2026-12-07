@@ -164,13 +164,11 @@ public class UnsupportedBinaryOperatorCommentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a relational operator inside a pattern is no binary operator, and a comment in front of a combinator stands
-    /// outside every refused gap: neither refuses the input
+    /// Verifies that a comment in front of a combinator stands outside every refused gap and does not refuse the input
     /// </summary>
     /// <param name="expression">The pattern match</param>
     [TestMethod]
     [Requirement("FMT-UNSUP-011")]
-    [DataRow("i is > /* c */ 1", DisplayName = "Relational pattern")]
     [DataRow("i is > 1 /* c */ and < 3", DisplayName = "In front of a combinator")]
     public void CommentBehindAPatternOperatorIsSupported(string expression)
     {
@@ -178,8 +176,9 @@ public class UnsupportedBinaryOperatorCommentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the <c>is</c> of a pattern match and the pattern combinators are no binary operators: a comment behind them is
-    /// not this shape, and the input is refused with the reason of the gap the line-break phase joins
+    /// Verifies that the <c>is</c> of a pattern match, the pattern combinators, and the operator of a relational pattern are no
+    /// binary operators: a comment behind them is not this shape, and the input is refused with the reason of the gap the
+    /// line-break phase joins
     /// </summary>
     /// <param name="reason">The reason that is reported</param>
     /// <param name="expression">The pattern match</param>
@@ -193,6 +192,7 @@ public class UnsupportedBinaryOperatorCommentTests : FormatterTestsBase
     [DataRow(IsPatternCommentReason, "o is /* c */ { }", DisplayName = "Property pattern")]
     [DataRow(PatternCombinatorCommentReason, "i is > 1 or /* c */ 3", DisplayName = "Or combinator")]
     [DataRow(PatternCombinatorCommentReason, "i is > 1 and /* c */ < 3", DisplayName = "And combinator")]
+    [DataRow(RelationalPatternCommentReason, "i is > /* c */ 1", DisplayName = "Relational pattern")]
     public void CommentBehindIsOfAPatternMatchOrACombinatorGivesTheReasonOfTheJoinedGap(string reason, string expression)
     {
         AssertUnsupportedFor(reason, WrapInMethod($"        var r = {expression};"), "/* c */");
@@ -370,7 +370,7 @@ public class UnsupportedBinaryOperatorCommentTests : FormatterTestsBase
                                      var y = a /* c2 */ && b;
                                      var z = n + M2(1) // c3
                                              + 2;
-                                     var w = n is > /* c4 */ 1 or 3;
+                                     var w = n is > 1 /* c4 */ or 3;
                                      var u = M3() /* c7 */ is 5;
 
                                      return x && y && z > 0 && w && u;
@@ -403,8 +403,7 @@ public class UnsupportedBinaryOperatorCommentTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that the excepted places and the tokens that are no binary operator do not refuse the input: a comment in front of
-    /// the operator, inside the right operand behind its first token, behind the right operand, behind a range, and behind a unary
-    /// operator
+    /// the operator, inside the right operand behind its first token, behind the right operand, and behind a range
     /// </summary>
     /// <param name="statement">The statement</param>
     [TestMethod]
@@ -416,13 +415,26 @@ public class UnsupportedBinaryOperatorCommentTests : FormatterTestsBase
     [DataRow("        var r = a\n#pragma warning disable CS0001\n            && b;", DisplayName = "Directive above the operator's line")]
     [DataRow("        var r = a && (/* c */ b);", DisplayName = "Inside parentheses of the right operand")]
     [DataRow("        var r = i + F(/* c */ 1);", DisplayName = "Inside the right operand behind its first token")]
-    [DataRow("        var r = i + -/* c */ 1;", DisplayName = "Behind a unary operator that starts the right operand")]
     [DataRow("        F(i + j /* c */);", DisplayName = "Behind the right operand")]
     [DataRow("        var r = xs[1.. /* c */ 2];", DisplayName = "Behind a range operator")]
-    [DataRow("        var r = -/* c */ i;", DisplayName = "Behind a unary operator")]
     public void CommentOutsideTheShapeIsSupported(string statement)
     {
         AssertSupported(WrapInMethod(statement));
+    }
+
+    /// <summary>
+    /// Verifies that a prefix operator is no binary operator: a comment behind one, also where it starts a binary expression's
+    /// right operand, is not this shape, and the input is refused with the reason of the gap the line-break phase joins
+    /// </summary>
+    /// <param name="statement">The statement</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-011")]
+    [Requirement("FMT-UNSUP-017")]
+    [DataRow("        var r = i + -/* c */ 1;", DisplayName = "Behind a unary operator that starts the right operand")]
+    [DataRow("        var r = -/* c */ i;", DisplayName = "Behind a unary operator")]
+    public void CommentBehindAPrefixOperatorGivesTheReasonOfTheJoinedGap(string statement)
+    {
+        AssertUnsupportedFor(PrefixOperatorCommentReason, WrapInMethod(statement), "/* c */");
     }
 
     /// <summary>
@@ -669,7 +681,7 @@ public class UnsupportedBinaryOperatorCommentTests : FormatterTestsBase
     [DataRow("        c = a &&\n            b /// d2\n            && c;", DocumentationMode.None, DisplayName = "Single-line documentation comment in front of a later operator, mode None")]
     [DataRow("        c = a\n            && b /// d3\n            && c;", DocumentationMode.Parse, DisplayName = "Single-line documentation comment behind a leading operator's operand")]
     [DataRow("        c = i + i /** d4 */ * i > 0;", DocumentationMode.Parse, DisplayName = "Delimited documentation comment in front of an operator on one line")]
-    [DataRow("        c = a &&\n            b /** d5 */;", DocumentationMode.Parse, DisplayName = "Delimited documentation comment behind the last operand")]
+    [DataRow("        c = (a &&\n            b /** d5 */);", DocumentationMode.Parse, DisplayName = "Delimited documentation comment behind the last operand")]
     [DataRow("        c = a /** d6 */\n            && b;", DocumentationMode.Parse, DisplayName = "Delimited documentation comment behind the left operand")]
     [DataRow("        c = a\n            /// d7\n            && b;", DocumentationMode.Parse, DisplayName = "Single-line documentation comment above the operator's line")]
     [DataRow("        c = a /** d8 */ &&\n            b;", DocumentationMode.Diagnose, DisplayName = "Delimited documentation comment in front of an operator that ends its line, mode Diagnose")]

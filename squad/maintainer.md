@@ -1,0 +1,52 @@
+# What reaches the maintainer
+
+The maintainer decides what an end user sees; the lead decides everything else. The visible surfaces are:
+
+- the formatter's output;
+- analyzer diagnostics — whether a diagnostic is reported, its location, message, and severity;
+- code-fix results — whether a fix is offered or withheld, and what it writes;
+- rule pages under `documentation/rules/`;
+- CLI behavior — options, exit codes, and messages.
+
+Everything else is internal: spec wording, requirement IDs and spec ownership, which input facts or which component carries a decision, structure, tests, tooling, scope, lanes, change-doc text, and the text of follow-up issues. No assembly of this repository is used as a library, so its API is internal too, and a component only has to work for the inputs the repository's own callers pass (`sdd/policy.md`, [*Supported inputs*](../sdd/policy.md#supported-inputs)): an output no such caller reaches is never in question.
+
+A visible output is **in question** when its change is not decided yet: no unchanged spec requirement demands it, and no maintainer answer covers it. A bug fix that brings the code back to an unchanged requirement puts nothing in question, and neither does withholding a fix, or leaving a construct as written, for a rare input class (`sdd/policy.md`, *Code-fix coverage*); the PR names the class under `Review notes`. In question are:
+
+- a visible output change that a change doc lists (`sdd/README.md`, *Change docs*);
+- a case within the run's issues whose real output looks wrong and that no spec decides (`sdd/README.md`, *Open questions*);
+- two readings of a spec that give different output for the same input;
+- a test whose asserted visible output turns out to be wrong;
+- a dropped or changed goal of an issue that would change visible output, and any departure from the goals of an issue without the `agent-filed` label;
+- declaring a shape unsupported, also for a rare shape: the formatter then refuses and reports every file that holds it (`sdd/policy.md`, *Special cases do not grow the source*); it is asked as escalation 10 ([below](#escalations)).
+
+Each of these is an **output question**, asked in the form `Output questions` in [`sdd/asking-the-maintainer.md`](../sdd/asking-the-maintainer.md#output-questions) describes. Output questions are batched: a shape question the spec author hands over before its full draft (`roles/spec-author.md`, *Before the full draft*) is asked at once, as the run's first batch, together with its neighbours; after that, the lead asks every open one in one message at two points of the run — **before the test implementer starts**, after the spec author, the skeptic, and any amendment the skeptic caused, because tests lock outputs in; and **before the auditor**, for the questions found later. In a lane without a test implementer or an auditor — docs and wording — the one batch is asked after the spec author, before the spec checker; in the wording lane, the new texts are an output question unless a maintainer answer already covers them. A question that blocks writing a test is asked at once. A case outside the run's issues is not asked: it becomes an `agent-filed` follow-up issue that carries the question in the same form — except declaring a shape unsupported, which is escalation 10 for any shape.
+
+The auditor checks that nothing visible slipped through (*Visible output is decided*, [`roles/auditor.md`](roles/auditor.md)): every changed expected value in a test of a visible surface is demanded by an unchanged requirement or covered by a maintainer answer.
+
+## Escalations
+
+The lead stops and asks the maintainer only when the following holds; escalations 1 and 10 wait for a batching point, as they state:
+
+1. an output question is open ([above](#what-reaches-the-maintainer)) — at the batching points, or at once when it blocks writing a test;
+2. a safety rail is hit — the run's change, or an output the run changes, drops, relocates, or alters user code (comments, directives, disabled text, literals, executable meaning), produces code that does not compile, or breaks idempotency or a fix's convergence, and the run cannot repair it within its scope; the lead never ships, defers, or accepts such a defect on its own;
+3. the skeptic says an issue without the `agent-filed` label should not be changed at all, or says so for an `agent-filed` issue whose goals the lead cannot drop without putting a visible output in question;
+4. a bug does not reproduce, or the report carries no scenario concrete enough to test;
+5. the run would need a new rule — a new diagnostic is visible output;
+6. a warning can only be resolved by a suppression or a ruleset change;
+7. the narrowing after the third repair round would change an output the maintainer answered, or the run still blocks after it ([`repairs.md`](repairs.md));
+8. before the claim: an issue reference in the prompt is unclear, an existing claim exists, the prompt names more than eight issues, or its issues do not share a lane;
+9. a structural change — a new type, a shared owner, or a restructured component that an architecture finding or a special case calls for ([`findings.md`](findings.md#architecture-findings)) — would add more than about 100 production lines or a new type, or refusing a class would withhold a fix or leave a construct unformatted for code people commonly write (`sdd/policy.md`, *Code-fix coverage*). Good design is required: a structure the work needs in order to be right is built, and this escalation confirms it before it is built, it does not avoid it. What the escalation rules out is size that only a rare input class needs (`sdd/policy.md`, *Special cases do not grow the source*). The code that implements an issue's own fix, a new type among it, is not a structural change in this sense and is not escalated. This item is the one statement of the rule; other files point here. The options always include refusing the class instead: withholding the fix, leaving the construct as written, or declaring the shape unsupported, which is shown in the form of an output question (`sdd/policy.md`, *Special cases do not grow the source*);
+10. declaring a shape unsupported is an option (`sdd/policy.md`, *Special cases do not grow the source*) — whoever names it, and whether or not the run's issues are about the shape. It is asked with the next batch of output questions, not at once, and the run refuses the class locally and keeps working until then; one raised at or after the auditor is asked before publishing, before the issue manager runs. Like every batched question, the run waits at that point for the answer, and at once when writing a test needs it.
+
+The maintainer's answer to an output question is recorded where it takes effect — the change doc's `Decisions` section or the spec — and in the run's note. The answer to any other escalation is recorded in the run's note; the PR carries only the part that shapes the change.
+
+## Decisions taken
+
+Every other question the lead decides itself, on the recommendation of the role that raised it or its own, and never stops for it: whether a change doc is required and whether to accept it; spec wording and requirement scope; a test or a requirement that is wrong where nothing visible is in question; scope growth and adjacent fixes ([`findings.md`](findings.md#scope)); architecture findings and repeated classes ([`findings.md`](findings.md#architecture-findings)), escalation 10 excepted; a failure that also exists on `main`; widening the lane; merging `main` after an audit; the goals of `agent-filed` issues where nothing visible is in question; and every follow-up issue.
+
+Each decision is a row of the `Decisions taken` table in `00-lead.md`, which the run's note summarizes; the PR does not carry it:
+
+| # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
+|---|---|---|---|---|---|---|
+
+`Commit` names the commit that carries the decision out, so the maintainer can revert one row while reviewing. A row the maintainer overrules in review is carried out like a repair.

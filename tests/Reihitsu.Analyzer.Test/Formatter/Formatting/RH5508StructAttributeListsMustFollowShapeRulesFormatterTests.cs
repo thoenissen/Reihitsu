@@ -69,11 +69,8 @@ public class RH5508StructAttributeListsMustFollowShapeRulesFormatterTests : Form
                                  public union U(int, string);
                                  """;
 
-        var unionSupport = await UnionSupport.GetReferenceAsync();
-
         await VerifyFormatter(input,
                               fixedData,
-                              test => test.TestState.AdditionalReferences.Add(unionSupport),
                               Diagnostics(RH5508StructAttributeListsMustFollowShapeRulesAnalyzer.DiagnosticId, MessageFormat));
     }
 

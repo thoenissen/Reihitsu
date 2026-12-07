@@ -6,6 +6,8 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 using Reihitsu.Core;
 using Reihitsu.Formatter.Data;
+using Reihitsu.Formatter.Pipeline.Core.Enumerations;
+using Reihitsu.Formatter.Pipeline.Core.Utilities;
 using Reihitsu.Formatter.Pipeline.LineBreaks.Utilities;
 
 namespace Reihitsu.Formatter.Pipeline.LineBreaks.Rewriter;
@@ -20,14 +22,16 @@ namespace Reihitsu.Formatter.Pipeline.LineBreaks.Rewriter;
 /// break that ends a single-line comment, a <c>///</c> comment, or a directive
 /// (<see cref="SyntaxTriviaUtilities.AreSeparatedByEndOfLine"/>), and a line break inside the text of a multi-line comment
 /// separates no tokens. The clause is laid out in two steps. First the wraps that structure nothing are joined: the gap
-/// between the type parameter and the colon, and every gap inside one constraint except the gaps inside a type argument
+/// between the <c>where</c> keyword and the type parameter, the gap between the type parameter and the colon, and every
+/// gap inside one constraint except the gaps inside a type argument
 /// list, which the angle-bracket collapse (FMT-BREAK-014) and the list element interior join (FMT-BREAK-015) own and
 /// which have already run. Then the clause is judged as these joins leave it: when a line break separates its colon from
 /// its type parameter or from its first constraint, or separates two tokens of its constraints, the first constraint
 /// joins the colon's line, every comma at the start of a line joins the line of the constraint in front of it, and every
-/// later constraint is separated from the token in front of it by a line break. No join crosses a comment, a directive,
-/// or disabled text (FMT-BREAK-001); the line break in such a gap stays, and the indentation phase aligns the line it
-/// starts (FMT-INDENT-032)
+/// later constraint is separated from the token in front of it by a line break. A line break that still separates the
+/// <c>where</c> keyword from the type parameter does not wrap the clause. No join crosses a comment, a directive, or
+/// disabled text (FMT-BREAK-001); the line break in such a gap stays, and the indentation phase aligns the line it
+/// starts (FMT-INDENT-032, FMT-INDENT-034)
 /// </remarks>
 internal sealed class GenericConstraintLineBreakRewriter : CSharpSyntaxRewriter
 {
@@ -78,6 +82,7 @@ internal sealed class GenericConstraintLineBreakRewriter : CSharpSyntaxRewriter
                    InterfaceDeclarationSyntax interfaceDeclaration => (interfaceDeclaration.ConstraintClauses, clauses => interfaceDeclaration.WithConstraintClauses(clauses)),
                    RecordDeclarationSyntax recordDeclaration => (recordDeclaration.ConstraintClauses, clauses => recordDeclaration.WithConstraintClauses(clauses)),
                    UnionDeclarationSyntax unionDeclaration => (unionDeclaration.ConstraintClauses, clauses => unionDeclaration.WithConstraintClauses(clauses)),
+                   ExtensionBlockDeclarationSyntax extensionBlock => (extensionBlock.ConstraintClauses, clauses => extensionBlock.WithConstraintClauses(clauses)),
                    MethodDeclarationSyntax methodDeclaration => (methodDeclaration.ConstraintClauses, clauses => methodDeclaration.WithConstraintClauses(clauses)),
                    DelegateDeclarationSyntax delegateDeclaration => (delegateDeclaration.ConstraintClauses, clauses => delegateDeclaration.WithConstraintClauses(clauses)),
                    LocalFunctionStatementSyntax localFunction => (localFunction.ConstraintClauses, clauses => localFunction.WithConstraintClauses(clauses)),
@@ -109,8 +114,11 @@ internal sealed class GenericConstraintLineBreakRewriter : CSharpSyntaxRewriter
     }
 
     /// <summary>
-    /// Joins the wraps of a clause that structure nothing (FMT-BREAK-037): the colon onto the line of the type parameter,
-    /// and every line break inside one constraint outside its type argument lists. A gap that no line break separates is
+    /// Joins the wraps of a clause that structure nothing (FMT-BREAK-037): the type parameter onto the line of the
+    /// <c>where</c> keyword, together with the blank lines in that gap, the colon onto the line of the type parameter,
+    /// and every line break inside one constraint outside its type argument lists and outside the gaps next to the <c>.</c>
+    /// or <c>::</c> of a name, which <see cref="ContinuationJoinRewriter"/> joins wherever the name stands (FMT-BREAK-052). A
+    /// gap that no line break separates is
     /// left as it is, also where a multi-line comment puts its tokens on different lines of the text, and a gap that
     /// holds a comment, a directive, or disabled text is not joined. The joins go through the shared batch join
     /// (<see cref="LineBreakTriviaUtilities.JoinGaps"/>)
@@ -121,6 +129,7 @@ internal sealed class GenericConstraintLineBreakRewriter : CSharpSyntaxRewriter
     {
         var gaps = new List<(SyntaxToken PreviousToken, SyntaxToken Token)>
                    {
+                       (clause.WhereKeyword, clause.Name.GetFirstToken()),
                        (clause.Name.GetLastToken(), clause.ColonToken)
                    };
 
@@ -137,7 +146,8 @@ internal sealed class GenericConstraintLineBreakRewriter : CSharpSyntaxRewriter
 
                 var previousToken = SyntaxTokenNavigationUtilities.GetPreviousToken(token);
 
-                if (IsInsideTypeArgumentList(constraint, previousToken, token) == false)
+                if (IsInsideTypeArgumentList(constraint, previousToken, token) == false
+                    && JoinedGapUtilities.GetGap(previousToken, token) != JoinedGap.NameSeparator)
                 {
                     gaps.Add((previousToken, token));
                 }
@@ -152,7 +162,8 @@ internal sealed class GenericConstraintLineBreakRewriter : CSharpSyntaxRewriter
     /// <summary>
     /// Determines whether a clause is wrapped (FMT-BREAK-037): a line break separates its colon from its type parameter
     /// or from its first constraint, or separates two tokens of its constraints, from the first token of the first
-    /// constraint to the last token of the last one. A line break inside the text of a multi-line comment separates no
+    /// constraint to the last token of the last one. A line break between the <c>where</c> keyword and the type parameter
+    /// does not wrap the clause. A line break inside the text of a multi-line comment separates no
     /// tokens (<see cref="SyntaxTriviaUtilities.AreSeparatedByEndOfLine"/>). After the joins of
     /// <see cref="JoinUnstructuredWraps"/>, a line break still separates the colon from the type parameter only where a
     /// comment, a directive, or disabled text keeps it

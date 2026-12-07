@@ -1,4 +1,6 @@
-﻿using Microsoft.VisualStudio.TestTools.UnitTesting;
+﻿using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using Reihitsu.Formatter.Test.Helpers;
 
@@ -353,7 +355,8 @@ public class StrandedDocumentationLineStartTests : FormatterTestsBase
                                     {
                                         return a switch
                                                {
-                                                   1 => 2, _ => 3 /// x
+                                                   1 => 2,
+                                                   _ => 3 /// x
                                                };
                                     }
                                 }
@@ -364,32 +367,27 @@ public class StrandedDocumentationLineStartTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that an over-indented terminator of a return statement on the line behind a documentation comment
-    /// written behind the expression takes the column of its statement
+    /// Verifies that an over-indented terminator of an expression-bodied property on the line behind a documentation comment
+    /// written behind the expression takes the continuation column of its member; a comment in front of a statement's
+    /// terminator makes the input unsupported
     /// </summary>
     [TestMethod]
     [Requirement("FMT-INDENT-002")]
-    public void ReturnTerminatorBehindStrayDocumentationCommentTakesStatementColumn()
+    public void MemberTerminatorBehindStrayDocumentationCommentTakesContinuationColumn()
     {
         // Arrange
         const string input = """
                              class C
                              {
-                                 int M()
-                                 {
-                                     return 1 /// x
-                                             ;
-                                 }
+                                 int M => 1 /// x
+                                         ;
                              }
                              """;
         const string expected = """
                                 class C
                                 {
-                                    int M()
-                                    {
-                                        return 1 /// x
-                                            ;
-                                    }
+                                    int M => 1 /// x
+                                        ;
                                 }
                                 """;
 
@@ -646,12 +644,12 @@ public class StrandedDocumentationLineStartTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a wrapped lambda arrow on the line behind a documentation comment written behind the parameter gets
-    /// the column it gets behind a single-line comment
+    /// Verifies that a lambda arrow on the line behind a documentation comment written behind the parameter is refused as
+    /// unsupported in every documentation mode, because the comment stands in front of the lambda's arrow
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-INDENT-034")]
-    public void WrappedLambdaArrowBehindStrayDocumentationCommentIsPlacedAsBehindSingleLineComment()
+    [Requirement("FMT-UNSUP-017")]
+    public void WrappedLambdaArrowBehindStrayDocumentationCommentIsUnsupported()
     {
         // Arrange
         const string input = """
@@ -664,19 +662,12 @@ public class StrandedDocumentationLineStartTests : FormatterTestsBase
                                  }
                              }
                              """;
-        const string expected = """
-                                class C
-                                {
-                                    void M()
-                                    {
-                                        System.Func<int, int> f = x /// x
-                                            => x;
-                                    }
-                                }
-                                """;
 
         // Act & Assert
-        AssertRuleResult(input, expected);
+        foreach (var mode in new[] { DocumentationMode.None, DocumentationMode.Parse, DocumentationMode.Diagnose })
+        {
+            AssertUnsupportedFor(LambdaParameterListCommentReason, input, "/// x", parseOptions: CSharpParseOptions.Default.WithDocumentationMode(mode));
+        }
     }
 
     /// <summary>
@@ -1004,36 +995,30 @@ public class StrandedDocumentationLineStartTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a terminator separated from a documentation comment written behind code by a conditional directive
-    /// takes the column of its statement
+    /// Verifies that a member terminator separated from a documentation comment written behind code by a conditional
+    /// directive takes the continuation column of its member
     /// </summary>
     [TestMethod]
     [Requirement("FMT-INDENT-002")]
-    public void TerminatorBehindStrayDocumentationCommentAndDirectiveTakesStatementColumn()
+    public void MemberTerminatorBehindStrayDocumentationCommentAndDirectiveTakesContinuationColumn()
     {
         // Arrange
         const string input = """
                              class C
                              {
-                                 int M()
-                                 {
-                                     return 1 /// x
+                                 int M => 1 /// x
                              #if DEBUG
                              #endif
-                                         ;
-                                 }
+                                     ;
                              }
                              """;
         const string expected = """
                                 class C
                                 {
-                                    int M()
-                                    {
-                                        return 1 /// x
+                                    int M => 1 /// x
                                 #if DEBUG
                                 #endif
-                                            ;
-                                    }
+                                        ;
                                 }
                                 """;
 
@@ -1042,38 +1027,32 @@ public class StrandedDocumentationLineStartTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a terminator separated from a documentation comment written behind code by disabled text takes the
-    /// column of its statement
+    /// Verifies that a member terminator separated from a documentation comment written behind code by disabled text takes
+    /// the continuation column of its member
     /// </summary>
     [TestMethod]
     [Requirement("FMT-INDENT-002")]
-    public void TerminatorBehindStrayDocumentationCommentAndDisabledTextTakesStatementColumn()
+    public void MemberTerminatorBehindStrayDocumentationCommentAndDisabledTextTakesContinuationColumn()
     {
         // Arrange
         const string input = """
                              class C
                              {
-                                 int M()
-                                 {
-                                     return 1 /// x
+                                 int M => 1 /// x
                              #if NEVER
-                                     + 2
+                                 + 2
                              #endif
-                                         ;
-                                 }
+                                     ;
                              }
                              """;
         const string expected = """
                                 class C
                                 {
-                                    int M()
-                                    {
-                                        return 1 /// x
+                                    int M => 1 /// x
                                 #if NEVER
-                                        + 2
+                                    + 2
                                 #endif
-                                            ;
-                                    }
+                                        ;
                                 }
                                 """;
 
@@ -1082,34 +1061,28 @@ public class StrandedDocumentationLineStartTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that an own-line comment and a terminator behind a documentation comment written behind code both take
-    /// the column of their statement
+    /// Verifies that an own-line comment and a member terminator behind a documentation comment written behind code both
+    /// take the continuation column of their member
     /// </summary>
     [TestMethod]
     [Requirement("FMT-INDENT-002")]
-    public void OwnLineCommentAndTerminatorBehindStrayDocumentationCommentTakeStatementColumn()
+    public void OwnLineCommentAndMemberTerminatorBehindStrayDocumentationCommentTakeContinuationColumn()
     {
         // Arrange
         const string input = """
                              class C
                              {
-                                 int M()
-                                 {
-                                     return 1 /// x
+                                 int M => 1 /// x
                                  // own
-                                             ;
-                                 }
+                                         ;
                              }
                              """;
         const string expected = """
                                 class C
                                 {
-                                    int M()
-                                    {
-                                        return 1 /// x
-                                            // own
-                                            ;
-                                    }
+                                    int M => 1 /// x
+                                        // own
+                                        ;
                                 }
                                 """;
 

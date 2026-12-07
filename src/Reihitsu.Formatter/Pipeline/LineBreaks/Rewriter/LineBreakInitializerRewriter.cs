@@ -11,9 +11,9 @@ using Reihitsu.Formatter.Pipeline.LineBreaks.Utilities;
 namespace Reihitsu.Formatter.Pipeline.LineBreaks.Rewriter;
 
 /// <summary>
-/// Applies line-break rules for initializer and object creation expressions, collection expressions, and list, property,
-/// positional, and parenthesized patterns, including the move of a comma that starts a line behind the element in front of it
-/// (FMT-BREAK-038) and the join of a positional pattern clause onto the line of its type (FMT-BREAK-043)
+/// Applies line-break rules for initializer and object creation expressions, collection expressions, the arms of a switch
+/// expression, and list, property, positional, and parenthesized patterns, including the move of a comma that starts a line
+/// behind the element in front of it (FMT-BREAK-038) and the join of a positional pattern clause onto the line of its type (FMT-BREAK-043)
 /// </summary>
 internal sealed class LineBreakInitializerRewriter : CSharpSyntaxRewriter
 {
@@ -66,9 +66,10 @@ internal sealed class LineBreakInitializerRewriter : CSharpSyntaxRewriter
     #region Methods
 
     /// <summary>
-    /// Determines whether an initializer is a collection initializer on the right of an assignment, whose opening brace
-    /// stays on the assignment's line. The formatting root has no parent, so for the root the facts the entry point
-    /// captured from the document answer instead
+    /// Determines whether an initializer is a collection initializer on the right of an assignment. The formatting root
+    /// has no parent, so for the root the facts the entry point captured from the document answer instead. This is the
+    /// check the entry point captures the root fact with; the layout of an initializer inside the tree is decided by
+    /// <see cref="IsAssignedInitializer"/>, which holds for every kind of initializer on the right of an assignment
     /// </summary>
     /// <param name="node">The initializer, as it entered the rewriter</param>
     /// <param name="rootConstruct">The facts about the construct the formatting root stands in</param>
@@ -81,40 +82,19 @@ internal sealed class LineBreakInitializerRewriter : CSharpSyntaxRewriter
     }
 
     /// <summary>
-    /// Removes trailing whitespace from the token immediately before a brace or bracket when the line of that token
-    /// ends directly behind it, before any comment in the brace or bracket's leading trivia
+    /// Determines whether an initializer stands on the right of an assignment, so that its opening brace stays on the
+    /// assignment's line, where the assignment's line-break rules put it (FMT-BREAK-016). Inside the tree this holds for
+    /// every kind of initializer, whatever it holds — elements, members, entries through an index, or nothing. The
+    /// formatting root has no parent, so for the root only the root fact the entry point captured answers, and that fact
+    /// recognizes only a collection initializer (<see cref="IsAssignedCollectionInitializer"/>)
     /// </summary>
-    /// <typeparam name="TNode">The owning syntax node type</typeparam>
-    /// <param name="node">The node that owns the token before <paramref name="token"/></param>
-    /// <param name="token">The brace or bracket token to clean up before, or <see langword="default"/> to skip</param>
-    /// <returns>The node with trailing whitespace cleaned up</returns>
-    private static TNode CleanupTrailingWhitespaceBeforeToken<TNode>(TNode node,
-                                                                     SyntaxToken token)
-        where TNode : SyntaxNode
+    /// <param name="node">The initializer, as it entered the rewriter</param>
+    /// <param name="rootConstruct">The facts about the construct the formatting root stands in</param>
+    /// <returns><see langword="true"/> if the initializer is the right operand of an assignment</returns>
+    private static bool IsAssignedInitializer(InitializerExpressionSyntax node, RootConstruct rootConstruct)
     {
-        // Only a line break in front of any other leading content ends the previous token's line. Behind a comment
-        // in the leading trivia, the whitespace in front of that comment separates it from the previous token
-        var firstContent = token.LeadingTrivia.FirstOrDefault(static trivia => trivia.IsKind(SyntaxKind.WhitespaceTrivia) == false);
-
-        if (firstContent.IsKind(SyntaxKind.EndOfLineTrivia) == false)
-        {
-            return node;
-        }
-
-        var previousToken = SyntaxTokenNavigationUtilities.GetPreviousToken(token);
-
-        if (previousToken == default
-            || previousToken.IsKind(SyntaxKind.None)
-            || LineBreakTriviaUtilities.HasTrailingEndOfLine(previousToken)
-            || previousToken.TrailingTrivia.Any(SyntaxKind.WhitespaceTrivia) == false)
-        {
-            return node;
-        }
-
-        var newTrailing = LineBreakTriviaUtilities.RemoveTrailingWhitespace(previousToken.TrailingTrivia);
-        var newPreviousToken = previousToken.WithTrailingTrivia(newTrailing);
-
-        return node.ReplaceToken(previousToken, newPreviousToken);
+        return node.Parent is AssignmentExpressionSyntax
+               || IsAssignedCollectionInitializer(node, rootConstruct);
     }
 
     /// <summary>
@@ -143,6 +123,67 @@ internal sealed class LineBreakInitializerRewriter : CSharpSyntaxRewriter
         }
 
         return node;
+    }
+
+    /// <summary>
+    /// Lays out the delimiters of a construct that spans several lines (FMT-BREAK-022): its first content starts the line
+    /// after the opening delimiter, and its closing delimiter starts a line of its own. The caller has checked that the
+    /// delimiters do not stand on one line. This is the one implementation of those two steps, for every delimited list
+    /// (<see cref="LayOutDelimitedList{TNode, TElement}"/>) and for the parenthesized pattern
+    /// </summary>
+    /// <typeparam name="TNode">The construct's syntax node type</typeparam>
+    /// <param name="node">The construct</param>
+    /// <param name="getOpenToken">Selects the opening delimiter from the current node</param>
+    /// <param name="getCloseToken">Selects the closing delimiter from the current node</param>
+    /// <param name="withCloseToken">Replaces the closing delimiter on the node</param>
+    /// <returns>The construct with its delimiters laid out</returns>
+    private TNode LayOutDelimiters<TNode>(TNode node,
+                                          Func<TNode, SyntaxToken> getOpenToken,
+                                          Func<TNode, SyntaxToken> getCloseToken,
+                                          Func<TNode, SyntaxToken, TNode> withCloseToken)
+        where TNode : SyntaxNode
+    {
+        node = _bracePlacer.EnsureFirstContentOnNewLine(node, getOpenToken(node));
+
+        return _gapNormalizer.NormalizeGapBeforeOwnedToken(node, getCloseToken(node), withCloseToken);
+    }
+
+    /// <summary>
+    /// Lays out a delimited list (FMT-BREAK-022): a comma that starts a line moves behind the element in front of it
+    /// (FMT-BREAK-038), and a list that spans several lines gets every element on its own line, the first one on the line
+    /// after the opening delimiter, and the closing delimiter on its own line. A list whose delimiters stand on one line keeps
+    /// its layout. This is the one implementation of that layout for collection expressions, list patterns, positional and
+    /// property pattern clauses, and complex element initializers
+    /// </summary>
+    /// <typeparam name="TNode">The delimited list's syntax node type</typeparam>
+    /// <typeparam name="TElement">The element type</typeparam>
+    /// <param name="node">The delimited list</param>
+    /// <param name="selectElements">Selects the element list from the current node</param>
+    /// <param name="getOpenToken">Selects the opening delimiter from the current node</param>
+    /// <param name="getCloseToken">Selects the closing delimiter from the current node</param>
+    /// <param name="withCloseToken">Replaces the closing delimiter on the node</param>
+    /// <returns>The laid-out list</returns>
+    private TNode LayOutDelimitedList<TNode, TElement>(TNode node,
+                                                       Func<TNode, SeparatedSyntaxList<TElement>> selectElements,
+                                                       Func<TNode, SyntaxToken> getOpenToken,
+                                                       Func<TNode, SyntaxToken> getCloseToken,
+                                                       Func<TNode, SyntaxToken, TNode> withCloseToken)
+        where TNode : SyntaxNode
+        where TElement : SyntaxNode
+    {
+        node = LineBreakTriviaUtilities.CollapseSeparatorsToPreviousElementLine(node, selectElements, _context.EndOfLine);
+
+        if (LineBreakTriviaUtilities.SpansMultipleLines(getOpenToken(node), getCloseToken(node)) == false)
+        {
+            return node;
+        }
+
+        if (selectElements(node).Count > 1)
+        {
+            node = EnsureElementsOnSeparateLines(node, selectElements);
+        }
+
+        return LayOutDelimiters(node, getOpenToken, getCloseToken, withCloseToken);
     }
 
     /// <summary>
@@ -185,24 +226,11 @@ internal sealed class LineBreakInitializerRewriter : CSharpSyntaxRewriter
             node = LineBreakTriviaUtilities.CollapseTokenToSameLine(node, node.PositionalPatternClause.OpenParenToken);
         }
 
-        var positionalClause = LineBreakTriviaUtilities.CollapseSeparatorsToPreviousElementLine(node.PositionalPatternClause, static clause => clause.Subpatterns, _context.EndOfLine);
-
-        node = node.WithPositionalPatternClause(positionalClause);
-
-        if (LineBreakTriviaUtilities.SpansMultipleLines(positionalClause.OpenParenToken, positionalClause.CloseParenToken) == false)
-        {
-            return node;
-        }
-
-        if (positionalClause.Subpatterns.Count > 1)
-        {
-            node = node.WithPositionalPatternClause(EnsureElementsOnSeparateLines(positionalClause, static clause => clause.Subpatterns));
-        }
-
-        node = _bracePlacer.EnsureFirstContentOnNewLine(node, node.PositionalPatternClause.OpenParenToken);
-        node = _gapNormalizer.NormalizeGapBeforeOwnedToken(node, node.PositionalPatternClause.CloseParenToken, static (owner, token) => owner.WithPositionalPatternClause(owner.PositionalPatternClause.WithCloseParenToken(token)));
-
-        return CleanupTrailingWhitespaceBeforeToken(node, node.PositionalPatternClause.CloseParenToken);
+        return node.WithPositionalPatternClause(LayOutDelimitedList(node.PositionalPatternClause,
+                                                                    static clause => clause.Subpatterns,
+                                                                    static clause => clause.OpenParenToken,
+                                                                    static clause => clause.CloseParenToken,
+                                                                    static (clause, token) => clause.WithCloseParenToken(token)));
     }
 
     #endregion // Methods
@@ -210,17 +238,35 @@ internal sealed class LineBreakInitializerRewriter : CSharpSyntaxRewriter
     #region CSharpSyntaxVisitor
 
     /// <inheritdoc/>
+    /// <remarks>
+    /// The opening brace of an initializer on the right of an assignment stays where the assignment's line-break rules put
+    /// it, on the line of the <c>=</c> (FMT-BREAK-016); every other initializer that is not an array initializer or a complex
+    /// element initializer gets its opening brace on a line of its own (FMT-BREAK-021). Either way its elements start lines of
+    /// their own, and its closing brace is placed by the same step as every other initializer's, the gap normalizer, which puts
+    /// the line break in front of the brace and so keeps a comment that trailed the previous token on that token's line
+    /// (FMT-BREAK-001, FMT-BREAK-021). A complex element initializer is a delimited list (FMT-BREAK-022); the line of its
+    /// opening brace is decided by the enclosing collection initializer, which puts every element on a line of its own
+    /// </remarks>
     public override SyntaxNode VisitInitializerExpression(InitializerExpressionSyntax node)
     {
         _cancellationToken.ThrowIfCancellationRequested();
 
-        var isAssignedCollectionInitializer = IsAssignedCollectionInitializer(node, _context.RootConstruct);
+        var isAssignedInitializer = IsAssignedInitializer(node, _context.RootConstruct);
 
         node = (InitializerExpressionSyntax)base.VisitInitializerExpression(node);
 
         if (node == null)
         {
             return null;
+        }
+
+        if (node.IsKind(SyntaxKind.ComplexElementInitializerExpression))
+        {
+            return LayOutDelimitedList(node,
+                                       static initializer => initializer.Expressions,
+                                       static initializer => initializer.OpenBraceToken,
+                                       static initializer => initializer.CloseBraceToken,
+                                       static (initializer, token) => initializer.WithCloseBraceToken(token));
         }
 
         node = LineBreakTriviaUtilities.CollapseSeparatorsToPreviousElementLine(node, static initializer => initializer.Expressions, _context.EndOfLine);
@@ -230,51 +276,20 @@ internal sealed class LineBreakInitializerRewriter : CSharpSyntaxRewriter
             return node;
         }
 
-        if (node.IsKind(SyntaxKind.ComplexElementInitializerExpression))
-        {
-            if (LineBreakTriviaUtilities.SpansMultipleLines(node.OpenBraceToken, node.CloseBraceToken) == false)
-            {
-                return node;
-            }
-
-            if (node.Expressions.Count > 1)
-            {
-                node = EnsureElementsOnSeparateLines(node, static initializer => initializer.Expressions);
-            }
-
-            node = _bracePlacer.EnsureBraceOnOwnLine(node, owner => owner.OpenBraceToken, (owner, token) => owner.WithOpenBraceToken(token), owner => owner.CloseBraceToken, (owner, token) => owner.WithCloseBraceToken(token));
-            node = _bracePlacer.EnsureFirstContentOnNewLine(node, node.OpenBraceToken);
-
-            return CleanupTrailingWhitespaceBeforeToken(node, node.CloseBraceToken);
-        }
-
         if (node.Expressions.Count > 1)
         {
             node = EnsureElementsOnSeparateLines(node, static initializer => initializer.Expressions);
         }
 
-        if (isAssignedCollectionInitializer)
+        if (isAssignedInitializer == false)
         {
-            // A comment or directive in front of the brace keeps its own line, and the blank lines around it are the
-            // blank-line phase's (FMT-BREAK-030), so the brace's leading trivia is then left as it is
-            if (SyntaxTriviaUtilities.ContainsUnjoinableTrivia(node.OpenBraceToken.LeadingTrivia) == false)
-            {
-                node = node.WithOpenBraceToken(LineBreakTriviaUtilities.RemoveLeadingEndOfLineAndWhitespace(node.OpenBraceToken));
-            }
-
-            if (node.CloseBraceToken.IsMissing == false && LineBreakTriviaUtilities.HasLeadingEndOfLine(node.CloseBraceToken) == false)
-            {
-                node = node.WithCloseBraceToken(LineBreakTriviaUtilities.PrependEndOfLine(node.CloseBraceToken, _context.EndOfLine));
-            }
-        }
-        else
-        {
-            node = _bracePlacer.EnsureBraceOnOwnLine(node, owner => owner.OpenBraceToken, (owner, token) => owner.WithOpenBraceToken(token), owner => owner.CloseBraceToken, (owner, token) => owner.WithCloseBraceToken(token));
+            node = _gapNormalizer.NormalizeGapBeforeOwnedToken(node, node.OpenBraceToken, static (owner, token) => owner.WithOpenBraceToken(token));
         }
 
+        node = _gapNormalizer.NormalizeGapBeforeOwnedToken(node, node.CloseBraceToken, static (owner, token) => owner.WithCloseBraceToken(token));
         node = _bracePlacer.EnsureFirstContentOnNewLine(node, node.OpenBraceToken);
 
-        return CleanupTrailingWhitespaceBeforeToken(node, node.CloseBraceToken);
+        return node;
     }
 
     /// <inheritdoc/>
@@ -291,11 +306,11 @@ internal sealed class LineBreakInitializerRewriter : CSharpSyntaxRewriter
 
         if (node.Initializer != null)
         {
-            node = _gapNormalizer.NormalizeGapBeforeOwnedTokenPreservingPreviousTrivia(node, node.Initializer.OpenBraceToken, static (owner, token) => owner.WithInitializer(owner.Initializer.WithOpenBraceToken(token)));
+            node = _gapNormalizer.NormalizeGapBeforeOwnedToken(node, node.Initializer.OpenBraceToken, static (owner, token) => owner.WithInitializer(owner.Initializer.WithOpenBraceToken(token)));
             node = _bracePlacer.EnsureFirstContentOnNewLine(node, node.Initializer.OpenBraceToken);
         }
 
-        return CleanupTrailingWhitespaceBeforeToken(node, node.Initializer != null ? node.Initializer.OpenBraceToken : default);
+        return node;
     }
 
     /// <inheritdoc/>
@@ -312,11 +327,11 @@ internal sealed class LineBreakInitializerRewriter : CSharpSyntaxRewriter
 
         if (node.Initializer != null)
         {
-            node = _gapNormalizer.NormalizeGapBeforeOwnedTokenPreservingPreviousTrivia(node, node.Initializer.OpenBraceToken, static (owner, token) => owner.WithInitializer(owner.Initializer.WithOpenBraceToken(token)));
+            node = _gapNormalizer.NormalizeGapBeforeOwnedToken(node, node.Initializer.OpenBraceToken, static (owner, token) => owner.WithInitializer(owner.Initializer.WithOpenBraceToken(token)));
             node = _bracePlacer.EnsureFirstContentOnNewLine(node, node.Initializer.OpenBraceToken);
         }
 
-        return CleanupTrailingWhitespaceBeforeToken(node, node.Initializer != null ? node.Initializer.OpenBraceToken : default);
+        return node;
     }
 
     /// <inheritdoc/>
@@ -335,10 +350,10 @@ internal sealed class LineBreakInitializerRewriter : CSharpSyntaxRewriter
             return null;
         }
 
-        node = _gapNormalizer.NormalizeGapBeforeOwnedTokenPreservingPreviousTrivia(node, node.Initializer.OpenBraceToken, static (owner, token) => owner.WithInitializer(owner.Initializer.WithOpenBraceToken(token)));
+        node = _gapNormalizer.NormalizeGapBeforeOwnedToken(node, node.Initializer.OpenBraceToken, static (owner, token) => owner.WithInitializer(owner.Initializer.WithOpenBraceToken(token)));
         node = _bracePlacer.EnsureFirstContentOnNewLine(node, node.Initializer.OpenBraceToken);
 
-        return CleanupTrailingWhitespaceBeforeToken(node, node.Initializer.OpenBraceToken);
+        return node;
     }
 
     /// <inheritdoc/>
@@ -360,7 +375,7 @@ internal sealed class LineBreakInitializerRewriter : CSharpSyntaxRewriter
             node = EnsureElementsOnSeparateLines(node, static creation => creation.Initializers);
         }
 
-        node = _gapNormalizer.NormalizeGapBeforeOwnedTokenPreservingPreviousTrivia(node, node.OpenBraceToken, (owner, token) => owner.WithOpenBraceToken(token));
+        node = _gapNormalizer.NormalizeGapBeforeOwnedToken(node, node.OpenBraceToken, (owner, token) => owner.WithOpenBraceToken(token));
         node = _bracePlacer.EnsureFirstContentOnNewLine(node, node.OpenBraceToken);
         node = _gapNormalizer.NormalizeGapBeforeToken(node, node.CloseBraceToken);
 
@@ -379,24 +394,40 @@ internal sealed class LineBreakInitializerRewriter : CSharpSyntaxRewriter
             return null;
         }
 
-        node = LineBreakTriviaUtilities.CollapseSeparatorsToPreviousElementLine(node, static collection => collection.Elements, _context.EndOfLine);
+        return LayOutDelimitedList(node,
+                                   static collection => collection.Elements,
+                                   static collection => collection.OpenBracketToken,
+                                   static collection => collection.CloseBracketToken,
+                                   static (collection, token) => collection.WithCloseBracketToken(token));
+    }
 
-        var isMultiLineCollection = LineBreakTriviaUtilities.SpansMultipleLines(node.OpenBracketToken, node.CloseBracketToken);
+    /// <inheritdoc/>
+    /// <remarks>
+    /// A comma that starts a line between two arms, or behind the last arm, moves behind the arm in front of it
+    /// (FMT-BREAK-038), and every arm then starts its own line (FMT-BREAK-060): the line break goes in front of the arm's
+    /// first content, so the comma and a comment that trails it stay on the line on which the arm in front ends. An arm
+    /// that already starts its own line keeps it. The braces of the switch expression are placed by
+    /// <see cref="LineBreakBlockRewriter"/> (FMT-BREAK-008)
+    /// </remarks>
+    public override SyntaxNode VisitSwitchExpression(SwitchExpressionSyntax node)
+    {
+        _cancellationToken.ThrowIfCancellationRequested();
 
-        if (isMultiLineCollection == false)
+        node = (SwitchExpressionSyntax)base.VisitSwitchExpression(node);
+
+        if (node == null)
         {
-            return node;
+            return null;
         }
 
-        if (node.Elements.Count > 1)
+        node = LineBreakTriviaUtilities.CollapseSeparatorsToPreviousElementLine(node, static switchExpression => switchExpression.Arms, _context.EndOfLine);
+
+        for (var armIndex = 1; armIndex < node.Arms.Count; armIndex++)
         {
-            node = EnsureElementsOnSeparateLines(node, static collection => collection.Elements);
+            node = _gapNormalizer.EnsureTokenStartsLine(node, node.Arms[armIndex].GetFirstToken());
         }
 
-        node = _bracePlacer.EnsureFirstContentOnNewLine(node, node.OpenBracketToken);
-        node = _gapNormalizer.NormalizeGapBeforeOwnedToken(node, node.CloseBracketToken, (owner, token) => owner.WithCloseBracketToken(token));
-
-        return CleanupTrailingWhitespaceBeforeToken(node, node.CloseBracketToken);
+        return node;
     }
 
     /// <inheritdoc/>
@@ -411,24 +442,11 @@ internal sealed class LineBreakInitializerRewriter : CSharpSyntaxRewriter
             return null;
         }
 
-        node = LineBreakTriviaUtilities.CollapseSeparatorsToPreviousElementLine(node, static pattern => pattern.Patterns, _context.EndOfLine);
-
-        var isMultiLinePattern = LineBreakTriviaUtilities.SpansMultipleLines(node.OpenBracketToken, node.CloseBracketToken);
-
-        if (isMultiLinePattern == false)
-        {
-            return node;
-        }
-
-        if (node.Patterns.Count > 1)
-        {
-            node = EnsureElementsOnSeparateLines(node, static pattern => pattern.Patterns);
-        }
-
-        node = _bracePlacer.EnsureFirstContentOnNewLine(node, node.OpenBracketToken);
-        node = _gapNormalizer.NormalizeGapBeforeOwnedToken(node, node.CloseBracketToken, (owner, token) => owner.WithCloseBracketToken(token));
-
-        return CleanupTrailingWhitespaceBeforeToken(node, node.CloseBracketToken);
+        return LayOutDelimitedList(node,
+                                   static pattern => pattern.Patterns,
+                                   static pattern => pattern.OpenBracketToken,
+                                   static pattern => pattern.CloseBracketToken,
+                                   static (pattern, token) => pattern.WithCloseBracketToken(token));
     }
 
     /// <inheritdoc/>
@@ -452,43 +470,36 @@ internal sealed class LineBreakInitializerRewriter : CSharpSyntaxRewriter
             node = LayOutPositionalClause(node);
         }
 
-        var propertyClause = node.PropertyPatternClause;
-
-        if (propertyClause == null)
+        if (node.PropertyPatternClause == null)
         {
             return node;
         }
 
-        propertyClause = LineBreakTriviaUtilities.CollapseSeparatorsToPreviousElementLine(propertyClause, static clause => clause.Subpatterns, _context.EndOfLine);
-        node = node.WithPropertyPatternClause(propertyClause);
+        node = node.WithPropertyPatternClause(LayOutDelimitedList(node.PropertyPatternClause,
+                                                                  static clause => clause.Subpatterns,
+                                                                  static clause => clause.OpenBraceToken,
+                                                                  static clause => clause.CloseBraceToken,
+                                                                  static (clause, token) => clause.WithCloseBraceToken(token)));
 
-        if (LineBreakTriviaUtilities.SpansMultipleLines(propertyClause.OpenBraceToken, propertyClause.CloseBraceToken) == false)
-        {
-            return node;
-        }
-
-        if (propertyClause.Subpatterns.Count > 1)
-        {
-            var updatedClause = EnsureElementsOnSeparateLines(propertyClause, static clause => clause.Subpatterns);
-
-            node = node.WithPropertyPatternClause(updatedClause);
-        }
-
-        if (keepOpenBraceInline == false)
+        // The token in front of the opening brace lies outside the clause, so the brace is placed on the pattern; the
+        // layout of the clause adds line breaks only, so a clause that spans several lines still does
+        if (keepOpenBraceInline == false
+            && LineBreakTriviaUtilities.SpansMultipleLines(node.PropertyPatternClause.OpenBraceToken, node.PropertyPatternClause.CloseBraceToken))
         {
             node = EnsureOpenBraceOnOwnLine(node);
         }
 
-        node = _bracePlacer.EnsureFirstContentOnNewLine(node, node.PropertyPatternClause.OpenBraceToken);
-        node = _gapNormalizer.NormalizeGapBeforeOwnedToken(node, node.PropertyPatternClause.CloseBraceToken, static (owner, token) => owner.WithPropertyPatternClause(owner.PropertyPatternClause.WithCloseBraceToken(token)));
-
-        return CleanupTrailingWhitespaceBeforeToken(node, node.PropertyPatternClause.CloseBraceToken);
+        return node;
     }
 
     /// <inheritdoc/>
     public override SyntaxNode VisitParenthesizedPattern(ParenthesizedPatternSyntax node)
     {
         _cancellationToken.ThrowIfCancellationRequested();
+
+        // A pattern a case label introduces keeps its open parenthesis on the line it is written on (FMT-BREAK-022). This is
+        // determined before the rewrite because the parent is unreachable once the node is rebuilt
+        var keepOpenParenInline = PatternLineStartUtilities.IsIntroducedByCaseLabel(node, _context.RootConstruct);
 
         node = (ParenthesizedPatternSyntax)base.VisitParenthesizedPattern(node);
 
@@ -502,15 +513,16 @@ internal sealed class LineBreakInitializerRewriter : CSharpSyntaxRewriter
             return node;
         }
 
-        if (LineBreakTriviaUtilities.HasLeadingEndOfLine(node.OpenParenToken) == false)
+        if (keepOpenParenInline == false
+            && LineBreakTriviaUtilities.HasLeadingEndOfLine(node.OpenParenToken) == false)
         {
             node = LineBreakTriviaUtilities.MoveTokenToNewLine(node, node.OpenParenToken, _context.EndOfLine);
         }
 
-        node = _bracePlacer.EnsureFirstContentOnNewLine(node, node.OpenParenToken);
-        node = _gapNormalizer.NormalizeGapBeforeOwnedToken(node, node.CloseParenToken, static (owner, token) => owner.WithCloseParenToken(token));
-
-        return CleanupTrailingWhitespaceBeforeToken(node, node.CloseParenToken);
+        return LayOutDelimiters(node,
+                                static pattern => pattern.OpenParenToken,
+                                static pattern => pattern.CloseParenToken,
+                                static (pattern, token) => pattern.WithCloseParenToken(token));
     }
 
     #endregion // CSharpSyntaxVisitor

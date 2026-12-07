@@ -43,9 +43,9 @@ A bug is **critical** when it does at least one of these:
 - crashes the analyzer (`AD0001`) or the CLI, or turns the formatter non-idempotent on ordinary code;
 - reports false positives on common, correct code that the user can only silence by suppression.
 
-Everything else is a **minor bug**, for example a missing report, a fix that is withheld or makes no progress, or a layout outcome that differs from the spec without damaging code. A diagnostic without a code fix is not a defect by itself (see `Code-fix coverage` in `AGENTS.md`).
+Everything else is a **minor bug**, for example a missing report, a fix that is withheld or makes no progress, or a layout outcome that differs from the spec without damaging code. A diagnostic without a code fix is not a defect by itself (see `Code-fix coverage` in `sdd/policy.md`).
 
-Treat the report as a hypothesis, as `Issue intake` in `AGENTS.md` requires. Assess severity from the reported behavior and say when you triaged without reproducing it. When the report is wrong or overstated, say so in the table rather than inflating or deflating the group.
+Treat the report as a hypothesis, as `Issue intake` in `sdd/policy.md` requires. Assess severity from the reported behavior and say when you triaged without reproducing it. When the report is wrong or overstated, say so in the table rather than inflating or deflating the group.
 
 Also determine the **labels** to add: one of `bug`, `enhancement`, `maintenance` that matches the group, plus `analyzer`, `formatter`, `cli`, or `documentation` where the issue touches that surface. Never remove a label the issue already has. `agent-filed` in particular stays: it says the issue's text is not reviewed by the maintainer, and assigning a milestone is no such review. Only the maintainer removes it.
 

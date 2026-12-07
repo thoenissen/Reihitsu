@@ -37,7 +37,8 @@ public class RH7103StaticElementsMustAppearBeforeInstanceElementsCodeFixProvider
         targetMember = null;
 
         if (OrderingDeclarationUtilities.IsConst(memberDeclaration)
-            || OrderingDeclarationUtilities.IsStatic(memberDeclaration) == false)
+            || OrderingDeclarationUtilities.IsStatic(memberDeclaration) == false
+            || OrderingDeclarationUtilities.TryGetStaticOrderingAccessibilityGroup(memberDeclaration, out var accessibilityGroup) == false)
         {
             return false;
         }
@@ -45,7 +46,6 @@ public class RH7103StaticElementsMustAppearBeforeInstanceElementsCodeFixProvider
         var regions = RegionDirectiveUtilities.GetTopLevelRegions(typeDeclaration);
         var memberRegionIndex = RegionDirectiveUtilities.GetContainingRegionIndex(memberDeclaration, regions);
         var memberKind = OrderingDeclarationUtilities.GetMemberKind(memberDeclaration);
-        var accessibilityGroup = OrderingDeclarationUtilities.GetAccessibilityGroup(memberDeclaration);
 
         foreach (var currentMember in typeDeclaration.Members)
         {
@@ -57,7 +57,8 @@ public class RH7103StaticElementsMustAppearBeforeInstanceElementsCodeFixProvider
             if (OrderingDeclarationUtilities.IsConst(currentMember) == false
                 && OrderingDeclarationUtilities.IsStatic(currentMember) == false
                 && OrderingDeclarationUtilities.GetMemberKind(currentMember) == memberKind
-                && OrderingDeclarationUtilities.GetAccessibilityGroup(currentMember) == accessibilityGroup
+                && OrderingDeclarationUtilities.TryGetStaticOrderingAccessibilityGroup(currentMember, out var currentAccessibilityGroup)
+                && currentAccessibilityGroup == accessibilityGroup
                 && RegionDirectiveUtilities.GetContainingRegionIndex(currentMember, regions) == memberRegionIndex)
             {
                 targetMember = currentMember;

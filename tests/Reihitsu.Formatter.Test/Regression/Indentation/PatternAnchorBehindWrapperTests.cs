@@ -285,25 +285,22 @@ public class PatternAnchorBehindWrapperTests : FormatterTestsBase
                                                                  switch (i)
                                                                  {
                                                                      case > 5
-                                                                          and
-                                                                          (
-                                                                              < 10
-                                                                              or > 20
+                                                                          and (
+                                                                                  < 10
+                                                                                  or > 20
                                                                           ):
                                                                          break;
 
                                                                      case 3
-                                                                          or
-                                                                          (
-                                                                              4
-                                                                              or 5
+                                                                          or (
+                                                                                 4
+                                                                                 or 5
                                                                           ):
                                                                          break;
 
-                                                                     case not
-                                                                          (
-                                                                              1
-                                                                              or 2
+                                                                     case not (
+                                                                                  1
+                                                                                  or 2
                                                                           ):
                                                                          break;
                                                                  }
@@ -636,10 +633,12 @@ public class PatternAnchorBehindWrapperTests : FormatterTestsBase
     /// <summary>
     /// Verifies the other side of the wrappers: a property pattern with a type in a <c>case</c> label and in a switch arm, a
     /// property pattern that starts a switch arm, and a property pattern inside a parenthesized pattern of a <c>case</c> label
-    /// keep the anchors they have without a wrapper
+    /// keep the anchors they have without a wrapper; the opening parenthesis of the parenthesized pattern the label introduces,
+    /// written below the label, stays on the line it is written on, and its content stands four columns right of it
     /// </summary>
     [TestMethod]
     [Requirement("FMT-INDENT-026")]
+    [Requirement("FMT-BREAK-022")]
     public void PropertyPatternsWithoutAWrapperKeepTheirAnchors()
     {
         // Arrange
@@ -1127,12 +1126,14 @@ public class PatternAnchorBehindWrapperTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a multi-line parenthesized pattern behind <c>not</c> in a <c>case</c> label stands under the
+    /// Verifies that a multi-line parenthesized pattern behind <c>not</c> in a <c>case</c> label keeps its opening parenthesis
+    /// on the <c>not</c> line, its content four columns right of the parenthesis, and its closing parenthesis under the
     /// <c>not</c>, not one level right of the <c>case</c> keyword
     /// </summary>
     [TestMethod]
     [Requirement("FMT-INDENT-026")]
-    public void ParenthesizedPatternBehindNotInACaseLabelStandsUnderTheNot()
+    [Requirement("FMT-BREAK-022")]
+    public void ParenthesizedPatternBehindNotInACaseLabelClosesUnderTheNot()
     {
         // Arrange
         const string input = """
@@ -1156,10 +1157,9 @@ public class PatternAnchorBehindWrapperTests : FormatterTestsBase
                                     {
                                         switch (o)
                                         {
-                                            case not
-                                                 (
-                                                     1
-                                                     or 2
+                                            case not (
+                                                         1
+                                                         or 2
                                                  ):
                                                 break;
                                         }
@@ -1172,12 +1172,14 @@ public class PatternAnchorBehindWrapperTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a multi-line parenthesized pattern behind <c>and</c> in a <c>case</c> label stands under the first
+    /// Verifies that a multi-line parenthesized pattern behind <c>and</c> in a <c>case</c> label keeps its opening parenthesis
+    /// on the <c>and</c> line, its content four columns right of the parenthesis, and its closing parenthesis under the first
     /// token of the label's pattern, not one level right of the <c>case</c> keyword
     /// </summary>
     [TestMethod]
     [Requirement("FMT-INDENT-026")]
-    public void ParenthesizedPatternBehindAndInACaseLabelStandsUnderTheLabelPatternsFirstToken()
+    [Requirement("FMT-BREAK-022")]
+    public void ParenthesizedPatternBehindAndInACaseLabelClosesUnderTheLabelPatternsFirstToken()
     {
         // Arrange
         const string input = """
@@ -1202,10 +1204,9 @@ public class PatternAnchorBehindWrapperTests : FormatterTestsBase
                                         switch (o)
                                         {
                                             case > 5
-                                                 and
-                                                 (
-                                                     < 10
-                                                     or > 20
+                                                 and (
+                                                         < 10
+                                                         or > 20
                                                  ):
                                                 break;
                                         }
@@ -1218,12 +1219,14 @@ public class PatternAnchorBehindWrapperTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a multi-line parenthesized pattern behind <c>or</c> in a <c>case</c> label stands under the first
+    /// Verifies that a multi-line parenthesized pattern behind <c>or</c> in a <c>case</c> label keeps its opening parenthesis
+    /// on the <c>or</c> line, its content four columns right of the parenthesis, and its closing parenthesis under the first
     /// token of the label's pattern, not one level right of the <c>case</c> keyword
     /// </summary>
     [TestMethod]
     [Requirement("FMT-INDENT-026")]
-    public void ParenthesizedPatternBehindOrInACaseLabelStandsUnderTheLabelPatternsFirstToken()
+    [Requirement("FMT-BREAK-022")]
+    public void ParenthesizedPatternBehindOrInACaseLabelClosesUnderTheLabelPatternsFirstToken()
     {
         // Arrange
         const string input = """
@@ -1248,10 +1251,9 @@ public class PatternAnchorBehindWrapperTests : FormatterTestsBase
                                         switch (o)
                                         {
                                             case 3
-                                                 or
-                                                 (
-                                                     4
-                                                     or 5
+                                                 or (
+                                                        4
+                                                        or 5
                                                  ):
                                                 break;
                                         }

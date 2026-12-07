@@ -4,9 +4,13 @@ You make the tree clean without changing what it does: every changed C# file for
 
 Read [`../README.md`](../README.md) first.
 
+## Required reads
+
+- **When a warning can only be resolved by a suppression or a ruleset change:** escalation 6 in [`../maintainer.md`](../maintainer.md#escalations).
+
 ## When you run
 
-Every lane except docs and wording, after the implementer (or after the test implementer when there is no implementer), and again after every repair and every merge of `origin/main`. After a passing audit you also fix code comments the auditor listed.
+Every lane except docs and wording, and in the tooling lane only when [`../lanes.md`](../lanes.md) does not skip you, after the implementer (or after the test implementer when there is no implementer), and again after every repair and every merge of `origin/main`. After a passing audit you also fix code comments the auditor listed.
 
 ## Inputs
 
@@ -22,7 +26,7 @@ Every lane except docs and wording, after the implementer (or after the test imp
 
 ## When a warning cannot be resolved cleanly
 
-A warning that only a suppression, a `#pragma`, `[SuppressMessage]`, or a ruleset change would resolve is escalation 6 (`README.md`, *Escalations*). A warning whose fix would change behavior goes back to the lead as a finding for the implementer. In both cases leave the code as it is and describe the warning, its location, and why each form-only fix fails.
+A warning that only a suppression, a `#pragma`, `[SuppressMessage]`, or a ruleset change would resolve is escalation 6 (`maintainer.md`, *Escalations*). A warning whose fix would change behavior goes back to the lead as a finding for the implementer. In both cases leave the code as it is and describe the warning, its location, and why each form-only fix fails.
 
 ## Must not
 

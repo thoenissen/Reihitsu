@@ -88,15 +88,9 @@ public class RH5418EmptyUnionsShouldUseSemicolonDeclarationsAnalyzerTests : Batc
                                  }
                                  """;
 
-        var unionSupport = await UnionSupport.GetReferenceAsync();
-
         await Verify(ConvertEndOfLine(testCode, endOfLine),
                      ConvertEndOfLine(fixedCode, endOfLine),
-                     test =>
-                     {
-                         test.TestState.AdditionalReferences.Add(unionSupport);
-                         test.FixedState.ExpectedDiagnostics.AddRange(Diagnostics(RH5418EmptyUnionsShouldUseSemicolonDeclarationsAnalyzer.DiagnosticId, MessageFormat));
-                     },
+                     test => test.FixedState.ExpectedDiagnostics.AddRange(Diagnostics(RH5418EmptyUnionsShouldUseSemicolonDeclarationsAnalyzer.DiagnosticId, MessageFormat)),
                      Diagnostics(RH5418EmptyUnionsShouldUseSemicolonDeclarationsAnalyzer.DiagnosticId, MessageFormat, 3));
     }
 
@@ -121,9 +115,7 @@ public class RH5418EmptyUnionsShouldUseSemicolonDeclarationsAnalyzerTests : Batc
                                 readonly struct T { }
                                 """;
 
-        var unionSupport = await UnionSupport.GetReferenceAsync();
-
-        await Verify(testCode, testCode, test => test.TestState.AdditionalReferences.Add(unionSupport));
+        await Verify(testCode, testCode);
     }
 
     /// <summary>
@@ -205,9 +197,7 @@ public class RH5418EmptyUnionsShouldUseSemicolonDeclarationsAnalyzerTests : Batc
                                  }
                                  """;
 
-        var unionSupport = await UnionSupport.GetReferenceAsync();
-
-        await Verify(testCode, fixedCode, test => test.TestState.AdditionalReferences.Add(unionSupport));
+        await Verify(testCode, fixedCode);
     }
 
     /// <summary>
@@ -237,9 +227,7 @@ public class RH5418EmptyUnionsShouldUseSemicolonDeclarationsAnalyzerTests : Batc
                                  partial union P;
                                  """;
 
-        var unionSupport = await UnionSupport.GetReferenceAsync();
-
-        await Verify(testCode, fixedCode, test => test.TestState.AdditionalReferences.Add(unionSupport));
+        await Verify(testCode, fixedCode);
     }
 
     /// <summary>
@@ -270,9 +258,7 @@ public class RH5418EmptyUnionsShouldUseSemicolonDeclarationsAnalyzerTests : Batc
                                      where T : class;
                                  """;
 
-        var unionSupport = await UnionSupport.GetReferenceAsync();
-
-        await Verify(testCode, fixedCode, test => test.TestState.AdditionalReferences.Add(unionSupport));
+        await Verify(testCode, fixedCode);
     }
 
     /// <summary>
@@ -297,9 +283,7 @@ public class RH5418EmptyUnionsShouldUseSemicolonDeclarationsAnalyzerTests : Batc
                                  union W(int, string); // note
                                  """;
 
-        var unionSupport = await UnionSupport.GetReferenceAsync();
-
-        await Verify(testCode, fixedCode, test => test.TestState.AdditionalReferences.Add(unionSupport));
+        await Verify(testCode, fixedCode);
     }
 
     /// <summary>
@@ -332,9 +316,7 @@ public class RH5418EmptyUnionsShouldUseSemicolonDeclarationsAnalyzerTests : Batc
                                 }
                                 """;
 
-        var unionSupport = await UnionSupport.GetReferenceAsync();
-
-        await Verify(testCode, testCode, test => test.TestState.AdditionalReferences.Add(unionSupport));
+        await Verify(testCode, testCode);
     }
 
     /// <summary>
@@ -360,9 +342,7 @@ public class RH5418EmptyUnionsShouldUseSemicolonDeclarationsAnalyzerTests : Batc
                                 }
                                 """;
 
-        var unionSupport = await UnionSupport.GetReferenceAsync();
-
-        await Verify(testCode, testCode, test => test.TestState.AdditionalReferences.Add(unionSupport));
+        await Verify(testCode, testCode);
     }
 
     /// <summary>
@@ -381,9 +361,7 @@ public class RH5418EmptyUnionsShouldUseSemicolonDeclarationsAnalyzerTests : Batc
                                 }
                                 """;
 
-        var unionSupport = await UnionSupport.GetReferenceAsync();
-
-        await Verify(testCode, testCode, test => test.TestState.AdditionalReferences.Add(unionSupport));
+        await Verify(testCode, testCode);
     }
 
     /// <summary>
@@ -404,9 +382,7 @@ public class RH5418EmptyUnionsShouldUseSemicolonDeclarationsAnalyzerTests : Batc
                                  union U(int /* a */, string);
                                  """;
 
-        var unionSupport = await UnionSupport.GetReferenceAsync();
-
-        await Verify(testCode, fixedCode, test => test.TestState.AdditionalReferences.Add(unionSupport));
+        await Verify(testCode, fixedCode);
     }
 
     /// <summary>
@@ -434,9 +410,7 @@ public class RH5418EmptyUnionsShouldUseSemicolonDeclarationsAnalyzerTests : Batc
                                  union U(int, string);
                                  """;
 
-        var unionSupport = await UnionSupport.GetReferenceAsync();
-
-        await Verify(testCode, fixedCode, test => test.TestState.AdditionalReferences.Add(unionSupport));
+        await Verify(testCode, fixedCode);
     }
 
     /// <summary>
@@ -467,9 +441,7 @@ public class RH5418EmptyUnionsShouldUseSemicolonDeclarationsAnalyzerTests : Batc
                                  union U(int, string);
                                  """;
 
-        var unionSupport = await UnionSupport.GetReferenceAsync();
-
-        await Verify(ConvertEndOfLine(testCode, endOfLine), ConvertEndOfLine(fixedCode, endOfLine), test => test.TestState.AdditionalReferences.Add(unionSupport));
+        await Verify(ConvertEndOfLine(testCode, endOfLine), ConvertEndOfLine(fixedCode, endOfLine));
     }
 
     /// <summary>
@@ -487,9 +459,7 @@ public class RH5418EmptyUnionsShouldUseSemicolonDeclarationsAnalyzerTests : Batc
                                 } /* note */;
                                 """;
 
-        var unionSupport = await UnionSupport.GetReferenceAsync();
-
-        await Verify(testCode, testCode, test => test.TestState.AdditionalReferences.Add(unionSupport));
+        await Verify(testCode, testCode);
     }
 
     #endregion // Tests
@@ -521,8 +491,7 @@ public class RH5418EmptyUnionsShouldUseSemicolonDeclarationsAnalyzerTests : Batc
 
         return new FixAllScenario(testCode,
                                   fixedCode,
-                                  Diagnostics(RH5418EmptyUnionsShouldUseSemicolonDeclarationsAnalyzer.DiagnosticId, MessageFormat, 2),
-                                  test => test.TestState.AdditionalReferences.Add(UnionSupport.GetReference()));
+                                  Diagnostics(RH5418EmptyUnionsShouldUseSemicolonDeclarationsAnalyzer.DiagnosticId, MessageFormat, 2));
     }
 
     #endregion // BatchCodeFixTestsBase

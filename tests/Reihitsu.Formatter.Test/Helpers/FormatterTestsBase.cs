@@ -118,6 +118,60 @@ public abstract class FormatterTestsBase
     protected const string ForEachExpressionCommentReason = "a comment or directive behind the in of a foreach statement";
 
     /// <summary>
+    /// The reason the formatter gives for a comment or directive in front of the <c>in</c> of a <c>foreach</c> statement
+    /// (FMT-UNSUP-017)
+    /// </summary>
+    protected const string ForEachInCommentReason = "a comment or directive in front of the in of a foreach statement";
+
+    /// <summary>
+    /// The reason the formatter gives for a comment or directive between <c>stackalloc</c> and what follows it (FMT-UNSUP-017)
+    /// </summary>
+    protected const string StackallocCommentReason = "a comment or directive between stackalloc and what follows it";
+
+    /// <summary>
+    /// The reason the formatter gives for a comment or directive next to a keyword of a query clause (FMT-UNSUP-017)
+    /// </summary>
+    protected const string QueryKeywordCommentReason = "a comment or directive next to a keyword of a query clause";
+
+    /// <summary>
+    /// The reason the formatter gives for a comment or directive between a relational pattern's operator and its value
+    /// (FMT-UNSUP-017)
+    /// </summary>
+    protected const string RelationalPatternCommentReason = "a comment or directive between a relational pattern's operator and its value";
+
+    /// <summary>
+    /// The reason the formatter gives for a comment or directive between a prefix operator and its operand (FMT-UNSUP-017)
+    /// </summary>
+    protected const string PrefixOperatorCommentReason = "a comment or directive between a prefix operator and its operand";
+
+    /// <summary>
+    /// The reason the formatter gives for a comment or directive in front of a postfix <c>++</c> or <c>--</c> (FMT-UNSUP-017)
+    /// </summary>
+    protected const string PostfixOperatorCommentReason = "a comment or directive in front of a postfix ++ or --";
+
+    /// <summary>
+    /// The reason the formatter gives for a comment in front of the <c>;</c> of a statement (FMT-UNSUP-017)
+    /// </summary>
+    protected const string StatementSemicolonCommentReason = "a comment in front of the ; of a statement";
+
+    /// <summary>
+    /// The reason the formatter gives for a comment in front of the <c>;</c> of the expression body of a method, a constructor, a
+    /// finalizer, an operator, or a conversion operator (FMT-UNSUP-017)
+    /// </summary>
+    protected const string ExpressionBodySemicolonCommentReason = "a comment in front of the ; of the expression body of a method, a constructor, a finalizer, or an operator";
+
+    /// <summary>
+    /// The reason the formatter gives for a comment or directive next to the <c>.</c> or <c>::</c> of a name (FMT-UNSUP-017)
+    /// </summary>
+    protected const string NameSeparatorCommentReason = "a comment or directive next to the . or :: of a name";
+
+    /// <summary>
+    /// The reason the formatter gives for a comment or directive in front of the <c>[</c> of an array rank specifier
+    /// (FMT-UNSUP-017)
+    /// </summary>
+    protected const string ArrayRankSpecifierCommentReason = "a comment or directive in front of the [ of an array rank specifier";
+
+    /// <summary>
     /// The reason the formatter gives for a comment or directive between a cast and its operand (FMT-UNSUP-017)
     /// </summary>
     protected const string CastCommentReason = "a comment or directive between a cast and its operand";
@@ -126,6 +180,12 @@ public abstract class FormatterTestsBase
     /// The reason the formatter gives for a comment or directive behind the <c>=&gt;</c> of a lambda (FMT-UNSUP-017)
     /// </summary>
     protected const string LambdaArrowCommentReason = "a comment or directive behind the => of a lambda";
+
+    /// <summary>
+    /// The reason the formatter gives for a comment or directive in front of the <c>=&gt;</c> of a lambda, behind the last token
+    /// of its parameter list (FMT-UNSUP-017)
+    /// </summary>
+    protected const string LambdaParameterListCommentReason = "a comment or directive in front of the => of a lambda";
 
     /// <summary>
     /// The reason the formatter gives for a comment or directive in front of <c>with</c> (FMT-UNSUP-017)
@@ -291,6 +351,31 @@ public abstract class FormatterTestsBase
     protected static string FormatWithPipeline(string input, string endOfLine, CSharpParseOptions parseOptions = null)
     {
         return FormatterPass.Format(NormalizeLineEndings(input, endOfLine), endOfLine, parseOptions);
+    }
+
+    /// <summary>
+    /// Formats the input under LF and CRLF line endings and verifies that the output is a fixed point of the formatter and still
+    /// holds a line break between the given texts: one line of the output ends with <paramref name="front"/>, and the next one
+    /// starts with <paramref name="behind"/>
+    /// </summary>
+    /// <param name="input">The source text</param>
+    /// <param name="front">The text at the end of the line in front of the line break</param>
+    /// <param name="behind">The text at the start of the line behind the line break</param>
+    /// <param name="parseOptions">The parse options to use, or <see langword="null"/> for the defaults</param>
+    protected static void AssertLineBreakIsKept(string input, string front, string behind, CSharpParseOptions parseOptions = null)
+    {
+        foreach (var endOfLine in _lineEndings)
+        {
+            var output = FormatWithPipeline(input, endOfLine, parseOptions);
+            var lines = output.Split(endOfLine);
+            var index = Array.FindIndex(lines, line => line.TrimEnd().EndsWith(front, StringComparison.Ordinal));
+
+            Assert.IsGreaterThanOrEqualTo(0, index, $"A line must end with '{front}' under {DescribeLineEnding(endOfLine)} line endings:{endOfLine}{output}");
+            Assert.IsLessThan(lines.Length - 1, index);
+            Assert.IsTrue(lines[index + 1].TrimStart().StartsWith(behind, StringComparison.Ordinal), $"The line behind '{front}' must start with '{behind}' under {DescribeLineEnding(endOfLine)} line endings:{endOfLine}{output}");
+        }
+
+        AssertSecondPassIsStable(input, parseOptions);
     }
 
     /// <summary>

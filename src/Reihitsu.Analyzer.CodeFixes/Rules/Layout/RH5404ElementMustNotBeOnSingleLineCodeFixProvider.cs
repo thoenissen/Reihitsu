@@ -11,6 +11,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Reihitsu.Analyzer.CodeFixes.Base;
 using Reihitsu.Analyzer.CodeFixes.Core;
 using Reihitsu.Analyzer.Rules.Layout;
+using Reihitsu.Core;
 using Reihitsu.Formatter;
 
 namespace Reihitsu.Analyzer.CodeFixes.Rules.Layout;
@@ -29,7 +30,7 @@ public class RH5404ElementMustNotBeOnSingleLineCodeFixProvider : ReihitsuCodeFix
     /// stand on lines of their own (SHARED-FIX-007); then the formatter formats the declaration
     /// </summary>
     /// <param name="document">Document</param>
-    /// <param name="declaration">Single-line type declaration</param>
+    /// <param name="declaration">Reported type declaration, on a single line or spanning several lines</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The updated document</returns>
     private static Task<Document> ApplyCodeFixAsync(Document document, BaseTypeDeclarationSyntax declaration, CancellationToken cancellationToken)
@@ -66,9 +67,11 @@ public class RH5404ElementMustNotBeOnSingleLineCodeFixProvider : ReihitsuCodeFix
         {
             foreach (var diagnostic in context.Diagnostics)
             {
-                // No fix is offered for an extension block: the formatter does not place its braces on their own lines.
+                // No fix is offered for a declaration with a comment, a directive, or disabled text between its closing brace
+                // and its own semicolon: once formatting removes the semicolon, that trivia lies behind the declaration, outside
+                // the code the fix formats (RH5404-004).
                 if (root.FindToken(diagnostic.Location.SourceSpan.Start).Parent?.FirstAncestorOrSelf<BaseTypeDeclarationSyntax>() is { } declaration
-                    && declaration is not ExtensionBlockDeclarationSyntax
+                    && EmptyTypeDeclarationSemicolonAnalysisUtilities.HasMeaningfulTriviaInFrontOfSemicolon(declaration) == false
                     && ReihitsuFormatter.FindUnsupportedSyntax(declaration) == null)
                 {
                     context.RegisterCodeFix(CodeAction.Create(CodeFixResources.RH5404Title,

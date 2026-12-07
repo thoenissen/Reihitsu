@@ -1987,6 +1987,254 @@ public class RH5102ArgumentsShouldBeOnSingleOrSeparateLinesAnalyzerTests : Batch
         await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies the change example: the fix formats the argument list, and a postfix <c>--</c> below its operand joins it, so the
+    /// list becomes one line
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-BREAK-053")]
+    public async Task VerifyFixJoinsAPostfixOperatorAndPutsTheListOnOneLine()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M(int i)
+                                    {
+                                        Baz{|RH5102:(1, i
+                                            --)|};
+                                    }
+
+                                    void Baz(int a, int b)
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void M(int i)
+                                     {
+                                         Baz(1, i--);
+                                     }
+
+                                     void Baz(int a, int b)
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testData, fixedData);
+    }
+
+    /// <summary>
+    /// Verifies the RH5102-003 shape of a list wrapped only in front of a compound assignment operator inside the first
+    /// argument: the fix formats the list as the formatter does, which joins the operator and puts the list on one line,
+    /// under LF and CRLF line endings
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5102-003")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyFixPutsListWrappedOnlyInFrontOfAnAssignmentOperatorOnOneLine(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void N(int x, int y)
+                                    {
+                                        M{|RH5102:(x
+                                            += 1, y, y)|};
+                                    }
+
+                                    int M(int a, int b, int c)
+                                    {
+                                        return a;
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void N(int x, int y)
+                                     {
+                                         M(x += 1, y, y);
+                                     }
+
+                                     int M(int a, int b, int c)
+                                     {
+                                         return a;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the RH5102-003 shape of a list wrapped only in front of the first link of a member access inside the first
+    /// argument: the fix formats the list as the formatter does, which joins the member access and puts the list on one line,
+    /// under LF and CRLF line endings
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5102-003")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyFixPutsListWrappedOnlyInFrontOfAMemberAccessOnOneLine(string endOfLine)
+    {
+        const string testData = """
+                                class E
+                                {
+                                    public int B;
+                                }
+
+                                class C
+                                {
+                                    void N(E e, int y)
+                                    {
+                                        M{|RH5102:(e
+                                            .B, y, y)|};
+                                    }
+
+                                    int M(int a, int b, int c)
+                                    {
+                                        return a;
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class E
+                                 {
+                                     public int B;
+                                 }
+
+                                 class C
+                                 {
+                                     void N(E e, int y)
+                                     {
+                                         M(e.B, y, y);
+                                     }
+
+                                     int M(int a, int b, int c)
+                                     {
+                                         return a;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the example of RH5102-003 for a closing parenthesis on its own line: the fix puts every argument on its own
+    /// line and the closing parenthesis on the line of the last argument, in one pass, under LF and CRLF line endings
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5102-003")]
+    public async Task FixJoinsTheClosingParenthesisOntoTheLastArgument()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void N()
+                                    {
+                                        M{|RH5102:(1, 2,
+                                          3
+                                          )|};
+                                    }
+
+                                    void M(params int[] values)
+                                    {
+                                    }
+                                }
+                                """;
+        const string resultData = """
+                                  class C
+                                  {
+                                      void N()
+                                      {
+                                          M(1,
+                                            2,
+                                            3);
+                                      }
+
+                                      void M(params int[] values)
+                                      {
+                                      }
+                                  }
+                                  """;
+
+        await VerifyCodeFixWithEndOfLine(testData, resultData, "\n");
+        await VerifyCodeFixWithEndOfLine(testData, resultData, "\r\n");
+    }
+
+    /// <summary>
+    /// Verifies that fixing every diagnostic of a document that holds a reported list nested in a reported list and a second
+    /// reported list, each with a closing parenthesis on its own line, joins every closing parenthesis onto its last argument
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5102-003")]
+    public async Task FixAllJoinsTheClosingParenthesesOfNestedAndSeparateLists()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void N()
+                                    {
+                                        M{|RH5102:(N{|RH5102:(1, 2,
+                                            3
+                                            )|}, 4, 5)|};
+                                        M{|RH5102:(6, 7,
+                                          8
+                                          )|};
+                                    }
+
+                                    int N(params int[] values)
+                                    {
+                                        return 0;
+                                    }
+
+                                    void M(params int[] values)
+                                    {
+                                    }
+                                }
+                                """;
+        const string resultData = """
+                                  class C
+                                  {
+                                      void N()
+                                      {
+                                          M(N(1,
+                                              2,
+                                              3),
+                                            4,
+                                            5);
+                                          M(6,
+                                            7,
+                                            8);
+                                      }
+
+                                      int N(params int[] values)
+                                      {
+                                          return 0;
+                                      }
+
+                                      void M(params int[] values)
+                                      {
+                                      }
+                                  }
+                                  """;
+
+        await Verify(testData, resultData);
+        await Verify(NormalizeToCarriageReturnLineFeed(testData), NormalizeToCarriageReturnLineFeed(resultData));
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

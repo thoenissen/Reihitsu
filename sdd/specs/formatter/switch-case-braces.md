@@ -1570,7 +1570,7 @@ When the language version is C# 10 or earlier (FMT-PIPE-008), the formatter MUST
 - *Inside the interpolation*: a switch that merely contains a non-verbatim interpolated string is braced as FMT-SWITCH-001 states (`c` below).
 - *C# 10 or earlier*: with C# 11 or later, FMT-SWITCH-001 applies to every switch.
 
-Why: The braces the phase inserts start lines of their own (FMT-SWITCH-015), and before C# 11 such an interpolation cannot contain a line break (FMT-BREAK-044), so braced output would not compile (FMT-PIPE-003). Placing the inserted braces on the switch's line instead would give them a placement of their own for a shape people seldom write (`AGENTS.md`, *Code-fix coverage*), so the switch is left as written; since FMT-SWITCH-001 gives all sections of a switch one shape, no section of it is braced.
+Why: The braces the phase inserts start lines of their own (FMT-SWITCH-015), and before C# 11 such an interpolation cannot contain a line break (FMT-BREAK-044), so braced output would not compile (FMT-PIPE-003). Placing the inserted braces on the switch's line instead would give them a placement of their own for a shape people seldom write (`sdd/policy.md`, *Code-fix coverage*), so the switch is left as written; since FMT-SWITCH-001 gives all sections of a switch one shape, no section of it is braced.
 
 Example — the same input under C# 10 and under C# 11:
 

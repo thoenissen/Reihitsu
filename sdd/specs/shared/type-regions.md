@@ -85,7 +85,7 @@ partial class {|RH7305:P|}
 
 A rule MUST count the members the type declaration declares directly: nested types (enums and extension blocks included), delegates, fields, constructors, finalizers, properties, indexers, events in both forms, methods, operators, and conversion operators. It MUST NOT report a type that declares none of them.
 
-A nested declaration counts as one member of the type around it; what it declares itself MUST NOT be counted for the type around it. A region among the members of a nested class, struct, interface, record, record struct, or union, or among the values of a nested enum, MUST belong to that nested declaration (SHARED-TYPEREGION-006).
+A nested declaration counts as one member of the type around it; what it declares itself MUST NOT be counted for the type around it. A region among the members of a nested class, struct, interface, record, record struct, union, or extension block, or among the values of a nested enum, MUST belong to that nested declaration (SHARED-TYPEREGION-006).
 
 Why: These are the declarations a reader navigates by. A type without any — an empty class or a positional record whose members are all generated from its parameter list — has nothing to organize. A nested type or enum is one entry of the outline around it; what lies inside its braces is its own outline.
 
@@ -181,7 +181,7 @@ interface {|RH7305:I|}
 
 ### SHARED-TYPEREGION-005 — Inside executable code and between declarations
 
-In a file without top-level statements, a rule MUST treat a region directive as inside executable code when it lies in a block, an accessor list, a lambda or anonymous method, a local function, or a statement. It MUST treat a region directive as between declarations when it lies between the members of a type or of an enum, between the declarations of a namespace, or at the top level of a file.
+In a file without top-level statements, a rule MUST treat a region directive as inside executable code when it lies in a block, an accessor list, a lambda or anonymous method, a local function, or a statement. It MUST treat a region directive as between declarations when it lies between the members of a type, of an extension block, or of an enum, between the declarations of a namespace, or at the top level of a file.
 
 Why: Inside executable code a region hides statements; between declarations it groups members, types, or namespaces, which is what regions are for. The rules that report misplaced regions, align region directives, or remove empty regions need the same line between the two, or one rule would align a directive that another asks to remove.
 
@@ -227,17 +227,27 @@ namespace N
         A,
         #endregion
     }
+
+    static class X
+    {
+        extension(int value)
+        {
+            #region Methods
+            public int Twice() => value * 2;
+            #endregion
+        }
+    }
 }
 #endregion
 ```
 
 ### SHARED-TYPEREGION-006 — The top-level regions of a type declaration
 
-When every region directive inside a class, struct, interface, record, record struct, or union declaration lies inside executable code or between declarations (SHARED-TYPEREGION-005), none lies inside a nested extension block, and no `#region`–`#endregion` pair (FMT-REGION-003) crosses the start or the end of one of the declaration's members, the declaration's top-level regions MUST be the pairs whose two directives lie between its members (SHARED-TYPEREGION-005), inside its braces and outside its nested type and enum declarations, and that are not nested in another such pair. A member MUST count as lying in a top-level region when it lies wholly between the region's `#region` and `#endregion`, also when it lies in a region nested in it. Each declaration of a `partial` type has its own top-level regions.
+When every region directive inside a class, struct, interface, record, record struct, or union declaration lies inside executable code or between declarations (SHARED-TYPEREGION-005), and no `#region`–`#endregion` pair (FMT-REGION-003) crosses the start or the end of one of the declaration's members, the declaration's top-level regions MUST be the pairs whose two directives lie between its members (SHARED-TYPEREGION-005), inside its braces and outside its nested type, enum, and extension block declarations, and that are not nested in another such pair. A member MUST count as lying in a top-level region when it lies wholly between the region's `#region` and `#endregion`, also when it lies in a region nested in it. Each declaration of a `partial` type has its own top-level regions.
 
-A region MUST belong to the innermost class, struct, interface, record, record struct, union, or enum declaration whose braces enclose it. A rule MUST NOT compare a region with a region of another declaration, and a code fix MUST NOT move a region or a member from one declaration into another. A rule MUST NOT compare the descriptions of two regions that lie in different branches — `#if`, `#elif`, or `#else` — of one conditional directive. A rule that judges a member by the description of the region it lies in MUST judge it by the innermost region that encloses it; a rule that uses a region only as the scope within which it compares members is not covered by this sentence.
+A region MUST belong to the innermost class, struct, interface, record, record struct, union, enum, or extension block declaration whose braces enclose it. A rule MUST NOT compare a region with a region of another declaration, and a code fix MUST NOT move a region or a member from one declaration into another. A rule MUST NOT compare the descriptions of two regions that lie in different branches — `#if`, `#elif`, or `#else` — of one conditional directive. A rule that judges a member by the description of the region it lies in MUST judge it by the innermost region that encloses it; a rule that uses a region only as the scope within which it compares members is not covered by this sentence.
 
-Why: The regions directly in a type's body form the type's outline, and a nested region is a sub-heading of the region around it, so a member belongs to the outline entry of its outer region. A region around the type belongs to the enclosing scope, a region of a nested type or enum to that declaration's outline, and a region in a method body to the method; none of them is an entry of this type's outline. The heading closest to a member is the one that describes it, so a sub-heading, not the heading above it, says what the member should be. No build compiles two branches of one conditional directive, so their regions never appear in one outline, and the same description in both names the same part of the type in two configurations.
+Why: The regions directly in a type's body form the type's outline, and a nested region is a sub-heading of the region around it, so a member belongs to the outline entry of its outer region. A region around the type belongs to the enclosing scope, a region of a nested type, enum, or extension block to that declaration's outline, and a region in a method body to the method; none of them is an entry of this type's outline. The heading closest to a member is the one that describes it, so a sub-heading, not the heading above it, says what the member should be. No build compiles two branches of one conditional directive, so their regions never appear in one outline, and the same description in both names the same part of the type in two configurations.
 
 Example — RH7311, which compares the descriptions of top-level regions:
 
@@ -363,3 +373,71 @@ class C
     #endregion
 }
 ```
+
+Example — RH7311, the region of the extension block belongs to the block, so the top-level regions of `E` are the two `Methods` regions outside it:
+
+```csharp
+public static class E
+{
+    #region Methods
+
+    public static int Zero() => 0;
+
+    #endregion
+
+    extension(int value)
+    {
+        #region Methods
+
+        public int Twice() => value * 2;
+
+        #endregion
+    }
+
+    {|RH7311:#region Methods|}
+
+    public static int One() => 1;
+
+    #endregion
+}
+```
+
+Only the second top-level `Methods` region of `E` is reported; the block's region is compared with neither.
+
+Example — RH7305, `E` has no top-level region, because the only region lies inside the extension block:
+
+```csharp
+public static class {|RH7305:E|}
+{
+    extension(int value)
+    {
+        #region Members
+
+        public int Twice() => value * 2;
+
+        #endregion
+    }
+}
+```
+
+The block is a member of `E` (SHARED-TYPEREGION-002) that lies outside every top-level region of `E`, so `E` is reported. A region of `E` around the whole block counts:
+
+```csharp
+public static class E
+{
+    #region Extensions
+
+    extension(int value)
+    {
+        #region Members
+
+        public int Twice() => value * 2;
+
+        #endregion
+    }
+
+    #endregion
+}
+```
+
+is not reported.

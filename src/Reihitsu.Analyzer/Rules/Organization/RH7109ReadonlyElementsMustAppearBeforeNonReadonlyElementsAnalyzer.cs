@@ -64,7 +64,7 @@ public class RH7109ReadonlyElementsMustAppearBeforeNonReadonlyElementsAnalyzer :
 
             // A field is compared only within its own top-level region, or outside every region (RH7109-003)
             var group = (RegionDirectiveUtilities.GetContainingRegionIndex(fieldDeclaration, regions),
-                         OrderingDeclarationUtilities.GetEffectiveAccessibilityGroupForReadonlyOrdering(typeDeclaration, fieldDeclaration),
+                         OrderingDeclarationUtilities.GetOrderingAccessibilityGroup(fieldDeclaration),
                          fieldDeclaration.Modifiers.Any(SyntaxKind.StaticKeyword));
 
             if (fieldDeclaration.Modifiers.Any(SyntaxKind.ReadOnlyKeyword))

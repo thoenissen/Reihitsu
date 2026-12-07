@@ -30,9 +30,8 @@ public class RH1002TypesUsedForEqualityComparisonMustImplementEqualityMembersAna
     /// <summary>
     /// Simple method names of the operations that compare a type for equality, used as a cheap syntactic
     /// pre-filter before performing the more expensive semantic binding.
-    /// <c>DistinctBy</c>, <c>UnionBy</c>, <c>IntersectBy</c>, <c>ExceptBy</c>, and <c>ToHashSet</c> are not
-    /// available on <see cref="Enumerable"/> in this project's netstandard2.0 target, so they are listed as
-    /// string literals rather than via <see langword="nameof"/>
+    /// The <c>By</c> methods, <c>ToHashSet</c>, the outer joins, and the factories that are not available in this
+    /// project's netstandard2.0 target are listed as string literals rather than via <see langword="nameof"/>
     /// </summary>
     private static readonly FrozenSet<string> _relevantMethodNames = new[]
                                                                      {
@@ -48,14 +47,23 @@ public class RH1002TypesUsedForEqualityComparisonMustImplementEqualityMembersAna
                                                                          nameof(Enumerable.ToLookup),
                                                                          nameof(Enumerable.ToDictionary),
                                                                          nameof(Enumerable.GroupBy),
+                                                                         "CountBy",
+                                                                         "AggregateBy",
                                                                          nameof(Enumerable.Join),
                                                                          nameof(Enumerable.GroupJoin),
+                                                                         "LeftJoin",
+                                                                         "RightJoin",
+                                                                         "FullJoin",
                                                                          nameof(Enumerable.Contains),
                                                                          nameof(Enumerable.SequenceEqual),
                                                                          nameof(ImmutableHashSet.ToImmutableHashSet),
                                                                          nameof(ImmutableDictionary.ToImmutableDictionary),
                                                                          nameof(FrozenSet.ToFrozenSet),
-                                                                         nameof(FrozenDictionary.ToFrozenDictionary)
+                                                                         nameof(FrozenDictionary.ToFrozenDictionary),
+                                                                         nameof(ImmutableHashSet.Create),
+                                                                         nameof(ImmutableHashSet.CreateRange),
+                                                                         nameof(ImmutableHashSet.CreateBuilder),
+                                                                         "CreateRangeWithOverwrite"
                                                                      }.ToFrozenSet();
 
     /// <summary>
@@ -119,7 +127,7 @@ public class RH1002TypesUsedForEqualityComparisonMustImplementEqualityMembersAna
     /// Check if the diagnostic should be reported
     /// </summary>
     /// <param name="semanticModel">Semantic model</param>
-    /// <param name="invocationExpression">Invocation expression</param>
+    /// <param name="invocationExpression">Invocation expression, or <see langword="null"/> for a query clause, which passes no arguments</param>
     /// <param name="methodSymbol">Method symbol</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>Should the diagnostic by reported?</returns>
@@ -136,14 +144,48 @@ public class RH1002TypesUsedForEqualityComparisonMustImplementEqualityMembersAna
             return false;
         }
 
-        if (HasExplicitEqualityComparerArgument(semanticModel, invocationExpression, methodSymbol))
+        if (IsBuilderConversion(semanticModel.Compilation, methodSymbol))
         {
             return false;
         }
 
-        return GetEqualityComparisonType(methodSymbol) is { TypeKind: TypeKind.Struct } comparisonType
-               && AreEqualityMembersImplemented(semanticModel.Compilation, comparisonType) == false
-               && IsDelegatedToDictionaryKeyLookup(semanticModel, invocationExpression, methodSymbol, comparisonType, cancellationToken) == false;
+        if (invocationExpression != null
+            && EqualityComparerArgumentUtilities.HasExplicitEqualityComparerArgument(semanticModel, invocationExpression.ArgumentList, methodSymbol.Parameters))
+        {
+            return false;
+        }
+
+        return GetEqualityComparisonType(methodSymbol) is { } comparisonType
+               && LacksEqualityMembers(semanticModel.Compilation, comparisonType)
+               && (invocationExpression == null
+                   || IsDelegatedToDictionaryKeyLookup(semanticModel, invocationExpression, methodSymbol, comparisonType, cancellationToken) == false);
+    }
+
+    /// <summary>
+    /// Determines whether the method is <c>ImmutableHashSet.ToImmutableHashSet(ImmutableHashSet&lt;T&gt;.Builder)</c>
+    /// or <c>ImmutableDictionary.ToImmutableDictionary(ImmutableDictionary&lt;TKey, TValue&gt;.Builder)</c>, the
+    /// overloads that take only a builder. They return the builder's own collection with the comparer the builder
+    /// was created with, without hashing an element, so the comparer is judged where the builder is created.
+    /// The bound overload decides, whether it is called as an extension or as a static method
+    /// </summary>
+    /// <param name="compilation">Compilation</param>
+    /// <param name="methodSymbol">Method symbol</param>
+    /// <returns><see langword="true"/> if the method converts a builder into its own collection</returns>
+    private static bool IsBuilderConversion(Compilation compilation, IMethodSymbol methodSymbol)
+    {
+        var unreducedMethod = methodSymbol.ReducedFrom ?? methodSymbol;
+
+        var collectionTypeName = unreducedMethod.Name switch
+                                 {
+                                     nameof(ImmutableHashSet.ToImmutableHashSet) => "System.Collections.Immutable.ImmutableHashSet`1",
+                                     nameof(ImmutableDictionary.ToImmutableDictionary) => "System.Collections.Immutable.ImmutableDictionary`2",
+                                     _ => null
+                                 };
+
+        return collectionTypeName != null
+               && unreducedMethod.Parameters.Length == 1
+               && unreducedMethod.Parameters[0].Type is INamedTypeSymbol { Name: "Builder", ContainingType: { } builderContainingType }
+               && SymbolEqualityComparer.Default.Equals(builderContainingType.OriginalDefinition, compilation.GetTypeByMetadataName(collectionTypeName));
     }
 
     /// <summary>
@@ -274,7 +316,8 @@ public class RH1002TypesUsedForEqualityComparisonMustImplementEqualityMembersAna
     /// Resolves the type that the bound overload actually uses for equality comparison: the key-selector's
     /// return type when the overload has one, otherwise the method's first type argument (the source element
     /// type for plain overloads, or the key type itself for the <see cref="KeyValuePair{TKey, TValue}"/>-sourced
-    /// overloads, whose type parameter list starts with the key rather than the source)
+    /// overloads and the dictionary factories, whose type parameter list starts with the key rather than the source).
+    /// The method a query clause binds to is resolved the same way
     /// </summary>
     /// <param name="methodSymbol">Method</param>
     /// <returns>The type used for equality comparison, or <see langword="null"/> if it could not be determined</returns>
@@ -300,19 +343,6 @@ public class RH1002TypesUsedForEqualityComparisonMustImplementEqualityMembersAna
     private static IParameterSymbol FindKeySelectorParameter(IMethodSymbol methodSymbol)
     {
         return methodSymbol.Parameters.FirstOrDefault(static parameter => parameter.Name is "keySelector" or "outerKeySelector");
-    }
-
-    /// <summary>
-    /// Determines whether the invocation passes an explicit, non-<see langword="null"/> <see cref="IEqualityComparer{T}"/>
-    /// argument. Such an argument bypasses the compared type's own equality members, so the overload is exempt
-    /// </summary>
-    /// <param name="semanticModel">Semantic model</param>
-    /// <param name="invocationExpression">Invocation expression</param>
-    /// <param name="methodSymbol">Method symbol</param>
-    /// <returns><see langword="true"/> if a custom equality comparer is explicitly supplied</returns>
-    private static bool HasExplicitEqualityComparerArgument(SemanticModel semanticModel, InvocationExpressionSyntax invocationExpression, IMethodSymbol methodSymbol)
-    {
-        return EqualityComparerArgumentUtilities.HasExplicitEqualityComparerArgument(semanticModel, invocationExpression.ArgumentList, methodSymbol.Parameters);
     }
 
     /// <summary>
@@ -350,6 +380,27 @@ public class RH1002TypesUsedForEqualityComparisonMustImplementEqualityMembersAna
         }
     }
 
+    /// <summary>
+    /// Analyzing the <c>group … by</c> and <c>join</c> clauses of query expressions, which the compiler turns into
+    /// calls of <c>GroupBy</c>, <c>Join</c>, and <c>GroupJoin</c> that cannot take a comparer
+    /// </summary>
+    /// <param name="context">Context</param>
+    private void OnQueryClause(SyntaxNodeAnalysisContext context)
+    {
+        var (methodSymbol, keyword) = context.Node switch
+                                      {
+                                          GroupClauseSyntax groupClause => (context.SemanticModel.GetSymbolInfo(groupClause, context.CancellationToken).Symbol, groupClause.GroupKeyword),
+                                          JoinClauseSyntax joinClause => (context.SemanticModel.GetQueryClauseInfo(joinClause, context.CancellationToken).OperationInfo.Symbol, joinClause.JoinKeyword),
+                                          _ => (null, default)
+                                      };
+
+        if (methodSymbol is IMethodSymbol method
+            && CheckIfDiagnosticShouldBeReported(context.SemanticModel, null, method, context.CancellationToken))
+        {
+            context.ReportDiagnostic(CreateDiagnostic(keyword.GetLocation()));
+        }
+    }
+
     #endregion // Methods
 
     #region DiagnosticAnalyzer
@@ -360,6 +411,7 @@ public class RH1002TypesUsedForEqualityComparisonMustImplementEqualityMembersAna
         base.Initialize(context);
 
         context.RegisterSyntaxNodeAction(OnInvocationExpression, SyntaxKind.InvocationExpression);
+        context.RegisterSyntaxNodeAction(OnQueryClause, SyntaxKind.GroupClause, SyntaxKind.JoinClause);
     }
 
     #endregion // DiagnosticAnalyzer

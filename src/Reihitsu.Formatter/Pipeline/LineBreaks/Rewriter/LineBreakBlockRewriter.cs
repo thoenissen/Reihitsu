@@ -9,9 +9,9 @@ using Reihitsu.Formatter.Pipeline.LineBreaks.Utilities;
 namespace Reihitsu.Formatter.Pipeline.LineBreaks.Rewriter;
 
 /// <summary>
-/// Applies line-break rules for blocks, accessor lists, switch braces, and the lines that switch sections, their labels, and
-/// their first statements start on. It is the one owner of the braces of every block and every event accessor list, member
-/// bodies included
+/// Applies line-break rules for blocks, event accessor lists, switch braces, and the lines that switch sections, their labels,
+/// and their first statements start on. It is the one owner of the braces of every block and every event accessor list, member
+/// bodies included; the accessor list of a property or an indexer is laid out by <see cref="AccessorListLayout"/> alone
 /// </summary>
 internal sealed class LineBreakBlockRewriter : CSharpSyntaxRewriter
 {
@@ -202,27 +202,33 @@ internal sealed class LineBreakBlockRewriter : CSharpSyntaxRewriter
     }
 
     /// <inheritdoc/>
+    /// <remarks>
+    /// The accessor list of a property or an indexer is left to <see cref="AccessorListLayout"/>, which decides whether it
+    /// collapses, stays as written, or is laid out. Of an event's accessor list, this visit places every token inside the
+    /// list: the first accessor, every later accessor, and the closing brace, whose gaps it reaches even when an accessor
+    /// below changed and the list it receives is detached. The opening brace, whose gap starts at a token outside the list,
+    /// is placed from the declaration (<see cref="VisitEventDeclaration"/>)
+    /// </remarks>
     public override SyntaxNode VisitAccessorList(AccessorListSyntax node)
     {
         _cancellationToken.ThrowIfCancellationRequested();
 
+        // Determined before the rewrite, because the parent is unreachable once the list is rebuilt
+        var isLaidOutByDeclaration = node.Parent is PropertyDeclarationSyntax or IndexerDeclarationSyntax;
+
         node = (AccessorListSyntax)base.VisitAccessorList(node);
 
-        if (node == null)
-        {
-            return null;
-        }
-
-        if (LineBreakDetection.ShouldNormalizeAccessorListBraces(node) == false)
+        if (node == null
+            || isLaidOutByDeclaration
+            || LineBreakDetection.ShouldNormalizeAccessorListBraces(node) == false)
         {
             return node;
         }
 
-        node = _bracePlacer.EnsureBraceOnOwnLine(node, owner => owner.OpenBraceToken, (owner, token) => owner.WithOpenBraceToken(token), owner => owner.CloseBraceToken, (owner, token) => owner.WithCloseBraceToken(token));
         node = _bracePlacer.EnsureFirstContentOnNewLine(node, node.OpenBraceToken);
         node = _bracePlacer.EnsureAccessorsStartOnSeparateLines(node, static accessorList => accessorList);
 
-        return node;
+        return _gapNormalizer.NormalizeGapBeforeOwnedToken(node, node.CloseBraceToken, static (owner, token) => owner.WithCloseBraceToken(token));
     }
 
     /// <inheritdoc/>
@@ -268,6 +274,11 @@ internal sealed class LineBreakBlockRewriter : CSharpSyntaxRewriter
     }
 
     /// <inheritdoc/>
+    /// <remarks>
+    /// Places the opening brace of the event's accessor list on its own line. Its gap starts at the token in front of the
+    /// list, which the list's own visit cannot reach once an accessor below it changed; every other token of the list is
+    /// placed by <see cref="VisitAccessorList"/>
+    /// </remarks>
     public override SyntaxNode VisitEventDeclaration(EventDeclarationSyntax node)
     {
         _cancellationToken.ThrowIfCancellationRequested();
@@ -280,9 +291,7 @@ internal sealed class LineBreakBlockRewriter : CSharpSyntaxRewriter
             return node;
         }
 
-        node = _bracePlacer.NormalizeOwnedBraces(node, static declaration => declaration.AccessorList.OpenBraceToken, static declaration => declaration.AccessorList.CloseBraceToken);
-
-        return _bracePlacer.EnsureAccessorsStartOnSeparateLines(node, static declaration => declaration.AccessorList);
+        return _gapNormalizer.NormalizeGapBeforeOwnedToken(node, node.AccessorList.OpenBraceToken, static (owner, token) => owner.WithAccessorList(owner.AccessorList.WithOpenBraceToken(token)));
     }
 
     /// <inheritdoc/>

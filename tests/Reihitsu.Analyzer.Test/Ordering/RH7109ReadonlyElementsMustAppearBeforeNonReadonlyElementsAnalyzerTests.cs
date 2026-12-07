@@ -214,21 +214,32 @@ public class RH7109ReadonlyElementsMustAppearBeforeNonReadonlyElementsAnalyzerTe
     }
 
     /// <summary>
-    /// Verifies that implicit class accessibility and explicit private accessibility remain distinct syntactic groups
+    /// Verifies that a static field without an accessibility modifier is private in a class, so a private static readonly
+    /// field after it is reported and moved in front of it
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task ImplicitAndPrivateClassFieldsDoNotProduceDiagnostics()
+    [Requirement("RH7109-001")]
+    [Requirement("SHARED-ORDACC-002")]
+    public async Task ImplicitAndPrivateClassFieldsAreOneGroup()
     {
         const string testCode = """
                                 internal class TestClass
                                 {
                                     static int Value;
-                                    private static readonly int ReadonlyValue;
+                                    private static readonly int {|RH7109:ReadonlyValue|};
                                 }
                                 """;
 
-        await Verify(testCode);
+        const string fixedCode = """
+                                 internal class TestClass
+                                 {
+                                     private static readonly int ReadonlyValue;
+                                     static int Value;
+                                 }
+                                 """;
+
+        await Verify(testCode, fixedCode);
     }
 
     /// <summary>
@@ -763,6 +774,7 @@ public class RH7109ReadonlyElementsMustAppearBeforeNonReadonlyElementsAnalyzerTe
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH7109-001")]
+    [Requirement("SHARED-ORDACC-001")]
     public async Task CompoundAccessibilitiesAreOneGroupRegardlessOfKeywordOrder()
     {
         const string source = """
@@ -2140,9 +2152,7 @@ public class RH7109ReadonlyElementsMustAppearBeforeNonReadonlyElementsAnalyzerTe
                                  }
                                  """;
 
-        var unionSupport = await UnionSupport.GetReferenceAsync();
-
-        await Verify(testCode, fixedCode, test => test.TestState.AdditionalReferences.Add(unionSupport));
+        await Verify(testCode, fixedCode);
     }
 
     #endregion // Tests

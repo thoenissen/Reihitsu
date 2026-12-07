@@ -50,14 +50,7 @@ public class RH5111AssignmentsMustHaveProperLineBreaksAnalyzer : DiagnosticAnaly
             return;
         }
 
-        // The formatter's LineBreakAssignmentRewriter only collapses collection initializers onto the
-        // operator line; every other initializer-expression right-hand side (object/array/complex element
-        // initializers used as object-initializer member values) is left on the next line. Exempt those
-        // shapes from the value-placement check so formatted code stays diagnostic-free.
-        var skipValuePlacementCheck = assignment.Right is InitializerExpressionSyntax initializer
-                                      && initializer.IsKind(SyntaxKind.CollectionInitializerExpression) == false;
-
-        CheckAssignment(context, assignment.Left, assignment.OperatorToken, assignment.Right, assignment.GetLocation(), skipValuePlacementCheck);
+        CheckAssignment(context, assignment.Left, assignment.OperatorToken, assignment.Right, assignment.GetLocation());
     }
 
     /// <summary>
@@ -74,7 +67,7 @@ public class RH5111AssignmentsMustHaveProperLineBreaksAnalyzer : DiagnosticAnaly
             {
                 var identifier = variable.Identifier;
 
-                CheckAssignment(context, identifier, variable.Initializer.EqualsToken, variable.Initializer.Value, variable.GetLocation(), skipValuePlacementCheck: false);
+                CheckAssignment(context, identifier, variable.Initializer.EqualsToken, variable.Initializer.Value, variable.GetLocation());
             }
         }
     }
@@ -93,7 +86,7 @@ public class RH5111AssignmentsMustHaveProperLineBreaksAnalyzer : DiagnosticAnaly
                              ? (SyntaxNodeOrToken)property.Identifier
                              : property.AccessorList.CloseBraceToken;
 
-            CheckAssignment(context, target, property.Initializer.EqualsToken, property.Initializer.Value, property.GetLocation(), skipValuePlacementCheck: false);
+            CheckAssignment(context, target, property.Initializer.EqualsToken, property.Initializer.Value, property.GetLocation());
         }
     }
 
@@ -105,7 +98,7 @@ public class RH5111AssignmentsMustHaveProperLineBreaksAnalyzer : DiagnosticAnaly
     {
         if (context.Node is ParameterSyntax { Default: { } defaultValue } parameter)
         {
-            CheckAssignment(context, parameter.Identifier, defaultValue.EqualsToken, defaultValue.Value, parameter.GetLocation(), skipValuePlacementCheck: false);
+            CheckAssignment(context, parameter.Identifier, defaultValue.EqualsToken, defaultValue.Value, parameter.GetLocation());
         }
     }
 
@@ -117,7 +110,7 @@ public class RH5111AssignmentsMustHaveProperLineBreaksAnalyzer : DiagnosticAnaly
     {
         if (context.Node is EnumMemberDeclarationSyntax { EqualsValue: { } equalsValue } enumMember)
         {
-            CheckAssignment(context, enumMember.Identifier, equalsValue.EqualsToken, equalsValue.Value, enumMember.GetLocation(), skipValuePlacementCheck: false);
+            CheckAssignment(context, enumMember.Identifier, equalsValue.EqualsToken, equalsValue.Value, enumMember.GetLocation());
         }
     }
 
@@ -129,8 +122,7 @@ public class RH5111AssignmentsMustHaveProperLineBreaksAnalyzer : DiagnosticAnaly
     /// <param name="equalsToken">The equals token</param>
     /// <param name="value">The value expression (right-hand side)</param>
     /// <param name="location">Location for diagnostic reporting</param>
-    /// <param name="skipValuePlacementCheck">Whether the value-placement rule should be skipped because the formatter never collapses the value onto the operator line</param>
-    private void CheckAssignment(SyntaxNodeAnalysisContext context, SyntaxNodeOrToken target, SyntaxToken equalsToken, ExpressionSyntax value, Location location, bool skipValuePlacementCheck)
+    private void CheckAssignment(SyntaxNodeAnalysisContext context, SyntaxNodeOrToken target, SyntaxToken equalsToken, ExpressionSyntax value, Location location)
     {
         // The gaps around the equals sign are judged as the analyzed build compiles them; a conditional directive there
         // does not keep the assignment from being reported, and the fix withholds itself (RH5111-005, SHARED-DIAG-008)
@@ -143,11 +135,6 @@ public class RH5111AssignmentsMustHaveProperLineBreaksAnalyzer : DiagnosticAnaly
         {
             context.ReportDiagnostic(CreateDiagnostic(location));
 
-            return;
-        }
-
-        if (skipValuePlacementCheck)
-        {
             return;
         }
 

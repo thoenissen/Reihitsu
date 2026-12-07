@@ -999,9 +999,855 @@ public class RH0001ConfigurationFileMustBeValidAnalyzerTests : AnalyzerTestsBase
         await VerifyConfiguration(configuration);
     }
 
+    /// <summary>
+    /// Verifies the first example of RH0001-008: a setting written twice in the <c>naming</c> section is reported on the
+    /// property name of the second occurrence
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-008")]
+    public async Task NamingSettingWrittenTwiceIsReportedOnSecondName()
+    {
+        await VerifyConfiguration("""{ "naming": { "allowedNamespaceDeclarations": ["A"], "allowedNamespaceDeclarations": ["B"] } }""",
+                                  InvalidConfiguration("The 'naming.allowedNamespaceDeclarations' setting appears more than once.", 1, 55, 83));
+    }
+
+    /// <summary>
+    /// Verifies that a setting written three times is reported on the second and on the third occurrence, and not on
+    /// the first
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-008")]
+    public async Task NamingSettingWrittenThreeTimesIsReportedOnEveryLaterName()
+    {
+        await VerifyConfiguration("""{ "naming": { "allowedNamespaceDeclarations": ["A"], "allowedNamespaceDeclarations": ["B"], "allowedNamespaceDeclarations": ["C"] } }""",
+                                  InvalidConfiguration("The 'naming.allowedNamespaceDeclarations' setting appears more than once.", 1, 55, 83),
+                                  InvalidConfiguration("The 'naming.allowedNamespaceDeclarations' setting appears more than once.", 1, 94, 122));
+    }
+
+    /// <summary>
+    /// Verifies that a second name written with a JSON escape that decodes to the same name is a repeated setting,
+    /// reported over the name as it is written
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-008")]
+    public async Task SettingNameWrittenWithJsonEscapeIsRepeatedSetting()
+    {
+        await VerifyConfiguration("""{ "naming": { "allowedNamespaceDeclarations": ["A"], "allowedNamespac\u0065Declarations": ["B"] } }""",
+                                  InvalidConfiguration("The 'naming.allowedNamespaceDeclarations' setting appears more than once.", 1, 55, 88));
+    }
+
+    /// <summary>
+    /// Verifies that each setting of the <c>design</c> section written twice is reported on its second property name
+    /// </summary>
+    /// <param name="settingName">Name of the setting</param>
+    /// <param name="column">Column of the second property name</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-008")]
+    [DataRow("maximumMethodLines", 42)]
+    [DataRow("maximumTestMethodLines", 46)]
+    [DataRow("maximumTypeLines", 40)]
+    [DataRow("maximumTestTypeLines", 44)]
+    [DataRow("maximumMethodComplexity", 47)]
+    public async Task DesignSettingWrittenTwiceIsReportedOnSecondName(string settingName, int column)
+    {
+        await VerifyConfiguration($$"""{ "design": { "{{settingName}}": 40, "{{settingName}}": 80 } }""",
+                                  InvalidConfiguration($"The 'design.{settingName}' setting appears more than once.", 1, column, column + settingName.Length));
+    }
+
+    /// <summary>
+    /// Verifies the first example of RH0001-009: an invalid value in the second occurrence of a setting is not
+    /// validated, so only the repeated setting is reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-008")]
+    [Requirement("RH0001-009")]
+    public async Task InvalidValueOfLaterSettingIsNotValidated()
+    {
+        await VerifyConfiguration("""{ "design": { "maximumMethodLines": 40, "maximumMethodLines": 0 } }""",
+                                  InvalidConfiguration("The 'design.maximumMethodLines' setting appears more than once.", 1, 42, 60));
+    }
+
+    /// <summary>
+    /// Verifies that an invalid value in the first occurrence of a setting is still validated when a later occurrence
+    /// holds a valid value, and that the later occurrence is reported as repeated
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-008")]
+    [Requirement("RH0001-009")]
+    public async Task InvalidValueOfFirstSettingIsValidatedNextToLaterValidValue()
+    {
+        await VerifyConfiguration("""{ "design": { "maximumMethodLines": 0, "maximumMethodLines": 40 } }""",
+                                  InvalidConfiguration("The 'design.maximumMethodLines' setting must be a whole number from 1 to 2147483647.", 1, 37),
+                                  InvalidConfiguration("The 'design.maximumMethodLines' setting appears more than once.", 1, 41, 59));
+    }
+
+    /// <summary>
+    /// Verifies that a setting written three times with three different values is reported on the second and on the
+    /// third occurrence
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-008")]
+    public async Task DesignSettingWrittenThreeTimesIsReportedOnEveryLaterName()
+    {
+        await VerifyConfiguration("""{ "design": { "maximumMethodLines": 40, "maximumMethodLines": 50, "maximumMethodLines": 80 } }""",
+                                  InvalidConfiguration("The 'design.maximumMethodLines' setting appears more than once.", 1, 42, 60),
+                                  InvalidConfiguration("The 'design.maximumMethodLines' setting appears more than once.", 1, 68, 86));
+    }
+
+    /// <summary>
+    /// Verifies that <c>copyrightText</c> written twice is reported on its second property name
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-008")]
+    public async Task CopyrightTextWrittenTwiceIsReportedOnSecondName()
+    {
+        await VerifyConfiguration("""{ "copyright": { "copyrightText": "// A", "copyrightText": "// B" } }""",
+                                  InvalidConfiguration("The 'copyright.copyrightText' setting appears more than once.", 1, 44, 57));
+    }
+
+    /// <summary>
+    /// Verifies the example of RH0001-008 with a placeholder setting written twice: it is reported on the second
+    /// <c>"company"</c>
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-008")]
+    public async Task PlaceholderSettingWrittenTwiceIsReportedOnSecondName()
+    {
+        await VerifyConfiguration("""{ "copyright": { "copyrightText": "// {company}", "company": "A", "company": "B" } }""",
+                                  InvalidConfiguration("The 'copyright.company' setting appears more than once.", 1, 68, 75));
+    }
+
+    /// <summary>
+    /// Verifies that a non-ASCII character before a repeated setting does not shift the location of its diagnostic
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-002")]
+    [Requirement("RH0001-008")]
+    public async Task NonAsciiCharacterBeforeRepeatedSettingDoesNotShiftLocation()
+    {
+        await VerifyConfiguration("""{ "copyright": { "copyrightText": "// © {company}", "company": "A", "company": "B" } }""",
+                                  InvalidConfiguration("The 'copyright.company' setting appears more than once.", 1, 70, 77));
+    }
+
+    /// <summary>
+    /// Verifies the example of RH0001-009 with <c>copyrightText</c> first written as a number: the first occurrence is
+    /// validated and leaves the setting without a value, and the later string is reported as repeated
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-008")]
+    [Requirement("RH0001-009")]
+    public async Task InvalidFirstCopyrightTextLeavesSettingWithoutValue()
+    {
+        await VerifyConfiguration("""{ "copyright": { "copyrightText": 1, "copyrightText": "// A" } }""",
+                                  InvalidConfiguration("The 'copyright.copyrightText' setting is required and must not be empty.", 1, 16),
+                                  InvalidConfiguration("The 'copyright.copyrightText' setting must be a string.", 1, 35),
+                                  InvalidConfiguration("The 'copyright.copyrightText' setting appears more than once.", 1, 39, 52));
+    }
+
+    /// <summary>
+    /// Verifies the example of RH0001-009 with the <c>naming</c> setting first written as a string: the first
+    /// occurrence is validated, and the later array is reported as repeated
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-008")]
+    [Requirement("RH0001-009")]
+    public async Task InvalidFirstNamingSettingIsValidatedNextToLaterValidValue()
+    {
+        await VerifyConfiguration("""{ "naming": { "allowedNamespaceDeclarations": "B", "allowedNamespaceDeclarations": ["B"] } }""",
+                                  InvalidConfiguration("The 'naming.allowedNamespaceDeclarations' setting must be a JSON array.", 1, 48),
+                                  InvalidConfiguration("The 'naming.allowedNamespaceDeclarations' setting appears more than once.", 1, 53, 81));
+    }
+
+    /// <summary>
+    /// Verifies the example of RH0001-008 with the <c>design</c> section written twice in the root object: it is
+    /// reported on the second <c>"design"</c>
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-008")]
+    public async Task DesignSectionWrittenTwiceIsReportedOnSecondName()
+    {
+        await VerifyConfiguration("""{ "design": { "maximumMethodLines": 40 }, "design": { "maximumTypeLines": 400 } }""",
+                                  InvalidConfiguration("The 'design' section appears more than once.", 1, 44, 50));
+    }
+
+    /// <summary>
+    /// Verifies that the <c>naming</c> section written twice in the root object is reported on the second
+    /// <c>"naming"</c>
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-008")]
+    public async Task NamingSectionWrittenTwiceIsReportedOnSecondName()
+    {
+        await VerifyConfiguration("""{ "naming": { "allowedNamespaceDeclarations": ["A"] }, "naming": { "allowedNamespaceDeclarations": ["B"] } }""",
+                                  InvalidConfiguration("The 'naming' section appears more than once.", 1, 57, 63));
+    }
+
+    /// <summary>
+    /// Verifies that the <c>copyright</c> section written twice with the same valid text is reported on the second
+    /// <c>"copyright"</c>, and nothing else
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-008")]
+    public async Task CopyrightSectionWrittenTwiceIsReportedOnSecondName()
+    {
+        await VerifyConfiguration("""{ "copyright": { "copyrightText": "// X" }, "copyright": { "copyrightText": "// X" } }""",
+                                  InvalidConfiguration("The 'copyright' section appears more than once.", 1, 46, 55));
+    }
+
+    /// <summary>
+    /// Verifies the example of RH0001-009 with the <c>copyright</c> section: the second section is not merged into the
+    /// first, so the first section's placeholder has no matching setting
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-008")]
+    [Requirement("RH0001-009")]
+    public async Task LaterCopyrightSectionIsNotMergedIntoFirst()
+    {
+        await VerifyConfiguration("""{ "copyright": { "copyrightText": "// {company}" }, "copyright": { "company": "A" } }""",
+                                  InvalidConfiguration("The placeholder 'company' used in 'copyright.copyrightText' has no matching setting in 'copyright'.", 1, 16),
+                                  InvalidConfiguration("The 'copyright' section appears more than once.", 1, 54, 63));
+    }
+
+    /// <summary>
+    /// Verifies that a section written three times is reported on the second and on the third occurrence
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-008")]
+    public async Task DesignSectionWrittenThreeTimesIsReportedOnEveryLaterName()
+    {
+        await VerifyConfiguration("""{ "design": { "maximumMethodLines": 40 }, "design": { "maximumMethodLines": 50 }, "design": { "maximumMethodLines": 80 } }""",
+                                  InvalidConfiguration("The 'design' section appears more than once.", 1, 44, 50),
+                                  InvalidConfiguration("The 'design' section appears more than once.", 1, 84, 90));
+    }
+
+    /// <summary>
+    /// Verifies the example of RH0001-009 that a later <c>design</c> section is not read: its unknown setting is not
+    /// reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-009")]
+    public async Task UnknownSettingInLaterDesignSectionIsNotReported()
+    {
+        await VerifyConfiguration("""{ "design": { "maximumMethodLines": 40 }, "design": { "maximumMethodLines": 80, "maximumTypeLines": 400, "maximumFileLines": 900 } }""",
+                                  InvalidConfiguration("The 'design' section appears more than once.", 1, 44, 50));
+    }
+
+    /// <summary>
+    /// Verifies the example of RH0001-009 that a later <c>design</c> section that is not an object is reported only as
+    /// a repeated section
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-009")]
+    public async Task LaterDesignSectionThatIsNotObjectIsReportedOnlyAsRepeated()
+    {
+        await VerifyConfiguration("""{ "design": { "maximumMethodLines": 40 }, "design": 1 }""",
+                                  InvalidConfiguration("The 'design' section appears more than once.", 1, 44, 50));
+    }
+
+    /// <summary>
+    /// Verifies the example of RH0001-009 that a setting repeated inside a later section is not reported, because the
+    /// later section is not read
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-009")]
+    public async Task SettingRepeatedInsideLaterSectionIsNotReported()
+    {
+        await VerifyConfiguration("""{ "design": { "maximumMethodLines": 40 }, "design": { "maximumTypeLines": 1, "maximumTypeLines": 2 } }""",
+                                  InvalidConfiguration("The 'design' section appears more than once.", 1, 44, 50));
+    }
+
+    /// <summary>
+    /// Verifies that a later <c>naming</c> section is not read: its unknown setting and its value of the wrong type are
+    /// not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-009")]
+    public async Task ProblemsInLaterNamingSectionAreNotReported()
+    {
+        await VerifyConfiguration("""{ "naming": { "allowedNamespaceDeclarations": ["A"] }, "naming": { "x": 1, "allowedNamespaceDeclarations": "B" } }""",
+                                  InvalidConfiguration("The 'naming' section appears more than once.", 1, 57, 63));
+    }
+
+    /// <summary>
+    /// Verifies that a later <c>copyright</c> section is not read: its value of the wrong type and its reserved setting
+    /// are not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-009")]
+    public async Task ProblemsInLaterCopyrightSectionAreNotReported()
+    {
+        await VerifyConfiguration("""{ "copyright": { "copyrightText": "// A" }, "copyright": { "copyrightText": 1, "fileName": "x" } }""",
+                                  InvalidConfiguration("The 'copyright' section appears more than once.", 1, 46, 55));
+    }
+
+    /// <summary>
+    /// Verifies the example of RH0001-009 with a first section that is not an object: it is still reported, and the
+    /// later object is reported as repeated, for every known section
+    /// </summary>
+    /// <param name="sectionName">Name of the section</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-008")]
+    [Requirement("RH0001-009")]
+    [DataRow("design")]
+    [DataRow("naming")]
+    [DataRow("copyright")]
+    public async Task FirstSectionThatIsNotObjectIsReportedNextToLaterObject(string sectionName)
+    {
+        var length = sectionName.Length;
+
+        await VerifyConfiguration($$"""{ "{{sectionName}}": 1, "{{sectionName}}": { } }""",
+                                  InvalidConfiguration($"The '{sectionName}' section must be a JSON object.", 1, 7 + length),
+                                  InvalidConfiguration($"The '{sectionName}' section appears more than once.", 1, 11 + length, 11 + length + length));
+    }
+
+    /// <summary>
+    /// Verifies that a setting repeated on lines of its own is reported on the line and column of its second name, with
+    /// LF and with CRLF line endings
+    /// </summary>
+    /// <param name="endOfLine">Line ending of the configuration file</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-008")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task SettingRepeatedOnLaterLineIsReportedOnThatLine(string endOfLine)
+    {
+        var configuration = string.Join(endOfLine,
+                                        "{",
+                                        "  \"design\": {",
+                                        "    \"maximumMethodLines\": 40,",
+                                        "    \"maximumMethodLines\": 80",
+                                        "  }",
+                                        "}",
+                                        string.Empty);
+
+        await VerifyConfiguration(configuration, InvalidConfiguration("The 'design.maximumMethodLines' setting appears more than once.", 4, 6, 24));
+    }
+
+    /// <summary>
+    /// Verifies that the same name in two different objects is not a repeated name: <c>design</c> as a placeholder
+    /// setting in <c>copyright</c> and as a section in the root object
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-008")]
+    public async Task SameNameInDifferentObjectsIsNotRepeated()
+    {
+        await VerifyConfiguration("""{ "copyright": { "copyrightText": "// {design}", "design": "A" }, "design": { "maximumMethodLines": 40 } }""");
+    }
+
+    /// <summary>
+    /// Verifies the example of RH0001-008 with an unknown setting written twice: it is reported as unknown on each
+    /// occurrence, and not as repeated, in the <c>naming</c> and in the <c>design</c> section
+    /// </summary>
+    /// <param name="sectionName">Name of the section</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-008")]
+    [DataRow("naming")]
+    [DataRow("design")]
+    public async Task UnknownSettingWrittenTwiceIsReportedOnlyAsUnknown(string sectionName)
+    {
+        var length = sectionName.Length;
+
+        await VerifyConfiguration($$"""{ "{{sectionName}}": { "x": 1, "x": 2 } }""",
+                                  InvalidConfiguration($"Unknown configuration setting '{sectionName}.x'.", 1, 10 + length),
+                                  InvalidConfiguration($"Unknown configuration setting '{sectionName}.x'.", 1, 18 + length));
+    }
+
+    /// <summary>
+    /// Verifies the example of RH0001-008 with an unknown section written twice: it is reported as unknown on each
+    /// occurrence, and not as repeated
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-008")]
+    public async Task UnknownSectionWrittenTwiceIsReportedOnlyAsUnknown()
+    {
+        await VerifyConfiguration("""{ "Copyright": { }, "Copyright": { } }""",
+                                  InvalidConfiguration("Unknown configuration section 'Copyright'.", 1, 4),
+                                  InvalidConfiguration("Unknown configuration section 'Copyright'.", 1, 22));
+    }
+
+    /// <summary>
+    /// Verifies the example of RH0001-008 that names are compared case-sensitively: a name that differs from a known
+    /// setting only in case is reported only as unknown
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-008")]
+    public async Task SettingNameDifferingInCaseIsNotRepeated()
+    {
+        await VerifyConfiguration("""{ "design": { "maximumMethodLines": 40, "MaximumMethodLines": 80 } }""",
+                                  InvalidConfiguration("Unknown configuration setting 'design.MaximumMethodLines'.", 1, 42));
+    }
+
+    /// <summary>
+    /// Verifies the example of RH0001-008 that placeholder settings differing only in case are two settings, so the
+    /// configuration is valid
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-008")]
+    public async Task PlaceholderSettingsDifferingInCaseAreValid()
+    {
+        await VerifyConfiguration("""{ "copyright": { "copyrightText": "// {company}", "company": "A", "Company": "B" } }""");
+    }
+
+    /// <summary>
+    /// Verifies the example of RH0001-008 that an entry repeated inside an array is not a repeated name
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-008")]
+    public async Task RepeatedArrayEntryIsValid()
+    {
+        await VerifyConfiguration("""{ "naming": { "allowedNamespaceDeclarations": ["A", "A"] } }""");
+    }
+
+    /// <summary>
+    /// Verifies the example of RH0001-008 that the reserved <c>fileName</c> written twice is reported as reserved on
+    /// each occurrence, and not as repeated
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-008")]
+    public async Task ReservedFileNameWrittenTwiceIsReportedOnlyAsReserved()
+    {
+        await VerifyConfiguration("""{ "copyright": { "copyrightText": "// {company} {fileName}", "company": "A", "fileName": "x", "fileName": "y" } }""",
+                                  InvalidConfiguration("The 'copyright.fileName' setting is reserved and must not be configured.", 1, 79),
+                                  InvalidConfiguration("The 'copyright.fileName' setting is reserved and must not be configured.", 1, 96));
+    }
+
+    /// <summary>
+    /// Verifies the example of RH0001-008 that a name repeated inside an unknown section is not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-008")]
+    public async Task NameRepeatedInsideUnknownSectionIsNotReported()
+    {
+        await VerifyConfiguration("""{ "Copyright": { "x": 1, "x": 2 } }""",
+                                  InvalidConfiguration("Unknown configuration section 'Copyright'.", 1, 4));
+    }
+
+    /// <summary>
+    /// Verifies the example of RH0001-008 that a name repeated inside a value of the wrong type is not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-008")]
+    public async Task NameRepeatedInsideWrongTypedValueIsNotReported()
+    {
+        await VerifyConfiguration("""{ "copyright": { "copyrightText": "// {company}", "company": { "x": 1, "x": 2 } } }""",
+                                  InvalidConfiguration("The placeholder 'company' used in 'copyright.copyrightText' has no matching setting in 'copyright'.", 1, 16),
+                                  InvalidConfiguration("The 'copyright.company' setting must be a string.", 1, 62));
+    }
+
+    /// <summary>
+    /// Verifies the example of RH0001-008 that a name repeated inside an array entry is not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-008")]
+    public async Task NameRepeatedInsideArrayEntryIsNotReported()
+    {
+        await VerifyConfiguration("""{ "naming": { "allowedNamespaceDeclarations": ["A", { "x": 1, "x": 2 }] } }""",
+                                  InvalidConfiguration("Entries in 'naming.allowedNamespaceDeclarations' must be strings.", 1, 53));
+    }
+
     #endregion // Tests
 
+    #region Tests — unpaired surrogate escapes (RH0001-010)
+
+    /// <summary>
+    /// Verifies the first example of RH0001-010: an unpaired high-surrogate escape in a namespace entry is invalid JSON
+    /// syntax, reported once and zero-length at the backslash that starts the escape
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-003")]
+    [Requirement("RH0001-010")]
+    public async Task UnpairedHighSurrogateEscapeInNamespaceEntryIsInvalidJson()
+    {
+        await VerifyConfiguration("""{ "naming": { "allowedNamespaceDeclarations": ["\uD800"] } }""", InvalidJsonAt(1, 49));
+    }
+
+    /// <summary>
+    /// Verifies that a lone surrogate escape of every kind, at both edges of the surrogate range and in every case of
+    /// its hexadecimal digits, is invalid JSON syntax at the backslash that starts it
+    /// </summary>
+    /// <param name="entry">Content of the only namespace entry, with its JSON escapes</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-010")]
+    [DataRow("""\uDC00""")]
+    [DataRow("""\ud800""")]
+    [DataRow("""\uDbFf""")]
+    [DataRow("""\uDBFF""")]
+    [DataRow("""\uDFFF""")]
+    public async Task LoneSurrogateEscapeIsInvalidJson(string entry)
+    {
+        await VerifyConfiguration(NamespaceEntry(entry), InvalidJsonAt(1, 49));
+    }
+
+    /// <summary>
+    /// Verifies that the column of an unpaired surrogate escape counts the text before it in its string in UTF-16 code
+    /// units: one for an ASCII or a non-ASCII character, two for a raw character outside the Basic Multilingual Plane,
+    /// and one per character of a paired escape
+    /// </summary>
+    /// <param name="entry">Content of the only namespace entry, with its JSON escapes</param>
+    /// <param name="column">Column of the backslash that starts the unpaired escape</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-010")]
+    [DataRow("""A\uD800B""", 50)]
+    [DataRow("""Ä\uD800""", 50)]
+    [DataRow("""😀\uD800""", 51)]
+    [DataRow("""𐀀\uD800""", 51)]
+    [DataRow("""\uD83D\uDE00\uD800""", 61)]
+    public async Task TextBeforeUnpairedSurrogateEscapeShiftsLocationByCharacters(string entry, int column)
+    {
+        await VerifyConfiguration(NamespaceEntry(entry), InvalidJsonAt(1, column));
+    }
+
+    /// <summary>
+    /// Verifies that only the first unpaired surrogate escape is reported when what directly follows a high-surrogate
+    /// escape is not a low-surrogate escape: a low before a high, a high before another high, the escape of a
+    /// character outside the surrogate range, an escaped backslash, or a low-surrogate escape in the next string
+    /// </summary>
+    /// <param name="entries">Content between the quotes of the namespace entries, with their JSON escapes</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-010")]
+    [DataRow("""\uDC00\uD800""")]
+    [DataRow("""\uD800\uD800\uDC00""")]
+    [DataRow("""\uD800\u0041""")]
+    [DataRow("""\uD800\\uDC00""")]
+    [DataRow("""\uD800\uE000""")]
+    [DataRow("""\uD800", "\uDC00""")]
+    public async Task FirstUnpairedSurrogateEscapeIsReportedOnce(string entries)
+    {
+        await VerifyConfiguration(NamespaceEntry(entries), InvalidJsonAt(1, 49));
+    }
+
+    /// <summary>
+    /// Verifies the backslash-parity example of RH0001-010: after an escaped backslash, a further backslash starts an
+    /// unpaired surrogate escape, reported at that third backslash
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-010")]
+    public async Task EscapeAfterEscapedBackslashIsUnpairedSurrogateEscape()
+    {
+        await VerifyConfiguration(NamespaceEntry("""\\\uD800"""), InvalidJsonAt(1, 51));
+    }
+
+    /// <summary>
+    /// Verifies the valid side of every boundary of RH0001-010: paired escapes in every case, the pair of the last high
+    /// and the last low surrogate, escapes just outside the surrogate range, a raw character outside the Basic
+    /// Multilingual Plane, and escaped backslashes followed by the characters <c>uD800</c>
+    /// </summary>
+    /// <param name="entries">Content between the quotes of the namespace entries, with their JSON escapes</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-010")]
+    [DataRow("""\uD83D\uDE00""")]
+    [DataRow("""\ud83d\ude00""")]
+    [DataRow("""\uDbFf\uDc00""")]
+    [DataRow("""\uDBFF\uDFFF""")]
+    [DataRow("""\uD7FF", "\uE000""")]
+    [DataRow("""😀""")]
+    [DataRow("""\\uD800""")]
+    [DataRow("""\\\\uD800""")]
+    public async Task NamespaceEntryWithoutUnpairedSurrogateEscapeIsValid(string entries)
+    {
+        await VerifyConfiguration(NamespaceEntry(entries));
+    }
+
+    /// <summary>
+    /// Verifies the example of RH0001-010 that an unpaired surrogate escape in a setting name is reported as invalid
+    /// JSON syntax, not as an unknown setting
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-010")]
+    public async Task UnpairedSurrogateEscapeInSettingNameIsInvalidJson()
+    {
+        await VerifyConfiguration("""{ "naming": { "x\uD800": 1 } }""", InvalidJsonAt(1, 17));
+    }
+
+    /// <summary>
+    /// Verifies that an unpaired surrogate escape in a section name is reported as invalid JSON syntax, not as an
+    /// unknown section
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-010")]
+    public async Task UnpairedSurrogateEscapeInSectionNameIsInvalidJson()
+    {
+        await VerifyConfiguration("""{ "\uD800": 1 }""", InvalidJsonAt(1, 4));
+    }
+
+    /// <summary>
+    /// Verifies the example of RH0001-010 that an unpaired surrogate escape in the copyright text is invalid JSON syntax
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-010")]
+    public async Task UnpairedSurrogateEscapeInCopyrightTextIsInvalidJson()
+    {
+        await VerifyConfiguration("""{ "copyright": { "copyrightText": "// \uD800" } }""", InvalidJsonAt(1, 39));
+    }
+
+    /// <summary>
+    /// Verifies that an unpaired surrogate escape in a placeholder value is invalid JSON syntax
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-010")]
+    public async Task UnpairedSurrogateEscapeInPlaceholderValueIsInvalidJson()
+    {
+        await VerifyConfiguration("""{ "copyright": { "copyrightText": "// {company}", "company": "\uD800" } }""", InvalidJsonAt(1, 63));
+    }
+
+    /// <summary>
+    /// Verifies the example of RH0001-010 that an unpaired surrogate escape in a name inside an unknown section is
+    /// reported as invalid JSON syntax, and neither unknown section is reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-010")]
+    public async Task UnpairedSurrogateEscapeInsideUnknownSectionIsInvalidJson()
+    {
+        await VerifyConfiguration("""{ "formatting": 1, "Copyright": { "\ud800": 1 } }""", InvalidJsonAt(1, 36));
+    }
+
+    /// <summary>
+    /// Verifies the example of RH0001-010 that an unpaired surrogate escape in the value of an unknown section is
+    /// reported as invalid JSON syntax, not as an unknown section
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-010")]
+    public async Task UnpairedSurrogateEscapeInUnknownSectionValueIsInvalidJson()
+    {
+        await VerifyConfiguration("""{ "Copyright": "\uD800" }""", InvalidJsonAt(1, 17));
+    }
+
+    /// <summary>
+    /// Verifies the example of RH0001-010 that an unpaired surrogate escape in a value of the wrong type is reported as
+    /// invalid JSON syntax, not as a setting that must be a whole number
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-010")]
+    public async Task UnpairedSurrogateEscapeInWrongTypedLimitIsInvalidJson()
+    {
+        await VerifyConfiguration("""{ "design": { "maximumMethodLines": "\uD800" } }""", InvalidJsonAt(1, 38));
+    }
+
+    /// <summary>
+    /// Verifies that an unpaired surrogate escape inside an object where a placeholder string is expected is reported
+    /// as invalid JSON syntax, not as a placeholder without a setting or a setting of the wrong type
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-010")]
+    public async Task UnpairedSurrogateEscapeInsideWrongTypedPlaceholderIsInvalidJson()
+    {
+        await VerifyConfiguration("""{ "copyright": { "copyrightText": "// {company}", "company": { "x": "\uD800" } } }""", InvalidJsonAt(1, 70));
+    }
+
+    /// <summary>
+    /// Verifies that an unpaired surrogate escape inside a namespace entry that is not a string is reported as invalid
+    /// JSON syntax, not as an entry that must be a string
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-010")]
+    public async Task UnpairedSurrogateEscapeInsideNonStringNamespaceEntryIsInvalidJson()
+    {
+        await VerifyConfiguration("""{ "naming": { "allowedNamespaceDeclarations": ["A", { "x": "\uD800" }] } }""", InvalidJsonAt(1, 61));
+    }
+
+    /// <summary>
+    /// Verifies the example of RH0001-010 that an unpaired surrogate escape in an entry of a root array is reported as
+    /// invalid JSON syntax, not as a root that must be an object
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-010")]
+    public async Task UnpairedSurrogateEscapeInRootArrayIsInvalidJson()
+    {
+        await VerifyConfiguration("""[ "\uD800" ]""", InvalidJsonAt(1, 4));
+    }
+
+    /// <summary>
+    /// Verifies the example of RH0001-010 that an unpaired surrogate escape in a root value that is a string is reported
+    /// as invalid JSON syntax at the backslash, not as a root that must be an object
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-010")]
+    public async Task UnpairedSurrogateEscapeInRootStringIsInvalidJson()
+    {
+        await VerifyConfiguration("""
+                                  "\uD800"
+                                  """,
+                                  InvalidJsonAt(1, 2));
+    }
+
+    /// <summary>
+    /// Verifies the example of RH0001-010 that an unpaired surrogate escape in an occurrence of a setting that
+    /// RH0001-009 ignores is reported as invalid JSON syntax, not as a repeated setting
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-010")]
+    public async Task UnpairedSurrogateEscapeInRepeatedSettingIsInvalidJson()
+    {
+        await VerifyConfiguration("""{ "design": { "maximumMethodLines": 40, "maximumMethodLines": "\uD800" } }""", InvalidJsonAt(1, 64));
+    }
+
+    /// <summary>
+    /// Verifies that an unpaired surrogate escape in an occurrence of a section that RH0001-009 ignores is reported as
+    /// invalid JSON syntax, not as a repeated section
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-010")]
+    public async Task UnpairedSurrogateEscapeInRepeatedSectionIsInvalidJson()
+    {
+        await VerifyConfiguration("""{ "naming": { }, "naming": { "x": "\uD800" } }""", InvalidJsonAt(1, 36));
+    }
+
+    /// <summary>
+    /// Verifies the example of RH0001-010 that an unpaired surrogate escape nested inside an unknown section after a
+    /// valid section is reported as invalid JSON syntax, not as an unknown section
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-010")]
+    public async Task UnpairedSurrogateEscapeNestedInUnknownSectionAfterValidSectionIsInvalidJson()
+    {
+        await VerifyConfiguration("""{ "design": { "maximumMethodLines": 40 }, "Copyright": [ { "a": "\uD800" } ] }""", InvalidJsonAt(1, 66));
+    }
+
+    /// <summary>
+    /// Verifies the example of RH0001-010 that a syntax error after an unpaired surrogate escape is reported at the
+    /// syntax error, not at the escape
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-003")]
+    [Requirement("RH0001-010")]
+    public async Task SyntaxErrorAfterUnpairedSurrogateEscapeIsReportedAtSyntaxError()
+    {
+        await VerifyConfiguration("""{ "Copyright": "\uD800",, }""", InvalidJsonAt(1, 25));
+    }
+
+    /// <summary>
+    /// Verifies the example of RH0001-010 that a syntax error before an unpaired surrogate escape is reported at the
+    /// syntax error
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-003")]
+    [Requirement("RH0001-010")]
+    public async Task SyntaxErrorBeforeUnpairedSurrogateEscapeIsReportedAtSyntaxError()
+    {
+        await VerifyConfiguration("""{ "formatting": 1,, "Copyright": "\uD800" }""", InvalidJsonAt(1, 19));
+    }
+
+    /// <summary>
+    /// Verifies that an unpaired surrogate escape on a later line is reported on that line, at its character position
+    /// after a non-ASCII character, with LF line endings
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-010")]
+    public async Task UnpairedSurrogateEscapeOnLaterLineIsReportedOnThatLine()
+    {
+        await VerifyConfiguration("{\n  \"naming\": {\n    \"allowedNamespaceDeclarations\": [ \"Ä\", \"\\uD800\" ]\n  }\n}\n", InvalidJsonAt(3, 45));
+    }
+
+    /// <summary>
+    /// Verifies that an unpaired surrogate escape on a later line is reported on that line, at its character position
+    /// after a non-ASCII character, with CRLF line endings
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-010")]
+    public async Task UnpairedSurrogateEscapeOnLaterLineWithCarriageReturnLineFeedIsReportedOnThatLine()
+    {
+        await VerifyConfiguration("{\r\n  \"naming\": {\r\n    \"allowedNamespaceDeclarations\": [ \"Ä\", \"\\uD800\" ]\r\n  }\r\n}\r\n", InvalidJsonAt(3, 45));
+    }
+
+    /// <summary>
+    /// Verifies the examples of RH0001-010 that a paired escape and an escaped backslash followed by <c>uD800</c> hold
+    /// no unpaired surrogate escape, so the file is validated and the unknown section is reported
+    /// </summary>
+    /// <param name="configuration">Text of the configuration file, with its JSON escapes</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-010")]
+    [DataRow("""{ "Copyright": "\uD83D\uDE00" }""")]
+    [DataRow("""{ "Copyright": "\\uD800" }""")]
+    public async Task UnknownSectionWithoutUnpairedSurrogateEscapeIsReported(string configuration)
+    {
+        await VerifyConfiguration(configuration, InvalidConfiguration("Unknown configuration section 'Copyright'.", 1, 4));
+    }
+
+    #endregion // Tests — unpaired surrogate escapes (RH0001-010)
+
     #region Methods
+
+    /// <summary>
+    /// Zero-length invalid JSON syntax diagnostic
+    /// </summary>
+    /// <param name="line">Line</param>
+    /// <param name="column">Column</param>
+    /// <returns>Diagnostic</returns>
+    private static DiagnosticResult InvalidJsonAt(int line, int column)
+    {
+        return Diagnostic(RH0001ConfigurationFileMustBeValidAnalyzer.DiagnosticId).WithSpan("reihitsu.json", line, column, line, column)
+                                                                                  .WithMessage(string.Format(MessageFormat, "The configuration file contains invalid JSON syntax."));
+    }
+
+    /// <summary>
+    /// Creates a configuration whose <c>naming.allowedNamespaceDeclarations</c> array holds the given text between one
+    /// pair of quotes, so the namespace entries start at column 49
+    /// </summary>
+    /// <param name="entries">Text between the quotes, with its JSON escapes</param>
+    /// <returns>Text of the configuration file</returns>
+    private static string NamespaceEntry(string entries)
+    {
+        return $$"""{ "naming": { "allowedNamespaceDeclarations": ["{{entries}}"] } }""";
+    }
 
     /// <summary>
     /// Invalid configuration diagnostic
@@ -1013,6 +1859,20 @@ public class RH0001ConfigurationFileMustBeValidAnalyzerTests : AnalyzerTestsBase
     private static DiagnosticResult InvalidConfiguration(string message, int line, int column)
     {
         return InvalidConfiguration("reihitsu.json", message, line, column);
+    }
+
+    /// <summary>
+    /// Invalid configuration diagnostic located over a span on one line
+    /// </summary>
+    /// <param name="message">Message</param>
+    /// <param name="line">Line</param>
+    /// <param name="column">Column of the first character</param>
+    /// <param name="endColumn">Column after the last character</param>
+    /// <returns>Diagnostic</returns>
+    private static DiagnosticResult InvalidConfiguration(string message, int line, int column, int endColumn)
+    {
+        return Diagnostic(RH0001ConfigurationFileMustBeValidAnalyzer.DiagnosticId).WithSpan("reihitsu.json", line, column, line, endColumn)
+                                                                                  .WithMessage(string.Format(MessageFormat, message));
     }
 
     /// <summary>

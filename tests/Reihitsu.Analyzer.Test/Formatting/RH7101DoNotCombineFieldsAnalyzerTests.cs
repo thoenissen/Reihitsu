@@ -205,11 +205,12 @@ public class RH7101DoNotCombineFieldsAnalyzerTests : BatchCodeFixTestsBase<RH710
 
     /// <summary>
     /// Verifies that the fix lays out a first declarator on a later line than the type, with no comment in front of
-    /// it, and the later field's declarator at the column the formatter gives them
+    /// it, as the formatter lays it out: every field it creates joins its name onto the line of its type
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH7101-004")]
+    [Requirement("FMT-BREAK-056")]
     public async Task VerifyFixLaysOutAFirstDeclaratorWithoutACommentAsTheFormatterLaysItOut()
     {
         const string testData = """
@@ -223,10 +224,8 @@ public class RH7101DoNotCombineFieldsAnalyzerTests : BatchCodeFixTestsBase<RH710
         const string fixedData = """
                                  internal class TestClass
                                  {
-                                     private int
-                                         firstField;
-                                     private int
-                                         secondField;
+                                     private int firstField;
+                                     private int secondField;
                                  }
                                  """;
 
@@ -1375,8 +1374,7 @@ public class RH7101DoNotCombineFieldsAnalyzerTests : BatchCodeFixTestsBase<RH710
                                  }
                                  """;
 
-        // The .NET 9 reference assemblies lack the union runtime types (CS0518, CS0656), so compiler diagnostics are not verified
-        await Verify(testData, fixedData, test => test.CompilerDiagnostics = CompilerDiagnostics.None, Diagnostics(RH7101DoNotCombineFieldsAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(testData, fixedData, Diagnostics(RH7101DoNotCombineFieldsAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -1406,8 +1404,7 @@ public class RH7101DoNotCombineFieldsAnalyzerTests : BatchCodeFixTestsBase<RH710
         var source = ConvertEndOfLine(testData, "\r\n");
         var expected = ConvertEndOfLine(fixedData, "\r\n");
 
-        // The .NET 9 reference assemblies lack the union runtime types (CS0518, CS0656), so compiler diagnostics are not verified
-        await Verify(source, expected, test => test.CompilerDiagnostics = CompilerDiagnostics.None);
+        await Verify(source, expected);
 
         Assert.AreEqual(expected, await ApplyCodeFixAsync(RemoveMarkup(source)));
     }
@@ -1439,19 +1436,19 @@ public class RH7101DoNotCombineFieldsAnalyzerTests : BatchCodeFixTestsBase<RH710
                                  }
                                  """;
 
-        // The .NET 9 reference assemblies lack the union runtime types (CS0518, CS0656), so compiler diagnostics are not verified
-        await Verify(testData, fixedData, test => test.CompilerDiagnostics = CompilerDiagnostics.None, Diagnostics(RH7101DoNotCombineFieldsAnalyzer.DiagnosticId, MessageFormat, 2));
+        await Verify(testData, fixedData, Diagnostics(RH7101DoNotCombineFieldsAnalyzer.DiagnosticId, MessageFormat, 2));
     }
 
     /// <summary>
     /// Verifies the specification example through the code fix and Fix All: a line break behind the type and a line break
-    /// between two modifiers are repeated in every field the fix creates, and a line break behind a <c>,</c> stands in no
-    /// field, under LF and CRLF line endings
+    /// between two modifiers are repeated in every field the fix creates and joined there, and a line break behind a
+    /// <c>,</c> stands in no field, under LF and CRLF line endings
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("FMT-STRUCT-021")]
+    [Requirement("FMT-BREAK-056")]
     [Requirement("RH7101-004")]
     [DataRow("\n")]
     [DataRow("\r\n")]
@@ -1480,10 +1477,8 @@ public class RH7101DoNotCombineFieldsAnalyzerTests : BatchCodeFixTestsBase<RH710
 
                                    class C
                                    {
-                                       private Dictionary<string, List<int>>
-                                           _map1;
-                                       private Dictionary<string, List<int>>
-                                           _map2 = new();
+                                       private Dictionary<string, List<int>> _map1;
+                                       private Dictionary<string, List<int>> _map2 = new();
 
                                        private static readonly int _g = 1;
                                        private static readonly int _h;
@@ -1500,16 +1495,17 @@ public class RH7101DoNotCombineFieldsAnalyzerTests : BatchCodeFixTestsBase<RH710
 
     /// <summary>
     /// Verifies that the fix repeats a line break behind the type in every field it creates, with the first declarator on a
-    /// deeper column, and writes every line break as the document's line ending
+    /// deeper column, where it is joined, and writes every line break as the document's line ending
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("FMT-STRUCT-021")]
+    [Requirement("FMT-BREAK-056")]
     [Requirement("RH7101-004")]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    public async Task FixRepeatsALineBreakBehindTheTypeInEveryField(string endOfLine)
+    public async Task FixJoinsALineBreakBehindTheTypeInEveryField(string endOfLine)
     {
         const string source = """
                               internal class TestClass
@@ -1521,10 +1517,8 @@ public class RH7101DoNotCombineFieldsAnalyzerTests : BatchCodeFixTestsBase<RH710
         const string fixedSource = """
                                    internal class TestClass
                                    {
-                                       private int
-                                           _g;
-                                       private int
-                                           _h;
+                                       private int _g;
+                                       private int _h;
                                    }
                                    """;
 

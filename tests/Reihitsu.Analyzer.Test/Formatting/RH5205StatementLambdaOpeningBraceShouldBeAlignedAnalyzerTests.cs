@@ -528,6 +528,196 @@ public class RH5205StatementLambdaOpeningBraceShouldBeAlignedAnalyzerTests : Bat
         await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies that the fix, which formats the lambda, joins an arrow written below the parameter onto the parameter's line,
+    /// as whole-document formatting does, and aligns the block under the parameter
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH5205-003")]
+    [Requirement("FMT-BREAK-041")]
+    public async Task VerifyFixJoinsAnArrowWrittenBelowTheParameter(string endOfLine)
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    void M()
+                                    {
+                                        Func<int, int> h = x
+                                            =>
+                                            {|RH5205:{|}
+                                                return x;
+                                            };
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     void M()
+                                     {
+                                         Func<int, int> h = x =>
+                                                            {
+                                                                return x;
+                                                            };
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix is withheld for a lambda with a comment in front of its arrow, which the formatter refuses as
+    /// unsupported, while the diagnostic is still reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-010")]
+    [Requirement("FMT-UNSUP-017")]
+    public async Task NoFixIsOfferedForALambdaWithACommentInFrontOfItsArrow()
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    void M()
+                                    {
+                                        Func<int, int> h = x // c
+                                            =>
+                                            {|RH5205:{|}
+                                                return x;
+                                            };
+                                    }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(testCode);
+        await VerifyNoCodeFixIsOffered(NormalizeToCarriageReturnLineFeed(testCode));
+    }
+
+    /// <summary>
+    /// Verifies that the fix, which formats the misaligned lambda, keeps the opening parenthesis of a wrapped parenthesized pattern
+    /// that a <c>case</c> label in the lambda's body introduces on the label's line
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("FMT-BREAK-022")]
+    public async Task VerifyFixKeepsTheParenthesisOfAPatternACaseLabelInTheLambdaBodyIntroduces(string endOfLine)
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    void M()
+                                    {
+                                        Func<int, int> projector = obj =>
+                                                                                          {|RH5205:{|}
+                                                                                              switch (obj)
+                                                                                              {
+                                                                                                  case (1 or
+                                                                                                        2):
+                                                                                                      return 1;
+                                                                                              }
+
+                                                                                              return 0;
+                                                                                          };
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     void M()
+                                     {
+                                         Func<int, int> projector = obj =>
+                                                                    {
+                                                                        switch (obj)
+                                                                        {
+                                                                            case (
+                                                                                     1
+                                                                                     or 2
+                                                                                 ):
+                                                                                {
+                                                                                    return 1;
+                                                                                }
+                                                                        }
+
+                                                                        return 0;
+                                                                    };
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix, which formats the misaligned lambda, writes one space behind the <c>case</c> keyword of a label in
+    /// the lambda's body, as formatting the document does
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("FMT-SPACE-033")]
+    public async Task VerifyFixWritesTheSpaceBehindCaseInTheLambdaBody(string endOfLine)
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    void M()
+                                    {
+                                        Action<string> a = s =>
+                                            {|RH5205:{|}
+                                                switch (s)
+                                                {
+                                                    case"x":
+                                                        break;
+                                                }
+                                            };
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     void M()
+                                     {
+                                         Action<string> a = s =>
+                                                            {
+                                                                switch (s)
+                                                                {
+                                                                    case "x":
+                                                                        break;
+                                                                }
+                                                            };
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

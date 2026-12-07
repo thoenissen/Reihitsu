@@ -606,6 +606,103 @@ public class RH3205ExpressionStyleOperatorsShouldNotBeUsedAnalyzerTests : BatchC
         await VerifyNoCodeFixIsOffered(source);
     }
 
+    /// <summary>
+    /// Verifies that a comment between the expression and the semicolon withholds the fix, because the formatter refuses the
+    /// operator it would format, while the diagnostic stays
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-BODY-001")]
+    [Requirement("SHARED-FIX-010")]
+    [Requirement("FMT-UNSUP-017")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyNoFixIsOfferedForACommentInFrontOfTheSemicolon(string endOfLine)
+    {
+        const string source = """
+                              internal class RH3205
+                              {
+                                  public static RH3205 operator -(RH3205 value) {|RH3205:=> value|} /* c */;
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that the fix replaces only the body and keeps the signature as written: a line break between the return type and
+    /// the <c>operator</c> keyword stays
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-BODY-003")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyFixKeepsALineBreakBetweenTheReturnTypeAndTheOperatorKeywordAsWritten(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    public static C
+                                        operator +(C a, C b) {|RH3205:=> a|};
+                                }
+                                """;
+
+        const string resultData = """
+                                  class C
+                                  {
+                                      public static C
+                                          operator +(C a, C b)
+                                      {
+                                          return a;
+                                      }
+                                  }
+                                  """;
+
+        await VerifyCodeFixWithEndOfLine(testData, resultData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifying that the fix of an expression-bodied checked operator keeps <c>checked</c> glued to the operator token as
+    /// written, because the fix converts only the body and does not format the signature
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-BODY-003")]
+    public async Task VerifyFixKeepsTheCheckedOfTheOperatorHeadAsWritten()
+    {
+        const string testData = """
+                                internal class C
+                                {
+                                    public static C operator +(C a, C b)
+                                    {
+                                        return a;
+                                    }
+
+                                    public static C operator checked+(C a, C b) {|#0:=> a|};
+                                }
+                                """;
+
+        const string resultData = """
+                                  internal class C
+                                  {
+                                      public static C operator +(C a, C b)
+                                      {
+                                          return a;
+                                      }
+
+                                      public static C operator checked+(C a, C b)
+                                      {
+                                          return a;
+                                      }
+                                  }
+                                  """;
+
+        await Verify(testData, resultData, Diagnostics(RH3205ExpressionStyleOperatorsShouldNotBeUsedAnalyzer.DiagnosticId, MessageFormat));
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

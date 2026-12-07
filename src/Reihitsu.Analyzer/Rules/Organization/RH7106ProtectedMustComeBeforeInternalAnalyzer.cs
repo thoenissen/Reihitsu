@@ -1,6 +1,4 @@
 ﻿using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp;
-using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
 
 using Reihitsu.Analyzer.Base;
@@ -45,12 +43,7 @@ public class RH7106ProtectedMustComeBeforeInternalAnalyzer : DiagnosticAnalyzerB
     /// <param name="context">Context</param>
     private void OnDeclaration(SyntaxNodeAnalysisContext context)
     {
-        if (context.Node is not MemberDeclarationSyntax memberDeclaration)
-        {
-            return;
-        }
-
-        foreach (var judgedDeclaration in DeclarationModifierUtilities.GetDeclarationsJudgedWith(memberDeclaration))
+        foreach (var judgedDeclaration in DeclarationModifierUtilities.GetDeclarationsJudgedWith(context.Node))
         {
             AnalyzeModifiers(context, judgedDeclaration);
         }
@@ -60,12 +53,12 @@ public class RH7106ProtectedMustComeBeforeInternalAnalyzer : DiagnosticAnalyzerB
     /// Analyze the modifiers of one declaration
     /// </summary>
     /// <param name="context">Context</param>
-    /// <param name="memberDeclaration">Declaration</param>
-    private void AnalyzeModifiers(SyntaxNodeAnalysisContext context, MemberDeclarationSyntax memberDeclaration)
+    /// <param name="declaration">Declaration</param>
+    private void AnalyzeModifiers(SyntaxNodeAnalysisContext context, SyntaxNode declaration)
     {
         // The modifiers are judged as the analyzed build compiles them; a conditional directive between them does not
         // keep the declaration from being reported, and the fix withholds itself there (RH7106-001, SHARED-DIAG-008)
-        var modifiers = DeclarationModifierUtilities.GetModifiers(memberDeclaration);
+        var modifiers = DeclarationModifierUtilities.GetModifiers(declaration);
 
         if (ModifierOrderingUtilities.TryGetRh7106Violation(modifiers, out var diagnosticToken))
         {
@@ -82,23 +75,7 @@ public class RH7106ProtectedMustComeBeforeInternalAnalyzer : DiagnosticAnalyzerB
     {
         base.Initialize(context);
 
-        context.RegisterSyntaxNodeAction(OnDeclaration,
-                                         SyntaxKind.ClassDeclaration,
-                                         SyntaxKind.StructDeclaration,
-                                         SyntaxKind.InterfaceDeclaration,
-                                         SyntaxKind.RecordDeclaration,
-                                         SyntaxKind.RecordStructDeclaration,
-                                         SyntaxKind.UnionDeclaration,
-                                         SyntaxKind.DelegateDeclaration,
-                                         SyntaxKind.FieldDeclaration,
-                                         SyntaxKind.ConstructorDeclaration,
-                                         SyntaxKind.PropertyDeclaration,
-                                         SyntaxKind.EventDeclaration,
-                                         SyntaxKind.EventFieldDeclaration,
-                                         SyntaxKind.MethodDeclaration,
-                                         SyntaxKind.IndexerDeclaration,
-                                         SyntaxKind.OperatorDeclaration,
-                                         SyntaxKind.ConversionOperatorDeclaration);
+        context.RegisterSyntaxNodeAction(OnDeclaration, ModifierOrderingUtilities.CheckedDeclarationKinds);
     }
 
     #endregion // DiagnosticAnalyzer

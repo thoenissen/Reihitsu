@@ -1091,6 +1091,104 @@ public class RH5101FirstArgumentShouldBeOnSameLineAnalyzerTests : BatchCodeFixTe
         await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies the example of RH5101-003 for a closing parenthesis on its own line: the fix joins the first argument and puts
+    /// the closing parenthesis on the line of the last argument, in one pass, under LF and CRLF line endings
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5101-003")]
+    public async Task FixJoinsTheClosingParenthesisOntoTheLastArgument()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void N()
+                                    {
+                                        M(
+                                            {|RH5101:1|}, 2
+                                            );
+                                    }
+
+                                    void M(params int[] values)
+                                    {
+                                    }
+                                }
+                                """;
+        const string resultData = """
+                                  class C
+                                  {
+                                      void N()
+                                      {
+                                          M(1, 2);
+                                      }
+
+                                      void M(params int[] values)
+                                      {
+                                      }
+                                  }
+                                  """;
+
+        await VerifyCodeFixWithEndOfLine(testData, resultData, "\n");
+        await VerifyCodeFixWithEndOfLine(testData, resultData, "\r\n");
+    }
+
+    /// <summary>
+    /// Verifies that the fix, which formats the argument list, leaves the list on one line when its only other line break split
+    /// a member access inside the first argument
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("FMT-BREAK-061")]
+    public async Task VerifyFixLeavesTheListOnOneLineWhenTheFirstArgumentSplitAMemberAccess(string endOfLine)
+    {
+        const string testCode = """
+                                class E
+                                {
+                                    public int B;
+                                }
+
+                                class C
+                                {
+                                    int M(int a, int b)
+                                    {
+                                        return a;
+                                    }
+
+                                    void N(E e, int y)
+                                    {
+                                        M(
+                                            {|RH5101:e.
+                                            B|}, y);
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class E
+                                 {
+                                     public int B;
+                                 }
+
+                                 class C
+                                 {
+                                     int M(int a, int b)
+                                     {
+                                         return a;
+                                     }
+
+                                     void N(E e, int y)
+                                     {
+                                         M(e.B, y);
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

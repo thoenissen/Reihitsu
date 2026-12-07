@@ -921,6 +921,49 @@ public class RH7304RegionDirectivesMustUseConsistentIndentationAnalyzerTests : B
         await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies that a region directive among the members of an extension block, indented unlike the block's members, is
+    /// reported and that the code fix indents it like them
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the fixed source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7304-001")]
+    [Requirement("SHARED-TYPEREGION-005")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task MisindentedRegionDirectiveInAnExtensionBlockIsReportedAndFixed(string endOfLine)
+    {
+        const string testData = """
+                                public static class E
+                                {
+                                    extension(int value)
+                                    {
+                                    {|RH7304:#region Methods|}
+
+                                        public int Twice() => value * 2;
+
+                                        #endregion
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 public static class E
+                                 {
+                                     extension(int value)
+                                     {
+                                         #region Methods
+
+                                         public int Twice() => value * 2;
+
+                                         #endregion
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
     #endregion // Tests
 
     #region Methods

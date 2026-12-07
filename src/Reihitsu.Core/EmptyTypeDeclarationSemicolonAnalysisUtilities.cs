@@ -7,7 +7,8 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 namespace Reihitsu.Core;
 
 /// <summary>
-/// Helper methods for empty type declarations that may use semicolon syntax
+/// Helper methods for empty type declarations that may use semicolon syntax, and for the semicolon a declaration owns
+/// behind its closing brace
 /// </summary>
 public static class EmptyTypeDeclarationSemicolonAnalysisUtilities
 {
@@ -108,9 +109,56 @@ public static class EmptyTypeDeclarationSemicolonAnalysisUtilities
                || ContainsNonFormattingTrivia(typeDeclaration.OpenBraceToken.LeadingTrivia)
                || ContainsNonFormattingTrivia(typeDeclaration.OpenBraceToken.TrailingTrivia)
                || ContainsNonFormattingTrivia(typeDeclaration.CloseBraceToken.LeadingTrivia)
-               || (typeDeclaration.SemicolonToken.IsKind(SyntaxKind.SemicolonToken)
-                   && (ContainsNonFormattingTrivia(typeDeclaration.CloseBraceToken.TrailingTrivia)
-                       || ContainsNonFormattingTrivia(typeDeclaration.SemicolonToken.LeadingTrivia)));
+               || HasMeaningfulTriviaInFrontOfSemicolon(typeDeclaration);
+    }
+
+    /// <summary>
+    /// Determines whether a declaration owns a semicolon behind its closing brace (<see cref="IsSemicolonBehindClosingBrace"/>)
+    /// and a comment, a directive, or disabled text lies between that brace and that semicolon, in the brace's trailing trivia or the semicolon's leading trivia.
+    /// The empty-type fixes keep their braces for such a gap (SHARED-EMPTY-005), and the fixes that format a type
+    /// declaration or an enum are withheld for it (RH5110-005, RH5404-004)
+    /// </summary>
+    /// <param name="declaration">Type declaration, enum, or extension block</param>
+    /// <returns><see langword="true"/> if such trivia lies in front of the declaration's own semicolon; otherwise, <see langword="false"/></returns>
+    public static bool HasMeaningfulTriviaInFrontOfSemicolon(BaseTypeDeclarationSyntax declaration)
+    {
+        return IsSemicolonBehindClosingBrace(declaration.SemicolonToken)
+               && (ContainsNonFormattingTrivia(declaration.CloseBraceToken.TrailingTrivia)
+                   || ContainsNonFormattingTrivia(declaration.SemicolonToken.LeadingTrivia));
+    }
+
+    /// <summary>
+    /// Determines whether a token is the semicolon a type declaration, an enum, an extension block, or a block-scoped
+    /// namespace owns behind its closing brace. A declaration without a body ends at its semicolon and has no such
+    /// semicolon, and a semicolon in disabled text is no token and never reaches this check
+    /// </summary>
+    /// <param name="token">The token to check</param>
+    /// <returns><see langword="true"/> if the token is such a semicolon; otherwise, <see langword="false"/></returns>
+    public static bool IsSemicolonBehindClosingBrace(SyntaxToken token)
+    {
+        if (token.IsKind(SyntaxKind.SemicolonToken) == false
+            || token.IsMissing)
+        {
+            return false;
+        }
+
+        return token.Parent switch
+               {
+                   BaseTypeDeclarationSyntax declaration => declaration.SemicolonToken == token && IsPresentCloseBrace(declaration.CloseBraceToken),
+                   NamespaceDeclarationSyntax declaration => declaration.SemicolonToken == token && IsPresentCloseBrace(declaration.CloseBraceToken),
+                   _ => false
+               };
+    }
+
+    /// <summary>
+    /// Determines whether a closing brace is written in the text
+    /// </summary>
+    /// <param name="token">The closing brace token of a declaration</param>
+    /// <returns><see langword="true"/> if the brace is present; otherwise, <see langword="false"/></returns>
+    private static bool IsPresentCloseBrace(SyntaxToken token)
+    {
+        return token.IsKind(SyntaxKind.CloseBraceToken)
+               && token.IsMissing == false;
     }
 
     /// <summary>

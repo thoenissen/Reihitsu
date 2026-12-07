@@ -2,7 +2,7 @@
 
 # Reihitsu — Claude-specific notes
 
-Everything above is imported from `AGENTS.md`, the single source of repository instructions. This file adds only what applies to Claude Code.
+Everything above is imported from `AGENTS.md`, which holds the repository instructions for every agent and names the files that hold the rest. This file adds only what applies to Claude Code.
 
 ## Environment
 
@@ -10,7 +10,7 @@ Claude runs in a Linux cloud sandbox, so let the repository scripts install .NET
 
 ## Asking the maintainer
 
-`AskUserQuestion` is the question dialog that `Asking the maintainer` in `AGENTS.md` restricts: use it only for a short question whose options fit in their labels and need no code or background. Every other question — every squad escalation and every output question included — is a chat message in the format `AGENTS.md` describes, so its C# blocks render with highlighting, and you end your turn after posting it.
+`AskUserQuestion` is the question dialog that `sdd/asking-the-maintainer.md` restricts: use it only for a short question whose options fit in their labels and need no code or background. Every other question — every squad escalation and every output question included — is a chat message in the format `sdd/asking-the-maintainer.md` describes, so its C# blocks render with highlighting, and you end your turn after posting it.
 
 ## The squad
 

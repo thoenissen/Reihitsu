@@ -193,5 +193,46 @@ public class RH5206SwitchExpressionBracesShouldBeAnchoredFormatterTests : Format
         await VerifyFormatter(testData);
     }
 
+    /// <summary>
+    /// Verifies that the formatter clears the diagnostic of a switch expression written on one line and puts each of its arms on
+    /// a line of its own
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-BREAK-060")]
+    public async Task VerifyFormatterPutsEachArmOfASwitchExpressionOnOneLineOnALineOfItsOwn()
+    {
+        const string input = """
+                             internal class Example
+                             {
+                                 private static string GetState(int status)
+                                 {
+                                     var state = {|#0:status switch { 0 => "Idle", _ => "Other" }|};
+
+                                     return state;
+                                 }
+                             }
+                             """;
+        const string fixedData = """
+                                 internal class Example
+                                 {
+                                     private static string GetState(int status)
+                                     {
+                                         var state = status switch
+                                                     {
+                                                         0 => "Idle",
+                                                         _ => "Other"
+                                                     };
+
+                                         return state;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyFormatter(input,
+                              fixedData,
+                              Diagnostics(RH5206SwitchExpressionBracesShouldBeAnchoredAnalyzer.DiagnosticId, MessageFormat));
+    }
+
     #endregion // Tests
 }

@@ -140,10 +140,12 @@ public class LongExpressionLayoutTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a chain of conditionals each nested in parentheses, written on one line, stays on one line
+    /// Verifies that a chain of conditionals each nested in parentheses in the false branch, written on one line, is spread at
+    /// every level, each conditional in parentheses with its operators one level deeper than its own condition
     /// </summary>
     [TestMethod]
-    public void ParenthesizedChainOnOneLineStaysOnOneLine()
+    [Requirement("FMT-BREAK-018")]
+    public void ParenthesizedChainOnOneLineIsSpreadAtEveryLevel()
     {
         const string input = """
                              namespace N;
@@ -156,8 +158,25 @@ public class LongExpressionLayoutTests : FormatterTestsBase
                                  }
                              }
                              """;
+        const string expected = """
+                                namespace N;
 
-        AssertRuleResult(input);
+                                internal class C
+                                {
+                                    internal int M(int k)
+                                    {
+                                        return k == 0
+                                                   ? 0
+                                                   : (k == 1
+                                                          ? 1
+                                                          : (k == 2
+                                                                 ? 2
+                                                                 : -1));
+                                    }
+                                }
+                                """;
+
+        AssertRuleResult(input, expected);
     }
 
     /// <summary>

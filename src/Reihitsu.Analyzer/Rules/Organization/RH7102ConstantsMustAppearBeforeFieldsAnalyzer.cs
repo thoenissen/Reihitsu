@@ -59,7 +59,7 @@ public class RH7102ConstantsMustAppearBeforeFieldsAnalyzer : DiagnosticAnalyzerB
         {
             // A field is compared only within its own top-level region, or outside every region (RH7102-003)
             var accessibilityGroup = (RegionDirectiveUtilities.GetContainingRegionIndex(fieldDeclaration, regions),
-                                      OrderingDeclarationUtilities.GetAccessibilityGroup(fieldDeclaration));
+                                      OrderingDeclarationUtilities.GetOrderingAccessibilityGroup(fieldDeclaration));
 
             if (fieldDeclaration.Modifiers.Any(SyntaxKind.ConstKeyword))
             {

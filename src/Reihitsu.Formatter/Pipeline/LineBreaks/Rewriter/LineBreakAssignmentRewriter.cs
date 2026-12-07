@@ -8,7 +8,7 @@ using Reihitsu.Formatter.Pipeline.LineBreaks.Utilities;
 namespace Reihitsu.Formatter.Pipeline.LineBreaks.Rewriter;
 
 /// <summary>
-/// Applies line-break rules for assignments and equals-value clauses
+/// Applies line-break rules for assignments, equals-value clauses, and the other <c>=</c> tokens FMT-BREAK-016 names
 /// </summary>
 internal sealed class LineBreakAssignmentRewriter : CSharpSyntaxRewriter
 {
@@ -62,46 +62,31 @@ internal sealed class LineBreakAssignmentRewriter : CSharpSyntaxRewriter
     }
 
     /// <summary>
-    /// Keeps a collection initializer on the same line as the assignment operator. The gap behind the operator holds no comment,
-    /// directive, or disabled text: the precheck refuses an input that holds one there (FMT-UNSUP-020)
+    /// Keeps the opening delimiter of a collection expression, and the opening brace of an initializer of any kind — one
+    /// with elements, members, entries through an index, or none — on the same line as the assignment operator
+    /// (FMT-BREAK-016). This is the one owner of that gap: it removes both the line break behind the operator and the line
+    /// breaks and indentation in front of the delimiter, blank lines included, and writes the minimal separator. The gap
+    /// holds no comment, directive, or disabled text: the precheck refuses an input that holds one there (FMT-UNSUP-020)
     /// </summary>
     /// <param name="node">The assignment expression to normalize</param>
     /// <returns>The updated assignment expression</returns>
-    private static AssignmentExpressionSyntax NormalizeCollectionInitializerAssignment(AssignmentExpressionSyntax node)
+    private static AssignmentExpressionSyntax NormalizeDelimitedValueAssignment(AssignmentExpressionSyntax node)
     {
-        if (node.Right is not InitializerExpressionSyntax initializer
-            || initializer.IsKind(SyntaxKind.CollectionInitializerExpression) == false
-            || LineBreakTriviaUtilities.HasTrailingEndOfLine(node.OperatorToken) == false)
-        {
-            return node;
-        }
-
-        return node.WithOperatorToken(node.OperatorToken.WithTrailingTrivia(LineBreakTriviaUtilities.RemoveTrailingEndOfLineTrivia(node.OperatorToken.TrailingTrivia)));
-    }
-
-    /// <summary>
-    /// Keeps a collection expression on the same line as the assignment operator. The gap behind the operator holds no comment,
-    /// directive, or disabled text: the precheck refuses an input that holds one there (FMT-UNSUP-020)
-    /// </summary>
-    /// <param name="node">The assignment expression to normalize</param>
-    /// <returns>The updated assignment expression</returns>
-    private static AssignmentExpressionSyntax NormalizeCollectionExpressionAssignment(AssignmentExpressionSyntax node)
-    {
-        if (node.Right is not CollectionExpressionSyntax
+        if (node.Right is not (CollectionExpressionSyntax or InitializerExpressionSyntax)
             || LineBreakTriviaUtilities.HasTrailingEndOfLine(node.OperatorToken) == false)
         {
             return node;
         }
 
         var operatorToken = node.OperatorToken;
-        var openBracket = node.Right.GetFirstToken();
-        var newOperatorToken = NormalizeTrailingTriviaToSameLine(operatorToken, openBracket);
-        var newOpenBracket = LineBreakTriviaUtilities.RemoveLeadingEndOfLineAndWhitespace(openBracket);
+        var openDelimiter = node.Right.GetFirstToken();
+        var newOperatorToken = NormalizeTrailingTriviaToSameLine(operatorToken, openDelimiter);
+        var newOpenDelimiter = LineBreakTriviaUtilities.RemoveLeadingEndOfLineAndWhitespace(openDelimiter);
 
-        return node.ReplaceTokens([operatorToken, openBracket],
+        return node.ReplaceTokens([operatorToken, openDelimiter],
                                   (original, _) => original == operatorToken
                                                        ? newOperatorToken
-                                                       : newOpenBracket);
+                                                       : newOpenDelimiter);
     }
 
     /// <summary>
@@ -282,7 +267,7 @@ internal sealed class LineBreakAssignmentRewriter : CSharpSyntaxRewriter
     /// <summary>
     /// Moves the value behind an <c>=</c> onto the line of the <c>=</c>, whatever the value is (FMT-BREAK-016). No gap it joins
     /// holds a comment, a directive, or disabled text: the precheck refuses an input that holds one behind the <c>=</c> of an
-    /// anonymous-object member or of a <c>let</c> clause (FMT-UNSUP-017)
+    /// anonymous-object member or of a <c>let</c> clause (FMT-UNSUP-017), or of a using alias (FMT-UNSUP-022)
     /// </summary>
     /// <typeparam name="TNode">The syntax node type containing the <c>=</c> and the value</typeparam>
     /// <param name="node">The node to normalize</param>
@@ -331,6 +316,25 @@ internal sealed class LineBreakAssignmentRewriter : CSharpSyntaxRewriter
         return NormalizeValuePlacement(node, node.EqualsToken, node.Expression);
     }
 
+    /// <summary>
+    /// Keeps the alias name, the <c>=</c>, and the start of the target of a using alias on one line (FMT-BREAK-016). The
+    /// <c>=</c> keeps its line when the gap in front of it holds a comment, a directive, or disabled text (FMT-BREAK-001); the
+    /// gap behind it holds none, because the precheck refuses an input that holds one there (FMT-UNSUP-022)
+    /// </summary>
+    /// <param name="node">The using directive to normalize</param>
+    /// <returns>The updated using directive</returns>
+    private static UsingDirectiveSyntax NormalizeUsingAlias(UsingDirectiveSyntax node)
+    {
+        if (node.Alias == null)
+        {
+            return node;
+        }
+
+        node = NormalizeOperatorPlacement(node, node.Alias.EqualsToken);
+
+        return NormalizeValuePlacement(node, node.Alias.EqualsToken, node.NamespaceOrType);
+    }
+
     #endregion // Methods
 
     #region CSharpSyntaxVisitor
@@ -371,8 +375,7 @@ internal sealed class LineBreakAssignmentRewriter : CSharpSyntaxRewriter
             return null;
         }
 
-        node = NormalizeCollectionInitializerAssignment(node);
-        node = NormalizeCollectionExpressionAssignment(node);
+        node = NormalizeDelimitedValueAssignment(node);
         node = NormalizeAssignmentOperatorPlacement(node);
 
         return NormalizeAssignmentValuePlacement(node);
@@ -423,6 +426,18 @@ internal sealed class LineBreakAssignmentRewriter : CSharpSyntaxRewriter
         }
 
         return NormalizePropertyInitializerOperatorPlacement(node);
+    }
+
+    /// <inheritdoc/>
+    public override SyntaxNode VisitUsingDirective(UsingDirectiveSyntax node)
+    {
+        _cancellationToken.ThrowIfCancellationRequested();
+
+        node = (UsingDirectiveSyntax)base.VisitUsingDirective(node);
+
+        return node == null
+                   ? null
+                   : NormalizeUsingAlias(node);
     }
 
     /// <inheritdoc/>

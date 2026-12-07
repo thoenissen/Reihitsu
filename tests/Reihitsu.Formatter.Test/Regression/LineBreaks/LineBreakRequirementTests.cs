@@ -886,5 +886,541 @@ public class LineBreakRequirementTests : FormatterTestsBase
         AssertRuleResult(input, expected);
     }
 
+    /// <summary>
+    /// Verifies the specification example: a conditional expression written on one line whose branch this phase lays
+    /// out over several lines puts <c>?</c> and <c>:</c> at the start of their own lines, while a conditional expression
+    /// whose branch a join returns to one line stays on one line
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-018")]
+    public void SpecExampleConditionalWithBranchLaidOutOverSeveralLinesGetsOneBranchPerLine()
+    {
+        // Arrange
+        const string input = """
+                             using System;
+
+                             class D
+                             {
+                                 public int X { get; set; }
+                             }
+
+                             class C
+                             {
+                                 void M(int i, bool b)
+                                 {
+                                     var t = i > 0 ? new D { X = 1 } : null;
+                                     Func<int> f = b ? () => { return 1; } : null;
+                                     Func<int, int> g = b ? x
+                                         => x : null;
+                                 }
+                             }
+                             """;
+        const string expected = """
+                                using System;
+
+                                class D
+                                {
+                                    public int X { get; set; }
+                                }
+
+                                class C
+                                {
+                                    void M(int i, bool b)
+                                    {
+                                        var t = i > 0
+                                                    ? new D
+                                                      {
+                                                          X = 1
+                                                      }
+                                                    : null;
+                                        Func<int> f = b
+                                                          ? () =>
+                                                            {
+                                                                return 1;
+                                                            }
+                                                          : null;
+                                        Func<int, int> g = b ? x => x : null;
+                                    }
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that a conditional expression written on one line whose branch is a list pattern written over several
+    /// lines only at a gap this phase joins puts <c>?</c> and <c>:</c> at the start of their own lines, because the
+    /// list pattern keeps one element per line
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-018")]
+    public void ConditionalWithListPatternBranchWrappedAtJoinedGapGetsOneBranchPerLine()
+    {
+        // Arrange
+        const string input = """
+                             class C
+                             {
+                                 bool M(object[] o, bool b)
+                                 {
+                                     var t = b ? o is [not
+                                         null] : false;
+
+                                     return t;
+                                 }
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    bool M(object[] o, bool b)
+                                    {
+                                        var t = b
+                                                    ? o is [
+                                                               not null
+                                                           ]
+                                                    : false;
+
+                                        return t;
+                                    }
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: a collection initializer and an object initializer assigned inside an
+    /// object initializer and written on one line keep their opening brace on the <c>=</c> line and put their
+    /// elements and their closing brace on lines of their own
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-021")]
+    public void SpecExampleInitializersAssignedInsideAnObjectInitializerAreLaidOutOverSeveralLines()
+    {
+        // Arrange
+        const string input = """
+                             using System.Collections.Generic;
+
+                             class D
+                             {
+                                 public int X { get; set; }
+                             }
+
+                             class C
+                             {
+                                 public List<int> L { get; } = new List<int>();
+
+                                 public D Inner { get; } = new D();
+
+                                 void M()
+                                 {
+                                     var o = new C
+                                             {
+                                                 L = { 1, 2 },
+                                                 Inner = { X = 1 }
+                                             };
+                                 }
+                             }
+                             """;
+        const string expected = """
+                                using System.Collections.Generic;
+
+                                class D
+                                {
+                                    public int X { get; set; }
+                                }
+
+                                class C
+                                {
+                                    public List<int> L { get; } = new List<int>();
+
+                                    public D Inner { get; } = new D();
+
+                                    void M()
+                                    {
+                                        var o = new C
+                                                {
+                                                    L = {
+                                                            1,
+                                                            2
+                                                        },
+                                                    Inner = {
+                                                                X = 1
+                                                            }
+                                                };
+                                    }
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: a collection expression and a list pattern written over several lines
+    /// only at a gap this phase joins keep one element per line with the join made inside the element, while a
+    /// collection expression written on one line stays on one line
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-022")]
+    public void SpecExampleCollectionWrappedOnlyAtAJoinedGapKeepsOneElementPerLine()
+    {
+        // Arrange
+        const string input = """
+                             using System;
+
+                             class C
+                             {
+                                 void M(object[] o, int x, int y, C e)
+                                 {
+                                     Func<int, int>[] a = [x
+                                         => x];
+                                     Func<int, int>[] b = [x => x];
+                                     var c = o is [not
+                                         null];
+                                     int[] d = [x
+                                         += 1, y];
+                                     int[] f = [Ov(out
+                                         var z), y];
+                                     int[] g = [e.
+                                         B, y];
+                                 }
+
+                                 int B => 0;
+
+                                 int Ov(out int v)
+                                 {
+                                     v = 0;
+
+                                     return v;
+                                 }
+                             }
+                             """;
+        const string expected = """
+                                using System;
+
+                                class C
+                                {
+                                    void M(object[] o, int x, int y, C e)
+                                    {
+                                        Func<int, int>[] a = [
+                                                                 x => x
+                                                             ];
+                                        Func<int, int>[] b = [x => x];
+                                        var c = o is [
+                                                         not null
+                                                     ];
+                                        int[] d = [
+                                                      x += 1,
+                                                      y
+                                                  ];
+                                        int[] f = [
+                                                      Ov(out var z),
+                                                      y
+                                                  ];
+                                        int[] g = [
+                                                      e.B,
+                                                      y
+                                                  ];
+                                    }
+
+                                    int B => 0;
+
+                                    int Ov(out int v)
+                                    {
+                                        v = 0;
+
+                                        return v;
+                                    }
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that a collection expression and a list pattern written over several lines only at a gap behind
+    /// a cast, <c>is</c>, <c>new</c>, a prefix operator, a lambda modifier, or a relational pattern's operator keep
+    /// one element per line with the join made inside the element
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-022")]
+    public void CollectionWrappedOnlyAtFurtherJoinedGapsKeepsOneElementPerLine()
+    {
+        // Arrange
+        const string input = """
+                             using System;
+
+                             class D
+                             {
+                                 public int X { get; set; }
+                             }
+
+                             class C
+                             {
+                                 void M(object p, int x, int y, bool b, int[] q)
+                                 {
+                                     object[] c = [(object)
+                                         x, y];
+                                     bool[] i = [p is
+                                         string, b];
+                                     D[] n = [new
+                                         D(), null];
+                                     int[] u = [-
+                                         x, y];
+                                     Func<int, int>[] s = [static
+                                         v => v, null];
+                                     var r = q is [>
+                                         1, 2];
+                                 }
+                             }
+                             """;
+        const string expected = """
+                                using System;
+
+                                class D
+                                {
+                                    public int X { get; set; }
+                                }
+
+                                class C
+                                {
+                                    void M(object p, int x, int y, bool b, int[] q)
+                                    {
+                                        object[] c = [
+                                                         (object)x,
+                                                         y
+                                                     ];
+                                        bool[] i = [
+                                                       p is string,
+                                                       b
+                                                   ];
+                                        D[] n = [
+                                                    new D(),
+                                                    null
+                                                ];
+                                        int[] u = [
+                                                      -x,
+                                                      y
+                                                  ];
+                                        Func<int, int>[] s = [
+                                                                 static v => v,
+                                                                 null
+                                                             ];
+                                        var r = q is [
+                                                         > 1,
+                                                         2
+                                                     ];
+                                    }
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that a collection expression written over several lines only behind the dot of a member access whose name is
+    /// invoked keeps one element per line with the member access joined inside the element
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-022")]
+    public void CollectionWrappedOnlyBehindTheDotOfAnInvokedMemberKeepsOneElementPerLine()
+    {
+        // Arrange
+        const string input = """
+                             class C
+                             {
+                                 void M(int x, int y)
+                                 {
+                                     int[] d = [x.
+                                         GetHashCode(), y];
+                                 }
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    void M(int x, int y)
+                                    {
+                                        int[] d = [
+                                                      x.GetHashCode(),
+                                                      y
+                                                  ];
+                                    }
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that an array initializer written over several lines only in front of the operator of an assignment inside an
+    /// element is judged once the assignment is joined, and stays on one line
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-046")]
+    public void ArrayInitializerWrappedOnlyInFrontOfAnAssignmentOperatorStaysOnOneLine()
+    {
+        // Arrange
+        const string input = """
+                             class C
+                             {
+                                 void M(int x, int y)
+                                 {
+                                     var b = new[] { x
+                                         += 1, y };
+                                 }
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    void M(int x, int y)
+                                    {
+                                        var b = new[] { x += 1, y };
+                                    }
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: a collection expression and a complex element initializer written on
+    /// one line get one element per line when this phase lays out one of their elements over several lines
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-022")]
+    public void SpecExampleElementLaidOutOverSeveralLinesWrapsItsCollection()
+    {
+        // Arrange
+        const string input = """
+                             using System;
+                             using System.Collections.Generic;
+
+                             class D
+                             {
+                                 public int X { get; set; }
+                             }
+
+                             class C
+                             {
+                                 void M()
+                                 {
+                                     D[] d = [new D { X = 1 }];
+                                     Func<int>[] f = [() => { return 1; }];
+                                     var g = new Dictionary<string, D> { { "a", new D { X = 1 } } };
+                                 }
+                             }
+                             """;
+        const string expected = """
+                                using System;
+                                using System.Collections.Generic;
+
+                                class D
+                                {
+                                    public int X { get; set; }
+                                }
+
+                                class C
+                                {
+                                    void M()
+                                    {
+                                        D[] d = [
+                                                    new D
+                                                    {
+                                                        X = 1
+                                                    }
+                                                ];
+                                        Func<int>[] f = [
+                                                            () =>
+                                                            {
+                                                                return 1;
+                                                            }
+                                                        ];
+                                        var g = new Dictionary<string, D>
+                                                {
+                                                    {
+                                                        "a",
+                                                        new D
+                                                        {
+                                                            X = 1
+                                                        }
+                                                    }
+                                                };
+                                    }
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that an argument list and a conditional expression around a declaration expression whose type and
+    /// designation are joined are judged as the line they become
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-056")]
+    public void ListAndConditionalAroundJoinedDeclarationExpressionAreJudgedAsTheLineTheyBecome()
+    {
+        // Arrange
+        const string input = """
+                             class C
+                             {
+                                 void M(bool b)
+                                 {
+                                     var j = N(Ov(out int
+                                         z), 2);
+                                     var k = b ? Ov(out int
+                                         w) : 0;
+                                 }
+
+                                 int N(int a, int c)
+                                 {
+                                     return a;
+                                 }
+
+                                 int Ov(out int v)
+                                 {
+                                     v = 0;
+
+                                     return v;
+                                 }
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    void M(bool b)
+                                    {
+                                        var j = N(Ov(out int z), 2);
+                                        var k = b ? Ov(out int w) : 0;
+                                    }
+
+                                    int N(int a, int c)
+                                    {
+                                        return a;
+                                    }
+
+                                    int Ov(out int v)
+                                    {
+                                        v = 0;
+
+                                        return v;
+                                    }
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
     #endregion // Tests
 }

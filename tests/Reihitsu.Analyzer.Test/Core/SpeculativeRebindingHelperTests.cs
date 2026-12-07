@@ -1,5 +1,3 @@
-using System;
-using System.IO;
 using System.Linq;
 
 using Microsoft.CodeAnalysis;
@@ -8,6 +6,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using Reihitsu.Analyzer.Core;
+using Reihitsu.Analyzer.Test.Base;
 
 namespace Reihitsu.Analyzer.Test.Core;
 
@@ -106,7 +105,7 @@ public class SpeculativeRebindingHelperTests
         var syntaxTree = CSharpSyntaxTree.ParseText(source, new CSharpParseOptions(LanguageVersion.Latest));
         var compilation = CSharpCompilation.Create("TestAssembly")
                                            .WithOptions(new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary))
-                                           .AddReferences(GetMetadataReferences())
+                                           .AddReferences(HostMetadataReferences.Create())
                                            .AddSyntaxTrees(syntaxTree);
         var semanticModel = compilation.GetSemanticModel(syntaxTree);
         var invocation = syntaxTree.GetRoot()
@@ -115,19 +114,6 @@ public class SpeculativeRebindingHelperTests
                                    .First(candidate => candidate.ToString() == invocationText);
 
         return semanticModel.GetSymbolInfo(invocation);
-    }
-
-    /// <summary>
-    /// Gets the metadata references required to compile the fixed source
-    /// </summary>
-    /// <returns>Metadata references</returns>
-    private static MetadataReference[] GetMetadataReferences()
-    {
-        var trustedPlatformAssemblies = AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES") as string;
-        var referencePaths = trustedPlatformAssemblies?.Split(Path.PathSeparator)
-                                 ?? [];
-
-        return [.. referencePaths.Select(path => MetadataReference.CreateFromFile(path))];
     }
 
     #endregion // Methods

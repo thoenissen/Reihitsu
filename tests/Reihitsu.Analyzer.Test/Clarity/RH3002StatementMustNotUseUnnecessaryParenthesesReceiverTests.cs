@@ -1298,8 +1298,9 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesReceiverTests : Batc
     }
 
     /// <summary>
-    /// Verifies parentheses around a binary, cast, <c>switch</c>, or conditional expression as a receiver are not
-    /// reported
+    /// Verifies the specification example: parentheses around a binary, cast, <c>switch</c>, or conditional expression, a
+    /// conditional access, a postfix <c>!</c> or <c>++</c>, or an array creation as a receiver, including the receiver of a
+    /// conditional access, and around a binary or unary expression as an operand are not reported
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -1309,11 +1310,18 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesReceiverTests : Batc
         const string testCode = """
                                 class C
                                 {
-                                    string M(int a, int b, object o, bool c)
+                                    string M(int a, int b, object o, bool c, string s)
                                     {
                                         var y = (a + b).ToString();
                                         var z = ((int)o).ToString();
                                         var w = (a switch { 1 => "a", _ => "b" }).Length;
+                                        var v = (s?.Length).ToString();
+                                        var u = (s?.Length)?.ToString();
+                                        var r = (s!).Length;
+                                        var q = (a++).ToString();
+                                        var p = (new int[1]).Length;
+                                        var x = a + (a * b);
+                                        var n = -(-a);
                                         return (c ? "a" : "b").ToString();
                                     }
                                 }
@@ -1373,13 +1381,13 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesReceiverTests : Batc
     }
 
     /// <summary>
-    /// Verifies that of nested pairs the innermost one stays around a cast or a lambda, and the outermost one stays
-    /// around a binary receiver
+    /// Verifies the specification example: of nested pairs the innermost one stays around a cast or a lambda, also as an
+    /// operand, and the outermost one stays around a binary receiver or operand
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH3002-006")]
-    public async Task NestedPairsKeepOnePairAroundCastLambdaAndBinaryReceiver()
+    public async Task NestedPairsKeepOnePairAroundCastLambdaAndBinaryReceiverOrOperand()
     {
         const string testCode = """
                                 using System;
@@ -1391,6 +1399,8 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesReceiverTests : Batc
                                         var x = {|RH3002:({|RH3002:(((int)o))|})|};
                                         Func<int> f = {|RH3002:((() => a))|};
                                         var s = {|RH3002:(((int)o))|}.ToString();
+                                        var p = a * {|RH3002:(((int)o))|};
+                                        var q = a * ({|RH3002:(a + b)|});
                                         return ({|RH3002:(a + b)|}).ToString();
                                     }
                                 }
@@ -1406,6 +1416,8 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesReceiverTests : Batc
                                          var x = ((int)o);
                                          Func<int> f = (() => a);
                                          var s = ((int)o).ToString();
+                                         var p = a * ((int)o);
+                                         var q = a * (a + b);
                                          return (a + b).ToString();
                                      }
                                  }

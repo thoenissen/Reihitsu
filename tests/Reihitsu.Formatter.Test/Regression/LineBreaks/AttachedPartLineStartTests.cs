@@ -856,10 +856,9 @@ public class AttachedPartLineStartTests : FormatterTestsBase
                                                  };
                                         var tt = new T
                                                  {
-                                                     A =
-                                                     {
-                                                         [0] = arr[0]
-                                                     }
+                                                     A = {
+                                                             [0] = arr[0]
+                                                         }
                                                  };
                                     }
 

@@ -10,8 +10,8 @@ namespace Reihitsu.Formatter.Pipeline.LineBreaks.Utilities;
 /// <summary>
 /// The one statement of FMT-BREAK-022's case-label condition and of the pattern tokens FMT-BREAK-022 starts on a line of their
 /// own, which no join behind <c>is</c>, <c>not</c>, or a pattern combinator undoes (FMT-BREAK-017, FMT-BREAK-041): the opening
-/// brace of a property pattern without a type that a <c>case</c> label does not introduce, and the opening parenthesis of a
-/// parenthesized pattern, each spanning several lines
+/// brace of a property pattern without a type and the opening parenthesis of a parenthesized pattern, each spanning several
+/// lines and not introduced by a <c>case</c> label
 /// </summary>
 internal static class PatternLineStartUtilities
 {
@@ -40,9 +40,8 @@ internal static class PatternLineStartUtilities
 
     /// <summary>
     /// Determines whether a token is the first token of a pattern that keeps its own line below the token in front of it
-    /// (FMT-BREAK-022): the opening brace of a multi-line property pattern without a type, unless a <c>case</c> label
-    /// introduces the pattern (<see cref="IsIntroducedByCaseLabel"/>), or the opening parenthesis of a multi-line
-    /// parenthesized pattern
+    /// (FMT-BREAK-022): the opening brace of a multi-line property pattern without a type or the opening parenthesis of a
+    /// multi-line parenthesized pattern, unless a <c>case</c> label introduces the pattern (<see cref="IsIntroducedByCaseLabel"/>)
     /// </summary>
     /// <param name="token">The token behind the gap</param>
     /// <param name="rootConstruct">The facts about the construct the node without a parent, reached from the token, stands in</param>
@@ -55,7 +54,8 @@ internal static class PatternLineStartUtilities
                                                 && LineBreakTriviaUtilities.SpansMultipleLines(clause.OpenBraceToken, clause.CloseBraceToken)
                                                 && IsIntroducedByCaseLabel(pattern, rootConstruct) == false,
                    SyntaxKind.OpenParenToken => token.Parent is ParenthesizedPatternSyntax parenthesized
-                                                && LineBreakTriviaUtilities.SpansMultipleLines(parenthesized.OpenParenToken, parenthesized.CloseParenToken),
+                                                && LineBreakTriviaUtilities.SpansMultipleLines(parenthesized.OpenParenToken, parenthesized.CloseParenToken)
+                                                && IsIntroducedByCaseLabel(parenthesized, rootConstruct) == false,
                    _ => false
                };
     }

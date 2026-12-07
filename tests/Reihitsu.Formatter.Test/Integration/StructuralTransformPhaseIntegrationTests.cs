@@ -43,7 +43,7 @@ public class StructuralTransformPhaseIntegrationTests
         const string expected = """
                                 class C
                                 {
-                                    int M(){return 42;}
+                                    int M() {return 42;}
                                 }
 
                                 """;
@@ -72,7 +72,7 @@ public class StructuralTransformPhaseIntegrationTests
         const string expected = """
                                 class C
                                 {
-                                    void M(){Console.WriteLine();}
+                                    void M() {Console.WriteLine();}
                                 }
 
                                 """;
@@ -103,7 +103,7 @@ public class StructuralTransformPhaseIntegrationTests
                                 class C
                                 {
                                     int _x;
-                                    C(int x){_x = x;}
+                                    C(int x) {_x = x;}
                                 }
 
                                 """;

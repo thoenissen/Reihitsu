@@ -146,6 +146,22 @@ public class RH2111TypesShouldNotExceedTheLineLimitAnalyzerTests : AnalyzerTests
     }
 
     /// <summary>
+    /// Verifies that a configuration holding an unpaired surrogate escape cannot be parsed (RH0001-010), so the default
+    /// production limit of 1500 applies although a valid limit of 400 comes before the escape
+    /// </summary>
+    /// <param name="configuration">Configuration with a valid limit of 400 and an unpaired surrogate escape</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-010")]
+    [Requirement("SHARED-LIMIT-001")]
+    [DataRow("""{ "design": { "maximumTypeLines": 400 }, "Copyright": "\uD800" }""")]
+    [DataRow("""{ "design": { "maximumTypeLines": 400 }, "naming": { "allowedNamespaceDeclarations": ["\uD800"] } }""")]
+    public async Task UnpairedSurrogateEscapeKeepsDefaultProductionLimit(string configuration)
+    {
+        await VerifyLines(CreateTypesAround(1500), configuration, LineLimit(0, 1501, 1500));
+    }
+
+    /// <summary>
     /// Verifies that an invalid test setting keeps the default test limit of 3000
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -199,6 +215,38 @@ public class RH2111TypesShouldNotExceedTheLineLimitAnalyzerTests : AnalyzerTests
     public async Task ProblemElsewhereDoesNotKeepValidLimitFromTakingEffect(string configuration)
     {
         await VerifyLines(TwoAndThreeLineTypes, configuration, LineLimit(0, 3, 2));
+    }
+
+    /// <summary>
+    /// Verifies the examples of RH0001-009 that a later <c>design</c> section is not merged into the first, so a limit
+    /// only the later section sets keeps the default of 1500 and neither type is reported
+    /// </summary>
+    /// <param name="configuration">Configuration whose later section sets the type limit</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-LIMIT-001")]
+    [Requirement("RH0001-009")]
+    [DataRow("""{ "design": { "maximumMethodLines": 40 }, "design": { "maximumTypeLines": 2 } }""")]
+    [DataRow("""{ "design": { "maximumMethodLines": 40 }, "design": { "maximumTypeLines": 1, "maximumTypeLines": 2 } }""")]
+    public async Task LimitOfLaterDesignSectionDoesNotTakeEffect(string configuration)
+    {
+        await VerifyLines(TwoAndThreeLineTypes.Replace("{|#0:D|}", "D"), configuration);
+    }
+
+    /// <summary>
+    /// Verifies the example of RH0001-009 with a setting repeated inside the first section: its first value, 1, is the
+    /// limit, so both types are reported against it
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-LIMIT-001")]
+    [Requirement("RH0001-009")]
+    public async Task FirstOccurrenceOfRepeatedTypeLimitHoldsTheLimit()
+    {
+        await VerifyLines(TwoAndThreeLineTypes.Replace("class C", "class {|#1:C|}"),
+                          """{ "design": { "maximumTypeLines": 1, "maximumTypeLines": 2 } }""",
+                          LineLimit(0, 3, 1),
+                          LineLimit(1, 2, 1));
     }
 
     /// <summary>
@@ -415,14 +463,8 @@ public class RH2111TypesShouldNotExceedTheLineLimitAnalyzerTests : AnalyzerTests
                               }
                               """;
 
-        var unionSupport = await UnionSupport.GetReferenceAsync();
-
         await Verify(source,
-                     test =>
-                     {
-                         test.TestState.AdditionalReferences.Add(unionSupport);
-                         test.TestState.AdditionalFiles.Add(("reihitsu.json", LimitTwo));
-                     },
+                     test => test.TestState.AdditionalFiles.Add(("reihitsu.json", LimitTwo)),
                      LineLimit(0, 3, 2));
     }
 
@@ -799,14 +841,8 @@ public class RH2111TypesShouldNotExceedTheLineLimitAnalyzerTests : AnalyzerTests
                                   string);
                               """;
 
-        var unionSupport = await UnionSupport.GetReferenceAsync();
-
         await Verify(source,
-                     test =>
-                     {
-                         test.TestState.AdditionalReferences.Add(unionSupport);
-                         test.TestState.AdditionalFiles.Add(("reihitsu.json", LimitOne));
-                     });
+                     test => test.TestState.AdditionalFiles.Add(("reihitsu.json", LimitOne)));
     }
 
     /// <summary>

@@ -543,10 +543,11 @@ public class HorizontalSpacingRequirementTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies the change doc's switch-arm and <c>case</c>-label rows: the combinator between two parenthesized patterns gets one
-    /// space on both sides in a switch-expression arm and in a <c>case</c> label, and the gap behind <c>case</c> keeps what it has
+    /// space on both sides in a switch-expression arm and in a <c>case</c> label, and the gap behind <c>case</c> gets one space
     /// </summary>
     [TestMethod]
     [Requirement("FMT-SPACE-010")]
+    [Requirement("FMT-SPACE-033")]
     public void OneSpaceAroundACombinatorInASwitchArmAndInACaseLabel()
     {
         // Arrange
@@ -576,7 +577,7 @@ public class HorizontalSpacingRequirementTests : FormatterTestsBase
                                     {
                                         switch (o)
                                         {
-                                            case(1) or (2):
+                                            case (1) or (2):
                                                 return 2;
                                         }
 

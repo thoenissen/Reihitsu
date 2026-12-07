@@ -487,9 +487,46 @@ public class RH7305ATypesShouldBeOrganizedWithRegionsForMultipleKindsAnalyzerTes
                                 }
                                 """;
 
-        var unionSupport = await UnionSupport.GetReferenceAsync();
+        await Verify(testCode);
+    }
 
-        await Verify(testCode, test => test.TestState.AdditionalReferences.Add(unionSupport));
+    /// <summary>
+    /// Verifies that an extension block whose only region lies inside it is a member outside every top-level region of
+    /// the containing type, so a type that mixes it with fields and methods in regions is reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7305A-001")]
+    [Requirement("SHARED-TYPEREGION-006")]
+    public async Task ExtensionBlockWithOnlyItsOwnRegionIsOutsideTheRegionsOfTheType()
+    {
+        const string testCode = """
+                                public static class {|RH7305A:E|}
+                                {
+                                    #region Fields
+
+                                    private static int _a;
+
+                                    #endregion
+
+                                    #region Methods
+
+                                    public static int Get() => _a;
+
+                                    #endregion
+
+                                    extension(int value)
+                                    {
+                                        #region Methods
+
+                                        public int Twice() => value * 2;
+
+                                        #endregion
+                                    }
+                                }
+                                """;
+
+        await Verify(testCode);
     }
 
     #endregion // Tests

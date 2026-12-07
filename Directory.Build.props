@@ -11,7 +11,7 @@
    <PropertyGroup>
       <LangVersion>latest</LangVersion>
 
-      <VersionPrefix>1.6.0</VersionPrefix>
+      <VersionPrefix>1.7.0</VersionPrefix>
       <!-- Beta counter; leave empty for a stable release -->
       <BetaNumber></BetaNumber>
       <!-- Release candidate counter; leave empty for a stable release -->
@@ -71,6 +71,6 @@
    <Import Project="$(MSBuildThisFileDirectory)src\Reihitsu.Analyzer.Package\buildTransitive\Reihitsu.Analyzer.targets" />
 
    <ItemGroup>
-     <PackageReference Include="SonarAnalyzer.CSharp" Version="10.37.0.15768" PrivateAssets="all" />
+     <PackageReference Include="SonarAnalyzer.CSharp" Version="10.38.0.16364" PrivateAssets="all" />
    </ItemGroup>
 </Project>

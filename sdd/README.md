@@ -93,7 +93,7 @@ Not required:
 - a bug fix — the code is brought back to the spec;
 - a clarification — the spec gains a requirement that writes down behavior that already exists, for example a gap a bug fix exposed. Add it in the same PR.
 
-When in doubt, the author of the change decides and states the reason in the pull request; in a squad run, the lead decides ([`squad/README.md`](../squad/README.md#decisions-taken)).
+When in doubt, the author of the change decides and states the reason in the pull request; in a squad run, the lead decides ([`squad/maintainer.md`](../squad/maintainer.md#decisions-taken)).
 
 ## Change docs
 
@@ -105,7 +105,7 @@ Start from [`templates/change.md`](templates/change.md).
 - Header: `Status`, `Date`, `Affected requirements` (IDs, the specs a new surface creates, or `none — process change`), and `Depends on` when it builds on another change doc.
 - Status is `Draft` while under discussion and `Accepted` once every visible output change it lists has the maintainer's answer; a change doc needs no approval of its own. In a squad run, the lead sets `Accepted`. Set it before the PR is marked ready for review.
 - File: `changes/yyyy-mm/<slug>.md`, by the month the change is merged.
-- A change that declares a shape unsupported adds a `Special cases` section with `Deleted` and `Checked and kept` (`AGENTS.md`, *Special cases do not grow the source*).
+- A change that declares a shape unsupported adds a `Special cases` section with `Deleted` and `Checked and kept` (`sdd/policy.md`, *Special cases do not grow the source*).
 - No task lists and no implementation plan — they are noise once the change is merged.
 - Change docs are history. Once merged, they are not edited to track later changes; a later change gets its own doc.
 
@@ -113,7 +113,7 @@ Start from [`templates/change.md`](templates/change.md).
 
 A spec describes current behavior. When the real output looks wrong while a spec is written or extended, the intended behavior is an open question. Only the maintainer answers it, because it decides what an end user sees:
 
-- A question about a case within the run's issues is asked in the form of [`Output questions`](../AGENTS.md#output-questions): input, today's output, and the output of each reading, as C#, with a recommendation. The questions of a run are batched; in the squad workflow, the lead asks them before the tests are written and again before the final audit, and a question that blocks writing a test stops the run at once ([`squad/README.md`](../squad/README.md#what-reaches-the-maintainer)). Two readings that give different output for the same input are such a question too.
+- A question about a case within the run's issues is asked in the form of [`Output questions`](asking-the-maintainer.md#output-questions): input, today's output, and the output of each reading, as C#, with a recommendation. The questions of a run are batched; in the squad workflow, the lead asks them before the tests are written and again before the final audit, and a question that blocks writing a test stops the run at once ([`squad/maintainer.md`](../squad/maintainer.md#what-reaches-the-maintainer)). Two readings that give different output for the same input are such a question too.
 - A question about a case outside the run's issues is not asked in the run. It becomes a follow-up issue labeled `agent-filed` when an agent writes it, carrying the question in the same form, and the maintainer takes it up from the tracker.
 - A question that changes no visible output — spec wording, a requirement's scope, which spec owns a rule — is not an open question; the author of the change decides it.
 - The answer decides what happens. A bug fix or a clarification within the run's issues is done in this run: a bug fix brings the code in line with the spec, a clarification adds the current behavior as a requirement. A different intended behavior needs a change doc (see [When a change doc is required](#when-a-change-doc-is-required)), whose `Decisions` section records the answer. "Leave it unspecified" records nothing.

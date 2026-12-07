@@ -143,19 +143,18 @@ public class StructuralTransformRequirementTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a comment between the expression and the semicolon stays in front of the created statement's
-    /// semicolon, and that an expression written on a later line than the arrow joins the created <c>return</c> keyword, also
-    /// across a blank line
+    /// Verifies the specification example: an expression written on a later line than the arrow joins the created
+    /// <c>return</c> keyword, also across a blank line
     /// </summary>
     [TestMethod]
     [Requirement("FMT-STRUCT-006")]
-    public void ConvertedBodyKeepsCommentBeforeSemicolonAndJoinsNextLineExpression()
+    public void ConvertedBodyJoinsNextLineExpression()
     {
         // Arrange
         const string input = """
                              class C
                              {
-                                 int Get() => 42 /* why */;
+                                 int Get() => 42;
 
                                  int Other() =>
                                      Compute(1, 2);
@@ -170,7 +169,7 @@ public class StructuralTransformRequirementTests : FormatterTestsBase
                                 {
                                     int Get()
                                     {
-                                        return 42 /* why */;
+                                        return 42;
                                     }
 
                                     int Other()
@@ -386,8 +385,8 @@ public class StructuralTransformRequirementTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that an empty type body holding a comment or a directive keeps its braces, and that an empty body with a
-    /// comment between its closing brace and the semicolon behind it keeps its braces and that semicolon
+    /// Verifies the first example of FMT-STRUCT-018: an empty type body with a comment behind its header, a comment inside it,
+    /// or a directive inside it keeps its braces
     /// </summary>
     [TestMethod]
     [Requirement("FMT-STRUCT-018")]
@@ -395,6 +394,10 @@ public class StructuralTransformRequirementTests : FormatterTestsBase
     {
         // Arrange
         const string input = """
+                             class Commented // note
+                             {
+                             }
+
                              class Inside
                              {
                                  // reserved
@@ -405,14 +408,33 @@ public class StructuralTransformRequirementTests : FormatterTestsBase
                              #if DEBUG
                              #endif
                              }
-
-                             class Behind
-                             {
-                             } /* note */;
                              """;
 
         // Act & Assert
         AssertRuleResult(input);
+    }
+
+    /// <summary>
+    /// Verifies the second example of FMT-STRUCT-018: a comment between the closing brace and the semicolon behind it does not
+    /// keep the braces; the semicolon goes, the body becomes a semicolon, and the comment follows it
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-STRUCT-018")]
+    [Requirement("FMT-STRUCT-031")]
+    public void CommentBetweenClosingBraceAndSemicolonDoesNotKeepTheBraces()
+    {
+        // Arrange
+        const string input = """
+                             class Behind
+                             {
+                             } /* note */;
+                             """;
+        const string expected = """
+                                class Behind; /* note */
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
     }
 
     /// <summary>

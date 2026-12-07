@@ -283,9 +283,7 @@ public class RH8103ElementParameterDocumentationMustDeclareParameterNameAnalyzer
                               public union Shape(int, string);
                               """;
 
-        var unionSupport = await UnionSupport.GetReferenceAsync();
-
-        await Verify(source, test => test.TestState.AdditionalReferences.Add(unionSupport));
+        await Verify(source);
     }
 
     #endregion // Tests

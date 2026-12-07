@@ -34,7 +34,7 @@ public class ExpressionBodiedTransformTests : FormatterPhaseTestsBase
         const string expected = """
                                 class C
                                 {
-                                    int Foo(){return 42;}
+                                    int Foo() {return 42;}
                                 }
                                 """;
 
@@ -62,7 +62,7 @@ public class ExpressionBodiedTransformTests : FormatterPhaseTestsBase
         const string expected = """
                                 class C
                                 {
-                                    void Foo(){Console.WriteLine();}
+                                    void Foo() {Console.WriteLine();}
                                 }
                                 """;
 
@@ -94,7 +94,7 @@ public class ExpressionBodiedTransformTests : FormatterPhaseTestsBase
 
                                 class C
                                 {
-                                    async Task AwaitAndReturnNothing(){await Task.CompletedTask;}
+                                    async Task AwaitAndReturnNothing() {await Task.CompletedTask;}
                                 }
                                 """;
 
@@ -126,7 +126,7 @@ public class ExpressionBodiedTransformTests : FormatterPhaseTestsBase
 
                                 class C
                                 {
-                                    async Task<int> AwaitAndReturnValue(){return await Task.FromResult(1);}
+                                    async Task<int> AwaitAndReturnValue() {return await Task.FromResult(1);}
                                 }
                                 """;
 
@@ -159,7 +159,7 @@ public class ExpressionBodiedTransformTests : FormatterPhaseTestsBase
 
                                 class C
                                 {
-                                    async void Notify(){await Task.CompletedTask;}
+                                    async void Notify() {await Task.CompletedTask;}
                                 }
                                 """;
 
@@ -192,7 +192,7 @@ public class ExpressionBodiedTransformTests : FormatterPhaseTestsBase
 
                                 class C
                                 {
-                                    Task PassThrough(){return Task.CompletedTask;}
+                                    Task PassThrough() {return Task.CompletedTask;}
                                 }
                                 """;
 
@@ -245,7 +245,7 @@ public class ExpressionBodiedTransformTests : FormatterPhaseTestsBase
         const string expected = """
                                 class C
                                 {
-                                    C(){_x = 1;}
+                                    C() {_x = 1;}
                                     int _x;
                                 }
                                 """;
@@ -472,8 +472,8 @@ public class ExpressionBodiedTransformTests : FormatterPhaseTestsBase
         const string expected = """
                                 class C
                                 {
-                                    int Foo(){return 1;}
-                                    int Bar(){return 2;}
+                                    int Foo() {return 1;}
+                                    int Bar() {return 2;}
                                 }
                                 """;
 
@@ -501,7 +501,7 @@ public class ExpressionBodiedTransformTests : FormatterPhaseTestsBase
         const string expected = """
                                 class C
                                 {
-                                    int Foo(){throw new System.Exception();}
+                                    int Foo() {throw new System.Exception();}
                                 }
                                 """;
 
@@ -613,7 +613,7 @@ public class ExpressionBodiedTransformTests : FormatterPhaseTestsBase
 
                                 class C
                                 {
-                                    async ValueTask AwaitAndReturnNothing(){await Task.CompletedTask;}
+                                    async ValueTask AwaitAndReturnNothing() {await Task.CompletedTask;}
                                 }
                                 """;
 
@@ -645,40 +645,7 @@ public class ExpressionBodiedTransformTests : FormatterPhaseTestsBase
 
                                 class C
                                 {
-                                    async ValueTask<int> AwaitAndReturnValue(){return await Task.FromResult(1);}
-                                }
-                                """;
-
-        // Act
-        var actual = ApplyPhase(input);
-
-        // Assert
-        Assert.AreEqual(expected, actual);
-    }
-
-    /// <summary>
-    /// Verifies that a comment leading the semicolon token of an expression-bodied method survives conversion.
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-STRUCT-006")]
-    public void PreservesCommentLeadingSemicolonInMethod()
-    {
-        // Arrange
-        const string input = """
-                             class C
-                             {
-                                 int Foo() => 42
-                                     // why
-                                     ;
-                             }
-                             """;
-
-        const string expected = """
-                                class C
-                                {
-                                    int Foo(){return 42
-                                // why
-                                ;}
+                                    async ValueTask<int> AwaitAndReturnValue() {return await Task.FromResult(1);}
                                 }
                                 """;
 
@@ -712,76 +679,8 @@ public class ExpressionBodiedTransformTests : FormatterPhaseTestsBase
         const string expected = """
                                 class C
                                 {
-                                    int Foo(){return 42
+                                    int Foo() {return 42
                                 #pragma warning disable CS0168
-                                ;}
-                                }
-                                """;
-
-        // Act
-        var actual = ApplyPhase(input);
-
-        // Assert
-        Assert.AreEqual(expected, actual);
-    }
-
-    /// <summary>
-    /// Verifies that a comment leading the semicolon token of an expression-bodied constructor survives conversion.
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-STRUCT-006")]
-    public void PreservesCommentLeadingSemicolonInConstructor()
-    {
-        // Arrange
-        const string input = """
-                             class C
-                             {
-                                 C() => _x = 1
-                                     // why
-                                     ;
-                                 int _x;
-                             }
-                             """;
-
-        const string expected = """
-                                class C
-                                {
-                                    C(){_x = 1
-                                // why
-                                ;}
-                                    int _x;
-                                }
-                                """;
-
-        // Act
-        var actual = ApplyPhase(input);
-
-        // Assert
-        Assert.AreEqual(expected, actual);
-    }
-
-    /// <summary>
-    /// Verifies that a comment leading the semicolon token of an expression-bodied operator survives conversion.
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-STRUCT-006")]
-    public void PreservesCommentLeadingSemicolonInOperator()
-    {
-        // Arrange
-        const string input = """
-                             class C
-                             {
-                                 public static C operator +(C a, C b) => new C()
-                                     // why
-                                     ;
-                             }
-                             """;
-
-        const string expected = """
-                                class C
-                                {
-                                    public static C operator +(C a, C b) {return new C()
-                                // why
                                 ;}
                                 }
                                 """;
@@ -815,72 +714,6 @@ public class ExpressionBodiedTransformTests : FormatterPhaseTestsBase
 
         // Assert
         Assert.AreEqual(input, actual);
-    }
-
-    /// <summary>
-    /// Verifies that a comment leading the semicolon token of an expression-bodied conversion operator survives conversion.
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-STRUCT-006")]
-    public void PreservesCommentLeadingSemicolonInConversion()
-    {
-        // Arrange
-        const string input = """
-                             class C
-                             {
-                                 public static implicit operator int(C c) => 0
-                                     // why
-                                     ;
-                             }
-                             """;
-
-        const string expected = """
-                                class C
-                                {
-                                    public static implicit operator int(C c) {return 0
-                                // why
-                                ;}
-                                }
-                                """;
-
-        // Act
-        var actual = ApplyPhase(input);
-
-        // Assert
-        Assert.AreEqual(expected, actual);
-    }
-
-    /// <summary>
-    /// Verifies that a comment leading the semicolon token of an expression-bodied finalizer survives conversion.
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-STRUCT-006")]
-    public void PreservesCommentLeadingSemicolonInFinalizer()
-    {
-        // Arrange
-        const string input = """
-                             class C
-                             {
-                                 ~C() => Cleanup()
-                                     // why
-                                     ;
-                             }
-                             """;
-
-        const string expected = """
-                                class C
-                                {
-                                    ~C() {Cleanup()
-                                // why
-                                ;}
-                                }
-                                """;
-
-        // Act
-        var actual = ApplyPhase(input);
-
-        // Assert
-        Assert.AreEqual(expected, actual);
     }
 
     #endregion // Tests

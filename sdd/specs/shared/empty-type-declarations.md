@@ -5,7 +5,7 @@
 | ID prefix | SHARED-EMPTY |
 | Status | Active |
 | Code owners | `EmptyTypeDeclarationShouldUseSemicolonAnalyzerBase`, `EmptyTypeDeclarationShouldUseSemicolonCodeFixProviderBase`, `EmptyTypeDeclarationSemicolonAnalysisUtilities` |
-| Uses | FMT-STRUCT-017, FMT-STRUCT-018, SHARED-DIAG-008 |
+| Uses | FMT-STRUCT-017, FMT-STRUCT-018, FMT-STRUCT-031, SHARED-DIAG-008 |
 
 This spec covers the rules that report a type declaration with an empty brace body: which declarations are reported, what the code fix produces, and when it is withheld. Each rule that uses this spec names the kind of type it checks and the C# version from which that kind has a semicolon declaration. The formatter's counterparts are FMT-STRUCT-017 and FMT-STRUCT-018.
 
@@ -147,9 +147,9 @@ is reported, and no code fix is offered.
 
 ### SHARED-EMPTY-005 — A semicolon behind the braces becomes the one semicolon
 
-When a semicolon follows the closing brace of a declaration that SHARED-EMPTY-001 reports, the code fix MUST remove the braces and that semicolon and write one semicolon directly after the declaration's header, as FMT-STRUCT-017 does; whitespace and line breaks between the closing brace and the semicolon go with them. A comment that followed that semicolon on its line MUST follow the new semicolon. When a comment, directive, or disabled text lies between the closing brace and the semicolon, FMT-STRUCT-018 keeps the braces and SHARED-EMPTY-004 withholds the fix.
+When a semicolon follows the closing brace of a declaration that SHARED-EMPTY-001 reports, the code fix MUST remove the braces and that semicolon and write one semicolon directly after the declaration's header, as FMT-STRUCT-017 does; whitespace and line breaks between the closing brace and the semicolon go with them. A comment that followed that semicolon on its line MUST follow the new semicolon. When a comment, directive, or disabled text lies between the closing brace and the semicolon, the code fix MUST NOT be offered; the declaration stays reported.
 
-Why: The semicolon behind the braces declares nothing, and behind a semicolon declaration a second one would not compile, so the declaration keeps exactly one semicolon. A comment behind it describes the whole declaration and stays at its end, as a comment behind the closing brace does (SHARED-EMPTY-003). A comment between the brace and the semicolon has no place in the semicolon declaration that keeps what it stood next to.
+Why: The semicolon behind the braces declares nothing, and behind a semicolon declaration a second one would not compile, so the declaration keeps exactly one semicolon. A comment behind it describes the whole declaration and stays at its end, as a comment behind the closing brace does (SHARED-EMPTY-003). A comment between the brace and the semicolon has no place in the semicolon declaration that keeps what it stood next to, so the fix leaves that choice to the author. The formatter makes it: it removes the semicolon and converts the declaration as it is without it (FMT-STRUCT-031, FMT-STRUCT-018), so formatting the document clears the diagnostic.
 
 Example — RH5412:
 

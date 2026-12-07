@@ -12,7 +12,8 @@ using Reihitsu.Tooling.Enumerations;
 namespace Reihitsu.Tooling;
 
 /// <summary>
-/// Runs the code-fix surface over a single fixture under a single line ending
+/// Runs the code-fix surface over a single fixture under a single line ending, and compiles a single fixture on its own,
+/// without an analyzer or a code fix
 /// </summary>
 public static class FixtureRunner
 {
@@ -162,8 +163,27 @@ public static class FixtureRunner
     }
 
     /// <summary>
+    /// Compiles the source as a library in the ad-hoc project the analyzer and the code fix run in and returns its errors,
+    /// parse errors included, in source order. A library needs no entry point, so a fixture of type declarations compiles,
+    /// and a fixture of top-level statements reports CS8805. Warnings and other lower severities are left out
+    /// </summary>
+    /// <param name="source">Source to compile</param>
+    /// <param name="documentPath">Forward-slash separated document path the source is compiled under, which every error location names</param>
+    /// <param name="languageVersion">C# language version of the project's parse options</param>
+    /// <param name="cancellationToken">Cancellation token</param>
+    /// <returns>The compile errors, ordered by their position in the source</returns>
+    public static Task<ImmutableArray<Diagnostic>> GetLibraryCompileErrorsAsync(string source,
+                                                                                string documentPath,
+                                                                                LanguageVersion languageVersion,
+                                                                                CancellationToken cancellationToken = default)
+    {
+        return GetErrorDiagnosticsAsync(source, documentPath, languageVersion, OutputKind.DynamicallyLinkedLibrary, cancellationToken);
+    }
+
+    /// <summary>
     /// Compiles the source in the same ad-hoc project the analyzer and the code fix run in and collects the IDs of its
-    /// errors, parse errors included
+    /// errors, parse errors included. The project keeps the workspace's default output kind, so the comparison of a fix
+    /// result with its fixture sees the same project the analyzer reported in
     /// </summary>
     /// <param name="source">Source to compile</param>
     /// <param name="documentPath">Forward-slash separated document path the source is compiled under</param>
@@ -175,17 +195,48 @@ public static class FixtureRunner
                                                                               LanguageVersion languageVersion,
                                                                               CancellationToken cancellationToken)
     {
+        var errors = await GetErrorDiagnosticsAsync(source, documentPath, languageVersion, null, cancellationToken).ConfigureAwait(false);
+
+        return errors.Select(diagnostic => diagnostic.Id)
+                     .ToImmutableHashSet(StringComparer.Ordinal);
+    }
+
+    /// <summary>
+    /// Compiles the source in the ad-hoc project <see cref="CreateDocument"/> creates and returns its errors, parse errors
+    /// included, ordered by their position in the source
+    /// </summary>
+    /// <param name="source">Source to compile</param>
+    /// <param name="documentPath">Forward-slash separated document path the source is compiled under</param>
+    /// <param name="languageVersion">C# language version of the project's parse options</param>
+    /// <param name="outputKind">Output kind of the compilation, or <see langword="null"/> to keep the project's default</param>
+    /// <param name="cancellationToken">Cancellation token</param>
+    /// <returns>The compile errors</returns>
+    private static async Task<ImmutableArray<Diagnostic>> GetErrorDiagnosticsAsync(string source,
+                                                                                   string documentPath,
+                                                                                   LanguageVersion languageVersion,
+                                                                                   OutputKind? outputKind,
+                                                                                   CancellationToken cancellationToken)
+    {
         using (var workspace = new AdhocWorkspace())
         {
             var (document, _, _) = CreateDocument(workspace, source, documentPath, languageVersion);
 
-            var compilation = await document.Project.GetCompilationAsync(cancellationToken).ConfigureAwait(false)
+            var project = document.Project;
+
+            if (outputKind is { } kind)
+            {
+                project = project.WithCompilationOptions(project.CompilationOptions.WithOutputKind(kind));
+            }
+
+            var compilation = await project.GetCompilationAsync(cancellationToken).ConfigureAwait(false)
                                   ?? throw new InvalidOperationException("Failed to compile the fixture document.");
 
-            return compilation.GetDiagnostics(cancellationToken)
-                              .Where(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error)
-                              .Select(diagnostic => diagnostic.Id)
-                              .ToImmutableHashSet(StringComparer.Ordinal);
+            return [
+                       .. compilation.GetDiagnostics(cancellationToken)
+                                     .Where(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error)
+                                     .OrderBy(diagnostic => diagnostic.Location.SourceSpan.Start)
+                                     .ThenBy(diagnostic => diagnostic.Id, StringComparer.Ordinal)
+                   ];
         }
     }
 

@@ -15,34 +15,12 @@ namespace Reihitsu.ArchitectureTests.General;
 /// that is going away; a rule states its reason itself, in a process change doc. The folder's own
 /// <c>README.md</c> describes the folder and is permanent, so it may be referenced. A squad run's working
 /// folder under <c>sdd/work/</c> is deleted before its pull request is merged, so its handovers may name the
-/// run's note
+/// run's note. Which of these files are temporary is decided by <see cref="TemporaryDocuments"/>
 /// </summary>
 [TestClass]
 public sealed class SquadNoteReferenceTests
 {
     #region Constants
-
-    /// <summary>
-    /// Name of the folder segment that holds the notes, kept apart from any file name in this source so that
-    /// the scan of the repository does not find this file
-    /// </summary>
-    private const string NotesSegment = "notes";
-
-    /// <summary>
-    /// The notes folder relative to the repository root
-    /// </summary>
-    private const string NotesFolder = $"squad/{NotesSegment}/";
-
-    /// <summary>
-    /// The permanent description of the notes folder, which may be referenced
-    /// </summary>
-    private const string NotesReadme = "README.md";
-
-    /// <summary>
-    /// The folder of the squad runs' temporary working docs relative to the repository root, which the scan
-    /// skips because it is deleted before a run's pull request is merged
-    /// </summary>
-    private const string RunWorkFolder = "sdd/work/";
 
     /// <summary>
     /// Version-control directory the scan never enters, next to the build output that
@@ -60,7 +38,7 @@ public sealed class SquadNoteReferenceTests
     /// captures the file name; a placeholder such as <c>&lt;slug&gt;</c> does not start with a name character
     /// and is not matched
     /// </summary>
-    private static readonly Regex _noteReferencePattern = new($@"(?<![A-Za-z0-9_.-]){NotesSegment}/(?<name>[A-Za-z0-9][A-Za-z0-9._-]*\.md)");
+    private static readonly Regex _noteReferencePattern = new($@"(?<![A-Za-z0-9_.-]){TemporaryDocuments.NotesFolderName}/(?<name>[A-Za-z0-9][A-Za-z0-9._-]*\.md)");
 
     #endregion // Constants
 
@@ -79,7 +57,7 @@ public sealed class SquadNoteReferenceTests
         var findings = ScanForNoteReferences(repositoryRoot);
 
         // Assert
-        Assert.IsEmpty(findings, $"Files outside {NotesFolder} name a note, which is temporary:{Environment.NewLine}{string.Join(Environment.NewLine, findings)}");
+        Assert.IsEmpty(findings, $"Files outside {TemporaryDocuments.NotesFolder} name a note, which is temporary:{Environment.NewLine}{string.Join(Environment.NewLine, findings)}");
     }
 
     /// <summary>
@@ -91,8 +69,8 @@ public sealed class SquadNoteReferenceTests
         // Arrange
         using (var fixture = new FixtureDirectory())
         {
-            fixture.WriteFile("AGENTS.md", $"See `{NotesFolder}2026-01-01-run.md` for details.\n");
-            fixture.WriteFile(Path.Combine("squad", "roles", "role.md"), $"Read [the note](../{NotesSegment}/topic.md).\n");
+            fixture.WriteFile("AGENTS.md", $"See `{TemporaryDocuments.NotesFolder}2026-01-01-run.md` for details.\n");
+            fixture.WriteFile(Path.Combine("squad", "roles", "role.md"), $"Read [the note](../{TemporaryDocuments.NotesFolderName}/topic.md).\n");
 
             // Act
             var findings = ScanForNoteReferences(fixture.Path);
@@ -105,8 +83,8 @@ public sealed class SquadNoteReferenceTests
     }
 
     /// <summary>
-    /// Verifies that the scan accepts the folder's README, a placeholder file name, a reference between two
-    /// notes, and build output
+    /// Verifies that the scan accepts a reference to the folder's README, a placeholder file name, a reference
+    /// between two notes, a reference in the folder's README, version control, and build output
     /// </summary>
     [TestMethod]
     public void ScanIgnoresReadmePlaceholdersNotesAndBuildOutput()
@@ -114,10 +92,12 @@ public sealed class SquadNoteReferenceTests
         // Arrange
         using (var fixture = new FixtureDirectory())
         {
-            fixture.WriteFile(Path.Combine("squad", "lead.md"), $"Write `{NotesFolder}<yyyy-mm-dd>-<slug>.md` in the form [{NotesSegment}/{NotesReadme}]({NotesSegment}/{NotesReadme}).\n");
-            fixture.WriteFile(Path.Combine("squad", NotesSegment, "2026-01-01-run.md"), $"Follows {NotesSegment}/2025-12-31-run.md.\n");
-            fixture.WriteFile(Path.Combine("src", "Sample", "obj", "Sample.md"), $"`{NotesFolder}2026-01-01-run.md`\n");
-            fixture.WriteFile(Path.Combine("src", "Sample", "bin", "Sample.md"), $"`{NotesFolder}2026-01-01-run.md`\n");
+            fixture.WriteFile(Path.Combine("squad", "lead.md"), $"Write `{TemporaryDocuments.NotesFolder}<yyyy-mm-dd>-<slug>.md` in the form [{TemporaryDocuments.NotesFolderName}/README.md]({TemporaryDocuments.NotesFolderName}/README.md).\n");
+            fixture.WriteFile(Path.Combine("squad", TemporaryDocuments.NotesFolderName, "2026-01-01-run.md"), $"Follows {TemporaryDocuments.NotesFolderName}/2025-12-31-run.md.\n");
+            fixture.WriteFile(TemporaryDocuments.NotesReadme, $"# Notes\n\nSee `{TemporaryDocuments.NotesFolder}2026-01-01-run.md`.\n");
+            fixture.WriteFile(Path.Combine(".git", "description.md"), $"`{TemporaryDocuments.NotesFolder}2026-01-01-run.md`\n");
+            fixture.WriteFile(Path.Combine("src", "Sample", "obj", "Sample.md"), $"`{TemporaryDocuments.NotesFolder}2026-01-01-run.md`\n");
+            fixture.WriteFile(Path.Combine("src", "Sample", "bin", "Sample.md"), $"`{TemporaryDocuments.NotesFolder}2026-01-01-run.md`\n");
 
             // Act
             var findings = ScanForNoteReferences(fixture.Path);
@@ -137,7 +117,7 @@ public sealed class SquadNoteReferenceTests
         // Arrange
         using (var fixture = new FixtureDirectory())
         {
-            fixture.WriteFile(Path.Combine("sdd", "work", "sample-run", "01-test-implementer.md"), $"The run's note will be `{NotesFolder}2026-01-01-sample-run.md`.\n");
+            fixture.WriteFile(Path.Combine("sdd", "work", "sample-run", "01-test-implementer.md"), $"The run's note will be `{TemporaryDocuments.NotesFolder}2026-01-01-sample-run.md`.\n");
 
             // Act
             var findings = ScanForNoteReferences(fixture.Path);
@@ -157,8 +137,8 @@ public sealed class SquadNoteReferenceTests
         // Arrange
         using (var fixture = new FixtureDirectory())
         {
-            fixture.WriteFile(Path.Combine("sdd", "work", "overview.md"), $"`{NotesFolder}2026-01-01-run.md`\n");
-            fixture.WriteFile(Path.Combine("sdd", "work", "sample-run", "scratch", "Probe.cs"), $"// ../../../../squad/{NotesSegment}/2026-01-01-run.md\n");
+            fixture.WriteFile(Path.Combine("sdd", "work", "overview.md"), $"`{TemporaryDocuments.NotesFolder}2026-01-01-run.md`\n");
+            fixture.WriteFile(Path.Combine("sdd", "work", "sample-run", "scratch", "Probe.cs"), $"// ../../../../squad/{TemporaryDocuments.NotesFolderName}/2026-01-01-run.md\n");
 
             // Act
             var findings = ScanForNoteReferences(fixture.Path);
@@ -178,9 +158,9 @@ public sealed class SquadNoteReferenceTests
         // Arrange
         using (var fixture = new FixtureDirectory())
         {
-            fixture.WriteFile(Path.Combine("sdd", "work", "sample-run", "00-lead.md"), $"`{NotesFolder}2026-01-01-sample-run.md`\n");
-            fixture.WriteFile(Path.Combine("sdd", "README.md"), $"See `{NotesFolder}2026-01-01-sample-run.md`.\n");
-            fixture.WriteFile("AGENTS.md", $"See `{NotesFolder}2026-01-01-sample-run.md`.\n");
+            fixture.WriteFile(Path.Combine("sdd", "work", "sample-run", "00-lead.md"), $"`{TemporaryDocuments.NotesFolder}2026-01-01-sample-run.md`\n");
+            fixture.WriteFile(Path.Combine("sdd", "README.md"), $"See `{TemporaryDocuments.NotesFolder}2026-01-01-sample-run.md`.\n");
+            fixture.WriteFile("AGENTS.md", $"See `{TemporaryDocuments.NotesFolder}2026-01-01-sample-run.md`.\n");
 
             // Act
             var findings = ScanForNoteReferences(fixture.Path);
@@ -202,8 +182,8 @@ public sealed class SquadNoteReferenceTests
         // Arrange
         using (var fixture = new FixtureDirectory())
         {
-            fixture.WriteFile(Path.Combine("sdd", "workflow.md"), $"`{NotesFolder}2026-01-01-run.md`\n");
-            fixture.WriteFile(Path.Combine("sdd", "work-archive", "run.md"), $"`{NotesFolder}2026-01-01-run.md`\n");
+            fixture.WriteFile(Path.Combine("sdd", "workflow.md"), $"`{TemporaryDocuments.NotesFolder}2026-01-01-run.md`\n");
+            fixture.WriteFile(Path.Combine("sdd", "work-archive", "run.md"), $"`{TemporaryDocuments.NotesFolder}2026-01-01-run.md`\n");
 
             // Act
             var findings = ScanForNoteReferences(fixture.Path);
@@ -225,8 +205,8 @@ public sealed class SquadNoteReferenceTests
         // Arrange
         using (var fixture = new FixtureDirectory())
         {
-            fixture.WriteFile(Path.Combine("src", "Sample", "work", "Sample.md"), $"`{NotesFolder}2026-01-01-run.md`\n");
-            fixture.WriteFile(Path.Combine("documentation", "sdd", "work", "page.md"), $"`{NotesFolder}2026-01-01-run.md`\n");
+            fixture.WriteFile(Path.Combine("src", "Sample", "work", "Sample.md"), $"`{TemporaryDocuments.NotesFolder}2026-01-01-run.md`\n");
+            fixture.WriteFile(Path.Combine("documentation", "sdd", "work", "page.md"), $"`{TemporaryDocuments.NotesFolder}2026-01-01-run.md`\n");
 
             // Act
             var findings = ScanForNoteReferences(fixture.Path);
@@ -243,8 +223,8 @@ public sealed class SquadNoteReferenceTests
     #region Methods
 
     /// <summary>
-    /// Scans every text file under <paramref name="root"/> outside the notes folder and the runs' working folder
-    /// for references to a note
+    /// Scans every text file under <paramref name="root"/> outside the notes folder, whose files the rule does not
+    /// restrict, and outside the other temporary documents for references to a temporary note
     /// </summary>
     /// <param name="root">Directory to scan</param>
     /// <returns>One <c>path:line: reference</c> entry per reference, with the path relative to <paramref name="root"/></returns>
@@ -256,8 +236,8 @@ public sealed class SquadNoteReferenceTests
         {
             var relativePath = Path.GetRelativePath(root, filePath).Replace('\\', '/');
 
-            if (relativePath.StartsWith(NotesFolder, StringComparison.Ordinal)
-                || relativePath.StartsWith(RunWorkFolder, StringComparison.Ordinal))
+            if (relativePath.StartsWith(TemporaryDocuments.NotesFolder, StringComparison.Ordinal)
+                || TemporaryDocuments.IsTemporary(relativePath))
             {
                 continue;
             }
@@ -268,7 +248,7 @@ public sealed class SquadNoteReferenceTests
             {
                 foreach (Match match in _noteReferencePattern.Matches(lines[lineIndex]))
                 {
-                    if (string.Equals(match.Groups["name"].Value, NotesReadme, StringComparison.Ordinal) == false)
+                    if (TemporaryDocuments.IsTemporary(TemporaryDocuments.NotesFolder + match.Groups["name"].Value))
                     {
                         findings.Add($"{relativePath}:{lineIndex + 1}: {match.Value}");
                     }

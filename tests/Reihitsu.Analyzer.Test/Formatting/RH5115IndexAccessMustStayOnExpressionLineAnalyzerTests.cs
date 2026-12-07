@@ -1386,7 +1386,7 @@ public class RH5115IndexAccessMustStayOnExpressionLineAnalyzerTests : BatchCodeF
         var test = new CSharpAnalyzerVerifierTest<RH5305CollectionExpressionsShouldBeFormattedCorrectlyAnalyzer>
                    {
                        TestCode = fixedData,
-                       ReferenceAssemblies = ReferenceAssemblies.Net.Net90
+                       ReferenceAssemblies = TestReferenceAssemblies.Value
                    };
 
         await test.RunAsync(CancellationToken.None);

@@ -142,7 +142,7 @@ public class RH7303DoNotPlaceRegionsWithinElementsAnalyzerTests : BatchCodeFixTe
     }
 
     /// <summary>
-    /// Verifies that region directives between members, enum members, namespace declarations, and at the top level of a file are not reported
+    /// Verifies that region directives between members, enum members, the members of an extension block, namespace declarations, and at the top level of a file are not reported
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -168,6 +168,16 @@ public class RH7303DoNotPlaceRegionsWithinElementsAnalyzerTests : BatchCodeFixTe
                                         #region Values
                                         A,
                                         #endregion
+                                    }
+
+                                    static class X
+                                    {
+                                        extension(int value)
+                                        {
+                                            #region Methods
+                                            public int Twice() => value * 2;
+                                            #endregion
+                                        }
                                     }
                                 }
                                 #endregion
@@ -690,6 +700,46 @@ public class RH7303DoNotPlaceRegionsWithinElementsAnalyzerTests : BatchCodeFixTe
                                          {
                                          }
                                          a = !a;
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testData, fixedData);
+    }
+
+    /// <summary>
+    /// Verifies that region directives in a method body inside an extension block are reported and that the code fix
+    /// removes both directive lines
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7303-001")]
+    [Requirement("SHARED-TYPEREGION-005")]
+    public async Task RegionDirectivesInAMethodBodyOfAnExtensionBlockAreReported()
+    {
+        const string testData = """
+                                public static class E
+                                {
+                                    extension(int value)
+                                    {
+                                        public int Twice()
+                                        {
+                                            {|RH7303:#region Body|}
+                                            return value * 2;
+                                            {|RH7303:#endregion|}
+                                        }
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 public static class E
+                                 {
+                                     extension(int value)
+                                     {
+                                         public int Twice()
+                                         {
+                                             return value * 2;
+                                         }
                                      }
                                  }
                                  """;

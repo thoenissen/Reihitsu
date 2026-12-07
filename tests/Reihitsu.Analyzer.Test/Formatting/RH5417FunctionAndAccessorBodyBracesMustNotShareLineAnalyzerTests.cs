@@ -1614,6 +1614,303 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzerTests : 
     }
 
     /// <summary>
+    /// Verifies the change document's example: the fix, which formats the member that holds the reported accessor, joins a
+    /// sibling accessor's arrow written below its keyword, as whole-document formatting does
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("FMT-BREAK-026")]
+    public async Task VerifyFixJoinsTheArrowOfASiblingAccessor(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    private int _v;
+
+                                    int V
+                                    {
+                                        get
+                                            => _v;
+                                        set {|RH5417:{|} _v = value; }
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     private int _v;
+
+                                     int V
+                                     {
+                                         get => _v;
+                                         set
+                                         {
+                                             _v = value;
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the change document's example: the fix is withheld for a method that holds a lambda with a comment in front of
+    /// its arrow, which the formatter refuses as unsupported, while the diagnostic is still reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-010")]
+    [Requirement("FMT-UNSUP-017")]
+    public async Task NoFixIsOfferedForAMemberThatHoldsALambdaWithACommentInFrontOfItsArrow()
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    void M() {|RH5417:{|} Func<int, int> f = x /* c */ => x + 1; }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(testCode);
+        await VerifyNoCodeFixIsOffered(NormalizeToCarriageReturnLineFeed(testCode));
+    }
+
+    /// <summary>
+    /// Verifies the change document's example: the fix, which formats the whole declaration, joins a constructor initializer
+    /// wrapped behind its colon onto the colon's line and a type parameter wrapped below <c>where</c> onto the keyword's line,
+    /// as whole-document formatting does, also when both diagnostics are fixed together
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("FMT-BREAK-055")]
+    [Requirement("FMT-BREAK-037")]
+    public async Task VerifyFixJoinsAWrappedInitializerColonAndAWrappedWhere(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    C(string s) :
+                                        this(1) {|RH5417:{|} }
+
+                                    C(int a)
+                                    {
+                                    }
+
+                                    void M<T>()
+                                        where
+                                            T : class {|RH5417:{|} }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     C(string s)
+                                         : this(1)
+                                     {
+                                     }
+
+                                     C(int a)
+                                     {
+                                     }
+
+                                     void M<T>()
+                                         where T : class
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifyEachCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix joins the initializer of a constructor whose colon stands on its own line with a blank line behind
+    /// it, in one application
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("FMT-BREAK-055")]
+    public async Task VerifyFixJoinsTheInitializerBehindAColonOnItsOwnLine(string endOfLine)
+    {
+        const string testCode = """
+                                class B
+                                {
+                                }
+
+                                class C : B
+                                {
+                                    C(int a)
+                                        :
+
+                                        base() {|RH5417:{|} }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class B
+                                 {
+                                 }
+
+                                 class C : B
+                                 {
+                                     C(int a)
+                                         : base()
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix keeps the initializer on its own line where a line comment behind the colon blocks the join, as
+    /// whole-document formatting does
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("FMT-BREAK-055")]
+    public async Task VerifyFixKeepsTheInitializerBelowAColonWithACommentBehindIt(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    C(string s) : // c
+                                        this(1) {|RH5417:{|} }
+
+                                    C(int a)
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     C(string s)
+                                         : // c
+                                             this(1)
+                                     {
+                                     }
+
+                                     C(int a)
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the change document's example: the fix of an indexer accessor, which formats the indexer through the
+    /// formatter, joins the indexer's wrapped parameter list
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH5417-003")]
+    [Requirement("FMT-BREAK-058")]
+    public async Task VerifyIndexerAccessorFixJoinsTheWrappedParameterList(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    int this[int a,
+                                             int b]
+                                    {
+                                        get {|RH5417:{|} return a; }
+                                        set
+                                        {
+                                        }
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     int this[int a, int b]
+                                     {
+                                         get
+                                         {
+                                             return a;
+                                         }
+                                         set
+                                         {
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fixes of the accessors of two indexers in one document, applied one at a time and with Fix All,
+    /// join the wrapped parameter list of each indexer
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5417-003")]
+    [Requirement("FMT-BREAK-058")]
+    public async Task VerifyFixesOfTwoIndexerAccessorsJoinTheWrappedParameterLists()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    int this[int a,
+                                             int b]
+                                    {
+                                        get {|#0:{|} return a; }
+                                    }
+
+                                    int this[long a
+                                             , long b
+                                             , long c]
+                                    {
+                                        get {|#1:{|} return 1; }
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     int this[int a, int b]
+                                     {
+                                         get
+                                         {
+                                             return a;
+                                         }
+                                     }
+
+                                     int this[long a, long b, long c]
+                                     {
+                                         get
+                                         {
+                                             return 1;
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testCode, fixedCode, Diagnostics(RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzer.DiagnosticId, MessageFormat, 2));
+    }
+
+    /// <summary>
     /// Verifies the diagnostics marked in the source and the fix result under LF and under CRLF
     /// </summary>
     /// <param name="testCode">The source with markup and LF line endings</param>

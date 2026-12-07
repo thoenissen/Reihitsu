@@ -496,8 +496,8 @@ public class UnsupportedVariableDeclarationTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that a comment in the leading trivia of the last token of a value of several tokens does not refuse the
-    /// input: it is inside the value. The token in front of it is a unary operator, because a comment behind a binary operator
-    /// is refused under FMT-UNSUP-011
+    /// input: it is inside the value. The last token is the closing parenthesis of an argument list, because a comment behind a
+    /// binary operator is refused under FMT-UNSUP-011 and one behind a prefix operator under FMT-UNSUP-017
     /// </summary>
     [TestMethod]
     [Requirement("FMT-UNSUP-004")]
@@ -508,7 +508,7 @@ public class UnsupportedVariableDeclarationTests : FormatterTestsBase
                              {
                                  void M()
                                  {
-                                     int a = - /* c */ 2;
+                                     int a = Compute(1, 2 /* c */);
                                  }
                              }
                              """;
@@ -605,8 +605,9 @@ public class UnsupportedVariableDeclarationTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that a comment on its own line in front of the last token of a value of several tokens that is not the declaration's
-    /// first value does not refuse the input: it is inside that value. The token in front of it is a unary operator, because a
-    /// comment behind a binary operator is refused under FMT-UNSUP-011
+    /// first value does not refuse the input: it is inside that value. The last token is the closing parenthesis of an argument
+    /// list, because a comment behind a binary operator is refused under FMT-UNSUP-011 and one behind a prefix operator under
+    /// FMT-UNSUP-017
     /// </summary>
     [TestMethod]
     [Requirement("FMT-UNSUP-004")]
@@ -617,9 +618,9 @@ public class UnsupportedVariableDeclarationTests : FormatterTestsBase
                              {
                                  void M()
                                  {
-                                     int a = x + y, b = -
+                                     int a = x + y, b = Compute(p, q
                                          // c
-                                         q;
+                                         );
                                  }
                              }
                              """;
@@ -715,8 +716,9 @@ public class UnsupportedVariableDeclarationTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that a comment on its own line in front of the last token of a value whose last token lies several levels deep, a
-    /// conditional chain nested to the right, does not refuse the input: it is inside the value. The token in front of it is a
-    /// unary operator, because a comment behind a binary operator is refused under FMT-UNSUP-011
+    /// conditional chain nested to the right, does not refuse the input: it is inside the value. The last token is the closing
+    /// parenthesis of an argument list, because a comment behind a binary operator is refused under FMT-UNSUP-011 and one behind
+    /// a prefix operator under FMT-UNSUP-017
     /// </summary>
     [TestMethod]
     [Requirement("FMT-UNSUP-004")]
@@ -727,9 +729,9 @@ public class UnsupportedVariableDeclarationTests : FormatterTestsBase
                              {
                                  void M()
                                  {
-                                     int r = k == 0 ? 0 : k == 1 ? 1 : k == 2 ? 2 : -
+                                     int r = k == 0 ? 0 : k == 1 ? 1 : k == 2 ? 2 : Compute(3, 4
                                          // c
-                                         4;
+                                         );
                                  }
                              }
                              """;

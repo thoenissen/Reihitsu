@@ -19,7 +19,9 @@ internal static class SpacingPolicy
     /// The spacing rules in precedence order (FMT-SPACE-002). The first rule that returns a value wins: attribute close
     /// bracket → no-space → comma → single-space → operator → for-loop semicolon → attribute-target colon → keyword →
     /// arrow → conditional operator → name colon → <c>when</c> → declared name → accessor list → relational pattern →
-    /// modifier and prefix keyword → <c>with</c> → lambda return type → function-pointer calling convention
+    /// modifier and prefix keyword → <c>with</c> → lambda return type → function-pointer calling convention → the <c>in</c>
+    /// of a <c>foreach</c> statement → a query clause's keyword → a keyword in front of an identifier written with <c>@</c> →
+    /// the <c>checked</c> of an operator head
     /// </summary>
     private static readonly ISpacingRule[] _rules = [
                                                         new AttributeListCloseBracketSpacingRule(),
@@ -40,7 +42,11 @@ internal static class SpacingPolicy
                                                         new PrefixKeywordSpacingRule(),
                                                         new WithSpacingRule(),
                                                         new LambdaReturnTypeSpacingRule(),
-                                                        new FunctionPointerCallingConventionSpacingRule()
+                                                        new FunctionPointerCallingConventionSpacingRule(),
+                                                        new ForEachInSpacingRule(),
+                                                        new QueryKeywordSpacingRule(),
+                                                        new VerbatimIdentifierKeywordSpacingRule(),
+                                                        new CheckedOperatorSpacingRule()
                                                     ];
 
     #endregion // Fields

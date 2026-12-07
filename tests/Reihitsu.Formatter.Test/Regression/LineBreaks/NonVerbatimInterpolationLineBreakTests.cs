@@ -1121,10 +1121,11 @@ public class NonVerbatimInterpolationLineBreakTests : FormatterTestsBase
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-044")]
+    [Requirement("FMT-BREAK-060")]
     public void SwitchExpressionInInterpolationIsBrokenInCSharp11()
     {
         AssertResult("var s = $\"a {x switch { 1 => \"one\", _ => \"other\" }} b\";",
-                     "var s = $\"a {x switch\n             {\n                 1 => \"one\", _ => \"other\"\n             }} b\";",
+                     "var s = $\"a {x switch\n             {\n                 1 => \"one\",\n                 _ => \"other\"\n             }} b\";",
                      "int x",
                      LanguageVersion.CSharp11);
     }

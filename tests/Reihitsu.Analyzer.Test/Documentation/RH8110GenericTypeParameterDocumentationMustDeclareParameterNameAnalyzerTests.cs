@@ -249,9 +249,7 @@ public class RH8110GenericTypeParameterDocumentationMustDeclareParameterNameAnal
                               public union Option<T>(T, string);
                               """;
 
-        var unionSupport = await UnionSupport.GetReferenceAsync();
-
-        await Verify(source, test => test.TestState.AdditionalReferences.Add(unionSupport), Diagnostics(RH8110GenericTypeParameterDocumentationMustDeclareParameterNameAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(source, Diagnostics(RH8110GenericTypeParameterDocumentationMustDeclareParameterNameAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -272,14 +270,7 @@ public class RH8110GenericTypeParameterDocumentationMustDeclareParameterNameAnal
                               public union Result<TValue>(TValue, string);
                               """;
 
-        var unionSupport = await UnionSupport.GetReferenceAsync();
-
-        await Verify(source,
-                     test =>
-                     {
-                         test.TestState.AdditionalReferences.Add(unionSupport);
-                         test.CompilerDiagnostics = CompilerDiagnostics.None;
-                     });
+        await Verify(source, UnionParameterDocumentationCompilerFailure.IgnoreCompilerDiagnostics);
     }
 
     #endregion // Tests

@@ -1,8 +1,11 @@
 ﻿namespace Reihitsu.Formatter.Pipeline.Core.Enumerations;
 
 /// <summary>
-/// The gaps between two tokens that the line-break phase joins onto one line (FMT-BREAK-016, FMT-BREAK-017, FMT-BREAK-041) and
-/// that the precheck refuses when they hold a comment, a directive, or disabled text (FMT-UNSUP-017)
+/// The gaps between two tokens that the line-break phase joins onto one line (FMT-BREAK-016, FMT-BREAK-017, FMT-BREAK-041,
+/// FMT-BREAK-048 to FMT-BREAK-054, FMT-BREAK-056, FMT-BREAK-057). The precheck refuses each of them when it holds a comment, a
+/// directive, or disabled text (FMT-UNSUP-017) — in front of a statement's <c>;</c> and of the <c>;</c> of a converted
+/// expression body only a comment —, except the gaps of a declaration's head (FMT-BREAK-056, FMT-BREAK-057), which keep such
+/// trivia on its line instead (FMT-BREAK-001)
 /// </summary>
 internal enum JoinedGap
 {
@@ -15,6 +18,11 @@ internal enum JoinedGap
     /// Between <c>return</c>, <c>yield return</c>, <c>throw</c>, <c>await</c>, or <c>new</c> and what follows it
     /// </summary>
     KeywordOperand,
+
+    /// <summary>
+    /// Between <c>stackalloc</c> and what follows it: the element type, or the <c>[</c> of <c>stackalloc []</c>
+    /// </summary>
+    StackallocOperand,
 
     /// <summary>
     /// Between the <c>is</c> of a pattern match and its pattern
@@ -72,6 +80,11 @@ internal enum JoinedGap
     ForEachExpression,
 
     /// <summary>
+    /// In front of the <c>in</c> of a <c>foreach</c> statement
+    /// </summary>
+    ForEachIn,
+
+    /// <summary>
     /// Between a cast and its operand
     /// </summary>
     Cast,
@@ -80,6 +93,11 @@ internal enum JoinedGap
     /// Behind the <c>=&gt;</c> of a lambda with an expression body
     /// </summary>
     LambdaArrow,
+
+    /// <summary>
+    /// In front of the <c>=&gt;</c> of a lambda, behind the last token of its parameter list, whatever the lambda's body
+    /// </summary>
+    LambdaParameterList,
 
     /// <summary>
     /// In front of <c>with</c>
@@ -94,5 +112,63 @@ internal enum JoinedGap
     /// <summary>
     /// In front of or behind the <c>=</c> of a <c>let</c> clause; joined by FMT-BREAK-016
     /// </summary>
-    LetClauseEquals
+    LetClauseEquals,
+
+    /// <summary>
+    /// Next to a keyword of the innermost query clause that holds both tokens; joined by FMT-BREAK-048
+    /// </summary>
+    QueryKeyword,
+
+    /// <summary>
+    /// Between the operator of a relational pattern and its value; joined by FMT-BREAK-049
+    /// </summary>
+    RelationalPattern,
+
+    /// <summary>
+    /// Between the operator of a prefix unary expression and its operand; joined by FMT-BREAK-050
+    /// </summary>
+    PrefixOperator,
+
+    /// <summary>
+    /// In front of the <c>;</c> that ends a statement, an empty statement excepted; joined by FMT-BREAK-051, which refuses
+    /// the join across a directive or disabled text, and refused by FMT-UNSUP-017 for a comment only
+    /// </summary>
+    StatementSemicolon,
+
+    /// <summary>
+    /// In front of the <c>;</c> of the expression body of a method, a constructor, a finalizer, an operator, or a conversion
+    /// operator, which the conversion into a block turns into a statement's <c>;</c>; refused by FMT-UNSUP-017 for a comment
+    /// only, joined by no requirement
+    /// </summary>
+    ExpressionBodySemicolon,
+
+    /// <summary>
+    /// On either side of the <c>.</c> of a qualified name, the <c>::</c> of an alias-qualified name, or the <c>.</c> that ends
+    /// an explicit interface specifier; joined by FMT-BREAK-052
+    /// </summary>
+    NameSeparator,
+
+    /// <summary>
+    /// In front of a postfix <c>++</c> or <c>--</c>; joined by FMT-BREAK-053
+    /// </summary>
+    PostfixOperator,
+
+    /// <summary>
+    /// In front of the <c>[</c> of an array rank specifier; joined by FMT-BREAK-054
+    /// </summary>
+    ArrayRankSpecifier,
+
+    /// <summary>
+    /// Between the last token of a declaration's type, or the <c>var</c> of a <c>var</c> pattern, and the token behind it that
+    /// starts what the declaration declares; joined by FMT-BREAK-056, kept across a comment, a directive, or disabled text
+    /// (FMT-BREAK-001), and not refused by FMT-UNSUP-017
+    /// </summary>
+    DeclarationTypeName,
+
+    /// <summary>
+    /// Behind the <c>delegate</c>, <c>event</c>, <c>implicit</c>, <c>explicit</c>, <c>operator</c>, or <c>checked</c> keyword of
+    /// a declaration head; joined by FMT-BREAK-057, kept across a comment, a directive, or disabled text (FMT-BREAK-001), and
+    /// not refused by FMT-UNSUP-017
+    /// </summary>
+    DeclarationHeadKeyword
 }

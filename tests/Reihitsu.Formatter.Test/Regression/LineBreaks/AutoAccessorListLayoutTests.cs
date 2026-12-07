@@ -464,34 +464,24 @@ public class AutoAccessorListLayoutTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that an auto indexer whose parameter list spans several lines is laid out with each accessor on its own
-    /// line, because its signature cannot share a single line with the accessor list
+    /// Verifies that the accessor list of an auto indexer whose parameter list a comment keeps one parameter per line stays on
+    /// the line the declaration ends on, the line of the closing bracket
     /// </summary>
     [TestMethod]
-    public void AutoIndexerWithMultiLineParameterListIsLaidOut()
+    [Requirement("FMT-BREAK-024")]
+    public void AutoIndexerWithMultiLineParameterListKeepsTheListOnTheClosingBracketLine()
     {
         // Arrange
         const string input = """
                              interface I
                              {
-                                 int this[int row,
+                                 int this[int row, // row
                                           int column] { get; set; }
                              }
                              """;
-        const string expected = """
-                                interface I
-                                {
-                                    int this[int row,
-                                             int column]
-                                    {
-                                        get;
-                                        set;
-                                    }
-                                }
-                                """;
 
         // Act & Assert
-        AssertRuleResult(input, expected);
+        AssertRuleResult(input);
     }
 
     /// <summary>
@@ -603,6 +593,126 @@ public class AutoAccessorListLayoutTests : FormatterTestsBase
                                         set;
                                     } = 1
                                         + 2;
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that an auto-property whose accessor list holds a conditional directive with disabled text is laid out
+    /// with each accessor on its own line instead of being collapsed
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-025")]
+    public void AutoPropertyWithConditionalDirectiveInAccessorListIsLaidOut()
+    {
+        // Arrange
+        const string input = """
+                             internal class TestClass
+                             {
+                                 public int Value
+                                 { get;
+                             #if NEVER_DEFINED
+                                     set;
+                             #endif
+                                 }
+                             }
+                             """;
+        const string expected = """
+                                internal class TestClass
+                                {
+                                    public int Value
+                                    {
+                                        get;
+                                #if NEVER_DEFINED
+                                        set;
+                                #endif
+                                    }
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that an auto-property whose accessor list holds a pragma directive keeps its accessors on their own
+    /// lines instead of being collapsed
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-025")]
+    public void AutoPropertyWithPragmaDirectiveInAccessorListRemainsLaidOut()
+    {
+        // Arrange
+        const string input = """
+                             internal class TestClass
+                             {
+                                 public int Value
+                                 {
+                             #pragma warning disable CS0618
+                                     get;
+                             #pragma warning restore CS0618
+                                     set;
+                                 }
+                             }
+                             """;
+
+        // Act & Assert
+        AssertRuleResult(input);
+    }
+
+    /// <summary>
+    /// Verifies that an attributed auto-property whose accessor list holds a directive keeps its accessors on their own
+    /// lines
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-025")]
+    public void AttributedAutoPropertyWithDirectiveInAccessorListRemainsLaidOut()
+    {
+        // Arrange
+        const string input = """
+                             internal class TestClass
+                             {
+                                 public int Value
+                                 {
+                                     [System.Obsolete]
+                                     get;
+                             #pragma warning disable CS0618
+                                     set;
+                             #pragma warning restore CS0618
+                                 }
+                             }
+                             """;
+
+        // Act & Assert
+        AssertRuleResult(input);
+    }
+
+    /// <summary>
+    /// Verifies that an event accessor list without bodies but with a comment inside it is laid out with each accessor
+    /// on its own line
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-025")]
+    public void AutoEventAccessorListWithInteriorCommentIsLaidOut()
+    {
+        // Arrange
+        const string input = """
+                             interface I
+                             {
+                                 event System.EventHandler Changed { add; /* c */ remove; }
+                             }
+                             """;
+        const string expected = """
+                                interface I
+                                {
+                                    event System.EventHandler Changed
+                                    {
+                                        add; /* c */
+                                        remove;
+                                    }
                                 }
                                 """;
 

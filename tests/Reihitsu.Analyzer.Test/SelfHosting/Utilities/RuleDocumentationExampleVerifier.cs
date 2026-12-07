@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
-using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Threading;
@@ -14,6 +13,7 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Text;
 
+using Reihitsu.Analyzer.Test.Base;
 using Reihitsu.Analyzer.Test.SelfHosting.Enumerations;
 
 namespace Reihitsu.Analyzer.Test.SelfHosting.Utilities;
@@ -211,7 +211,7 @@ internal static class RuleDocumentationExampleVerifier
                                                                    LanguageNames.CSharp,
                                                                    parseOptions: new CSharpParseOptions(LanguageVersion.Latest),
                                                                    compilationOptions: new CSharpCompilationOptions(OutputKind.ConsoleApplication),
-                                                                   metadataReferences: GetMetadataReferences()))
+                                                                   metadataReferences: HostMetadataReferences.Create()))
                                     .AddDocument(documentId, "Test.cs", SourceText.From(source));
             var document = solution.GetDocument(documentId)
                                ?? throw new InvalidOperationException("Failed to create test document.");
@@ -261,21 +261,8 @@ internal static class RuleDocumentationExampleVerifier
 
         return CSharpCompilation.Create("TestAssembly")
                                 .WithOptions(new CSharpCompilationOptions(OutputKind.ConsoleApplication))
-                                .AddReferences(GetMetadataReferences())
+                                .AddReferences(HostMetadataReferences.Create())
                                 .AddSyntaxTrees(syntaxTree);
-    }
-
-    /// <summary>
-    /// Gets the metadata references required to compile a rule document example
-    /// </summary>
-    /// <returns>Metadata references</returns>
-    private static IEnumerable<MetadataReference> GetMetadataReferences()
-    {
-        var trustedPlatformAssemblies = AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES") as string;
-        var referencePaths = trustedPlatformAssemblies?.Split(Path.PathSeparator)
-                                 ?? [];
-
-        return referencePaths.Select(path => MetadataReference.CreateFromFile(path));
     }
 
     /// <summary>

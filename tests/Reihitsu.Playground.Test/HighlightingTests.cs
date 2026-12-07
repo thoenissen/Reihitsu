@@ -102,7 +102,7 @@ public class HighlightingTests
         {
             var page = context.Render<Home>();
 
-            page.Find("#playground-input").Input(DirectiveExampleSource);
+            PlaygroundMarkup.Type(page, DirectiveExampleSource);
 
             var copy = PlaygroundMarkup.GetInputCopy(page);
 
@@ -142,7 +142,7 @@ public class HighlightingTests
         {
             var page = context.Render<Home>();
 
-            page.Find("#playground-input").Input(DocumentationExampleSource);
+            PlaygroundMarkup.Type(page, DocumentationExampleSource);
 
             var copy = PlaygroundMarkup.GetInputCopy(page);
             var firstLineLength = DocumentationExampleSource.IndexOf('\n', System.StringComparison.Ordinal);
@@ -449,7 +449,7 @@ public class HighlightingTests
         {
             var page = context.Render<Home>();
 
-            page.Find("#playground-input").Input(input);
+            PlaygroundMarkup.Type(page, input);
 
             var copy = PlaygroundMarkup.GetInputCopy(page);
 

@@ -249,6 +249,76 @@ public class ContinuationJoinTests : FormatterTestsBase
     }
 
     /// <summary>
+    /// Verifies the specification example: the <c>in</c> of a <c>foreach</c> statement joins the line of the loop variable, also
+    /// behind a deconstruction and across a blank line, <c>stackalloc</c> joins what it allocates, and the line break between the
+    /// loop variable's type and its name is joined as well, by the join of a declaration's type and its name
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-041")]
+    [Requirement("FMT-BREAK-056")]
+    public void SpecExampleInOfAForEachStatementAndStackallocJoin()
+    {
+        // Arrange
+        const string input = """
+                             using System;
+
+                             class C
+                             {
+                                 void M(int[] xs, (int, int)[] ps)
+                                 {
+                                     foreach (var x
+                                         in xs)
+                                     {
+                                     }
+
+                                     foreach (var (a, b)
+
+                                         in ps)
+                                     {
+                                     }
+
+                                     foreach (var
+                                         y in xs)
+                                     {
+                                     }
+
+                                     Span<int> s = stackalloc
+                                         int[3];
+                                     Span<int> t = stackalloc
+                                         [] { 1 };
+                                 }
+                             }
+                             """;
+        const string expected = """
+                                using System;
+
+                                class C
+                                {
+                                    void M(int[] xs, (int, int)[] ps)
+                                    {
+                                        foreach (var x in xs)
+                                        {
+                                        }
+
+                                        foreach (var (a, b) in ps)
+                                        {
+                                        }
+
+                                        foreach (var y in xs)
+                                        {
+                                        }
+
+                                        Span<int> s = stackalloc int[3];
+                                        Span<int> t = stackalloc [] { 1 };
+                                    }
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
     /// Verifies the reported scenario: a <c>return</c> value written on the next line joins the <c>return</c>
     /// </summary>
     [TestMethod]
@@ -437,6 +507,10 @@ public class ContinuationJoinTests : FormatterTestsBase
     [DataRow("        var w = r\n            with { };", "        var w = r with\n                  {\n                  };", DisplayName = "With expression")]
     [DataRow("        Use(await\n            t, 1);", "        Use(await t, 1);", DisplayName = "Await inside a list element")]
     [DataRow("        Use(o is\n            not null);", "        Use(o is not null);", DisplayName = "Is pattern inside a list element")]
+    [DataRow("        Span<int> s = stackalloc\n            int[3];", "        Span<int> s = stackalloc int[3];", DisplayName = "Stackalloc array creation")]
+    [DataRow("        Span<int> s = stackalloc\n            [] { 1 };", "        Span<int> s = stackalloc [] { 1 };", DisplayName = "Implicitly typed stackalloc array creation")]
+    [DataRow("        Span<int> s = stackalloc\n\n            int[3];", "        Span<int> s = stackalloc int[3];", DisplayName = "Stackalloc array creation behind a blank line")]
+    [DataRow("        Use(stackalloc\n            int[3], 1);", "        Use(stackalloc int[3], 1);", DisplayName = "Stackalloc inside a list element")]
     public void EachGapIsJoined(string statement, string joined)
     {
         AssertRuleResult(WrapInMethod(statement), WrapInMethod(joined));
@@ -451,6 +525,11 @@ public class ContinuationJoinTests : FormatterTestsBase
     [Requirement("FMT-BREAK-041")]
     [DataRow("        await\n            using (d)\n        {\n        }", "        await using (d)\n        {\n        }", DisplayName = "Await using statement")]
     [DataRow("        foreach (var y in\n            a)\n        {\n        }", "        foreach (var y in a)\n        {\n        }", DisplayName = "Foreach expression")]
+    [DataRow("        foreach (var y\n            in a)\n        {\n        }", "        foreach (var y in a)\n        {\n        }", DisplayName = "In of a foreach statement")]
+    [DataRow("        foreach (var y\n\n            in a)\n        {\n        }", "        foreach (var y in a)\n        {\n        }", DisplayName = "In of a foreach statement behind a blank line")]
+    [DataRow("        foreach (var (p, q)\n            in Pairs())\n        {\n        }", "        foreach (var (p, q) in Pairs())\n        {\n        }", DisplayName = "In of a foreach statement behind a deconstruction")]
+    [DataRow("        foreach (int y\n            in\n            a)\n        {\n        }", "        foreach (int y in a)\n        {\n        }", DisplayName = "Both gaps of the in of a foreach statement")]
+    [DataRow("        await foreach (var z\n            in Stream())\n        {\n        }", "        await foreach (var z in Stream())\n        {\n        }", DisplayName = "In of an await foreach statement")]
     [DataRow("        for (var i = 0;\n            i < 3;\n            i++)\n        {\n        }", "        for (var i = 0; i < 3; i++)\n        {\n        }", DisplayName = "For header")]
     [DataRow("        static\n            int L()\n        {\n            return 1;\n        }", "        static int L()\n        {\n            return 1;\n        }", DisplayName = "Modifier of a local function")]
     public void EachGapOfABlockStatementIsJoined(string statement, string joined)
@@ -628,10 +707,8 @@ public class ContinuationJoinTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies the other side: a gap next to the same tokens but outside the list keeps its line break, under LF and CRLF —
-    /// behind a switch arm's <c>=&gt;</c>, behind the <c>(</c> of a <c>for</c> header, in front of
-    /// the <c>in</c> of a <c>foreach</c>, behind the <c>=&gt;</c> of a lambda with a block body, behind <c>with</c>, between
-    /// <c>return</c> or <c>throw</c> and the <c>;</c> of a statement without an expression, and behind the <c>new</c> of an
-    /// anonymous object
+    /// behind a switch arm's <c>=&gt;</c>, behind the <c>(</c> of a <c>for</c> header, behind the <c>=&gt;</c> of a lambda with a
+    /// block body, behind <c>with</c>, and behind the <c>new</c> of an anonymous object
     /// </summary>
     /// <param name="statement">The statement with the line break</param>
     /// <param name="front">The text in front of the line break that must stay at the end of its line</param>
@@ -640,28 +717,12 @@ public class ContinuationJoinTests : FormatterTestsBase
     [Requirement("FMT-BREAK-041")]
     [DataRow("        var w = x switch\n                {\n                    1 =>\n                        2,\n                    _ => 0,\n                };", "1 =>", "2,", DisplayName = "Behind the arrow of a switch arm")]
     [DataRow("        for (\n            var i = 0; i < 3; i++)\n        {\n        }", "for (", "var i = 0;", DisplayName = "Behind the opening parenthesis of a for header")]
-    [DataRow("        foreach (var y\n            in a)\n        {\n        }", "foreach (var y", "in a)", DisplayName = "In front of the in of a foreach statement")]
     [DataRow("        Action b = () =>\n        {\n        };", "() =>", "{", DisplayName = "Behind the arrow of a lambda with a block body")]
     [DataRow("        var v = r with\n                {\n                };", "r with", "{", DisplayName = "Behind with")]
     [DataRow("        var n = new\n                {\n                    A = 1\n                };", "new", "{", DisplayName = "Behind the new of an anonymous object")]
     public void GapsOutsideTheListKeepTheirLineBreak(string statement, string front, string behind)
     {
         AssertLineBreakIsKept(WrapInMethod(statement), front, behind);
-    }
-
-    /// <summary>
-    /// Verifies the other side of the keyword gap: a <c>return</c> or a <c>throw</c> without an expression keeps the line break
-    /// in front of its <c>;</c>
-    /// </summary>
-    /// <param name="statement">The statement with the line break</param>
-    /// <param name="keyword">The keyword</param>
-    [TestMethod]
-    [Requirement("FMT-BREAK-041")]
-    [DataRow("        return\n            ;", "return", DisplayName = "Return without an expression")]
-    [DataRow("        try\n        {\n        }\n        catch\n        {\n            throw\n                ;\n        }", "throw", DisplayName = "Rethrow")]
-    public void StatementWithoutAnExpressionKeepsTheLineBreakInFrontOfItsSemicolon(string statement, string keyword)
-    {
-        AssertLineBreakIsKept(WrapInVoidMethod(statement), keyword, ";");
     }
 
     /// <summary>
@@ -920,40 +981,6 @@ public class ContinuationJoinTests : FormatterTestsBase
     private static string WrapInMethod(string statements)
     {
         return $"using System;\nusing System.Collections.Generic;\nusing System.Threading.Tasks;\n\nclass C\n{{\n    async Task<int> M(int x, object o, Task<int> t, int[] a, IAsyncDisposable d, R r)\n    {{\n{statements}\n    }}\n}}\n\nrecord R;";
-    }
-
-    /// <summary>
-    /// Wraps statements in a void method of a class
-    /// </summary>
-    /// <param name="statements">The statements, indented by eight spaces</param>
-    /// <returns>The source text</returns>
-    private static string WrapInVoidMethod(string statements)
-    {
-        return $"class C\n{{\n    void M()\n    {{\n{statements}\n    }}\n}}";
-    }
-
-    /// <summary>
-    /// Formats the input under LF and CRLF line endings and verifies that the output is a fixed point of the formatter and still
-    /// holds a line break between the given texts: one line of the output ends with <paramref name="front"/>, and the next one
-    /// starts with <paramref name="behind"/>
-    /// </summary>
-    /// <param name="input">The source text</param>
-    /// <param name="front">The text at the end of the line in front of the line break</param>
-    /// <param name="behind">The text at the start of the line behind the line break</param>
-    private static void AssertLineBreakIsKept(string input, string front, string behind)
-    {
-        foreach (var endOfLine in _lineEndings)
-        {
-            var output = FormatWithPipeline(input, endOfLine);
-            var lines = output.Split(endOfLine);
-            var index = System.Array.FindIndex(lines, line => line.TrimEnd().EndsWith(front, System.StringComparison.Ordinal));
-
-            Assert.IsGreaterThanOrEqualTo(0, index, $"A line must end with '{front}' under {DescribeLineEnding(endOfLine)} line endings:{endOfLine}{output}");
-            Assert.IsLessThan(lines.Length - 1, index);
-            Assert.IsTrue(lines[index + 1].TrimStart().StartsWith(behind, System.StringComparison.Ordinal), $"The line behind '{front}' must start with '{behind}' under {DescribeLineEnding(endOfLine)} line endings:{endOfLine}{output}");
-        }
-
-        AssertSecondPassIsStable(input);
     }
 
     #endregion // Methods

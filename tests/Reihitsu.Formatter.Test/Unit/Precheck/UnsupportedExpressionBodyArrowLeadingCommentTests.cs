@@ -141,7 +141,7 @@ public class UnsupportedExpressionBodyArrowLeadingCommentTests : FormatterTestsB
 
     /// <summary>
     /// Verifies the specification example of the other side: comments above a member, inside a parameter list, behind an expression
-    /// or its semicolon, inside an expression, and in front of the arrow of a lambda or of a switch-expression arm do not refuse the
+    /// or its semicolon, inside an expression, behind a lambda's statement, and behind a switch-expression arm do not refuse the
     /// input, and the input is formatted
     /// </summary>
     [TestMethod]
@@ -165,7 +165,7 @@ public class UnsupportedExpressionBodyArrowLeadingCommentTests : FormatterTestsB
 
                                  void M(int n)
                                  {
-                                     Func<int> f = () /* c5 */ => 1;
+                                     Func<int> f = () => 1; // c5
                                      var s = n switch
                                      {
                                          1 => "one", // c6
@@ -221,19 +221,22 @@ public class UnsupportedExpressionBodyArrowLeadingCommentTests : FormatterTestsB
     }
 
     /// <summary>
-    /// Verifies that the arrow of a lambda belongs to no expression body: a comment in front of it does not refuse the input
+    /// Verifies that the arrow of a lambda belongs to no expression body: a comment in front of it is not this shape, and the
+    /// input is refused with the reason of the gap in front of a lambda's arrow
     /// </summary>
     /// <param name="statement">The statement that holds the arrow</param>
+    /// <param name="comment">The comment that is reported</param>
     [TestMethod]
     [Requirement("FMT-UNSUP-013")]
-    [DataRow("        Func<int, int> f = x /* c */ => x;", DisplayName = "Simple lambda")]
-    [DataRow("        Func<int, int, int> f = (x, y) /* c */ => x + y;", DisplayName = "Parenthesized lambda")]
-    [DataRow("        Func<int, int> f = x // c\n            => x;", DisplayName = "Line comment in front of the arrow of a simple lambda")]
-    [DataRow("        Func<Task> f = async () /* c */ => await Task.Yield();", DisplayName = "Async lambda")]
-    [DataRow("        Func<int> f = static () /* c */ => 1;", DisplayName = "Static lambda")]
-    public void CommentInFrontOfTheArrowOfALambdaIsSupported(string statement)
+    [Requirement("FMT-UNSUP-017")]
+    [DataRow("        Func<int, int> f = x /* c */ => x;", "/* c */", DisplayName = "Simple lambda")]
+    [DataRow("        Func<int, int, int> f = (x, y) /* c */ => x + y;", "/* c */", DisplayName = "Parenthesized lambda")]
+    [DataRow("        Func<int, int> f = x // c\n            => x;", "// c", DisplayName = "Line comment in front of the arrow of a simple lambda")]
+    [DataRow("        Func<Task> f = async () /* c */ => await Task.Yield();", "/* c */", DisplayName = "Async lambda")]
+    [DataRow("        Func<int> f = static () /* c */ => 1;", "/* c */", DisplayName = "Static lambda")]
+    public void CommentInFrontOfTheArrowOfALambdaGivesTheReasonOfTheLambda(string statement, string comment)
     {
-        AssertSupported(WrapInClass($"    void M()\n    {{\n{statement}\n    }}"));
+        AssertUnsupportedFor(LambdaParameterListCommentReason, WrapInClass($"    void M()\n    {{\n{statement}\n    }}"), comment);
     }
 
     /// <summary>
@@ -443,7 +446,7 @@ public class UnsupportedExpressionBodyArrowLeadingCommentTests : FormatterTestsB
     [DataRow("    T M<T>() where T : /* c */ new() => new T();", DisplayName = "Comment inside a constraint clause")]
     [DataRow("    int A => 1 /* c */;", DisplayName = "Comment in front of the semicolon")]
     [DataRow("    int A => 1; // c", DisplayName = "Comment behind the semicolon")]
-    [DataRow("    Func<int> F => () /* c */ => 1;", DisplayName = "Comment in front of the arrow of a lambda that is the expression")]
+    [DataRow("    Func<int> F => () => 1; // c", DisplayName = "Comment behind a lambda that is the expression")]
     [DataRow("    int P\n    {\n        // c\n        get => _v;\n    }", DisplayName = "Comment in front of the get keyword")]
     public void CommentOutsideTheGapIsSupported(string members)
     {

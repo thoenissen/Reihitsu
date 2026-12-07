@@ -2124,6 +2124,220 @@ public class RH5408SimpleAutoPropertiesShouldBeSingleLinedAnalyzerTests : BatchC
         await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies that a property on several lines whose accessors have expression bodies is not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5408-001")]
+    public async Task VerifyPropertyWithExpressionBodiedAccessorsIsNotFlagged()
+    {
+        const string testData = """
+                                internal class RH5408
+                                {
+                                    private int _value;
+
+                                    public int Value
+                                    {
+                                        get => _value;
+                                        set => _value = value;
+                                    }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that a property on several lines whose first accessor has no body and whose second accessor has an expression
+    /// body is not reported, because not all of its accessors are without a body
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5408-001")]
+    public async Task VerifyPropertyWhoseSecondAccessorHasAnExpressionBodyIsNotFlagged()
+    {
+        const string testData = """
+                                internal class RH5408
+                                {
+                                    public int Value
+                                    {
+                                        get;
+                                        set => field = value;
+                                    }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that a property on several lines whose first accessor has a block body and whose second accessor has no body
+    /// is not reported, because not all of its accessors are without a body
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5408-001")]
+    public async Task VerifyPropertyWhoseFirstAccessorHasABlockBodyIsNotFlagged()
+    {
+        const string testData = """
+                                internal class RH5408
+                                {
+                                    public int Value
+                                    {
+                                        get
+                                        {
+                                            return field;
+                                        }
+                                        set;
+                                    }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifying that a multi-line auto-property is not flagged when only its second accessor carries an attribute
+    /// list
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5408-002")]
+    public async Task VerifySecondAttributedAccessorAutoPropertyIsNotFlagged()
+    {
+        const string testData = """
+                                sealed class TestAttribute : System.Attribute
+                                {
+                                }
+
+                                internal class RH5408
+                                {
+                                    public int Value
+                                    {
+                                        get;
+                                        [Test]
+                                        set;
+                                    }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifying that no code fix action is registered for an auto-property whose second accessor alone carries an
+    /// attribute list
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task VerifySecondAttributedAccessorAutoPropertyIsNotOfferedACodeFix()
+    {
+        const string codeFixData = """
+                                   sealed class TestAttribute : System.Attribute
+                                   {
+                                   }
+
+                                   internal class RH5408
+                                   {
+                                       public int Value
+                                       {
+                                           get;
+                                           [Test]
+                                           set;
+                                       }
+                                   }
+                                   """;
+
+        var actions = await GetCodeFixActionsAsync(codeFixData,
+                                                   RH5408SimpleAutoPropertiesShouldBeSingleLinedAnalyzer.DiagnosticId,
+                                                   root => root.DescendantNodes()
+                                                               .OfType<PropertyDeclarationSyntax>()
+                                                               .First()
+                                                               .GetLocation());
+
+        Assert.IsEmpty(actions);
+    }
+
+    /// <summary>
+    /// Verifying that an auto-property whose accessor list holds a conditional directive with disabled text is not
+    /// flagged
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5408-003")]
+    public async Task VerifyConditionalDirectiveInsideAccessorListAutoPropertyIsNotFlagged()
+    {
+        const string testData = """
+                                internal class RH5408
+                                {
+                                    public int Value
+                                    {
+                                        get;
+                                #if NEVER_DEFINED
+                                        set;
+                                #endif
+                                    }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifying that an auto-property whose accessor list holds a pragma directive is not flagged
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5408-003")]
+    public async Task VerifyPragmaDirectiveInsideAccessorListAutoPropertyIsNotFlagged()
+    {
+        const string testData = """
+                                internal class RH5408
+                                {
+                                    public int Value
+                                    {
+                                #pragma warning disable CS0618
+                                        get;
+                                #pragma warning restore CS0618
+                                        set;
+                                    }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifying that no code fix action is registered for an auto-property whose accessor list holds a directive
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task VerifyDirectiveInsideAccessorListAutoPropertyIsNotOfferedACodeFix()
+    {
+        const string codeFixData = """
+                                   internal class RH5408
+                                   {
+                                       public int Value
+                                       {
+                                   #pragma warning disable CS0618
+                                           get;
+                                   #pragma warning restore CS0618
+                                           set;
+                                       }
+                                   }
+                                   """;
+
+        var actions = await GetCodeFixActionsAsync(codeFixData,
+                                                   RH5408SimpleAutoPropertiesShouldBeSingleLinedAnalyzer.DiagnosticId,
+                                                   root => root.DescendantNodes()
+                                                               .OfType<PropertyDeclarationSyntax>()
+                                                               .First()
+                                                               .GetLocation());
+
+        Assert.IsEmpty(actions);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

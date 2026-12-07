@@ -2472,6 +2472,38 @@ public class RH5401ExpressionStyleGetOnlyPropertiesShouldBeSingleLinedAnalyzerTe
         await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
     }
 
+    /// <summary>
+    /// Verifies the change example: a bare line break between the type and the name, which the formatter joins, does not withhold
+    /// the fix, and the fix puts the property on one line
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5401-003")]
+    [Requirement("RH5401-004")]
+    [Requirement("FMT-BREAK-056")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyFixJoinsALineBreakBetweenTheTypeAndTheName(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    {|RH5401:int
+                                        P
+                                        => 1;|}
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     int P => 1;
+                                 }
+                                 """;
+
+        await Verify(ConvertEndOfLine(testCode, endOfLine), ConvertEndOfLine(fixedCode, endOfLine));
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

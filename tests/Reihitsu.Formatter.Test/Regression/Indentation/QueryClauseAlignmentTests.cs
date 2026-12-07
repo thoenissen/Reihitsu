@@ -15,9 +15,9 @@ public class QueryClauseAlignmentTests : FormatterTestsBase
     #region Methods
 
     /// <summary>
-    /// Verifies the specification example: the clauses of a query in a local declaration align with its <c>from</c>, the
-    /// <c>equals</c> of a join on its own line is a continuation line of the join, and the clauses behind <c>into</c> belong to
-    /// the query that holds the continuation
+    /// Verifies the specification example: the clauses of a query in a local declaration align with its <c>from</c>, the line
+    /// a comment keeps inside a <c>where</c> clause is a continuation line of the clause, and the clauses behind <c>into</c>
+    /// belong to the query that holds the continuation
     /// </summary>
     [TestMethod]
     [Requirement("FMT-INDENT-035")]
@@ -36,8 +36,9 @@ public class QueryClauseAlignmentTests : FormatterTestsBase
                                      where y > 0
                                      select y;
                                      var r = from x in arr
-                                     join b in brr on x
-                                     equals b
+                                     join b in brr on x equals b
+                                     where ( // c
+                                     x > 0)
                                      select x into z
                                      select z;
                                  }
@@ -55,8 +56,9 @@ public class QueryClauseAlignmentTests : FormatterTestsBase
                                                 where y > 0
                                                 select y;
                                         var r = from x in arr
-                                                join b in brr on x
-                                                    equals b
+                                                join b in brr on x equals b
+                                                where ( // c
+                                                    x > 0)
                                                 select x into z
                                                 select z;
                                     }
@@ -192,8 +194,8 @@ public class QueryClauseAlignmentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a later ordering of an <c>orderby</c> clause and the <c>by</c> of a <c>group</c> clause that start a line are
-    /// continuation lines of their clause, one level deeper than the clause's line
+    /// Verifies that a later ordering of an <c>orderby</c> clause and a line a comment keeps inside the key of a <c>group</c>
+    /// clause are continuation lines of their clause, one level deeper than the clause's line
     /// </summary>
     [TestMethod]
     [Requirement("FMT-INDENT-035")]
@@ -211,8 +213,8 @@ public class QueryClauseAlignmentTests : FormatterTestsBase
                                      var q = from x in arr
                                      orderby x,
                                      -x
-                                     group x
-                                     by x into g
+                                     group x by ( // c
+                                     x) into g
                                      select g;
                                  }
                              }
@@ -227,8 +229,8 @@ public class QueryClauseAlignmentTests : FormatterTestsBase
                                         var q = from x in arr
                                                 orderby x,
                                                     -x
-                                                group x
-                                                    by x into g
+                                                group x by ( // c
+                                                    x) into g
                                                 select g;
                                     }
                                 }

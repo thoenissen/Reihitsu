@@ -15,9 +15,8 @@ public class PipelineRequirementTests : FormatterTestsBase
     #region Methods
 
     /// <summary>
-    /// Verifies that the comment behind the expression of a converted expression body stays in front of the
-    /// statement's semicolon, and that the own-line comment above an unbraced <c>if</c> body and the comment behind
-    /// its statement keep their lines in the new block
+    /// Verifies that the own-line comment above an unbraced <c>if</c> body and the comment behind its statement keep their
+    /// lines in the new block
     /// </summary>
     [TestMethod]
     [Requirement("FMT-PIPE-013")]
@@ -27,8 +26,6 @@ public class PipelineRequirementTests : FormatterTestsBase
         const string input = """
                              class C
                              {
-                                 int Get() => 42 /* why */;
-
                                  void M(bool a)
                                  {
                                      if (a)
@@ -40,11 +37,6 @@ public class PipelineRequirementTests : FormatterTestsBase
         const string expected = """
                                 class C
                                 {
-                                    int Get()
-                                    {
-                                        return 42 /* why */;
-                                    }
-
                                     void M(bool a)
                                     {
                                         if (a)
@@ -52,113 +44,6 @@ public class PipelineRequirementTests : FormatterTestsBase
                                             // leading
                                             Foo(); // trailing
                                         }
-                                    }
-                                }
-                                """;
-
-        // Act & Assert
-        AssertRuleResult(input, expected);
-    }
-
-    /// <summary>
-    /// Verifies that the space between two comments behind the expression of a converted expression body is kept
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-PIPE-013")]
-    public void ConvertedExpressionBodyKeepsTheSpaceBetweenTwoTrailingComments()
-    {
-        // Arrange
-        const string input = """
-                             class C
-                             {
-                                 int Get() => 42 /* a */ /* b */;
-                             }
-                             """;
-        const string expected = """
-                                class C
-                                {
-                                    int Get()
-                                    {
-                                        return 42 /* a */ /* b */;
-                                    }
-                                }
-                                """;
-
-        // Act & Assert
-        AssertRuleResult(input, expected);
-    }
-
-    /// <summary>
-    /// Verifies that the comment behind the expression stays in front of the statement's semicolon for an
-    /// expression-bodied local function, constructor, finalizer, operator, and conversion operator
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-PIPE-013")]
-    public void EveryConvertedExpressionBodyKindKeepsItsTrailingComment()
-    {
-        // Arrange
-        const string input = """
-                             class C
-                             {
-                                 private int _value;
-
-                                 C(int value) => _value = value /* store */;
-
-                                 ~C() => Release() /* release */;
-
-                                 public static C operator +(C a, C b) => a /* left */;
-
-                                 public static explicit operator int(C c) => c._value /* value */;
-
-                                 int M()
-                                 {
-                                     return L();
-
-                                     int L() => 1 /* one */;
-                                 }
-
-                                 void Release()
-                                 {
-                                 }
-                             }
-                             """;
-        const string expected = """
-                                class C
-                                {
-                                    private int _value;
-
-                                    C(int value)
-                                    {
-                                        _value = value /* store */;
-                                    }
-
-                                    ~C()
-                                    {
-                                        Release() /* release */;
-                                    }
-
-                                    public static C operator +(C a, C b)
-                                    {
-                                        return a /* left */;
-                                    }
-
-                                    public static explicit operator int(C c)
-                                    {
-                                        return c._value /* value */;
-                                    }
-
-                                    int M()
-                                    {
-                                        return L();
-
-                                        int L()
-                                        {
-                                            return 1 /* one */;
-                                        }
-                                    }
-
-                                    void Release()
-                                    {
                                     }
                                 }
                                 """;

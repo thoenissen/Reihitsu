@@ -163,5 +163,39 @@ public class RH5307IndexerBracketedArgumentsShouldBeSingleLinedFormatterTests : 
         await VerifyFormatter(input);
     }
 
+    /// <summary>
+    /// Verifies that the analyzer does not report an index list whose last argument spans lines only by a chain link wrapped in
+    /// front of its dot, and that the formatter joins the chain link and the list in one pass, leaving the result analyzer-clean
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-BREAK-014")]
+    [Requirement("RH5307-002")]
+    public async Task VerifyFormatterJoinsIndexerArgumentsWhoseLastArgumentSpansLinesOnlyByAChainLink()
+    {
+        const string input = """
+                             internal class Example
+                             {
+                                 private static int Method(int[,] matrix)
+                                 {
+                                     return matrix[1,
+                                         int
+                                         .MaxValue];
+                                 }
+                             }
+                             """;
+        const string fixedData = """
+                                 internal class Example
+                                 {
+                                     private static int Method(int[,] matrix)
+                                     {
+                                         return matrix[1, int.MaxValue];
+                                     }
+                                 }
+                                 """;
+
+        await VerifyFormatter(input, fixedData);
+    }
+
     #endregion // Tests
 }

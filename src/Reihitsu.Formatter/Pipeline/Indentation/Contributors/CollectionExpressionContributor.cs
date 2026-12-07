@@ -22,28 +22,7 @@ internal sealed class CollectionExpressionContributor : ILayoutContributor
             return;
         }
 
-        var openBracket = collection.OpenBracketToken;
-        var closeBracket = collection.CloseBracketToken;
-
-        var firstLine = LayoutComputer.GetLine(openBracket);
-        var lastLine = LayoutComputer.GetLine(closeBracket);
-
-        if (firstLine == lastLine)
-        {
-            return;
-        }
-
-        var bracketColumn = LayoutComputer.GetAdjustedColumn(openBracket, model);
-        var elementColumn = bracketColumn + FormattingContext.IndentSize;
-
-        LayoutComputer.SetIfFirstOnLine(closeBracket, bracketColumn, "CollectionExpression", model);
-
-        foreach (var element in collection.Elements)
-        {
-            var firstToken = element.GetFirstToken();
-
-            LayoutComputer.SetIfFirstOnLine(firstToken, elementColumn, "CollectionExpression", model);
-        }
+        LayoutComputer.AlignDelimitedList(collection.OpenBracketToken, collection.CloseBracketToken, collection.Elements, "CollectionExpression", model);
     }
 
     #endregion // ILayoutContributor

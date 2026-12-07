@@ -6,7 +6,8 @@ namespace Reihitsu.Formatter.Pipeline.HorizontalSpacing.Rules;
 
 /// <summary>
 /// Handles spacing after keywords that should be followed by a single space before their parenthesis
-/// or expression (such as <c>if</c>, <c>for</c>, <c>return</c>, <c>new</c>). It also covers the
+/// or expression (such as <c>if</c>, <c>for</c>, <c>return</c>, <c>new</c>), and after the <c>case</c> keyword of a
+/// <c>case</c> label or a <c>goto case</c> statement, which gets one space whatever token follows (FMT-SPACE-033). It also covers the
 /// exceptions where these keywords stay compact: the <c>return</c> and <c>throw</c> keywords sit
 /// directly before a semicolon, and target-typed <c>new()</c>, constructor constraint <c>new()</c>,
 /// and <c>new[]</c> keep their delimiters adjacent. A keyword used as an attribute target is spaced by
@@ -74,7 +75,8 @@ internal sealed class KeywordSpacingRule : ISpacingRule
 
     /// <summary>
     /// Determines whether the token is a keyword that should be followed by exactly one space
-    /// before its parenthesis or expression
+    /// before its parenthesis or expression; the <c>case</c> keyword, which only a <c>case</c> label or a
+    /// <c>goto case</c> statement holds, is one of them whatever token follows it (FMT-SPACE-033)
     /// </summary>
     /// <param name="token">The token to check</param>
     /// <returns><see langword="true"/> if the token is a spaced keyword; otherwise, <see langword="false"/></returns>
@@ -87,6 +89,7 @@ internal sealed class KeywordSpacingRule : ISpacingRule
             case SyntaxKind.ForEachKeyword:
             case SyntaxKind.WhileKeyword:
             case SyntaxKind.SwitchKeyword:
+            case SyntaxKind.CaseKeyword:
             case SyntaxKind.CatchKeyword:
             case SyntaxKind.UsingKeyword:
             case SyntaxKind.LockKeyword:

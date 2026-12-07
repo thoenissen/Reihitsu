@@ -145,6 +145,21 @@ public class ReihitsuFormatterNodeBraceTests : FormatterTestsBase
                                   root => root.DescendantNodes().OfType<IfStatementSyntax>().Single().Statement);
     }
 
+    /// <summary>
+    /// Verifies that an extension block written on one line, given as target, gets its braces placed and its member on a line
+    /// of its own, through the document-scoped and the detached entry point alike
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-BREAK-002")]
+    public async Task ExtensionBlockTargetGetsItsBracesPlaced()
+    {
+        await AssertFormatsTarget("static class E\n{\n    extension(int value) { public int D => value; }\n}",
+                                  "static class E\n{\n    extension(int value)\n    {\n        public int D => value;\n    }\n}",
+                                  "    extension(int value)\n    {\n        public int D => value;\n    }",
+                                  root => root.DescendantNodes().OfType<ExtensionBlockDeclarationSyntax>().Single());
+    }
+
     #endregion // Tests
 
     #region Methods

@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -57,9 +57,12 @@ public class RH7110MembersMustBeOrderedByAccessibilityAnalyzer : DiagnosticAnaly
 
         foreach (var memberDeclaration in typeDeclaration.Members)
         {
-            var accessibilityGroup = OrderingDeclarationUtilities.GetAccessibilityGroup(memberDeclaration);
+            var accessibilityGroup = OrderingDeclarationUtilities.GetOrderingAccessibilityGroup(memberDeclaration);
 
-            if (accessibilityGroup == OrderingAccessibilityGroup.None)
+            // A declaration in no accessibility group, and an explicit interface implementation, have no place in the
+            // accessibility order (RH7110-005, SHARED-ORDACC-005, SHARED-ORDACC-006)
+            if (accessibilityGroup is OrderingAccessibilityGroup.None
+                                   or OrderingAccessibilityGroup.ExplicitInterfaceImplementation)
             {
                 continue;
             }
@@ -94,7 +97,8 @@ public class RH7110MembersMustBeOrderedByAccessibilityAnalyzer : DiagnosticAnaly
                                          SyntaxKind.InterfaceDeclaration,
                                          SyntaxKind.RecordDeclaration,
                                          SyntaxKind.RecordStructDeclaration,
-                                         SyntaxKind.UnionDeclaration);
+                                         SyntaxKind.UnionDeclaration,
+                                         SyntaxKind.ExtensionBlockDeclaration);
     }
 
     #endregion // DiagnosticAnalyzer
