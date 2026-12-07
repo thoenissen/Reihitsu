@@ -89,4 +89,6 @@ None yet.
 - [x] Auditor → `07-auditor.md` (4c221b4) on 41221ca: findings (6 medium, 4 low).
 - [ ] Repair round 2: implementer → `08-implementer.md`; spec author → `09-spec-author.md`; spec checker; auditor on the repair.
 
-Next step: repair round 2, spec author (implementer done: 44ddb8e, cf20b89).
+Spec author repair 2: c025518, 181090d.
+
+Next step: spec checker on repair 2 → `10-spec-checker.md`, then auditor on the repair.
