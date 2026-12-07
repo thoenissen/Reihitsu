@@ -458,8 +458,9 @@ internal sealed class LineBreakListRewriter : CSharpSyntaxRewriter
     /// inside it are formatted (FMT-BREAK-027) and its member-access chains are laid out
     /// (<see cref="IsMultiLineAfterChainLayout"/>). <see cref="AttributeTargetFormattingRewriter"/> and
     /// <see cref="ChainLineBreakRewriter"/> run after this rewriter in the same pass, so a list decided on the element as
-    /// written would only settle on the next pass. Indexer parameter lists (FMT-BREAK-058) and bracketed argument lists
-    /// that hold an index (FMT-BREAK-014) judge their elements this way
+    /// written would only settle on the next pass. Indexer parameter lists (FMT-BREAK-058), bracketed argument lists
+    /// that hold an index (FMT-BREAK-014), and <see cref="HasElementSplitSignal{TElement}"/> for an element that holds
+    /// attribute lists judge their elements this way
     /// </summary>
     /// <param name="element">The list element</param>
     /// <returns><see langword="true"/> if the element spans multiple lines after this pass; otherwise, <see langword="false"/></returns>
