@@ -7,16 +7,20 @@ Milestone numbers: 1.8.0 = 16, 1.9.0 = 17, 1.10.0 = 18, 1.11.0 = 19, vNext = 2. 
 
 ## Decisions
 
+- 2026-12-07 · #2156–#2159 (squad tooling) → 1.8.0 and run before every other 1.8.0 run: `#2156` → `#2157 #2158` → `#2159`. Start-now set sorted by priority (unblockers first, then user-visible leaves, then internal). Comments on all four.
 - 2026-12-07 · coordinator command changes: 1A — pull request #2154 opened with the five collected changes.
 ## Plan
 
-Open issues: 55 on milestone 16, planned as 38 runs (inventory `runs-1.8.0.md`, 2026-12-07).
+Open issues: 59 on milestone 16 (55 + #2156–#2159), planned as 41 runs (inventory `runs-1.8.0.md`, 2026-12-07).
 
 Runs in progress: none.
 
-Start-now set (given 2026-12-07):
-/squad #1774 · /squad #2077 #2092 #2093 · /squad #1435 · /squad #2072 · /squad #1436 · /squad #1437 · /squad #1777 · /squad #1582 · /squad #1789 · /squad #1032 · /squad #1606 · /squad #1758 · /squad #2141 · /squad #1447 · /squad #1475 #1740 · /squad #2082 · /squad #2090 #2091 · /squad #1081 · /squad #1772 · /squad #1554 · /squad #1555 · /squad #2148
-Priority if fewer squads run at once: #1774, #2148, #1447, #1789, #1555, #1435, #2072.
+Start-now set (given 2026-12-07): `/squad #2156` only. The squad tooling chain runs first: #2156 → #2157 #2158 → #2159.
+
+After #2159 merges, start in this priority order (all conflict-free):
+- P1 unblockers: #1774 · #1447 · #1789 · #2148 · #1555 · #1777 · #1081 · #1435 · #2072 · #1436 · #2077 #2092 #2093
+- P2 user-visible leaves: #2141 · #1437 · #1554
+- P3 internal leaves: #1758 · #1582 · #1606 · #1032 · #1475 #1740 · #2082 · #2090 #2091 · #1772
 
 After-merge list:
 - #2077 #2092 #2093 → #2076
@@ -36,6 +40,7 @@ Watch: possibly done, the run verifies: #1436 (static part), #1081 item 2, #1131
 
 ## Status
 
+Status 2026-12-07 (j): #2156–#2159 placed on 1.8.0 ahead of all runs (maintainer); start-now set reordered by priority.
 Status 2026-12-07 (i): start 1.8.0 answered — 38 runs, 22 start now.
 Status 2026-12-07 (h): start 1.8.0 — merged origin/main (PR #2154 in) into coordinator; 55 open issues; planning delegated (inventory `runs-1.8.0.md`). Not yet triaged: #2156–#2159.
 Status 2026-12-07 (g): PR #2154 opened (coordinator command changes, branch `claude/focused-dirac-k6ut9n`).
@@ -43,4 +48,4 @@ Status 2026-12-07 (f): finished 1.7.0, notes given (release check on 3cb9f17b6: 
 
 ## Next
 
-`/coordinator triage` for #2156–#2159; on merges `/coordinator batch`.
+On merges `/coordinator batch`: after #2156 → `#2157 #2158`; after those → `#2159`; after #2159 → the 22 prioritized runs.
