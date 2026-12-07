@@ -36,4 +36,5 @@
 - 03-skeptic: proceed (aa4aa22). Decisions 1–6 taken.
 - 04-spec-author: amendment + Status Accepted (9a718df). No open output questions.
 - 05-test-implementer: tests written (0afe786); 12 formatter + 2 RH5205 fail as intended; architecture tests green.
-- Next: implementer (06).
+- 06-implementer: tests pass (31259bd); one line in KeywordSpacingRule (owner per decision 4: existing rule).
+- Next: cleaner (07).
