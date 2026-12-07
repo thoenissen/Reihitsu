@@ -15,6 +15,8 @@ None yet.
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Skeptic | The 51fa350 FMT-BREAK-014 wording ("keeps or writes" counts for every element) contradicts two existing tests in `ListElementAttributeLayoutSinglePassTests` | Amend: the general join rule stays; "a break the phase keeps or writes counts" applies only to elements written over several lines; an element written on one line counts as one line. Also fix the idempotency/one-pass slip and drop rewriter names and run order from the requirement | Matches the code and the pinned tests; skeptic's recommendation | Wording follows today's output; no expected value changes | (spec-author amendment) |
+| 2 | Skeptic | Follow-up candidate: lambda-attribute-in-cast element in an index list gets a different list layout depending on whether the author already wrote the break | Dropped | A rare input class (attributed lambda inside a cast inside an index list); `sdd/policy.md`, *Code-fix coverage* | Not filed, nothing changes | — |
 
 ## Follow-up candidates
 
@@ -23,4 +25,5 @@ None yet.
 ## State
 
 - Spec author (01, commit 51fa350): spec written — FMT-BREAK-014 clarified, no change doc, no output questions. Reports the issue's input already formats in one pass on main since 0bbb05c (thoenissen/Reihitsu#2147). Lane check: confirmed.
-- Next: skeptic (02) running; then test implementer (reproduction). If not reproduced: Refs #2142, escalation 4.
+- Skeptic (02, 2ea165d): proceed narrower — reachable via CLI; not reproduced at 51fa350 (real before 0bbb05c, fixed by thoenissen/Reihitsu#2147); spec wording too broad (decision 1).
+- Next: spec author amendment (03); then test implementer (reproduction). If not reproduced: Refs #2142, escalation 4.
