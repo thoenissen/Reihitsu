@@ -1734,7 +1734,7 @@ The blank line in front of `var x` is FMT-BLANK-001's.
 
 ### FMT-BREAK-014 — Indexer arguments and angle-bracket lists are joined
 
-A wrapped bracketed argument list that holds an index, type argument list, type parameter list, and function-pointer parameter list MUST be joined onto one line, unless an element itself spans several lines. Whether an element of a bracketed argument list spans several lines is judged once the line breaks around an assignment operator inside it that FMT-BREAK-016 joins (FMT-BREAK-047), the line breaks of a member access inside it that FMT-BREAK-020 and the chain layout join (FMT-BREAK-061), and the line breaks in front of the closing parenthesis of an argument list or an attribute argument list inside it that FMT-BREAK-059 joins, are joined. The join only rewrites the gaps between the delimiters and the elements, so a comment behind the closing delimiter does not block it.
+A wrapped bracketed argument list that holds an index, type argument list, type parameter list, and function-pointer parameter list MUST be joined onto one line, unless an element itself spans several lines. Whether an element of a bracketed argument list spans several lines is judged on the element as this phase leaves it. A line break inside it that a requirement of this phase joins does not count. The joins that do not count include, for example, the line breaks around an assignment operator that FMT-BREAK-016 joins (FMT-BREAK-047), the line breaks of a member access that FMT-BREAK-020 and the chain layout join (FMT-BREAK-061, `m[1,⏎int⏎.MaxValue]`), the line break behind a cast that FMT-BREAK-041 joins (`m[(int)⏎a,⏎2]`), and the line breaks in front of the closing parenthesis of an argument list or an attribute argument list that FMT-BREAK-059 joins. A line break the phase keeps inside the element counts, such as a binary operator wrap whose operator FMT-BREAK-017 moves to the start of the next line (`m[a +⏎b,⏎2]`). A line break the phase writes inside the element counts as well, also in an element written on one line: the line break the chain layout writes in front of a later link of a wrapped chain (`m[s⏎.Trim().Length,⏎2]`, SHARED-CHAIN-005), and the line breaks of a conditional expression with a nested conditional in a branch (`m[c ? 1 : d ? 2 : 3,⏎2]`, FMT-BREAK-018) or of an object or collection initializer (FMT-BREAK-021) keep their list wrapped. The one line break the phase writes that does not count is the one behind the attribute list of a lambda: `this[[A] (int x) => x,⏎1]` becomes `this[[A]⏎(int x) => x, 1]`. A line break the author wrote there and the phase keeps counts like every other kept line break. So the first pass already gives the list its final layout, and formatting that output again leaves it unchanged (FMT-PIPE-004); a list that only a second pass joined would break that requirement, because formatting the first pass's output would still change it. The join only rewrites the gaps between the delimiters and the elements, so a comment behind the closing delimiter does not block it.
 
 A bracketed argument list holds an index when its parent in the syntax tree is an `ElementAccessExpressionSyntax` (`m[1, 2]`, also behind a null-forgiving operator, `d![1, 2]`), the `ElementBindingExpressionSyntax` of a conditional element access (the `[1, 2]` of `c?[1, 2]`), or an `ImplicitElementAccessSyntax` (`[1, 2] = 3` in an object or dictionary initializer). Which of the three it is MUST NOT change whether the list is joined: `m[1,⏎2]`, `d![1,⏎2]`, and `c?[1,⏎2]` all become one line. The bracketed argument list of a fixed-size buffer's declarator (`fixed int b[3];`, parent `VariableDeclaratorSyntax`) holds a size, not an index, and this requirement does not decide it. For a conditional element access, this requirement owns the gaps from the list's `[` to its `]`; the gap in front of the `?` and the gap between the `?` and the `[` are FMT-BREAK-040's.
 
@@ -1807,6 +1807,75 @@ class C
     }
 }
 ```
+
+Example — an element is judged as the phase leaves it: a member access and a cast that the phase joins leave their lists on one line in the first pass; a binary operator wrap the phase keeps, a chain link the chain layout writes onto its own line, and a nested conditional the phase lays out one branch per line make their elements span several lines, so those lists stay wrapped; the line break the phase writes behind a lambda's attribute list does not count, and that list is joined:
+
+```csharp
+using System;
+
+class A : Attribute;
+
+class C
+{
+    int this[Func<int, int> f, int i] => i;
+
+    int M(int[,] m, int a, int b, string s, bool c, bool d)
+    {
+        var x = m[1,
+                  int
+                  .MaxValue];
+        var z = m[(int)
+                  a,
+                  2];
+        var w = m[a +
+                  b,
+                  2];
+        var u = m[s
+                  .Trim().Length,
+                  2];
+        var t = m[c ? 1 : d ? 2 : 3,
+                  2];
+        var v = this[[A] (int x) => x,
+                     1];
+        return x + z + w + u + t + v;
+    }
+}
+```
+
+```csharp
+using System;
+
+class A : Attribute;
+
+class C
+{
+    int this[Func<int, int> f, int i] => i;
+
+    int M(int[,] m, int a, int b, string s, bool c, bool d)
+    {
+        var x = m[1, int.MaxValue];
+        var z = m[(int)a, 2];
+        var w = m[a
+                  + b,
+                  2];
+        var u = m[s.Trim()
+                   .Length,
+                  2];
+        var t = m[c
+                      ? 1
+                      : d
+                          ? 2
+                          : 3,
+                  2];
+        var v = this[[A]
+                     (int x) => x, 1];
+
+        return x + z + w + u + t + v;
+    }
+}
+```
+
+The blank line in front of `return` is FMT-BLANK-001's.
 
 ### FMT-BREAK-058 — An indexer's parameter list is joined onto one line
 
