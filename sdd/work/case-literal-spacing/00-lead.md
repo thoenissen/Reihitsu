@@ -21,6 +21,7 @@
 | 3 | after skeptic | Lines aligned to the token behind `case` shift one column | Not an output question; change doc amendment states it and that it reverses continuation-join's "gap behind `case` keeps what it has" | Follows from unchanged FMT-INDENT-019 / FMT-RAW plus answer 1A | Unchanged requirements decide it | (change doc) |
 | 4 | after skeptic | Owner of FMT-SPACE-033: new rule type vs. one line in an existing keyword rule | The requirement stays its own (FMT-SPACE-033); which code carries it is the implementer's choice, smallest correct owner; the implementer updates `Code owners` in the spec header and `sdd/specs/README.md` | Spec ownership is internal; avoids prescribing a type | Identical output either way | (impl) |
 | 5 | after skeptic | Analyzer for a tight `case` (P11 new-rule candidate) | Dropped, not filed | Rare shape; the formatter covers it | Nothing changes | – |
+| 7 | after audit | Auditor's text hint on the change doc's FMT-SPACE-012 sentence | Route to the spec author as a text-only clarification; proven by verify-text-only, no second audit | lead.md section 7 | Text only | (10) |
 | 6 | after skeptic | Change doc acceptance | Accepted with the skeptic's amendment (decision 3); no output questions open, so no stop before the test implementer | – | – | (change doc) |
 
 ## Follow-up candidates
@@ -40,5 +41,5 @@
 - 07-cleaner: clean (c84cabf).
 - 08-spec-checker: consistent, no findings (c54705c). main merged: already up to date; build green.
 - Merged origin/main 95c9303 at e3ec93f (no overlap: line-breaks spec and tests only); build green.
-- Auditor (09) running on e3ec93f, base 95c9303.
-- Next: act on the audit; then validator, issue manager, note, publish.
+- 09-auditor: pass, no findings (34af714). **Audited SHA: e3ec93f.** One text hint: change doc's Decisions sentence about rejecting a widening of FMT-SPACE-012 reads as a statement about code.
+- Next: spec author (10) clarifies that sentence (text only, prove with verify-text-only against e3ec93f); then validator (11) and issue manager (12); note; publish.
