@@ -55,5 +55,6 @@ Second batch (03-skeptic.md, questions 5 and 6), answered "as recommended": 5A, 
 
 ## Open worklist / next step
 
-- Spec author handed over `shape question` (01-spec-author.md). First batch (questions 1–4) asked in chat; waiting for the maintainer.
-- Answers received (1A–4A). Next: fresh spec author for the full draft (previous agent's cache is cold and its context near the threshold), then the skeptic.
+- Done: spec author 01 (shape questions; answered 1A–4A), 02 (full draft, 50b1d52), skeptic 03 (answered 5A, 6A), spec author 04 (amendments, change doc Accepted, 2bc9e7f), test implementer 05 (28bfa4e, 02474d8; 47 formatter + 8 analyzer tests fail as intended).
+- Open output question 7 (04-spec-author.md): RH5206 page wording vs. rule-page convention — ask in the batch before the auditor.
+- Next: implementer (06), then cleaner, spec checker, auditor, validator.
