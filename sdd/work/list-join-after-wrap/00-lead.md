@@ -64,4 +64,5 @@
 - Cleaner 12 (0a1fb2e): clean, decision 13 done, text-only proof PASS.
 - Spec checker 13 (8bada0a): consistent, no findings.
 - Auditor 14 (d3602f4, audited 412c37c): #2060 pass, text cleanup (finding 3); #2061 pass. Audited SHA: 412c37c.
-- Next: spec author (15) text fix, verify-text-only vs 412c37c; then validator, issue manager, publish.
+- Spec author 15 (3ccfc25): citations fixed; text-only proof vs 412c37c PASS (lead re-ran on HEAD). No second audit.
+- Next: validator (16), then issue manager (17), then publish.
