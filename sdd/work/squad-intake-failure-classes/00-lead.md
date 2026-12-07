@@ -58,6 +58,11 @@ None yet.
 | 16 | Spec author | Reasons of decisions 10, 11 also under the change doc's *Decisions* | Keep | Each departure from the issue text keeps its reason | Process text | 03d76da |
 | 17 | Spec checker | Repair round 1 routing (2 low findings) | Both to the spec author in one worklist (continued once, small): change doc names the adjacent fix in `sdd/asking-the-maintainer.md`; `sdd/README.md` line 115 names the section outright | `sdd/README.md` is text, within the spec author's paths; one agent for the whole worklist | Process text | 10722f7 |
 | 15 | Implementer | Continue or fresh | Implementer continued once (warm, 98k); spec author fresh for the amendment (cold, 72k) | Usage table in lead.md section 4 | – | – |
+| 18 | Auditor | Repair round 2 worklist (07-auditor.md, 10 findings + 5 lead notes) | All 10 findings stay (PR-introduced). Implementer (fresh): #1–#5, #7–#10, and lead notes 1, 2, 4, 5. Spec author (fresh, after the implementer): #6 and any change-doc amendment the repair needs. Lead note 3 (what FC-045/FC-046 prevent) goes into the PR body | All in the run's own text | Process text | (repair 2) |
+| 19 | Auditor | #1 intake gaps | The intake check runs only where a repository script runs the issue's input; otherwise (a rule without a code fix, for instance) the premise check stays with the skeptic as before. A spec, docs, or tooling issue whose goal already holds on `main` is asked as a close question (escalation 4) | No new script; keep intake cheap | Process text | (repair 2) |
+| 20 | Auditor | #2 test implementer at intake | The intake pass writes only the reproduction and needs no skeptic handover; after it reproduces, the lane runs in its normal order (skeptic, then the test implementer for the matrix); `test-implementer.md` *Inputs* says so | Keeps the existing matrix step behind the skeptic | Process text | (repair 2) |
+| 21 | Auditor | #3 architecture finding: when an output question is resolved is stated in four places | Change the structure in this run: `squad/maintainer.md` holds the one statement; spec-checker check 6 and auditor check 10 point to it instead of restating | The narrow fix would add a fourth copy; stays within files the run changes plus their counterpart (`spec-checker.md`) | Process text | (repair 2) |
+| 22 | Auditor | Lead note 5: catalog's Origin *audits* names former gates | Adjacent fix, one line | Pre-existing, small, in a file the run changes | Process text | (repair 2) |
 
 ## Follow-up candidates
 
@@ -79,4 +84,7 @@ None yet.
 - [x] Fresh spec checker on the repair → `06-spec-checker.md`: consistent.
 - [x] Before the auditor: main not ahead, build green.
 
-Next step: auditor → `07-auditor.md`.
+- [x] Auditor → `07-auditor.md` (4c221b4) on 41221ca: findings (6 medium, 4 low).
+- [ ] Repair round 2: implementer → `08-implementer.md`; spec author → `09-spec-author.md`; spec checker; auditor on the repair.
+
+Next step: repair round 2, implementer.
