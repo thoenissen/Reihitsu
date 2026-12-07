@@ -37,7 +37,7 @@ internal sealed class LineBreakListRewriter : CSharpSyntaxRewriter
     private readonly AttributeTargetFormattingRewriter _attributeFormatter;
 
     /// <summary>
-    /// Chain layout that runs later in the same line-break pass; used to read an indexer parameter as that pass emits it
+    /// Chain layout that runs later in the same line-break pass; used to read a list element as that pass emits it
     /// </summary>
     private readonly ChainLineBreakRewriter _chainFormatter;
 
@@ -365,7 +365,7 @@ internal sealed class LineBreakListRewriter : CSharpSyntaxRewriter
             return false;
         }
 
-        return CanSafelyCollapseInteriorList(node, node.Arguments, originalNode.Arguments, IsMultiLineAfterAttributeFormatting);
+        return CanSafelyCollapseInteriorList(node, node.Arguments, originalNode.Arguments, IsMultiLineAfterLaterJoins);
     }
 
     /// <summary>
@@ -434,21 +434,43 @@ internal sealed class LineBreakListRewriter : CSharpSyntaxRewriter
     }
 
     /// <summary>
-    /// Determines whether an indexer parameter spans multiple lines as this line-break pass leaves it (FMT-BREAK-058):
-    /// once the attribute lists inside it are formatted (FMT-BREAK-027) and its member-access chains are laid out
-    /// (FMT-BREAK-019). <see cref="AttributeTargetFormattingRewriter"/> and <see cref="ChainLineBreakRewriter"/> run after
-    /// this rewriter in the same pass, so a list decided on the parameter as written would only settle on the next pass
+    /// Determines whether a list element spans multiple lines once its member-access chains are laid out (FMT-BREAK-019):
+    /// the line breaks of a member access that the chain layout joins (FMT-BREAK-020, SHARED-CHAIN-003, SHARED-CHAIN-006)
+    /// count for nothing, and the line breaks it writes in front of later links of a wrapped chain (SHARED-CHAIN-005)
+    /// count as written ones (FMT-BREAK-061). <see cref="ChainLineBreakRewriter"/> runs after this rewriter in the same
+    /// pass, so a list decided on the element as written would only settle on the next pass. This is the one judgment of
+    /// the chain joins for every list this rewriter lays out
     /// </summary>
-    /// <param name="parameter">The indexer parameter</param>
-    /// <returns><see langword="true"/> if the parameter spans multiple lines after this pass; otherwise, <see langword="false"/></returns>
-    private bool IsMultiLineAfterLaterIndexerParameterJoins(SyntaxNode parameter)
+    /// <param name="element">The list element</param>
+    /// <returns><see langword="true"/> if the element spans multiple lines after the chain layout; otherwise, <see langword="false"/></returns>
+    /// <remarks>
+    /// The chain layout never wraps a chain the author did not wrap, so an element written on one line stays on one line
+    /// and is not laid out
+    /// </remarks>
+    private bool IsMultiLineAfterChainLayout(SyntaxNode element)
     {
-        if (parameter.DescendantNodes().Any(descendant => descendant is AttributeListSyntax))
+        return LineBreakDetection.IsMultiLine(element)
+               && LineBreakDetection.IsMultiLine(_chainFormatter.Visit(element));
+    }
+
+    /// <summary>
+    /// Determines whether a list element spans multiple lines as this line-break pass leaves it: once the attribute lists
+    /// inside it are formatted (FMT-BREAK-027) and its member-access chains are laid out
+    /// (<see cref="IsMultiLineAfterChainLayout"/>). <see cref="AttributeTargetFormattingRewriter"/> and
+    /// <see cref="ChainLineBreakRewriter"/> run after this rewriter in the same pass, so a list decided on the element as
+    /// written would only settle on the next pass. Indexer parameter lists (FMT-BREAK-058) and bracketed argument lists
+    /// that hold an index (FMT-BREAK-014) judge their elements this way
+    /// </summary>
+    /// <param name="element">The list element</param>
+    /// <returns><see langword="true"/> if the element spans multiple lines after this pass; otherwise, <see langword="false"/></returns>
+    private bool IsMultiLineAfterLaterJoins(SyntaxNode element)
+    {
+        if (element.DescendantNodes().Any(descendant => descendant is AttributeListSyntax))
         {
-            parameter = _attributeFormatter.Visit(parameter);
+            element = _attributeFormatter.Visit(element);
         }
 
-        return LineBreakDetection.IsMultiLine(_chainFormatter.Visit(parameter));
+        return IsMultiLineAfterChainLayout(element);
     }
 
     /// <summary>
@@ -580,16 +602,18 @@ internal sealed class LineBreakListRewriter : CSharpSyntaxRewriter
     /// <param name="list">The separated syntax list to inspect</param>
     /// <returns><see langword="true"/> if any element already signals an outer split; otherwise, <see langword="false"/></returns>
     /// <remarks>
-    /// An element that attribute formatting will spread over several lines later in the same pass signals the
-    /// split as well. An element that spans lines as written keeps signaling it even when attribute formatting
-    /// would join it, so a list that is already split stays split
+    /// An element spans lines when it still does once the chain layout later in the same pass has joined the line breaks
+    /// of its member accesses (FMT-BREAK-061, <see cref="IsMultiLineAfterChainLayout"/>). An element that attribute
+    /// formatting will spread over several lines later in the same pass signals the split as well. A line break that
+    /// attribute formatting would join keeps signaling it, so a list that is already split there stays split
     /// </remarks>
     private bool HasElementSplitSignal<TElement>(SeparatedSyntaxList<TElement> list)
         where TElement : SyntaxNode
     {
         return list.Any(element => LineBreakTriviaUtilities.HasLeadingEndOfLine(element.GetFirstToken())
-                                   || LineBreakDetection.IsMultiLine(element)
-                                   || IsMultiLineAfterAttributeFormatting(element));
+                                   || IsMultiLineAfterChainLayout(element)
+                                   || (element.DescendantNodes().Any(descendant => descendant is AttributeListSyntax)
+                                       && IsMultiLineAfterLaterJoins(element)));
     }
 
     #endregion // Methods
@@ -811,7 +835,7 @@ internal sealed class LineBreakListRewriter : CSharpSyntaxRewriter
         // A wrapped indexer parameter list is joined onto one line unless a comment, a directive, or disabled text
         // inside it, or a parameter that still spans lines once this pass is done, keeps it apart (FMT-BREAK-058)
         if (LineBreakDetection.IsMultiLine(node)
-            && CanSafelyCollapseInteriorList(node, node.Parameters, originalNode.Parameters, IsMultiLineAfterLaterIndexerParameterJoins))
+            && CanSafelyCollapseInteriorList(node, node.Parameters, originalNode.Parameters, IsMultiLineAfterLaterJoins))
         {
             return JoinDelimitedListOntoOneLine(node,
                                                 static bracketedParameterList => bracketedParameterList.Parameters,
