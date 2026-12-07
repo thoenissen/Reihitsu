@@ -7,6 +7,7 @@ Read [`../README.md`](../README.md) first — *Issues are hypotheses* defines th
 ## Required reads
 
 - **At the start:** *Supported inputs* in [`sdd/policy.md`](../../sdd/policy.md#supported-inputs); step 1 applies it.
+- **At the start:** [`../github.md`](../github.md); every step below reads or writes issues through its calls.
 - **Before you file an open question:** *Output questions* in [`sdd/asking-the-maintainer.md`](../../sdd/asking-the-maintainer.md#output-questions); step 3 applies it.
 
 ## When you run
@@ -15,7 +16,7 @@ Once per run, before the lead publishes the PR, when `00-lead.md` lists follow-u
 
 ## Inputs
 
-`00-lead.md` — its `Follow-up candidates`, `Decisions taken`, and `Maintainer answers` sections — and the handovers the candidates name. The issues of the run, by number. You reach GitHub through `gh api` REST calls from `Bash`; [*Reaching GitHub*](../README.md#reaching-github) lists the calls for reading, searching, creating, changing, commenting on, and attaching issues.
+`00-lead.md` — its `Follow-up candidates`, `Decisions taken`, and `Maintainer answers` sections — and the handovers the candidates name. The issues of the run, by number. You reach GitHub through `gh api` REST calls from `Bash`; [`../github.md`](../github.md) lists the calls for reading, searching, creating, changing, commenting on, and attaching issues.
 
 ## Job
 

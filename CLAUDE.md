@@ -6,7 +6,7 @@ Everything above is imported from `AGENTS.md`, which holds the repository instru
 
 ## Environment
 
-Claude runs in a Linux cloud sandbox, so let the repository scripts install .NET 11 into `$HOME/.dotnet` when no `11.*` SDK is present — the sandbox is fresh on every session, so `--no-install` does not apply here. GitHub is reached through `gh api` (REST) from `Bash`; the proxy refuses GraphQL and the porcelain `gh` commands, and a cloud session has no GitHub MCP tools. [`squad/README.md`](squad/README.md#reaching-github) lists the calls.
+Claude runs in a Linux cloud sandbox, so let the repository scripts install .NET 11 into `$HOME/.dotnet` when no `11.*` SDK is present — the sandbox is fresh on every session, so `--no-install` does not apply here. GitHub's API is reached through `gh api` REST calls from `Bash`; [`squad/github.md`](squad/github.md) states why, which routes are refused, and the calls.
 
 ## Asking the maintainer
 

@@ -33,6 +33,7 @@ The rest of the process is split into parts. Each role file names the parts it r
 | [`coverage-first.md`](coverage-first.md) | When an existing test already pins a value, so no new test is written |
 | [`repairs.md`](repairs.md) | Repair rounds, their limit, and narrowing |
 | [`several-issues.md`](several-issues.md) | The lead's rules for a run of several issues: batching, the shared lane, change docs, escalations, scope, and links |
+| [`github.md`](github.md) | The route to GitHub's API, the routes the proxy refuses, and the `gh api` calls the process uses |
 
 Words a handover uses and where they are defined: a **lane** and the lane check ([`lanes.md`](lanes.md)); a **visible output**, an **output question**, an **escalation** by its number, and the **decisions taken** ([`maintainer.md`](maintainer.md)); an **adjacent fix**, an **architecture finding**, and a **failure class** enumerated as a class ([`findings.md`](findings.md)); a **rare input class**, withholding a fix, and declaring a shape unsupported ([`sdd/policy.md`](../sdd/policy.md#code-fix-coverage)); a **repair round** ([`repairs.md`](repairs.md)).
 
@@ -83,28 +84,4 @@ Most issues are written by agents, not by the maintainer. An issue an agent writ
 
 ## Reaching GitHub
 
-Every GitHub read and write — by the lead, by a role, and by the slash commands under `.claude/commands/` — goes through `gh api`, the REST API, from `Bash`. It is the one route every session has: a cloud session reaches GitHub through a proxy that passes `gh api` REST calls but exposes no GitHub MCP tools, and a local session has it with an authenticated `gh`. The proxy refuses GraphQL (`gh api graphql`), the porcelain commands (`gh issue`, `gh pr`), and branch deletion; never use them, so a workflow written for one session works in every other.
-
-`gh api` sends a request with parameters as a `POST` unless `-X` names another method; reads with parameters therefore pass `-X GET`. `-f key=value` sends a string, `-F key=value` a number, boolean, or `null`, and `-F body=@<file>` the contents of a file, which keeps a Markdown body free of shell quoting. `--paginate` reads every page; `--jq` trims the output to what the step needs.
-
-| Purpose | Call |
-|---|---|
-| Read an issue, its labels and milestone | `gh api repos/thoenissen/Reihitsu/issues/<N>` |
-| Read its comments | `gh api --paginate repos/thoenissen/Reihitsu/issues/<N>/comments` |
-| Read its parent and sub-issues | `gh api repos/thoenissen/Reihitsu/issues/<N>/parent`, `gh api repos/thoenissen/Reihitsu/issues/<N>/sub_issues` |
-| Search open and closed issues | `gh api -X GET search/issues -f q='repo:thoenissen/Reihitsu is:issue <words>'` |
-| List issues of a milestone, or without one | `gh api --paginate -X GET repos/thoenissen/Reihitsu/issues -f state=open -f milestone=<number or none>`; the list also holds pull requests, which carry a `pull_request` key |
-| List milestones | `gh api -X GET repos/thoenissen/Reihitsu/milestones -f state=open -F per_page=100` |
-| Create an issue | `gh api repos/thoenissen/Reihitsu/issues -f title='<title>' -F body=@<file> -f 'labels[]=agent-filed' -f 'labels[]=<label>'` |
-| Change an issue's body, milestone, or labels | `gh api -X PATCH repos/thoenissen/Reihitsu/issues/<N>` with `-F body=@<file>`, `-F milestone=<number>` (`-F milestone=null` clears it), or the full label list as `-f 'labels[]=<label>'`, one per label |
-| Comment on an issue or a pull request | `gh api repos/thoenissen/Reihitsu/issues/<N>/comments -F body=@<file>` |
-| Attach a sub-issue | `gh api repos/thoenissen/Reihitsu/issues/<parent>/sub_issues -F sub_issue_id=<id>`, where `<id>` is the `id` field of the child issue, not its number |
-| Find pull requests for a branch | `gh api -X GET repos/thoenissen/Reihitsu/pulls -f state=all -f head=thoenissen:<branch>` |
-| Open a draft pull request | `gh api repos/thoenissen/Reihitsu/pulls -f title='<title>' -f head=<branch> -f base=main -F draft=true -F body=@<file>` |
-| Read a pull request | `gh api repos/thoenissen/Reihitsu/pulls/<N>` |
-| Change its title or body | `gh api -X PATCH repos/thoenissen/Reihitsu/pulls/<N> -f title='<title>' -F body=@<file>` |
-| Read the checks of a commit | `gh api repos/thoenissen/Reihitsu/commits/<sha>/check-runs --jq '.check_runs[] \| "\(.name) \(.status) \(.conclusion)"'` |
-| List merged pull requests | `gh api --paginate -X GET repos/thoenissen/Reihitsu/pulls -f state=closed -f base=main`, keeping those with `merged_at` set |
-| Read a release | `gh api repos/thoenissen/Reihitsu/releases/tags/<tag>` |
-
-Marking a draft pull request ready for review has no call in GitHub's REST API; it is a GraphQL mutation. A cloud session's proxy offers it as a REST endpoint of its own: `gh api -X POST repos/thoenissen/Reihitsu/pulls/<N>/ccr/ready_for_review`. Where that endpoint is unavailable, as in a local session, the lead's final message asks the maintainer to mark the pull request ready ([`lead.md`](lead.md), section 8).
+Every call to GitHub's API goes through `gh api`, the REST API, from `Bash` — an issue is read with `gh api repos/thoenissen/Reihitsu/issues/<N>` and its comments with `gh api --paginate repos/thoenissen/Reihitsu/issues/<N>/comments`. [`github.md`](github.md) states why, which routes are refused, and the further calls the process uses.

@@ -29,7 +29,7 @@ The result is one Markdown code block the maintainer pastes into the GitHub rele
 
    Drop dependency bumps (author `dependabot[bot]`, subject `Bump …`) unless they change a dependency of a shipped project (step 6), and the version bump itself.
 
-5. Read the description of every remaining pull request, with `gh api repos/thoenissen/Reihitsu/pulls/<N> --jq .body` ([*Reaching GitHub*](../../squad/README.md#reaching-github) in `squad/README.md`). The `Summary` section says what changes for a user; the `Review notes` say where the result differs from the issue. Ignore run reports, role tables, and lane checks.
+5. Read the description of every remaining pull request, with `gh api repos/thoenissen/Reihitsu/pulls/<N> --jq .body` ([`squad/github.md`](../../squad/github.md)). The `Summary` section says what changes for a user; the `Review notes` say where the result differs from the issue. Ignore run reports, role tables, and lane checks.
 
 6. Check the facts the descriptions may not state, from the diff of the range:
    - new, removed, or renamed rules: `git diff --name-status <previous> <end> -- documentation/rules`, titles from the first line of each rule page;

@@ -6,7 +6,7 @@ You assess and propose; the maintainer decides. Nothing is written to GitHub bef
 
 ## 1. Collect
 
-1. Read the open milestones. Every GitHub call of this command goes through `gh api`, as [*Reaching GitHub*](../../squad/README.md#reaching-github) in `squad/README.md` describes:
+1. Read the open milestones. Every GitHub call of this command goes through `gh api`, as [`squad/github.md`](../../squad/github.md) describes:
 
    ```shell
    gh api -X GET repos/thoenissen/Reihitsu/milestones -f state=open -F per_page=100
