@@ -2,17 +2,21 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2026-12 |
 | Affected requirements | FMT-SPACE-002, FMT-SPACE-033 |
 
 ## What
 
-The horizontal-spacing phase gains a spacing rule:
+The horizontal-spacing phase gains a requirement:
 
 - **FMT-SPACE-033** puts exactly one space behind the `case` keyword of a `case` label and of a `goto case` statement, whatever token follows. That covers a string or character literal of any form (`case"x":`, `case@"y":`, `case'c':`, `case$"z":`, `case"""r""":`), a parenthesis (`case(1):`), a prefix operator (`case-2:`, `case~7:`), a relational pattern's operator (`case>9:`), the `[` of a list pattern (`case[1]:`), and the same tokens behind `goto case` (`goto case"x";`, `goto case-2;`).
 
-FMT-SPACE-002's rule order gains the rule at its end. Earlier rules already put one space behind `case` in front of a brace (`case { }`, FMT-SPACE-009) and in front of an identifier written with `@` (`case @N.K.V`, FMT-SPACE-031). Those pairs do not change.
+FMT-SPACE-002's rule order states that FMT-SPACE-033 may decide at any place in it. The other rules that decide a pair behind `case` already put one space there: in front of a brace (`case { }`, FMT-SPACE-009) and in front of an identifier written with `@` (`case @N.K.V`, FMT-SPACE-031). Those pairs do not change.
+
+The token behind `case` moves one column to the right when the space is written, and so does every line the indentation phase aligns to it: the wrapped combinators of a pattern (FMT-INDENT-019), the content of a multi-line parenthesized pattern, and the content and closing quotes of a multi-line raw string (FMT-RAW).
+
+This reverses a statement of [`continuation-join.md`](../2026-11/continuation-join.md), whose *Visible output changes* said that the gap behind `case` "keeps what it has, as on `main`" (`case(1)or(2):` gave `case(1) or (2):`). After this change, that input gives `case (1) or (2):`.
 
 ## Why
 
@@ -243,6 +247,134 @@ class C
 
 These fixes do not change, because the node they format holds no `case` keyword or they keep the switch section as written: RH5014 (blank line in front of a `switch` statement), RH7501 (a `break` moved out of a section's block), and RH5110 (the constraint clause of a method whose body holds the `switch`).
 
+### Formatter — lines aligned to the token behind `case` (FMT-SPACE-033 with FMT-INDENT-019 and FMT-RAW)
+
+```csharp
+class R
+{
+    int M(string s, int i)
+    {
+        switch (s)
+        {
+            case"""
+                r
+                """:
+                return 1;
+            case$"""
+                t
+                """:
+                goto case"""
+                    r
+                    """;
+        }
+
+        switch (i)
+        {
+            case>9 and
+                 <20:
+                return 2;
+            case(1 or
+                 2):
+                return 3;
+        }
+
+        return 0;
+    }
+}
+```
+
+Before:
+
+```csharp
+class R
+{
+    int M(string s, int i)
+    {
+        switch (s)
+        {
+            case"""
+                r
+                """:
+                {
+                    return 1;
+                }
+            case$"""
+                 t
+                 """:
+                {
+                    goto case"""
+                             r
+                             """;
+                }
+        }
+
+        switch (i)
+        {
+            case> 9
+                and < 20:
+                {
+                    return 2;
+                }
+            case(
+                    1
+                    or 2
+                ):
+                {
+                    return 3;
+                }
+        }
+
+        return 0;
+    }
+}
+```
+
+After: each line aligned to the token behind `case` moves one column to the right with it. The value of each raw string is unchanged, because its content and its closing quotes move together. The braces come from the switch-case brace phase, before and after, because each section is multi-line:
+
+```csharp
+class R
+{
+    int M(string s, int i)
+    {
+        switch (s)
+        {
+            case """
+                 r
+                 """:
+                {
+                    return 1;
+                }
+            case $"""
+                  t
+                  """:
+                {
+                    goto case """
+                              r
+                              """;
+                }
+        }
+
+        switch (i)
+        {
+            case > 9
+                 and < 20:
+                {
+                    return 2;
+                }
+            case (
+                     1
+                     or 2
+                 ):
+                {
+                    return 3;
+                }
+        }
+
+        return 0;
+    }
+}
+```
+
 No rule page changes. The formatter is not described on rule pages, and no analyzer reports the gap.
 
 ## Decisions
@@ -251,9 +383,13 @@ No rule page changes. The formatter is not described on rule pages, and no analy
 
 The maintainer chose option A of the run's first question ("as recommended"). One space goes behind every `case` keyword, in a `case` label and in `goto case`, whatever token follows. The space is not limited to the string and character literals the issue named, or to the literal forms alone.
 
+### Aligned lines follow the token behind `case`
+
+The column shift of lines aligned to the token behind `case` is no decision of its own: the indentation phase already aligns those lines to that token's column (FMT-INDENT-019, FMT-RAW), and those requirements do not change. The lead recorded it as following from the maintainer's answer, not as a question of its own.
+
 ### Rule scope stated by the keyword token
 
-FMT-SPACE-033 is stated by the left token, the `case` keyword of a `case` label or a `goto case` statement, and not by a list of the tokens that can follow it, so no following token can be missed. The `default` of a `default` label or `goto default` is a different keyword and is not covered. The rule goes last in FMT-SPACE-002's order. The earlier rules that decide a pair behind `case` (FMT-SPACE-009 for a brace, FMT-SPACE-031 for an identifier written with `@`) also put one space there, so the order changes no output. Widening FMT-SPACE-012's list of statement keywords was rejected: its exceptions (`return;`, `new()`) do not apply to `case`, and `case` starts no statement.
+FMT-SPACE-033 is stated by the left token, the `case` keyword of a `case` label or a `goto case` statement, and not by a list of the tokens that can follow it, so no following token can be missed. The `default` of a `default` label or `goto default` is a different keyword and is not covered. FMT-SPACE-033 may decide at any place in FMT-SPACE-002's order. The other rules that decide a pair behind `case` (FMT-SPACE-009 for a brace, FMT-SPACE-031 for an identifier written with `@`) also put one space there, so the place changes no output. Which code carries the requirement is left to its implementation, as long as the output is the one stated here. Widening FMT-SPACE-012's list of statement keywords was rejected: its exceptions (`return;`, `new()`) do not apply to `case`, and `case` starts no statement.
 
 ## Alternatives considered
 
