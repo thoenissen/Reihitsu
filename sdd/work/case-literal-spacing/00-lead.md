@@ -39,4 +39,6 @@
 - 06-implementer: tests pass (31259bd); one line in KeywordSpacingRule (owner per decision 4: existing rule).
 - 07-cleaner: clean (c84cabf).
 - 08-spec-checker: consistent, no findings (c54705c). main merged: already up to date; build green.
-- Next: auditor (09).
+- Merged origin/main 95c9303 at e3ec93f (no overlap: line-breaks spec and tests only); build green.
+- Auditor (09) running on e3ec93f, base 95c9303.
+- Next: act on the audit; then validator, issue manager, note, publish.
