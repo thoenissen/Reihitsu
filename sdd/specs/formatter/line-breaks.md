@@ -1099,7 +1099,7 @@ class C
 
 An argument list, a parameter list — the bracketed parameter list of an indexer included (FMT-BREAK-011) where FMT-BREAK-058 does not join it onto one line — and an attribute argument list MUST either have all its elements on one line or put every element on its own line. Which of the two a list gets is decided by its elements alone, with lines counted as SHARED-BLANK-008 counts them:
 
-- A list is **multi-line** when two of its elements start on different lines — a line break in front of a comma separates the elements on either side of it — or when an element spans several lines (FMT-BREAK-013). Whether an element spans several lines is judged once the wraps inside it that FMT-BREAK-015 joins, the line breaks around an assignment operator inside it that FMT-BREAK-016 joins (FMT-BREAK-047), and the line breaks in front of the closing parenthesis of an argument list or an attribute argument list inside it that FMT-BREAK-059 joins are joined. A multi-line list MUST become one element per line, with the first element on the line of the opening parenthesis or bracket, unless a comment, a directive, or disabled text holds it off that line (third bullet).
+- A list is **multi-line** when two of its elements start on different lines — a line break in front of a comma separates the elements on either side of it — or when an element spans several lines (FMT-BREAK-013). Whether an element spans several lines is judged once the wraps inside it that FMT-BREAK-015 joins, the line breaks around an assignment operator inside it that FMT-BREAK-016 joins (FMT-BREAK-047), the line breaks of a member access inside it that FMT-BREAK-020 and the chain layout join (FMT-BREAK-061), and the line breaks in front of the closing parenthesis of an argument list or an attribute argument list inside it that FMT-BREAK-059 joins are joined. A multi-line list MUST become one element per line, with the first element on the line of the opening parenthesis or bracket, unless a comment, a directive, or disabled text holds it off that line (third bullet).
 - A list whose elements all start on one line, none of them spanning lines, is **single-line**, also when a line break stands behind its opening parenthesis or bracket. Its elements MUST stay on that line, and its first element MUST join the line of the opening parenthesis or bracket. The closing parenthesis of an argument list and of an attribute argument list is FMT-BREAK-059's; the closing parenthesis or bracket of a parameter list is FMT-BREAK-011's.
 - A first element that a comment, a preprocessor directive, or disabled text keeps off the line of the opening parenthesis or bracket — one of them stands between the opening delimiter and the element's first token, and a line break separates the two — cannot join that line (FMT-BREAK-001). It MUST stay at the start of its own line, and the list is then **multi-line**, also when all its elements start on that one line: every element MUST start its own line, and the first element stays where it is. Whether a line break separates them is decided as SHARED-BLANK-008 counts line breaks: in `Foo( /* a⏎ b */ 1, 2)` the line break is inside the text of the comment, the first element is on the opening line, and the list stays single-line; in `Foo( // c⏎1, 2)` and `Foo(⏎/* c */⏎1, 2)` the first element is held, and the list becomes one element per line. A line break behind the opening delimiter with no comment, directive, or disabled text in the gap (`Foo(⏎1, 2)`) holds nothing, and the list is joined.
 
@@ -1734,7 +1734,7 @@ The blank line in front of `var x` is FMT-BLANK-001's.
 
 ### FMT-BREAK-014 — Indexer arguments and angle-bracket lists are joined
 
-A wrapped bracketed argument list that holds an index, type argument list, type parameter list, and function-pointer parameter list MUST be joined onto one line, unless an element itself spans several lines. Whether an element of a bracketed argument list spans several lines is judged once the line breaks around an assignment operator inside it that FMT-BREAK-016 joins (FMT-BREAK-047), and the line breaks in front of the closing parenthesis of an argument list or an attribute argument list inside it that FMT-BREAK-059 joins, are joined. The join only rewrites the gaps between the delimiters and the elements, so a comment behind the closing delimiter does not block it.
+A wrapped bracketed argument list that holds an index, type argument list, type parameter list, and function-pointer parameter list MUST be joined onto one line, unless an element itself spans several lines. Whether an element of a bracketed argument list spans several lines is judged once the line breaks around an assignment operator inside it that FMT-BREAK-016 joins (FMT-BREAK-047), the line breaks of a member access inside it that FMT-BREAK-020 and the chain layout join (FMT-BREAK-061), and the line breaks in front of the closing parenthesis of an argument list or an attribute argument list inside it that FMT-BREAK-059 joins, are joined. The join only rewrites the gaps between the delimiters and the elements, so a comment behind the closing delimiter does not block it.
 
 A bracketed argument list holds an index when its parent in the syntax tree is an `ElementAccessExpressionSyntax` (`m[1, 2]`, also behind a null-forgiving operator, `d![1, 2]`), the `ElementBindingExpressionSyntax` of a conditional element access (the `[1, 2]` of `c?[1, 2]`), or an `ImplicitElementAccessSyntax` (`[1, 2] = 3` in an object or dictionary initializer). Which of the three it is MUST NOT change whether the list is joined: `m[1,⏎2]`, `d![1,⏎2]`, and `c?[1,⏎2]` all become one line. The bracketed argument list of a fixed-size buffer's declarator (`fixed int b[3];`, parent `VariableDeclaratorSyntax`) holds a size, not an index, and this requirement does not decide it. For a conditional element access, this requirement owns the gaps from the list's `[` to its `]`; the gap in front of the `?` and the gap between the `?` and the `[` are FMT-BREAK-040's.
 
@@ -2683,6 +2683,252 @@ class E : B
 }
 ```
 
+### FMT-BREAK-061 — A member access joined inside a list element does not wrap its list
+
+A line break that this phase removes from a member access inside an element of an argument list, a parameter list, or an attribute argument list MUST NOT make the list multi-line (FMT-BREAK-012). These line breaks are:
+
+- the line break behind the `.` of a member access or a member binding, which FMT-BREAK-020 joins (`e.⏎B`, `e?.⏎B`);
+- the line break in front of the operator of a chain's first link, which SHARED-CHAIN-003 joins (`e⏎.B`, `e⏎?.B`, `e⏎!.B`);
+- the line break inside the operator of a chain's first link, which SHARED-CHAIN-006 moves in front of the operator and SHARED-CHAIN-003 then joins (`e?⏎.B`).
+
+The list is laid out on the lines its elements have once those joins are made. When no line break is left between two elements and no element spans several lines, the list is single-line, and its elements MUST stay on one line. This holds for every `ArgumentListSyntax`, whichever node owns it, such as a call and an object creation; for every parameter list FMT-BREAK-012 lays out, where the member access stands in a parameter's default value (`void P(int a = K⏎.V, int b = 0)`); and for every attribute argument list (`[A(K.⏎V, 1)]`). The bracketed argument list of an element access is decided by FMT-BREAK-014, which judges its elements once the same joins are made, so `e[e.⏎B,⏎y]` becomes `e[e.B, y]`.
+
+The join leaves the element on one line wherever the member access stands in the element's expression, unless a construct between the element and the member access lays out its own lines. Examples are the member access as that expression (`M(e.⏎B, y)`), as the value of an assignment (`M(x = e.⏎B, y)`), inside parentheses, in a lambda's expression body, in a branch of a conditional expression, in an interpolation hole, and inside the argument list of a nested call (`M(Id(e.⏎B), y)`). The lines of a construct that lays out its own lines are decided by that construct's requirement. When the construct spans several lines, the element does too, and FMT-BREAK-013 makes the list multi-line. A collection expression is one such construct: FMT-BREAK-022 judges it on the lines it is written on, so `M([e.⏎B, y], y)` becomes one argument per line, with the collection expression one element per line.
+
+The condition is the line break that remains once the join is made, on either side:
+
+- A line break the join removes counts for nothing: `M(e.⏎B, y)` and `M(e⏎.B, y)` become `M(e.B, y)`.
+- A line break the join leaves between two elements is decided by FMT-BREAK-012: `M(e.⏎B,⏎y)` becomes `M(e.B,⏎y)`.
+- A line break the join leaves inside the element is decided by FMT-BREAK-013. Such a line break remains in two cases. In a wrapped chain, a later link keeps starting its line (SHARED-CHAIN-002, SHARED-CHAIN-005): in `M(e.F⏎.B, y)` the link `.B` stays on its own line. A comment, a directive, or disabled text in front of the first link keeps that link on its line (SHARED-CHAIN-004).
+
+This requirement decides only the line breaks of a member access named above. The other joins inside a list element are decided by their own requirements, such as FMT-BREAK-015, FMT-BREAK-039, FMT-BREAK-047, and FMT-BREAK-059.
+
+Why: FMT-BREAK-012 asks whether the elements of a list are on one line. A line break that only split a member access inside one element never separated two elements. Once the phase joins it, the element is on one line, and keeping the list wrapped would lay out a one-line list as multi-line because of a line break that no longer exists. Every other join this phase makes inside a list element already leaves its list on one line (FMT-BREAK-015, FMT-BREAK-039, FMT-BREAK-047, FMT-BREAK-059). A conditional expression and the index list of an element access are likewise judged once the member access is joined. The maintainer decided that the member access is laid out alike, and that this holds for parameter lists and attribute argument lists as it does for argument lists, since FMT-BREAK-012 lays out all three by one rule. No analyzer rule reports either layout ([P11](../../README.md#the-formatter-may-do-more-than-the-analyzers-p11)).
+
+Example — a member access split inside one argument, also inside a nested call, a lambda, or a conditional expression, leaves its list on one line:
+
+```csharp
+using System;
+
+class E
+{
+    public int B;
+}
+
+class C
+{
+    int x;
+
+    public C(int a, int b)
+    {
+    }
+
+    void M(int a, int b)
+    {
+    }
+
+    void M(Func<E, int> a, int b)
+    {
+    }
+
+    int Id(int a)
+    {
+        return a;
+    }
+
+    void N(E e, int y, bool c)
+    {
+        M(e.
+            B, y);
+        M(e
+            .B, y);
+        M(e
+            ?.B ?? 0, y);
+        M(e?
+            .B ?? 0, y);
+        M(x = e.
+            B, y);
+        M(Id(e.
+            B), y);
+        M(z => z.
+            B, y);
+        M(c ? e.
+            B : 0, y);
+        var n = new C(e
+            .B, y);
+    }
+}
+```
+
+```csharp
+using System;
+
+class E
+{
+    public int B;
+}
+
+class C
+{
+    int x;
+
+    public C(int a, int b)
+    {
+    }
+
+    void M(int a, int b)
+    {
+    }
+
+    void M(Func<E, int> a, int b)
+    {
+    }
+
+    int Id(int a)
+    {
+        return a;
+    }
+
+    void N(E e, int y, bool c)
+    {
+        M(e.B, y);
+        M(e.B, y);
+        M(e?.B ?? 0, y);
+        M(e?.B ?? 0, y);
+        M(x = e.B, y);
+        M(Id(e.B), y);
+        M(z => z.B, y);
+        M(c ? e.B : 0, y);
+
+        var n = new C(e.B, y);
+    }
+}
+```
+
+Example — a parameter list and an attribute argument list are judged alike:
+
+```csharp
+using System;
+
+class A : Attribute
+{
+    public A(int a, int b)
+    {
+    }
+}
+
+class K
+{
+    public const int V = 1;
+}
+
+class C
+{
+    [A(K.
+        V, 1)]
+    void P(int a = K
+        .V, int b = 0)
+    {
+    }
+}
+```
+
+```csharp
+using System;
+
+class A : Attribute
+{
+    public A(int a, int b)
+    {
+    }
+}
+
+class K
+{
+    public const int V = 1;
+}
+
+class C
+{
+    [A(K.V, 1)]
+    void P(int a = K.V, int b = 0)
+    {
+    }
+}
+```
+
+Example — the other side: a line break between two arguments, a chain that stays wrapped at a later link, a comment in front of the first link, and a collection expression wrapped inside an element keep the list one argument per line:
+
+```csharp
+class E
+{
+    public int B;
+
+    public E F;
+}
+
+class C
+{
+    void M(int a, int b)
+    {
+    }
+
+    void M(int[] a, int b)
+    {
+    }
+
+    void N(E e, int y)
+    {
+        M(e.
+            B,
+            y);
+        M(e.F
+            .B, y);
+        M(e // c
+            .B, y);
+        M([e.
+            B, y], y);
+    }
+}
+```
+
+```csharp
+class E
+{
+    public int B;
+
+    public E F;
+}
+
+class C
+{
+    void M(int a, int b)
+    {
+    }
+
+    void M(int[] a, int b)
+    {
+    }
+
+    void N(E e, int y)
+    {
+        M(e.B,
+          y);
+        M(e.F
+           .B,
+          y);
+        M(e // c
+          .B,
+          y);
+        M([
+              e.B,
+              y
+          ],
+          y);
+    }
+}
+```
+
 ### FMT-BREAK-017 — Binary operators start the continuation line
 
 When a binary expression is wrapped at its operator, the operator MUST start the continuation line instead of ending the previous one. The `is` of a type test (`o is string`, a binary expression) is the one exception: an `is` at the end of a line stays there, and the type behind it joins it (FMT-BREAK-041); an `is` that starts a line keeps its place. The `as` of a conversion and every other binary operator move. The formatter never wraps a binary expression the author wrote on one line.
@@ -3151,6 +3397,8 @@ class C
 A member name separated from its dot by a line break MUST be joined back to the dot, and such a split MUST NOT count as a wrap of the chain. The attached parts of a chain (SHARED-CHAIN-001) are joined onto the line of the element in front of them by FMT-BREAK-039 (an argument list) and FMT-BREAK-040 (an element access, a conditional element access, a null-forgiving operator), in a chain as everywhere else, and a line break in front of an attached part MUST NOT count as a wrap of the chain either.
 
 The join of a member name onto its dot never meets a comment, a directive, or disabled text: the formatter refuses an input that holds one between the `.` of a simple member access or a member binding and its name (FMT-UNSUP-016), so FMT-BREAK-001 never has to refuse this join, and no member name of a link starts a line.
+
+Inside an element of a list that FMT-BREAK-012 lays out, the line break this join removes does not make the list multi-line, and neither does the line break in front of a chain's first link that SHARED-CHAIN-003 joins (FMT-BREAK-061). Inside a construct FMT-BREAK-022 decides, it counts (FMT-BREAK-022).
 
 Why: `items.⏎Where` and `Where⏎(x)` split a single step of the chain rather than separating two steps. Treating the trailing dot as a wrap would turn a stray line break into a fully wrapped chain. The join of an attached part is stated once, for chains and every other expression, by the requirements that own its gap.
 
