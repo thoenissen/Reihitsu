@@ -76,6 +76,7 @@ None yet.
 
 - [x] Spec checker → `04-spec-checker.md` (073e877): 2 low findings.
 - [x] Repair round 1: spec author → `05-spec-author.md` (10722f7, b960549).
-- [ ] Fresh spec checker on the repair → `06-spec-checker.md`.
+- [x] Fresh spec checker on the repair → `06-spec-checker.md`: consistent.
+- [x] Before the auditor: main not ahead, build green.
 
-Next step: spec checker on the repair, then auditor.
+Next step: auditor → `07-auditor.md`.
