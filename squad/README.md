@@ -107,4 +107,4 @@ Every GitHub read and write — by the lead, by a role, and by the slash command
 | List merged pull requests | `gh api --paginate -X GET repos/thoenissen/Reihitsu/pulls -f state=closed -f base=main`, keeping those with `merged_at` set |
 | Read a release | `gh api repos/thoenissen/Reihitsu/releases/tags/<tag>` |
 
-Marking a draft pull request ready for review has no REST call; it is a GraphQL mutation, which the proxy refuses. Where a session cannot do it, the lead says so in its final message, and the maintainer marks the pull request ready ([`lead.md`](lead.md), section 8).
+Marking a draft pull request ready for review has no call in GitHub's REST API; it is a GraphQL mutation. A cloud session's proxy offers it as a REST endpoint of its own: `gh api -X POST repos/thoenissen/Reihitsu/pulls/<N>/ccr/ready_for_review`. Where that endpoint is unavailable, as in a local session, the lead's final message asks the maintainer to mark the pull request ready ([`lead.md`](lead.md), section 8).
