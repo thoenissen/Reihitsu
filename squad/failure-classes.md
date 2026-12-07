@@ -39,7 +39,7 @@ Known ways a change in this repository goes wrong. The skeptic names the classes
 | FC-028 | Detached-node formatting (`FormatNode`) and document-scoped formatting (`FormatNodeInDocumentAsync`) disagree | audits |
 | FC-029 | Paired key/value layout is tested on some of its four combinations of single-line and multi-line key and value | audits |
 | FC-036 | A rename is treated as behavior-preserving, although it reaches `nameof`, reflection, serialization, source generators, public API, and named arguments | audits |
-| FC-045 | A rule reads an expression's converted type where its own type decides, or the reverse; the two differ at every implicit conversion — for example where `object` or `dynamic` stands on one side, or where the expression has no type of its own, such as the `null` literal — and a rule tested at one of them misses the others | audits |
+| FC-045 | A rule reads an expression's converted type where its own type decides, or the reverse; the two differ wherever an implicit conversion other than an identity conversion applies — for example where `object` or `dynamic` stands on one side, or where the expression has no type of its own, such as the `null` literal — and a rule tested at one of them misses the others | audits |
 
 ## Code fixes
 
@@ -200,13 +200,13 @@ A cell holds when the formatter's output is analyzer-clean, and the formatter ke
 
 #### A directive in the span an ordering fix moves
 
-Classes: FC-004, FC-020. Applies when a change touches what an ordering fix moves or when it refuses a move — the moved or the crossed span (SHARED-ORDER-003), the trivia that travels, or `OrderingMoveSafety`. The decision is whether the move is offered, and what moves with the declaration. The components are the ordering fix and `OrderingMoveSafety`.
+Classes: FC-004, FC-020. Applies when a change touches what an ordering fix moves or when it refuses a move — the moved or the crossed span (SHARED-ORDER-003), the trivia that travels, or `OrderingMoveSafety`. The decision is whether the move is offered, and what moves with the declaration. The components are the ordering fix and `OrderingMoveSafety`. The matrix covers the fixes that move one declaration in front of an earlier sibling, as the scope statement of [`ordering-move-safety.md`](../sdd/specs/shared/ordering-move-safety.md) names them; their directive guards are that spec's. A fix that reorders larger units states its directive refusals in its own spec and takes its cells from there, also when a change touches only `OrderingMoveSafety` — RH7309, which reorders region blocks, from RH7309-005 to RH7309-007.
 
 | Axis | Members |
 |---|---|
-| Fix | a member reordering fix — RH7102, RH7103, RH7109, RH7309; an accessor reordering fix — RH7107, RH7108 |
+| Fix | a member reordering fix; an accessor reordering fix — as that scope statement names them |
 | Directive | `#region` with its `#endregion`; `#if` with its `#endif`, and with an `#elif` or an `#else` between them; a `#pragma warning` pair; a `#nullable` pair; a directive without a partner — a lone `#pragma warning` or `#nullable`, `#line`, `#error`, `#warning` |
-| Place | the moved span; the crossed span; for a member fix that reorders instance fields, each place outside both spans that SHARED-ORDER-008 names — in a declaration of the type in front of its body, in front of a declaration of the type, and in the reordered body in front of the spans |
+| Place | the moved span; the crossed span; for a member fix that reorders instance fields, each place outside both spans that SHARED-ORDER-008 names — in a declaration of the type in front of its body, in front of a declaration of the type, and in the reordered body in front of the moved fields |
 | Token | the leading trivia of a declaration's first token; a later token of the declaration, such as one among its modifiers or in its body |
 | Partner | in the same span; in the other span; outside both spans |
 
