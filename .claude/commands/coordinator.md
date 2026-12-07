@@ -48,9 +48,9 @@ The state file holds state only; the working agreements are the rules of this co
 
 ### Reading and writing GitHub
 
-- Read through the public REST API with `curl`, as `/triage` section 1 shows: milestones, issues per milestone (`milestone=<number>`, all pages), comments, merged pull requests (`pulls?state=closed&base=main`, `merged_at` set), tags.
-- Write with the GitHub MCP tools: milestones and labels with `mcp__github__issue_write`, comments with `mcp__github__add_issue_comment`. The MCP tools cannot create, close, or clear a milestone: ask the maintainer to do that.
-- Every comment and issue body ends with the footer below. The MCP tools strip it from issue bodies; that is accepted, comments keep it.
+- Read and write through `gh api` REST calls, as [*Reaching GitHub*](../../squad/README.md#reaching-github) in `squad/README.md` lists them. Read milestones, issues per milestone (`milestone=<number>`, `--paginate`), comments, merged pull requests (`pulls` with `state=closed` and `base=main`, `merged_at` set), and tags (`repos/thoenissen/Reihitsu/tags`).
+- Write an issue's milestone and labels with `gh api -X PATCH repos/thoenissen/Reihitsu/issues/<N>`, and comments with `gh api repos/thoenissen/Reihitsu/issues/<N>/comments -F body=@<file>`. Creating, closing, or clearing a milestone stays with the maintainer: ask for it.
+- Every comment and issue body ends with the footer below.
 
   ```markdown
 

@@ -80,3 +80,31 @@ Most issues are written by agents, not by the maintainer. An issue an agent writ
 - Never use `git stash` in the shared tree: another role's uncommitted work lands in your stash, or yours in its. Commit, or use a separate worktree.
 - Write fixtures that carry escapes (`\u0053`, `\n`, `@"..."`, `$$`) byte-exact, with a quoted here-document or a file you copy, and check the written bytes with `rg`; tools decode escapes on the way.
 - English only.
+
+## Reaching GitHub
+
+Every GitHub read and write — by the lead, by a role, and by the slash commands under `.claude/commands/` — goes through `gh api`, the REST API, from `Bash`. It is the one route every session has: a cloud session reaches GitHub through a proxy that passes `gh api` REST calls but exposes no GitHub MCP tools, and a local session has it with an authenticated `gh`. The proxy refuses GraphQL (`gh api graphql`), the porcelain commands (`gh issue`, `gh pr`), and branch deletion; never use them, so a workflow written for one session works in every other.
+
+`gh api` sends a request with parameters as a `POST` unless `-X` names another method; reads with parameters therefore pass `-X GET`. `-f key=value` sends a string, `-F key=value` a number, boolean, or `null`, and `-F body=@<file>` the contents of a file, which keeps a Markdown body free of shell quoting. `--paginate` reads every page; `--jq` trims the output to what the step needs.
+
+| Purpose | Call |
+|---|---|
+| Read an issue, its labels and milestone | `gh api repos/thoenissen/Reihitsu/issues/<N>` |
+| Read its comments | `gh api --paginate repos/thoenissen/Reihitsu/issues/<N>/comments` |
+| Read its parent and sub-issues | `gh api repos/thoenissen/Reihitsu/issues/<N>/parent`, `gh api repos/thoenissen/Reihitsu/issues/<N>/sub_issues` |
+| Search open and closed issues | `gh api -X GET search/issues -f q='repo:thoenissen/Reihitsu is:issue <words>'` |
+| List issues of a milestone, or without one | `gh api --paginate -X GET repos/thoenissen/Reihitsu/issues -f state=open -f milestone=<number or none>`; the list also holds pull requests, which carry a `pull_request` key |
+| List milestones | `gh api -X GET repos/thoenissen/Reihitsu/milestones -f state=open -F per_page=100` |
+| Create an issue | `gh api repos/thoenissen/Reihitsu/issues -f title='<title>' -F body=@<file> -f 'labels[]=agent-filed' -f 'labels[]=<label>'` |
+| Change an issue's body, milestone, or labels | `gh api -X PATCH repos/thoenissen/Reihitsu/issues/<N>` with `-F body=@<file>`, `-F milestone=<number>` (`-F milestone=null` clears it), or the full label list as `-f 'labels[]=<label>'`, one per label |
+| Comment on an issue or a pull request | `gh api repos/thoenissen/Reihitsu/issues/<N>/comments -F body=@<file>` |
+| Attach a sub-issue | `gh api repos/thoenissen/Reihitsu/issues/<parent>/sub_issues -F sub_issue_id=<id>`, where `<id>` is the `id` field of the child issue, not its number |
+| Find pull requests for a branch | `gh api -X GET repos/thoenissen/Reihitsu/pulls -f state=all -f head=thoenissen:<branch>` |
+| Open a draft pull request | `gh api repos/thoenissen/Reihitsu/pulls -f title='<title>' -f head=<branch> -f base=main -F draft=true -F body=@<file>` |
+| Read a pull request | `gh api repos/thoenissen/Reihitsu/pulls/<N>` |
+| Change its title or body | `gh api -X PATCH repos/thoenissen/Reihitsu/pulls/<N> -f title='<title>' -F body=@<file>` |
+| Read the checks of a commit | `gh api repos/thoenissen/Reihitsu/commits/<sha>/check-runs --jq '.check_runs[] \| "\(.name) \(.status) \(.conclusion)"'` |
+| List merged pull requests | `gh api --paginate -X GET repos/thoenissen/Reihitsu/pulls -f state=closed -f base=main`, keeping those with `merged_at` set |
+| Read a release | `gh api repos/thoenissen/Reihitsu/releases/tags/<tag>` |
+
+Marking a draft pull request ready for review has no REST call; it is a GraphQL mutation, which the proxy refuses. Where a session cannot do it, the lead says so in its final message, and the maintainer marks the pull request ready ([`lead.md`](lead.md), section 8).

@@ -15,7 +15,7 @@ Once per run, before the lead publishes the PR, when `00-lead.md` lists follow-u
 
 ## Inputs
 
-`00-lead.md` — its `Follow-up candidates`, `Decisions taken`, and `Maintainer answers` sections — and the handovers the candidates name. The issues of the run, by number, through the GitHub MCP server.
+`00-lead.md` — its `Follow-up candidates`, `Decisions taken`, and `Maintainer answers` sections — and the handovers the candidates name. The issues of the run, by number. You reach GitHub through `gh api` REST calls from `Bash`; [*Reaching GitHub*](../README.md#reaching-github) lists the calls for reading, searching, creating, changing, commenting on, and attaching issues.
 
 ## Job
 

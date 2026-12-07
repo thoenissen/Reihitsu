@@ -6,19 +6,17 @@ You assess and propose; the maintainer decides. Nothing is written to GitHub bef
 
 ## 1. Collect
 
-1. Read the open milestones. The GitHub MCP server has no milestone listing, so read them from the public REST API:
+1. Read the open milestones. Every GitHub call of this command goes through `gh api`, as [*Reaching GitHub*](../../squad/README.md#reaching-github) in `squad/README.md` describes:
 
    ```shell
-   curl -sS "https://api.github.com/repos/thoenissen/Reihitsu/milestones?state=open&per_page=100"
+   gh api -X GET repos/thoenissen/Reihitsu/milestones -f state=open -F per_page=100
    ```
 
 2. Read the open issues without a milestone, skipping pull requests:
 
    ```shell
-   curl -sS "https://api.github.com/repos/thoenissen/Reihitsu/issues?state=open&milestone=none&per_page=100&page=1"
+   gh api --paginate -X GET repos/thoenissen/Reihitsu/issues -f state=open -f milestone=none -F per_page=100 --jq '.[] | select(.pull_request | not)'
    ```
-
-   Page until a page returns fewer than 100 entries.
 
 3. Read each issue's title, body, labels, and comments. Open the code an issue names only as far as the assessment needs it.
 
@@ -86,6 +84,6 @@ Then stop and wait. Do not apply the recommendation on silence or on an answer t
 After the maintainer's answer:
 
 1. Re-read the open milestones, since the maintainer may have created new ones. Resolve every milestone name to its number; when a named milestone does not exist, ask instead of creating it.
-2. Update every issue with `mcp__github__issue_write` (`method: update`): set the milestone and pass the full label list — the existing labels plus the ones to add.
+2. Update every issue with `gh api -X PATCH repos/thoenissen/Reihitsu/issues/<N> -F milestone=<number> -f 'labels[]=<label>' ...`: set the milestone and pass the full label list — the existing labels plus the ones to add, one `-f 'labels[]=…'` each.
 3. Re-read the open issues without a milestone and confirm that none of the triaged issues is left.
 4. Report the result as a short table of issue, milestone, and added labels, and name anything that failed.

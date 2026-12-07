@@ -62,7 +62,7 @@ The Release build treats warnings as errors, so every finding the new analyzer r
 ## 6. Publish the pull request
 
 1. Commit exactly the five files with the subject `Bump version to <version>`.
-2. Push the branch and open a pull request against `main` titled `Bump version to <version>`. Fill the headings of `.github/PULL_REQUEST_TEMPLATE.md`: the *Summary* names the new version and that the binaries the solution analyzes itself with were rebuilt from the current `main`; *Why* is the release; *Linked issues* says none; drop *Review notes* and *Follow-up work* unless there is something to say.
+2. Push the branch and open a pull request against `main` titled `Bump version to <version>`, with `gh api repos/thoenissen/Reihitsu/pulls` as [*Reaching GitHub*](../../squad/README.md#reaching-github) in `squad/README.md` shows. Fill the headings of `.github/PULL_REQUEST_TEMPLATE.md`: the *Summary* names the new version and that the binaries the solution analyzes itself with were rebuilt from the current `main`; *Why* is the release; *Linked issues* says none; drop *Review notes* and *Follow-up work* unless there is something to say.
 3. Do not subscribe to the pull request; the maintainer watches its CI.
 
 ## 7. Hand over the release
