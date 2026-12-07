@@ -38,13 +38,14 @@
 | 12 | Auditor (repair round 1) | Finding 2: FMT-BREAK-061's "an indexer's parameter list is joined by FMT-BREAK-058 instead" reads as an exclusion; `int this[int a = K⏎.V, /* c */ int b = 0]` now becomes one line | Spec author corrects the sentence and lists the shape in the change doc | Output covered by answer 2A; text only | Covered by 2A | — |
 | 13 | Auditor (repair round 1) | Hint: `IsMultiLineAfterLaterJoins` summary omits its caller `HasElementSplitSignal` | Cleaner corrects the doc comment, proven text-only | Comment accuracy (FC-031) | Comment only | — |
 | 14 | Repair round 1 | Spec author's new examples (RH5109-003 `P`/`Q`, RH5102-003 inline shapes, FMT-BREAK-061 indexer-with-comment) have no tests; RH5109-003 also names FMT-BREAK-015 | Accept the FMT-BREAK-015 addition (verified divergence, text only); route the examples to the test implementer as part of round 1 | Spec examples need covering tests; outputs are today's code | Characterization of today's outputs, covered by 1A/2A and RH5109 unchanged | 648abe3 |
+| 15 | Auditor 14 (pass, text cleanup) | Finding 3: RH5109-003 and the change doc cite FMT-BREAK-047 for a parameter default's `=`; owners are FMT-BREAK-015/016. Hint: RH5102 row indentation notation | Spec author corrects the citations and the notation; proven text-only against audited 412c37c, no second audit | Documentation finding only (`lead.md` section 7) | Text only | — |
 | 2 | Start | GitHub MCP server not available in this session | Read issues and manage the PR through `gh api` REST | The session environment provides only `gh api` | Internal tooling | — |
 
 ## Follow-up candidates
 
 - (03-skeptic, follow-up 1) Output question outside the run: a parameter's attribute list joined inside a list element keeps the list wrapped — `void P([A]⏎int a, int b)` → `void P([A] int a,⏎int b)`; `M(([A]⏎int a) => a, y)` stays wrapped. Options A (one line, recommended by the skeptic) / B (keep). Related test `AttributeListStructuralFinalOutputTests.LineBreakBetweenMergedListsWrapsALambdaParameterList`.
 - (03-skeptic, architecture finding; decision 8) `LineBreakListRewriter` decides whether a list element spans lines after the phase in three ways (`HasElementSplitSignal`, `IsMultiLineAfterAttributeFormatting`, `IsMultiLineAfterLaterIndexerParameterJoins`), and `line-breaks.md` repeats the "judged once … joined" list in FMT-BREAK-012, 014, 018, 039, 040, 041, 046, 047, 053, 056, 058, 059, 061, with lists that already disagree. One owner for the judgment and one statement in the spec.
-- (09-auditor, finding 1; decision 11) RH5109's code fix lays out parameter lists itself instead of through the formatter, so its result disagrees with the formatter after the joins of FMT-BREAK-047 and FMT-BREAK-061 (`void P(int a⏎= 1, int b = 0, int c = 0)`, `void P(int a = K⏎.V, int b = 0, int c = 0)`: fix → one parameter per line with the wrap kept; formatter → one line). Also the FMT-BREAK-015 join: `void P(int⏎a, int b, int c)` (10-spec-author). Output question for RH5109's fix result: A — format through the formatter (one line); B — keep.
+- (09-auditor, finding 1; decision 11) RH5109's code fix lays out parameter lists itself instead of through the formatter, so its result disagrees with the formatter after the joins of FMT-BREAK-047 and FMT-BREAK-061 after the joins inside a parameter — FMT-BREAK-015 (`int⏎a`, `a⏎= 1`, `nameof(K⏎)`), FMT-BREAK-016 (`a =⏎1`), FMT-BREAK-061 (`K.⏎V`, `K⏎.V`); checked members per 14-auditor — e.g. `void P(int a = K⏎.V, int b = 0, int c = 0)`: fix → one parameter per line with the wrap kept; formatter → one line. (Not FMT-BREAK-047, which 09 named wrongly.) Output question for RH5109's fix result: A — format through the formatter (one line); B — keep.
 
 ## Worklist / next step
 
@@ -62,4 +63,5 @@
 - Test implementer 11 (603830d): decision 14 tests added, pass.
 - Cleaner 12 (0a1fb2e): clean, decision 13 done, text-only proof PASS.
 - Spec checker 13 (8bada0a): consistent, no findings.
-- Next: auditor (14, repair only since 941b03a).
+- Auditor 14 (d3602f4, audited 412c37c): #2060 pass, text cleanup (finding 3); #2061 pass. Audited SHA: 412c37c.
+- Next: spec author (15) text fix, verify-text-only vs 412c37c; then validator, issue manager, publish.
