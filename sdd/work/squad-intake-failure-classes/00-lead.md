@@ -103,4 +103,6 @@ Auditor on repair 2: `11-auditor.md` (85dad97): #1–#10 closed; three new findi
 
 Implementer: d3c3c2c, 0414b75.
 
-Next step: spec author → `13-spec-author.md`; spec checker; auditor on that repair.
+Spec author: eaa7f60, b973de2.
+
+Next step: spec checker → `14-spec-checker.md`; auditor on that repair → `15-auditor.md`.
