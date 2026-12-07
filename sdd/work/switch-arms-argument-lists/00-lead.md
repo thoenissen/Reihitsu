@@ -58,4 +58,5 @@ Second batch (03-skeptic.md, questions 5 and 6), answered "as recommended": 5A, 
 - Done: spec author 01 (shape questions; answered 1A–4A), 02 (full draft, 50b1d52), skeptic 03 (answered 5A, 6A), spec author 04 (amendments, change doc Accepted, 2bc9e7f), test implementer 05 (28bfa4e, 02474d8; 47 formatter + 8 analyzer tests fail as intended).
 - Open output question 7 (04-spec-author.md): RH5206 page wording vs. rule-page convention — ask in the batch before the auditor.
 - Implementer 06 done (99ff0c3 production, c000892 handover): all tests pass in Debug.
-- Next: cleaner (07), then spec checker, auditor, validator.
+- Cleaner 07 clean (f7499c4).
+- Next: spec checker (08), then output question 7, auditor, validator.
