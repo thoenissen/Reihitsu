@@ -19,13 +19,14 @@
 
 ## Maintainer answers
 
-(none yet)
+- Batch 1 (shape question, #2060): the maintainer answered "as recommended", i.e. **1A** — an argument list whose only wrap is a member access split inside one argument (`M(e.⏎B, y)`, `M(e⏎.B, y)`, `M(e⏎?.B ?? 0, y)`, `M(x = e.⏎B, y)`, `M(x =⏎e⏎.B, y)`) returns to one line; and **2A** — parameter lists (`void P(int a = K⏎.V, int b = 0)`) and attribute argument lists (`[A(K.⏎V, 1)]`) follow the same layout. The boundary inputs shown (`M(e.F⏎.G(), y)` stays wrapped, `M([e.⏎B, y], y)` keeps the collection one element per line, `M(e.G⏎(), y)` already one line) stay unchanged.
 
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 1 | Start | Two issues need different lanes on their own (#2060 behavior change, #2061 at most tests)? | One run in the behavior-change lane, no split escalation | The maintainer's triage put both into one run; #2061's remainder (tests) fits the wider claim along the widening order | Lane choice is internal | 322d090 |
+| 3 | Spec author | Where the member-access join's effect on FMT-BREAK-012 lists is stated | The spec author's proposal: a new requirement modelled on FMT-BREAK-047, with FMT-BREAK-012 and FMT-BREAK-014's "judged once … joined" sentences naming it and a cross-reference in FMT-BREAK-020 | Follows the precedent FMT-BREAK-047 set for the assignment join, so the lists' judgment reads alike for every join | Spec structure is internal; the output is the maintainer's answer 1A/2A | — |
 | 2 | Start | GitHub MCP server not available in this session | Read issues and manage the PR through `gh api` REST | The session environment provides only `gh api` | Internal tooling | — |
 
 ## Follow-up candidates
@@ -35,5 +36,4 @@
 ## Worklist / next step
 
 - Spec author (01, commit 9737da2): #2060 shape question (1: argument lists A/B; 2: parameter and attribute argument lists, only if 1 is A); #2061 no spec change needed (FMT-BREAK-022 already states answer B). Internal choice pending answer: new FMT-BREAK-061 modelled on FMT-BREAK-047 vs. extending FMT-BREAK-012 only.
-- Asked: first batch of output questions (1 and 2 for #2060) — waiting for the maintainer.
-- Next: route the answer to the spec author (continue it) for the full draft, then the skeptic.
+- Batch 1 answered (1A, 2A). Next: spec author full draft (continued), then skeptic.
