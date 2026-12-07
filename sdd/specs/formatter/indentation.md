@@ -16,7 +16,7 @@ This spec covers the indentation phase: the column at which every line that star
 - Blank lines — FMT-BLANK.
 - How the content lines and the closing marker of a multi-line raw string literal, and the lines inside its interpolation holes that no alignment inside the hole places, are moved — FMT-RAW, which specifies that part of this phase.
 - The text of documentation comments other than the column of their `///` markers — FMT-DOC.
-- The column of a comma that starts a line between the arms of a switch expression. In initializers, collection expressions, list patterns, property patterns, positional patterns, and base lists no line starts with a comma: FMT-BREAK-038 moves every such comma behind the element in front of it.
+- The column of a comma that starts a line in an initializer, a collection expression, a list pattern, a property pattern, a positional pattern, a base list, or between the arms of a switch expression: no line starts with such a comma, since FMT-BREAK-038 moves every one behind the element in front of it.
 - Configuration. The indentation unit is fixed; no option or `.editorconfig` setting is read.
 
 ## Requirements

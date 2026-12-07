@@ -7,7 +7,7 @@
 | Code owners | `LineBreakPhase`, `LineBreakBlockRewriter`, `LineBreakInitializerRewriter`, `LineBreakContainedBlockRewriter`, `LineBreakAssignmentRewriter`, `DeclarationSemicolonLineBreakRewriter`, `ListElementInteriorJoinRewriter`, `ListElementInteriorUtilities`, `AttachedPartLineStartRewriter`, `AttachedPartGapUtilities`, `ContinuationJoinRewriter`, `JoinedGap`, `JoinedGapUtilities`, `PatternLineStartUtilities`, `LineBreakListRewriter`, `PropertyLayoutLineBreakRewriter`, `GenericConstraintLineBreakRewriter`, `DeclarationBraceLineBreakRewriter`, `MemberLineStartRewriter`, `AttributeTargetFormattingRewriter`, `AttributeTargetFormattingShared`, `BinaryOperatorLineBreakRewriter`, `ChainLineBreakRewriter`, `TernaryLineBreakRewriter`, `SwitchCaseWhenLineBreakRewriter`, `BracePlacer`, `TokenGapNormalizer`, `AccessorListLayout`, `LineBreakDetection`, `LineBreakTriviaUtilities` |
 | Uses | FMT-BLANK-001, FMT-BLANK-002, FMT-BLANK-003, FMT-BLANK-004, FMT-BLANK-005, FMT-BLANK-012, FMT-BLANK-018, FMT-CLEAN-001, FMT-CLEAN-010, FMT-DOC-001, FMT-INDENT-003, FMT-INDENT-012, FMT-INDENT-016, FMT-INDENT-019, FMT-INDENT-020, FMT-INDENT-022, FMT-INDENT-023, FMT-INDENT-026, FMT-INDENT-028, FMT-INDENT-032, FMT-INDENT-034, FMT-INDENT-035, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-003, FMT-PIPE-004, FMT-PIPE-008, FMT-PIPE-010, FMT-PIPE-014, FMT-PIPE-021, FMT-PIPE-024, FMT-PIPE-025, FMT-PIPE-026, FMT-PIPE-034, FMT-SPACE-001, FMT-SPACE-002, FMT-SPACE-003, FMT-SPACE-008, FMT-SPACE-009, FMT-SPACE-017, FMT-SPACE-021, FMT-SPACE-022, FMT-SPACE-024, FMT-SPACE-026, FMT-SPACE-029, FMT-SPACE-030, FMT-SPACE-031, FMT-STRUCT-001, FMT-STRUCT-009, FMT-STRUCT-014, FMT-STRUCT-017, FMT-STRUCT-021, FMT-STRUCT-026, FMT-STRUCT-028, FMT-STRUCT-029, FMT-SWITCH-003, FMT-SWITCH-017, FMT-UNSUP-004, FMT-UNSUP-008, FMT-UNSUP-009, FMT-UNSUP-010, FMT-UNSUP-011, FMT-UNSUP-012, FMT-UNSUP-013, FMT-UNSUP-014, FMT-UNSUP-015, FMT-UNSUP-016, FMT-UNSUP-017, FMT-UNSUP-020, FMT-UNSUP-021, FMT-UNSUP-022, RH5308-001, RH5419-003, RH5419-004, SHARED-ATTR-014, SHARED-ATTR-018, SHARED-BLANK-008, SHARED-CHAIN-001, SHARED-CHAIN-002, SHARED-CHAIN-003, SHARED-CHAIN-004, SHARED-CHAIN-005, SHARED-CHAIN-006, SHARED-COMMENT-012, SHARED-STMT-001 |
 
-This spec covers `LineBreakPhase`, the phase of the pipeline that decides where lines break (its position in the phase order is FMT-PIPE-001): brace placement, one statement and one member per line, the layout of argument, parameter, attribute, and type-argument lists, initializers and patterns, assignments, operators, conditionals, chains, generic constraints, attribute lists, accessor lists, the lines that switch sections, their labels, and their first statements start, and `case … when` guards. The phase adds and removes line breaks and keeps the blank lines it finds (FMT-BREAK-030), and it changes tokens only where it shapes an accessor's attribute lists (FMT-BREAK-032). The columns the resulting lines start in are decided later by FMT-INDENT, and the spaces between tokens on a line by FMT-SPACE.
+This spec covers `LineBreakPhase`, the phase of the pipeline that decides where lines break (its position in the phase order is FMT-PIPE-001): brace placement, one statement and one member per line, the layout of argument, parameter, attribute, and type-argument lists, initializers and patterns, the arms of switch expressions, assignments, operators, conditionals, chains, generic constraints, attribute lists, accessor lists, the lines that switch sections, their labels, and their first statements start, and `case … when` guards. The phase adds and removes line breaks and keeps the blank lines it finds (FMT-BREAK-030), and it changes tokens only where it shapes an accessor's attribute lists (FMT-BREAK-032). The columns the resulting lines start in are decided later by FMT-INDENT, and the spaces between tokens on a line by FMT-SPACE.
 
 ## Non-goals
 
@@ -15,8 +15,8 @@ This spec covers `LineBreakPhase`, the phase of the pipeline that decides where 
 - How many blank lines separate statements, members, comments, and directives — FMT-BLANK. This phase keeps the blank lines it finds (FMT-BREAK-030).
 - Whether an `if`/`else` body gets braces, whether a member is expression-bodied, and whether an empty type becomes a semicolon declaration — FMT-STRUCT. Braces of switch sections — FMT-SWITCH.
 - Starting a wrap because a line is long. The phase has no line-length limit: it only normalizes wraps the author made, apart from the shapes it always lays out over several lines (braces, object initializers, nested conditionals).
-- Unbraced embedded statements (`while (a) Foo();`), enum member lists, tuple expressions, and the arms of a switch expression keep the line breaks the author wrote. One switch-expression arm per line is a decided behavior change, tracked in thoenissen/Reihitsu#956.
-- The position of the closing parenthesis in an argument list (as opposed to a parameter list, FMT-BREAK-011). Laying it out as in a parameter list is a decided behavior change, tracked in thoenissen/Reihitsu#956. The commas of a multi-line argument list are FMT-BREAK-012's.
+- Unbraced embedded statements (`while (a) Foo();`), enum member lists, and tuple expressions keep the line breaks the author wrote, the line break in front of a tuple expression's closing parenthesis included.
+- The line breaks inside a switch-expression arm, between its pattern, its `when` clause, its `=>`, and its value: the requirements of the constructs in the arm decide them, such as FMT-BREAK-041 for the gaps in front of `when` and `=>`. Where each arm starts its line is FMT-BREAK-060's.
 
 ## Requirements
 
@@ -517,7 +517,7 @@ union U(int, string)
 
 ### FMT-BREAK-008 — Switch braces start their own line
 
-The braces of a switch statement and of a switch expression MUST each start their own line, and a block that forms a switch section's body MUST have its braces on their own lines. The arms of a switch expression keep the line breaks the author wrote.
+The braces of a switch statement and of a switch expression MUST each start their own line, and a block that forms a switch section's body MUST have its braces on their own lines. Every arm of a switch expression starts its own line (FMT-BREAK-060).
 
 Why: The same Allman rule as FMT-BREAK-002, applied to the two switch forms; a switch expression laid out over several lines reads like the statement it replaces.
 
@@ -556,6 +556,155 @@ class C
                {
                    _ => 3
                };
+    }
+}
+```
+
+### FMT-BREAK-060 — Every switch-expression arm starts its own line
+
+Every arm of a switch expression MUST start its own line: a line break MUST stand in front of the first token of each arm, outside the text of a comment, as SHARED-BLANK-008 counts line breaks. A comma behind an arm that stands on the line on which the arm ends MUST stay there, and so MUST a trailing comma behind the last arm; the line break goes behind the comma, and behind a comment that trails the comma on its line (FMT-BREAK-001). This holds also when the arm in front ends on a later line than it starts — its value is a nested switch expression, an anonymous method, a lambda with a block body, or an object initializer —: the next arm starts the line behind the one on which that arm ends, and does not stay behind its closing brace. A comma that starts a line between two arms is moved behind the arm in front of it by FMT-BREAK-038.
+
+An arm already on a line of its own keeps it, and the line breaks inside an arm are not this requirement's (Non-goals). Inside an interpolation of a non-verbatim interpolated string before C# 11, no line break is written, and the arms stay on their line (FMT-BREAK-044).
+
+Why: The braces of a switch expression already start their own lines (FMT-BREAK-008), and every other construct laid out between braces on lines of their own — an object initializer (FMT-BREAK-021), a wrapped collection expression or pattern (FMT-BREAK-022) — gets one element per line. An arm behind another one is hidden at the end of a line, and one behind a closing brace reads as part of the arm above it. A comma ends its arm's line, as it ends an element's line in every other list (FMT-BREAK-012, FMT-BREAK-038). RH5206 does not report arms that share a line; the formatter may do more than the rules ([P11](../../README.md#the-formatter-may-do-more-than-the-analyzers-p11)).
+
+Example — arms that share a line, a trailing comma, a `when` clause, and arms behind a nested switch expression and an anonymous method:
+
+```csharp
+using System;
+
+class C
+{
+    int M(int a, int v)
+    {
+        var s = a switch { 1 => 2, _ => 3 };
+        var t = a switch { 1 when v > 0 => 2, _ => 3, };
+        var u = a switch { 1 => a switch { 2 => 3, _ => 4 }, _ => 5 };
+
+        return s + t + u;
+    }
+
+    object N(int v)
+    {
+        return P(v switch { 1 => delegate { return 1; }, _ => null });
+    }
+
+    object P(Func<int> f)
+    {
+        return f;
+    }
+}
+```
+
+```csharp
+using System;
+
+class C
+{
+    int M(int a, int v)
+    {
+        var s = a switch
+                {
+                    1 => 2,
+                    _ => 3
+                };
+        var t = a switch
+                {
+                    1 when v > 0 => 2,
+                    _ => 3,
+                };
+        var u = a switch
+                {
+                    1 => a switch
+                         {
+                             2 => 3,
+                             _ => 4
+                         },
+                    _ => 5
+                };
+
+        return s + t + u;
+    }
+
+    object N(int v)
+    {
+        return P(v switch
+                 {
+                     1 => delegate
+                          {
+                              return 1;
+                          },
+                     _ => null
+                 });
+    }
+
+    object P(Func<int> f)
+    {
+        return f;
+    }
+}
+```
+
+Example — a comment behind a comma stays behind it, a comment in front of a comma on the arm's line stays in front of it, and a `//` comment behind the trailing comma keeps ending its line:
+
+```csharp
+class C
+{
+    int M(int x)
+    {
+        var s = x switch
+        {
+            1 => 2, /* c */ 2 => 3,
+            3 => 4 /* d */, _ => 5, // e
+        };
+
+        return s;
+    }
+}
+```
+
+```csharp
+class C
+{
+    int M(int x)
+    {
+        var s = x switch
+                {
+                    1 => 2, /* c */
+                    2 => 3,
+                    3 => 4 /* d */,
+                    _ => 5, // e
+                };
+
+        return s;
+    }
+}
+```
+
+Example — the other side: inside an interpolation of a non-verbatim interpolated string compiled with C# 10, the switch expression stays on its line (FMT-BREAK-044):
+
+```csharp
+class C
+{
+    string M(int x)
+    {
+        return $"a {x switch { 1 => "one", _ => "other" }} b";
+    }
+}
+```
+
+is left unchanged with C# 10. With C# 11 or later, the braces and the arms start their own lines:
+
+```csharp
+class C
+{
+    string M(int x)
+    {
+        return $"a {x switch
+                    {
+                        1 => "one",
+                        _ => "other"
+                    }} b";
     }
 }
 ```
@@ -950,8 +1099,8 @@ class C
 
 An argument list, a parameter list — the bracketed parameter list of an indexer included (FMT-BREAK-011) where FMT-BREAK-058 does not join it onto one line — and an attribute argument list MUST either have all its elements on one line or put every element on its own line. Which of the two a list gets is decided by its elements alone, with lines counted as SHARED-BLANK-008 counts them:
 
-- A list is **multi-line** when two of its elements start on different lines — a line break in front of a comma separates the elements on either side of it — or when an element spans several lines (FMT-BREAK-013). Whether an element spans several lines is judged once the wraps inside it that FMT-BREAK-015 joins, and the line breaks around an assignment operator inside it that FMT-BREAK-016 joins (FMT-BREAK-047), are joined. A multi-line list MUST become one element per line, with the first element on the line of the opening parenthesis or bracket, unless a comment, a directive, or disabled text holds it off that line (third bullet).
-- A list whose elements all start on one line, none of them spanning lines, is **single-line**, also when a line break stands behind its opening parenthesis or bracket. Its elements MUST stay on that line, and its first element MUST join the line of the opening parenthesis or bracket. A line break in front of the closing parenthesis of an argument list stays (Non-goals); the closing parenthesis or bracket of a parameter list is FMT-BREAK-011's.
+- A list is **multi-line** when two of its elements start on different lines — a line break in front of a comma separates the elements on either side of it — or when an element spans several lines (FMT-BREAK-013). Whether an element spans several lines is judged once the wraps inside it that FMT-BREAK-015 joins, the line breaks around an assignment operator inside it that FMT-BREAK-016 joins (FMT-BREAK-047), and the line breaks in front of the closing parenthesis of an argument list or an attribute argument list inside it that FMT-BREAK-059 joins are joined. A multi-line list MUST become one element per line, with the first element on the line of the opening parenthesis or bracket, unless a comment, a directive, or disabled text holds it off that line (third bullet).
+- A list whose elements all start on one line, none of them spanning lines, is **single-line**, also when a line break stands behind its opening parenthesis or bracket. Its elements MUST stay on that line, and its first element MUST join the line of the opening parenthesis or bracket. The closing parenthesis of an argument list and of an attribute argument list is FMT-BREAK-059's; the closing parenthesis or bracket of a parameter list is FMT-BREAK-011's.
 - A first element that a comment, a preprocessor directive, or disabled text keeps off the line of the opening parenthesis or bracket — one of them stands between the opening delimiter and the element's first token, and a line break separates the two — cannot join that line (FMT-BREAK-001). It MUST stay at the start of its own line, and the list is then **multi-line**, also when all its elements start on that one line: every element MUST start its own line, and the first element stays where it is. Whether a line break separates them is decided as SHARED-BLANK-008 counts line breaks: in `Foo( /* a⏎ b */ 1, 2)` the line break is inside the text of the comment, the first element is on the opening line, and the list stays single-line; in `Foo( // c⏎1, 2)` and `Foo(⏎/* c */⏎1, 2)` the first element is held, and the list becomes one element per line. A line break behind the opening delimiter with no comment, directive, or disabled text in the gap (`Foo(⏎1, 2)`) holds nothing, and the list is joined.
 
 In a multi-line argument list and a multi-line attribute argument list, every comma MUST end the line of the element in front of it, as in a parameter list (FMT-BREAK-011): a comma that starts a line moves behind the element in front of it, and the element behind it starts its own line. A comment behind such a comma, on the comma's line, MUST move with the comma and stay behind it, as in a parameter list: `Foo(1⏎, /* c */ 2, 3)` becomes `Foo(1, /* c */⏎2,⏎3)`, and a `//` comment behind the comma keeps ending the line. This covers every comment the parser lets trail the comma: each `//` and `/* */` comment, and every comment in the documentation mode `None`, where `Foo(1⏎, /** c */ 2)` becomes `Foo(1, /** c */⏎2)`. A documentation comment (`/** */`, `///`) behind the comma in the documentation modes `Parse` and `Diagnose` is not covered: it is a documentation comment written behind code, which the documentation-comment phase places before the comma moves (FMT-PIPE-001; FMT-DOC-001 states that phase's relocation, and does not yet decide this position). It goes onto a line of its own in front of the element behind the comma, as it does for the same code written comma-last (`Foo(1, /** c */ 2,⏎3)`): `Foo(1⏎, /** c */ 2)` becomes `Foo(1,⏎⏎/** c */ 2)`, with the blank line in front of the comment that FMT-BLANK-012 gives a relocated documentation comment, and `Foo(1⏎, /// c⏎2)` becomes `Foo(1,⏎⏎/// c⏎2)`.
@@ -1194,9 +1343,398 @@ class C
 }
 ```
 
+### FMT-BREAK-059 — The closing parenthesis of an argument list joins the last argument
+
+When a line break separates the closing parenthesis of an argument list or of an attribute argument list from the token in front of it, the parenthesis MUST be joined onto that token's line: behind the last token of the last argument, or behind the opening parenthesis in a list without arguments. This holds for the argument list of an invocation, of an object creation and an implicit object creation, of a constructor initializer, of a primary-constructor base type, and of the `with(…)` element of a collection expression — every parenthesized argument list, the one syntax node kind those constructs share — and for the argument list of an attribute. It holds whatever the list's layout: on one line, one element per line (FMT-BREAK-012), and behind a last argument that spans several lines, such as a lambda or an anonymous method with a block body, an object initializer, a nested multi-line argument list, or a multi-line raw string literal, where the parenthesis joins the line on which that argument ends. Blank lines in the gap go with the join (FMT-BREAK-030).
+
+Where a construct around the argument list is laid out by whether it spans several lines, the line break the join removes counts as FMT-BREAK-039 states for the line break in front of an argument list: a construct FMT-BREAK-022 decides still counts it, as FMT-BREAK-022 states, and a list FMT-BREAK-012 lays out, a bracketed argument list FMT-BREAK-014 joins, and a conditional expression (FMT-BREAK-018) are judged as the line they become, also where the argument list stands inside an interpolation hole, a query clause after the first, or an array or `stackalloc` initializer of a list element, and at every depth of nested argument lists.
+
+A comment, a preprocessor directive, or disabled text in the gap between the token in front of the parenthesis and the parenthesis keeps the line break (FMT-BREAK-001): the parenthesis stays at the start of its line. That gap holds a `//` or a `/* */` comment behind the last argument on its line, and a comment or a directive on a line of its own in front of the parenthesis. A comment in front of the last argument, or inside it, is not in the gap and does not keep the parenthesis on its own line.
+
+The bracketed argument list of an element access is joined by FMT-BREAK-014, and the closing parenthesis or bracket of a parameter list is placed by FMT-BREAK-011. This requirement specifies the closing parenthesis only of the argument lists it names and leaves every other parenthesized construct as the requirements that name it decide; a tuple expression keeps the line breaks the author wrote (Non-goals).
+
+Why: A closing parenthesis alone on a line carries nothing and makes a call look unfinished on the line above it. A parameter list keeps its closing parenthesis on the line of the last parameter (FMT-BREAK-011), and the commas of an argument list already follow the parameter list (FMT-BREAK-012); the closing parenthesis follows them, so an argument list and a parameter list end alike. A `//` comment ends its line, and a directive must start one, so the parenthesis cannot join across either; a block comment in the gap stays where the author put it, as everywhere else this phase joins (FMT-BREAK-001). The removed line break counts for a surrounding construct as FMT-BREAK-039's does, so an argument list split in front of either of its parentheses lays out alike; the maintainer decided this for the list around the argument list, at every depth. RH5102 does not report a closing parenthesis on its own line, and no rule reports it; the formatter may do more than the rules ([P11](../../README.md#the-formatter-may-do-more-than-the-analyzers-p11)).
+
+Example — in an invocation, an object creation, and a constructor initializer, behind a single-line and a multi-line list, in an empty list, and behind a last argument with a block body:
+
+```csharp
+using System;
+
+class C
+{
+    C(int a, int b)
+    {
+    }
+
+    C(int a)
+        : this(a, 2
+            )
+    {
+    }
+
+    void M(int a, int b)
+    {
+        Foo(a, b
+            );
+        Foo(a,
+            b
+            );
+        Foo(
+            );
+        var c = new C(a, b
+            );
+        Foo(a,
+            () =>
+            {
+            }
+            );
+    }
+
+    void Foo(params object[] values)
+    {
+    }
+}
+```
+
+```csharp
+using System;
+
+class C
+{
+    C(int a, int b)
+    {
+    }
+
+    C(int a)
+        : this(a, 2)
+    {
+    }
+
+    void M(int a, int b)
+    {
+        Foo(a, b);
+        Foo(a,
+            b);
+        Foo();
+
+        var c = new C(a, b);
+
+        Foo(a,
+            () =>
+            {
+            });
+    }
+
+    void Foo(params object[] values)
+    {
+    }
+}
+```
+
+The blank lines around `var c` are FMT-BLANK-001's.
+
+Example — a comment behind the last argument and a directive in front of the parenthesis keep it on its own line; a blank line in the gap goes with the join:
+
+```csharp
+class C
+{
+    void M(int a, int b)
+    {
+        Foo(a, b // c
+            );
+        Foo(a, b /* c */
+            );
+        Foo(a,
+            b
+
+            );
+        Foo(a,
+            b
+#pragma warning disable CS0168
+            );
+#pragma warning restore CS0168
+    }
+
+    void Foo(params int[] values)
+    {
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(int a, int b)
+    {
+        Foo(a, b // c
+            );
+        Foo(a, b /* c */
+            );
+        Foo(a,
+            b);
+        Foo(a,
+            b
+#pragma warning disable CS0168
+            );
+#pragma warning restore CS0168
+    }
+
+    void Foo(params int[] values)
+    {
+    }
+}
+```
+
+Example — attribute argument lists, an empty one included:
+
+```csharp
+using System;
+
+[AttributeUsage(AttributeTargets.All, AllowMultiple = true
+    )]
+class A : Attribute
+{
+    public A()
+    {
+    }
+
+    public A(int a, int b)
+    {
+    }
+}
+
+[A(1, 2
+    )]
+[A(
+    )]
+class C;
+```
+
+```csharp
+using System;
+
+[AttributeUsage(AttributeTargets.All, AllowMultiple = true)]
+class A : Attribute
+{
+    public A()
+    {
+    }
+
+    public A(int a, int b)
+    {
+    }
+}
+
+[A(1, 2)]
+[A()]
+class C;
+```
+
+Example — a primary-constructor base type's argument list, and a parenthesis behind an object initializer, a nested multi-line argument list, and a multi-line raw string literal:
+
+```csharp
+class B(int a);
+
+class D(int a) : B(a
+    )
+{
+    public int X { get; set; }
+
+    int Bar(int a, int b)
+    {
+        return a + b;
+    }
+
+    void M()
+    {
+        Foo(new D(1)
+            {
+                X = 1
+            }
+            );
+        Foo(Bar(1,
+                2)
+            );
+        Foo("""
+            x
+            """
+            );
+    }
+
+    void Foo(object value)
+    {
+    }
+}
+```
+
+```csharp
+class B(int a);
+
+class D(int a) : B(a)
+{
+    public int X { get; set; }
+
+    int Bar(int a, int b)
+    {
+        return a + b;
+    }
+
+    void M()
+    {
+        Foo(new D(1)
+            {
+                X = 1
+            });
+        Foo(Bar(1,
+                2));
+        Foo("""
+            x
+            """);
+    }
+
+    void Foo(object value)
+    {
+    }
+}
+```
+
+Example — the other side: the closing parenthesis of a tuple expression is not an argument list's and keeps its line:
+
+```csharp
+class C
+{
+    (int, int) M(int a, int b)
+    {
+        var t = (a,
+                 b
+                 );
+
+        return t;
+    }
+}
+```
+
+is left unchanged.
+
+Example — an argument that spans lines only because of the line break in front of a nested argument list's closing parenthesis no longer spans lines once that parenthesis is joined, so the outer list stays on one line (FMT-BREAK-012):
+
+```csharp
+class C
+{
+    int Bar(int a)
+    {
+        return a;
+    }
+
+    void M()
+    {
+        Foo(Bar(1
+            ), 2);
+    }
+
+    void Foo(params object[] values)
+    {
+    }
+}
+```
+
+```csharp
+class C
+{
+    int Bar(int a)
+    {
+        return a;
+    }
+
+    void M()
+    {
+        Foo(Bar(1), 2);
+    }
+
+    void Foo(params object[] values)
+    {
+    }
+}
+```
+
+Example — the same at other depths and in the constructs around the argument list: inside an interpolation hole, in a bracketed argument list (FMT-BREAK-014), and in a conditional expression (FMT-BREAK-018) the removed line break does not count, and the construct stays on one line; a collection expression still counts it (FMT-BREAK-022) and gets one element per line:
+
+```csharp
+class C
+{
+    int this[int a, int b] => a + b;
+
+    int Bar(int a)
+    {
+        return a;
+    }
+
+    void M(bool c)
+    {
+        Foo($"{Bar(1
+            )}", 2);
+        Baz([Bar(1
+            )], 2);
+        var x = this[Bar(1
+            ),
+            2];
+        var y = c ? Bar(1
+            ) : 2;
+        int[] z = [Bar(1
+            ), 2];
+    }
+
+    void Foo(params object[] values)
+    {
+    }
+
+    void Baz(int[] a, int b)
+    {
+    }
+}
+```
+
+```csharp
+class C
+{
+    int this[int a, int b] => a + b;
+
+    int Bar(int a)
+    {
+        return a;
+    }
+
+    void M(bool c)
+    {
+        Foo($"{Bar(1)}", 2);
+        Baz([
+                Bar(1)
+            ],
+            2);
+
+        var x = this[Bar(1), 2];
+        var y = c ? Bar(1) : 2;
+        int[] z = [
+                      Bar(1),
+                      2
+                  ];
+    }
+
+    void Foo(params object[] values)
+    {
+    }
+
+    void Baz(int[] a, int b)
+    {
+    }
+}
+```
+
+The blank line in front of `var x` is FMT-BLANK-001's.
+
 ### FMT-BREAK-014 — Indexer arguments and angle-bracket lists are joined
 
-A wrapped bracketed argument list that holds an index, type argument list, type parameter list, and function-pointer parameter list MUST be joined onto one line, unless an element itself spans several lines. Whether an element of a bracketed argument list spans several lines is judged once the line breaks around an assignment operator inside it that FMT-BREAK-016 joins are joined (FMT-BREAK-047). The join only rewrites the gaps between the delimiters and the elements, so a comment behind the closing delimiter does not block it.
+A wrapped bracketed argument list that holds an index, type argument list, type parameter list, and function-pointer parameter list MUST be joined onto one line, unless an element itself spans several lines. Whether an element of a bracketed argument list spans several lines is judged once the line breaks around an assignment operator inside it that FMT-BREAK-016 joins (FMT-BREAK-047), and the line breaks in front of the closing parenthesis of an argument list or an attribute argument list inside it that FMT-BREAK-059 joins, are joined. The join only rewrites the gaps between the delimiters and the elements, so a comment behind the closing delimiter does not block it.
 
 A bracketed argument list holds an index when its parent in the syntax tree is an `ElementAccessExpressionSyntax` (`m[1, 2]`, also behind a null-forgiving operator, `d![1, 2]`), the `ElementBindingExpressionSyntax` of a conditional element access (the `[1, 2]` of `c?[1, 2]`), or an `ImplicitElementAccessSyntax` (`[1, 2] = 3` in an object or dictionary initializer). Which of the three it is MUST NOT change whether the list is joined: `m[1,⏎2]`, `d![1,⏎2]`, and `c?[1,⏎2]` all become one line. The bracketed argument list of a fixed-size buffer's declarator (`fixed int b[3];`, parent `VariableDeclaratorSyntax`) holds a size, not an index, and this requirement does not decide it. For a conditional element access, this requirement owns the gaps from the list's `[` to its `]`; the gap in front of the `?` and the gap between the `?` and the `[` are FMT-BREAK-040's.
 
@@ -2935,7 +3473,7 @@ A `with(…)` element of a collection expression (`[with(comparer), "a"]`) is an
 
 Whether one of them spans several lines is judged on the line breaks inside it, whoever writes them and whether or not this phase later removes them:
 
-- A line break the author wrote inside it counts, also when another requirement of this phase removes it: the construct gets one element per line, and the join is made inside its element. This holds whichever requirement of this phase removes the line break, such as the join of a gap in front of a lambda's `=>` or behind `not`, `is`, a cast, `new`, or a modifier (FMT-BREAK-041), of an assignment operator (FMT-BREAK-016), of a wrap inside an argument (FMT-BREAK-015), of a split member access (FMT-BREAK-020), in front of an argument list (FMT-BREAK-039) or an element access (FMT-BREAK-040), of a prefix or postfix operator (FMT-BREAK-050, FMT-BREAK-053), of a relational pattern's value (FMT-BREAK-049), and of a declaration's type and the name it declares (FMT-BREAK-056): `[x⏎=> x]` becomes `[⏎x => x⏎]`, `[x⏎+= 1, y]` becomes `[⏎x += 1,⏎y⏎]`, `o is [not⏎null]` becomes `o is [⏎not null⏎]`, and `[Ov(out int⏎z), 2]` and `q is [var⏎y, 2]` become `[⏎Ov(out int z),⏎2⏎]` and `q is [⏎var y,⏎2⏎]`, while `[x => x]` written on one line stays on one line.
+- A line break the author wrote inside it counts, also when another requirement of this phase removes it: the construct gets one element per line, and the join is made inside its element. This holds whichever requirement of this phase removes the line break, such as the join of a gap in front of a lambda's `=>` or behind `not`, `is`, a cast, `new`, or a modifier (FMT-BREAK-041), of an assignment operator (FMT-BREAK-016), of a wrap inside an argument (FMT-BREAK-015), of a split member access (FMT-BREAK-020), in front of an argument list (FMT-BREAK-039) or an element access (FMT-BREAK-040), in front of the closing parenthesis of an argument list (FMT-BREAK-059), of a prefix or postfix operator (FMT-BREAK-050, FMT-BREAK-053), of a relational pattern's value (FMT-BREAK-049), and of a declaration's type and the name it declares (FMT-BREAK-056): `[x⏎=> x]` becomes `[⏎x => x⏎]`, `[x⏎+= 1, y]` becomes `[⏎x += 1,⏎y⏎]`, `o is [not⏎null]` becomes `o is [⏎not null⏎]`, and `[Ov(out int⏎z), 2]` and `q is [var⏎y, 2]` become `[⏎Ov(out int z),⏎2⏎]` and `q is [⏎var y,⏎2⏎]`, while `[x => x]` written on one line stays on one line.
 - A line break this phase writes inside an element counts as one the author wrote: an element that this phase lays out over several lines — an initializer (FMT-BREAK-021), the block of a lambda or an anonymous method (FMT-BREAK-002, FMT-BREAK-006), a conditional expression with a nested conditional in a branch (FMT-BREAK-018), also one in parentheses — makes the construct span several lines, so `[new D { X = 1 }]`, `[() => { return 1; }]`, `[a ? (b ? 1 : 2) : 3, 4]`, and the complex element initializer `{ "a", new D { X = 1 } }` get one element per line, also when they are written on one line.
 
 Why: These constructs are expressions inside an expression; on one line they read as a value. Once wrapped, the same one-element-per-line rule as for initializers applies. The `case` exception keeps the pattern from being mistaken for the section body; the maintainer decided that the opening parenthesis of a parenthesized pattern follows the same exception as the brace, so `case` and the `(` of its pattern stay on one line as `case` and `{` do. It follows the label's pattern through its combinators and `not`, which stand on the label's lines, and stops at a parenthesized pattern and at a subpattern, whose own delimiters already set the pattern apart from the section body; one condition, stated here, decides it for this requirement and for the joins of FMT-BREAK-017 and FMT-BREAK-041 alike, so a pattern is never laid out by two readings. A positional pattern is a list of subpatterns like a list pattern, so once wrapped it gets the same layout; its opening parenthesis belongs to the type or the `is` in front of it, as the bracket of a list pattern belongs to its `is`. The `with(…)` element passes arguments to the collection's construction rather than adding an item, but it is written in the element list and separated by a comma like an item, so it is laid out like one. The maintainer decided that a line break inside one of these constructs counts whether the author wrote it or this phase writes it, and whichever requirement of this phase removes it: an author who wrapped the construct gets the one-element-per-line layout; an element laid out over several lines breaks the one-line shape, as it splits a list (FMT-BREAK-013); and the next pass, which finds the construct over several lines, gives the same layout (FMT-PIPE-004). RH5305 reports a collection expression that spans several lines and is not laid out this way, RH5306 such a list pattern when each of its inner patterns is on one line and no comment or directive stands in it, and RH5303 a complex element initializer that is not aligned. No rule reports a collection expression or a list pattern written on one line whose element this phase lays out over several lines, a list pattern with an inner pattern over several lines, a property pattern clause, a positional pattern clause, or a parenthesized pattern; the formatter lays each of them out nonetheless: it may do more than the rules ([P11](../../README.md#the-formatter-may-do-more-than-the-analyzers-p11)).
@@ -5032,9 +5570,9 @@ class C
 
 is left unchanged.
 
-### FMT-BREAK-038 — A comma that starts a line in an initializer, a collection expression, a pattern, or a base list ends the element's line
+### FMT-BREAK-038 — A comma that starts a line in an initializer, a collection expression, a pattern, a switch expression, or a base list ends the element's line
 
-This requirement covers the commas of an object, collection, anonymous-object, or `with` initializer and of a collection initializer assigned to a member (FMT-BREAK-021), of an array initializer (`new int[] { … }`, `new[] { … }`, `int[] a = { … }`, `stackalloc int[] { … }`), of a collection expression, a list pattern, a property pattern clause, a positional pattern clause, and a complex element initializer (FMT-BREAK-022), and of the base list of a type — the commas between two elements and a trailing comma behind the last element. A comma **starts a line** when it stands on a later line of the text than the line on which the token in front of it ends: every line break in the text between the two counts, as FMT-UNSUP-009 counts them. `X = 3⏎, Y = 4` starts a line; `X = 3, Y = 4` and `X = 3,⏎Y = 4` do not. No comment, directive, or disabled text stands in that gap: the formatter refuses an input that holds one there (FMT-UNSUP-009), so no line break inside the text of a comment is ever counted, and the count is the one SHARED-BLANK-008 gives as well.
+This requirement covers the commas of an object, collection, anonymous-object, or `with` initializer and of a collection initializer assigned to a member (FMT-BREAK-021), of an array initializer (`new int[] { … }`, `new[] { … }`, `int[] a = { … }`, `stackalloc int[] { … }`), of a collection expression, a list pattern, a property pattern clause, a positional pattern clause, and a complex element initializer (FMT-BREAK-022), of the arms of a switch expression (FMT-BREAK-060), and of the base list of a type — the commas between two elements and a trailing comma behind the last element; an arm of a switch expression is an element here. A comma **starts a line** when it stands on a later line of the text than the line on which the token in front of it ends: every line break in the text between the two counts, as FMT-UNSUP-009 counts them. `X = 3⏎, Y = 4` starts a line; `X = 3, Y = 4` and `X = 3,⏎Y = 4` do not. No comment, directive, or disabled text stands in that gap: the formatter refuses an input that holds one there (FMT-UNSUP-009), so no line break inside the text of a comment is ever counted, and the count is the one SHARED-BLANK-008 gives as well.
 
 A comma that starts a line MUST move to the end of the line of the token in front of it, and the line break that stood in front of it then stands behind it: the element behind the comma starts its own line, also in an array initializer, whose other line breaks stay as written (FMT-BREAK-021). A comma alone on its line leaves no line behind. A comment behind such a comma, on the comma's line, MUST move with the comma and stay behind it, as in an argument list (FMT-BREAK-012): a block comment followed by an element puts the line break behind the comment, and a `//` comment keeps ending the line. As in an argument list, this covers every comment the parser lets trail the comma — each `//` and `/* */` comment, and every comment in the documentation mode `None` (`X = 3⏎, /** c */ Y = 4` becomes `X = 3, /** c */⏎Y = 4`) — and not a documentation comment in the documentation modes `Parse` and `Diagnose`, which the documentation-comment phase places first (FMT-PIPE-001, FMT-DOC-001), as for the same code written comma-last: there `X = 3⏎, /** c */ Y = 4` becomes `X = 3,⏎⏎/** c */ Y = 4`, the comment in front of the element on a line of its own. A comma that does not start a line is not changed by this requirement.
 
@@ -5181,6 +5719,42 @@ class C : I1,
                         1,
                         2
                     );
+    }
+}
+```
+
+Example — between the arms of a switch expression, a comma that starts a line moves behind the arm in front of it, a comment behind it goes with it, and the arm behind it starts its own line (FMT-BREAK-060):
+
+```csharp
+class C
+{
+    int M(int x)
+    {
+        var s = x switch
+        {
+            1 => 2
+            , 2 => 3
+            , /* c */ _ => 4
+        };
+
+        return s;
+    }
+}
+```
+
+```csharp
+class C
+{
+    int M(int x)
+    {
+        var s = x switch
+                {
+                    1 => 2,
+                    2 => 3, /* c */
+                    _ => 4
+                };
+
+        return s;
     }
 }
 ```

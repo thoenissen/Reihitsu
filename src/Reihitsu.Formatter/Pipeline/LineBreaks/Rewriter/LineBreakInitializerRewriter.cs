@@ -11,9 +11,9 @@ using Reihitsu.Formatter.Pipeline.LineBreaks.Utilities;
 namespace Reihitsu.Formatter.Pipeline.LineBreaks.Rewriter;
 
 /// <summary>
-/// Applies line-break rules for initializer and object creation expressions, collection expressions, and list, property,
-/// positional, and parenthesized patterns, including the move of a comma that starts a line behind the element in front of it
-/// (FMT-BREAK-038) and the join of a positional pattern clause onto the line of its type (FMT-BREAK-043)
+/// Applies line-break rules for initializer and object creation expressions, collection expressions, the arms of a switch
+/// expression, and list, property, positional, and parenthesized patterns, including the move of a comma that starts a line
+/// behind the element in front of it (FMT-BREAK-038) and the join of a positional pattern clause onto the line of its type (FMT-BREAK-043)
 /// </summary>
 internal sealed class LineBreakInitializerRewriter : CSharpSyntaxRewriter
 {
@@ -399,6 +399,35 @@ internal sealed class LineBreakInitializerRewriter : CSharpSyntaxRewriter
                                    static collection => collection.OpenBracketToken,
                                    static collection => collection.CloseBracketToken,
                                    static (collection, token) => collection.WithCloseBracketToken(token));
+    }
+
+    /// <inheritdoc/>
+    /// <remarks>
+    /// A comma that starts a line between two arms, or behind the last arm, moves behind the arm in front of it
+    /// (FMT-BREAK-038), and every arm then starts its own line (FMT-BREAK-060): the line break goes in front of the arm's
+    /// first content, so the comma and a comment that trails it stay on the line on which the arm in front ends. An arm
+    /// that already starts its own line keeps it. The braces of the switch expression are placed by
+    /// <see cref="LineBreakBlockRewriter"/> (FMT-BREAK-008)
+    /// </remarks>
+    public override SyntaxNode VisitSwitchExpression(SwitchExpressionSyntax node)
+    {
+        _cancellationToken.ThrowIfCancellationRequested();
+
+        node = (SwitchExpressionSyntax)base.VisitSwitchExpression(node);
+
+        if (node == null)
+        {
+            return null;
+        }
+
+        node = LineBreakTriviaUtilities.CollapseSeparatorsToPreviousElementLine(node, static switchExpression => switchExpression.Arms, _context.EndOfLine);
+
+        for (var armIndex = 1; armIndex < node.Arms.Count; armIndex++)
+        {
+            node = _gapNormalizer.EnsureTokenStartsLine(node, node.Arms[armIndex].GetFirstToken());
+        }
+
+        return node;
     }
 
     /// <inheritdoc/>

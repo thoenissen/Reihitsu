@@ -2,6 +2,7 @@
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 using Reihitsu.Core;
 using Reihitsu.Formatter.Pipeline.LineBreaks.Utilities;
@@ -13,19 +14,24 @@ namespace Reihitsu.Formatter.Pipeline.LineBreaks.Rewriter;
 /// part stands: the opening parenthesis of an argument list (<c>Foo⏎(4)</c>, <c>new List&lt;int&gt;⏎(4)</c>,
 /// <c>: base⏎(1)</c>, <c>[with⏎(4)]</c>; FMT-BREAK-039), and the first token of an element access, a conditional element
 /// access, or a null-forgiving operator (<c>arr⏎[0]</c>, <c>n⏎?[0]</c>, <c>Get()⏎!</c>; FMT-BREAK-040). A line break
-/// between the <c>?</c> and the <c>[</c> of a conditional element access is removed as well
+/// between the <c>?</c> and the <c>[</c> of a conditional element access is removed as well. The closing parenthesis of an
+/// argument list or an attribute argument list joins the line on which the token in front of it ends, the last argument
+/// or the opening parenthesis of an empty list (<c>Foo(a, b⏎)</c>, <c>[A(1⏎)]</c>; FMT-BREAK-059)
 /// </summary>
 /// <remarks>
 /// <para>
 /// This rewriter is the one owner of these gaps (<see cref="AttachedPartGapUtilities.IsAttachedPartGap"/>): the chain
-/// rewriter and the list-element join leave them alone.
+/// rewriter and the list-element join leave them alone. It also owns the gap in front of the closing parenthesis of an
+/// argument list and an attribute argument list, so the line break it removes there counts for the constructs around the
+/// list as the one in front of an argument list does (FMT-BREAK-059).
 /// </para>
 /// <para>
 /// It runs after the initializer rewriter, so a collection expression or a complex element initializer that was written
 /// over several lines is decided as written, and before the list, binary-operator, chain, and conditional rewriters, so
 /// a list or a conditional expression is decided as the line it becomes. Blank lines in the gap go with the join. No gap
-/// it joins holds a comment, a directive, or disabled text: the precheck refuses an input that holds one there
-/// (FMT-UNSUP-014). A join writes the minimal separator (<see cref="LineBreakTriviaUtilities.CreateJoinSeparator"/>). The
+/// of an attached part holds a comment, a directive, or disabled text: the precheck refuses an input that holds one there
+/// (FMT-UNSUP-014). A comment, a directive, or disabled text in front of a closing parenthesis keeps its line break
+/// (FMT-BREAK-001), and the parenthesis keeps its line. A join writes the minimal separator (<see cref="LineBreakTriviaUtilities.CreateJoinSeparator"/>). The
 /// first token of a part that is the formatting root's first token has no token in front of it inside the root, so it
 /// keeps its line.
 /// </para>
@@ -57,8 +63,22 @@ internal sealed class AttachedPartLineStartRewriter : CSharpSyntaxRewriter
     #region Methods
 
     /// <summary>
-    /// Determines whether the gap in front of a token of an attached part may be joined: the gap is one of an attached
-    /// part, a line break separates the token from the token in front of it, and that token lies inside the root
+    /// Determines whether a token is the closing parenthesis of an argument list or an attribute argument list, whose gap
+    /// in front FMT-BREAK-059 joins
+    /// </summary>
+    /// <param name="token">The token</param>
+    /// <returns><see langword="true"/> if the token closes an argument list or an attribute argument list; otherwise, <see langword="false"/></returns>
+    private static bool IsArgumentListCloseParenthesis(SyntaxToken token)
+    {
+        return token.IsKind(SyntaxKind.CloseParenToken)
+               && token.Parent is ArgumentListSyntax or AttributeArgumentListSyntax;
+    }
+
+    /// <summary>
+    /// Determines whether the gap in front of a token may be joined: the gap is one of an attached part, or the gap in
+    /// front of the closing parenthesis of an argument list or an attribute argument list that holds no comment, directive,
+    /// or disabled text (FMT-BREAK-001); a line break separates the token from the token in front of it; and that token
+    /// lies inside the root
     /// </summary>
     /// <param name="root">The root being formatted</param>
     /// <param name="token">The token behind the gap</param>
@@ -68,8 +88,15 @@ internal sealed class AttachedPartLineStartRewriter : CSharpSyntaxRewriter
     {
         previousToken = default;
 
-        if (token.IsMissing
-            || AttachedPartGapUtilities.IsAttachedPartGap(token) == false)
+        if (token.IsMissing)
+        {
+            return false;
+        }
+
+        var isCloseParenthesis = IsArgumentListCloseParenthesis(token);
+
+        if (isCloseParenthesis == false
+            && AttachedPartGapUtilities.IsAttachedPartGap(token) == false)
         {
             return false;
         }
@@ -79,11 +106,13 @@ internal sealed class AttachedPartLineStartRewriter : CSharpSyntaxRewriter
         return previousToken.IsKind(SyntaxKind.None) == false
                && previousToken.Span.IsEmpty == false
                && root.FullSpan.Contains(previousToken.Span)
-               && SyntaxTriviaUtilities.AreSeparatedByEndOfLine(previousToken, token);
+               && SyntaxTriviaUtilities.AreSeparatedByEndOfLine(previousToken, token)
+               && (isCloseParenthesis == false
+                   || LineBreakTriviaUtilities.WouldJoinAcrossUnjoinableTrivia(previousToken, token) == false);
     }
 
     /// <summary>
-    /// Selects the gaps of attached parts that may be joined (<see cref="CanJoin"/>), in text order
+    /// Selects the gaps of attached parts and in front of closing parentheses that may be joined (<see cref="CanJoin"/>), in text order
     /// </summary>
     /// <param name="root">The node to rewrite</param>
     /// <returns>The gaps to join, each given by the token in front of it and the token behind it</returns>

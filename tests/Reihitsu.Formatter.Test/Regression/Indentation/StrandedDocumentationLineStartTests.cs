@@ -355,7 +355,8 @@ public class StrandedDocumentationLineStartTests : FormatterTestsBase
                                     {
                                         return a switch
                                                {
-                                                   1 => 2, _ => 3 /// x
+                                                   1 => 2,
+                                                   _ => 3 /// x
                                                };
                                     }
                                 }

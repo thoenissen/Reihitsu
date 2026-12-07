@@ -2027,6 +2027,112 @@ public class RH5102ArgumentsShouldBeOnSingleOrSeparateLinesAnalyzerTests : Batch
         await Verify(testData, fixedData);
     }
 
+    /// <summary>
+    /// Verifies the example of RH5102-003 for a closing parenthesis on its own line: the fix puts every argument on its own
+    /// line and the closing parenthesis on the line of the last argument, in one pass, under LF and CRLF line endings
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5102-003")]
+    public async Task FixJoinsTheClosingParenthesisOntoTheLastArgument()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void N()
+                                    {
+                                        M{|RH5102:(1, 2,
+                                          3
+                                          )|};
+                                    }
+
+                                    void M(params int[] values)
+                                    {
+                                    }
+                                }
+                                """;
+        const string resultData = """
+                                  class C
+                                  {
+                                      void N()
+                                      {
+                                          M(1,
+                                            2,
+                                            3);
+                                      }
+
+                                      void M(params int[] values)
+                                      {
+                                      }
+                                  }
+                                  """;
+
+        await VerifyCodeFixWithEndOfLine(testData, resultData, "\n");
+        await VerifyCodeFixWithEndOfLine(testData, resultData, "\r\n");
+    }
+
+    /// <summary>
+    /// Verifies that fixing every diagnostic of a document that holds a reported list nested in a reported list and a second
+    /// reported list, each with a closing parenthesis on its own line, joins every closing parenthesis onto its last argument
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5102-003")]
+    public async Task FixAllJoinsTheClosingParenthesesOfNestedAndSeparateLists()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void N()
+                                    {
+                                        M{|RH5102:(N{|RH5102:(1, 2,
+                                            3
+                                            )|}, 4, 5)|};
+                                        M{|RH5102:(6, 7,
+                                          8
+                                          )|};
+                                    }
+
+                                    int N(params int[] values)
+                                    {
+                                        return 0;
+                                    }
+
+                                    void M(params int[] values)
+                                    {
+                                    }
+                                }
+                                """;
+        const string resultData = """
+                                  class C
+                                  {
+                                      void N()
+                                      {
+                                          M(N(1,
+                                              2,
+                                              3),
+                                            4,
+                                            5);
+                                          M(6,
+                                            7,
+                                            8);
+                                      }
+
+                                      int N(params int[] values)
+                                      {
+                                          return 0;
+                                      }
+
+                                      void M(params int[] values)
+                                      {
+                                      }
+                                  }
+                                  """;
+
+        await Verify(testData, resultData);
+        await Verify(NormalizeToCarriageReturnLineFeed(testData), NormalizeToCarriageReturnLineFeed(resultData));
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

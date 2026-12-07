@@ -179,8 +179,8 @@ public class RH5206SwitchExpressionBracesShouldBeAnchoredAnalyzerTests : BatchCo
     }
 
     /// <summary>
-    /// Verifies that arms sharing a line with a previous arm are not flagged, because no formatter phase splits
-    /// switch-expression arms onto separate lines.
+    /// Verifies that arms sharing a line with a previous arm are not flagged: whether arms share a line is not this rule's
+    /// question
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -873,6 +873,119 @@ public class RH5206SwitchExpressionBracesShouldBeAnchoredAnalyzerTests : BatchCo
 
         await VerifyNoCodeFixIsOffered(source);
         await VerifyNoCodeFixIsOffered(NormalizeToCarriageReturnLineFeed(source));
+    }
+
+    /// <summary>
+    /// Verifies the example of RH5206-003 for a switch expression written on one line: the fix puts the braces and each arm on
+    /// lines of their own, in one pass, under LF and CRLF line endings
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5206-003")]
+    public async Task FixPutsEachArmOnALineOfItsOwn()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    string M(int status)
+                                    {
+                                        var a = {|RH5206:status switch { 0 => "Idle", _ => "Other" }|};
+
+                                        return a;
+                                    }
+                                }
+                                """;
+        const string resultData = """
+                                  class C
+                                  {
+                                      string M(int status)
+                                      {
+                                          var a = status switch
+                                                  {
+                                                      0 => "Idle",
+                                                      _ => "Other"
+                                                  };
+
+                                          return a;
+                                      }
+                                  }
+                                  """;
+
+        await VerifyCodeFixWithEndOfLine(testData, resultData, "\n");
+        await VerifyCodeFixWithEndOfLine(testData, resultData, "\r\n");
+    }
+
+    /// <summary>
+    /// Verifies that fixing every diagnostic of a document that holds a switch expression written on one line nested in another
+    /// one puts every arm of both on a line of its own
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5206-003")]
+    public async Task FixAllPutsEachArmOfNestedSwitchExpressionsOnALineOfItsOwn()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    string M(int a, int b)
+                                    {
+                                        var value = {|RH5206:a switch { 0 => {|RH5206:b switch { 0 => "Idle", _ => "Unknown" }|}, _ => "Fallback" }|};
+
+                                        return value;
+                                    }
+                                }
+                                """;
+        const string resultData = """
+                                  class C
+                                  {
+                                      string M(int a, int b)
+                                      {
+                                          var value = a switch
+                                                      {
+                                                          0 => b switch
+                                                               {
+                                                                   0 => "Idle",
+                                                                   _ => "Unknown"
+                                                               },
+                                                          _ => "Fallback"
+                                                      };
+
+                                          return value;
+                                      }
+                                  }
+                                  """;
+
+        await Verify(testData, resultData);
+        await Verify(NormalizeToCarriageReturnLineFeed(testData), NormalizeToCarriageReturnLineFeed(resultData));
+    }
+
+    /// <summary>
+    /// Verifies that the fix of a switch expression inside an interpolation of a verbatim interpolated string, compiled with
+    /// C# 10, puts each arm on a line of its own
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5206-003")]
+    public async Task FixPutsEachArmOnALineOfItsOwnInsideAVerbatimInterpolationBeforeCSharp11()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    string M(int x) => $@"a {{|RH5206:x switch { 1 => "one", _ => "other" }|}} b";
+                                }
+                                """;
+        const string resultData = """
+                                  class C
+                                  {
+                                      string M(int x) => $@"a {x switch
+                                                               {
+                                                                   1 => "one",
+                                                                   _ => "other"
+                                                               }} b";
+                                  }
+                                  """;
+
+        await Verify(testData, resultData, test => test.SolutionTransforms.Add(CreateLanguageVersionTransform(LanguageVersion.CSharp10)));
     }
 
     #endregion // Tests
