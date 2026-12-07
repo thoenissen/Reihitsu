@@ -21,7 +21,7 @@
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 1 | Lane | Change doc for this process change? | None. The reason for the route (cloud sessions expose `gh api` REST through the proxy and no `mcp__github__*` tools; GraphQL and porcelain are refused) is stated where the route is documented. | The tooling lane runs no spec author; the change adapts the access route to the environment rather than changing a squad rule's substance; the lane admits a tooling diff with or without a change doc. | Process files only; no end-user surface. | — |
-| 2 | Implementer | Marking the PR ready for review has no plain REST call | In cloud sessions the proxy serves `POST repos/<owner>/<repo>/pulls/<n>/ccr/ready_for_review` (also `convert_to_draft`, `review_threads`, `auto_merge`); document that call in `squad/README.md` *Reaching GitHub* and `lead.md` section 8 step 7, and ask the maintainer to mark the PR ready only where that endpoint is unavailable (a local session). | The harness of cloud sessions documents these endpoints; keeps the step working in the common case. | Process files only. | — |
+| 2 | Implementer | Marking the PR ready for review has no plain REST call | In cloud sessions the proxy serves `POST repos/<owner>/<repo>/pulls/<n>/ccr/ready_for_review` (also `convert_to_draft`, `review_threads`, `auto_merge`); document that call in `squad/README.md` *Reaching GitHub* and `lead.md` section 8 step 7, and ask the maintainer to mark the PR ready only where that endpoint is unavailable (a local session). | The harness of cloud sessions documents these endpoints; keeps the step working in the common case. | Process files only. | 8875043 |
 | 3 | Implementer | Milestone writes in the coordinator | Keep them with the maintainer, as the implementer proposed. | Matches `triage.md` and coordinator `start`; the issue asks only for the route, not for new delegation. | Process files only. | add266f |
 
 ## Follow-up candidates
@@ -33,4 +33,5 @@
 - Audited SHA: —
 - Last step finished: claim, lane claimed.
 - Last handover: 01-implementer.md (tests pass, lane confirmed).
-- Next step: implementer correction for decision 2, then spec checker.
+- Implementer correction done (8875043).
+- Next step: spec checker.
