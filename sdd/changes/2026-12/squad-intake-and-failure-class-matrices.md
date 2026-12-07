@@ -1,0 +1,92 @@
+# The squad checks an issue against `main` at intake, decides follow-up cases of an answered pattern, and enumerates four more failure-class matrices
+
+| | |
+|---|---|
+| Status | Draft |
+| Date | 2026-12 |
+| Affected requirements | none — process change |
+
+## What
+
+This change applies thoenissen/Reihitsu#2157 and thoenissen/Reihitsu#2158. It changes the squad's process files only.
+
+- **Intake check against `main`.** At the claim, before the spec author is spawned, the lead checks every issue's goal against `main`. It runs the issue's own input through the surface the issue names: `scripts/format.sh` for formatter output, `scripts/apply-fix.sh` for a diagnostic and its code fix. Fixtures live outside the repository. An issue about specs, documentation, or tooling is checked against those files on `main`. The check has these outcomes:
+  - The goal does not hold yet: the run goes on as before.
+  - A requested behavior already holds and no test pins it (`squad/coverage-first.md`): the run is claimed in the tests lane, and its pull request closes the issue.
+  - A requested behavior already holds and existing tests pin it: the lead asks the maintainer whether to close the issue without a run, and names those tests. The lead never closes an issue on its own.
+  - The goal contradicts what an accepted change doc decided: the lead asks the maintainer whether to close the issue, and names the change doc.
+  - A reported bug does not show on `main`: the existing *Not reproduced* handling applies, moved forward to intake. The run keeps a characterization test, the pull request links the issue with `Refs`, and the lead asks escalation 4.
+- **Follow-up cases of an answered pattern.** The lead may now decide a case itself when the case follows a pattern the maintainer answered earlier in the same run. It decides the case as that answer gives and does not stop for it. Until now, `squad/lead.md` said that a case the answer does not name is a new question. Three conditions apply:
+  - The answer's stated reason has to give exactly one output for the case. A case for which the answer can be read two ways is still an output question.
+  - So is a case no answered pattern covers, and an answer whose rule is still unconfirmed (`sdd/asking-the-maintainer.md`, *A new rule is confirmed*).
+  - The rule that a batch asks about neighbours together (`squad/lead.md`, section 5) still holds for every batch.
+
+  The lead records each such case where the answer it follows is recorded: in the change doc's `Decisions` section or in the spec, and as a row under *Decisions taken* that names the answer. The auditor's check *Visible output is decided* counts the case as covered by that answer. The pull request lists every such case under `Review notes`, with its input and output, so the maintainer can overrule it in review.
+- **Three role-file lines.**
+  - **Validator.** When the default test run can outlast one foreground shell call, the validator runs it in the background and waits for it to finish. It does not split the run.
+  - **Test implementer.** The test matrix is sized to the production change. It covers the conditions the change adds, removes, or moves, and the cells the catalog requires for them. It does not add tests for the surrounding behavior that the change does not reach.
+  - **Implementer.** A new type that implements a shared principle becomes a code owner of that shared spec. `sdd/README.md` already requires this (*Code owners*).
+- **Four failure-class matrices.** `squad/failure-classes.md` gains four matrices under *Matrices for every change*. Each one names its trigger condition and the inputs it requires:
+  - **Converted type and declared type.** Trigger: a rule changes whether it reads an expression's converted type or the expression's own type. Required inputs: `object` and `dynamic`, each on both sides.
+  - **Cost on the analyzer path.** Trigger: a rule or helper walks or compares nodes. Required inputs: the deep end of every size axis, namely list length, expression nesting depth, bracket and holder nesting depth, and the depth of every recursive Roslyn API the rule or helper calls per node. A time-bounded test is sized so that the regression it guards exceeds the bound by a wide margin. The parser must not dominate the measured time.
+  - **What stands in front of an anchor token.** Trigger: an analyzer and the formatter both compute a column from one token. Required inputs: everything that can stand in front of that token on its line.
+  - **A directive in the span an ordering fix moves.** Trigger: an ordering fix moves a member, and a `#region` or conditional directive becomes part of the moved member's leading trivia. The expected outputs are derived from SHARED-ORDER-003 and SHARED-ORDER-004.
+
+  A matrix whose failure no existing class names gets a class of its own, with the next free ID and the origin *audits*.
+
+## Why
+
+The run notes from 2026-11-27 to 2026-12-07 cover 52 runs. They show where those runs spent effort on work that a cheaper check, made earlier, would have saved.
+
+- **Intake.** Nine runs claimed an issue for one of three reasons: its goal already held on `main`, an accepted change doc had already answered it, or its lane did not match its "Done when". Each of these runs paid a full spec-author pass before the skeptic found the problem. Running the issue's own input on `main` costs one script call. The outcomes reuse rules that already exist:
+  - a tests-only run when coverage is missing (`squad/coverage-first.md`);
+  - the *Not reproduced* handling for bug reports (`sdd/policy.md`, *Issue intake*);
+  - the maintainer's authority over closing an issue.
+- **Follow-up cases.** In seven runs, a second question batch mostly asked about neighbours of the first batch: punctuation and literals beside a join, inserted as well as removed line breaks, invalid-first inputs, and operand and receiver neighbours. In those runs, 96 % of the 160 questions were answered as recommended. Each extra batch stops the run until the maintainer answers. A case the answered pattern already decides costs that stop and adds no information. Listing the case in the pull request with its input and output keeps the decision visible and easy to reverse.
+- **Validator.** In three runs, the default test run took longer than one foreground shell call, which is limited to ten minutes. The foreground call was cut off before the run finished.
+- **Test implementer.** It is the most expensive role, at about a fifth of a run's cost. In one run, a three-line fix received 37 tests and about 1,500 test lines.
+- **Implementer.** A new type that implemented a shared principle was left out of that shared spec's code owners, so a later check had to find the gap.
+- **Matrices.** In these runs, each audit found the next member of a class that the skeptic and the test implementer had enumerated only in part:
+  - The skeptic enumerated `object` as the read type, and the audit found `dynamic`.
+  - One run needed three audits to find three members of one cost class, one of them a recursion inside Roslyn's `ReplaceNodes`. A time-bounded test of a quadratic path passed at 11 s under a 30 s bound and failed only under CI coverage.
+  - The things that can stand in front of RH5110's `where` took three audits to enumerate.
+  - A directive that became the moved member's leading trivia was found in an audit.
+
+  The catalog exists so that the skeptic enumerates a known class completely at the start, before an audit has to find each member.
+
+## Visible output changes
+
+None — no output an end user sees changes. The change is to the squad's process files.
+
+## Decisions
+
+### A bug that does not show on `main` keeps its existing handling
+
+The issue proposes that a run whose goal already holds and that no test pins becomes a tests-only run, and that its pull request closes the issue. For a bug report, `sdd/policy.md` (*Issue intake*) and the *Not reproduced* handling decide otherwise: the pull request links the issue with `Refs`, and the maintainer decides how to proceed, because the reporter's environment can differ from the one checked. The intake check moves that handling forward to intake and does not replace it. The tests-only outcome that closes the issue applies to a requested behavior that already holds.
+
+### An answer an accepted change doc already gives is asked as a close
+
+An issue whose goal contradicts an accepted change doc asks for an output the maintainer has already decided against. The lead cannot implement that goal, and it cannot drop the goal on the maintainer's behalf when the goal is binding. It therefore asks whether to close the issue, as for a behavior that existing tests pin.
+
+### The lead runs the intake input itself
+
+The check runs one script on the issue's own input, with its fixtures outside the repository. It writes no repository file and enumerates no class, so it is not the skeptic's or the test implementer's work. The lead already runs scripts such as `scripts/prepare.sh` and `scripts/lane-check.sh`.
+
+### A case is decided by a pattern only when the answer's reason gives one output
+
+What makes a case a follow-up of a pattern is the answer's reason, not resemblance between the cases. When the reason, applied to the case, can give two outputs, the case is still an output question. This keeps the existing guard against reading an answer two ways (`sdd/asking-the-maintainer.md`) intact. It also keeps the lead from extending an answer the maintainer meant as complete.
+
+### A case decided by a pattern is recorded where its answer is
+
+`sdd/README.md` (*Open questions*) forbids recording an answer only in a pull-request description. The auditor accepts an expected value only when a maintainer answer, or an unchanged requirement, covers it. Recording the case next to the answer it follows satisfies both rules. The pull request's list adds a way to overrule the case in review, but it is not the record.
+
+### Four matrices, with classes where none exists
+
+The catalog adds a failure class only when a pull request names the failure that the class prevents. The cost on the analyzer path, and the choice between the converted type and the declared type, match no existing class, so each gets its own ID. The two other matrices span existing classes: the analyzer and the formatter disagreeing about a column, and trivia or directives carried by a move. No role file needs a new trigger. The catalog's preamble already makes the skeptic list every cell of every applicable matrix, and makes the test implementer and the auditor cover them.
+
+## Alternatives considered
+
+- **Keep every follow-up case an output question.** Rejected: the extra batches stopped runs without changing the outcome, and the pull-request list keeps every decision reversible.
+- **Let the lead close an issue whose goal already holds.** Rejected: closing an issue is the maintainer's decision. A pinned behavior may still hide a case the reporter saw.
+- **Have the skeptic run the intake check.** Rejected: the skeptic runs only after the spec author, which is the pass the check exists to save.
+- **Add the four classes as prose in the skeptic's role file.** Rejected: the catalog is the one place the skeptic, the test implementer, and the auditor all read for classes. A second copy would drift from it.
