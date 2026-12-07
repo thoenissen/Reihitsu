@@ -35,4 +35,5 @@
 - 02-spec-author: change doc `sdd/changes/2026-12/case-keyword-spacing.md` (Draft) + FMT-SPACE-033; commit 2f3ca54; lane check confirmed. Architecture test fails only on the uncovered FMT-SPACE-033 (expected until tests).
 - 03-skeptic: proceed (aa4aa22). Decisions 1–6 taken.
 - 04-spec-author: amendment + Status Accepted (9a718df). No open output questions.
-- Next: test implementer (05).
+- 05-test-implementer: tests written (0afe786); 12 formatter + 2 RH5205 fail as intended; architecture tests green.
+- Next: implementer (06).
