@@ -30,6 +30,8 @@ None yet.
 | 6 | Auditor (round 1) | #1 off-by-default rule (RH7305A) reads as `no-diagnostic` | Repair: the runner turns the requested ID on in its temporary project, in both modes; a test on RH7305A pins it | Refusing would leave the one off-by-default rule without the mode the issue asks for; enabling is a cheap config line | Tooling only | ea81e2d |
 | 7 | Auditor (round 1) | #2 pinned lines cannot tell title from message, unformatted from formatted, or a one-line from a multi-line span | Repair: test implementer adds a test on a rule whose message has arguments and a span that crosses a line | Same requirement as the mode's output line | Tooling only | 6d73a08 |
 | 8 | Auditor (round 1) | #3 `options` doc omits `ExceedingLanguageVersion`; hint: RH0001, RH0002, RH2109 take input outside the C# file | Repair: implementer fixes the doc and adds one README line on rules this mode cannot show | Small, in files the run changes | Tooling only | ea81e2d |
+| 9 | Auditor (round 2) | #4 README list of rules the mode cannot show misses RH4009 and RH8402 | Repair: implementer describes them by why they cannot report and names all five | Complete list, same line the run added | Tooling docs only | pending-r2 |
+| 10 | Auditor (round 2) | #5 `GetDefaultReportDiagnostic` has unreachable severity branches | Repair: implementer turns the ID on as a warning and deletes the helper; README and summary say "turned on" | Every descriptor is created as a warning and no output shows severity; the RH7305A test pins the behavior | Tooling only | pending-r2 |
 
 ## Follow-up candidates
 
@@ -41,3 +43,4 @@ None yet.
 - Implementer done (24560d6, handover e66ef7d).
 - Cleaner 3d41b19, spec checker a7d42ce (consistent). Audit 1 of a7d42ce against main 4e53486: findings (06-auditor.md, 0802c0e).
 - Repair round 1: test implementer (findings #1 test, #2), then implementer (#1, #3, README hint), cleaner, spec checker, auditor on the repair, validator.
+- Audit 2 (repair 1) of aafb222: findings #4, #5 (11-auditor.md). Repair round 2: implementer, cleaner, spec checker, auditor on the repair, validator.
