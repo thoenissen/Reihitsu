@@ -33,6 +33,7 @@ The reported two-pass defect does not show on the surface checked. Per `lead.md`
 | 6 | Skeptic | Clarify SHARED-ATTR-017: a created list holds only its specifier (with its trailing whitespace) and its attribute | Yes; spec author runs for this clarification (bug-fix lane allows it) | So the trivia-before-`]` cells test a stated requirement | States today's output (cells 1–4, 7–11 of `02-skeptic.md`) | — |
 | 7 | Implementer | New public member `AttributeTargetUtilities.CreateSplitAttributeLists` in `Reihitsu.Core` with a `bool` for the trivia mode | Accept; keep the `bool` rather than a new enum | Decision 4 places it there; a `bool` avoids a new type for two callers | Internal API (`sdd/policy.md`, *Supported inputs*) | `89dfb95` |
 | 8 | Implementer | No direct `Reihitsu.Core.Test` test for the new method | Accept | Both callers' handed-over tests pin its outputs exactly (`04-test-implementer.md`) | Tests only | — |
+| 9 | Audit 1 | Finding #1: split fix on a reported list with a syntax error (missing `]`) merges the last attribute into the next token (PR-introduced); base already breaks the same class for a line break behind the missing `]` and for `[A,, B]` | Refuse the class by its cause: withhold the split fix when the reported list holds a syntax error (missing token or a diagnostic inside the list); take the base-broken members in as an adjacent fix, since the same guard covers them. Repair round 1: spec author (record the withheld case next to SHARED-ATTR-019/023), test implementer (reproduction, both sides), implementer, cleaner, spec checker, auditor on the repair, validator | A list with a syntax error is a rare input class (`sdd/policy.md`, *Code-fix coverage*); the guard is a cheap syntactic check | Withholding a fix for a rare input class puts nothing in question (`maintainer.md`) | — |
 
 ## Follow-up candidates
 
@@ -54,4 +55,5 @@ The reported two-pass defect does not show on the surface checked. Per `lead.md`
 - Done: implementer → `05-implementer.md` (commit `89dfb95`), tests pass; production 3 files +90/−61, no new type.
 - Done: cleaner → `06-cleaner.md` (commit `80581d7`), clean, Release build 0 warnings.
 - Done: spec checker → `07-spec-checker.md` (commit `b0f923b`), consistent, no findings.
-- Next: auditor → `08-auditor.md`.
+- Done: auditor → `08-auditor.md` (commit `2f312dc`), audited SHA `33efca2`, base `f487f27`: **findings** (#1 high, PR-introduced). Escalation 10 for the syntax-error shape: not an option — a file with a syntax error is already refused by the formatter (FMT-PIPE-005), so the precheck has nothing to declare.
+- Repair round 1 (decision 9): spec author → `09-spec-author.md` and test implementer → `10-test-implementer.md` (parallel), then implementer → `11-implementer.md`, cleaner, spec checker, auditor (repair only), validator.
