@@ -31,6 +31,8 @@ The reported two-pass defect does not show on the surface checked. Per `lead.md`
 | 4 | Skeptic | Where the shared per-list split lives | `Reihitsu.Core`, next to `MergeAttributeListGroup` | Matches the merge the issue cites; needs only `AttributeTargetUtilities.WithAttributeLists` | Placement is internal | — |
 | 5 | Skeptic | Pin the formatter's output for trivia in front of `]` (cell f02) | Yes, as a characterization test whose comment says FMT-STRUCT-028 leaves that trivia outside its requirement | The refactor touches exactly this trivia, and the maintainer's answer keeps formatter output unchanged | Pins today's output; the open question about it is a follow-up | — |
 | 6 | Skeptic | Clarify SHARED-ATTR-017: a created list holds only its specifier (with its trailing whitespace) and its attribute | Yes; spec author runs for this clarification (bug-fix lane allows it) | So the trivia-before-`]` cells test a stated requirement | States today's output (cells 1–4, 7–11 of `02-skeptic.md`) | — |
+| 7 | Implementer | New public member `AttributeTargetUtilities.CreateSplitAttributeLists` in `Reihitsu.Core` with a `bool` for the trivia mode | Accept; keep the `bool` rather than a new enum | Decision 4 places it there; a `bool` avoids a new type for two callers | Internal API (`sdd/policy.md`, *Supported inputs*) | `89dfb95` |
+| 8 | Implementer | No direct `Reihitsu.Core.Test` test for the new method | Accept | Both callers' handed-over tests pin its outputs exactly (`04-test-implementer.md`) | Tests only | — |
 
 ## Follow-up candidates
 
@@ -49,4 +51,5 @@ The reported two-pass defect does not show on the surface checked. Per `lead.md`
 - Answered C1.
 - Done: spec author → `03-spec-author.md` (commit `cfd4415`), clarification written, no open questions.
 - Done: test implementer matrix → `04-test-implementer.md` (commit `b772b5e`), all tests green on `main` behaviour (output-neutral refactor). FC-046 cost check left to the auditor.
-- Next: implementer → `05-implementer.md`.
+- Done: implementer → `05-implementer.md` (commit `89dfb95`), tests pass; production 3 files +90/−61, no new type.
+- Next: cleaner → `06-cleaner.md`.
