@@ -11,6 +11,7 @@ Ran the issue's input through `scripts/format.sh` on `main` (f487f27) in `/tmp/i
 
 ## Maintainer answers
 
+- Question 3 (auditor finding 1, asked at once): **3A** — a lambda whose own attribute list has a `param:`/`typevar:` target followed by a line break: the formatter joins the list onto the lambda's line and the surrounding argument list returns to one line (`M([param: A] (int a) => a, y);`); a plain `[A]`, `return:`, `method:` own list stays as on `main`. No further code; spec and change doc corrected.
 - Batch 1 (shape questions from 01-spec-author.md): **1A** — a parameter list whose only line break stands behind a parameter's attribute list (joined into the line) returns to one line, for the complete list of parameter-list kinds in the question (method, constructor, operator, local function, delegate, parenthesized lambda, primary constructor of class/struct/record) and every argument list around such a lambda at any depth; neighbours shown (break inside attribute arguments, inside one attribute list, between parameters, comment after `[A]`) keep one parameter per line. **2A** — the same holds when the line break stands between two attribute lists of one parameter (merged or different targets); the pinned test `LineBreakBetweenMergedListsWrapsALambdaParameterList` changes its expected value.
 
 ## Decisions taken
@@ -37,6 +38,7 @@ Ran the issue's input through `scripts/format.sh` on `main` (f487f27) in `/tmp/i
 | 18 | spec checker | Finding 1 (one-pass `]` cleanup in the merge unstated in FMT-STRUCT-029 / change doc) | Repair round 1: same requirement, route to spec author; cleaner skipped for a Markdown-only repair; spec checker re-runs | `repairs.md` | Output decided (decisions 12, 17) | (repair) |
 | 19 | spec author (repair 1) | Final layout change: indexer `int this[[A⏎ ] [B] int i, int j]` (wrapped on `main`) and `V` (blank line) now one line — covered? | Covered: indexer returns to unchanged FMT-BREAK-058 (bug fix toward an unchanged requirement); `V` is decision 17 (answer 2A). Both listed in the PR's Review notes | `maintainer.md`: a fix toward an unchanged requirement puts nothing in question | Unchanged requirement / answer 2A | b429cc2 |
 | 20 | spec author (repair 1) | Single unmerged `[A⏎    ] int a` unspecified? (08, 12) | No action: FMT-BREAK-062's third bullet names a kept line break in front of `]`, and `LineBreakKeptInFrontOfTheClosingBracketKeepsOneParameterPerLine` pins it | Spec already decides it | Unchanged output | — |
+| 21 | auditor | Repair round 2 worklist | Finding 1 per answer 3A → spec author (state the join by its cause in FMT-BREAK-012/062, correct change doc *Unchanged* and *Visible output changes*, record 3A) + test implementer (pin 3A: `param:`, `typevar:`, explicit return type, with the `[A]`/`return:` neighbours); finding 2 (comment) → cleaner; then spec checker, auditor on the repair, validator | `repairs.md` | Decided by answer 3A | (repair) |
 
 ## Follow-up candidates
 
@@ -62,4 +64,4 @@ Ran the issue's input through `scripts/format.sh` on `main` (f487f27) in `/tmp/i
 - Spec author repaired finding 1 (12-spec-author.md, b429cc2).
 - Spec checker: consistent (13-spec-checker.md, f15eeb7). Section 6: branch up to date with origin/main; build green.
 - Auditor: findings (14-auditor.md, 482c070) on audited SHA 186f055: 1 undecided output (lambda's own `param:`/`typevar:` list joined → list one line); 2 comment (FC-031).
-- Asked output question 3 (lambda's own `param:` list) at once. Waiting for the answer; then repair round 2: spec author (finding 1 per answer, plus code only if answer B), cleaner (finding 2 comment), spec checker, auditor on the repair.
+- Asked output question 3 (lambda's own `param:` list) at once. Answer: 3A. Repair round 2 of 3 (decision 21).
