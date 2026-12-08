@@ -326,7 +326,7 @@ public static class AttributeTargetUtilities
                                       : SyntaxFactory.SeparatedList(mergedAttributes, mergedAttributes.Skip(1).Select(_ => SyntaxFactory.Token(SyntaxFactory.TriviaList(), SyntaxKind.CommaToken, SyntaxFactory.TriviaList())));
         var closeBracket = firstList.CloseBracketToken;
 
-        // The merged attributes carry no trailing trivia, so the closing bracket no longer starts a line; the same allowlist as for the joined tokens below applies
+        // The merged attributes carry no trailing trivia, so the closing bracket no longer starts a line; the same allowlist as for the tokens MergeAttributeListGroup joins applies
         if (closeBracket.LeadingTrivia.All(trivia => trivia.IsKind(SyntaxKind.WhitespaceTrivia)
                                                      || trivia.IsKind(SyntaxKind.EndOfLineTrivia)))
         {
