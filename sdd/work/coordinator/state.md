@@ -3,10 +3,11 @@
 Active milestone: **1.8.0** (milestone 16). Branch: `coordinator`.
 Theme (roadmap): T1 code-fix layout (partial write-back, shared lines); T11 part B attribute-list layout; T14 code-fix coverage and shared helpers; plus the 1.7.0 follow-ups placed by triage.
 
-Milestone numbers: 1.8.0 = 16, 1.9.0 = 17, 1.10.0 = 18, 1.11.0 = 19, vNext = 2. Released: v1.7.0. Milestone 1.7.0 (15) is still open on GitHub (0 open issues): the maintainer closes it.
+Milestone numbers: Backlog = 20 (parked rare cases, unplanned), 1.8.0 = 16, 1.9.0 = 17, 1.10.0 = 18, 1.11.0 = 19, vNext = 2. Released: v1.7.0. Milestone 1.7.0 (15) is still open on GitHub (0 open issues): the maintainer closes it.
 
 ## Decisions
 
+- 2026-12-08 · issue inflow: 1 — milestone `Backlog` (20) created by the maintainer for rare cases (comment/directive/disabled text in an unusual gap, pathological sizes, extensions no real code hits); defects in shipped behavior never go there. 2A — formatter goal: format trivia-free input completely; metric format(minified) == format(original without comments) on a corpus, starting with this repository and thoenissen/Scruffy; first measure the current status. 3A — recut the open issues into thematic milestones, proposed by an inventory and confirmed by the maintainer.
 - 2026-12-07 · #2156–#2159 (squad tooling) → 1.8.0 and run before every other 1.8.0 run: `#2156` → `#2157 #2158` → `#2159`. Start-now set sorted by priority (unblockers first, then user-visible leaves, then internal). Comments on all four.
 - 2026-12-07 · coordinator command changes: 1A — pull request #2154 opened with the five collected changes.
 ## Plan
@@ -40,6 +41,7 @@ Watch: possibly done, the run verifies: #1436 (static part), #1081 item 2, #1131
 
 ## Status
 
+Status 2026-12-08 (b): answers 1 (Backlog), 2A, 3A recorded; delegated: trivia-free measurement (inventory `trivia-free-status.md`) and milestone recut proposal (inventory `milestone-recut.md`).
 Status 2026-12-08 (a): maintainer on issue inflow — park rare cases in a milestone; formatter goal: format trivia-free input completely ("almost everything"); thematic milestones. Asked 1 (parking milestone `Parked`: 1A create + rule what goes there, 1B no), 2 (formatter goal + corpus metric format(minified) == format(original without comments): 2A adopt as policy + metric script, 2B goal only), 3 (milestone recut: 3A inventory proposes new thematic milestones and moves, 3B keep 1.9–1.11 themes, only park); recommended 1A, 2A, 3A.
 Status 2026-12-07 (j): #2156–#2159 placed on 1.8.0 ahead of all runs (maintainer); start-now set reordered by priority.
 Status 2026-12-07 (i): start 1.8.0 answered — 38 runs, 22 start now.
@@ -49,4 +51,4 @@ Status 2026-12-07 (f): finished 1.7.0, notes given (release check on 3cb9f17b6: 
 
 ## Next
 
-On merges `/coordinator batch`: after #2156 → `#2157 #2158`; after those → `#2159`; after #2159 → the 22 prioritized runs.
+Read `inventory/trivia-free-status.md` and `inventory/milestone-recut.md`; ask the recut question (with the measured gap list feeding the completeness milestone); file the policy + metric-script issue. 1.8.0 runs continue meanwhile (`/squad #2156` first).
