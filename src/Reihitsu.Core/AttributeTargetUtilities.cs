@@ -211,7 +211,8 @@ public static class AttributeTargetUtilities
     /// what follows it, would otherwise leave the old line indentation of the next token behind as a run of spaces
     /// on the merged line, and a blank line in front of that token would leave the merged line ending in the space
     /// before it. So the token's leading whitespace and line breaks are dropped whenever the token no longer starts a
-    /// line. With <see cref="AttributeListMergeSeparators.Spaced"/> and
+    /// line. The same holds for the merged list's closing bracket, which no longer starts a line once the attributes in
+    /// front of it lose their trivia. With <see cref="AttributeListMergeSeparators.Spaced"/> and
     /// <see cref="AttributeListMergeSeparators.SpacedBehindList"/>, one space follows the merged list, and a single space
     /// is added after the token before a joined token when that token would otherwise touch it; the merged list's
     /// attributes are separated by commas with elastic trivia with <see cref="AttributeListMergeSeparators.Spaced"/>, and
@@ -251,16 +252,8 @@ public static class AttributeTargetUtilities
         lists = GetAttributeLists(owner);
 
         var firstList = lists[groupIndices[0]];
-        var mergedAttributes = groupIndices.SelectMany(index => lists[index].Attributes)
-                                           .Select(attribute => attribute.WithLeadingTrivia(SyntaxFactory.TriviaList())
-                                                                         .WithTrailingTrivia(SyntaxFactory.TriviaList()))
-                                           .ToArray();
         var spacesBehindList = separators != AttributeListMergeSeparators.None;
-        var mergedAttributeList = separators == AttributeListMergeSeparators.Spaced
-                                      ? SyntaxFactory.SeparatedList(mergedAttributes)
-                                      : SyntaxFactory.SeparatedList(mergedAttributes, mergedAttributes.Skip(1).Select(_ => SyntaxFactory.Token(SyntaxFactory.TriviaList(), SyntaxKind.CommaToken, SyntaxFactory.TriviaList())));
-        var mergedList = firstList.WithAttributes(mergedAttributeList)
-                                  .WithTrailingTrivia(spacesBehindList ? SyntaxFactory.TriviaList(SyntaxFactory.Space) : SyntaxFactory.TriviaList());
+        var mergedList = BuildMergedList(lists, groupIndices, firstList, separators);
         var updatedLists = lists.Where((_, index) => index == groupIndices[0] || groupIndices.Contains(index) == false)
                                 .Select(list => ReferenceEquals(list, firstList) ? mergedList : list);
 
@@ -302,6 +295,70 @@ public static class AttributeTargetUtilities
     }
 
     /// <summary>
+    /// Creates the single-attribute lists that replace a multi-attribute list, one per attribute in their order. This is the
+    /// one construction of what a list created by a split holds; which lists are split is the caller's decision. The first
+    /// created list keeps the original opening bracket with its leading trivia, the last one the original closing bracket
+    /// with its trailing trivia, and every list keeps the original specifier as written from its target name through the
+    /// trivia behind its colon. The trivia behind the original opening bracket and everything between two attributes — the
+    /// comma and the whitespace, line breaks, and blank lines in front of it and behind it — belong to no created list.
+    /// The brackets the split creates carry only the separator: its trivia up to and including its first line break, or all
+    /// of it when it holds none, stand behind each created closing bracket but the last, and the rest in front of each
+    /// created opening bracket but the first. With <paramref name="keepsTriviaAroundTheAttributes"/>, the first attribute keeps its leading trivia
+    /// behind a specifier, the last attribute its trailing trivia, and the last closing bracket its leading trivia, so a
+    /// later phase that places the lists sees them; otherwise each created list holds nothing between its brackets but the
+    /// specifier and the attribute from its first token through its last
+    /// </summary>
+    /// <param name="attributeList">The multi-attribute list to split</param>
+    /// <param name="separator">The trivia between two created lists</param>
+    /// <param name="keepsTriviaAroundTheAttributes">Whether the trivia in front of the first and behind the last attribute stays inside the created lists</param>
+    /// <returns>The created attribute lists, in the order of their attributes</returns>
+    public static IReadOnlyList<AttributeListSyntax> CreateSplitAttributeLists(AttributeListSyntax attributeList, SyntaxTriviaList separator, bool keepsTriviaAroundTheAttributes)
+    {
+        var lastIndex = attributeList.Attributes.Count - 1;
+        var target = attributeList.Target?.WithLeadingTrivia(SyntaxFactory.TriviaList());
+        var lineBreakIndex = separator.IndexOf(SyntaxKind.EndOfLineTrivia);
+        var trailingTriviaCount = lineBreakIndex < 0 ? separator.Count : lineBreakIndex + 1;
+        var triviaBehindCreatedCloseBracket = SyntaxFactory.TriviaList(separator.Take(trailingTriviaCount));
+        var triviaInFrontOfCreatedOpenBracket = SyntaxFactory.TriviaList(separator.Skip(trailingTriviaCount));
+        var createdLists = new List<AttributeListSyntax>(attributeList.Attributes.Count);
+
+        for (var index = 0; index <= lastIndex; index++)
+        {
+            var attribute = attributeList.Attributes[index];
+
+            if (keepsTriviaAroundTheAttributes == false
+                || index > 0
+                || target == null)
+            {
+                attribute = attribute.WithLeadingTrivia(SyntaxFactory.TriviaList());
+            }
+
+            if (keepsTriviaAroundTheAttributes == false
+                || index < lastIndex)
+            {
+                attribute = attribute.WithTrailingTrivia(SyntaxFactory.TriviaList());
+            }
+
+            var openBracket = index == 0
+                                  ? attributeList.OpenBracketToken.WithTrailingTrivia(SyntaxFactory.TriviaList())
+                                  : SyntaxFactory.Token(triviaInFrontOfCreatedOpenBracket, SyntaxKind.OpenBracketToken, SyntaxFactory.TriviaList());
+            var closeBracket = index == lastIndex
+                                   ? attributeList.CloseBracketToken
+                                   : SyntaxFactory.Token(SyntaxFactory.TriviaList(), SyntaxKind.CloseBracketToken, triviaBehindCreatedCloseBracket);
+
+            if (index == lastIndex
+                && keepsTriviaAroundTheAttributes == false)
+            {
+                closeBracket = closeBracket.WithLeadingTrivia(SyntaxFactory.TriviaList());
+            }
+
+            createdLists.Add(SyntaxFactory.AttributeList(openBracket, target, SyntaxFactory.SingletonSeparatedList(attribute), closeBracket));
+        }
+
+        return createdLists;
+    }
+
+    /// <summary>
     /// Tries to resolve the token after an attribute list
     /// </summary>
     /// <param name="attributeList">Attribute list</param>
@@ -312,6 +369,37 @@ public static class AttributeTargetUtilities
         token = SyntaxTokenNavigationUtilities.GetNextToken(attributeList.CloseBracketToken);
 
         return token.IsKind(SyntaxKind.None) == false;
+    }
+
+    /// <summary>
+    /// Builds the merged attribute list from the group's attributes, reusing the first list's brackets
+    /// </summary>
+    /// <param name="lists">The owner's attribute lists</param>
+    /// <param name="groupIndices">Indices of the group's lists</param>
+    /// <param name="firstList">The first list of the group</param>
+    /// <param name="separators">The separators the merge writes</param>
+    /// <returns>The merged attribute list</returns>
+    private static AttributeListSyntax BuildMergedList(IReadOnlyList<AttributeListSyntax> lists, int[] groupIndices, AttributeListSyntax firstList, AttributeListMergeSeparators separators)
+    {
+        var mergedAttributes = groupIndices.SelectMany(index => lists[index].Attributes)
+                                           .Select(attribute => attribute.WithLeadingTrivia(SyntaxFactory.TriviaList())
+                                                                         .WithTrailingTrivia(SyntaxFactory.TriviaList()))
+                                           .ToArray();
+        var mergedAttributeList = separators == AttributeListMergeSeparators.Spaced
+                                      ? SyntaxFactory.SeparatedList(mergedAttributes)
+                                      : SyntaxFactory.SeparatedList(mergedAttributes, mergedAttributes.Skip(1).Select(_ => SyntaxFactory.Token(SyntaxFactory.TriviaList(), SyntaxKind.CommaToken, SyntaxFactory.TriviaList())));
+        var closeBracket = firstList.CloseBracketToken;
+
+        // The merged attributes carry no trailing trivia, so the closing bracket no longer starts a line; the same allowlist as for the tokens MergeAttributeListGroup joins applies
+        if (closeBracket.LeadingTrivia.All(trivia => trivia.IsKind(SyntaxKind.WhitespaceTrivia)
+                                                     || trivia.IsKind(SyntaxKind.EndOfLineTrivia)))
+        {
+            closeBracket = closeBracket.WithLeadingTrivia(SyntaxFactory.TriviaList());
+        }
+
+        return firstList.WithAttributes(mergedAttributeList)
+                        .WithCloseBracketToken(closeBracket)
+                        .WithTrailingTrivia(separators != AttributeListMergeSeparators.None ? SyntaxFactory.TriviaList(SyntaxFactory.Space) : SyntaxFactory.TriviaList());
     }
 
     /// <summary>

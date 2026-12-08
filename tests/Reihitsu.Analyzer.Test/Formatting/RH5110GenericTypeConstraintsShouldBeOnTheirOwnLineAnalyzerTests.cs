@@ -3770,6 +3770,52 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzerTests : B
         await Verify(testCode, fixedCode, Diagnostics(RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzer.DiagnosticId, MessageFormat, 2));
     }
 
+    /// <summary>
+    /// Verifies the change document's example: the fix, which formats the method, leaves its parameter list on one line when
+    /// the list's only line break stood behind a parameter's attribute list
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("FMT-BREAK-062")]
+    public async Task VerifyFixLeavesTheParameterListOnOneLineWhenItsLineBreakStoodBehindAnAttributeList(string endOfLine)
+    {
+        const string testCode = """
+                                using System;
+
+                                class A : Attribute
+                                {
+                                }
+
+                                class C
+                                {
+                                    void P<T>([A]
+                                        int a, T b) {|RH5110:where|} T : class
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 using System;
+
+                                 class A : Attribute
+                                 {
+                                 }
+
+                                 class C
+                                 {
+                                     void P<T>([A] int a, T b)
+                                         where T : class
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

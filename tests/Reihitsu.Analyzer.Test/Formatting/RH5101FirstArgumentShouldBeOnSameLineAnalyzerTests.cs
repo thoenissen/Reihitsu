@@ -2453,6 +2453,64 @@ public class RH5101FirstArgumentShouldBeOnSameLineAnalyzerTests : BatchCodeFixTe
         await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies the change document's example: the fix, which lays out the argument list, joins the line break behind a
+    /// parameter's attribute list inside the lambda it keeps as a part and leaves the list on one line
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("FMT-BREAK-062")]
+    [Requirement("FMT-PIPE-035")]
+    [Requirement("RH5101-003")]
+    public async Task VerifyFixLeavesTheListOnOneLineWhenTheFirstArgumentIsALambdaWithAJoinedParameterAttribute(string endOfLine)
+    {
+        const string testCode = """
+                                using System;
+
+                                class A : Attribute
+                                {
+                                }
+
+                                class C
+                                {
+                                    void M(Func<int, int> f, int b)
+                                    {
+                                    }
+
+                                    void N(int y)
+                                    {
+                                        M(
+                                            {|RH5101:([A]
+                                            int a) => a|}, y);
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 using System;
+
+                                 class A : Attribute
+                                 {
+                                 }
+
+                                 class C
+                                 {
+                                     void M(Func<int, int> f, int b)
+                                     {
+                                     }
+
+                                     void N(int y)
+                                     {
+                                         M(([A] int a) => a, y);
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase
