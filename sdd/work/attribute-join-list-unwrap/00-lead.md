@@ -24,5 +24,5 @@ Ran the issue's input through `scripts/format.sh` on `main` (f487f27) in `/tmp/i
 
 ## State
 
-- Last step: claim, prepare, intake check.
-- Next: spawn spec author.
+- Last step: spec author handed over `shape question` (01-spec-author.md, c49f49a); asked questions 1 and 2 as the run's first batch.
+- Next: route the maintainer's answer to the spec author (continue its agent) for the full draft.
