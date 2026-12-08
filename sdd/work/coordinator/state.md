@@ -40,6 +40,7 @@ Watch: possibly done, the run verifies: #1436 (static part), #1081 item 2, #1131
 
 ## Status
 
+Status 2026-12-08 (a): maintainer on issue inflow — park rare cases in a milestone; formatter goal: format trivia-free input completely ("almost everything"); thematic milestones. Asked 1 (parking milestone `Parked`: 1A create + rule what goes there, 1B no), 2 (formatter goal + corpus metric format(minified) == format(original without comments): 2A adopt as policy + metric script, 2B goal only), 3 (milestone recut: 3A inventory proposes new thematic milestones and moves, 3B keep 1.9–1.11 themes, only park); recommended 1A, 2A, 3A.
 Status 2026-12-07 (j): #2156–#2159 placed on 1.8.0 ahead of all runs (maintainer); start-now set reordered by priority.
 Status 2026-12-07 (i): start 1.8.0 answered — 38 runs, 22 start now.
 Status 2026-12-07 (h): start 1.8.0 — merged origin/main (PR #2154 in) into coordinator; 55 open issues; planning delegated (inventory `runs-1.8.0.md`). Not yet triaged: #2156–#2159.
