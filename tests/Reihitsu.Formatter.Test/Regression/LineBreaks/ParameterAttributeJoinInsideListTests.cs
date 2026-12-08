@@ -1246,5 +1246,238 @@ public class ParameterAttributeJoinInsideListTests : FormatterTestsBase
         AssertRuleResult(input, expected);
     }
 
+    /// <summary>
+    /// Verifies that a lambda whose own attribute list targets <c>param</c>, with the line break behind that list, gets the list
+    /// joined onto the lambda's line, and the argument list around the lambda returns to one line
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-012")]
+    [Requirement("FMT-BREAK-062")]
+    public void ParamTargetedLambdaAttributeListJoinLeavesTheArgumentListOnOneLine()
+    {
+        // Arrange
+        var input = InClass("""
+                            void N(int y)
+                            {
+                                M([param: A]
+                                    (int a) => a, y);
+                            }
+                            """);
+        var expected = InClass("""
+                               void N(int y)
+                               {
+                                   M([param: A] (int a) => a, y);
+                               }
+                               """);
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that a lambda whose own attribute list targets <c>typevar</c>, with the line break behind that list, gets the
+    /// list joined onto the lambda's line, and the argument list around the lambda returns to one line
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-012")]
+    [Requirement("FMT-BREAK-062")]
+    public void TypevarTargetedLambdaAttributeListJoinLeavesTheArgumentListOnOneLine()
+    {
+        // Arrange
+        var input = InClass("""
+                            void N(int y)
+                            {
+                                M([typevar: A]
+                                    (int a) => a, y);
+                            }
+                            """);
+        var expected = InClass("""
+                               void N(int y)
+                               {
+                                   M([typevar: A] (int a) => a, y);
+                               }
+                               """);
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that a lambda with an explicit return type, whose own attribute list targets <c>param</c> and is followed by a
+    /// line break, gets the list joined onto the lambda's line, and the argument list around the lambda returns to one line
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-012")]
+    [Requirement("FMT-BREAK-062")]
+    public void ParamTargetedAttributeListOfALambdaWithAnExplicitReturnTypeJoinLeavesTheArgumentListOnOneLine()
+    {
+        // Arrange
+        var input = InClass("""
+                            void N(int y)
+                            {
+                                M([param: A]
+                                    int (int a) => a, y);
+                            }
+                            """);
+        var expected = InClass("""
+                               void N(int y)
+                               {
+                                   M([param: A] int (int a) => a, y);
+                               }
+                               """);
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that a lambda in a later argument, as the middle and as the last argument, whose own attribute list targets
+    /// <c>param</c> and is followed by a line break, gets the list joined, and the argument list returns to one line
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-012")]
+    [Requirement("FMT-BREAK-062")]
+    public void ParamTargetedAttributeListOfALambdaInALaterArgumentJoinLeavesTheArgumentListOnOneLine()
+    {
+        // Arrange
+        var input = InClass("""
+                            void N(int y)
+                            {
+                                M(y, [param: A]
+                                    (int a) => a);
+                                M(y, [param: A]
+                                    (int a) => a, y);
+                            }
+                            """);
+        var expected = InClass("""
+                               void N(int y)
+                               {
+                                   M(y, [param: A] (int a) => a);
+                                   M(y, [param: A] (int a) => a, y);
+                               }
+                               """);
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that a lambda whose own attribute list has no target, with the line break behind that list, keeps the line break,
+    /// so the argument list around the lambda stays one argument per line
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-012")]
+    [Requirement("FMT-BREAK-062")]
+    public void UntargetedLambdaAttributeListKeepsTheLineBreakAndTheArgumentListWrapped()
+    {
+        // Arrange
+        var input = InClass("""
+                            void N(int y)
+                            {
+                                M([A]
+                                    (int a) => a, y);
+                            }
+                            """);
+        var expected = InClass("""
+                               void N(int y)
+                               {
+                                   M([A]
+                                     (int a) => a,
+                                     y);
+                               }
+                               """);
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that a lambda whose own attribute list targets <c>return</c>, with the line break behind that list, keeps the
+    /// line break, so the argument list around the lambda stays one argument per line
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-012")]
+    [Requirement("FMT-BREAK-062")]
+    public void ReturnTargetedLambdaAttributeListKeepsTheLineBreakAndTheArgumentListWrapped()
+    {
+        // Arrange
+        var input = InClass("""
+                            void N(int y)
+                            {
+                                M([return: A]
+                                    (int a) => a, y);
+                            }
+                            """);
+        var expected = InClass("""
+                               void N(int y)
+                               {
+                                   M([return: A]
+                                     (int a) => a,
+                                     y);
+                               }
+                               """);
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that a lambda whose own attribute list targets <c>method</c>, with the line break behind that list, keeps the
+    /// line break, so the argument list around the lambda stays one argument per line
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-012")]
+    [Requirement("FMT-BREAK-062")]
+    public void MethodTargetedLambdaAttributeListKeepsTheLineBreakAndTheArgumentListWrapped()
+    {
+        // Arrange
+        var input = InClass("""
+                            void N(int y)
+                            {
+                                M([method: A]
+                                    (int a) => a, y);
+                            }
+                            """);
+        var expected = InClass("""
+                               void N(int y)
+                               {
+                                   M([method: A]
+                                     (int a) => a,
+                                     y);
+                               }
+                               """);
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that a lambda in an index list, whose own attribute list targets <c>param</c> and is followed by a line break,
+    /// gets the list joined, and the index list stays on one line
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-012")]
+    [Requirement("FMT-BREAK-062")]
+    public void ParamTargetedAttributeListOfALambdaInAnIndexListJoinLeavesTheIndexListOnOneLine()
+    {
+        // Arrange
+        var input = InClass("""
+                            void N(int y)
+                            {
+                                var v = this[[param: A]
+                                    (int a) => a, y];
+                            }
+                            """);
+        var expected = InClass("""
+                               void N(int y)
+                               {
+                                   var v = this[[param: A] (int a) => a, y];
+                               }
+                               """);
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
     #endregion // Tests
 }
