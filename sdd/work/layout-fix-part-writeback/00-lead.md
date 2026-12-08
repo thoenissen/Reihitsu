@@ -18,7 +18,8 @@ Ran `scripts/apply-fix.sh` on RH5101 and RH5403 fixtures (LF and CRLF). The goal
 
 ## Maintainer answers
 
-(none yet)
+- Batch 1, Q1 (shape question, multi-line part in RH5101/RH5102/RH5303–RH5308/RH5404 fixes): **A** — the part keeps its code, and its later lines move by as many columns as its first line. Consequences recorded with the question: a raw string moves with its first line; a line inside a verbatim string, multi-line comment, or disabled text keeps its column; a later line that cannot move far enough left withholds the fix (rare class).
+- Batch 1, Q2 (escalation 9, the shared write-back step in the code-fix layer, likely a new type > ~100 lines): **A** — build it.
 
 ## Decisions taken
 
@@ -34,4 +35,4 @@ Ran `scripts/apply-fix.sh` on RH5101 and RH5403 fixtures (LF and CRLF). The goal
 ## Worklist / next step
 
 - 01-spec-author: verdict `shape question` (commit 5e4ff052). Batch 1 asked: Q1 multi-line part (A/B/C) + Q2 escalation 9 (shared write-back step).
-- Next: on the answers, continue the spec author (01) for the full draft, then skeptic.
+- Answers 1A, 2A received. Next: continue the spec author for the full draft (02), then skeptic.
