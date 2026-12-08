@@ -495,12 +495,13 @@ public class AttributeListStructuralFinalOutputTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the second example of FMT-STRUCT-029: a line break in the stretch the merge rewrites, also one between two
-    /// attributes of the first list, still wraps the parameter list, and without one the list stays on one line
+    /// Verifies the second example of FMT-STRUCT-029: the line break the merge keeps in the stretch it rewrites, also one
+    /// between two attributes of the first list, is joined by the line-break phase and leaves the parameter list on one line
     /// </summary>
     [TestMethod]
     [Requirement("FMT-STRUCT-029")]
-    public void LineBreakBetweenMergedListsStillWrapsTheParameterList()
+    [Requirement("FMT-BREAK-062")]
+    public void LineBreakBetweenMergedListsLeavesTheParameterListOnOneLine()
     {
         const string input = """
                              class C
@@ -511,8 +512,6 @@ public class AttributeListStructuralFinalOutputTests : FormatterTestsBase
                                  void Q([A] [B]
                                         int x, int y) { }
 
-                                 void R([A] [B] int x, int y) { }
-
                                  void S([A,
                                          C] [B] int x, int y) { }
                              }
@@ -520,22 +519,15 @@ public class AttributeListStructuralFinalOutputTests : FormatterTestsBase
         const string expected = """
                                 class C
                                 {
-                                    void P([A, B] int x,
-                                           int y)
+                                    void P([A, B] int x, int y)
                                     {
                                     }
 
-                                    void Q([A, B] int x,
-                                           int y)
+                                    void Q([A, B] int x, int y)
                                     {
                                     }
 
-                                    void R([A, B] int x, int y)
-                                    {
-                                    }
-
-                                    void S([A, C, B] int x,
-                                           int y)
+                                    void S([A, C, B] int x, int y)
                                     {
                                     }
                                 }
@@ -546,11 +538,12 @@ public class AttributeListStructuralFinalOutputTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that a line break between the merged lists of a record parameter, also one behind a list of another target,
-    /// wraps the record's parameter list
+    /// leaves the record's parameter list on one line
     /// </summary>
     [TestMethod]
     [Requirement("FMT-STRUCT-029")]
-    public void LineBreakBetweenMergedListsWrapsARecordParameterList()
+    [Requirement("FMT-BREAK-062")]
+    public void LineBreakBetweenMergedListsLeavesARecordParameterListOnOneLine()
     {
         const string input = """
                              record R([A]
@@ -560,22 +553,21 @@ public class AttributeListStructuralFinalOutputTests : FormatterTestsBase
                                        [property: B] [C] int X, int Y);
                              """;
         const string expected = """
-                                record R([A, B] int X,
-                                         int Y);
+                                record R([A, B] int X, int Y);
 
-                                record R2([A, C] [property: B] int X,
-                                          int Y);
+                                record R2([A, C] [property: B] int X, int Y);
                                 """;
 
         AssertRuleResult(input, expected);
     }
 
     /// <summary>
-    /// Verifies that a line break between the merged lists of a local function parameter wraps its parameter list
+    /// Verifies that a line break between the merged lists of a local function parameter leaves its parameter list on one line
     /// </summary>
     [TestMethod]
     [Requirement("FMT-STRUCT-029")]
-    public void LineBreakBetweenMergedListsWrapsALocalFunctionParameterList()
+    [Requirement("FMT-BREAK-062")]
+    public void LineBreakBetweenMergedListsLeavesALocalFunctionParameterListOnOneLine()
     {
         const string input = """
                              class C
@@ -592,8 +584,7 @@ public class AttributeListStructuralFinalOutputTests : FormatterTestsBase
                                 {
                                     void M()
                                     {
-                                        void L([A, B] int x,
-                                               int y)
+                                        void L([A, B] int x, int y)
                                         {
                                         }
                                     }
@@ -604,12 +595,13 @@ public class AttributeListStructuralFinalOutputTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a line break between the merged lists of a lambda parameter inside an argument list wraps the lambda's
-    /// parameter list and the argument list
+    /// Verifies that a line break between the merged lists of a lambda parameter inside an argument list leaves the lambda's
+    /// parameter list and the argument list on one line
     /// </summary>
     [TestMethod]
     [Requirement("FMT-STRUCT-029")]
-    public void LineBreakBetweenMergedListsWrapsALambdaParameterList()
+    [Requirement("FMT-BREAK-062")]
+    public void LineBreakBetweenMergedListsLeavesALambdaParameterListOnOneLine()
     {
         const string input = """
                              class C
@@ -626,9 +618,7 @@ public class AttributeListStructuralFinalOutputTests : FormatterTestsBase
                                 {
                                     void M()
                                     {
-                                        Use(([A, B] int x,
-                                             int y) => x,
-                                            1);
+                                        Use(([A, B] int x, int y) => x, 1);
                                     }
                                 }
                                 """;
