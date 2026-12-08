@@ -12,7 +12,7 @@ The line-break phase keeps a parameter's attribute lists on the parameter's line
 
 This holds for every parameter list FMT-BREAK-012 lays out — of a method, a constructor, an operator, a local function, a delegate, a parenthesized lambda, and the primary constructor of a class, a struct, or a record — for the attribute lists of any parameter, for a blank line the join removes with the line break, and for a line break between two attribute lists of one parameter, whether the merge of FMT-STRUCT-029 joins them into one list or they name different targets. A parenthesized lambda whose parameter list is then on one line is an element on one line of every list around it, at every depth — of every list FMT-BREAK-012 lays out, and of an index list FMT-BREAK-014 joins, which judges its elements as the phase leaves them.
 
-FMT-STRUCT-029 keeps its merge, and the line break it keeps in the stretch it rewrites; its statement of what the line-break phase does with that line break, its `Why:`, and its example change, since the line-break phase now joins that line break without wrapping the list. FMT-BREAK-012 names the new join among those that do not count, FMT-BREAK-027 points at FMT-BREAK-062, and FMT-BREAK-061 names it among the other joins.
+FMT-STRUCT-029 keeps its merge, and the line break it keeps in the stretch it rewrites; its statement of what the line-break phase does with that line break, its `Why:`, and its example change, since the line-break phase now joins that line break without wrapping the list. FMT-STRUCT-029 also gains one sentence: the merged list's `]` directly follows its last attribute, so whitespace, a line break, or a blank line written in front of the first list's `]` does not stay in front of it, on every owner, and the merge's output reads `[A, B]` in one pass (FMT-PIPE-004). FMT-BREAK-012 names the new join among those that do not count, FMT-BREAK-027 points at FMT-BREAK-062, and FMT-BREAK-061 names it among the other joins.
 
 Unchanged:
 
@@ -353,6 +353,95 @@ Seven existing tests assert a *before* of this change and change their expected 
 - `AttributeListStructuralFinalOutputTests.LineBreakInsideTheFirstMergedListStillWrapsTheParameterList`, renamed in this run — `record R([A,⏎C] [B] int X, int Y)`, `void T([A⏎, C] [B] int x, int y)`, and the local function `L([A,⏎C] [B] int x, int y)`: the merge leaves one line break behind the merged list (FMT-STRUCT-029), which the line-break phase joins, so each list becomes one line, such as `void T([A, C, B] int x, int y)`, as `S` above.
 - `AttributeListStructuralFinalOutputTests.LineBreakInFrontOfTheClosingBracketOfTheFirstMergedListStillWrapsTheParameterList`, renamed in this run — `void U([A⏎       ] [B] int x, int y)`: the line break in front of the first list's `]` is likewise moved behind the merged list and joined, so the list becomes `void U([A, B] int x, int y)`.
 
+### Formatter — whitespace and line breaks in front of the first merged list's `]`
+
+The merge used to keep the indentation in front of the first list's `]` as spaces inside the merged list, which only a second pass removed, and a blank line there kept the `]` on a line of its own. Now the merge's own output reads `[A, B]`. On a type parameter the final layout does not change, only the pass that reaches it; on an indexer parameter, and with a blank line in front of the `]`, the final layout changes too.
+
+Input:
+
+```csharp
+using System;
+
+class A : Attribute;
+
+class B : Attribute;
+
+class C<[A
+         ] [B] T, U>
+{
+    int this[[A
+              ] [B] int i, int j] => 0;
+
+    void U([A
+           ] [B] int x, int y) { }
+
+    void V([A
+
+           ] [B] int x, int y) { }
+}
+```
+
+Before, first pass:
+
+```csharp
+class C<[A, B         ] T, U>
+{
+    int this[[A, B              ] int i,
+             int j] => 0;
+
+    void U([A, B           ] int x,
+           int y)
+    {
+    }
+
+    void V([A, B
+            ] int x,
+           int y)
+    {
+    }
+}
+```
+
+Before, second pass and later (`V` is unchanged by the second pass):
+
+```csharp
+class C<[A, B] T, U>
+{
+    int this[[A, B] int i,
+             int j] => 0;
+
+    void U([A, B] int x,
+           int y)
+    {
+    }
+
+    void V([A, B
+            ] int x,
+           int y)
+    {
+    }
+}
+```
+
+After, in one pass:
+
+```csharp
+class C<[A, B] T, U>
+{
+    int this[[A, B] int i, int j] => 0;
+
+    void U([A, B] int x, int y)
+    {
+    }
+
+    void V([A, B] int x, int y)
+    {
+    }
+}
+```
+
+The *before* of `U` is the renamed test's former value above. The *before* of the indexer and of `V` contradicts FMT-BREAK-058 and FMT-STRUCT-029 as they stood on `main`: the line break the merge moves behind the merged list is in the gap FMT-BREAK-027 joins, which FMT-BREAK-058 does not count, and the merge must hold that line break behind the merged list, not in front of its `]`.
+
 ### Code fixes that format a node holding such a list
 
 A code fix that formats a node through the formatter gives the formatter's layout for the parameter list inside it. Checked with `scripts/apply-fix.sh`:
@@ -454,6 +543,10 @@ The merge still keeps one line break where the author wrote one in the stretch i
 ### The boundary is the gap FMT-BREAK-027 joins
 
 FMT-BREAK-062 is stated by the gap the join removes — between the `]` of a parameter's attribute list and the token behind it — rather than by a list of shapes: a line break inside an attribute list is not in that gap, and a comment, a directive, or disabled text in it keeps the line break (FMT-BREAK-001).
+
+### The merge writes the merged list's `]` behind its last attribute
+
+The merge removes the trivia behind every merged attribute, so the first list's `]` no longer starts a line; the whitespace and line breaks in front of it separated it from an attribute that now stands elsewhere. The merge drops them, and the line break among them is the one it keeps behind the merged list. A comment, a directive, or disabled text there already keeps the lists from being merged, so no other trivia can stand in front of that `]`. This gives the final layout in one pass, which FMT-PIPE-004 requires, on every owner the merge serves, an indexer parameter and a type parameter included. A blank line there is one of the line breaks the merge may drop, so `void V([A⏎⏎    ] [B] int x, int y)` follows answer 2A, as `void U` does.
 
 ## Alternatives considered
 
