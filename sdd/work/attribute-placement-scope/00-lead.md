@@ -38,4 +38,5 @@ Roles: skeptic (premise, reachability, whether both owners really answer the sam
 ## Worklist / next step
 
 - Skeptic: proceed (`01-skeptic.md`, 94c08a05). No output questions, no follow-up candidates, no architecture findings beyond the issue.
-- Next: test implementer (cells 3, 5, 6, deep nesting; cell 1 already pinned).
+- Test implementer: tests written (`02-test-implementer.md`, ba22cd90 tests, 34816084 handover). Cell 6 confirmed: 7 tests (14 runs, LF/CRLF) fail on the head — the fix is withheld on the list's own declaration with a missing brace; decision 2 applies. Cells 3, 5, 7 and the cost test (FC-046 precedent) pass. Lane check after it: confirmed bug-fix. No follow-up candidates.
+- Next: implementer.
