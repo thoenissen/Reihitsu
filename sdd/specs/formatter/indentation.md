@@ -589,6 +589,8 @@ class C
 
 The formatter MUST remove the whitespace in front of every active preprocessor directive that starts its line, except `#region` and `#endregion`, so the directive starts in column 0.
 
+A directive line inside a part that the layout-only mode keeps is not placed by this requirement: it keeps its column, as FMT-PIPE-035 states.
+
 Why: Conditional-compilation and `#pragma` directives cut across the code's structure — they can open in one scope and close in another — so no scope depth describes them. Column 0 makes them stand out from the code they control.
 
 Example:

@@ -17,7 +17,7 @@
 - **The construct's shape follows the parts as they stay.** A part written on one line keeps its line, so an argument list or a conditional is judged on it as written, once the joins are made.
 - **Blank lines between two parts stay as written.** Between two statements or two members, the fix inserts no blank line and removes none.
 - **Nested constructs of the same rule.** A construct inside a part keeps its code with the part, apart from the joins. After one application of the outer fix it stays reported until its own fix runs, and a Fix All corrects both in one application (SHARED-FIX-002, unchanged).
-- **New withholding for a rare class.** The fix is withheld when a part that spans lines has a tab in front of one of its lines.
+- **New withholding for a rare class.** The fix is withheld when a part that spans lines has a tab in front of one of its lines that moves. A tab in front of a line that keeps its column, such as an indented directive line, withholds nothing; that line keeps its column and its tab.
 
 What stays:
 
