@@ -16,7 +16,12 @@ Ran on `main` (f487f27) with `scripts/apply-fix.sh RH5002` over the issue's exam
 
 ## Maintainer answers
 
-(none yet)
+Batch 1 (before the test implementer), answered "as recommended" = 1A, 2A, 3A, 4A, 5B:
+1. RH5002, behind a conditional group following the previous statement (incl. empty `#if X`/`#endif`): **A** — blank line behind `#endif`, above the comment.
+2. RH5002, behind an `#endif` that closes the branch the previous statement stands in: **A** — blank line behind `#endif`, not inside the `#else` branch.
+3. RH5002, inside the branch an `#if` opens: **A** — blank line directly behind `#if !NEVER`.
+4. RH5008, behind a conditional group: **A** — same as 1.
+5. RH5002, gap whose first own-line trivia is a comment and that holds a directive later (`a++;` / `// first` / `#if NEVER … #endif` / `// second` / `if`): **B** — unchanged from `main`, blank line above `// first`. Reason given: matches whole-document formatting, clears RH5020 on `// first`, one blank line whichever fix runs first. A trailing comment on the previous statement's line does not count as such a comment (both readings agreed there: blank line behind the directive).
 
 ## Decisions taken
 
@@ -27,10 +32,10 @@ Ran on `main` (f487f27) with `scripts/apply-fix.sh RH5002` over the issue's exam
 ## Follow-up candidates
 
 - RH5011 with a trailing comment on the `break` line and a directive directly below it: the fix puts the blank line directly in front of `#if X`; the formatter changes nothing (FMT-BLANK-006). Carries an open output question (A: not reported; B: blank line behind `#endif`). Source: `01-spec-author.md`.
-- Only if case 4 is answered B: RH5030 on `}` / `// first` / `#pragma …` / `// second` / `if` keeps the blank line behind the directive while the formatter and RH5002 put it above `// first`. Source: `02-skeptic.md`.
+- (Case 4 answered B, so this holds) RH5030 on `}` / `// first` / `#pragma …` / `// second` / `if` keeps the blank line behind the directive while the formatter and RH5002 put it above `// first`. Source: `02-skeptic.md`.
 
 ## State
 
 - Last step: skeptic 02 (846742c): verdict output question on case 4 (A draft vs B unchanged, B recommended); cases 1-3, 5 fine. Draft claims to correct whatever the answer: SHARED-STMT-006 Why (fix = formatter) and the change doc's rejection reasoning (FMT-BLANK-016 in both shapes) are false for case 4.
-- Waiting: output-question batch 1 (cases 1, 2, 3, 5 and case 4 boundary) posted to the maintainer.
-- Next: route answers + skeptic corrections to spec author (fresh, it was large), accept change doc, then test implementer.
+- Batch 1 answered (see Maintainer answers).
+- Next: spec author (fresh, 03) amends for 5B + skeptic's false claims and sets Status: Accepted; then test implementer (04).
