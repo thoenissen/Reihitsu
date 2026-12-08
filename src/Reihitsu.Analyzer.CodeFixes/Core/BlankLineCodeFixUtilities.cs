@@ -58,7 +58,7 @@ internal static class BlankLineCodeFixUtilities
     /// <param name="token">First token of the statement that should be preceded by a blank line</param>
     /// <param name="behindLeadingDirectives">
     /// Whether the inserted line break goes directly after the last preprocessor directive in the leading trivia
-    /// (SHARED-AFTERBRACE-001) rather than at its start
+    /// (SHARED-AFTERBRACE-001, and SHARED-STMT-006 when a directive opens the gap) rather than at its start
     /// </param>
     /// <param name="updatedRoot">The updated syntax root, or <paramref name="root"/> unchanged when nothing is inserted</param>
     /// <returns><see langword="false"/> if the statement would be moved and the text holds no column for it</returns>

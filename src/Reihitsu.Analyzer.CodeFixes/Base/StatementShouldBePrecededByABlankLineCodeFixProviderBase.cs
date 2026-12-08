@@ -9,6 +9,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 using Reihitsu.Analyzer.Base;
 using Reihitsu.Analyzer.CodeFixes.Core;
+using Reihitsu.Core;
 
 namespace Reihitsu.Analyzer.CodeFixes.Base;
 
@@ -51,7 +52,10 @@ public abstract class StatementShouldBePrecededByABlankLineCodeFixProviderBase :
     /// <summary>
     /// Applying code fix by inserting a blank line before the statement. The blank line goes in front of the statement's
     /// first token - for an <c>await using</c> or <c>await foreach</c> statement, in front of <c>await</c> - wherever the
-    /// rule puts its diagnostic, which is the token whose gap the analyzer measures (SHARED-STMT-004)
+    /// rule puts its diagnostic, which is the token whose gap the analyzer measures (SHARED-STMT-004). When a preprocessor
+    /// directive opens the gap - it is the first trivia in that token's leading trivia that is neither whitespace nor a line
+    /// break - the blank line goes behind the last directive in that leading trivia, above the comments below it; otherwise
+    /// it goes at the start of the gap, above a comment that opens it (SHARED-STMT-006)
     /// </summary>
     /// <param name="document">Document</param>
     /// <param name="token">Token at the diagnostic location</param>
@@ -68,7 +72,10 @@ public abstract class StatementShouldBePrecededByABlankLineCodeFixProviderBase :
             return document;
         }
 
-        return BlankLineCodeFixUtilities.TryInsertBlankLineBefore(syntaxRoot, statement.GetFirstToken(), behindLeadingDirectives: false, out var updatedRoot)
+        var firstToken = statement.GetFirstToken();
+        var behindLeadingDirectives = SyntaxTriviaUtilities.IsFollowedByDirective(firstToken.LeadingTrivia);
+
+        return BlankLineCodeFixUtilities.TryInsertBlankLineBefore(syntaxRoot, firstToken, behindLeadingDirectives, out var updatedRoot)
                    ? document.WithSyntaxRoot(updatedRoot)
                    : document;
     }
