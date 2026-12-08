@@ -2610,7 +2610,7 @@ public class RH5514MethodAttributeListsMustFollowShapeRulesAnalyzerTests : Batch
                                         .OfType<AttributeListSyntax>()
                                         .First();
 
-        Assert.IsTrue(reportedList.CloseBracketToken.TrailingTrivia.Any(trivia => trivia.IsKind(SyntaxKind.SkippedTokensTrivia)), "The token must be skipped behind the list's closing bracket.");
+        Assert.Contains(trivia => trivia.IsKind(SyntaxKind.SkippedTokensTrivia), reportedList.CloseBracketToken.TrailingTrivia, "The token must be skipped behind the list's closing bracket.");
         Assert.IsTrue(reportedList.ContainsDiagnostics, "The skipped token must be reported on the trivia of the list's closing bracket.");
 
         await Verify(source, fixedSource, test => test.CompilerDiagnostics = CompilerDiagnostics.None);
