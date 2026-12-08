@@ -70,4 +70,5 @@ Ran the issue's input through `scripts/format.sh` on `main` (f487f27) in `/tmp/i
 - Test implementer: 8 tests pin 3A, pass on head (16-test-implementer.md, c9bb34d/c2848b4). Spec author: 3A in FMT-BREAK-012/027/062 and change doc (15-spec-author.md, df88b6d); one change-doc before (lambda as later argument) derived, not run on `main` — auditor to confirm. Cleaner: clean, finding 2 fixed, text-only proof PASS (17-cleaner.md, b7c88d7).
 - Spec checker: consistent (18-spec-checker.md, 11294ac); later-argument before confirmed by 16's `main` run.
 - Auditor round 2: pass, text cleanup (19-auditor.md, a97ecfc). **Audited SHA: 95002260c8500c718202de0b80397377f33cec5c.**
-- Next: spec author (fresh) for findings 3, 4; text-only proof; validator; publish.
+- Spec author: findings 3, 4 fixed (20-spec-author.md, 4faf73b). Text-only proof vs audited SHA: PASS. Lane check confirmed.
+- Next: validator; then publish (issue manager, note, trigger).
