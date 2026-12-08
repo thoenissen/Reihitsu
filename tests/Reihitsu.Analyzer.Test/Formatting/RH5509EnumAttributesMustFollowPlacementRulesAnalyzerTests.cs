@@ -116,6 +116,72 @@ public class RH5509EnumAttributesMustFollowPlacementRulesAnalyzerTests : BatchCo
         Assert.IsEmpty(actions);
     }
 
+    /// <summary>
+    /// Verifies that the code fix is offered and moves the enum onto its own line when the enum that owns the list is
+    /// missing its closing brace: the enum's own braces follow the list and do not enclose it
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5509-003")]
+    [Requirement("SHARED-ATTR-008")]
+    [Requirement("SHARED-ATTR-012")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task FixIsOfferedWhenTheEnumOwningTheListIsMissingItsClosingBrace(string endOfLine)
+    {
+        const string testCode = """
+                                using System;
+
+                                [Flags] internal enum E
+                                {
+                                    A = 1,
+                                """;
+        const string fixedCode = """
+                                 using System;
+
+                                 [Flags]
+                                 internal enum E
+                                 {
+                                     A = 1,
+                                 """;
+
+        await VerifyCodeFixWhileABraceOfTheOwnDeclarationIsMissing(ConvertEndOfLine(testCode, endOfLine), ConvertEndOfLine(fixedCode, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that the code fix is offered and moves the enum onto its own line when the enum that owns the list is
+    /// missing its opening brace
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5509-003")]
+    [Requirement("SHARED-ATTR-008")]
+    [Requirement("SHARED-ATTR-012")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task FixIsOfferedWhenTheEnumOwningTheListIsMissingItsOpeningBrace(string endOfLine)
+    {
+        const string testCode = """
+                                using System;
+
+                                [Flags] internal enum E
+                                    A = 1,
+                                }
+                                """;
+        const string fixedCode = """
+                                 using System;
+
+                                 [Flags]
+                                 internal enum E
+                                     A = 1,
+                                 }
+                                 """;
+
+        await VerifyCodeFixWhileABraceOfTheOwnDeclarationIsMissing(ConvertEndOfLine(testCode, endOfLine), ConvertEndOfLine(fixedCode, endOfLine));
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

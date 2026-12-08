@@ -883,6 +883,92 @@ public class RH5008ReturnStatementsShouldBePrecededByABlankLineAnalyzerTests : B
         await Verify(testCode, test => test.SolutionTransforms.Add(CreateLanguageVersionTransform(LanguageVersion.CSharp10)));
     }
 
+    /// <summary>
+    /// Verifies the SHARED-STMT-006 example for <c>return</c> statements: the fix inserts the blank line behind the pragma
+    /// directive that opens the gap, above the comment below it
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-STMT-006")]
+    public async Task SpecExampleFixInsertsBlankLineBehindPragmaDirectiveThatOpensTheGap(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    int M(int a)
+                                    {
+                                        a++;
+                                #pragma warning disable CS0168
+                                        // result
+                                        {|RH5008:return|} a;
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     int M(int a)
+                                     {
+                                         a++;
+                                 #pragma warning disable CS0168
+
+                                         // result
+                                         return a;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the fix inserts the blank line behind the <c>#endif</c> of a conditional group whose branch the build does
+    /// not compile, above the comment in front of the <c>return</c> statement
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-STMT-006")]
+    public async Task VerifyFixInsertsBlankLineBehindEndIfOfInactiveConditionalGroup(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    int M(int a)
+                                    {
+                                        a++;
+                                #if NEVER
+                                        a--;
+                                #endif
+                                        // result
+                                        {|RH5008:return|} a;
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     int M(int a)
+                                     {
+                                         a++;
+                                 #if NEVER
+                                         a--;
+                                 #endif
+
+                                         // result
+                                         return a;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase
