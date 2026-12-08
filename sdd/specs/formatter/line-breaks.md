@@ -3034,18 +3034,18 @@ A line break that this phase removes behind an attribute list of a parameter, wh
 
 This holds for every parameter list FMT-BREAK-012 lays out — of a method, a constructor, an operator, a local function, a delegate, a parenthesized lambda, and the primary constructor of a class, a struct, or a record — and for the attribute lists of any of its parameters, not only of the first. It holds whatever the target of the lists, and also where lists of one target were merged before this phase (FMT-STRUCT-029): `void P([A]⏎[B] int x, int y)` becomes `void P([A, B] int x, int y)`. An indexer's bracketed parameter list and a type parameter list are joined onto one line by FMT-BREAK-058 and FMT-BREAK-014, which already do not count this line break.
 
-A parenthesized lambda whose parameter list this requirement leaves on one line is an element on one line of every list FMT-BREAK-012 lays out that holds it, at every depth: `M(([A]⏎int a) => a, y)` becomes `M(([A] int a) => a, y)`, and in `M(z => N(([A]⏎int a) => a, 1), y)` both argument lists stay on one line. Where a construct between the list and the lambda lays out its own lines, that construct's requirement decides them, such as FMT-BREAK-022 for a collection expression. An attribute list of the lambda itself, in front of its parameter list, belongs to no parameter, and this requirement does not decide the line break behind it.
+A parenthesized lambda whose parameter list this requirement leaves on one line is an element on one line of every list that holds it, at every depth — every list FMT-BREAK-012 lays out, and an index list FMT-BREAK-014 joins, which judges its elements as this phase leaves them: `M(([A]⏎int a) => a, y)` becomes `M(([A] int a) => a, y)`, in `M(z => N(([A]⏎int a) => a, 1), y)` both argument lists stay on one line, and `this[([A]⏎int x, int z) => x, y]` becomes `this[([A] int x, int z) => x, y]`. Where a construct between the list and the lambda lays out its own lines, that construct's requirement decides them, such as FMT-BREAK-022 for a collection expression. An attribute list of the lambda itself, in front of its parameter list, belongs to no parameter, and this requirement does not decide the line break behind it.
 
 The condition is the line break that remains in the parameter once the join is made, on either side:
 
-- A line break the join removes counts for nothing: `void P([A]⏎int a, int b)`, `void P(int a, [A]⏎int b)`, and `void P(⏎[A]⏎int a, int b)` become one line each.
+- A line break the join removes counts for nothing, and so does a blank line the join removes with it: `void P([A]⏎int a, int b)`, `void P([A]⏎⏎int a, int b)`, `void P(int a, [A]⏎int b)`, and `void P(⏎[A]⏎int a, int b)` become one line each.
 - A comment, a directive, or disabled text in the gap keeps its line break (FMT-BREAK-001), which then counts: in `void P([A] // c⏎int a, int b)` and `void P([A]⏎/* c */ int a, int b)` the parameter spans two lines, and the list gets one parameter per line (FMT-BREAK-013).
-- A line break inside an attribute list, from its `[` through its `]` — in its attribute argument list or between two of its attributes — is not in the gap and counts: `void P([A(1,⏎2)] int a, int b)` and `void P([A,⏎B] int a, int b)` get one parameter per line. Where lists of one target are merged, FMT-STRUCT-029 decides which line breaks inside them the merge keeps: `void P([A,⏎D] [B] int x, int y)` becomes `void P([A, D, B] int x, int y)`.
+- A line break inside an attribute list, from its `[` through its `]`, is not in the gap. One that this phase keeps there — between two attributes, in an attribute argument list that stays multi-line, or behind the `[` or in front of the `]` — counts: `void P([A(1,⏎2)] int a, int b)` and `void P([A,⏎B] int a, int b)` get one parameter per line. One that this phase removes there is decided by the requirement that removes it, not by this one; `void P([A(1⏎)] int a, int b)`, whose line break FMT-BREAK-059 joins, stays on one line (FMT-BREAK-012). Where lists of one target are merged, FMT-STRUCT-029 decides which line breaks inside them the merge keeps: `void P([A,⏎D] [B] int x, int y)` becomes `void P([A, D, B] int x, int y)`.
 - A line break between two parameters is decided by FMT-BREAK-012: `void P([A]⏎int a,⏎int b)` becomes `void P([A] int a,⏎int b)`.
 
-Why: FMT-BREAK-012 asks whether the elements of a list are on one line. A line break behind a parameter's attribute list never separated two parameters; once the phase joins it, the parameter is on one line, and keeping the list wrapped would lay out a one-line list as multi-line because of a line break that no longer exists. The joins of FMT-BREAK-015, FMT-BREAK-047, FMT-BREAK-059, and FMT-BREAK-061 inside a list element already leave their list on one line, and FMT-BREAK-058 and FMT-BREAK-014 already judge an indexer's parameter list and a type parameter list after this join. The maintainer decided that this join is laid out alike, for every parameter list, for every list around such a lambda, and for a line break between two attribute lists of one parameter. A comment or a directive in the gap cannot be crossed (FMT-BREAK-001), and a line break inside an attribute list stays (FMT-BREAK-012 lays out an attribute argument list), so either still leaves the parameter on several lines. RH5523 and RH5524 report a parameter's attribute list off the parameter's line and a second list of one target, and their fixes already give the one-line list; no rule reports the wrapped list (RH5102, RH5109; [P11](../../README.md#the-formatter-may-do-more-than-the-analyzers-p11)).
+Why: FMT-BREAK-012 asks whether the elements of a list are on one line. A line break behind a parameter's attribute list never separated two parameters; once the phase joins it, the parameter is on one line, and keeping the list wrapped would lay out a one-line list as multi-line because of a line break that no longer exists. The joins of FMT-BREAK-015, FMT-BREAK-047, FMT-BREAK-059, and FMT-BREAK-061 inside a list element already leave their list on one line, and FMT-BREAK-058 and FMT-BREAK-014 already judge an indexer's parameter list and a type parameter list after this join. The maintainer decided that this join is laid out alike, for every parameter list, for every list around such a lambda, and for a line break between two attribute lists of one parameter. A comment or a directive in the gap cannot be crossed (FMT-BREAK-001), and a line break this phase keeps inside an attribute list is not joined, so either still leaves the parameter on several lines. RH5523 and RH5524 report a parameter's attribute list off the parameter's line and a second list of one target, and their fixes already give the one-line list; no rule reports the wrapped list (RH5102, RH5109; [P11](../../README.md#the-formatter-may-do-more-than-the-analyzers-p11)).
 
-Example — the parameter lists of a delegate, a record, a constructor, a method, and a local function, with the line break behind the attribute list of their first or a later parameter, and behind the opening parenthesis:
+Example — the parameter lists of a delegate, a record, a constructor, a method, and a local function, with the line break behind the attribute list of their first or a later parameter, behind the opening parenthesis, and with a blank line behind the attribute list:
 
 ```csharp
 using System;
@@ -3077,6 +3077,12 @@ class C
 
     void S(
         [A]
+        int a, int b)
+    {
+    }
+
+    void U([A]
+
         int a, int b)
     {
     }
@@ -3118,6 +3124,10 @@ class C
     {
     }
 
+    void U([A] int a, int b)
+    {
+    }
+
     void M()
     {
         void L([A] int a, int b)
@@ -3127,7 +3137,7 @@ class C
 }
 ```
 
-Example — a lambda's parameter list, and the argument lists around the lambda, at every depth:
+Example — a lambda's parameter list, and the argument lists and the index list around the lambda, at every depth:
 
 ```csharp
 using System;
@@ -3145,6 +3155,8 @@ class C
         return b;
     }
 
+    int this[Func<int, int, int> f, int b] => b;
+
     void O(int y)
     {
         M(([A]
@@ -3153,6 +3165,8 @@ class C
             int a) => a, 1), y);
         Func<int, int, int> g = ([A]
             int a, int b) => a;
+        var v = this[([A]
+            int x, int z) => x, y];
     }
 }
 ```
@@ -3173,12 +3187,15 @@ class C
         return b;
     }
 
+    int this[Func<int, int, int> f, int b] => b;
+
     void O(int y)
     {
         M(([A] int a) => a, y);
         M(z => N(([A] int a) => a, 1), y);
 
         Func<int, int, int> g = ([A] int a, int b) => a;
+        var v = this[([A] int x, int z) => x, y];
     }
 }
 ```

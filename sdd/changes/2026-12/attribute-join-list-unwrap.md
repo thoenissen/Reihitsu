@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2026-12 |
 | Affected requirements | FMT-BREAK-062 (new), FMT-BREAK-012, FMT-BREAK-027, FMT-BREAK-061 (pointer only), FMT-STRUCT-029 |
 
@@ -10,13 +10,13 @@
 
 The line-break phase keeps a parameter's attribute lists on the parameter's line (FMT-BREAK-027): a line break between the `]` of one of a parameter's attribute lists and the token behind it — the parameter's next attribute list, or its first token behind the lists — is removed. FMT-BREAK-012 now judges a parameter list on the lines its parameters have once that line break is removed (FMT-BREAK-062). When no line break is left between two parameters and no parameter spans several lines, the list stays on one line. Before this change, such a list got one parameter per line, although every other join inside a list element (FMT-BREAK-015, FMT-BREAK-047, FMT-BREAK-059, FMT-BREAK-061) already left its list on one line.
 
-This holds for every parameter list FMT-BREAK-012 lays out — of a method, a constructor, an operator, a local function, a delegate, a parenthesized lambda, and the primary constructor of a class, a struct, or a record — for the attribute lists of any parameter, and for a line break between two attribute lists of one parameter, whether the merge of FMT-STRUCT-029 joins them into one list or they name different targets. A parenthesized lambda whose parameter list is then on one line is an element on one line of every list around it, at every depth.
+This holds for every parameter list FMT-BREAK-012 lays out — of a method, a constructor, an operator, a local function, a delegate, a parenthesized lambda, and the primary constructor of a class, a struct, or a record — for the attribute lists of any parameter, for a blank line the join removes with the line break, and for a line break between two attribute lists of one parameter, whether the merge of FMT-STRUCT-029 joins them into one list or they name different targets. A parenthesized lambda whose parameter list is then on one line is an element on one line of every list around it, at every depth — of every list FMT-BREAK-012 lays out, and of an index list FMT-BREAK-014 joins, which judges its elements as the phase leaves them.
 
 FMT-STRUCT-029 keeps its merge, and the line break it keeps in the stretch it rewrites; its statement of what the line-break phase does with that line break, its `Why:`, and its example change, since the line-break phase now joins that line break without wrapping the list. FMT-BREAK-012 names the new join among those that do not count, FMT-BREAK-027 points at FMT-BREAK-062, and FMT-BREAK-061 names it among the other joins.
 
 Unchanged:
 
-- A line break inside an attribute list, from its `[` through its `]` — in its attribute argument list or between two of its attributes — still makes the parameter span several lines, and the list gets one parameter per line. Where lists of one target are merged, the merge already drops such a line break (FMT-STRUCT-029).
+- A line break the phase keeps inside an attribute list, from its `[` through its `]` — between two of its attributes, in an attribute argument list that stays multi-line, or behind the `[` or in front of the `]` — still makes the parameter span several lines, and the list gets one parameter per line. A line break the phase removes there, such as the one in front of the `)` of `[A(1⏎)]` that FMT-BREAK-059 joins, is decided by the requirement that removes it, and its list stays on one line as before. Where lists of one target are merged, the merge already drops a line break inside them (FMT-STRUCT-029).
 - A comment, a directive, or disabled text in the gap keeps the line break (FMT-BREAK-001), which still counts.
 - A line break between two parameters still makes the list one parameter per line.
 - An indexer's parameter list (FMT-BREAK-058) and a type parameter list (FMT-BREAK-014) are joined onto one line already, and the line break behind a parameter's attribute list already did not count for them.
@@ -69,6 +69,12 @@ class C
     {
     }
 
+    void U([A]
+
+        int a, int b)
+    {
+    }
+
     void M()
     {
         void L([A]
@@ -110,6 +116,11 @@ class C
     {
     }
 
+    void U([A] int a,
+           int b)
+    {
+    }
+
     void M()
     {
         void L([A] int a,
@@ -145,6 +156,10 @@ class C
     {
     }
 
+    void U([A] int a, int b)
+    {
+    }
+
     void M()
     {
         void L([A] int a, int b)
@@ -154,7 +169,7 @@ class C
 }
 ```
 
-### Formatter — a lambda's parameter list and the lists around it
+### Formatter — a lambda's parameter list and the lists around it, an index list included
 
 Input:
 
@@ -174,6 +189,8 @@ class C
         return b;
     }
 
+    int this[Func<int, int, int> f, int b] => b;
+
     void O(int y)
     {
         M(([A]
@@ -182,6 +199,8 @@ class C
             int a) => a, 1), y);
         Func<int, int, int> g = ([A]
             int a, int b) => a;
+        var v = this[([A]
+            int x, int z) => x, y];
     }
 }
 ```
@@ -197,6 +216,8 @@ Before:
 
         Func<int, int, int> g = ([A] int a,
                                  int b) => a;
+        var v = this[([A] int x,
+                      int z) => x, y];
 ```
 
 After:
@@ -206,6 +227,7 @@ After:
         M(z => N(([A] int a) => a, 1), y);
 
         Func<int, int, int> g = ([A] int a, int b) => a;
+        var v = this[([A] int x, int z) => x, y];
 ```
 
 ### Formatter — a line break between two attribute lists of one parameter
@@ -319,7 +341,15 @@ class C
 }
 ```
 
-The test `AttributeListStructuralFinalOutputTests.LineBreakBetweenMergedListsWrapsALambdaParameterList` asserts the *before* of `N` and changes its expected value.
+### Existing tests whose expected value changes
+
+Five existing tests assert a *before* of this change and change their expected value; their names state the old outcome:
+
+- `AttributeListStructuralFinalOutputTests.LineBreakBetweenMergedListsStillWrapsTheParameterList` — FMT-STRUCT-029's former second example: `P`, `Q`, and `S` become one line each.
+- `AttributeListStructuralFinalOutputTests.LineBreakBetweenMergedListsWrapsARecordParameterList` — `record R2([A]⏎[property: B] [C] int X, int Y)`, lists of different targets and a merge.
+- `AttributeListStructuralFinalOutputTests.LineBreakBetweenMergedListsWrapsALocalFunctionParameterList` — the local-function form of the merged case.
+- `AttributeListStructuralFinalOutputTests.LineBreakBetweenMergedListsWrapsALambdaParameterList` — the *before* of `N` above.
+- `ListElementAttributeLayoutSinglePassTests.ParameterListSplitBySplitAttributeListsStaysSplit` — `void M([A]⏎[B] int x, int y)`.
 
 ### Code fixes that format a node holding such a list
 
@@ -406,6 +436,14 @@ The maintainer answered 1A: a parameter list whose only line break stands behind
 ### The same holds between two attribute lists of one parameter
 
 The maintainer answered 2A: a line break between two attribute lists of one parameter, merged or of different targets, does not wrap the list either, and the pinned test of the merged lambda case changes its expected value.
+
+### A blank line behind the list and an index list around the lambda follow the same answer
+
+A blank line between a parameter's attribute list and the token behind it is removed by the same join, so the list returns to one line, as for a single line break. An index list holding such a lambda is joined by FMT-BREAK-014 on the elements as the phase leaves them, so once the lambda's parameter list is on one line, the index list is on one line too. Both follow answer 1A's reason, that nothing is left to wrap the list once the join is made, and each gives exactly one output.
+
+### A line break the phase removes inside an attribute list is not this change's
+
+FMT-BREAK-062 counts only the line breaks the phase keeps inside an attribute list. A line break the phase removes there, such as the one in front of the `)` of `[A(1⏎)]`, is decided by the requirement that removes it; today the list stays on one line, and this change keeps that output.
 
 ### FMT-STRUCT-029 keeps the line break it keeps
 
