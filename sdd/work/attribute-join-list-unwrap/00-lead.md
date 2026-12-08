@@ -39,4 +39,5 @@ Ran the issue's input through `scripts/format.sh` on `main` (f487f27) in `/tmp/i
 - Answer received: 1A, 2A.
 - Spec author wrote change doc + spec (02-spec-author.md, 670176a); lane check confirmed behavior-change.
 - Skeptic: proceed, three spec corrections (03-skeptic.md, 6e7c75d).
-- Next: fresh spec author amends; then accept change doc (Status Accepted in same pass); no open output questions → test implementer.
+- Spec author amended, change doc Accepted (04-spec-author.md, b732cb0); lane check confirmed. No open output questions.
+- Next: test implementer.
