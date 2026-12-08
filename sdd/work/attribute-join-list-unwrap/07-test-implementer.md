@@ -57,3 +57,8 @@ On b072a84: formatter filter 4 failed (the four **fail** rows) and 38 passed. Ar
 
 ## Follow-up candidates
 - If the lead drops the blank-line test or the indexer/type-parameter test from the run, each becomes a follow-up. Both outputs exist on `main`: the blank line in front of a merged list's `]` wraps the list against FMT-STRUCT-029, and whitespace in front of `]` on an indexer parameter or type parameter needs two passes (FMT-PIPE-004).
+
+## Amendment (lead decisions 14 and 15)
+- Removed `BlankLineInFrontOfTheClosingBracketOfTheFirstMergedListLeavesTheParameterListOnOneLine` from the run (decision 14). Its input class is rare, and its output is stable and the same as on `main`. It is dropped, not filed as a follow-up, so the blank-line follow-up candidate above no longer applies.
+- Kept `LineBreakInFrontOfTheClosingBracketOfTheFirstMergedListOfAnIndexerParameterOrTypeParameterIsJoined` as it is (decision 15).
+- Formatter filter `AttributeListStructuralFinalOutputTests` now: 3 failed (the first-merged-list test, the every-kind test, and the indexer/type-parameter test) and 38 passed.

@@ -1233,35 +1233,6 @@ public class AttributeListStructuralFinalOutputTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a blank line in front of the <c>]</c> of the first merged list of a parameter is moved behind the merged
-    /// list with the line break in front of that <c>]</c>, and is joined there, so the parameter list stays on one line
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-STRUCT-029")]
-    [Requirement("FMT-BREAK-062")]
-    public void BlankLineInFrontOfTheClosingBracketOfTheFirstMergedListLeavesTheParameterListOnOneLine()
-    {
-        const string input = """
-                             class C
-                             {
-                                 void U([A
-
-                                        ] [B] int x, int y) { }
-                             }
-                             """;
-        const string expected = """
-                                class C
-                                {
-                                    void U([A, B] int x, int y)
-                                    {
-                                    }
-                                }
-                                """;
-
-        AssertRuleResult(input, expected);
-    }
-
-    /// <summary>
     /// Verifies that a line break in front of the <c>]</c> of the first merged list of a parameter that is written at the start
     /// of its line, or in front of the <c>]</c> of a removed list, leaves the parameter list on one line
     /// </summary>
