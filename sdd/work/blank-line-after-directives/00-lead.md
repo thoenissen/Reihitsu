@@ -27,8 +27,10 @@ Ran on `main` (f487f27) with `scripts/apply-fix.sh RH5002` over the issue's exam
 ## Follow-up candidates
 
 - RH5011 with a trailing comment on the `break` line and a directive directly below it: the fix puts the blank line directly in front of `#if X`; the formatter changes nothing (FMT-BLANK-006). Carries an open output question (A: not reported; B: blank line behind `#endif`). Source: `01-spec-author.md`.
+- Only if case 4 is answered B: RH5030 on `}` / `// first` / `#pragma …` / `// second` / `if` keeps the blank line behind the directive while the formatter and RH5002 put it above `// first`. Source: `02-skeptic.md`.
 
 ## State
 
-- Last step: spec author 01 (change doc Draft, SHARED-STMT-006, five visible output changes), 1b7722f.
-- Next: skeptic (02); then output-question batch with the change doc's five visible output changes before the test implementer.
+- Last step: skeptic 02 (846742c): verdict output question on case 4 (A draft vs B unchanged, B recommended); cases 1-3, 5 fine. Draft claims to correct whatever the answer: SHARED-STMT-006 Why (fix = formatter) and the change doc's rejection reasoning (FMT-BLANK-016 in both shapes) are false for case 4.
+- Waiting: output-question batch 1 (cases 1, 2, 3, 5 and case 4 boundary) posted to the maintainer.
+- Next: route answers + skeptic corrections to spec author (fresh, it was large), accept change doc, then test implementer.
