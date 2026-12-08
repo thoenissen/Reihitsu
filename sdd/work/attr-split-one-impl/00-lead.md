@@ -17,7 +17,7 @@ The reported two-pass defect does not show on the surface checked. Per `lead.md`
 
 ## Maintainer answers
 
-(none yet)
+- Escalation 4 (two-pass evidence not reproduced; options A request evidence, B accept and close, C continue with the structural goal): **C** — continue: the code fix's split is to reuse the formatter's split with its separators passed in, output unchanged (SHARED-ATTR-017 for the code fix, formatter output unchanged). PR goes back to `Closes #1555` and notes that the two-pass evidence did not reproduce.
 
 ## Decisions taken
 
@@ -33,4 +33,6 @@ The reported two-pass defect does not show on the surface checked. Per `lead.md`
 
 - Done: test implementer reproduction pass → `01-test-implementer.md`, verdict **not reproduced** (commit `1269dfd`; five characterization tests in the RH5514 analyzer and formatter test classes, all green).
 - Per *Not reproduced*: PR link changed to `Refs #1555`; escalation 4 asked (request evidence / accept and close / continue with the structural goal anyway).
-- Next: wait for the maintainer's answer. If the answer is to continue: restore `Closes #1555`, run skeptic → test implementer (matrix) → implementer → cleaner → spec checker → auditor → validator. Otherwise: spec checker and validator on the characterization tests, then publish.
+- Maintainer answered C. `Closes #1555` restored.
+- Spec author skipped: bug-fix lane, no clarification needed so far (no visible output changes; SHARED-ATTR-017 and FMT-STRUCT-028 stay as they are).
+- Next: skeptic → `02-skeptic.md`.
