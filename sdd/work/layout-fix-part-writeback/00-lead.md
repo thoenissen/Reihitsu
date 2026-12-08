@@ -23,6 +23,7 @@ Ran `scripts/apply-fix.sh` on RH5101 and RH5403 fixtures (LF and CRLF). The goal
   - Q1 **M** — a multi-line part whose shifted later lines would start left of the indentation of the line the construct starts on is laid out as on `main` (its code formatted); every other part keeps its code as 1A. Covers RH5102 trailing lambda `d.GetOrAdd(key, k =>⏎{…});`, RH5404-005 member on the brace line, RH5303 element on the brace line.
   - Q2 **B** — a line break inside a part that formatting would join is joined, as on `main` (RH5101, RH5102, RH5303, RH5305, RH5308; complete list): `var r = a ? s⏎.Length : 2;` → `var r = a ? s.Length : 2;`, `M(x⏎+= 1, y, y);` → `M(x += 1, y, y);`, `F(⏎out⏎var v, 1);` → `F(out var v, 1);`, RH5303/RH5305 element `s⏎.Length` → `s.Length`.
   - Q3 **A** (escalation 9 re-confirmed) — build the step as a layout-only mode of the formatter's node-level entry point: the phases lay out the construct's delimiters around the parts as kept, then each part's code is written back; likely a new type > ~100 lines in `Reihitsu.Formatter`.
+- Batch 3 (answer: "as recommended"): 04 Q2 **A** — a line break inside a part that formatting would join is joined in RH5304, RH5403, RH5404, RH5417 too, rest of the part kept (`int _x⏎= 1+2;` → `int _x = 1+2;`, `s⏎.Length` → `s.Length`, `a = s⏎.Length+1;` → `a = s.Length+1;`). With batch-2 Q2 B this covers all nine rules that reach the case; RH5306/RH5307 never report it.
 - Batch 1, Q2 (escalation 9, the shared write-back step in the code-fix layer, likely a new type > ~100 lines): **A** — build it.
 
 ## Decisions taken
@@ -57,5 +58,5 @@ Ran `scripts/apply-fix.sh` on RH5101 and RH5403 fixtures (LF and CRLF). The goal
 - Batch 2 asked: Q1 (trailing multi-line part left of its statement: A vs M), Q2 (line break inside a part that formatting would join: RH5101/5102/5303/5305/5308, keep vs join), Q3 (escalation 9 re-confirm: formatter layout-only mode).
 - 04-spec-author: verdict `spec written` (972a62fc), change doc still Draft. New FMT-PIPE-035 (layout-only mode); SHARED-FIX-013 rewritten.
 - Batch 3 asked: 04 Q2 — Q2 B's list was declared complete but RH5304, RH5403, RH5404, RH5417 reach the join case too (A join / B keep). Not decided as a pattern because the maintainer was told the list was complete.
-- Next: on the answer, continue/fresh spec author for status Accepted + Open-in-this-run replacement; then test implementer.
+- Batch 3 answered. Next: fresh spec author (05, status-only: Accepted, Open-in-this-run → answers) + Open-in-this-run replacement; then test implementer.
 - (older) Batch 2 answered. Next: fresh spec author (04) with worklist = answers + decisions 4–8 + skeptic's change-doc gaps; then test implementer.
