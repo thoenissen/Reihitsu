@@ -47,3 +47,4 @@ None yet.
 - Repair 2: implementer fd8f1c3; cleaner 72d4758 clean (tooling 309/309, reported in its hand-back; its handover omits the line).
 - Audit 3 (repair 2) of 7cdb40b: pass (15-auditor.md, 82a66dc). Audited SHA: 7cdb40b. Hint on an early line wrap in the `AnalyzeAsync` summary not taken (cosmetic, no rule broken).
 - Next: validator, issue manager, note, publish.
+- Issue manager: follow-up filed as #2164 (17-issue-manager.md, 32bf90e).
