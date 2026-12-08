@@ -23,6 +23,7 @@ The reported two-pass defect does not show on the surface checked. Per `lead.md`
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Not reproduced | Run spec checker and validator before or after asking escalation 4? | Ask first; run them once the answer decides which roles follow | If the maintainer chooses to continue, the remaining roles run anyway and a spec-checker/validator pass now would be repeated | Ordering of internal roles only | — |
 
 ## Follow-up candidates
 
@@ -30,4 +31,6 @@ The reported two-pass defect does not show on the surface checked. Per `lead.md`
 
 ## Worklist / next step
 
-- Next: test implementer, reproduction-only pass → `01-test-implementer.md`.
+- Done: test implementer reproduction pass → `01-test-implementer.md`, verdict **not reproduced** (commit `1269dfd`; five characterization tests in the RH5514 analyzer and formatter test classes, all green).
+- Per *Not reproduced*: PR link changed to `Refs #1555`; escalation 4 asked (request evidence / accept and close / continue with the structural goal anyway).
+- Next: wait for the maintainer's answer. If the answer is to continue: restore `Closes #1555`, run skeptic → test implementer (matrix) → implementer → cleaner → spec checker → auditor → validator. Otherwise: spec checker and validator on the characterization tests, then publish.
