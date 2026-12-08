@@ -82,6 +82,6 @@ Ran `scripts/apply-fix.sh` on RH5101 and RH5403 fixtures (LF and CRLF). The goal
 - 11-spec-author: decision 19 done (23a4d50c). 12-implementer: decision 18 done, tests pass (863e2728); anchor recorded in `TokenLayout.Anchor` by all 17 contributors, no new type. Architecture: `UsesListsExactlyTheReferencedRequirements` fails — pipeline.md references RH5303-005 without `Uses` (from 23a4d50c) → spec author 11 continued (small correction).
 - Spec author 11 fixed the Uses row (0c810e4f); architecture Debug 282/282.
 - 13-cleaner: clean (dfbeab6d); Release build 0 warnings.
-- Next: spec checker (14).
+- 14-spec-checker: findings 1 (ff04e5ce) — stale FMT-INDENT-034 last paragraph (`indentation.md` ~3551: RH5308 `x + 3) > 0` col 12 → 8). Repair round 1 (same requirement): spec author (15), then spec checker (16).
 - (done) test implementer (10): decisions 15–17, tests for 09's examples, and a test for a later line written left of its anchor (`"b"` one column left of `"a"`, FMT-PIPE-035 gives 26). Then spec author (11) for decision 19. Then implementer (12) for decision 18 and any failing tests. + Open-in-this-run replacement; then test implementer.
 - (older) Batch 2 answered. Next: fresh spec author (04) with worklist = answers + decisions 4–8 + skeptic's change-doc gaps; then test implementer.
