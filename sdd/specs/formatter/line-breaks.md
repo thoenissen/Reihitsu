@@ -1099,7 +1099,7 @@ class C
 
 An argument list, a parameter list — the bracketed parameter list of an indexer included (FMT-BREAK-011) where FMT-BREAK-058 does not join it onto one line — and an attribute argument list MUST either have all its elements on one line or put every element on its own line. Which of the two a list gets is decided by its elements alone, with lines counted as SHARED-BLANK-008 counts them:
 
-- A list is **multi-line** when two of its elements start on different lines — a line break in front of a comma separates the elements on either side of it — or when an element spans several lines (FMT-BREAK-013). Whether an element spans several lines is judged once the wraps inside it that FMT-BREAK-015 joins, the line breaks around an assignment operator inside it that FMT-BREAK-016 joins (FMT-BREAK-047), the line breaks of a member access inside it that FMT-BREAK-020 and the chain layout join (FMT-BREAK-061), and the line breaks in front of the closing parenthesis of an argument list or an attribute argument list inside it that FMT-BREAK-059 joins are joined. A multi-line list MUST become one element per line, with the first element on the line of the opening parenthesis or bracket, unless a comment, a directive, or disabled text holds it off that line (third bullet).
+- A list is **multi-line** when two of its elements start on different lines — a line break in front of a comma separates the elements on either side of it — or when an element spans several lines (FMT-BREAK-013). Whether an element spans several lines is judged once the wraps inside it that FMT-BREAK-015 joins, the line breaks around an assignment operator inside it that FMT-BREAK-016 joins (FMT-BREAK-047), the line breaks of a member access inside it that FMT-BREAK-020 and the chain layout join (FMT-BREAK-061), the line breaks behind a parameter's attribute lists that FMT-BREAK-027 joins (FMT-BREAK-062), and the line breaks in front of the closing parenthesis of an argument list or an attribute argument list inside it that FMT-BREAK-059 joins are joined. A multi-line list MUST become one element per line, with the first element on the line of the opening parenthesis or bracket, unless a comment, a directive, or disabled text holds it off that line (third bullet).
 - A list whose elements all start on one line, none of them spanning lines, is **single-line**, also when a line break stands behind its opening parenthesis or bracket. Its elements MUST stay on that line, and its first element MUST join the line of the opening parenthesis or bracket. The closing parenthesis of an argument list and of an attribute argument list is FMT-BREAK-059's; the closing parenthesis or bracket of a parameter list is FMT-BREAK-011's.
 - A first element that a comment, a preprocessor directive, or disabled text keeps off the line of the opening parenthesis or bracket — one of them stands between the opening delimiter and the element's first token, and a line break separates the two — cannot join that line (FMT-BREAK-001). It MUST stay at the start of its own line, and the list is then **multi-line**, also when all its elements start on that one line: every element MUST start its own line, and the first element stays where it is. Whether a line break separates them is decided as SHARED-BLANK-008 counts line breaks: in `Foo( /* a⏎ b */ 1, 2)` the line break is inside the text of the comment, the first element is on the opening line, and the list stays single-line; in `Foo( // c⏎1, 2)` and `Foo(⏎/* c */⏎1, 2)` the first element is held, and the list becomes one element per line. A line break behind the opening delimiter with no comment, directive, or disabled text in the gap (`Foo(⏎1, 2)`) holds nothing, and the list is joined.
 
@@ -2775,7 +2775,7 @@ The condition is the line break that remains once the join is made, on either si
   - The chain layout writes a line break in front of a later link of a wrapped chain (SHARED-CHAIN-005). A line break this phase writes counts as one the author wrote, as it does for FMT-BREAK-022: in `M(e⏎.G().H(), y)` the line break in front of `.G()` is joined, the chain stays wrapped, and `.H()` starts its own line, so the element spans two lines and the list is one argument per line.
   - A comment, a directive, or disabled text in front of the first link keeps that link on its line (SHARED-CHAIN-004).
 
-This requirement decides only the line breaks of a member access named above. The other joins inside a list element are decided by their own requirements, such as FMT-BREAK-015, FMT-BREAK-039, FMT-BREAK-047, and FMT-BREAK-059.
+This requirement decides only the line breaks of a member access named above. The other joins inside a list element are decided by their own requirements, such as FMT-BREAK-015, FMT-BREAK-039, FMT-BREAK-047, FMT-BREAK-059, and FMT-BREAK-062.
 
 Why: FMT-BREAK-012 asks whether the elements of a list are on one line. A line break that only split a member access inside one element never separated two elements. Once the phase joins it, the element is on one line, and keeping the list wrapped would lay out a one-line list as multi-line because of a line break that no longer exists. The joins of FMT-BREAK-015, FMT-BREAK-039, FMT-BREAK-047, and FMT-BREAK-059 inside a list element already leave their list on one line, and a conditional expression is likewise judged once the member access is joined. The maintainer decided that the member access is laid out alike, and that this holds for parameter lists and attribute argument lists as it does for argument lists, since FMT-BREAK-012 lays out all three by one rule. No analyzer rule reports either layout ([P11](../../README.md#the-formatter-may-do-more-than-the-analyzers-p11)).
 
@@ -3024,6 +3024,337 @@ class C
               y
           ],
           y);
+    }
+}
+```
+
+### FMT-BREAK-062 — A parameter's attribute lists joined onto its line do not wrap its list
+
+A line break that this phase removes behind an attribute list of a parameter, where FMT-BREAK-027 keeps the parameter's attribute lists on the parameter's line, MUST NOT make the parameter list multi-line (FMT-BREAK-012), and MUST NOT make the parameter span several lines (FMT-BREAK-013). These line breaks stand in the gap between the `]` of one of the parameter's attribute lists and the token behind it: the `[` of the parameter's next attribute list, or the parameter's first token behind its attribute lists — a modifier such as `ref` or `this`, or its type. The list is laid out on the lines its parameters have once those line breaks are removed. When no line break is left between two parameters and no parameter spans several lines, the list is single-line, and its parameters MUST stay on one line.
+
+This holds for every parameter list FMT-BREAK-012 lays out — of a method, a constructor, an operator, a local function, a delegate, a parenthesized lambda, and the primary constructor of a class, a struct, or a record — and for the attribute lists of any of its parameters, not only of the first. It holds whatever the target of the lists, and also where lists of one target were merged before this phase (FMT-STRUCT-029): `void P([A]⏎[B] int x, int y)` becomes `void P([A, B] int x, int y)`. An indexer's bracketed parameter list and a type parameter list are joined onto one line by FMT-BREAK-058 and FMT-BREAK-014, which already do not count this line break.
+
+A parenthesized lambda whose parameter list this requirement leaves on one line is an element on one line of every list FMT-BREAK-012 lays out that holds it, at every depth: `M(([A]⏎int a) => a, y)` becomes `M(([A] int a) => a, y)`, and in `M(z => N(([A]⏎int a) => a, 1), y)` both argument lists stay on one line. Where a construct between the list and the lambda lays out its own lines, that construct's requirement decides them, such as FMT-BREAK-022 for a collection expression. An attribute list of the lambda itself, in front of its parameter list, belongs to no parameter, and this requirement does not decide the line break behind it.
+
+The condition is the line break that remains in the parameter once the join is made, on either side:
+
+- A line break the join removes counts for nothing: `void P([A]⏎int a, int b)`, `void P(int a, [A]⏎int b)`, and `void P(⏎[A]⏎int a, int b)` become one line each.
+- A comment, a directive, or disabled text in the gap keeps its line break (FMT-BREAK-001), which then counts: in `void P([A] // c⏎int a, int b)` and `void P([A]⏎/* c */ int a, int b)` the parameter spans two lines, and the list gets one parameter per line (FMT-BREAK-013).
+- A line break inside an attribute list, from its `[` through its `]` — in its attribute argument list or between two of its attributes — is not in the gap and counts: `void P([A(1,⏎2)] int a, int b)` and `void P([A,⏎B] int a, int b)` get one parameter per line. Where lists of one target are merged, FMT-STRUCT-029 decides which line breaks inside them the merge keeps: `void P([A,⏎D] [B] int x, int y)` becomes `void P([A, D, B] int x, int y)`.
+- A line break between two parameters is decided by FMT-BREAK-012: `void P([A]⏎int a,⏎int b)` becomes `void P([A] int a,⏎int b)`.
+
+Why: FMT-BREAK-012 asks whether the elements of a list are on one line. A line break behind a parameter's attribute list never separated two parameters; once the phase joins it, the parameter is on one line, and keeping the list wrapped would lay out a one-line list as multi-line because of a line break that no longer exists. The joins of FMT-BREAK-015, FMT-BREAK-047, FMT-BREAK-059, and FMT-BREAK-061 inside a list element already leave their list on one line, and FMT-BREAK-058 and FMT-BREAK-014 already judge an indexer's parameter list and a type parameter list after this join. The maintainer decided that this join is laid out alike, for every parameter list, for every list around such a lambda, and for a line break between two attribute lists of one parameter. A comment or a directive in the gap cannot be crossed (FMT-BREAK-001), and a line break inside an attribute list stays (FMT-BREAK-012 lays out an attribute argument list), so either still leaves the parameter on several lines. RH5523 and RH5524 report a parameter's attribute list off the parameter's line and a second list of one target, and their fixes already give the one-line list; no rule reports the wrapped list (RH5102, RH5109; [P11](../../README.md#the-formatter-may-do-more-than-the-analyzers-p11)).
+
+Example — the parameter lists of a delegate, a record, a constructor, a method, and a local function, with the line break behind the attribute list of their first or a later parameter, and behind the opening parenthesis:
+
+```csharp
+using System;
+
+class A : Attribute;
+
+delegate void Del([A]
+    int a, int b);
+
+record R([property: A]
+    int Id, int Other);
+
+class C
+{
+    public C([A]
+        int a, int b)
+    {
+    }
+
+    void P([A]
+        ref int a, int b)
+    {
+    }
+
+    void Q(int a, [A]
+        int b)
+    {
+    }
+
+    void S(
+        [A]
+        int a, int b)
+    {
+    }
+
+    void M()
+    {
+        void L([A]
+            int a, int b)
+        {
+        }
+    }
+}
+```
+
+```csharp
+using System;
+
+class A : Attribute;
+
+delegate void Del([A] int a, int b);
+
+record R([property: A] int Id, int Other);
+
+class C
+{
+    public C([A] int a, int b)
+    {
+    }
+
+    void P([A] ref int a, int b)
+    {
+    }
+
+    void Q(int a, [A] int b)
+    {
+    }
+
+    void S([A] int a, int b)
+    {
+    }
+
+    void M()
+    {
+        void L([A] int a, int b)
+        {
+        }
+    }
+}
+```
+
+Example — a lambda's parameter list, and the argument lists around the lambda, at every depth:
+
+```csharp
+using System;
+
+class A : Attribute;
+
+class C
+{
+    void M(Func<int, int> f, int b)
+    {
+    }
+
+    int N(Func<int, int> f, int b)
+    {
+        return b;
+    }
+
+    void O(int y)
+    {
+        M(([A]
+            int a) => a, y);
+        M(z => N(([A]
+            int a) => a, 1), y);
+        Func<int, int, int> g = ([A]
+            int a, int b) => a;
+    }
+}
+```
+
+```csharp
+using System;
+
+class A : Attribute;
+
+class C
+{
+    void M(Func<int, int> f, int b)
+    {
+    }
+
+    int N(Func<int, int> f, int b)
+    {
+        return b;
+    }
+
+    void O(int y)
+    {
+        M(([A] int a) => a, y);
+        M(z => N(([A] int a) => a, 1), y);
+
+        Func<int, int, int> g = ([A] int a, int b) => a;
+    }
+}
+```
+
+Example — a line break between two attribute lists of one parameter, of one target that FMT-STRUCT-029 merges or of different targets, and a line break inside a list that the merge drops:
+
+```csharp
+using System;
+
+class A : Attribute;
+
+class B : Attribute;
+
+class D : Attribute;
+
+record R([property: A]
+    [B] int Id, int Other);
+
+class C
+{
+    void P([A]
+        [B] int x, int y)
+    {
+    }
+
+    void Q([A] [B]
+        int x, int y)
+    {
+    }
+
+    void S([A,
+        D] [B] int x, int y)
+    {
+    }
+
+    void M(Func<int, int, int> f, int b)
+    {
+    }
+
+    void N(int y)
+    {
+        M(([A]
+            [B] int x, int z) => x, y);
+    }
+}
+```
+
+```csharp
+using System;
+
+class A : Attribute;
+
+class B : Attribute;
+
+class D : Attribute;
+
+record R([property: A] [B] int Id, int Other);
+
+class C
+{
+    void P([A, B] int x, int y)
+    {
+    }
+
+    void Q([A, B] int x, int y)
+    {
+    }
+
+    void S([A, D, B] int x, int y)
+    {
+    }
+
+    void M(Func<int, int, int> f, int b)
+    {
+    }
+
+    void N(int y)
+    {
+        M(([A, B] int x, int z) => x, y);
+    }
+}
+```
+
+Example — the other side of the condition: a line break inside an attribute list, a comment in the gap, and a line break between two parameters keep one parameter per line:
+
+```csharp
+using System;
+
+class A : Attribute
+{
+    public A()
+    {
+    }
+
+    public A(int a, int b)
+    {
+    }
+}
+
+class B : Attribute;
+
+class C
+{
+    void P([A(1,
+        2)] int a, int b)
+    {
+    }
+
+    void Q([A,
+        B] int a, int b)
+    {
+    }
+
+    void R([A]
+        int a,
+        int b)
+    {
+    }
+
+    void S([A] // c
+        int a, int b)
+    {
+    }
+
+    void T([A]
+        /* c */ int a, int b)
+    {
+    }
+}
+```
+
+```csharp
+using System;
+
+class A : Attribute
+{
+    public A()
+    {
+    }
+
+    public A(int a, int b)
+    {
+    }
+}
+
+class B : Attribute;
+
+class C
+{
+    void P([A(1,
+              2)] int a,
+           int b)
+    {
+    }
+
+    void Q([A,
+            B] int a,
+           int b)
+    {
+    }
+
+    void R([A] int a,
+           int b)
+    {
+    }
+
+    void S([A] // c
+           int a,
+           int b)
+    {
+    }
+
+    void T([A]
+           /* c */ int a,
+           int b)
+    {
     }
 }
 ```
@@ -4672,7 +5003,7 @@ class C
 
 ### FMT-BREAK-027 — Attribute lists of declarations start their own line
 
-Each attribute list of a type, member, accessor, or other declaration MUST start its own line, and the declaration MUST start its own line behind its last list. Attribute lists of parameters and type parameters MUST stay on the parameter's line. The attribute lists of an accessor whose accessor list stays on the declaration's line (FMT-BREAK-024) MUST stay on that line. How many attributes a list holds is decided before this phase (FMT-STRUCT-028, FMT-STRUCT-029), and for the lists of an accessor by FMT-BREAK-032. This requirement leaves the placement of a list with a comment or directive between its brackets unspecified, and the placement of a `param:` or `typevar:` list on an owner other than a parameter or type parameter.
+Each attribute list of a type, member, accessor, or other declaration MUST start its own line, and the declaration MUST start its own line behind its last list. Attribute lists of parameters and type parameters MUST stay on the parameter's line; a line break this removes does not wrap a parameter list (FMT-BREAK-062). The attribute lists of an accessor whose accessor list stays on the declaration's line (FMT-BREAK-024) MUST stay on that line. How many attributes a list holds is decided before this phase (FMT-STRUCT-028, FMT-STRUCT-029), and for the lists of an accessor by FMT-BREAK-032. This requirement leaves the placement of a list with a comment or directive between its brackets unspecified, and the placement of a `param:` or `typevar:` list on an owner other than a parameter or type parameter.
 
 Why: A list on its own line keeps each attribute visible and diffable on declarations, while parameter attributes stay inline so that a parameter list keeps one parameter per line. The RH55xx attribute placement rules report the same shapes.
 
