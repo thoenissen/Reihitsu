@@ -22,14 +22,21 @@ Ran the issue's input through `scripts/format.sh` on `main` (f487f27) in `/tmp/i
 | 3 | spec author | FMT-STRUCT-029: keep "MUST keep one line break in the stretch" or relax to MAY | Keep MUST | Smallest spec change; deleting the code is a cleanup outside the issue's purpose | No output depends on it any more (02-spec-author.md) | 670176a |
 | 4 | spec author | Line break behind a lambda's own attribute list | Left outside the run | Not a parameter's attribute list; unchanged in every option (01-spec-author.md) | Unchanged output | 670176a |
 | 5 | spec author | Collection expression between a list and the lambda | Judged on written lines (FMT-BREAK-022), as FMT-BREAK-061 | Follows precedent | Unchanged output | 670176a |
+| 6 | skeptic | Indexer argument list around a lambda (`this[([A]⏎int x, int z) => x, y]`) becomes one line — ask? | Decided by answered pattern 1A; route to spec author to add to FMT-BREAK-062 and the change doc | 1A's reason: the lambda's list returns to one line, so nothing wraps the list around it; FMT-BREAK-014 unchanged | Covered by answer 1A | (spec amendment) |
+| 7 | skeptic | Blank line behind a parameter's `]` | Follows 1A (it is a joined line break): one line | Same reason as 1A | Covered by answer 1A | (spec amendment) |
+| 8 | skeptic | FMT-BREAK-062 third bullet too broad (line breaks the phase removes inside attribute arguments) | Narrow to line breaks the phase keeps; today's one-line output stays | Unchanged output; avoids asserting an undecided wrap | Output unchanged from `main` | (spec amendment) |
+| 9 | skeptic | Five existing tests change expected values, not one | Record all five in the change doc; decided by 1A/2A | 03-skeptic.md | Covered by answers 1A, 2A | (spec amendment) |
+| 10 | skeptic | Design: three judgments of "element spans lines" | Narrow fix here adding no fourth judgment (reuse the existing later-joins judgment where it fits); unification stays in #2149/#2146 | Already filed; maintainer ordered this run first | Internal | — |
 
 ## Follow-up candidates
 
-(none yet)
+- Extend thoenissen/Reihitsu#2149: its body names `IsMultiLineAfterLaterIndexerParameterJoins` (now `IsMultiLineAfterLaterJoins`) and describes `HasElementSplitSignal` as this run changes it (03-skeptic.md).
+- Extend thoenissen/Reihitsu#2146: FMT-BREAK-012's list of joins that do not count omits the one behind the opening parenthesis of a nested single-line list (03-skeptic.md).
 
 ## State
 
 - Last step: spec author handed over `shape question` (01-spec-author.md, c49f49a); asked questions 1 and 2 as the run's first batch.
 - Answer received: 1A, 2A.
 - Spec author wrote change doc + spec (02-spec-author.md, 670176a); lane check confirmed behavior-change.
-- Next: skeptic.
+- Skeptic: proceed, three spec corrections (03-skeptic.md, 6e7c75d).
+- Next: fresh spec author amends; then accept change doc (Status Accepted in same pass); no open output questions → test implementer.
