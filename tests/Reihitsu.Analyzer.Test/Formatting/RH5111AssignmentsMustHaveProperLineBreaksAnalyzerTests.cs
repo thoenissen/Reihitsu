@@ -2830,6 +2830,54 @@ public class RH5111AssignmentsMustHaveProperLineBreaksAnalyzerTests : BatchCodeF
     }
 
     /// <summary>
+    /// Verifies the change document's example: the fix, which formats the declaration, leaves the value's lambda parameter list
+    /// on one line when its only line break stood behind a parameter's attribute list
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("FMT-BREAK-062")]
+    public async Task VerifyFixLeavesALambdaParameterListOnOneLineWhenItsLineBreakStoodBehindAnAttributeList(string endOfLine)
+    {
+        const string testCode = """
+                                using System;
+
+                                class A : Attribute
+                                {
+                                }
+
+                                class C
+                                {
+                                    void N()
+                                    {
+                                        Func<int, int, int> {|RH5111:g =
+                                            ([A]
+                                            int a, int b) => a|};
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 using System;
+
+                                 class A : Attribute
+                                 {
+                                 }
+
+                                 class C
+                                 {
+                                     void N()
+                                     {
+                                         Func<int, int, int> g = ([A] int a, int b) => a;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
     /// Verifies the one diagnostic marked in the source and the fix result under LF and under CRLF
     /// </summary>
     /// <param name="testData">The source with LF line endings</param>

@@ -17,7 +17,8 @@ namespace Reihitsu.Formatter.Test.Regression.FullPipeline;
 /// for a given input, and the time is the cheapest of several alternating samples of about equal length, measured both as
 /// processor time and as wall-clock time, so a loaded machine slows both sizes alike and does not move the ratio far. A cost in
 /// proportion to the length gives a ratio of about eight, a cost with the square of the length about sixty-four, and the bound
-/// lies between them
+/// lies between them. Where the cost of an input already grows faster than its length, a test compares it instead with a control
+/// input of the same size whose output has the same lines, so the cost of one judgment is held to the cost of another
 /// </summary>
 [TestClass]
 [DoNotParallelize]
@@ -56,6 +57,17 @@ public class LongExpressionCostTests : FormatterTestsBase
     /// The number of children of the base input of a long list
     /// </summary>
     private const int BaseListLength = 500;
+
+    /// <summary>
+    /// The nesting depth of argument lists around a lambda, deep enough that a judgment whose cost grows with the square of the
+    /// depth costs many times as much as one in proportion to it
+    /// </summary>
+    private const int LambdaNestingDepth = 200;
+
+    /// <summary>
+    /// The largest accepted ratio between the cost of an input and the cost of its control input of the same size
+    /// </summary>
+    private const double MaximumControlCostRatio = 4;
 
     #endregion // Constants
 
@@ -174,6 +186,34 @@ public class LongExpressionCostTests : FormatterTestsBase
     public void BlockStatementsGrowLinearly()
     {
         AssertCostGrowsLinearly("a block with one statement per line", count => CreateClass($"    internal void M()\n    {{\n{string.Concat(Enumerable.Range(0, count).Select(_ => "        M();\n"))}    }}\n"), BaseListLength);
+    }
+
+    /// <summary>
+    /// Verifies that argument lists nested in lambda bodies around a lambda whose parameter list's only line break stands behind
+    /// a parameter's attribute list cost at most a few times as much as the same lists around a lambda whose only line break
+    /// stands between a parameter's type and its name, which the line-break phase also joins inside the element
+    /// </summary>
+    [TestMethod]
+    public void ArgumentListsNestedAroundAnAttributedLambdaCostAboutAsMuchAsAroundAJoinedParameter()
+    {
+        AssertCostComparableToControl("argument lists nested around a lambda with a parameter attribute list ending a line",
+                                      CreateArgumentListsNestedAroundLambda(LambdaNestingDepth, "[A]\n            int a"),
+                                      CreateArgumentListsNestedAroundLambda(LambdaNestingDepth, "int\n            a"));
+    }
+
+    /// <summary>
+    /// Creates a document whose method holds argument lists nested in lambda bodies, the innermost holding a lambda with two
+    /// parameters
+    /// </summary>
+    /// <param name="depth">The number of argument lists around the innermost one</param>
+    /// <param name="firstParameter">The text of the lambda's first parameter</param>
+    /// <returns>The source text, with LF line endings</returns>
+    private static string CreateArgumentListsNestedAroundLambda(int depth, string firstParameter)
+    {
+        var opening = string.Concat(Enumerable.Range(0, depth).Select(index => $"M(x{index} => "));
+        var closing = string.Concat(Enumerable.Repeat(", 1)", depth));
+
+        return CreateMethodBody($"M({opening}N(({firstParameter}, int b) => a, 1){closing}, 1);\n\n        return k;");
     }
 
     /// <summary>
@@ -380,6 +420,68 @@ public class LongExpressionCostTests : FormatterTestsBase
 
             Assert.IsLessThanOrEqualTo(MaximumCostRatio, byteRatio, $"Formatting {description} of lengths {lengths} under {endingName} line endings must allocate memory in proportion to the length: {baseBytes / 1e6:F1} MB and {largeBytes / 1e6:F1} MB, a ratio of {byteRatio:F1}.");
             Assert.IsLessThanOrEqualTo(MaximumCostRatio, Math.Min(processorTimeRatio, elapsedRatio), $"Formatting {description} of lengths {lengths} under {endingName} line endings must take time in proportion to the length: {times}.");
+        }
+    }
+
+    /// <summary>
+    /// Formats the document and its control document, under LF and CRLF line endings, and asserts that neither the allocated
+    /// memory nor the time of the document exceeds the control's by more than <see cref="MaximumControlCostRatio"/>. The samples
+    /// of the two documents alternate, and the cheapest of each counts; the time counts as exceeded only when both the processor
+    /// time and the wall-clock time are
+    /// </summary>
+    /// <param name="description">What the input holds, for the message</param>
+    /// <param name="text">The document, with LF line endings</param>
+    /// <param name="controlText">The control document of the same size, with LF line endings</param>
+    private void AssertCostComparableToControl(string description, string text, string controlText)
+    {
+        foreach (var endOfLine in _lineEndings)
+        {
+            var endingName = DescribeLineEnding(endOfLine);
+            var document = NormalizeLineEndings(text, endOfLine);
+            var control = NormalizeLineEndings(controlText, endOfLine);
+
+            Measure(document, 1);
+            Measure(control, 1);
+
+            var bytes = long.MaxValue;
+            var controlBytes = long.MaxValue;
+            var processorTime = TimeSpan.MaxValue;
+            var controlProcessorTime = TimeSpan.MaxValue;
+            var elapsed = TimeSpan.MaxValue;
+            var controlElapsed = TimeSpan.MaxValue;
+            var byteRatio = double.MaxValue;
+            var processorTimeRatio = double.MaxValue;
+            var elapsedRatio = double.MaxValue;
+
+            for (var round = 1; round <= MaximumRounds; round++)
+            {
+                var cost = Measure(document, 1);
+                var controlCost = Measure(control, 1);
+
+                bytes = Math.Min(bytes, cost.AllocatedBytes);
+                controlBytes = Math.Min(controlBytes, controlCost.AllocatedBytes);
+                processorTime = Min(processorTime, cost.ProcessorTime);
+                controlProcessorTime = Min(controlProcessorTime, controlCost.ProcessorTime);
+                elapsed = Min(elapsed, cost.Elapsed);
+                controlElapsed = Min(controlElapsed, controlCost.Elapsed);
+                byteRatio = (double)bytes / Math.Max(1, controlBytes);
+                processorTimeRatio = (double)processorTime.Ticks / Math.Max(1, controlProcessorTime.Ticks);
+                elapsedRatio = (double)elapsed.Ticks / Math.Max(1, controlElapsed.Ticks);
+
+                if (round >= MinimumRounds
+                    && byteRatio <= MaximumControlCostRatio
+                    && Math.Min(processorTimeRatio, elapsedRatio) <= MaximumControlCostRatio)
+                {
+                    break;
+                }
+            }
+
+            var times = $"processor time {processorTime.TotalMilliseconds:F1} ms against {controlProcessorTime.TotalMilliseconds:F1} ms (ratio {processorTimeRatio:F1}), wall-clock time {elapsed.TotalMilliseconds:F1} ms against {controlElapsed.TotalMilliseconds:F1} ms (ratio {elapsedRatio:F1})";
+
+            TestContext.WriteLine($"{description}, {endingName}: allocated {bytes / 1e6:F1} MB against {controlBytes / 1e6:F1} MB (ratio {byteRatio:F1}), {times}");
+
+            Assert.IsLessThanOrEqualTo(MaximumControlCostRatio, byteRatio, $"Formatting {description} under {endingName} line endings must allocate about as much memory as its control: {bytes / 1e6:F1} MB against {controlBytes / 1e6:F1} MB, a ratio of {byteRatio:F1}.");
+            Assert.IsLessThanOrEqualTo(MaximumControlCostRatio, Math.Min(processorTimeRatio, elapsedRatio), $"Formatting {description} under {endingName} line endings must take about as much time as its control: {times}.");
         }
     }
 
