@@ -1,5 +1,7 @@
-﻿using System.Collections.Immutable;
+﻿using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Composition;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -7,8 +9,10 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CodeActions;
 using Microsoft.CodeAnalysis.CodeFixes;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.CodeAnalysis.Text;
 
 using Reihitsu.Analyzer.CodeFixes.Base;
+using Reihitsu.Analyzer.CodeFixes.Core;
 using Reihitsu.Analyzer.Rules.Layout;
 using Reihitsu.Core;
 using Reihitsu.Formatter;
@@ -33,7 +37,17 @@ public class RH5102ArgumentsShouldBeOnSingleOrSeparateLinesCodeFixProvider : Rei
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     private static async Task<Document> ApplyCodeFixAsync(Document document, ArgumentListSyntax argumentList, CancellationToken cancellationToken)
     {
-        return (await ReihitsuFormatter.FormatNodeInDocumentAsync(document, argumentList, cancellationToken).ConfigureAwait(false)).Output;
+        return await ConstructPartsCodeFixUtilities.FormatAroundPartsAsync(document, argumentList, GetParts, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Gets the parts of the argument list, its arguments (RH5102-003, SHARED-FIX-013)
+    /// </summary>
+    /// <param name="argumentList">The construct</param>
+    /// <returns>The spans of the parts</returns>
+    private static IEnumerable<TextSpan> GetParts(SyntaxNode argumentList)
+    {
+        return ((ArgumentListSyntax)argumentList).Arguments.Select(static argument => argument.Span);
     }
 
     #endregion // Methods
@@ -46,7 +60,7 @@ public class RH5102ArgumentsShouldBeOnSingleOrSeparateLinesCodeFixProvider : Rei
     /// <inheritdoc/>
     public sealed override FixAllProvider GetFixAllProvider()
     {
-        return WellKnownFixAllProviders.BatchFixer;
+        return DocumentOrderFixAllProvider.Create(new RH5102ArgumentsShouldBeOnSingleOrSeparateLinesAnalyzer());
     }
 
     #endregion // CodeFixProvider
@@ -60,6 +74,7 @@ public class RH5102ArgumentsShouldBeOnSingleOrSeparateLinesCodeFixProvider : Rei
     protected sealed override async Task RegisterCodeFixesCoreAsync(CodeFixContext context)
     {
         var root = await context.Document.GetSyntaxRootAsync(context.CancellationToken).ConfigureAwait(false);
+        var text = await context.Document.GetTextAsync(context.CancellationToken).ConfigureAwait(false);
 
         if (root != null)
         {
@@ -74,6 +89,7 @@ public class RH5102ArgumentsShouldBeOnSingleOrSeparateLinesCodeFixProvider : Rei
                 // when the token does not start a line.
                 if (argumentList != null
                     && SyntaxNodeUtilities.LeadingAndInteriorContainsCommentOrDirective(argumentList) == false
+                    && ConstructPartsCodeFixUtilities.HoldsTabInFrontOfALineOfAPart(root, text, GetParts(argumentList)) == false
                     && ReihitsuFormatter.FindUnsupportedSyntax(argumentList) == null)
                 {
                     context.RegisterCodeFix(CodeAction.Create(CodeFixResources.RH5102Title,

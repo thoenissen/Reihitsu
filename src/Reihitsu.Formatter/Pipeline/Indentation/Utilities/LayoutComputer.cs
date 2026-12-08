@@ -14,7 +14,8 @@ namespace Reihitsu.Formatter.Pipeline.Indentation.Utilities;
 /// <summary>
 /// Computes the indentation layout model for a syntax tree.
 /// Applies block indentation, then repeats an alignment sweep until the columns settle, then
-/// aligns comments to the code they precede. A line that a token starts inside an interpolation hole
+/// aligns comments to the code they precede, and places the later lines of the parts that keep their code in the
+/// layout-only mode (FMT-PIPE-035) behind every sweep and last. A line that a token starts inside an interpolation hole
 /// of a multi-line interpolated raw string keeps its column unless a construct inside the hole places it.
 /// Every column is measured where the indentation phase puts the token: behind a comment that leads its line,
 /// and after the phase moved the lines of multi-line raw string literals
@@ -73,6 +74,9 @@ internal static class LayoutComputer
         var commentContributor = new CommentIndentationContributor(cancellationToken);
 
         commentContributor.Contribute(root, model, context);
+
+        // The later lines of the parts that keep their code take their columns last, comment lines included (FMT-PIPE-035)
+        KeptPartLayout.Place(root, model, context, recordsFailures: true);
 
         // The hole lines no construct inside their hole placed keep their whitespace and move only with the literal
         model.ReleaseUnplacedRawStringHoleLines();
@@ -163,6 +167,10 @@ internal static class LayoutComputer
 
             model.Contributor = null;
             model.AlignmentContributor = null;
+
+            // A part that keeps its code moves its later lines with its first token, also where a contributor placed one of
+            // them in this sweep; the next sweep measures the lines anchored to them where they then stand (FMT-PIPE-035)
+            KeptPartLayout.Place(root, model, context, recordsFailures: false);
 
             if (model.MatchesColumns(columns))
             {

@@ -6,6 +6,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 using Reihitsu.Core;
 using Reihitsu.Formatter.Data;
+using Reihitsu.Formatter.Pipeline.Core.Rewriter;
 using Reihitsu.Formatter.Pipeline.Core.Utilities;
 
 namespace Reihitsu.Formatter.Pipeline.StructuralTransforms.Rewriter;
@@ -13,7 +14,7 @@ namespace Reihitsu.Formatter.Pipeline.StructuralTransforms.Rewriter;
 /// <summary>
 /// Inserts missing braces for control-flow statements handled by the formatter
 /// </summary>
-internal sealed class ControlFlowBraceTransform : CSharpSyntaxRewriter
+internal sealed class ControlFlowBraceTransform : KeptPartSkippingRewriter
 {
     #region Fields
 

@@ -70,7 +70,7 @@ internal sealed class LineBreakPhase : IFormattingPhase
                               FormattingContext context,
                               CancellationToken cancellationToken)
     {
-        return SingleLineInterpolationUtilities.RunKeepingSingleLineInterpolations(root, context.LanguageVersion, CreateRewriters(context, cancellationToken), cancellationToken);
+        return SingleLineInterpolationUtilities.RunKeepingSingleLineInterpolations(root, context.LanguageVersion, CreateRewriters(context, cancellationToken), cancellationToken, context.KeptParts);
     }
 
     #endregion // IFormattingPhase

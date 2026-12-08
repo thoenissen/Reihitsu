@@ -1,5 +1,7 @@
-﻿using System.Collections.Immutable;
+﻿using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Composition;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -7,6 +9,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CodeActions;
 using Microsoft.CodeAnalysis.CodeFixes;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.CodeAnalysis.Text;
 
 using Reihitsu.Analyzer.CodeFixes.Base;
 using Reihitsu.Analyzer.CodeFixes.Core;
@@ -38,7 +41,7 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyCodeFixProvid
             return document;
         }
 
-        return (await ReihitsuFormatter.FormatNodeInDocumentAsync(document, GetFormatTarget(conditional), cancellationToken).ConfigureAwait(false)).Output;
+        return await ConstructPartsCodeFixUtilities.FormatAroundPartsAsync(document, GetFormatTarget(conditional), GetParts, cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -56,6 +59,40 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyCodeFixProvid
         }
 
         return conditional;
+    }
+
+    /// <summary>
+    /// Gets the parts of the conditional expression: the condition of each conditional in the construct, and each branch that is not itself a conditional expression (RH5308-004, SHARED-FIX-013)
+    /// </summary>
+    /// <param name="conditional">The construct</param>
+    /// <returns>The spans of the parts</returns>
+    private static IEnumerable<TextSpan> GetParts(SyntaxNode conditional)
+    {
+        var parts = new List<TextSpan>();
+        var pending = new Stack<ConditionalExpressionSyntax>();
+
+        pending.Push((ConditionalExpressionSyntax)conditional);
+
+        while (pending.Count > 0)
+        {
+            var current = pending.Pop();
+
+            parts.Add(current.Condition.Span);
+
+            foreach (var branch in new[] { current.WhenTrue, current.WhenFalse })
+            {
+                if (branch is ConditionalExpressionSyntax nestedConditional)
+                {
+                    pending.Push(nestedConditional);
+                }
+                else
+                {
+                    parts.Add(branch.Span);
+                }
+            }
+        }
+
+        return parts;
     }
 
     #endregion // Methods
@@ -84,6 +121,7 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyCodeFixProvid
     protected sealed override async Task RegisterCodeFixesCoreAsync(CodeFixContext context)
     {
         var root = await context.Document.GetSyntaxRootAsync(context.CancellationToken).ConfigureAwait(false);
+        var text = await context.Document.GetTextAsync(context.CancellationToken).ConfigureAwait(false);
 
         if (root != null)
         {
@@ -92,6 +130,7 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyCodeFixProvid
                 var operatorToken = root.FindToken(diagnostic.Location.SourceSpan.Start);
 
                 if (operatorToken.Parent is ConditionalExpressionSyntax conditional
+                    && ConstructPartsCodeFixUtilities.HoldsTabInFrontOfALineOfAPart(root, text, GetParts(GetFormatTarget(conditional))) == false
                     && ReihitsuFormatter.FindUnsupportedSyntax(GetFormatTarget(conditional)) == null)
                 {
                     context.RegisterCodeFix(CodeAction.Create(CodeFixResources.RH5308Title,

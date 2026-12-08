@@ -5,6 +5,7 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 using Reihitsu.Core;
+using Reihitsu.Formatter.Pipeline.Core.Rewriter;
 
 namespace Reihitsu.Formatter.Pipeline.StructuralTransforms.Rewriter;
 
@@ -18,7 +19,7 @@ namespace Reihitsu.Formatter.Pipeline.StructuralTransforms.Rewriter;
 /// and the next token as a parse of the text without the semicolon splits it, the part that does not trail the brace waiting
 /// for the next visited token. The semicolon itself is visited next and dropped
 /// </remarks>
-internal sealed class DeclarationClosingBraceSemicolonRemovalTransform : CSharpSyntaxRewriter
+internal sealed class DeclarationClosingBraceSemicolonRemovalTransform : KeptPartSkippingRewriter
 {
     #region Fields
 

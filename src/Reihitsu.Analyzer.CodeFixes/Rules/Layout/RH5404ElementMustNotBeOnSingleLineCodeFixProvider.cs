@@ -1,5 +1,7 @@
-﻿using System.Collections.Immutable;
+﻿using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Composition;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -7,6 +9,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CodeActions;
 using Microsoft.CodeAnalysis.CodeFixes;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.CodeAnalysis.Text;
 
 using Reihitsu.Analyzer.CodeFixes.Base;
 using Reihitsu.Analyzer.CodeFixes.Core;
@@ -35,7 +38,25 @@ public class RH5404ElementMustNotBeOnSingleLineCodeFixProvider : ReihitsuCodeFix
     /// <returns>The updated document</returns>
     private static Task<Document> ApplyCodeFixAsync(Document document, BaseTypeDeclarationSyntax declaration, CancellationToken cancellationToken)
     {
-        return BlankLineCodeFixUtilities.FormatMemberOnLinesOfItsOwnAsync(document, declaration, cancellationToken);
+        return BlankLineCodeFixUtilities.FormatMemberOnLinesOfItsOwnAsync(document,
+                                                                          declaration,
+                                                                          static (separatedDocument, separatedDeclaration, token) => ConstructPartsCodeFixUtilities.FormatAroundPartsAsync(separatedDocument, separatedDeclaration, GetParts, token),
+                                                                          cancellationToken);
+    }
+
+    /// <summary>
+    /// Gets the parts of the declaration, the members of its body (RH5404-003, SHARED-FIX-013)
+    /// </summary>
+    /// <param name="declaration">The construct</param>
+    /// <returns>The spans of the parts</returns>
+    private static IEnumerable<TextSpan> GetParts(SyntaxNode declaration)
+    {
+        return declaration switch
+               {
+                   TypeDeclarationSyntax typeDeclaration => typeDeclaration.Members.Select(static member => member.Span),
+                   EnumDeclarationSyntax enumDeclaration => enumDeclaration.Members.Select(static member => member.Span),
+                   _ => []
+               };
     }
 
     #endregion // Methods
@@ -48,7 +69,7 @@ public class RH5404ElementMustNotBeOnSingleLineCodeFixProvider : ReihitsuCodeFix
     /// <inheritdoc/>
     public sealed override FixAllProvider GetFixAllProvider()
     {
-        return WellKnownFixAllProviders.BatchFixer;
+        return DocumentOrderFixAllProvider.Create(new RH5404ElementMustNotBeOnSingleLineAnalyzer());
     }
 
     #endregion // CodeFixProvider
@@ -62,6 +83,7 @@ public class RH5404ElementMustNotBeOnSingleLineCodeFixProvider : ReihitsuCodeFix
     protected sealed override async Task RegisterCodeFixesCoreAsync(CodeFixContext context)
     {
         var root = await context.Document.GetSyntaxRootAsync(context.CancellationToken).ConfigureAwait(false);
+        var text = await context.Document.GetTextAsync(context.CancellationToken).ConfigureAwait(false);
 
         if (root != null)
         {
@@ -72,6 +94,7 @@ public class RH5404ElementMustNotBeOnSingleLineCodeFixProvider : ReihitsuCodeFix
                 // the code the fix formats (RH5404-004).
                 if (root.FindToken(diagnostic.Location.SourceSpan.Start).Parent?.FirstAncestorOrSelf<BaseTypeDeclarationSyntax>() is { } declaration
                     && EmptyTypeDeclarationSemicolonAnalysisUtilities.HasMeaningfulTriviaInFrontOfSemicolon(declaration) == false
+                    && ConstructPartsCodeFixUtilities.HoldsTabInFrontOfALineOfAPart(root, text, GetParts(declaration)) == false
                     && ReihitsuFormatter.FindUnsupportedSyntax(declaration) == null)
                 {
                     context.RegisterCodeFix(CodeAction.Create(CodeFixResources.RH5404Title,

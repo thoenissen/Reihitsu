@@ -1,15 +1,19 @@
-﻿using Microsoft.CodeAnalysis;
+﻿using System.Collections.Generic;
+
+using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 
 using Reihitsu.Core;
 using Reihitsu.Formatter.Data.Enumerations;
+using Reihitsu.Formatter.Pipeline.Core.Utilities;
 using Reihitsu.Formatter.Utilities;
 
 namespace Reihitsu.Formatter.Data;
 
 /// <summary>
 /// Carries state through the formatting pipeline.
-/// Immutable — a single shared instance is passed to every phase
+/// Immutable — a single shared instance is passed to every phase — apart from the parts of the layout-only mode
+/// (<see cref="KeptParts"/>), which record what the phases did to them
 /// </summary>
 internal record FormattingContext
 {
@@ -57,6 +61,10 @@ internal record FormattingContext
     /// The column, in its document, of the first token or comment on the line on which the formatting root's first token
     /// stands, or <see langword="null"/> when the caller supplies none
     /// </param>
+    /// <param name="keptParts">
+    /// The parts of the target that keep their code in the layout-only mode (FMT-PIPE-035), or <see langword="null"/> when the
+    /// run lays out the whole root
+    /// </param>
     public FormattingContext(string endOfLine,
                              int baseIndentLevel = 0,
                              bool preserveRootDocumentationBoundary = false,
@@ -68,7 +76,8 @@ internal record FormattingContext
                              bool formatsRegionDirectives = true,
                              SyntaxAnnotation targetAnnotation = null,
                              int? targetFirstTokenColumn = null,
-                             int? rootLineStartColumn = null)
+                             int? rootLineStartColumn = null,
+                             KeptParts keptParts = null)
     {
         EndOfLine = endOfLine;
         BaseIndentLevel = baseIndentLevel;
@@ -82,6 +91,7 @@ internal record FormattingContext
         TargetAnnotation = targetAnnotation;
         TargetFirstTokenColumn = targetFirstTokenColumn;
         RootLineStartColumn = rootLineStartColumn;
+        KeptParts = keptParts;
     }
 
     #endregion // Constructor
@@ -120,7 +130,7 @@ internal record FormattingContext
     /// <summary>
     /// The column of the formatting root's first token in its document (FMT-PIPE-017). The indentation phase lays out the
     /// root with the columns it gives the root at its depth, shifted so that the first token keeps this column, and nothing
-    /// moves a line after the last phase. Only <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync"/> and
+    /// moves a line after the last phase. Only <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Collections.Generic.IReadOnlyList{Microsoft.CodeAnalysis.Text.TextSpan}, System.Threading.CancellationToken)"/> and
     /// <see cref="ReihitsuFormatter.FormatNodeInDocumentWithContextAsync"/> supply it. Every other entry point leaves it at
     /// <see langword="null"/>, which lays out the root at its depth
     /// </summary>
@@ -130,7 +140,7 @@ internal record FormattingContext
     /// The fact about the code above the formatting root that the member-access chain rule reads (FMT-PIPE-024): whether
     /// the root's parent continues the root's chain. The rule
     /// (<see cref="FluentChain.IsOutermostChainNode(Microsoft.CodeAnalysis.SyntaxNode, FluentChainBoundary)"/>) reads it for
-    /// the root itself only. Only <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync"/> supplies it. Every other entry
+    /// the root itself only. Only <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Collections.Generic.IReadOnlyList{Microsoft.CodeAnalysis.Text.TextSpan}, System.Threading.CancellationToken)"/> supplies it. Every other entry
     /// point leaves it at <see langword="default"/>, which decides the root as a chain of its own
     /// </summary>
     public FluentChainBoundary RootChainBoundary { get; }
@@ -138,7 +148,7 @@ internal record FormattingContext
     /// <summary>
     /// The facts about the construct the formatting root stands in in its document (FMT-PIPE-024): one flag for each decision
     /// of the line-break phase that reads the root's ancestors, which a root without a parent does not reach. Only
-    /// <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync"/> supplies them. Every other entry point leaves them at
+    /// <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Collections.Generic.IReadOnlyList{Microsoft.CodeAnalysis.Text.TextSpan}, System.Threading.CancellationToken)"/> supplies them. Every other entry point leaves them at
     /// <see cref="RootConstruct.None"/>, which decides the root as a construct of its own
     /// </summary>
     public RootConstruct RootConstruct { get; }
@@ -170,15 +180,45 @@ internal record FormattingContext
     /// <summary>
     /// The line-start column (FMT-PIPE-024): the column, in its document, of the first token or comment on the line on which
     /// the formatting root's first token stands. The indentation phase measures a continuation line whose construct starts on
-    /// that line from it (FMT-INDENT-034). Only <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync"/>, for its target, and
+    /// that line from it (FMT-INDENT-034). Only <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Collections.Generic.IReadOnlyList{Microsoft.CodeAnalysis.Text.TextSpan}, System.Threading.CancellationToken)"/>, for its target, and
     /// <see cref="ReihitsuFormatter.FormatNodeInDocumentWithContextAsync"/>, for its context, supply it; every other entry
     /// point leaves it at <see langword="null"/>, which measures that line from the root's first token
     /// </summary>
     public int? RootLineStartColumn { get; }
 
+    /// <summary>
+    /// The parts of the target that keep their code in the layout-only mode of
+    /// <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, SyntaxNode, IReadOnlyList{Microsoft.CodeAnalysis.Text.TextSpan}, CancellationToken)"/>
+    /// (FMT-PIPE-035). The pipeline puts them back behind every phase that may change them, and the indentation phase moves
+    /// their later lines. Every other entry point leaves it at <see langword="null"/>, which lays out the whole root
+    /// </summary>
+    public KeptParts KeptParts { get; }
+
     #endregion // Properties
 
     #region Methods
+
+    /// <summary>
+    /// Creates a copy of this context that formats around the given parts (FMT-PIPE-035)
+    /// </summary>
+    /// <param name="keptParts">The parts that keep their code, or <see langword="null"/> to lay out the whole root</param>
+    /// <returns>The copy</returns>
+    public FormattingContext WithKeptParts(KeptParts keptParts)
+    {
+        return new FormattingContext(EndOfLine,
+                                     BaseIndentLevel,
+                                     PreserveRootDocumentationBoundary,
+                                     DisabledStructuralTransforms,
+                                     LanguageVersion,
+                                     RootFirstTokenColumn,
+                                     RootChainBoundary,
+                                     RootConstruct,
+                                     FormatsRegionDirectives,
+                                     TargetAnnotation,
+                                     TargetFirstTokenColumn,
+                                     RootLineStartColumn,
+                                     keptParts);
+    }
 
     /// <summary>
     /// Determines whether the given configurable structural transform runs in this formatting run

@@ -4,13 +4,14 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 using Reihitsu.Core;
 using Reihitsu.Formatter.Data;
+using Reihitsu.Formatter.Pipeline.Core.Rewriter;
 
 namespace Reihitsu.Formatter.Pipeline.StructuralTransforms.Rewriter;
 
 /// <summary>
 /// Rewrites eligible empty type declarations to semicolon declarations
 /// </summary>
-internal sealed class EmptyTypeDeclarationSemicolonTransform : CSharpSyntaxRewriter
+internal sealed class EmptyTypeDeclarationSemicolonTransform : KeptPartSkippingRewriter
 {
     #region Fields
 

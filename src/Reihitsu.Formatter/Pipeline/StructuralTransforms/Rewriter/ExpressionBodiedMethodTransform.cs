@@ -2,6 +2,7 @@
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
+using Reihitsu.Formatter.Pipeline.Core.Rewriter;
 using Reihitsu.Formatter.Pipeline.StructuralTransforms.Enumerations;
 using Reihitsu.Formatter.Pipeline.StructuralTransforms.Utilities;
 
@@ -13,7 +14,7 @@ namespace Reihitsu.Formatter.Pipeline.StructuralTransforms.Rewriter;
 /// Void and non-generic async task methods wrap it in an <see cref="ExpressionStatementSyntax"/>.
 /// An async method whose return type is not written as a task type keeps its expression body
 /// </summary>
-internal sealed class ExpressionBodiedMethodTransform : CSharpSyntaxRewriter
+internal sealed class ExpressionBodiedMethodTransform : KeptPartSkippingRewriter
 {
     #region Fields
 
