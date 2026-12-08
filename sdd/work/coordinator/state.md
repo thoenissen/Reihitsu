@@ -3,10 +3,11 @@
 Active milestone: **1.8.0** (milestone 16). Branch: `coordinator`.
 Theme (roadmap): T1 code-fix layout (partial write-back, shared lines); T11 part B attribute-list layout; T14 code-fix coverage and shared helpers; plus the 1.7.0 follow-ups placed by triage.
 
-Milestone numbers: Backlog = 20 (parked rare cases, unplanned), 1.8.0 = 16, 1.9.0 = 17, 1.10.0 = 18, 1.11.0 = 19, vNext = 2. Released: v1.7.0. Milestone 1.7.0 (15) is still open on GitHub (0 open issues): the maintainer closes it.
+Milestone numbers: Backlog = 20 (parked rare cases, unplanned), 1.8.0 = 16, 1.9.0 = 17, 1.10.0 = 18, 1.11.0 = 19, 1.12.0 = 21, vNext = 2. Released: v1.7.0. Milestone 1.7.0 (15) is still open on GitHub (0 open issues): the maintainer closes it.
 
 ## Decisions
 
+- 2026-12-08 · recut: 1B — 1.9.0 formatter completeness for trivia-free code, 1.10.0 comments/blank lines/doc-comment formatting, 1.11.0 doc-comment rules and regions, 1.12.0 (21, created by the maintainer) P11 counterparts and the rules' own gaps, Backlog 22 rare cases; 91 moves (`inventory/recut-moves-2026-12-08.txt`), Backlog comments posted. 2A with a setting — #2176 (line-length setting in reihitsu.json, width wrapping). 3A — #2175 (trivia-free script, policy, release-check report); gap issues #2177 (blank lines) #2178 (enum) #2179 (spacing) #2180 (bug: using + assembly attribute, stacked using), all on 1.9.0.
 - 2026-12-08 · issue inflow: 1 — milestone `Backlog` (20) created by the maintainer for rare cases (comment/directive/disabled text in an unusual gap, pathological sizes, extensions no real code hits); defects in shipped behavior never go there. 2A — formatter goal: format trivia-free input completely; metric format(minified) == format(original without comments) on a corpus, starting with this repository and thoenissen/Scruffy; first measure the current status. 3A — recut the open issues into thematic milestones, proposed by an inventory and confirmed by the maintainer.
 - 2026-12-07 · #2156–#2159 (squad tooling) → 1.8.0 and run before every other 1.8.0 run: `#2156` → `#2157 #2158` → `#2159`. Start-now set sorted by priority (unblockers first, then user-visible leaves, then internal). Comments on all four.
 - 2026-12-07 · coordinator command changes: 1A — pull request #2154 opened with the five collected changes.
@@ -41,6 +42,7 @@ Watch: possibly done, the run verifies: #1436 (static part), #1081 item 2, #1131
 
 ## Status
 
+Status 2026-12-08 (d): recut applied (1B); #2175–#2180 filed on 1.9.0; harness saved under `inventory/trivia-free-harness/`. Milestones: 1.8.0 52, 1.9.0 25, 1.10.0 32, 1.11.0 30, 1.12.0 34, Backlog 22, vNext 2.
 Status 2026-12-08 (c): trivia-free measurement done (origin/main 69c6a114c; Reihitsu src 966 + Scruffy 885 files; strict pass 0.5 %; no defects in correctness; top gaps: blank lines between members/after usings/namespace, no width-based wrapping at all, enum one-per-line, 6 spacing cases, 2 layout defects); scripts in session scratchpad `trivia-free/`. Recut proposal ready (75 moves, new 1.12.0, Backlog 22). Asked 1 (recut: 1A as proposed with completeness = 1.10.0, 1B completeness = 1.9.0 right after 1.8.0, 1C change rows), 2 (width-based wrapping: 2A line-length limit + wrapping rules as part of completeness, 2B no width wrapping — trivia-free goal limited to blank lines/enums/spacing), 3 (file issue: policy text + metric script as tooling run: 3A file on the completeness milestone, 3B later); recommended 1B, 2A, 3A.
 Status 2026-12-08 (b): answers 1 (Backlog), 2A, 3A recorded; delegated: trivia-free measurement (inventory `trivia-free-status.md`) and milestone recut proposal (inventory `milestone-recut.md`).
 Status 2026-12-08 (a): maintainer on issue inflow — park rare cases in a milestone; formatter goal: format trivia-free input completely ("almost everything"); thematic milestones. Asked 1 (parking milestone `Parked`: 1A create + rule what goes there, 1B no), 2 (formatter goal + corpus metric format(minified) == format(original without comments): 2A adopt as policy + metric script, 2B goal only), 3 (milestone recut: 3A inventory proposes new thematic milestones and moves, 3B keep 1.9–1.11 themes, only park); recommended 1A, 2A, 3A.
@@ -52,4 +54,4 @@ Status 2026-12-07 (f): finished 1.7.0, notes given (release check on 3cb9f17b6: 
 
 ## Next
 
-Apply the answers to the 2026-12-08 (c) questions: create 1.12.0 (ask the maintainer) if the recut needs it, move issues per `inventory/milestone-recut.md`, file the metric/policy issue (and, for 2A, a design issue for width-based wrapping), comment only where a decision was taken. 1.8.0 runs continue (`/squad #2156` first).
+1.8.0 runs: `/squad #2156` → `#2157 #2158` → `#2159`, then the prioritized 22 (see Plan); `/coordinator batch` on merges. Roadmap sections 1.9.0–1.12.0 follow `inventory/milestone-recut.md` (1.9.0 and 1.10.0 swapped per 1B).

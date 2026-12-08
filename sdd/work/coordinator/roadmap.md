@@ -1,4 +1,4 @@
-# Roadmap 1.8.0 – 1.11.0
+# Roadmap 1.8.0 – 1.12.0
 
 Condensed from the Phase 6 roadmap (decided by the maintainer 2026-11-16, additions through 2026-11-21) and its themes T1–T16. Open issue lists checked against GitHub on 2026-11-21. Notation: `(OQ)` = needs an output question; `→` = runs after. Run lists are the planned order; `start` and `batch` re-derive the real graph against `main`. Long-term, no release: #122 (Visual Studio extension, vNext).
 
@@ -6,44 +6,18 @@ Condensed from the Phase 6 roadmap (decided by the maintainer 2026-11-16, additi
 
 Theme: T1 code-fix layout (partial write-back, shared lines); T11 part B attribute-list layout; T14 code-fix coverage and shared helpers. The run plan lives in `state.md` (`Plan`) and `inventory/runs-1.8.0.md`.
 
-## 1.9.0 — comments and blank lines (milestone 17, 35 open)
+## 1.9.0 — formatter completeness for trivia-free code (milestone 17)
 
-Theme: T10 comments (placement, "documents nothing", doc-comment formatting); T13 part A (spacing, blank lines, switch braces).
+Every gap of ordinary syntax is decided from the tokens, measured by #2175 (format(minified) == format(original without comments)). Core: #2177 blank lines, #2176 width wrapping with a line-length setting (design run, output questions), #2178 enums, #2179 spacing, #2180, plus the moved join/spacing/switch-brace issues.
 
-Runs, in order:
-- **"Documents nothing" and FMT-BLANK-011, first:** `#1077 #1280 #962 #1148` (#1077 absorbs #957 part 2; #962 decided with #1148).
-- **Formatter/doc-comment placement:** `#1533 #1563 #1564 #961 #1461`.
-- **Comment rules:** `#1097 #1098` (anchor model); `#1078` → `#1160`; `#1864 #1914` together (SHARED-COMMENT-012).
-- **Formatter/spacing (OQ):** `#1440 #1550 #1556 #1559 #1928` (#1928 decided A; #1559 before #1560 in 1.10.0).
-- **Formatter/blank lines:** `#1095 #1562 #1713 #1776` (#1562 closes with its regression test).
-- **Formatter/switch braces:** `#1518` → `#1538 #950`; `#1537 #1540 #1659` judged there (likely closes: #1540 on A, #1659 on B).
-- **Specs and tests (docs lane):** `#1571 #1572 #1641 #1661 #1690 #1819`.
+## 1.10.0 — comments, blank lines, doc-comment formatting, directive and comment line ends (milestone 18)
 
-## 1.10.0 — layout rules follow the formatter (P11), directives and line ends (milestone 18, 33 open)
+## 1.11.0 — documentation-comment rules and regions (milestone 19)
 
-Theme: T6 layout rule scope (P11) and counterpart rules; #1612, #1033; T13 part B (directives and line ends). Depends on #956, #1636/#1785 (1.7.0), #1758 (1.8.0) before #1739, #1077 (1.9.0) for #1433, #1559 (1.9.0) before #1560.
+## 1.12.0 — layout rules follow the formatter (P11 counterparts) and the rules' own gaps (milestone 21)
 
-Runs, in order:
-- **Analyzer/line-start facts, first where reports change:** `#1512 #1157 #1156 #1080 #1433`.
-- **Analyzer/RH53xx initializers and operators:** `#1271 #1272 #1273 #1477`.
-- **Analyzer/RH51xx list scope (OQ):** `#1154 #1155 #1649 #1158 #1650 #1394 #1931` (#1931 asked together with #1155/#1649).
-- **Analyzer/new counterpart rules (OQ):** `#1739 #1159 #1637 #1638 #1560 #1827 #1930 #1988 #2001` (#2001 decided B, new ID, after #1876 and #1774; #1988 decided B, new rule or RH5205 widening open; #1159 decided with #1739 in one change doc).
-- **Analyzer/new layout rules (OQ):** `#1843 #1844` (one run).
-- **Analyzer/attribute placement and hole lines (OQ):** `#1445 #1033 #1628 #1612`.
-- **Formatter/directives and line ends (OQ):** `#960 #1579 #1658 #959 #1082 #1895` (#959 is large and splittable; #1895's premise unconfirmed).
+## Backlog (milestone 20)
 
-Eleven output questions in one round; #1658 and #1082 may move to 1.11.0 if the round is too large.
+Rare cases, unplanned: comment/directive/disabled text in an unusual gap, pathological sizes, extensions no real code hits, optional counterparts. The maintainer takes items out.
 
-## 1.11.0 — documentation-comment rules, regions (milestone 19, 31 open)
-
-Theme: T9 documentation-comment rules (P8); T13 part C regions; #1585, #1694. Depends on T10 (1.9.0) for #1341 (P13), #1650 (1.10.0) for #1349, #1078 (1.9.0) for #1444.
-
-Runs, in order:
-- **Analyzer/documented-ness, decided together first:** `#1091 #1092 #1448` (re-decide #1091's merged-parts instance against `documentation-rules-reported-elements.md`).
-- **Analyzer/parameter matching and rule pages (OQ):** `#1449 #1132 #1053`.
-- **Analyzer/coverage per declaration (OQ):** `#1292 #1709 #1293 #1294 #1349`.
-- **Analyzer/partial members (OQ):** `#1710 #1711 #1615` (#1711 reproduced first).
-- **Formatter + analyzer/tag case (OQ):** `#1355` → `#1356 #1450`.
-- **Analyzer/documentation layout rules (P13, OQ):** `#1341 #1351 #1352 #1460 #1682 #1712`.
-- **Regions (formatter + RH73xx):** `#1083 #1354 #1265 #1444 #1574`.
-- **Filler, separate lanes:** `#1585` (generated-code detection, OQ), `#1694` (spec + tests), `#1330` (narrow or close).
+Issue lists per milestone: GitHub; reasons in `inventory/milestone-recut.md`.
