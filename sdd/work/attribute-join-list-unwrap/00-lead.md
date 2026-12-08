@@ -32,6 +32,8 @@ Ran the issue's input through `scripts/format.sh` on `main` (f487f27) in `/tmp/i
 | 13 | implementer | `[A⏎] [B]` needs two passes (`[A, B        ]` first) — on `main` too, but this run changes that output | Not shipped as-is (safety rail, idempotency): route as repair — test asserts the final layout after one pass, enumerating the class (whitespace/line break in front of a parameter attribute list's `]`, merged or single); implementer repairs with a cheap check or reports for a refusal/escalation 2 | lead.md *Never*: no safety-rail defect kept in an output the run changes | Output decided by 2A; idempotency is a rail, not a choice | (repair) |
 | 14 | test implementer | `BlankLineInFrontOfTheClosingBracketOfTheFirstMergedListLeavesTheParameterListOnOneLine` — output this run does not change (stable, non-destructive, same on `main`) | Remove the test; drop, no follow-up | Blank line in front of an attribute list's `]` is a rare input class (policy, *Code-fix coverage*); stable output, no rail hit | Output unchanged from `main` | (repair) |
 | 15 | test implementer | Indexer / type-parameter merged `[A⏎] [B]` needs two passes on `main` too; run does not change it | Keep the test as an adjacent-fix candidate for the implementer's decision-13 repair (same merge, same requirement); if it needs more than the same cheap repair, the test leaves the run and it becomes a `bug` follow-up named first in Review notes | Idempotency is a safety rail; same component | Output decided by FMT-STRUCT-029 | (repair) |
+| 16 | implementer | Decision 15 outcome | Indexer/type-parameter two-pass fixed by the same merge change; test stays as adjacent fix | Same cheap check in `MergeAttributeListGroup` covers it (09-implementer.md) | Output demanded by FMT-STRUCT-029 | cbf06a6 |
+| 17 | implementer | Side effect: `[A⏎⏎    ] [B] int x, int y` now gives `void U([A, B] int x, int y)` in one pass (was a stable wrap on `main`) | Accept; list in the PR's Review notes as a case of answer 2A; no test (rare class, decision 14) | Answered pattern 2A and FMT-STRUCT-029 give exactly this output | Covered by answer 2A | cbf06a6 |
 
 ## Follow-up candidates
 
@@ -51,4 +53,5 @@ Ran the issue's input through `scripts/format.sh` on `main` (f487f27) in `/tmp/i
 - Next: test implementer (fresh) for decisions 11–13, spec author (fresh) adds the two tests to the change doc list; then implementer for 13.
 - Spec author: change doc lists seven tests (08-spec-author.md, fab3e75); notes the single-list `[A⏎] int a` position may be a spec gap if the phase removes that line break.
 - Test implementer: tests written (07-test-implementer.md, b072a84/2e945d5): 4 failing — decision-13 class (run changes output), blank-line (decision 14: remove), indexer/type-param (decision 15).
-- Next: continue test implementer to remove the blank-line test; then fresh implementer for decisions 13 and 15.
+- Blank-line test removed (e681e12). Implementer repair: tests pass, all projects green (09-implementer.md, cbf06a6/78bed74).
+- Next: cleaner.
