@@ -2,7 +2,7 @@
 
 Known ways a change in this repository goes wrong. The skeptic names the classes that can reach a change, the test implementer covers them, and the auditor checks every one. IDs are immutable; a class that no longer applies is marked retired, not removed. A new class is added only by a pull request that names the failure it prevents, and its **Origin** says where it was learned; it never cites a run note, which is temporary ([`notes/README.md`](notes/README.md)). Where the members of a class are known, a [matrix](#class-matrices) lists them: the skeptic and the auditor enumerate a defect's class from it and report all failing members together ([`findings.md`](findings.md#architecture-findings)).
 
-**Origin** says where the class was learned: *RC reviews* — the 1.0-RC review rounds, which traced nearly every critical finding to the trivia, semantics, convergence, idempotency, parity, and closure classes; *audits* — findings of the former preflight audit and Behavior Contract gate; *reproduction* — the former reproduction gate; *precheck* — the change that introduced the formatter's Unsupported outcome ([`unsupported-precheck.md`](../sdd/changes/2026-11/unsupported-precheck.md)).
+**Origin** says where the class was learned: *RC reviews* — the 1.0-RC review rounds, which traced nearly every critical finding to the trivia, semantics, convergence, idempotency, parity, and closure classes; *audits* — findings of the former preflight audit and Behavior Contract gate, and of the audits of squad runs; *reproduction* — the former reproduction gate; *precheck* — the change that introduced the formatter's Unsupported outcome ([`unsupported-precheck.md`](../sdd/changes/2026-11/unsupported-precheck.md)).
 
 ## Guards and predicates
 
@@ -39,6 +39,7 @@ Known ways a change in this repository goes wrong. The skeptic names the classes
 | FC-028 | Detached-node formatting (`FormatNode`) and document-scoped formatting (`FormatNodeInDocumentAsync`) disagree | audits |
 | FC-029 | Paired key/value layout is tested on some of its four combinations of single-line and multi-line key and value | audits |
 | FC-036 | A rename is treated as behavior-preserving, although it reaches `nameof`, reflection, serialization, source generators, public API, and named arguments | audits |
+| FC-045 | A rule reads an expression's converted type where its own type decides, or the reverse, and is tested only where the two agree or at one of the inputs where they differ; the matrix [*Converted type and declared type*](#converted-type-and-declared-type) states where they differ | audits |
 
 ## Code fixes
 
@@ -72,6 +73,12 @@ These classes reach a change that declares a shape unsupported, or changes the p
 | FC-041 | The check is not local to its input: it reads text outside a node-level input, so a target that holds only part of the shape is refused, or the same node, as the precheck's input, gets a different answer as a target than as a detached node or a document root (FMT-UNSUP-003); the precheck's case of FC-028 | precheck |
 | FC-042 | A guard that only serves a declared shape survives in a phase, a code fix, or a spec clause, so the shape is handled twice and the guard drifts from the precheck; the precheck's case of FC-015 | precheck |
 | FC-043 | A code fix asks `FindUnsupportedSyntax` about another node than the formatter receives from it — the target instead of the context, or the replaced code instead of the node it builds — so it is offered and then changes nothing, or is withheld where the formatter would format (SHARED-FIX-010); the precheck's case of FC-009 | precheck |
+
+## Cost
+
+| ID | Failure class | Origin |
+|---|---|---|
+| FC-046 | A rule, a code fix, or a helper on the analyzer path walks or compares nodes at a cost that grows quadratically or worse with its input, or faster than the code it replaces, or recurses once per nesting level — in its own code or in a recursive Roslyn API it calls per node, such as `ReplaceNodes` — so a long list or a deep nesting makes it time out or exhaust the stack; a time-bounded test that guards it passes because its input is too small to exceed the bound, or because parsing dominates the measured time | audits |
 
 ## Tests and evidence
 
@@ -157,6 +164,53 @@ Classes: FC-003, FC-026. Applies when a rule or a code fix picks one element of 
 | Picked element | the one the rule picks; the same element written twice in the list (FC-026) |
 
 Every fixture of such a rule except the one- and two-element boundary cells has at least three elements, so the middle element can never be mistaken for the picked one; one and two elements are the boundaries next to it.
+
+#### Converted type and declared type
+
+Classes: FC-003, FC-045. Applies when a rule or a code fix changes whether it reads an expression's converted type or the expression's own type. The decision is which type the rule reports or the fix rewrites on. The components are the analyzer and the code fix that read the type.
+
+| Axis | Members |
+|---|---|
+| Own type | `object`; `dynamic`; another type; none — such as the `null` literal, or a lambda without a natural type |
+| Converted type | `object`; `dynamic`; another type, different from the own type, such as `int` converted to `long` |
+
+The two types differ wherever the converted type is not the same type as the own type — also at an identity conversion between unequal types, such as `object` converted to `dynamic` or a tuple converted to a tuple type whose element names differ — and wherever the expression has no type of its own. Every cell where they differ is required; a cell that no compiling input reaches, such as `object` converted implicitly to another type, is left out. One further cell, where the converted type is the same type as the own type, is the boundary (FC-003). A cell holds when the rule reports, and the fix rewrites, as the requirement states for the type it names.
+
+#### Cost on the analyzer path
+
+Classes: FC-046. Applies when a change adds or changes, in a rule, a code fix, or a helper on the analyzer path, a walk over nodes, a recursion, a comparison of node pairs, or a call of a recursive Roslyn API per node. The components are the analyzer or the code fix, every helper it calls per node, and every recursive Roslyn API among them.
+
+| Axis | Members |
+|---|---|
+| Size axis | list length; expression nesting depth; the nesting depth of parentheses, brackets, and braces; the depth of every recursive Roslyn API the change calls per node, such as `ReplaceNodes` |
+| Size | a small input; the deep end of the axis |
+
+The deep end is deep enough that a quadratic path or a recursion per nesting level shows, and shallow enough that the parser reads it without reporting CS8078 ("An expression is too long or complex to compile"), so the fixture fails in the rule and not in the parser. A cell holds when the deep end finishes without exhausting the stack and in a time that grows along the axis no faster than in the code the change replaces, where there is such code, and never quadratically or worse. A time-bounded test is sized so the regression it guards exceeds the bound by a wide margin, also on a loaded or instrumented machine, and so the parser does not dominate the measured time.
+
+#### What stands in front of an anchor token
+
+Classes: FC-013, FC-015. Applies when an analyzer and the formatter both compute a column from one token, such as the `where` of RH5110. The decision is the column of the token, and of every line aligned to it. The components are the analyzer, the formatter phase that writes the column, and any helper either of them measures it with.
+
+| Axis | Members |
+|---|---|
+| In front of the token on its line | nothing, so the token starts the line; every token and every trivia that can stand there, taken from the grammar of the construct, never from the issue's examples — among others, the closing token of the construct before it and a `/* */` comment |
+| Line | the token on the line its construct starts on; on a line of its own |
+
+A cell holds when the formatter's output is analyzer-clean, and the formatter keeps the token's column in analyzer-clean code unless [P11](../sdd/README.md#the-formatter-may-do-more-than-the-analyzers-p11) calls the rewrite intended (FC-013).
+
+#### A directive in the span an ordering fix moves
+
+Classes: FC-004, FC-020. Applies when a change touches what an ordering fix moves or when it refuses a move — the moved or the crossed span (SHARED-ORDER-003), the trivia that travels, or `OrderingMoveSafety`. The decision is whether the move is offered, and what moves with the declaration. The components are the ordering fix and `OrderingMoveSafety`. The matrix covers the fixes that move one declaration in front of an earlier sibling, as the scope statement of [`ordering-move-safety.md`](../sdd/specs/shared/ordering-move-safety.md) names them; their directive guards are that spec's. A fix that reorders larger units states its directive refusals in its own spec and takes its cells from there, also when a change touches only `OrderingMoveSafety` — RH7309, which reorders region blocks, from RH7309-005.
+
+| Axis | Members |
+|---|---|
+| Fix | a member reordering fix; an accessor reordering fix — as that scope statement names them |
+| Directive | `#region` with its `#endregion`; `#if` with its `#endif`, and with an `#elif` or an `#else` between them; a `#pragma warning` pair; a `#nullable` pair; a directive without a partner — a lone `#pragma warning` or `#nullable`, `#line`, `#error`, `#warning` |
+| Place | the moved span; the crossed span; for a member fix that reorders instance fields, each place outside both spans that SHARED-ORDER-008 names — in a declaration of the type in front of its body, in front of a declaration of the type, and in the reordered body in front of the moved fields |
+| Token | the leading trivia of a declaration's first token; a later token of the declaration, such as one among its modifiers or in its body |
+| Partner | in the same span; in the other span; outside both spans |
+
+The `Partner` axis applies to the pairs, and a combination no input forms is left out. A cell holds as SHARED-ORDER-003, SHARED-ORDER-004, SHARED-ORDER-005, SHARED-ORDER-006, SHARED-ORDER-008, and SHARED-ORDER-011 state for the cell's fix: the move is offered, with every directive kept with its partner and every region's scope, exactly where those requirements keep it available, and is not offered everywhere else. A member fix and an accessor fix give different outputs for the same directive — a balanced conditional pair in the moved span refuses a member move (SHARED-ORDER-008) and keeps an accessor move (SHARED-ORDER-006) — so a cell's expected output is derived from the requirements of its fix, never carried over from the other fix.
 
 ### Tab width across formatter phases
 
