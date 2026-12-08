@@ -772,14 +772,20 @@ public class RH5102ArgumentsShouldBeOnSingleOrSeparateLinesAnalyzerTests : Batch
     }
 
     /// <summary>
-    /// Verifies that the fix that puts each argument on its own line lays out a raw string literal argument as formatting
-    /// the document lays it out
+    /// Verifies that the fix moves the content and closing lines of a raw string literal argument, whose closing quotes do
+    /// not stand in the column of its opening quotes, by the argument's shift instead of aligning them under the opening
+    /// quotes
     /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task FixLaysOutARawStringLiteralArgumentAsTheFormatterDoes()
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5102-003")]
+    [Requirement("FMT-PIPE-035")]
+    public async Task FixMovesTheLinesOfAMisalignedRawStringLiteralArgumentByItsShift(string endOfLine)
     {
-        const string testCode = """"
+        const string testData = """"
                                 class C
                                 {
                                     void N()
@@ -794,9 +800,120 @@ public class RH5102ArgumentsShouldBeOnSingleOrSeparateLinesAnalyzerTests : Batch
                                     }
                                 }
                                 """";
+        const string fixedData = """"
+                                 class C
+                                 {
+                                     void N()
+                                     {
+                                         M(1,
+                                           """
+                                          a
+                                          """);
+                                     }
 
-        await VerifyCodeFixMatchesFormatter(testCode);
-        await VerifyCodeFixMatchesFormatter(NormalizeToCarriageReturnLineFeed(testCode));
+                                     void M(int a, string s)
+                                     {
+                                     }
+                                 }
+                                 """";
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a raw string literal argument whose lines the argument's shift would move left of the indentation of
+    /// the line the argument list starts on is laid out as formatting the document lays it out
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5102-003")]
+    [Requirement("FMT-PIPE-035")]
+    public async Task FixLaysOutARawStringLiteralArgumentWhoseLinesWouldMoveLeftOfTheListAsTheFormatterDoes(string endOfLine)
+    {
+        const string testData = """"
+                                class C
+                                {
+                                    void N()
+                                    {
+                                        M{|RH5102:(1, """
+                                         a
+                                         """)|};
+                                    }
+
+                                    void M(int a, string s)
+                                    {
+                                    }
+                                }
+                                """";
+        const string fixedData = """"
+                                 class C
+                                 {
+                                     void N()
+                                     {
+                                         M(1,
+                                           """
+                                           a
+                                           """);
+                                     }
+
+                                     void M(int a, string s)
+                                     {
+                                     }
+                                 }
+                                 """";
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a raw string literal argument whose lines the argument's shift moves exactly into the indentation of
+    /// the line the argument list starts on keeps its code
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5102-003")]
+    [Requirement("FMT-PIPE-035")]
+    public async Task FixKeepsARawStringLiteralArgumentWhoseLinesMoveIntoTheIndentationOfTheList(string endOfLine)
+    {
+        const string testData = """"
+                                class C
+                                {
+                                    void N()
+                                    {
+                                        M{|RH5102:(1, """
+                                           a
+                                           """)|};
+                                    }
+
+                                    void M(int a, string s)
+                                    {
+                                    }
+                                }
+                                """";
+        const string fixedData = """"
+                                 class C
+                                 {
+                                     void N()
+                                     {
+                                         M(1,
+                                           """
+                                         a
+                                         """);
+                                     }
+
+                                     void M(int a, string s)
+                                     {
+                                     }
+                                 }
+                                 """";
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
     /// <summary>
