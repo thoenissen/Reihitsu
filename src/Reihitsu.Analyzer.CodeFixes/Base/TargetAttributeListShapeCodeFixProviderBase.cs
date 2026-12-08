@@ -149,6 +149,22 @@ public abstract class TargetAttributeListShapeCodeFixProviderBase : ReihitsuCode
     }
 
     /// <summary>
+    /// Determines whether the attribute list holds a syntax error between its <c>[</c> and its <c>]</c>, both included
+    /// (SHARED-ATTR-025): a token the parser inserted as missing, a token it skipped there, or any other error the parser
+    /// reports on a token, a node, or trivia of the list. The trivia in front of the <c>[</c> and behind the <c>]</c> is
+    /// outside the list, so an error there, such as a token skipped behind the <c>]</c> or a malformed documentation
+    /// comment in front of the list, does not count; the check removes that trivia before it asks the list for a
+    /// diagnostic, and the parser's diagnostics stay on the tokens and nodes they belong to
+    /// </summary>
+    /// <param name="attributeList">Attribute list</param>
+    /// <returns><see langword="true"/> when the split fix is withheld for the list</returns>
+    private static bool HoldsSyntaxError(AttributeListSyntax attributeList)
+    {
+        return attributeList.ContainsDiagnostics
+               && attributeList.WithoutLeadingTrivia().WithoutTrailingTrivia().ContainsDiagnostics;
+    }
+
+    /// <summary>
     /// Determines whether the split fix would copy or keep a line break it must not (SHARED-ATTR-023): a list with a target
     /// specifier whose first attribute starts on a later line than its <c>[</c>, or a list that holds a line break other
     /// than the document's line ending (SHARED-FIX-008)
@@ -236,9 +252,10 @@ public abstract class TargetAttributeListShapeCodeFixProviderBase : ReihitsuCode
             // Mirrors the analyzer base: the formatter keeps the lists of an inline auto-property accessor merged, so
             // splitting one would only be undone again. A list with a comment or directive inside is withheld
             // (SHARED-ATTR-019), and so are a list behind a brace on its line that is still open there
-            // (SHARED-ATTR-022) and a list with a line break the split would copy or keep in another line ending
-            // (SHARED-ATTR-023)
+            // (SHARED-ATTR-022), a list with a line break the split would copy or keep in another line ending
+            // (SHARED-ATTR-023), and a list that holds a syntax error (SHARED-ATTR-025)
             return attributeList.Attributes.Count > 1
+                   && HoldsSyntaxError(attributeList) == false
                    && SyntaxNodeUtilities.InteriorContainsCommentOrDirective(attributeList) == false
                    && AttributeTargetUtilities.IsAttributeListOnInlineAutoPropertyAccessor(attributeList) == false
                    && StartsBehindAnOpenBraceOnItsLine(attributeList) == false
