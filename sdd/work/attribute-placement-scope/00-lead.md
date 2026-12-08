@@ -27,6 +27,9 @@ Roles: skeptic (premise, reachability, whether both owners really answer the sam
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Skeptic | The issue prescribes reusing `SyntaxIndentationUtilities.IsIndentingScope`; it answers a different question (false on a missing brace, no initializers/anonymous objects, includes switch sections). What is the goal? | Drop the prescribed solution (`agent-filed`). The goal becomes one owner of the brace-scope kinds and their brace tokens, which lives in `Reihitsu.Core` next to the indentation counting; the fix base reads the braces from it and keeps no private kind list | `01-skeptic.md`, Internal choices 1; Core cannot reference CodeFixes, and `ComputeBaseIndentLevel` counts with the same kinds | Structure only; every withholding and indentation result stays as SHARED-ATTR-008/012 state | (implementer) |
+| 2 | Skeptic | Cell 6: a missing brace on the attribute list's own type/enum declaration (not enclosing the list) withholds the separate-line fix today (by reading), while SHARED-ATTR-012 withholds only for braces that enclose the list | Adjacent fix, once a test confirms today's withholding: the guard follows SHARED-ATTR-012 and the fix is offered there | Unchanged requirement SHARED-ATTR-012 (and the rules' fix requirement) demands the fix; a separate non-enclosing membership rule would reintroduce the duplication the issue removes; small, same component, gets a test | Bug fix back to an unchanged requirement (`maintainer.md`: nothing in question) | (implementer) |
+| 3 | Skeptic | Stale summary of `HasUnusableEnclosingScope` ("checks parity explicitly") | Corrected with the change (comment in a file the run rewrites) | Touched anyway | Comment only | (implementer) |
 
 ## Follow-up candidates
 
@@ -34,4 +37,5 @@ Roles: skeptic (premise, reachability, whether both owners really answer the sam
 
 ## Worklist / next step
 
-- Next: spawn skeptic.
+- Skeptic: proceed (`01-skeptic.md`, 94c08a05). No output questions, no follow-up candidates, no architecture findings beyond the issue.
+- Next: test implementer (cells 3, 5, 6, deep nesting; cell 1 already pinned).
