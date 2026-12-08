@@ -2563,6 +2563,112 @@ public class RH5514MethodAttributeListsMustFollowShapeRulesAnalyzerTests : Batch
         Assert.AreEqual(ConvertEndOfLine(fixedData + OptionalArgumentAttributeDeclarations, endOfLine), await ApplyCodeFixAsync(source));
     }
 
+    /// <summary>
+    /// Verifies that a token the parser skipped behind the reported list's <c>]</c>, which stands outside the list's
+    /// brackets, keeps the split fix on offer, and that it stays behind the last new list, under LF and CRLF line endings.
+    /// The parser makes such a list an incomplete member of its own, so only its <c>method</c> target specifier puts it in
+    /// the rule's scope
+    /// </summary>
+    /// <param name="list">The reported list with markup and the code behind it on its line</param>
+    /// <param name="fixedLists">The lists the fix writes and the code behind them on their line, with LF line endings</param>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ATTR-017")]
+    [Requirement("SHARED-ATTR-025")]
+    [DataRow("{|RH5514:[method: A, B]|})", "[method: A]\n    [method: B])", "\n", DisplayName = "SkippedTokenRightBehindTheClosingBracket LF")]
+    [DataRow("{|RH5514:[method: A, B]|})", "[method: A]\n    [method: B])", "\r\n", DisplayName = "SkippedTokenRightBehindTheClosingBracket CRLF")]
+    [DataRow("{|RH5514:[method: A, B]|} )", "[method: A]\n    [method: B] )", "\n", DisplayName = "SkippedTokenBehindTheClosingBracketAndASpace LF")]
+    [DataRow("{|RH5514:[method: A, B]|} )", "[method: A]\n    [method: B] )", "\r\n", DisplayName = "SkippedTokenBehindTheClosingBracketAndASpace CRLF")]
+    [DataRow("{|RH5514:[method: A, B]|} ) ;", "[method: A]\n    [method: B] ) ;", "\n", DisplayName = "TwoSkippedTokensBehindTheClosingBracket LF")]
+    [DataRow("{|RH5514:[method: A, B]|} ) ;", "[method: A]\n    [method: B] ) ;", "\r\n", DisplayName = "TwoSkippedTokensBehindTheClosingBracket CRLF")]
+    public async Task SplitFixIsOfferedForAListWithATokenSkippedBehindItsClosingBracket(string list, string fixedLists, string endOfLine)
+    {
+        var testData = $$"""
+                         class C
+                         {
+                             {{list}}
+                             void M()
+                             {
+                             }
+                         }
+                         """;
+        var fixedData = $$"""
+                          class C
+                          {
+                              {{fixedLists}}
+                              void M()
+                              {
+                              }
+                          }
+                          """;
+
+        var source = ConvertEndOfLine(testData + OptionalArgumentAttributeDeclarations, endOfLine);
+        var fixedSource = ConvertEndOfLine(fixedData + OptionalArgumentAttributeDeclarations, endOfLine);
+        var reportedList = SyntaxFactory.ParseCompilationUnit(RemoveMarkup(source))
+                                        .DescendantNodes()
+                                        .OfType<AttributeListSyntax>()
+                                        .First();
+
+        Assert.IsTrue(reportedList.CloseBracketToken.TrailingTrivia.Any(trivia => trivia.IsKind(SyntaxKind.SkippedTokensTrivia)), "The token must be skipped behind the list's closing bracket.");
+        Assert.IsTrue(reportedList.ContainsDiagnostics, "The skipped token must be reported on the trivia of the list's closing bracket.");
+
+        await Verify(source, fixedSource, test => test.CompilerDiagnostics = CompilerDiagnostics.None);
+
+        Assert.AreEqual(fixedSource, await ApplyCodeFixAsync(RemoveMarkup(source)));
+    }
+
+    /// <summary>
+    /// Verifies that a malformed <c>///</c> or <c>/** */</c> documentation comment in front of the reported list, whose
+    /// error the parser reports in the documentation mode <see cref="DocumentationMode.Diagnose"/> on the trivia in front of
+    /// the list's <c>[</c>, keeps the split fix on offer, and that it stays in front of the first new list, under LF and CRLF
+    /// line endings
+    /// </summary>
+    /// <param name="documentationComment">The malformed documentation comment</param>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ATTR-017")]
+    [Requirement("SHARED-ATTR-025")]
+    [DataRow("/// <summary>M</sum>", "\n", DisplayName = "SingleLineDocumentationComment LF")]
+    [DataRow("/// <summary>M</sum>", "\r\n", DisplayName = "SingleLineDocumentationComment CRLF")]
+    [DataRow("/** <summary>M</sum> */", "\n", DisplayName = "DelimitedDocumentationComment LF")]
+    [DataRow("/** <summary>M</sum> */", "\r\n", DisplayName = "DelimitedDocumentationComment CRLF")]
+    public async Task SplitFixIsOfferedForAListBehindAMalformedDocumentationComment(string documentationComment, string endOfLine)
+    {
+        var testData = $$"""
+                         class C
+                         {
+                             {{documentationComment}}
+                             {|RH5514:[A, B]|}
+                             void M()
+                             {
+                             }
+                         }
+                         """;
+        var fixedData = $$"""
+                          class C
+                          {
+                              {{documentationComment}}
+                              [A]
+                              [B]
+                              void M()
+                              {
+                              }
+                          }
+                          """;
+
+        var reportedList = SyntaxFactory.ParseCompilationUnit(RemoveMarkup(ConvertEndOfLine(testData + AttributeDeclarations, endOfLine)),
+                                                              options: CSharpParseOptions.Default.WithDocumentationMode(DocumentationMode.Diagnose))
+                                        .DescendantNodes()
+                                        .OfType<AttributeListSyntax>()
+                                        .First();
+
+        Assert.IsTrue(reportedList.ContainsDiagnostics, "The malformed documentation comment must be reported on the trivia in front of the list.");
+
+        await VerifySplitFixInDocumentationMode(testData, fixedData, DocumentationMode.Diagnose, endOfLine);
+    }
+
     #endregion // Tests
 
     #region Methods
