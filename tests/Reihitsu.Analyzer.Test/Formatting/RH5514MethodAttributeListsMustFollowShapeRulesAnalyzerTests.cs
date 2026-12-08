@@ -2,7 +2,9 @@
 using System.Threading.Tasks;
 
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.CodeAnalysis.Testing;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using Reihitsu.Analyzer.CodeFixes.Rules.Layout;
@@ -56,6 +58,78 @@ public class RH5514MethodAttributeListsMustFollowShapeRulesAnalyzerTests : Batch
                                                              }
                                                          }
                                                          """;
+
+    /// <summary>
+    /// Declarations of the attributes with one argument that the example of what each new list holds uses, appended to it
+    /// </summary>
+    private const string SingleArgumentAttributeDeclarations = """
+
+                                                               sealed class A : System.Attribute
+                                                               {
+                                                                   public A(int x)
+                                                                   {
+                                                                   }
+                                                               }
+                                                               sealed class B : System.Attribute
+                                                               {
+                                                                   public B(int x)
+                                                                   {
+                                                                   }
+                                                               }
+                                                               """;
+
+    /// <summary>
+    /// Declaration of an attribute that one declaration may carry several times, appended to each example that uses it
+    /// </summary>
+    private const string RepeatableAttributeDeclaration = """
+
+                                                          [System.AttributeUsage(System.AttributeTargets.Method, AllowMultiple = true)]
+                                                          sealed class R : System.Attribute
+                                                          {
+                                                              public R(int x)
+                                                              {
+                                                              }
+                                                          }
+                                                          """;
+
+    /// <summary>
+    /// Declarations of the four attributes the examples with two lists of one method use, appended to each example
+    /// </summary>
+    private const string OrdinalAttributeDeclarations = """
+
+                                                        sealed class FirstAttribute : System.Attribute
+                                                        {
+                                                        }
+                                                        sealed class SecondAttribute : System.Attribute
+                                                        {
+                                                        }
+                                                        sealed class ThirdAttribute : System.Attribute
+                                                        {
+                                                        }
+                                                        sealed class FourthAttribute : System.Attribute
+                                                        {
+                                                        }
+                                                        """;
+
+    /// <summary>
+    /// Declarations of the attributes whose argument is optional that the examples with a syntax error use, appended to each
+    /// example
+    /// </summary>
+    private const string OptionalArgumentAttributeDeclarations = """
+
+                                                                 sealed class A : System.Attribute
+                                                                 {
+                                                                     public A(int x = 0)
+                                                                     {
+                                                                     }
+                                                                 }
+                                                                 sealed class B : System.Attribute
+                                                                 {
+                                                                     public B(int x = 0)
+                                                                     {
+                                                                     }
+                                                                 }
+                                                                 """;
 
     #endregion // Constants
 
@@ -1619,6 +1693,713 @@ public class RH5514MethodAttributeListsMustFollowShapeRulesAnalyzerTests : Batch
     }
 
     /// <summary>
+    /// Verifies that a list whose second attribute stands on the next line behind a single space is split in one
+    /// application of the fix, without whitespace between a created bracket and its attribute, under LF and CRLF line
+    /// endings
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ATTR-017")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task SplitFixSettlesInOnePassWhenTheSecondAttributeStandsOnTheNextLineBehindOneSpace(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    {|RH5514:[A,
+                                 B]|}
+                                    void M()
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     [A]
+                                     [B]
+                                     void M()
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifySplitFix(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a list with whitespace at the end of the line behind its comma and a comment behind its <c>]</c> is
+    /// split in one application of the fix, and the comment stays behind the last list, under LF and CRLF line endings
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ATTR-017")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task SplitFixSettlesInOnePassWhenTheCommaEndsALineWithTrailingWhitespaceAndACommentFollowsTheList(string endOfLine)
+    {
+        var testData = ExpandWhitespaceMarkers("""
+                                               class C
+                                               {
+                                                   {|RH5514:[A,··
+                                                    B]|} // c
+                                                   void M()
+                                                   {
+                                                   }
+                                               }
+                                               """);
+        const string fixedData = """
+                                 class C
+                                 {
+                                     [A]
+                                     [B] // c
+                                     void M()
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifySplitFix(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a list of a local function one nesting level deeper, with three attributes on three lines, is split
+    /// in one application of the fix, each further list at the column of the reported list, under LF and CRLF line endings
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ATTR-017")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task SplitFixSettlesInOnePassForALocalFunctionListWithThreeAttributesOnThreeLines(string endOfLine)
+    {
+        const string testData = """
+                                namespace N
+                                {
+                                    class C
+                                    {
+                                        void M()
+                                        {
+                                            {|RH5514:[A,
+                                             B,
+                                             D2]|}
+                                            void L()
+                                            {
+                                            }
+                                        }
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 namespace N
+                                 {
+                                     class C
+                                     {
+                                         void M()
+                                         {
+                                             [A]
+                                             [B]
+                                             [D2]
+                                             void L()
+                                             {
+                                             }
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await VerifySplitFix(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that two lists in one document whose second attribute stands on the next line, one with a target
+    /// specifier, are each split in one application of the fix and by Fix All, under LF and CRLF line endings
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ATTR-017")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task SplitFixSettlesInOnePassForEachOfTwoListsWithALineBreakBetweenTheirAttributes(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    {|RH5514:[A,
+                                 B]|}
+                                    void M()
+                                    {
+                                    }
+
+                                    {|RH5514:[method: A,
+                                 B]|}
+                                    void O()
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     [A]
+                                     [B]
+                                     void M()
+                                     {
+                                     }
+
+                                     [method: A]
+                                     [method: B]
+                                     void O()
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifySplitFix(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the example of SHARED-ATTR-017 on what each list holds between its brackets: whitespace behind <c>[</c>,
+    /// around a comma, and in front of <c>]</c>, and the line breaks and indentation in front of an attribute and in front
+    /// of <c>]</c>, belong to no new list, while the whitespace inside an attribute and inside the specifier stays in every
+    /// list, under LF and CRLF line endings
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ATTR-017")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task SplitFixExampleOfWhatEachListHoldsBetweenItsBrackets(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    {|RH5514:[ A(1) ,B( 2 ) ]|}
+                                    void M()
+                                    {
+                                    }
+
+                                    {|RH5514:[method :  A(3),
+                                        B(4)
+                                    ]|}
+                                    void O()
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     [A(1)]
+                                     [B( 2 )]
+                                     void M()
+                                     {
+                                     }
+
+                                     [method :  A(3)]
+                                     [method :  B(4)]
+                                     void O()
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifySplitFix(testData, fixedData, endOfLine, SingleArgumentAttributeDeclarations);
+    }
+
+    /// <summary>
+    /// Verifies that a blank line between two attributes belongs to no new list, under LF and CRLF line endings
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ATTR-017")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task SplitFixDropsABlankLineBetweenTwoAttributes(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    {|RH5514:[A,
+
+                                     B]|}
+                                    void M()
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     [A]
+                                     [B]
+                                     void M()
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifySplitFix(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a line break and indentation in front of a comma belong to no new list, under LF and CRLF line endings
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ATTR-017")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task SplitFixDropsALineBreakInFrontOfTheComma(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    {|RH5514:[A
+                                     , B]|}
+                                    void M()
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     [A]
+                                     [B]
+                                     void M()
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifySplitFix(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a line break and indentation in front of the <c>]</c> of a list without a target specifier belong to
+    /// no new list, under LF and CRLF line endings
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ATTR-017")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task SplitFixDropsALineBreakInFrontOfTheClosingBracketOfAListWithoutSpecifier(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    {|RH5514:[A, B
+                                    ]|}
+                                    void M()
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     [A]
+                                     [B]
+                                     void M()
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifySplitFix(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a specifier written without whitespace behind its colon, in a list without whitespace behind its comma,
+    /// is copied as written, so no whitespace is added between the specifier and the attribute of a new list, under LF and
+    /// CRLF line endings
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ATTR-017")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task SplitFixCopiesASpecifierWithoutWhitespaceBehindItsColon(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    {|RH5514:[method:A,B]|}
+                                    void M()
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     [method:A]
+                                     [method:B]
+                                     void M()
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifySplitFix(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that three attributes on one line, with whitespace behind <c>[</c>, around the commas, and in front of
+    /// <c>]</c>, become three lists in their written order, the first, the middle, and the last attribute alike, under LF
+    /// and CRLF line endings
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ATTR-017")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task SplitFixGivesEachOfThreeAttributesOnOneLineAListInTheirOrder(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    {|RH5514:[ A ,B , D2 ]|}
+                                    void M()
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     [A]
+                                     [B]
+                                     [D2]
+                                     void M()
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifySplitFix(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that an attribute written three times in one list, twice with the same text, becomes three lists in the
+    /// written order, so no attribute is taken for another one with the same text, under LF and CRLF line endings
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ATTR-017")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task SplitFixKeepsTheOrderOfTheSameAttributeWrittenThreeTimes(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    {|RH5514:[R(1), R(2), R(1)]|}
+                                    void M()
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     [R(1)]
+                                     [R(2)]
+                                     [R(1)]
+                                     void M()
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifySplitFix(testData, fixedData, endOfLine, RepeatableAttributeDeclaration);
+    }
+
+    /// <summary>
+    /// Verifies that the fix of one of two multi-attribute lists of a method, each on its own line, splits only the reported
+    /// list and leaves the other one as written, for either list, and that both fixes and Fix All split both lists, under LF
+    /// and CRLF line endings
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ATTR-017")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task SplitFixOfOneOfTwoListsOfAMethodOnTheirOwnLinesLeavesTheOtherList(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    {|RH5514:[First, Second]|}
+                                    {|RH5514:[Third, Fourth]|}
+                                    void M()
+                                    {
+                                    }
+                                }
+                                """;
+        const string firstFixedData = """
+                                      class C
+                                      {
+                                          [First]
+                                          [Second]
+                                          [Third, Fourth]
+                                          void M()
+                                          {
+                                          }
+                                      }
+                                      """;
+        const string secondFixedData = """
+                                       class C
+                                       {
+                                           [First, Second]
+                                           [Third]
+                                           [Fourth]
+                                           void M()
+                                           {
+                                           }
+                                       }
+                                       """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     [First]
+                                     [Second]
+                                     [Third]
+                                     [Fourth]
+                                     void M()
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifySingleSplitFixOfEachList(testData, endOfLine, firstFixedData, secondFixedData);
+        await VerifySplitFix(testData, fixedData, endOfLine, OrdinalAttributeDeclarations);
+    }
+
+    /// <summary>
+    /// Verifies that the fix of one of two multi-attribute lists of a method on one line splits only the reported list and
+    /// leaves the other one where it stands, for either list, under LF and CRLF line endings
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ATTR-017")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task SplitFixOfOneOfTwoListsOfAMethodOnOneLineLeavesTheOtherList(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    {|RH5514:[First, Second]|} {|RH5514:[Third, Fourth]|}
+                                    void M()
+                                    {
+                                    }
+                                }
+                                """;
+        const string firstFixedData = """
+                                      class C
+                                      {
+                                          [First]
+                                          [Second] [Third, Fourth]
+                                          void M()
+                                          {
+                                          }
+                                      }
+                                      """;
+        const string secondFixedData = """
+                                       class C
+                                       {
+                                           [First, Second] [Third]
+                                           [Fourth]
+                                           void M()
+                                           {
+                                           }
+                                       }
+                                       """;
+
+        await VerifySingleSplitFixOfEachList(testData, endOfLine, firstFixedData, secondFixedData);
+    }
+
+    /// <summary>
+    /// Verifies that the list of a method and the list of a local function inside it are both split, by one fix each and by
+    /// Fix All, each at the indentation of its own line, under LF and CRLF line endings
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ATTR-017")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task SplitFixSplitsTheListsOfAMethodAndOfALocalFunctionInsideIt(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    {|RH5514:[A, B]|}
+                                    void M()
+                                    {
+                                        {|RH5514:[A, B ]|}
+                                        void L()
+                                        {
+                                        }
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     [A]
+                                     [B]
+                                     void M()
+                                     {
+                                         [A]
+                                         [B]
+                                         void L()
+                                         {
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await VerifySplitFix(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a <c>/** */</c> documentation comment in front of the reported list stays in front of the first new list,
+    /// so it documents the same method, in every documentation mode and under LF and CRLF line endings
+    /// </summary>
+    /// <param name="documentationMode">Documentation mode of the syntax tree</param>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ATTR-017")]
+    [DataRow(DocumentationMode.None, "\n")]
+    [DataRow(DocumentationMode.Parse, "\n")]
+    [DataRow(DocumentationMode.Diagnose, "\n")]
+    [DataRow(DocumentationMode.None, "\r\n")]
+    [DataRow(DocumentationMode.Parse, "\r\n")]
+    [DataRow(DocumentationMode.Diagnose, "\r\n")]
+    public async Task SplitFixKeepsABlockDocumentationCommentInFrontOfTheFirstList(DocumentationMode documentationMode, string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    /** <summary>M</summary> */
+                                    {|RH5514:[A, B]|}
+                                    void M()
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     /** <summary>M</summary> */
+                                     [A]
+                                     [B]
+                                     void M()
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifySplitFixInDocumentationMode(testData, fixedData, documentationMode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a <c>///</c> documentation comment between another list of the method and the reported list stays in
+    /// front of the first new list, in every documentation mode and under LF and CRLF line endings
+    /// </summary>
+    /// <param name="documentationMode">Documentation mode of the syntax tree</param>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ATTR-017")]
+    [DataRow(DocumentationMode.None, "\n")]
+    [DataRow(DocumentationMode.Parse, "\n")]
+    [DataRow(DocumentationMode.Diagnose, "\n")]
+    [DataRow(DocumentationMode.None, "\r\n")]
+    [DataRow(DocumentationMode.Parse, "\r\n")]
+    [DataRow(DocumentationMode.Diagnose, "\r\n")]
+    public async Task SplitFixKeepsADocumentationCommentBehindAnotherListInFrontOfTheFirstList(DocumentationMode documentationMode, string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    [D2]
+                                    /// <summary>M</summary>
+                                    {|RH5514:[A, B]|}
+                                    void M()
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     [D2]
+                                     /// <summary>M</summary>
+                                     [A]
+                                     [B]
+                                     void M()
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifySplitFixInDocumentationMode(testData, fixedData, documentationMode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a comment or a directive in a gap of the list that no new list keeps — behind <c>[</c>, between the
+    /// specifier and the first attribute, in front of a comma, behind a comma, or in front of <c>]</c> — withholds the fix,
+    /// while the diagnostic is still reported
+    /// </summary>
+    /// <param name="list">The reported list in front of the method, with LF line endings</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ATTR-019")]
+    [DataRow("[/* c */ A, B]", DisplayName = "CommentBehindOpeningBracket")]
+    [DataRow("[method: /* c */ A, B]", DisplayName = "CommentBehindSpecifier")]
+    [DataRow("[A /* c */, B]", DisplayName = "CommentInFrontOfComma")]
+    [DataRow("[A, /** c */ B]", DisplayName = "DocumentationStyleCommentBehindComma")]
+    [DataRow("[A, B /* c */]", DisplayName = "CommentInFrontOfClosingBracket")]
+    [DataRow("[A, B // c\n    ]", DisplayName = "EndOfLineCommentInFrontOfClosingBracket")]
+    [DataRow("[\n#pragma warning disable CS0001\n    A, B]", DisplayName = "PragmaBehindOpeningBracket")]
+    [DataRow("[A, B\n#pragma warning disable CS0001\n    ]", DisplayName = "PragmaInFrontOfClosingBracket")]
+    [DataRow("[A, B\n#if false\n    , D2\n#endif\n    ]", DisplayName = "InactiveConditionalInFrontOfClosingBracket")]
+    public async Task SplitFixIsWithheldForACommentOrDirectiveInAGapNoNewListKeeps(string list)
+    {
+        var testData = $$"""
+                         class C
+                         {
+                             {|RH5514:{{list}}|}
+                             void M()
+                             {
+                             }
+                         }
+                         """;
+
+        await VerifyNoCodeFixIsOffered(testData + AttributeDeclarations);
+    }
+
+    /// <summary>
     /// Verifies that a list with a conditional directive between its attributes is reported without a code fix, with and without the symbol defined, under LF and CRLF line endings
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
@@ -1661,6 +2442,233 @@ public class RH5514MethodAttributeListsMustFollowShapeRulesAnalyzerTests : Batch
         await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, endOfLine), DocumentationMode.Parse, "DEBUG");
     }
 
+    /// <summary>
+    /// Verifies that a syntax error inside the reported list — a missing <c>]</c> in front of code on the list's line or in
+    /// front of a line break, a missing attribute between two commas, or an error inside an attribute's argument list —
+    /// withholds the split fix, as does a token the parser skipped inside the list, while the diagnostic is still reported,
+    /// under LF and CRLF line endings
+    /// </summary>
+    /// <param name="list">The reported list with markup and the method header it stands in front of, with LF line endings</param>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ATTR-025")]
+    [DataRow("{|RH5514:[A, B |}void M()", "\n", DisplayName = "ClosingBracketMissingInFrontOfTheMethodOnItsLine LF")]
+    [DataRow("{|RH5514:[A, B |}void M()", "\r\n", DisplayName = "ClosingBracketMissingInFrontOfTheMethodOnItsLine CRLF")]
+    [DataRow("{|RH5514:[method: A, B |}void M()", "\n", DisplayName = "ClosingBracketMissingBehindASpecifiedList LF")]
+    [DataRow("{|RH5514:[method: A, B |}void M()", "\r\n", DisplayName = "ClosingBracketMissingBehindASpecifiedList CRLF")]
+    [DataRow("{|RH5514:[A(1), B(2) |}void M()", "\n", DisplayName = "ClosingBracketMissingBehindAnArgumentList LF")]
+    [DataRow("{|RH5514:[A(1), B(2) |}void M()", "\r\n", DisplayName = "ClosingBracketMissingBehindAnArgumentList CRLF")]
+    [DataRow("{|RH5514:[A, B\n|}    void M()", "\n", DisplayName = "ClosingBracketMissingInFrontOfALineBreak LF")]
+    [DataRow("{|RH5514:[A, B\n|}    void M()", "\r\n", DisplayName = "ClosingBracketMissingInFrontOfALineBreak CRLF")]
+    [DataRow("{|RH5514:[A,, B]|}\n    void M()", "\n", DisplayName = "AttributeMissingBetweenTwoCommas LF")]
+    [DataRow("{|RH5514:[A,, B]|}\n    void M()", "\r\n", DisplayName = "AttributeMissingBetweenTwoCommas CRLF")]
+    [DataRow("{|RH5514:[A(1 +), B]|}\n    void M()", "\n", DisplayName = "ErrorInsideAnAttributeArgumentList LF")]
+    [DataRow("{|RH5514:[A(1 +), B]|}\n    void M()", "\r\n", DisplayName = "ErrorInsideAnAttributeArgumentList CRLF")]
+    [DataRow("{|RH5514:[A, B ) ]|}\n    void M()", "\n", DisplayName = "SkippedTokenInFrontOfClosingBracket LF")]
+    [DataRow("{|RH5514:[A, B ) ]|}\n    void M()", "\r\n", DisplayName = "SkippedTokenInFrontOfClosingBracket CRLF")]
+    public async Task SplitFixIsWithheldForASyntaxErrorInsideTheList(string list, string endOfLine)
+    {
+        var testData = $$"""
+                         class C
+                         {
+                             {{list}}
+                             {
+                             }
+                         }
+                         """;
+
+        await VerifySplitFixIsWithheldForASyntaxErrorInTheList(testData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a trailing comma in front of the list's <c>]</c>, which parses without an error, keeps the split fix on
+    /// offer, and that no new list keeps the comma, with and without a target specifier, under LF and CRLF line endings
+    /// </summary>
+    /// <param name="list">The reported list with markup</param>
+    /// <param name="fixedLists">The lists the fix writes, with LF line endings</param>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ATTR-017")]
+    [DataRow("{|RH5514:[A, B, ]|}", "[A]\n    [B]", "\n", DisplayName = "TrailingCommaAndSpace LF")]
+    [DataRow("{|RH5514:[A, B, ]|}", "[A]\n    [B]", "\r\n", DisplayName = "TrailingCommaAndSpace CRLF")]
+    [DataRow("{|RH5514:[A, B,]|}", "[A]\n    [B]", "\n", DisplayName = "TrailingComma LF")]
+    [DataRow("{|RH5514:[A, B,]|}", "[A]\n    [B]", "\r\n", DisplayName = "TrailingComma CRLF")]
+    [DataRow("{|RH5514:[method: A, B, ]|}", "[method: A]\n    [method: B]", "\n", DisplayName = "TrailingCommaBehindASpecifiedList LF")]
+    [DataRow("{|RH5514:[method: A, B, ]|}", "[method: A]\n    [method: B]", "\r\n", DisplayName = "TrailingCommaBehindASpecifiedList CRLF")]
+    public async Task SplitFixIsOfferedForAListWithATrailingComma(string list, string fixedLists, string endOfLine)
+    {
+        var testData = $$"""
+                         class C
+                         {
+                             {{list}}
+                             void M()
+                             {
+                             }
+                         }
+                         """;
+        var fixedData = $$"""
+                          class C
+                          {
+                              {{fixedLists}}
+                              void M()
+                              {
+                              }
+                          }
+                          """;
+
+        await VerifySplitFix(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a syntax error outside the reported list — in the parameter list of the method the list belongs to, or
+    /// in an unclosed parameter list of another method — keeps the split fix on offer, since it does not format through the
+    /// formatter, and that the fix changes only the list, under LF and CRLF line endings
+    /// </summary>
+    /// <param name="declarations">The code behind the reported list, with LF line endings</param>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ATTR-017")]
+    [Requirement("SHARED-ATTR-025")]
+    [DataRow("void M(int)\n    {\n    }", "\n", DisplayName = "ErrorInTheParameterListOfTheMethod LF")]
+    [DataRow("void M(int)\n    {\n    }", "\r\n", DisplayName = "ErrorInTheParameterListOfTheMethod CRLF")]
+    [DataRow("void M()\n    {\n    }\n\n    void N(", "\n", DisplayName = "ErrorInAnotherMethod LF")]
+    [DataRow("void M()\n    {\n    }\n\n    void N(", "\r\n", DisplayName = "ErrorInAnotherMethod CRLF")]
+    public async Task SplitFixIsOfferedForAListWithoutASyntaxErrorInAFileWithOne(string declarations, string endOfLine)
+    {
+        var testData = $$"""
+                         class C
+                         {
+                             [A, B]
+                             {{declarations}}
+                         }
+                         """;
+        var fixedData = $$"""
+                          class C
+                          {
+                              [A]
+                              [B]
+                              {{declarations}}
+                          }
+                          """;
+
+        var source = ConvertEndOfLine(testData + OptionalArgumentAttributeDeclarations, endOfLine);
+        var root = SyntaxFactory.ParseCompilationUnit(source);
+
+        Assert.IsTrue(root.ContainsDiagnostics, "The file must hold a syntax error.");
+        Assert.IsFalse(root.DescendantNodes().OfType<AttributeListSyntax>().First().ContainsDiagnostics, "The reported list must hold no syntax error.");
+
+        Assert.AreEqual(ConvertEndOfLine(fixedData + OptionalArgumentAttributeDeclarations, endOfLine), await ApplyCodeFixAsync(source));
+    }
+
+    /// <summary>
+    /// Verifies that a token the parser skipped behind the reported list's <c>]</c>, which stands outside the list's
+    /// brackets, keeps the split fix on offer, and that it stays behind the last new list, under LF and CRLF line endings.
+    /// The parser makes such a list an incomplete member of its own, so only its <c>method</c> target specifier puts it in
+    /// the rule's scope
+    /// </summary>
+    /// <param name="list">The reported list with markup and the code behind it on its line</param>
+    /// <param name="fixedLists">The lists the fix writes and the code behind them on their line, with LF line endings</param>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ATTR-017")]
+    [Requirement("SHARED-ATTR-025")]
+    [DataRow("{|RH5514:[method: A, B]|})", "[method: A]\n    [method: B])", "\n", DisplayName = "SkippedTokenRightBehindTheClosingBracket LF")]
+    [DataRow("{|RH5514:[method: A, B]|})", "[method: A]\n    [method: B])", "\r\n", DisplayName = "SkippedTokenRightBehindTheClosingBracket CRLF")]
+    [DataRow("{|RH5514:[method: A, B]|} )", "[method: A]\n    [method: B] )", "\n", DisplayName = "SkippedTokenBehindTheClosingBracketAndASpace LF")]
+    [DataRow("{|RH5514:[method: A, B]|} )", "[method: A]\n    [method: B] )", "\r\n", DisplayName = "SkippedTokenBehindTheClosingBracketAndASpace CRLF")]
+    [DataRow("{|RH5514:[method: A, B]|} ) ;", "[method: A]\n    [method: B] ) ;", "\n", DisplayName = "TwoSkippedTokensBehindTheClosingBracket LF")]
+    [DataRow("{|RH5514:[method: A, B]|} ) ;", "[method: A]\n    [method: B] ) ;", "\r\n", DisplayName = "TwoSkippedTokensBehindTheClosingBracket CRLF")]
+    public async Task SplitFixIsOfferedForAListWithATokenSkippedBehindItsClosingBracket(string list, string fixedLists, string endOfLine)
+    {
+        var testData = $$"""
+                         class C
+                         {
+                             {{list}}
+                             void M()
+                             {
+                             }
+                         }
+                         """;
+        var fixedData = $$"""
+                          class C
+                          {
+                              {{fixedLists}}
+                              void M()
+                              {
+                              }
+                          }
+                          """;
+
+        var source = ConvertEndOfLine(testData + OptionalArgumentAttributeDeclarations, endOfLine);
+        var fixedSource = ConvertEndOfLine(fixedData + OptionalArgumentAttributeDeclarations, endOfLine);
+        var reportedList = SyntaxFactory.ParseCompilationUnit(RemoveMarkup(source))
+                                        .DescendantNodes()
+                                        .OfType<AttributeListSyntax>()
+                                        .First();
+
+        Assert.Contains(trivia => trivia.IsKind(SyntaxKind.SkippedTokensTrivia), reportedList.CloseBracketToken.TrailingTrivia, "The token must be skipped behind the list's closing bracket.");
+        Assert.IsTrue(reportedList.ContainsDiagnostics, "The skipped token must be reported on the trivia of the list's closing bracket.");
+
+        await Verify(source, fixedSource, test => test.CompilerDiagnostics = CompilerDiagnostics.None);
+
+        Assert.AreEqual(fixedSource, await ApplyCodeFixAsync(RemoveMarkup(source)));
+    }
+
+    /// <summary>
+    /// Verifies that a malformed <c>///</c> or <c>/** */</c> documentation comment in front of the reported list, whose
+    /// error the parser reports in the documentation mode <see cref="DocumentationMode.Diagnose"/> on the trivia in front of
+    /// the list's <c>[</c>, keeps the split fix on offer, and that it stays in front of the first new list, under LF and CRLF
+    /// line endings
+    /// </summary>
+    /// <param name="documentationComment">The malformed documentation comment</param>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ATTR-017")]
+    [Requirement("SHARED-ATTR-025")]
+    [DataRow("/// <summary>M</sum>", "\n", DisplayName = "SingleLineDocumentationComment LF")]
+    [DataRow("/// <summary>M</sum>", "\r\n", DisplayName = "SingleLineDocumentationComment CRLF")]
+    [DataRow("/** <summary>M</sum> */", "\n", DisplayName = "DelimitedDocumentationComment LF")]
+    [DataRow("/** <summary>M</sum> */", "\r\n", DisplayName = "DelimitedDocumentationComment CRLF")]
+    public async Task SplitFixIsOfferedForAListBehindAMalformedDocumentationComment(string documentationComment, string endOfLine)
+    {
+        var testData = $$"""
+                         class C
+                         {
+                             {{documentationComment}}
+                             {|RH5514:[A, B]|}
+                             void M()
+                             {
+                             }
+                         }
+                         """;
+        var fixedData = $$"""
+                          class C
+                          {
+                              {{documentationComment}}
+                              [A]
+                              [B]
+                              void M()
+                              {
+                              }
+                          }
+                          """;
+
+        var reportedList = SyntaxFactory.ParseCompilationUnit(RemoveMarkup(ConvertEndOfLine(testData + AttributeDeclarations, endOfLine)),
+                                                              options: CSharpParseOptions.Default.WithDocumentationMode(DocumentationMode.Diagnose))
+                                        .DescendantNodes()
+                                        .OfType<AttributeListSyntax>()
+                                        .First();
+
+        Assert.IsTrue(reportedList.ContainsDiagnostics, "The malformed documentation comment must be reported on the trivia in front of the list.");
+
+        await VerifySplitFixInDocumentationMode(testData, fixedData, DocumentationMode.Diagnose, endOfLine);
+    }
+
     #endregion // Tests
 
     #region Methods
@@ -1676,8 +2684,23 @@ public class RH5514MethodAttributeListsMustFollowShapeRulesAnalyzerTests : Batch
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     private static async Task VerifySplitFix(string testData, string fixedData, string endOfLine)
     {
-        var source = ConvertEndOfLine(testData + AttributeDeclarations, endOfLine);
-        var fixedSource = ConvertEndOfLine(fixedData + AttributeDeclarations, endOfLine);
+        await VerifySplitFix(testData, fixedData, endOfLine, AttributeDeclarations);
+    }
+
+    /// <summary>
+    /// Verifies the diagnostics marked in the source and the result of applying the split fix to each of them, with the
+    /// provided attribute declarations appended and every line break written as <paramref name="endOfLine"/>, both through
+    /// the verifier and on the raw text, line endings included
+    /// </summary>
+    /// <param name="testData">Source with markup, without the attribute declarations</param>
+    /// <param name="fixedData">Expected result, without the attribute declarations</param>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <param name="declarations">Declarations of the attributes the source uses</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifySplitFix(string testData, string fixedData, string endOfLine, string declarations)
+    {
+        var source = ConvertEndOfLine(testData + declarations, endOfLine);
+        var fixedSource = ConvertEndOfLine(fixedData + declarations, endOfLine);
 
         await Verify(source, fixedSource);
 
@@ -1690,6 +2713,78 @@ public class RH5514MethodAttributeListsMustFollowShapeRulesAnalyzerTests : Batch
         }
 
         Assert.AreEqual(fixedSource, actual);
+    }
+
+    /// <summary>
+    /// Applies the split fix once to each of the first two attribute lists of the source, each time to the source as written,
+    /// and asserts the raw result of each application, with the attribute declarations of the two-list examples appended and
+    /// every line break written as <paramref name="endOfLine"/>, line endings included
+    /// </summary>
+    /// <param name="testData">Source with markup, without the attribute declarations</param>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <param name="firstFixedData">Expected result of the fix of the first list, without the attribute declarations</param>
+    /// <param name="secondFixedData">Expected result of the fix of the second list, without the attribute declarations</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifySingleSplitFixOfEachList(string testData, string endOfLine, string firstFixedData, string secondFixedData)
+    {
+        var source = ConvertEndOfLine(RemoveMarkup(testData) + OrdinalAttributeDeclarations, endOfLine);
+        var expectedResults = new[] { firstFixedData, secondFixedData };
+
+        for (var listIndex = 0; listIndex < expectedResults.Length; listIndex++)
+        {
+            var index = listIndex;
+            var actual = await TryApplyCodeFixAtAsync(source,
+                                                      RH5514MethodAttributeListsMustFollowShapeRulesAnalyzer.DiagnosticId,
+                                                      root => root.DescendantNodes()
+                                                                  .OfType<AttributeListSyntax>()
+                                                                  .ElementAt(index)
+                                                                  .GetLocation());
+
+            Assert.AreEqual(ConvertEndOfLine(expectedResults[index] + OrdinalAttributeDeclarations, endOfLine), actual, $"Fix of list {index + 1}.");
+        }
+    }
+
+    /// <summary>
+    /// Verifies the diagnostics marked in the source and the result of the split fix in the provided documentation mode,
+    /// with the attribute declarations appended and every line break written as <paramref name="endOfLine"/>, and asserts
+    /// the raw result of the fix, line endings included
+    /// </summary>
+    /// <param name="testData">Source with markup for one diagnostic, without the attribute declarations</param>
+    /// <param name="fixedData">Expected result, without the attribute declarations</param>
+    /// <param name="documentationMode">Documentation mode of the syntax tree</param>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifySplitFixInDocumentationMode(string testData, string fixedData, DocumentationMode documentationMode, string endOfLine)
+    {
+        var source = ConvertEndOfLine(testData + AttributeDeclarations, endOfLine);
+        var fixedSource = ConvertEndOfLine(fixedData + AttributeDeclarations, endOfLine);
+
+        await Verify(source,
+                     fixedSource,
+                     test => test.SolutionTransforms.Add((solution, projectId) => solution.WithProjectParseOptions(projectId, ((CSharpParseOptions)solution.GetProject(projectId).ParseOptions).WithDocumentationMode(documentationMode))));
+
+        Assert.AreEqual(fixedSource, await ApplyCodeFixAsync(RemoveMarkup(source)));
+    }
+
+    /// <summary>
+    /// Verifies that the first attribute list of the source holds a syntax error, that the analyzer reports exactly the
+    /// diagnostics marked in the source, and that the split fix registers no action for any of them, with the declarations of
+    /// the attributes with an optional argument appended and every line break written as <paramref name="endOfLine"/>
+    /// </summary>
+    /// <param name="testData">Source with markup, without the attribute declarations</param>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifySplitFixIsWithheldForASyntaxErrorInTheList(string testData, string endOfLine)
+    {
+        var source = ConvertEndOfLine(testData + OptionalArgumentAttributeDeclarations, endOfLine);
+        var reportedList = SyntaxFactory.ParseCompilationUnit(RemoveMarkup(source))
+                                        .DescendantNodes()
+                                        .OfType<AttributeListSyntax>()
+                                        .First();
+
+        Assert.IsTrue(reportedList.ContainsDiagnostics, "The reported list must hold a syntax error.");
+
+        await VerifyNoCodeFixIsOffered(source, test => test.CompilerDiagnostics = CompilerDiagnostics.None);
     }
 
     /// <summary>

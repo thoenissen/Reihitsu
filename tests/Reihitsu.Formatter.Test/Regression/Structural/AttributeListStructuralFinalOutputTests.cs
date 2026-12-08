@@ -437,7 +437,8 @@ public class AttributeListStructuralFinalOutputTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that a line break in front of the original <c>]</c>, which does not separate two attributes, keeps the output
-    /// of the formatter as it was before the split moved
+    /// of the formatter as it was before the split moved; FMT-STRUCT-028 leaves the line break in front of the original
+    /// <c>]</c> outside its requirement, so this pins today's output and decides no layout
     /// </summary>
     [TestMethod]
     public void LineBreakInFrontOfTheClosingBracketKeepsItsOutput()
@@ -455,6 +456,150 @@ public class AttributeListStructuralFinalOutputTests : FormatterTestsBase
                                     [A]
                                     [B
                                      ]
+                                    void M()
+                                    {
+                                    }
+                                }
+                                """;
+
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that whitespace in front of the original <c>]</c>, with and without a target specifier and next to whitespace
+    /// behind <c>[</c> and around the comma, keeps the output of the formatter; FMT-STRUCT-028 leaves the whitespace in front
+    /// of the original <c>]</c> outside its requirement, so this pins today's output and decides no layout
+    /// </summary>
+    [TestMethod]
+    public void WhitespaceInFrontOfTheClosingBracketKeepsItsOutput()
+    {
+        const string input = """
+                             class C
+                             {
+                                 [A, B ] void M() { }
+
+                                 [ A , B ] void N() { }
+
+                                 [method: A, B ] void O() { }
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    [A]
+                                    [B]
+                                    void M()
+                                    {
+                                    }
+
+                                    [A]
+                                    [B]
+                                    void N()
+                                    {
+                                    }
+
+                                    [method: A]
+                                    [method: B]
+                                    void O()
+                                    {
+                                    }
+                                }
+                                """;
+
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that whitespace and a line break in front of the original <c>]</c> of an accessor's list, in an accessor list
+    /// laid out over several lines, keep the output of the formatter; FMT-BREAK-032 and FMT-STRUCT-028 leave the trivia in
+    /// front of the original <c>]</c> outside their requirements, so this pins today's output and decides no layout
+    /// </summary>
+    [TestMethod]
+    public void AccessorTriviaInFrontOfTheClosingBracketKeepsItsOutput()
+    {
+        const string input = """
+                             class C
+                             {
+                                 int G
+                                 {
+                                     [C, D ] get;
+                                     [E, F
+                                     ] set;
+                                 }
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    int G
+                                    {
+                                        [C]
+                                        [D]
+                                        get;
+                                        [E]
+                                        [F
+                                         ]
+                                        set;
+                                    }
+                                }
+                                """;
+
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that a list with a comment behind its <c>[</c> or in front of its <c>]</c>, or a directive behind its
+    /// <c>[</c>, stays one list, because no created list could take the comment or the directive
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-STRUCT-028")]
+    public void ListWithACommentOrDirectiveNextToABracketIsNotSplit()
+    {
+        const string input = """
+                             class C
+                             {
+                                 [/* c */A, B]
+                                 void M()
+                                 {
+                                 }
+
+                                 [A, B /* c */]
+                                 void N()
+                                 {
+                                 }
+
+                                 [
+                             #pragma warning disable CS0001
+                                     A, B]
+                                 void O()
+                                 {
+                                 }
+                             }
+                             """;
+
+        AssertRuleResult(input);
+    }
+
+    /// <summary>
+    /// Verifies that an attribute written three times in one list, twice with the same text, becomes three lists in the
+    /// written order
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-STRUCT-028")]
+    public void SameAttributeWrittenThreeTimesIsSplitInItsOrder()
+    {
+        const string input = """
+                             class C
+                             {
+                                 [R(1), R(2), R(1)] void M() { }
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    [R(1)]
+                                    [R(2)]
+                                    [R(1)]
                                     void M()
                                     {
                                     }

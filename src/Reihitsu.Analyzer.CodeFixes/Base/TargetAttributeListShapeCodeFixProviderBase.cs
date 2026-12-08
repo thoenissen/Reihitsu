@@ -68,10 +68,12 @@ public abstract class TargetAttributeListShapeCodeFixProviderBase : ReihitsuCode
     }
 
     /// <summary>
-    /// Applies split-list fix for a single attribute list. The reported list is replaced, in the text, by one list per
-    /// attribute, and nothing else changes (SHARED-ATTR-017): the first list stays where the reported list starts, and each
-    /// further list starts a new line, behind a copy of the whitespace at the start of the line on which the reported list
-    /// starts. The line breaks between the lists are the document's line ending (SHARED-FIX-008)
+    /// Applies split-list fix for a single attribute list. The reported list is replaced by the lists the shared split
+    /// construction creates (<see cref="AttributeTargetUtilities.CreateSplitAttributeLists"/>), one per attribute, and
+    /// nothing else changes (SHARED-ATTR-017): the first list stays where the reported list starts, each further list
+    /// starts a new line, behind a copy of the whitespace at the start of the line on which the reported list starts, and
+    /// each list holds nothing between its brackets but the reported list's specifier and its attribute. The line breaks
+    /// between the lists are the document's line ending (SHARED-FIX-008)
     /// </summary>
     /// <param name="document">Document</param>
     /// <param name="attributeList">Attribute list</param>
@@ -91,11 +93,16 @@ public abstract class TargetAttributeListShapeCodeFixProviderBase : ReihitsuCode
         var sourceText = await document.GetTextAsync(cancellationToken).ConfigureAwait(false);
         var line = sourceText.Lines.GetLineFromPosition(attributeList.SpanStart);
         var lineIndentation = FormattingTextAnalysisUtilities.GetLeadingWhitespace(FormattingTextAnalysisUtilities.GetLineText(sourceText, line));
-        var separator = ReihitsuFormatterHelpers.DetectEndOfLine(root) + lineIndentation;
-        var target = attributeList.Target?.ToFullString() ?? string.Empty;
-        var replacement = string.Join(separator, attributeList.Attributes.Select(attribute => $"[{target}{attribute}]"));
+        var separator = SyntaxFactory.TriviaList(SyntaxFactory.EndOfLine(ReihitsuFormatterHelpers.DetectEndOfLine(root)));
 
-        return document.WithText(sourceText.Replace(attributeList.Span, replacement));
+        if (lineIndentation.Length > 0)
+        {
+            separator = separator.Add(SyntaxFactory.Whitespace(lineIndentation));
+        }
+
+        var createdLists = AttributeTargetUtilities.CreateSplitAttributeLists(attributeList, separator, false);
+
+        return document.WithSyntaxRoot(root.ReplaceNode(attributeList, createdLists));
     }
 
     /// <summary>
@@ -139,6 +146,22 @@ public abstract class TargetAttributeListShapeCodeFixProviderBase : ReihitsuCode
         }
 
         return false;
+    }
+
+    /// <summary>
+    /// Determines whether the attribute list holds a syntax error between its <c>[</c> and its <c>]</c>, both included
+    /// (SHARED-ATTR-025): a token the parser inserted as missing, a token it skipped there, or any other error the parser
+    /// reports on a token, a node, or trivia of the list. The trivia in front of the <c>[</c> and behind the <c>]</c> is
+    /// outside the list, so an error there, such as a token skipped behind the <c>]</c> or a malformed documentation
+    /// comment in front of the list, does not count; the check removes that trivia before it asks the list for a
+    /// diagnostic, and the parser's diagnostics stay on the tokens and nodes they belong to
+    /// </summary>
+    /// <param name="attributeList">Attribute list</param>
+    /// <returns><see langword="true"/> when the split fix is withheld for the list</returns>
+    private static bool HoldsSyntaxError(AttributeListSyntax attributeList)
+    {
+        return attributeList.ContainsDiagnostics
+               && attributeList.WithoutLeadingTrivia().WithoutTrailingTrivia().ContainsDiagnostics;
     }
 
     /// <summary>
@@ -229,9 +252,10 @@ public abstract class TargetAttributeListShapeCodeFixProviderBase : ReihitsuCode
             // Mirrors the analyzer base: the formatter keeps the lists of an inline auto-property accessor merged, so
             // splitting one would only be undone again. A list with a comment or directive inside is withheld
             // (SHARED-ATTR-019), and so are a list behind a brace on its line that is still open there
-            // (SHARED-ATTR-022) and a list with a line break the split would copy or keep in another line ending
-            // (SHARED-ATTR-023)
+            // (SHARED-ATTR-022), a list with a line break the split would copy or keep in another line ending
+            // (SHARED-ATTR-023), and a list that holds a syntax error (SHARED-ATTR-025)
             return attributeList.Attributes.Count > 1
+                   && HoldsSyntaxError(attributeList) == false
                    && SyntaxNodeUtilities.InteriorContainsCommentOrDirective(attributeList) == false
                    && AttributeTargetUtilities.IsAttributeListOnInlineAutoPropertyAccessor(attributeList) == false
                    && StartsBehindAnOpenBraceOnItsLine(attributeList) == false

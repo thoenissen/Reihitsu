@@ -295,6 +295,70 @@ public static class AttributeTargetUtilities
     }
 
     /// <summary>
+    /// Creates the single-attribute lists that replace a multi-attribute list, one per attribute in their order. This is the
+    /// one construction of what a list created by a split holds; which lists are split is the caller's decision. The first
+    /// created list keeps the original opening bracket with its leading trivia, the last one the original closing bracket
+    /// with its trailing trivia, and every list keeps the original specifier as written from its target name through the
+    /// trivia behind its colon. The trivia behind the original opening bracket and everything between two attributes — the
+    /// comma and the whitespace, line breaks, and blank lines in front of it and behind it — belong to no created list.
+    /// The brackets the split creates carry only the separator: its trivia up to and including its first line break, or all
+    /// of it when it holds none, stand behind each created closing bracket but the last, and the rest in front of each
+    /// created opening bracket but the first. With <paramref name="keepsTriviaAroundTheAttributes"/>, the first attribute keeps its leading trivia
+    /// behind a specifier, the last attribute its trailing trivia, and the last closing bracket its leading trivia, so a
+    /// later phase that places the lists sees them; otherwise each created list holds nothing between its brackets but the
+    /// specifier and the attribute from its first token through its last
+    /// </summary>
+    /// <param name="attributeList">The multi-attribute list to split</param>
+    /// <param name="separator">The trivia between two created lists</param>
+    /// <param name="keepsTriviaAroundTheAttributes">Whether the trivia in front of the first and behind the last attribute stays inside the created lists</param>
+    /// <returns>The created attribute lists, in the order of their attributes</returns>
+    public static IReadOnlyList<AttributeListSyntax> CreateSplitAttributeLists(AttributeListSyntax attributeList, SyntaxTriviaList separator, bool keepsTriviaAroundTheAttributes)
+    {
+        var lastIndex = attributeList.Attributes.Count - 1;
+        var target = attributeList.Target?.WithLeadingTrivia(SyntaxFactory.TriviaList());
+        var lineBreakIndex = separator.IndexOf(SyntaxKind.EndOfLineTrivia);
+        var trailingTriviaCount = lineBreakIndex < 0 ? separator.Count : lineBreakIndex + 1;
+        var triviaBehindCreatedCloseBracket = SyntaxFactory.TriviaList(separator.Take(trailingTriviaCount));
+        var triviaInFrontOfCreatedOpenBracket = SyntaxFactory.TriviaList(separator.Skip(trailingTriviaCount));
+        var createdLists = new List<AttributeListSyntax>(attributeList.Attributes.Count);
+
+        for (var index = 0; index <= lastIndex; index++)
+        {
+            var attribute = attributeList.Attributes[index];
+
+            if (keepsTriviaAroundTheAttributes == false
+                || index > 0
+                || target == null)
+            {
+                attribute = attribute.WithLeadingTrivia(SyntaxFactory.TriviaList());
+            }
+
+            if (keepsTriviaAroundTheAttributes == false
+                || index < lastIndex)
+            {
+                attribute = attribute.WithTrailingTrivia(SyntaxFactory.TriviaList());
+            }
+
+            var openBracket = index == 0
+                                  ? attributeList.OpenBracketToken.WithTrailingTrivia(SyntaxFactory.TriviaList())
+                                  : SyntaxFactory.Token(triviaInFrontOfCreatedOpenBracket, SyntaxKind.OpenBracketToken, SyntaxFactory.TriviaList());
+            var closeBracket = index == lastIndex
+                                   ? attributeList.CloseBracketToken
+                                   : SyntaxFactory.Token(SyntaxFactory.TriviaList(), SyntaxKind.CloseBracketToken, triviaBehindCreatedCloseBracket);
+
+            if (index == lastIndex
+                && keepsTriviaAroundTheAttributes == false)
+            {
+                closeBracket = closeBracket.WithLeadingTrivia(SyntaxFactory.TriviaList());
+            }
+
+            createdLists.Add(SyntaxFactory.AttributeList(openBracket, target, SyntaxFactory.SingletonSeparatedList(attribute), closeBracket));
+        }
+
+        return createdLists;
+    }
+
+    /// <summary>
     /// Tries to resolve the token after an attribute list
     /// </summary>
     /// <param name="attributeList">Attribute list</param>
