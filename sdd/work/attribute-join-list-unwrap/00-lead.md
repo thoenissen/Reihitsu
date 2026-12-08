@@ -60,4 +60,5 @@ Ran the issue's input through `scripts/format.sh` on `main` (f487f27) in `/tmp/i
 - Cleaner: clean (10-cleaner.md, e736c65); RH2008 resolved by extracting `BuildMergedList`.
 - Spec checker: findings (1) (11-spec-checker.md, 0430a5d). Repair round 1 of 3.
 - Spec author repaired finding 1 (12-spec-author.md, b429cc2).
-- Next: spec checker (fresh) again; then section 6 and auditor.
+- Spec checker: consistent (13-spec-checker.md, f15eeb7). Section 6: branch up to date with origin/main; build green.
+- Next: auditor.
