@@ -22,6 +22,7 @@ None yet.
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Test implementer | Interface of the mode (option name `--diagnostics-only`, output lines, exit codes, `FixtureRunner.CollectDiagnosticsAsync`) — no spec covers the tooling | Accept the interface the tests pin (01-test-implementer.md) | Matches the existing runner's output style and exit-code mapping; `--max-iterations` refused because no fix iterates | Repository tooling only; no shipped surface | acce1b6 |
 
 ## Follow-up candidates
 
@@ -29,5 +30,5 @@ None yet.
 
 ## State
 
-- Last step finished: claim, intake check, lane.
-- Next: spawn the test implementer.
+- Last step finished: test implementer (acce1b6, handover 201499e); lane check confirmed tooling.
+- Next: implementer.
