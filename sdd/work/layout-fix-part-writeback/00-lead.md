@@ -24,6 +24,8 @@ Ran `scripts/apply-fix.sh` on RH5101 and RH5403 fixtures (LF and CRLF). The goal
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | spec author 01 | Nested constructs of the same rule (inner block / type body / argument list inside the reported one): ask, or follow the answered pattern? | Answered pattern of `fix-layout-scope.md` *Decisions* ("statements of a reported block and members of a reported type body keep their own shape"): after one outer fix the inner construct keeps its code and stays reported; Fix All corrects both in one application (SHARED-FIX-002 unchanged) | The answer's reason gives one output for the inner construct | Covered by a recorded maintainer answer; listed in the PR as a pattern-decided case | (spec draft) |
+| 2 | spec author 01 | Escalation 10 for multi-line verbatim strings / comments / disabled text inside a part | Not raised: no shape to declare | Declaring it would refuse common files and delete no special case; the line keeps its column as on `main` | Nothing changes for those inputs | — |
 
 ## Follow-up candidates
 
@@ -31,4 +33,5 @@ Ran `scripts/apply-fix.sh` on RH5101 and RH5403 fixtures (LF and CRLF). The goal
 
 ## Worklist / next step
 
-- Next: spawn spec author (01).
+- 01-spec-author: verdict `shape question` (commit 5e4ff052). Batch 1 asked: Q1 multi-line part (A/B/C) + Q2 escalation 9 (shared write-back step).
+- Next: on the answers, continue the spec author (01) for the full draft, then skeptic.
