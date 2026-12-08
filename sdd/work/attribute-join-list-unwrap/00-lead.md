@@ -34,6 +34,7 @@ Ran the issue's input through `scripts/format.sh` on `main` (f487f27) in `/tmp/i
 | 15 | test implementer | Indexer / type-parameter merged `[A⏎] [B]` needs two passes on `main` too; run does not change it | Keep the test as an adjacent-fix candidate for the implementer's decision-13 repair (same merge, same requirement); if it needs more than the same cheap repair, the test leaves the run and it becomes a `bug` follow-up named first in Review notes | Idempotency is a safety rail; same component | Output decided by FMT-STRUCT-029 | (repair) |
 | 16 | implementer | Decision 15 outcome | Indexer/type-parameter two-pass fixed by the same merge change; test stays as adjacent fix | Same cheap check in `MergeAttributeListGroup` covers it (09-implementer.md) | Output demanded by FMT-STRUCT-029 | cbf06a6 |
 | 17 | implementer | Side effect: `[A⏎⏎    ] [B] int x, int y` now gives `void U([A, B] int x, int y)` in one pass (was a stable wrap on `main`) | Accept; list in the PR's Review notes as a case of answer 2A; no test (rare class, decision 14) | Answered pattern 2A and FMT-STRUCT-029 give exactly this output | Covered by answer 2A | cbf06a6 |
+| 18 | spec checker | Finding 1 (one-pass `]` cleanup in the merge unstated in FMT-STRUCT-029 / change doc) | Repair round 1: same requirement, route to spec author; cleaner skipped for a Markdown-only repair; spec checker re-runs | `repairs.md` | Output decided (decisions 12, 17) | (repair) |
 
 ## Follow-up candidates
 
@@ -55,4 +56,5 @@ Ran the issue's input through `scripts/format.sh` on `main` (f487f27) in `/tmp/i
 - Test implementer: tests written (07-test-implementer.md, b072a84/2e945d5): 4 failing — decision-13 class (run changes output), blank-line (decision 14: remove), indexer/type-param (decision 15).
 - Blank-line test removed (e681e12). Implementer repair: tests pass, all projects green (09-implementer.md, cbf06a6/78bed74).
 - Cleaner: clean (10-cleaner.md, e736c65); RH2008 resolved by extracting `BuildMergedList`.
-- Next: spec checker.
+- Spec checker: findings (1) (11-spec-checker.md, 0430a5d). Repair round 1 of 3.
+- Next: spec author (fresh) repairs finding 1; spec checker (fresh) again; then section 6 and auditor.
