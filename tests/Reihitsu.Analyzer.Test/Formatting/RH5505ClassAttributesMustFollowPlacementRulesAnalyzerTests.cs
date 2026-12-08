@@ -644,6 +644,111 @@ public class RH5505ClassAttributesMustFollowPlacementRulesAnalyzerTests : BatchC
     }
 
     /// <summary>
+    /// Verifies that the diagnostic is reported and no code fix is offered when the block-scoped namespace that
+    /// encloses the class is missing its opening brace and the attribute list starts at column 0 of the next line, so
+    /// the list begins exactly where the parser placed the missing brace
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5505-004")]
+    [Requirement("SHARED-ATTR-012")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task NoFixIsOfferedWhenTheEnclosingNamespaceIsMissingItsOpeningBraceAndTheListStartsTheNextLine(string endOfLine)
+    {
+        const string testCode = """
+                                using System;
+
+                                namespace N
+                                [Serializable] internal class C
+                                {
+                                }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOfferedWhileAnEnclosingBraceIsMissing<NamespaceDeclarationSyntax>(ConvertEndOfLine(testCode, endOfLine), scope => scope.OpenBraceToken);
+    }
+
+    /// <summary>
+    /// Verifies that the diagnostic is reported and no code fix is offered when the block-scoped namespace that
+    /// encloses the class is missing its opening brace and the attribute list stands on the namespace's line
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5505-004")]
+    [Requirement("SHARED-ATTR-012")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task NoFixIsOfferedWhenTheEnclosingNamespaceIsMissingItsOpeningBraceAndTheListStandsOnTheNamespacesLine(string endOfLine)
+    {
+        const string testCode = """
+                                using System;
+
+                                namespace N [Serializable] internal class C
+                                {
+                                }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOfferedWhileAnEnclosingBraceIsMissing<NamespaceDeclarationSyntax>(ConvertEndOfLine(testCode, endOfLine), scope => scope.OpenBraceToken);
+    }
+
+    /// <summary>
+    /// Verifies that the diagnostic is reported and no code fix is offered when the block-scoped namespace that
+    /// encloses the class is missing its opening brace, the namespace's line ends in a comment, and the attribute list
+    /// starts at column 0 of the next line
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5505-004")]
+    [Requirement("SHARED-ATTR-012")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task NoFixIsOfferedWhenTheEnclosingNamespaceIsMissingItsOpeningBraceAndItsLineEndsInAComment(string endOfLine)
+    {
+        const string testCode = """
+                                using System;
+
+                                namespace N // c
+                                [Serializable] internal class C
+                                {
+                                }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOfferedWhileAnEnclosingBraceIsMissing<NamespaceDeclarationSyntax>(ConvertEndOfLine(testCode, endOfLine), scope => scope.OpenBraceToken);
+    }
+
+    /// <summary>
+    /// Verifies that the diagnostic is reported and no code fix is offered when the block-scoped namespace that
+    /// encloses the class is missing its opening brace and the attribute list follows an inline comment on the
+    /// namespace's line
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5505-004")]
+    [Requirement("SHARED-ATTR-012")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task NoFixIsOfferedWhenTheEnclosingNamespaceIsMissingItsOpeningBraceAndAnInlineCommentPrecedesTheList(string endOfLine)
+    {
+        const string testCode = """
+                                using System;
+
+                                namespace N /* c */ [Serializable] internal class C
+                                {
+                                }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOfferedWhileAnEnclosingBraceIsMissing<NamespaceDeclarationSyntax>(ConvertEndOfLine(testCode, endOfLine), scope => scope.OpenBraceToken);
+    }
+
+    /// <summary>
     /// Verifies that for a record declared with a semicolon inside a class whose opening brace is not indented at its
     /// depth, the diagnostic is reported and no code fix is offered: the record has no braces, so the innermost
     /// enclosing brace is the class's
