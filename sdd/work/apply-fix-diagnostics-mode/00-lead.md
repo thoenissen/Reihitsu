@@ -27,6 +27,9 @@ None yet.
 | 3 | Implementer | `CodeFixTargetResolver.TryResolveAnalyzers` is a new public method | Keep | `Reihitsu.Tooling` is not packaged; no assembly is a public API | Internal API | 24560d6 |
 | 4 | Implementer | `squad/roles/issue-manager.md` line 27 also names `apply-fix.sh` for a "before" output | Adjacent fix, taken in | One line in a file of the same kind the run changes; same purpose; lane unchanged | Squad process text only | 30b9eb8 |
 | 5 | Implementer | Architecture test `TestSourcesQuoteNoResourceText` fails on literals in `CodeFixRunCommandDiagnosticsOnlyTests.cs` | Route to the test implementer (fresh agent) | A test convention the new test file breaks; expected outputs must read the resource text | Test-only | 3597f98 |
+| 6 | Auditor (round 1) | #1 off-by-default rule (RH7305A) reads as `no-diagnostic` | Repair: the runner turns the requested ID on in its temporary project, in both modes; a test on RH7305A pins it | Refusing would leave the one off-by-default rule without the mode the issue asks for; enabling is a cheap config line | Tooling only | pending |
+| 7 | Auditor (round 1) | #2 pinned lines cannot tell title from message, unformatted from formatted, or a one-line from a multi-line span | Repair: test implementer adds a test on a rule whose message has arguments and a span that crosses a line | Same requirement as the mode's output line | Tooling only | pending |
+| 8 | Auditor (round 1) | #3 `options` doc omits `ExceedingLanguageVersion`; hint: RH0001, RH0002, RH2109 take input outside the C# file | Repair: implementer fixes the doc and adds one README line on rules this mode cannot show | Small, in files the run changes | Tooling only | pending |
 
 ## Follow-up candidates
 
@@ -36,4 +39,5 @@ None yet.
 
 - Last step finished: test implementer (acce1b6, handover 201499e); lane check confirmed tooling.
 - Implementer done (24560d6, handover e66ef7d).
-- Test implementer follow-up done (3597f98). Next: cleaner, spec checker, auditor, validator.
+- Cleaner 3d41b19, spec checker a7d42ce (consistent). Audit 1 of a7d42ce against main 4e53486: findings (06-auditor.md, 0802c0e).
+- Repair round 1: test implementer (findings #1 test, #2), then implementer (#1, #3, README hint), cleaner, spec checker, auditor on the repair, validator.
