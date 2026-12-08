@@ -12,7 +12,7 @@
 - **A part keeps its own code.** The fixes of RH5101, RH5102, RH5303 to RH5308, RH5403, RH5404, and RH5417 still lay out the construct their diagnostic is about through the formatter, but each part inside it now keeps its own code: an argument, an element, an inner pattern, the head of an object creation, the target of a nested initializer assignment, a condition and a branch of a conditional, a statement of the construct's own blocks or bodies, and a member of a type body. Only the construct's own tokens and the gaps between them and the parts are laid out as the formatter lays out the construct. SHARED-FIX-013 states this for the fixes, and each rule spec names its construct and its parts.
 - **The formatter's node-level entry point gets a layout-only mode.** `FormatNodeInDocumentAsync` lays out a target around the parts its caller names, and makes the decisions that depend on the parts on the parts as kept: whether the construct stays on one line, and the columns of the lines laid out from a token behind a part (FMT-PIPE-035). The fixes use this mode.
 - **A line break that formatting would join is joined.** Inside a part, a line break the formatter removes by a join is removed, as before, and the rest of the part keeps its code. A line break the formatter moves, such as one behind a binary operator, stays.
-- **A part that spans lines moves as one piece.** Its first token goes where the layout puts it, and every later line moves by the same number of columns. A raw string literal moves with the part. A line inside another string literal that spans lines, inside a comment that spans lines, or in disabled text keeps its column.
+- **A part that spans lines moves as one piece.** Its first token goes where the layout puts it, and every later line moves by the same number of columns. A later line written in the column of a token that a join inside the part moves stays aligned with that token, as formatting leaves it. A raw string literal moves with the part. A line inside another string literal that spans lines, inside a comment that spans lines, or in disabled text keeps its column.
 - **A part whose later lines would land left of its construct's line is laid out as before.** When a later line of a part would start left of the indentation of the line the construct starts on, the part is formatted with the construct, as before; the other parts keep their code.
 - **The construct's shape follows the parts as they stay.** A part written on one line keeps its line, so an argument list or a conditional is judged on it as written, once the joins are made.
 - **Blank lines between two parts stay as written.** Between two statements or two members, the fix inserts no blank line and removes none.
@@ -726,6 +726,24 @@ A nested argument list whose correction is a join is corrected with the outer on
         M(P(1, 2), 3);
 ```
 
+A join that moves a token further than the part's first token keeps the line written under that token aligned with it, as before. This output follows the answer on such lines (*Decisions*):
+
+```csharp
+// input
+        return Outer(
+            Inner(
+                "a",
+                "b"),
+            "c");
+```
+
+```csharp
+// before and after
+        return Outer(Inner("a",
+                           "b"),
+                     "c");
+```
+
 ### 11. RH5102, RH5303, RH5404, and every rule whose parts span lines · a part whose later lines would land left of its construct's line — unchanged
 
 ```csharp
@@ -826,6 +844,7 @@ The part `a⏎+ b` spans lines and has a tab in front of its second line. Before
 - **A part whose later lines would land left of its construct's line** — answered in this run: M. Such a part is laid out as on `main`, its code formatted; every other part keeps its code as the previous answer states. Change 11 follows from it; it replaces the withholding the previous answer gave a later line that cannot move far enough to the left.
 - **A line break inside a part that formatting would join** — answered in this run: B. It is joined, as on `main`, and the rest of the part keeps its code. The answer named RH5101, RH5102, RH5303, RH5305, and RH5308. Change 4, first block, follows from it.
 - **A line break inside a part that formatting would join, in RH5304, RH5403, RH5404, and RH5417** — answered in this run: A. It is joined as in the five rules above, and the rest of the part keeps its code: `int _x⏎= 1+2;` becomes `int _x = 1+2;`, an element `s⏎.Length` becomes `s.Length`, and a statement `a = s⏎.Length+1;` becomes `a = s.Length+1;`. With the previous answer, this covers all nine rules whose parts reach the case; the parts of RH5306 and RH5307 never hold such a line break. Change 4, second block, follows from it.
+- **A later line aligned with a token that a join inside the part moves** — answered in this run: A. In the RH5101 fix of `return Outer(⏎Inner(⏎"a",⏎"b"),⏎"c");`, the join puts `"a"` behind `Inner(`, eleven columns right of where it is written, while the part moves nine; `"b"`, written under `"a"`, stays under it in column 27, as on `main`, and does not move by the part's shift to column 25. The rule written from it is narrower than the reason the question gave ("a part whose line breaks are joined is laid out as on `main`"), which would also format `1+2` in `int _x⏎= 1+2;` against the previous answer: the join is made, a later line that the indentation phase aligns with a token the join moves, and that is written in that token's column, takes that token's column, and the code inside the part stays (FMT-PIPE-035). Change 10, last block, follows from it.
 - **The shared write-back step** — answered in this run: build it, and build it as a layout-only mode of the formatter's node-level entry point, in which the phases lay out the construct around the parts as kept and each part's code is written back (FMT-PIPE-035).
 
 ### Cases decided by an answered pattern
