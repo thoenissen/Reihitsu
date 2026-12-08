@@ -1934,6 +1934,60 @@ public class RH5403StatementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTes
         await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies that a tab in front of a directive line inside a statement that moves does not withhold the fix, because the
+    /// directive line keeps its column, and that the line keeps its tab
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("SHARED-FIX-013")]
+    [Requirement("RH5403-003")]
+    [Requirement("FMT-PIPE-035")]
+    public async Task FixIsOfferedForATabInFrontOfADirectiveLineInsideAStatementThatMovesAndKeepsTheTab(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M(int a, bool b)
+                                    {
+                                        if (a > 0) {|RH5403:{|} a++; }
+                                        else {
+                                          if (b)
+                                          {
+                                →#pragma warning disable CS0168
+                                              a += 2;
+                                          }
+                                        }
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void M(int a, bool b)
+                                     {
+                                         if (a > 0)
+                                         {
+                                             a++;
+                                         }
+                                         else
+                                         {
+                                             if (b)
+                                             {
+                                 →#pragma warning disable CS0168
+                                                 a += 2;
+                                             }
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(testData), ExpandWhitespaceMarkers(fixedData), endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

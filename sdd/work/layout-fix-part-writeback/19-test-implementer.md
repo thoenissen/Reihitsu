@@ -4,7 +4,7 @@ Verdict: tests written
 
 Repair round 2 (decisions 22–24): tests for auditor 17 findings #1 and #2, and a cost test for #3/#4. My prompt carried no intended fix, suspected cause, or hoped-for verdict. Expected values come from FMT-PIPE-035 (*Joins inside a part*, *The later lines of a part*, *A part that cannot keep its lines*) and the rule specs, not from the code. Every fixture follows one of the auditor's under `/tmp/au1774`. Each test runs under LF and CRLF through `VerifyCodeFixWithEndOfLine`, so it covers one-pass convergence and the raw-text result. The RH5308 test applies the fix with `TryApplyCodeFixAtAsync` instead, because the kept inner conditional stays reported.
 
-On the current tree (7a6ac70c, production unchanged since fe223722), 12 tests fail, 24 rows across LF and CRLF. All 12 fail on the auditor's expected-versus-observed difference. The 5 tests for members that already hold pass, and so do the existing tests: the four classes give 385 passed and 24 failed, which are exactly the new rows. Architecture: 282/282.
+On the current tree (production unchanged since fe223722), 13 tests fail, 26 rows across LF and CRLF. All 12 fail on the auditor's expected-versus-observed difference. The 5 tests for members that already hold pass, and so do the existing tests: the four classes give 385 passed and 24 failed, which are exactly the new rows. Architecture: 282/282.
 
 ## Tests
 | Test | Requirement / failure class | Helper | Expected now |
@@ -23,6 +23,7 @@ On the current tree (7a6ac70c, production unchanged since fe223722), 12 tests fa
 | `RH5101…AnalyzerTests.FixKeepsTheColumnOfAHoleLineOfAVerbatimInterpolatedStringArgumentThatMovesRight` | RH5101-003, FMT-PIPE-035 (#2c) | same | fail: `x}b` goes from 6 to 16 |
 | `RH5101…AnalyzerTests.FixKeepsTheColumnOfAHoleLineOfAnInterpolatedStringArgument` | RH5101-003, FMT-PIPE-035 (#2c) | same | fail: `x}b` goes from 0 to 10 |
 | `RH5101…AnalyzerTests.FixKeepsTheColumnOfAHoleLineOfAVerbatimInterpolatedStringArgumentThatMovesLeft` | RH5101-003, FMT-PIPE-035 (#2c; *cannot keep* counts only moving lines) | same | fail: the hole line counts toward *cannot keep*, so the argument is laid out as on `main` (`x}b` at 12, spec keeps 6) |
+| `RH5403…AnalyzerTests.FixIsOfferedForATabInFrontOfADirectiveLineInsideAStatementThatMovesAndKeepsTheTab` (added after 18) | SHARED-FIX-013, RH5403-003, FMT-PIPE-035 (18 *Withholding* example, decision 26) | `VerifyCodeFixWithEndOfLine` with `ExpandWhitespaceMarkers` | fail: the fix is offered, but `→#pragma` loses its tab and goes to column 0 |
 | `RH5403…AnalyzerTests.FixKeepsTheColumnsOfDirectivesInColumnZeroAndOfDisabledTextInsideAStatementThatMoves` | RH5403-003, FMT-PIPE-035 (#2, holding member) | same | pass |
 | `RH5403…AnalyzerTests.FixMovesTheCommentLinesInsideAStatementWithIt` | RH5403-003, FMT-PIPE-035 (#2, holding member) | same | pass: an aligned comment and one off-column comment, each +2 |
 | `RH5101…AnalyzerTests.FixKeepsTheColumnOfTheClosingQuoteOfAVerbatimInterpolatedStringArgument` | RH5101-003, FMT-PIPE-035 (#2, holding member) | same | pass |
@@ -41,11 +42,14 @@ The tests are in `tests/Reihitsu.Analyzer.Test/Formatting/`. `RH5101…`, `RH530
 - **Raw string aligned under its opening quotes (#2, holding).** The existing RH5101 raw-string tests cover it; the auditor confirmed this.
 - **Verbatim string line (#2, holding).** `RH5101…FixKeepsTheColumnOfALineInsideAVerbatimStringArgument` covers it.
 - **`#pragma` in column 0 inside a part (`/tmp/au1774/tabdir` c.cs).** It is the same keep-column branch as the `#if`/`#else`/`#endif` lines in column 0 of the new directive test.
-- **#5 (tab in front of a directive line).** It is a spec wording change (decision 25) and needs no test.
+- **#5 / decision 26 (tab in front of a directive line).** Covered by `FixIsOfferedForATabInFrontOfADirectiveLineInsideAStatementThatMovesAndKeepsTheTab`, added at the coordinator's request from 18's *Examples for the tests*.
+- **The other examples of 18.** I checked every example against the table above. Each one has a test, `o is⏎string` included (the join test). The tab in front of a code line, which is still withheld, has existing tests.
 - **FC-046 nesting depth.** Not measured. The auditor measured the list length, which is the axis whose part count grows. A nested argument is one part, so the per-part replace calls of #3 do not grow with depth. `FixCompletesForALongListAndADeeplyNestedArgument` (depth 200) still completes.
 - **`FixCompletesForALongListAndADeeplyNestedArgument` (#4).** I left it unchanged: it pins the output for 2000 arguments and depth 200. The new cost test supplies the time bound it lacks.
 
 ## Note for the spec author
+Decision 26 and 18's *Internal choices* confirm this reading; the note stays for the record.
+
 `FixMovesTheLinesOfARawInterpolatedStringArgumentByItsShift` reads a line that starts in a hole of a *raw* interpolated string as a raw-string line, so it moves by the shift (the auditor's reading, #2a). It does not read it as a hole line that keeps its column: FMT-PIPE-035 says "another string literal … an interpolated string, also where the line starts at a hole", and "another" excludes raw literals. If the reworded bullet decides otherwise, the expected `x}b` column (16) changes to 6.
 
 ## Commands
