@@ -54,4 +54,5 @@ Ran the issue's input through `scripts/format.sh` on `main` (f487f27) in `/tmp/i
 - Spec author: change doc lists seven tests (08-spec-author.md, fab3e75); notes the single-list `[A⏎] int a` position may be a spec gap if the phase removes that line break.
 - Test implementer: tests written (07-test-implementer.md, b072a84/2e945d5): 4 failing — decision-13 class (run changes output), blank-line (decision 14: remove), indexer/type-param (decision 15).
 - Blank-line test removed (e681e12). Implementer repair: tests pass, all projects green (09-implementer.md, cbf06a6/78bed74).
-- Next: cleaner.
+- Cleaner: clean (10-cleaner.md, e736c65); RH2008 resolved by extracting `BuildMergedList`.
+- Next: spec checker.
