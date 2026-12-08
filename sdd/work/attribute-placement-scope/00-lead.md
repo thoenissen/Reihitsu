@@ -47,4 +47,5 @@ Roles: skeptic (premise, reachability, whether both owners really answer the sam
 - Repair round 1 (of 3): worklist = finding #1 → test implementer (boundary tests) then implementer (code + summary wording hints); then cleaner, spec checker, auditor (repair only), validator.
 - Repair 1 tests: written (07-test-implementer.md; tests 2d3637ce): 4 RH5505 boundary tests, 8 runs fail on head as expected.
 - Repair 1 code: tests pass (08-implementer.md; code 3c5bc521).
-- Next: cleaner, spec checker (repair 1).
+- Repair 1: cleaner clean (0c141f27), spec checker consistent (be7da92a).
+- Next: auditor (repair 1 only).
