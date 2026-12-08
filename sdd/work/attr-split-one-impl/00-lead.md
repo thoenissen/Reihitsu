@@ -52,4 +52,5 @@ The reported two-pass defect does not show on the surface checked. Per `lead.md`
 - Done: spec author → `03-spec-author.md` (commit `cfd4415`), clarification written, no open questions.
 - Done: test implementer matrix → `04-test-implementer.md` (commit `b772b5e`), all tests green on `main` behaviour (output-neutral refactor). FC-046 cost check left to the auditor.
 - Done: implementer → `05-implementer.md` (commit `89dfb95`), tests pass; production 3 files +90/−61, no new type.
-- Next: cleaner → `06-cleaner.md`.
+- Done: cleaner → `06-cleaner.md` (commit `80581d7`), clean, Release build 0 warnings.
+- Next: spec checker → `07-spec-checker.md`.
