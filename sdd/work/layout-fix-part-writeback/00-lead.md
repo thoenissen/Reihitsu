@@ -63,5 +63,8 @@ Ran `scripts/apply-fix.sh` on RH5101 and RH5403 fixtures (LF and CRLF). The goal
 - 06-test-implementer: verdict `tests written` (52741c5f tests, 5ffbccda handover); 131 focused failures on main as expected; architecture 282/282.
 - For the spec checker: stale FMT-INDENT-034 sentence (`indentation.md` ~3551, RH5308 `x + 3) > 0` column 12 → now 8); skeptic's item 3 was wrong about RH5305 having no nested case (its Fix All scenario is one, re-expected).
 - Batch 4 asked at once (blocks a test): RH5101 `GetFixAllScenario` — join inside a part whose later line was aligned to a token behind the joined break: `"b"` aligned under `"a"` (col 27, as `main`) vs moved with the part's shift (col 25).
-- Batch 4 answered A; the test already expects it (no test change). Next: fresh spec author (07) to state it in FMT-PIPE-035 and the change doc; then implementer (08). + Open-in-this-run replacement; then test implementer.
+- Batch 4 answered A; the test already expects it (no test change).
+- 07-spec-author: spec written (46ddd395); FMT-PIPE-035 new bullet (line aligned with a joined token). Chain links read as covered (internal choice).
+- Batch 5 asked (before implementer, so it builds one rule): 07 Q1 — a later line hanging from a token a join moved, at an offset / not exactly in its column (A follow token keep offset; B part's shift; C formatter's column, code kept).
+- Next: on the answer, spec author (09) replaces the undecided sentence; implementer (08) can start in parallel on the answer. + Open-in-this-run replacement; then test implementer.
 - (older) Batch 2 answered. Next: fresh spec author (04) with worklist = answers + decisions 4–8 + skeptic's change-doc gaps; then test implementer.
