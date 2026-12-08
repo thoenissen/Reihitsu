@@ -139,11 +139,14 @@ public static class SyntaxIndentationUtilities
     /// <summary>
     /// Gets the braces of a brace scope that <see cref="ComputeBaseIndentLevel"/> counts when they enclose a position: a
     /// block, a type, a block-scoped namespace, an enum, a switch statement, an accessor list, an initializer of any kind,
-    /// or an anonymous object. This is the one list of those kinds and their braces. A brace the parser could not find
-    /// still encloses by the position the parser gave it, so the braces are returned with a missing brace among them;
-    /// <see cref="ComputeBaseIndentLevel"/> counts the scope only when both are present. A type declared with a semicolon
-    /// has no braces and encloses nothing, and the braces of a declaration do not enclose its own attribute lists, which
-    /// stand in front of them
+    /// or an anonymous object. It is the one list of the brace scopes that this count uses; the layout model's own
+    /// question, which scopes indent their children (<see cref="GetIndentingScopeRange"/>), is answered separately. The
+    /// braces enclose a position that starts at or after the end of the opening brace and before the start of the
+    /// closing brace. A brace the parser could not find has no width, so a position that starts exactly where the parser
+    /// placed a missing opening brace is enclosed by it, the same as a position right after a present one. The braces are
+    /// returned with a missing brace among them; <see cref="ComputeBaseIndentLevel"/> counts the scope only when both are
+    /// present. A type declared with a semicolon has no braces and encloses nothing, and the braces of a declaration do
+    /// not enclose its own attribute lists, which stand in front of them
     /// </summary>
     /// <param name="node">Node to inspect</param>
     /// <param name="position">Position that the braces have to enclose</param>
@@ -166,7 +169,7 @@ public static class SyntaxIndentationUtilities
                                   };
 
         return openBrace.IsKind(SyntaxKind.None) == false
-               && position > openBrace.SpanStart
+               && position >= openBrace.Span.End
                && position < closeBrace.SpanStart;
     }
 
