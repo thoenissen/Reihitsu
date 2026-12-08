@@ -1,5 +1,5 @@
 Role: test implementer
-Commit: <filled by the commit that carries this file; see git log>
+Commit: acce1b6 (tests); this handover is amended into a follow-up commit
 Verdict: tests written
 
 No spec or maintainer answer fixes the mode's interface (tooling lane, no spec author), so these tests define it. Each choice below is internal tooling output the lead may change; if it does, the tests change with it through the lead.
