@@ -109,7 +109,8 @@ Ran `scripts/apply-fix.sh` on RH5101 and RH5403 fixtures (LF and CRLF). The goal
 - 27-spec-author: spec written (4e7298c4); changes 15, 16 in change doc; decisions 33, 34.
 - 28-test-implementer: tests written (a79db325); 3 tests fail (`?.`, `!.`, column-0 comment in raw hole).
 - 29-implementer: tests pass (6d326992); all projects green; Release 0 warnings. Notes the decision-31 refusal also covers a rule that joins one break and adds one 2+ tokens away on the same line (no fixture) — left for the auditor.
-- Next: cleaner (30).
+- 30-cleaner: clean (7ccccde1).
+- Next: spec checker (31).
 - Repair round 3 (last) worklist: decisions 30, 31, 32 → spec author (27, no build, done) → test implementer (28) → implementer (29) → cleaner (30) → spec checker (31) → auditor on the repair (32) → validator. A block after it is resolved by narrowing.
 - (done) spec checker (25), auditor on the repair (26), validator.
 - Repair round 2 (decisions 22–25): spec author (18, no build) ∥ test implementer (19); then implementer (20); cleaner (21); spec checker (22); auditor on the repair (23); validator.
