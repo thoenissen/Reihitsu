@@ -42,4 +42,5 @@ Batch 1 (before the test implementer), answered "as recommended" = 1A, 2A, 3A, 4
 - Batch 1 answered. Spec author 03 done (6dd6842): SHARED-STMT-006 limited to gaps a directive opens; change doc Accepted. Note: change-doc case numbers now differ from the batch-1 question numbers (RH5008 = change-doc case 4).
 - Test implementer 04 done (224bf54): 23 methods, 39 of 44 cases red before the fix (blank-line placement only), 5 comment-opened cases green and must stay.
 - Implementer 05 done (75c3bec, cba2712): 2 files, +10/-3; focused 115/115, analyzer 14011/14011, architecture 282/282.
-- Next: cleaner (06).
+- Cleaner 06 done (58e5a4f): clean, Release 0 warnings.
+- Next: spec checker (07).
