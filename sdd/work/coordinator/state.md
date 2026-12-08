@@ -41,6 +41,7 @@ Watch: possibly done, the run verifies: #1436 (static part), #1081 item 2, #1131
 
 ## Status
 
+Status 2026-12-08 (c): trivia-free measurement done (origin/main 69c6a114c; Reihitsu src 966 + Scruffy 885 files; strict pass 0.5 %; no defects in correctness; top gaps: blank lines between members/after usings/namespace, no width-based wrapping at all, enum one-per-line, 6 spacing cases, 2 layout defects); scripts in session scratchpad `trivia-free/`. Recut proposal ready (75 moves, new 1.12.0, Backlog 22). Asked 1 (recut: 1A as proposed with completeness = 1.10.0, 1B completeness = 1.9.0 right after 1.8.0, 1C change rows), 2 (width-based wrapping: 2A line-length limit + wrapping rules as part of completeness, 2B no width wrapping — trivia-free goal limited to blank lines/enums/spacing), 3 (file issue: policy text + metric script as tooling run: 3A file on the completeness milestone, 3B later); recommended 1B, 2A, 3A.
 Status 2026-12-08 (b): answers 1 (Backlog), 2A, 3A recorded; delegated: trivia-free measurement (inventory `trivia-free-status.md`) and milestone recut proposal (inventory `milestone-recut.md`).
 Status 2026-12-08 (a): maintainer on issue inflow — park rare cases in a milestone; formatter goal: format trivia-free input completely ("almost everything"); thematic milestones. Asked 1 (parking milestone `Parked`: 1A create + rule what goes there, 1B no), 2 (formatter goal + corpus metric format(minified) == format(original without comments): 2A adopt as policy + metric script, 2B goal only), 3 (milestone recut: 3A inventory proposes new thematic milestones and moves, 3B keep 1.9–1.11 themes, only park); recommended 1A, 2A, 3A.
 Status 2026-12-07 (j): #2156–#2159 placed on 1.8.0 ahead of all runs (maintainer); start-now set reordered by priority.
@@ -51,4 +52,4 @@ Status 2026-12-07 (f): finished 1.7.0, notes given (release check on 3cb9f17b6: 
 
 ## Next
 
-Read `inventory/trivia-free-status.md` and `inventory/milestone-recut.md`; ask the recut question (with the measured gap list feeding the completeness milestone); file the policy + metric-script issue. 1.8.0 runs continue meanwhile (`/squad #2156` first).
+Apply the answers to the 2026-12-08 (c) questions: create 1.12.0 (ask the maintainer) if the recut needs it, move issues per `inventory/milestone-recut.md`, file the metric/policy issue (and, for 2A, a design issue for width-based wrapping), comment only where a decision was taken. 1.8.0 runs continue (`/squad #2156` first).
