@@ -30,6 +30,7 @@ Batch 1 (before the test implementer), answered "as recommended" = 1A, 2A, 3A, 4
 | 1 | spec author | New requirement or a bullet in SHARED-STMT-004 | New requirement SHARED-STMT-006; SHARED-STMT-004 points to it; SHARED-AFTERBRACE-001 unchanged; no rule page change | Own reason; rule pages show no directive | Spec structure only; the outputs are asked as output questions | 1b7722f |
 | 2 | spec author 03 | Change doc accepted? Case renumbering; `a++; // t` + directive variant added to case 1 | Accepted (6dd6842). Old case 4 dropped (answered B, no change), RH5008 is now case 4. The trailing-comment variant was shown to the maintainer in question 5 as the other side of the boundary with the behind-directive output and answered with it | Skeptic ran, its corrections written, answers carried in | Variant's output was shown in batch 1 | 6dd6842 |
 | 3 | spec author 03 | Keep or drop the `behindLeadingDirectives` flag | Implementer's choice: kept; base passes `IsFollowedByDirective(firstToken.LeadingTrivia)` | Internal structure; outputs fixed by spec | No output depends on it | 75c3bec |
+| 4 | auditor | Pre-existing wrong summary of `BlankLineCodeFixUtilities.TryInsertBlankLineBefore` (says every comment stays below the blank line; a comment between two directives stays above it) | Adjacent comment fix, routed to the cleaner, proven with verify-text-only against the audited SHA | File already changed by the run, comment only | Comment text only | (cleaner 09) |
 
 ## Follow-up candidates
 
@@ -44,4 +45,5 @@ Batch 1 (before the test implementer), answered "as recommended" = 1A, 2A, 3A, 4
 - Implementer 05 done (75c3bec, cba2712): 2 files, +10/-3; focused 115/115, analyzer 14011/14011, architecture 282/282.
 - Cleaner 06 done (58e5a4f): clean, Release 0 warnings.
 - Spec checker 07 done (ebb5404): consistent, no findings.
-- Next: before-auditor checks, auditor (08).
+- Auditor 08 (f4c0943): pass, no findings, one comment-only hint. **Audited SHA: 7db82014ab662fbd39f0659afc164bb7532adb15** (base f487f27).
+- Next: cleaner (09) for the comment hint, verify-text-only vs 7db8201; then validator (10), issue manager, publish.
