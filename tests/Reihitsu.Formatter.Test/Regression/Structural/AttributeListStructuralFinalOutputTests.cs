@@ -1074,11 +1074,12 @@ public class AttributeListStructuralFinalOutputTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that a line break between two attributes of the first merged list of a parameter, in front of or behind the
-    /// comma, still wraps the parameter list of a method, a record, and a local function
+    /// comma, leaves the parameter list of a method, a record, and a local function on one line
     /// </summary>
     [TestMethod]
     [Requirement("FMT-STRUCT-029")]
-    public void LineBreakInsideTheFirstMergedListStillWrapsTheParameterList()
+    [Requirement("FMT-BREAK-062")]
+    public void LineBreakInsideTheFirstMergedListLeavesTheParameterListOnOneLine()
     {
         const string input = """
                              record R([A,
@@ -1097,20 +1098,17 @@ public class AttributeListStructuralFinalOutputTests : FormatterTestsBase
                              }
                              """;
         const string expected = """
-                                record R([A, C, B] int X,
-                                         int Y);
+                                record R([A, C, B] int X, int Y);
 
                                 class K
                                 {
-                                    void T([A, C, B] int x,
-                                           int y)
+                                    void T([A, C, B] int x, int y)
                                     {
                                     }
 
                                     void M()
                                     {
-                                        void L([A, C, B] int x,
-                                               int y)
+                                        void L([A, C, B] int x, int y)
                                         {
                                         }
                                     }
@@ -1121,13 +1119,14 @@ public class AttributeListStructuralFinalOutputTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a line break in front of the <c>]</c> of the first merged list of a parameter still wraps the parameter
-    /// list, in the first pass and in the second. Whitespace written in front of that <c>]</c> needs a second pass to leave the
-    /// merged list, as it did before the merge moved, so only the wrap is asserted
+    /// Verifies that a line break in front of the <c>]</c> of the first merged list of a parameter leaves the parameter list on
+    /// one line, and that the whitespace written in front of that <c>]</c> leaves the merged list in the first pass
     /// </summary>
     [TestMethod]
     [Requirement("FMT-STRUCT-029")]
-    public void LineBreakInFrontOfTheClosingBracketOfTheFirstMergedListStillWrapsTheParameterList()
+    [Requirement("FMT-BREAK-062")]
+    [Requirement("FMT-SPACE-004")]
+    public void LineBreakInFrontOfTheClosingBracketOfTheFirstMergedListLeavesTheParameterListOnOneLine()
     {
         const string input = """
                              class C
@@ -1136,20 +1135,246 @@ public class AttributeListStructuralFinalOutputTests : FormatterTestsBase
                                         ] [B] int x, int y) { }
                              }
                              """;
+        const string expected = """
+                                class C
+                                {
+                                    void U([A, B] int x, int y)
+                                    {
+                                    }
+                                }
+                                """;
 
-        foreach (var endOfLine in _lineEndings)
-        {
-            var firstPass = FormatOnce(input, endOfLine);
-            var secondPass = FormatOnce(firstPass, endOfLine);
+        AssertRuleResult(input, expected);
+    }
 
-            foreach (var (pass, output) in new[] { ("First", firstPass), ("Second", secondPass) })
-            {
-                var description = $"{pass} pass under {DescribeLineEnding(endOfLine)} line endings:{Environment.NewLine}{output}";
+    /// <summary>
+    /// Verifies that a line break with indentation in front of the <c>]</c> of the first merged list of a parameter leaves the
+    /// parameter list on one line in the first pass for every shape of that list and every owner of the parameter list: an
+    /// attribute with arguments, several attributes, a <c>param:</c> list, a later parameter, a local function, a lambda, a
+    /// delegate, a record, and the primary constructor of a class
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-STRUCT-029")]
+    [Requirement("FMT-BREAK-062")]
+    [Requirement("FMT-SPACE-004")]
+    public void LineBreakInFrontOfTheClosingBracketOfTheFirstMergedListLeavesEveryParameterListKindOnOneLine()
+    {
+        const string input = """
+                             delegate void D([A
+                                             ] [B] int x, int y);
 
-                Assert.DoesNotContain("[B]", output, description);
-                AssertInOrder(output, description, "void U([A, B", $"] int x,{endOfLine}           int y){endOfLine}");
-            }
-        }
+                             record R([property: A
+                                      ] [property: B] int X, int Y);
+
+                             class K([A
+                                     ] [B] int x, int y);
+
+                             class C
+                             {
+                                 void P([A(1)
+                                        ] [B] int x, int y) { }
+
+                                 void Q([A, C
+                                        ] [B] int x, int y) { }
+
+                                 void S([param: A
+                                        ] [B] int x, int y) { }
+
+                                 void T(int y, [A
+                                               ] [B] int x) { }
+
+                                 void M()
+                                 {
+                                     void L([A
+                                            ] [B] int x, int y) { }
+
+                                     var f = ([A
+                                              ] [B] int x, int y) => x;
+                                 }
+                             }
+                             """;
+        const string expected = """
+                                delegate void D([A, B] int x, int y);
+
+                                record R([property: A, B] int X, int Y);
+
+                                class K([A, B] int x, int y);
+
+                                class C
+                                {
+                                    void P([A(1), B] int x, int y)
+                                    {
+                                    }
+
+                                    void Q([A, C, B] int x, int y)
+                                    {
+                                    }
+
+                                    void S([param: A, B] int x, int y)
+                                    {
+                                    }
+
+                                    void T(int y, [A, B] int x)
+                                    {
+                                    }
+
+                                    void M()
+                                    {
+                                        void L([A, B] int x, int y)
+                                        {
+                                        }
+
+                                        var f = ([A, B] int x, int y) => x;
+                                    }
+                                }
+                                """;
+
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that a blank line in front of the <c>]</c> of the first merged list of a parameter is moved behind the merged
+    /// list with the line break in front of that <c>]</c>, and is joined there, so the parameter list stays on one line
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-STRUCT-029")]
+    [Requirement("FMT-BREAK-062")]
+    public void BlankLineInFrontOfTheClosingBracketOfTheFirstMergedListLeavesTheParameterListOnOneLine()
+    {
+        const string input = """
+                             class C
+                             {
+                                 void U([A
+
+                                        ] [B] int x, int y) { }
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    void U([A, B] int x, int y)
+                                    {
+                                    }
+                                }
+                                """;
+
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that a line break in front of the <c>]</c> of the first merged list of a parameter that is written at the start
+    /// of its line, or in front of the <c>]</c> of a removed list, leaves the parameter list on one line
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-STRUCT-029")]
+    [Requirement("FMT-BREAK-062")]
+    public void LineBreakWithoutIndentationOrInFrontOfALaterClosingBracketLeavesTheParameterListOnOneLine()
+    {
+        const string input = """
+                             class C
+                             {
+                                 void P([A
+                             ] [B] int x, int y) { }
+
+                                 void Q([A] [B
+                                        ] int x, int y) { }
+
+                                 void R([A] [B
+                                        ] [C] int x, int y) { }
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    void P([A, B] int x, int y)
+                                    {
+                                    }
+
+                                    void Q([A, B] int x, int y)
+                                    {
+                                    }
+
+                                    void R([A, B, C] int x, int y)
+                                    {
+                                    }
+                                }
+                                """;
+
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that whitespace without a line break in front of the <c>]</c> of a parameter's attribute list is removed in
+    /// the first pass, for a single list, for the first and the last of merged lists, and for a list of one target merged
+    /// across a list of another target
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-STRUCT-029")]
+    [Requirement("FMT-SPACE-004")]
+    public void WhitespaceInFrontOfTheClosingBracketOfAParameterAttributeListIsRemovedInOnePass()
+    {
+        const string input = """
+                             class C
+                             {
+                                 void P([A    ] int x, int y) { }
+
+                                 void Q([A    ] [B] int x, int y) { }
+
+                                 void R([A] [B    ] int x, int y) { }
+
+                                 void S([A    ] [property: P] [B] int x, int y) { }
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    void P([A] int x, int y)
+                                    {
+                                    }
+
+                                    void Q([A, B] int x, int y)
+                                    {
+                                    }
+
+                                    void R([A, B] int x, int y)
+                                    {
+                                    }
+
+                                    void S([A, B] [property: P] int x, int y)
+                                    {
+                                    }
+                                }
+                                """;
+
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that a line break with indentation in front of the <c>]</c> of the first merged list of an indexer parameter
+    /// and of a type parameter is joined in the first pass, and that the whitespace written in front of that <c>]</c> leaves
+    /// the merged list
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-STRUCT-029")]
+    [Requirement("FMT-SPACE-004")]
+    public void LineBreakInFrontOfTheClosingBracketOfTheFirstMergedListOfAnIndexerParameterOrTypeParameterIsJoined()
+    {
+        const string input = """
+                             class C<[A
+                                      ] [B] T, U>
+                             {
+                                 int this[[A
+                                           ] [B] int i, int j] => 0;
+                             }
+                             """;
+        const string expected = """
+                                class C<[A, B] T, U>
+                                {
+                                    int this[[A, B] int i, int j] => 0;
+                                }
+                                """;
+
+        AssertRuleResult(input, expected);
     }
 
     /// <summary>
