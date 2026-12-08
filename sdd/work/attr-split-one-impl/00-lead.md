@@ -62,4 +62,5 @@ The reported two-pass defect does not show on the surface checked. Per `lead.md`
 - Done: implementer → `11-implementer.md` (commit `a03fb60`), tests pass.
 - Done: test implementer → `12-test-implementer.md` (commit `cfeaaa9`), edge rows green.
 - Done: cleaner → `13-cleaner.md` (commit `b0e2a63`), clean (one MSTEST0037 rewrite, assertion unchanged).
-- Next: spec checker → `14-spec-checker.md`, auditor (repair only) → `15-auditor.md`, validator.
+- Done: spec checker → `14-spec-checker.md` (commit `2f98f70`), consistent.
+- Next: auditor (repair only) → `15-auditor.md`, validator.
