@@ -40,6 +40,7 @@ Ran `scripts/apply-fix.sh` on RH5101 and RH5403 fixtures (LF and CRLF). The goal
 | 9 | skeptic 03 | Tab in front of a line of a multi-line part | Keep withholding (rare class). The per-line shift decision has one owner: extend `SyntaxIndentationUtilities.TryShiftMovedLines` (or its successor) with a mode, never a second copy (FC-015) | One owner; rare class | Rare-class withholding | (impl) |
 | 10 | skeptic 03 | Issue goal: placement `src/Reihitsu.Analyzer.CodeFixes/Core/` | Dropped as a prescription; placement follows the architecture decision | Defects 1/2 are formatter-phase decisions | Internal | — |
 | 11 | skeptic 03 | Issue goal: header and RH5110 narrowing | Dropped from run; stays on #1140 | Scope | No change vs `main` | — |
+| 12 | spec author 04 | 04 Q1: nested argument list that is also reported, inside an argument (`M(⏎P(⏎1, 2), 3)`) | Answered pattern of batch-2 Q2 B: the line break lies inside a part and formatting would join it, so it is joined → `M(P(1, 2), 3);` (as `main`); narrows decision 1 for joins | Q2 B's reason (a line break formatting would remove is not intended layout) gives one output | Pattern of a recorded answer; equals `main` | 972a62fc |
 
 ## Follow-up candidates
 
@@ -54,4 +55,7 @@ Ran `scripts/apply-fix.sh` on RH5101 and RH5403 fixtures (LF and CRLF). The goal
 - Open output question for batch 2 (before test implementer): 02 Q1 — line break inside an argument that formatting would join (RH5102/RH5101), A keep break → one argument per line, B join as `main`. Not recorded as answered pattern: the answer's reason does not decide the list's re-layout.
 - 03-skeptic: verdict `output question` (05e070c4). Architecture finding: one-line/wrapped decision (FMT-BREAK-012/013/018, LineBreakPhase) and anchored columns behind a kept part (FMT-INDENT-023, IndentationPhase) must be read from a formatter run that sees the parts as kept; a code-fix-layer step on formatted parts predicts those phases (FC-044). Decision: change the structure (refusal not viable — common code); it moves the step into the formatter's node-level entry point, which goes beyond answer 2A's "step in the code-fix layer" → re-asked as escalation 9 in batch 2.
 - Batch 2 asked: Q1 (trailing multi-line part left of its statement: A vs M), Q2 (line break inside a part that formatting would join: RH5101/5102/5303/5305/5308, keep vs join), Q3 (escalation 9 re-confirm: formatter layout-only mode).
-- Batch 2 answered. Next: fresh spec author (04) with worklist = answers + decisions 4–8 + skeptic's change-doc gaps; then test implementer.
+- 04-spec-author: verdict `spec written` (972a62fc), change doc still Draft. New FMT-PIPE-035 (layout-only mode); SHARED-FIX-013 rewritten.
+- Batch 3 asked: 04 Q2 — Q2 B's list was declared complete but RH5304, RH5403, RH5404, RH5417 reach the join case too (A join / B keep). Not decided as a pattern because the maintainer was told the list was complete.
+- Next: on the answer, continue/fresh spec author for status Accepted + Open-in-this-run replacement; then test implementer.
+- (older) Batch 2 answered. Next: fresh spec author (04) with worklist = answers + decisions 4–8 + skeptic's change-doc gaps; then test implementer.
