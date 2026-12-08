@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2026-12 |
 | Affected requirements | FMT-PIPE-035, SHARED-FIX-007, SHARED-FIX-013, RH5101-003, RH5102-003, RH5303-005, RH5304-004, RH5305-004, RH5306-004, RH5307-004, RH5308-004, RH5403-003, RH5404-003, RH5404-004, RH5417-003 |
 | Depends on | [A layout fix changes only its code](../2026-11/fix-layout-scope.md) |
@@ -189,7 +189,7 @@ The line inside the string keeps its column, before and after. The lines of a ra
                   ];
 ```
 
-The line break is joined as before, and the rest of the part keeps its code. The construct's shape follows: an argument list or a conditional whose only line break the join removes is laid out on one line, as before. Each line was measured in its own fixture (RH5101, RH5102, RH5308, RH5303, RH5305 in turn). The same holds for the parts of RH5304, RH5403, RH5404, and RH5417, whose outputs are open (handover 04, output question 2):
+The line break is joined as before, and the rest of the part keeps its code. The construct's shape follows: an argument list or a conditional whose only line break the join removes is laid out on one line, as before. Each line was measured in its own fixture (RH5101, RH5102, RH5308, RH5303, RH5305 in turn). The same holds for the parts of RH5304, RH5403, RH5404, and RH5417 (*Decisions*, the answer for these four rules):
 
 ```csharp
 // input
@@ -712,7 +712,7 @@ class H
 }
 ```
 
-A nested argument list whose correction is a join is corrected with the outer one, because the line breaks formatting would join are joined inside a part (change 4). This output is open (handover 04, output question 1):
+A nested argument list whose correction is a join is corrected with the outer one, because the line breaks formatting would join are joined inside a part (change 4). This output follows the answer on joins (*Decisions*, *Cases decided by an answered pattern*):
 
 ```csharp
 // input
@@ -824,7 +824,8 @@ The part `a⏎+ b` spans lines and has a tab in front of its second line. Before
 - **The parts keep their own code** — answered in the run of `fix-layout-scope.md` (its *Decisions*, "The code inside the reported construct"): a list element keeps its spacing; the members of a reported type body and the statements of a reported block keep their own shape, with no blank line inserted between them. Changes 1, 6, 7, 8, and 9 follow from it.
 - **Where the later lines of a part that spans lines go** — answered in this run: A. The part keeps its code, and its later lines move by as many columns as its first line. A raw string moves with the part; a line inside a verbatim string, a multi-line comment, or disabled text keeps its column. Changes 2 and 3 follow from it.
 - **A part whose later lines would land left of its construct's line** — answered in this run: M. Such a part is laid out as on `main`, its code formatted; every other part keeps its code as the previous answer states. Change 11 follows from it; it replaces the withholding the previous answer gave a later line that cannot move far enough to the left.
-- **A line break inside a part that formatting would join** — answered in this run: B. It is joined, as on `main`, and the rest of the part keeps its code. The answer named RH5101, RH5102, RH5303, RH5305, and RH5308. Change 4 follows from it.
+- **A line break inside a part that formatting would join** — answered in this run: B. It is joined, as on `main`, and the rest of the part keeps its code. The answer named RH5101, RH5102, RH5303, RH5305, and RH5308. Change 4, first block, follows from it.
+- **A line break inside a part that formatting would join, in RH5304, RH5403, RH5404, and RH5417** — answered in this run: A. It is joined as in the five rules above, and the rest of the part keeps its code: `int _x⏎= 1+2;` becomes `int _x = 1+2;`, an element `s⏎.Length` becomes `s.Length`, and a statement `a = s⏎.Length+1;` becomes `a = s.Length+1;`. With the previous answer, this covers all nine rules whose parts reach the case; the parts of RH5306 and RH5307 never hold such a line break. Change 4, second block, follows from it.
 - **The shared write-back step** — answered in this run: build it, and build it as a layout-only mode of the formatter's node-level entry point, in which the phases lay out the construct around the parts as kept and each part's code is written back (FMT-PIPE-035).
 
 ### Cases decided by an answered pattern
@@ -835,10 +836,7 @@ The part `a⏎+ b` spans lines and has a tab in front of its second line. Before
 - **An argument written on one line keeps the list on one line (change 5)** follows the first answer: the lambda is the interior of an element, so it keeps its one-line block, and the list is judged on it.
 - **Blank lines between two parts stay** (change 8, `K`) — the first answer's reason, together with SHARED-FIX-006 (*Blank lines*): the blank lines between statements or members are not what the diagnostic is about. The blank lines between a part and a delimiter are laid out as on `main`.
 - **A statement that spans lines in RH5403 and RH5417 (change 9)** follows the answer on later lines.
-
-### Open in this run
-
-- **A nested argument list whose correction is a join (change 10, last block)** and **a line break formatting would join inside a part of RH5304, RH5403, RH5404, or RH5417 (change 4, second block)** are output questions 1 and 2 of handover 04. The specs are written on the recommended outputs shown above.
+- **A nested argument list whose correction is a join (change 10, last block)** follows the answer on joins in the five rules: the line breaks of the inner list `P(⏎1, 2)` lie inside a part of the outer list, and formatting would join them, so they are joined. A line break formatting would remove is not a layout the author intended. `M(⏎P(⏎1, 2), 3);` therefore becomes `M(P(1, 2), 3);`, as on `main`.
 
 ### A part's code is its tokens
 
@@ -857,7 +855,7 @@ Whether a list or a conditional stays on one line is decided in the line-break p
 - **Laying out a part's later lines in the columns formatting the document gives them** — rejected by the maintainer's answer A. It needs a line-by-line mapping that does not exist where the formatter joins, splits, or adds lines inside a part.
 - **Keeping `main`'s output** — rejected by the maintainer's answer to build the step.
 - **Keeping every later line of a part on its shift, also left of its construct's line** — rejected by the maintainer's answer M: it puts the block body of a lambda left of its own statement, and withholds the fix for a member on the line of a type's opening brace, the shape RH5404-005 reports.
-- **Keeping a line break inside a part that formatting would join, so the list puts each argument on its own line** — rejected by the maintainer's answer B.
+- **Keeping a line break inside a part that formatting would join, so the list puts each argument on its own line** — rejected by the maintainer's answer B, and for RH5304, RH5403, RH5404, and RH5417 by the answer A that followed it.
 - **A write-back step in the code-fix layer, after the formatter** — rejected by the maintainer's answer on the step: it reads the one-line decision and the anchored columns from a layout made for the formatted parts, so it gives no progress for `a ? s⏎.Length : 2` and a re-reported layout behind `[1+2] =`, or it predicts the formatter's phases.
 - **Computing each part's columns inside every fix** — rejected, as in `fix-layout-scope.md`: it predicts the indentation phase.
 - **Withholding the fix for every part with a verbatim string, a comment, or disabled text that spans lines** — rejected by answer A. Those lines keep their column, as on `main`.
