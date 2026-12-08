@@ -1,5 +1,5 @@
 Role: implementer
-Commit: (this commit; see `git log` for the "Make statement blank-line fixes insert behind directives that open the gap" commit)
+Commit: 75c3bec
 Verdict: tests pass
 
 The prompt carried no intended fix, suspected cause, or hoped-for verdict. The change follows SHARED-STMT-006 and SHARED-STMT-004 as amended in 6dd6842 and the tests of 224bf54.
