@@ -909,6 +909,81 @@ no fix offered
 
 The part `a⏎+ b` spans lines and has a tab in front of its second line. Before, the fix was offered and replaced the tab (measured). The input is rare: RH5601 reports a tab.
 
+### 13. Every rule whose parts hold a raw string literal · a raw string whose lines do not stand under its opening quotes
+
+```csharp
+// input
+        M(1, """
+            a
+            """);
+```
+
+```csharp
+// before
+        M(1,
+          """
+          a
+          """);
+```
+
+```csharp
+// after
+        M(1,
+          """
+         a
+         """);
+```
+
+The raw string is the second argument of the RH5102 fix, and it moves with its first line: its opening quotes move from column 13 to column 10, so `a` and the closing quotes move three columns to the left as well, from column 12 to column 9, and keep their columns relative to the opening quotes. Before, the whole argument was formatted, and the formatter aligned its lines under the opening quotes (FMT-RAW-001). The string's value is unchanged, because the content line and the closing quotes move together. A raw string whose lines stand in the column of its opening quotes gives the same result before and after, as change 3 says. The same holds for a raw string in a part of every other rule of this change, such as the statement `var s = """⏎    text⏎    """;` in a block RH5403 reports, whose first token does not move: `text` and the closing quotes keep their columns, where the formatter aligned them under the opening quotes before. Both outputs were measured with `scripts/apply-fix.sh` under LF and CRLF alike, before on `main` (179e7fbb) and after on this change.
+
+### 14. Every rule whose parts span lines · a directive line inside a part
+
+```csharp
+// input; → is a tab
+        if (a > 0) { a++; }
+        else {
+          if (b)
+          {
+→#pragma warning disable CS0168
+              a += 2;
+          }
+        }
+```
+
+```csharp
+// before
+        if (a > 0)
+        {
+            a++;
+        }
+        else
+        {
+            if (b)
+            {
+#pragma warning disable CS0168
+                a += 2;
+            }
+        }
+```
+
+```csharp
+// after; → is a tab
+        if (a > 0)
+        {
+            a++;
+        }
+        else
+        {
+            if (b)
+            {
+→#pragma warning disable CS0168
+                a += 2;
+            }
+        }
+```
+
+The `#pragma` line lies inside the `if (b)` statement, a part of the RH5403 fix. Before, the part was formatted and the directive line went to column 0 (FMT-INDENT-009). After, it keeps its column and the whitespace in front of it, here a tab; the part's other lines move with its first token. The tab withholds nothing, unlike the tab of change 12, because the directive line does not move (SHARED-FIX-013). A directive line indented with spaces keeps its column the same way: written with four spaces in front of it, it moved to column 0 before and stays in column 4 after. `#region` and `#endregion` lines move with the part, before and after. Both outputs were measured with `scripts/apply-fix.sh` under LF and CRLF alike, before on `main` (179e7fbb) and after on this change.
+
 ## Decisions
 
 ### Answers of the maintainer
@@ -933,6 +1008,8 @@ The part `a⏎+ b` spans lines and has a tab in front of its second line. Before
 - **A nested argument list whose correction is a join (change 10, last block)** follows the answer on joins in the five rules: the line breaks of the inner list `P(⏎1, 2)` lie inside a part of the outer list, and formatting would join them, so they are joined. A line break formatting would remove is not a layout the author intended. `M(⏎P(⏎1, 2), 3);` therefore becomes `M(P(1, 2), 3);`, as on `main`.
 - **A line laid out from a token that a join moves, and that would start left of the construct's line** follows the answer M: it counts like a line that moves by the shift, at the column the token it hangs from gives it, so a part with such a line is laid out as on `main`. A line written in the column of that token never starts left of it, because the token stands behind the part's first token on its line.
 - **A raw string literal that starts on a line laid out from a token that a join moves** follows the answer on later lines: a raw string moves with the line it starts on, so its lines move by as many columns as that line.
+- **A raw string whose lines do not stand under its opening quotes (change 13)** follows the answer on later lines: a raw string moves with its first line, so its lines keep their columns relative to its opening quotes, also where they do not stand under them, and the formatter's alignment under the opening quotes does not apply inside a part (FMT-PIPE-035).
+- **A directive line inside a part (change 14)** follows the answer on later lines: like a line inside a verbatim string, a multi-line comment, or disabled text, a directive line other than `#region` and `#endregion` keeps its column, as SHARED-FIX-007 classifies it, and keeps the whitespace in front of it, a tab included (FMT-PIPE-035, SHARED-FIX-013).
 
 ### A part's code is its tokens
 
