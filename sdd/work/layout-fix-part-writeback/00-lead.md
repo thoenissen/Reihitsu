@@ -58,5 +58,6 @@ Ran `scripts/apply-fix.sh` on RH5101 and RH5403 fixtures (LF and CRLF). The goal
 - Batch 2 asked: Q1 (trailing multi-line part left of its statement: A vs M), Q2 (line break inside a part that formatting would join: RH5101/5102/5303/5305/5308, keep vs join), Q3 (escalation 9 re-confirm: formatter layout-only mode).
 - 04-spec-author: verdict `spec written` (972a62fc), change doc still Draft. New FMT-PIPE-035 (layout-only mode); SHARED-FIX-013 rewritten.
 - Batch 3 asked: 04 Q2 — Q2 B's list was declared complete but RH5304, RH5403, RH5404, RH5417 reach the join case too (A join / B keep). Not decided as a pattern because the maintainer was told the list was complete.
-- Batch 3 answered. Next: fresh spec author (05, status-only: Accepted, Open-in-this-run → answers) + Open-in-this-run replacement; then test implementer.
+- 05-spec-author: change doc Accepted (e724e9b1); no spec change. Lead accepts the change doc.
+- Next: test implementer (06). + Open-in-this-run replacement; then test implementer.
 - (older) Batch 2 answered. Next: fresh spec author (04) with worklist = answers + decisions 4–8 + skeptic's change-doc gaps; then test implementer.
