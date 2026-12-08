@@ -5,7 +5,7 @@
 | ID prefix | SHARED-STMT |
 | Status | Active |
 | Code owners | `StatementShouldBePrecededByABlankLineAnalyzerBase<TStatement>`, `StatementShouldBePrecededByABlankLineCodeFixProviderBase`, `BlankLineCodeFixUtilities` |
-| Uses | SHARED-BLANK-001, FMT-BLANK-001, FMT-INDENT-003, SHARED-DIAG-011, SHARED-FIX-008 |
+| Uses | SHARED-BLANK-001, FMT-BLANK-001, FMT-BLANK-016, FMT-INDENT-003, SHARED-AFTERBRACE-001, SHARED-DIAG-011, SHARED-FIX-008 |
 
 This spec covers the rules that ask for a blank line in front of one kind of statement: when such a statement is reported, which statements are never checked, and what the code fix inserts. Each rule that uses this spec names its statement kind, where its diagnostic is located, and any exception of its own. The formatter's counterpart is FMT-BLANK-001.
 
@@ -115,7 +115,7 @@ is not reported by RH5002.
 
 The code fix MUST make exactly one blank line appear in front of the reported statement, in front of its first token — for an `await using` or `await foreach` statement, in front of `await`, wherever the rule puts its diagnostic. Where that blank line goes depends on the comments in front of the statement:
 
-- When comments stand directly above the statement on lines of their own, the blank line MUST go above the first of them.
+- When comments stand directly above the statement on lines of their own, the blank line MUST go above the first of them. When a preprocessor directive stands in front of the statement, only the comments below the last directive stand directly above it, and the blank line goes behind that directive (SHARED-STMT-006).
 - When a comment that ends on the statement's line in front of the statement starts a line — the statement's own line, or an earlier line when the comment spans several lines — the blank line MUST go above the line on which that comment starts, and the comment stays in front of the statement. This holds for a block comment too.
 - When a comment that ends on the statement's line in front of the statement starts behind the statement before it, so that every line break between the two statements lies inside that comment, the fix MUST move the statement to a new line below the comment's last line, with the blank line above it. The comment keeps its text and its place, and no whitespace stays at the end of its last line.
 
@@ -486,5 +486,164 @@ class C
     static int F(Func<int> f) => f();
 
     string M() => $@"a {F(() => { var a = 1; {|RH5008:return|} a; })} b";
+}
+```
+
+### SHARED-STMT-006 — The fix inserts the blank line after the last directive in front of the statement
+
+When the leading trivia of the reported statement's first token holds a preprocessor directive, the code fix MUST insert the line break of SHARED-STMT-004 directly behind the last directive trivia in that leading trivia — behind the line break that ends the directive's line — and MUST NOT insert a blank line directly in front of a directive. The blank line therefore stands below the last directive and above the comments between that directive and the statement; a statement whose last trivia in front of it is a directive is not reported (SHARED-STMT-003), so at least one comment always stands there. Everything in the leading trivia in front of the last directive — earlier directives, the disabled text of a branch the build does not compile, comments above the directive — stays as written, and no blank line is inserted among it. This holds for every directive kind, because the boundary is the directive trivia itself: a directive that ends a whole conditional group in front of the statement, such as `#endif` behind a branch the build compiles or one it does not; a directive that opens the branch the statement stands in, such as `#if`; and a directive that changes the compiler's state, such as `#pragma`. A gap whose leading trivia holds no directive is placed by SHARED-STMT-004 alone.
+
+Why: A directive opens or closes a conditional region, or changes the compiler's state for the code behind it. A blank line inserted in front of it lands inside the region of the directive above — inside the `#else` branch in front of `#endif`, for example — or separates the directive from the code the author grouped with it. Behind the last directive, the blank line separates what the rule asks it to separate: the statement, with the comments that describe it, from what comes before. The formatter puts the blank line it inserts in front of a statement in the same place (FMT-BLANK-016), and so do the fixes that insert a blank line after a closing brace (SHARED-AFTERBRACE-001), so a fix and the formatter give the same output for the same input.
+
+Example — RH5002, behind a conditional group whose branch the build does not compile, behind an `#endif` that closes the branch the previous statement stands in, and inside the branch an `#if` opens:
+
+```csharp
+class C
+{
+    void M(int a)
+    {
+        a++;
+#if NEVER
+        a--;
+#endif
+        // why
+        {|RH5002:if|} (a > 0)
+        {
+        }
+    }
+
+    void N(int a)
+    {
+#if NEVER
+        a--;
+#else
+        a++;
+#endif
+        // why
+        {|RH5002:if|} (a > 0)
+        {
+        }
+    }
+
+    void O(int a)
+    {
+        a++;
+#if !NEVER
+        // why
+        {|RH5002:if|} (a > 0)
+        {
+        }
+#endif
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(int a)
+    {
+        a++;
+#if NEVER
+        a--;
+#endif
+
+        // why
+        if (a > 0)
+        {
+        }
+    }
+
+    void N(int a)
+    {
+#if NEVER
+        a--;
+#else
+        a++;
+#endif
+
+        // why
+        if (a > 0)
+        {
+        }
+    }
+
+    void O(int a)
+    {
+        a++;
+#if !NEVER
+
+        // why
+        if (a > 0)
+        {
+        }
+#endif
+    }
+}
+```
+
+Example — RH5002, a comment above the last directive stays where it is, and the blank line goes behind the directive, above the comment below it:
+
+```csharp
+class C
+{
+    void M(int a)
+    {
+        a++;
+        // first
+#pragma warning disable CS0168
+        // second
+        {|RH5002:if|} (a > 0)
+        {
+        }
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(int a)
+    {
+        a++;
+        // first
+#pragma warning disable CS0168
+
+        // second
+        if (a > 0)
+        {
+        }
+    }
+}
+```
+
+Whether `// first` needs a blank line of its own is RH5020's, not this fix's.
+
+Example — RH5008:
+
+```csharp
+class C
+{
+    int M(int a)
+    {
+        a++;
+#pragma warning disable CS0168
+        // result
+        {|RH5008:return|} a;
+    }
+}
+```
+
+```csharp
+class C
+{
+    int M(int a)
+    {
+        a++;
+#pragma warning disable CS0168
+
+        // result
+        return a;
+    }
 }
 ```
