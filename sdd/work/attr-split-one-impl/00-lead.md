@@ -57,3 +57,5 @@ The reported two-pass defect does not show on the surface checked. Per `lead.md`
 - Done: spec checker → `07-spec-checker.md` (commit `b0f923b`), consistent, no findings.
 - Done: auditor → `08-auditor.md` (commit `2f312dc`), audited SHA `33efca2`, base `f487f27`: **findings** (#1 high, PR-introduced). Escalation 10 for the syntax-error shape: not an option — a file with a syntax error is already refused by the formatter (FMT-PIPE-005), so the precheck has nothing to declare.
 - Repair round 1 (decision 9): spec author → `09-spec-author.md` and test implementer → `10-test-implementer.md` (parallel), then implementer → `11-implementer.md`, cleaner, spec checker, auditor (repair only), validator.
+- Done (repair 1): spec author → `09-spec-author.md` (commit `4902f71`, new SHARED-ATTR-025); test implementer → `10-test-implementer.md` (commit `9342936`), reproduced (16 withheld rows failing, 10 kept-fix rows green).
+- Next: implementer → `11-implementer.md` (fresh).
