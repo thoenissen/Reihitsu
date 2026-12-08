@@ -28,6 +28,8 @@ Batch 1 (before the test implementer), answered "as recommended" = 1A, 2A, 3A, 4
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 1 | spec author | New requirement or a bullet in SHARED-STMT-004 | New requirement SHARED-STMT-006; SHARED-STMT-004 points to it; SHARED-AFTERBRACE-001 unchanged; no rule page change | Own reason; rule pages show no directive | Spec structure only; the outputs are asked as output questions | 1b7722f |
+| 2 | spec author 03 | Change doc accepted? Case renumbering; `a++; // t` + directive variant added to case 1 | Accepted (6dd6842). Old case 4 dropped (answered B, no change), RH5008 is now case 4. The trailing-comment variant was shown to the maintainer in question 5 as the other side of the boundary with the behind-directive output and answered with it | Skeptic ran, its corrections written, answers carried in | Variant's output was shown in batch 1 | 6dd6842 |
+| 3 | spec author 03 | Keep or drop the `behindLeadingDirectives` flag | Implementer's choice | Internal structure; outputs fixed by spec | No output depends on it | — |
 
 ## Follow-up candidates
 
@@ -37,5 +39,5 @@ Batch 1 (before the test implementer), answered "as recommended" = 1A, 2A, 3A, 4
 ## State
 
 - Last step: skeptic 02 (846742c): verdict output question on case 4 (A draft vs B unchanged, B recommended); cases 1-3, 5 fine. Draft claims to correct whatever the answer: SHARED-STMT-006 Why (fix = formatter) and the change doc's rejection reasoning (FMT-BLANK-016 in both shapes) are false for case 4.
-- Batch 1 answered (see Maintainer answers).
-- Next: spec author (fresh, 03) amends for 5B + skeptic's false claims and sets Status: Accepted; then test implementer (04).
+- Batch 1 answered. Spec author 03 done (6dd6842): SHARED-STMT-006 limited to gaps a directive opens; change doc Accepted. Note: change-doc case numbers now differ from the batch-1 question numbers (RH5008 = change-doc case 4).
+- Next: test implementer (04).
