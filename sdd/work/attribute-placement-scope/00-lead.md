@@ -43,4 +43,6 @@ Roles: skeptic (premise, reachability, whether both owners really answer the sam
 - Implementer: tests pass (`03-implementer.md`; code fef6735a, handover f4d997a6). One owner `SyntaxIndentationUtilities.TryGetEnclosingBraces`; mirror deleted; 59+/92-, no new type. Lane check confirmed bug-fix.
 - Cleaner: clean (5733d43c), Release build 0 warnings.
 - Spec checker: consistent (074b6b4f), no findings.
-- Next: auditor.
+- Audit 1 (head ec1b9de6, main f487f27): block, 1 finding (06-auditor.md, 9c1c2b84) — PR-introduced, SHARED-ATTR-012: a missing opening namespace brace with the list starting exactly at its zero-width position is no longer judged enclosing, so the fix is offered (regression vs main). Two wording hints on the `TryGetEnclosingBraces` summary.
+- Repair round 1 (of 3): worklist = finding #1 → test implementer (boundary tests) then implementer (code + summary wording hints); then cleaner, spec checker, auditor (repair only), validator.
+- Next: test implementer (repair 1).
