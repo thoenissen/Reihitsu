@@ -23,6 +23,12 @@ namespace Reihitsu.Formatter.Pipeline.Indentation.Utilities;
 /// aligned to an anchor on a line the move does not carry that stands left of the move's distance.
 /// </para>
 /// <para>
+/// Each layout also records the token the line is laid out from, its anchor (FMT-INDENT-030), when the writer measures the
+/// line from one (<see cref="TokenLayout.Anchor"/>); the last write of a line decides it. The layout-only mode reads it to
+/// move a later line of a part that keeps its code with the token it hangs from (FMT-PIPE-035), instead of predicting
+/// which token a contributor laid the line out from.
+/// </para>
+/// <para>
 /// Lines that a token starts inside an interpolation hole of a multi-line interpolated raw string are placed only by
 /// constructs inside that hole; the others keep their column and move only with the literal.
 /// </para>
@@ -190,7 +196,7 @@ internal sealed class LayoutModel
         RecordPlacement(lineNumber);
         RecordAlignmentContributor(lineNumber);
 
-        _layouts[lineNumber] = ToLayoutBeforeRawStringShift(layout.Column, layout.Source, GetRawStringShift(lineNumber));
+        _layouts[lineNumber] = ToLayoutBeforeRawStringShift(layout.Column, layout.Source, layout.Anchor, GetRawStringShift(lineNumber));
     }
 
     /// <summary>
@@ -216,7 +222,7 @@ internal sealed class LayoutModel
             _fallbackContributors[lineNumber] = AlignmentContributor.GetType();
         }
 
-        _layouts[lineNumber] = ToLayoutBeforeRawStringShift(layout.Column, layout.Source, GetRawStringShift(lineNumber));
+        _layouts[lineNumber] = ToLayoutBeforeRawStringShift(layout.Column, layout.Source, layout.Anchor, GetRawStringShift(lineNumber));
     }
 
     /// <summary>
@@ -244,7 +250,7 @@ internal sealed class LayoutModel
             _fallbackContributors[lineNumber] = AlignmentContributor.GetType();
         }
 
-        _layouts[lineNumber] = ToLayoutBeforeRawStringShift(layout.Column, layout.Source, GetRawStringShift(lineNumber));
+        _layouts[lineNumber] = ToLayoutBeforeRawStringShift(layout.Column, layout.Source, layout.Anchor, GetRawStringShift(lineNumber));
     }
 
     /// <summary>
@@ -443,13 +449,15 @@ internal sealed class LayoutModel
     /// not before. A line of an interpolation hole is placed when the contributor shifting the range belongs to a node
     /// inside that hole, and skipped when it belongs to a node outside it (<see cref="Contributor"/>). The range places
     /// its lines whether or not the delta changes their columns: a delta of 0 means the lines already stand where the
-    /// contributor puts them, not that it leaves them unplaced
+    /// contributor puts them, not that it leaves them unplaced. A range given an anchor makes it the anchor of every line it
+    /// places, since the lines move with that token; otherwise each line keeps its anchor
     /// </summary>
     /// <param name="startLine">The inclusive start line</param>
     /// <param name="endLine">The inclusive end line</param>
     /// <param name="delta">The column offset to apply (positive shifts right, negative shifts left)</param>
     /// <param name="source">The source identifier for the shifted entries</param>
-    public void ShiftRange(int startLine, int endLine, int delta, string source)
+    /// <param name="anchor">The token the range is laid out from, which becomes the anchor of every line the range places; with <see langword="default"/>, each line keeps its anchor</param>
+    public void ShiftRange(int startLine, int endLine, int delta, string source, SyntaxToken anchor = default)
     {
         var keysToUpdate = _layouts.Keys
                                    .Where(key => key >= startLine && key <= endLine)
@@ -464,14 +472,20 @@ internal sealed class LayoutModel
 
             RecordPlacement(key);
 
+            var lineAnchor = anchor.RawKind != 0
+                                 ? anchor
+                                 : _layouts[key].Anchor;
+
             if (delta == 0)
             {
+                _layouts[key] = new TokenLayout(_layouts[key].Column, _layouts[key].Source, lineAnchor);
+
                 continue;
             }
 
             var shift = GetRawStringShift(key);
 
-            _layouts[key] = ToLayoutBeforeRawStringShift(_layouts[key].Column + delta + shift, source, shift);
+            _layouts[key] = ToLayoutBeforeRawStringShift(_layouts[key].Column + delta + shift, source, lineAnchor, shift);
         }
     }
 
@@ -491,11 +505,12 @@ internal sealed class LayoutModel
     /// </summary>
     /// <param name="columnAfterShift">The column after the move</param>
     /// <param name="source">The source identifier of the layout</param>
+    /// <param name="anchor">The token the line is laid out from, or <see langword="default"/></param>
     /// <param name="shift">The line's move, as <see cref="GetRawStringShift"/> gives it</param>
     /// <returns>The layout with the column before the move</returns>
-    private static TokenLayout ToLayoutBeforeRawStringShift(int columnAfterShift, string source, int shift)
+    private static TokenLayout ToLayoutBeforeRawStringShift(int columnAfterShift, string source, SyntaxToken anchor, int shift)
     {
-        return new TokenLayout(FloorColumn(columnAfterShift) - shift, source);
+        return new TokenLayout(FloorColumn(columnAfterShift) - shift, source, anchor);
     }
 
     /// <summary>

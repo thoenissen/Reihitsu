@@ -1,4 +1,4 @@
-using Microsoft.CodeAnalysis;
+﻿using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 using Reihitsu.Formatter.Data;
@@ -34,23 +34,24 @@ internal sealed class QueryClauseContributor : ILayoutContributor
             return;
         }
 
-        var column = LayoutComputer.GetAdjustedColumn(queryExpression.GetFirstToken(), model);
+        var anchorToken = queryExpression.GetFirstToken();
+        var column = LayoutComputer.GetAdjustedColumn(anchorToken, model);
 
         for (var body = queryExpression.Body; body != null; body = body.Continuation?.Body)
         {
             foreach (var clause in body.Clauses)
             {
-                LayoutComputer.SetIfFirstOnLine(clause.GetFirstToken(), column, QueryClauseSource, model);
+                LayoutComputer.SetIfFirstOnLine(clause.GetFirstToken(), column, QueryClauseSource, model, anchorToken);
             }
 
             if (body.SelectOrGroup != null)
             {
-                LayoutComputer.SetIfFirstOnLine(body.SelectOrGroup.GetFirstToken(), column, QueryClauseSource, model);
+                LayoutComputer.SetIfFirstOnLine(body.SelectOrGroup.GetFirstToken(), column, QueryClauseSource, model, anchorToken);
             }
 
             if (body.Continuation != null)
             {
-                LayoutComputer.SetIfFirstOnLine(body.Continuation.GetFirstToken(), column, QueryClauseSource, model);
+                LayoutComputer.SetIfFirstOnLine(body.Continuation.GetFirstToken(), column, QueryClauseSource, model, anchorToken);
             }
         }
     }

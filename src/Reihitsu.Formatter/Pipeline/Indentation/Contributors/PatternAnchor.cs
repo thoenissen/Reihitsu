@@ -1,4 +1,5 @@
-﻿using Microsoft.CodeAnalysis.CSharp.Syntax;
+﻿using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 using Reihitsu.Formatter.Data;
 using Reihitsu.Formatter.Pipeline.Indentation.Utilities;
@@ -24,8 +25,9 @@ internal static class PatternAnchor
     /// </summary>
     /// <param name="pattern">The pattern whose anchor column is requested</param>
     /// <param name="model">The layout model</param>
+    /// <param name="anchorToken">The token the anchor column is the column of, or is measured from</param>
     /// <returns>The anchor column</returns>
-    public static int GetColumn(PatternSyntax pattern, LayoutModel model)
+    public static int GetColumn(PatternSyntax pattern, LayoutModel model, out SyntaxToken anchorToken)
     {
         var current = pattern;
 
@@ -37,16 +39,30 @@ internal static class PatternAnchor
         switch (current.Parent)
         {
             case IsPatternExpressionSyntax isExpression:
-                return LayoutComputer.GetAdjustedColumn(isExpression.IsKeyword, model);
+                {
+                    anchorToken = isExpression.IsKeyword;
+
+                    return LayoutComputer.GetAdjustedColumn(anchorToken, model);
+                }
 
             case SubpatternSyntax subpattern:
-                return LayoutComputer.GetAdjustedColumn(subpattern.GetFirstToken(), model);
+                {
+                    anchorToken = subpattern.GetFirstToken();
+
+                    return LayoutComputer.GetAdjustedColumn(anchorToken, model);
+                }
 
             case ParenthesizedPatternSyntax parenthesized:
-                return LayoutComputer.GetAdjustedColumn(parenthesized.OpenParenToken, model) + FormattingContext.IndentSize;
+                {
+                    anchorToken = parenthesized.OpenParenToken;
+
+                    return LayoutComputer.GetAdjustedColumn(anchorToken, model) + FormattingContext.IndentSize;
+                }
         }
 
-        return LayoutComputer.GetAdjustedColumn(current.GetFirstToken(), model);
+        anchorToken = current.GetFirstToken();
+
+        return LayoutComputer.GetAdjustedColumn(anchorToken, model);
     }
 
     #endregion // Methods

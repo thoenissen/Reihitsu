@@ -275,26 +275,27 @@ internal static class LayoutComputer
         var openColumn = GetAdjustedColumn(openToken, model);
         var elementColumn = openColumn + FormattingContext.IndentSize;
 
-        SetIfFirstOnLine(closeToken, openColumn, source, model);
+        SetIfFirstOnLine(closeToken, openColumn, source, model, openToken);
 
         foreach (var element in elements)
         {
-            SetIfFirstOnLine(element.GetFirstToken(), elementColumn, source, model);
+            SetIfFirstOnLine(element.GetFirstToken(), elementColumn, source, model, openToken);
         }
     }
 
     /// <summary>
-    /// Sets layout for a token if it is first on its line
+    /// Sets layout for a token if it is first on its line, and records the token the line is laid out from (FMT-INDENT-030)
     /// </summary>
     /// <param name="token">The token</param>
     /// <param name="column">The desired column</param>
     /// <param name="source">Debug label for the contributor</param>
     /// <param name="model">The layout model</param>
-    internal static void SetIfFirstOnLine(SyntaxToken token, int column, string source, LayoutModel model)
+    /// <param name="anchor">The token the column is the column of, or is measured from</param>
+    internal static void SetIfFirstOnLine(SyntaxToken token, int column, string source, LayoutModel model, SyntaxToken anchor)
     {
         if (IsFirstOnLine(token))
         {
-            model.Set(GetLine(token), new TokenLayout(column, source));
+            model.Set(GetLine(token), new TokenLayout(column, source, anchor));
         }
     }
 

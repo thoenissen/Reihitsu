@@ -32,7 +32,7 @@ internal sealed class BaseTypeListContributor : ILayoutContributor
             {
                 var baseToken = baseList.Types[typeIndex].GetFirstToken();
 
-                LayoutComputer.SetIfFirstOnLine(baseToken, firstBaseColumn, "BaseTypeList", model);
+                LayoutComputer.SetIfFirstOnLine(baseToken, firstBaseColumn, "BaseTypeList", model, firstBaseToken);
             }
         }
 

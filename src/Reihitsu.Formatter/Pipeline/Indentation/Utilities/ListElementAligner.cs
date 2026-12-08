@@ -51,12 +51,12 @@ internal static class ListElementAligner
 
         for (var elementIndex = 1; elementIndex < elements.Count; elementIndex++)
         {
-            LayoutComputer.SetIfFirstOnLine(elements[elementIndex].GetFirstToken(), anchorColumn, layoutReason, model);
+            LayoutComputer.SetIfFirstOnLine(elements[elementIndex].GetFirstToken(), anchorColumn, layoutReason, model, anchorToken);
         }
 
-        AlignSeparators(elements, anchorColumn, layoutReason, model);
+        AlignSeparators(elements, anchorColumn, layoutReason, model, anchorToken);
 
-        LayoutComputer.SetIfFirstOnLine(closeToken, anchorColumn, layoutReason, model);
+        LayoutComputer.SetIfFirstOnLine(closeToken, anchorColumn, layoutReason, model, anchorToken);
     }
 
     /// <summary>
@@ -67,15 +67,17 @@ internal static class ListElementAligner
     /// <param name="column">The list's element column</param>
     /// <param name="layoutReason">The reason recorded with every layout this method writes</param>
     /// <param name="model">The layout model</param>
+    /// <param name="anchor">The token the element column is measured from</param>
     internal static void AlignSeparators<TElement>(SeparatedSyntaxList<TElement> elements,
                                                    int column,
                                                    string layoutReason,
-                                                   LayoutModel model)
+                                                   LayoutModel model,
+                                                   SyntaxToken anchor)
         where TElement : SyntaxNode
     {
         for (var separatorIndex = 0; separatorIndex < elements.SeparatorCount; separatorIndex++)
         {
-            LayoutComputer.SetIfFirstOnLine(elements.GetSeparator(separatorIndex), column, layoutReason, model);
+            LayoutComputer.SetIfFirstOnLine(elements.GetSeparator(separatorIndex), column, layoutReason, model, anchor);
         }
     }
 
@@ -111,7 +113,7 @@ internal static class ListElementAligner
                     continue;
                 }
 
-                model.SetUnlessPlaced(LayoutComputer.GetLine(token), new TokenLayout(LayoutComputer.GetAdjustedColumn(firstToken, model), "ListElementContinuation"));
+                model.SetUnlessPlaced(LayoutComputer.GetLine(token), new TokenLayout(LayoutComputer.GetAdjustedColumn(firstToken, model), "ListElementContinuation", firstToken));
             }
         }
     }

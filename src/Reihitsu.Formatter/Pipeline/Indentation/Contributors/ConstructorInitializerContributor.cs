@@ -37,7 +37,7 @@ internal sealed class ConstructorInitializerContributor : ILayoutContributor
 
         var colonColumn = constructorColumn + FormattingContext.IndentSize;
 
-        LayoutComputer.SetIfFirstOnLine(initializer.ColonToken, colonColumn, "ConstructorInitializer", model);
+        LayoutComputer.SetIfFirstOnLine(initializer.ColonToken, colonColumn, "ConstructorInitializer", model, constructorFirstToken);
     }
 
     #endregion // ILayoutContributor

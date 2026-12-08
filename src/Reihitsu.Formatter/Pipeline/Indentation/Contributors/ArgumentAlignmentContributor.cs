@@ -44,17 +44,18 @@ internal sealed class ArgumentAlignmentContributor : ILayoutContributor
         }
 
         var alignColumn = LayoutComputer.GetAdjustedColumn(openToken, model) + 1;
+        var anchor = GetElementColumnAnchor(openToken, items);
 
         foreach (var item in items)
         {
             var firstToken = item.GetFirstToken();
 
-            LayoutComputer.SetIfFirstOnLine(firstToken, alignColumn, "ArgumentAlignment", model);
+            LayoutComputer.SetIfFirstOnLine(firstToken, alignColumn, "ArgumentAlignment", model, anchor);
         }
 
-        LayoutComputer.SetIfFirstOnLine(closeToken, alignColumn, "ArgumentAlignment", model);
+        LayoutComputer.SetIfFirstOnLine(closeToken, alignColumn, "ArgumentAlignment", model, anchor);
 
-        ListElementAligner.AlignSeparators(items, alignColumn, "ArgumentAlignment", model);
+        ListElementAligner.AlignSeparators(items, alignColumn, "ArgumentAlignment", model, anchor);
         ListElementAligner.AlignContinuations(items, model);
     }
 
@@ -89,13 +90,37 @@ internal sealed class ArgumentAlignmentContributor : ILayoutContributor
         {
             var firstToken = argument.GetFirstToken();
 
-            LayoutComputer.SetIfFirstOnLine(firstToken, bodyColumn, "DictionaryIndexerKey", model);
+            LayoutComputer.SetIfFirstOnLine(firstToken, bodyColumn, "DictionaryIndexerKey", model, openBracket);
         }
 
-        LayoutComputer.SetIfFirstOnLine(closeBracket, openColumn, "DictionaryIndexerKey", model);
+        LayoutComputer.SetIfFirstOnLine(closeBracket, openColumn, "DictionaryIndexerKey", model, openBracket);
 
-        ListElementAligner.AlignSeparators(arguments, bodyColumn, "DictionaryIndexerKey", model);
+        ListElementAligner.AlignSeparators(arguments, bodyColumn, "DictionaryIndexerKey", model, openBracket);
         ListElementAligner.AlignContinuations(arguments, model);
+    }
+
+    /// <summary>
+    /// Gets the token the element column of a wrapped list is laid out from (FMT-INDENT-030): the first element's first
+    /// token when it stands directly behind the opening token on its line, so the element column is that element's column
+    /// and the other elements align with it (FMT-INDENT-012); otherwise the opening token, whose column the element column
+    /// is measured from
+    /// </summary>
+    /// <typeparam name="T">The syntax node type of the list items</typeparam>
+    /// <param name="openToken">The opening token (parenthesis or bracket)</param>
+    /// <param name="items">The items in the list</param>
+    /// <returns>The anchor of the list's element column</returns>
+    private static SyntaxToken GetElementColumnAnchor<T>(SyntaxToken openToken, SeparatedSyntaxList<T> items)
+        where T : SyntaxNode
+    {
+        if (items.Count > 0
+            && items[0].GetFirstToken() is { RawKind: not 0 } firstToken
+            && firstToken.GetPreviousToken() == openToken
+            && LayoutComputer.IsFirstOnLine(firstToken) == false)
+        {
+            return firstToken;
+        }
+
+        return openToken;
     }
 
     #endregion // Methods

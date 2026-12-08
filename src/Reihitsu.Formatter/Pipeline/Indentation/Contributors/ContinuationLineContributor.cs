@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -204,6 +204,21 @@ internal sealed class ContinuationLineContributor : ILayoutContributor
     }
 
     /// <summary>
+    /// Gets the token that starts a line, which the column of a continuation line is measured from (FMT-INDENT-030)
+    /// </summary>
+    /// <param name="root">The root</param>
+    /// <param name="line">The line</param>
+    /// <returns>The first token on the line, or <see langword="default"/> when no token starts on it</returns>
+    private static SyntaxToken GetFirstTokenOnLine(SyntaxNode root, int line)
+    {
+        var token = root.FindToken(root.SyntaxTree.GetText().Lines[line].Start);
+
+        return LayoutComputer.GetLine(token) == line
+                   ? token
+                   : default;
+    }
+
+    /// <summary>
     /// Gets the column at which a line begins in the output of the indentation phase. The line on which a node-level root's
     /// first token stands begins at the line-start column the entry point passes, where it passes one (FMT-PIPE-024)
     /// </summary>
@@ -260,7 +275,7 @@ internal sealed class ContinuationLineContributor : ILayoutContributor
 
             if (TryGetLineColumn(node, constructLine, model, context, out var column))
             {
-                model.SetContinuation(LayoutComputer.GetLine(token), new TokenLayout(column + FormattingContext.IndentSize, "Continuation"));
+                model.SetContinuation(LayoutComputer.GetLine(token), new TokenLayout(column + FormattingContext.IndentSize, "Continuation", GetFirstTokenOnLine(node, constructLine)));
             }
         }
     }
