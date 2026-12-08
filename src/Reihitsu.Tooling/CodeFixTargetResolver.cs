@@ -10,7 +10,8 @@ using Reihitsu.Analyzer.Rules.Organization;
 namespace Reihitsu.Tooling;
 
 /// <summary>
-/// Resolves a diagnostic ID to the shipped analyzer and code fix provider that own it
+/// Resolves a diagnostic ID to the shipped analyzers that report it and, for the code-fix mode, the code fix provider that
+/// owns it
 /// </summary>
 public static class CodeFixTargetResolver
 {
@@ -52,20 +53,14 @@ public static class CodeFixTargetResolver
                                   out string error)
     {
         target = null;
-        error = null;
 
-        var analyzers = candidateAnalyzers.Where(analyzer => analyzer.SupportedDiagnostics.Any(descriptor => descriptor.Id == diagnosticId))
-                                          .ToImmutableArray();
+        if (TryResolveAnalyzers(diagnosticId, candidateAnalyzers, out var analyzers, out error) == false)
+        {
+            return false;
+        }
 
         var providers = candidateProviders.Where(provider => provider.FixableDiagnosticIds.Contains(diagnosticId))
                                           .ToList();
-
-        if (analyzers.Length == 0)
-        {
-            error = $"no analyzer reports '{diagnosticId}'.";
-
-            return false;
-        }
 
         if (providers.Count == 0)
         {
@@ -84,6 +79,50 @@ public static class CodeFixTargetResolver
         }
 
         target = new CodeFixTarget(diagnosticId, analyzers, providers[0]);
+
+        return true;
+    }
+
+    /// <summary>
+    /// Resolves the shipped analyzers that report the provided diagnostic ID, without requiring a code fix provider. The
+    /// diagnostics-only mode uses it, so it also resolves a rule that ships no code fix
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID to resolve</param>
+    /// <param name="analyzers">The analyzers that report the ID when resolution succeeds</param>
+    /// <param name="error">The reason resolution failed</param>
+    /// <returns><see langword="true"/> when at least one analyzer reports the ID; otherwise, <see langword="false"/></returns>
+    public static bool TryResolveAnalyzers(string diagnosticId, out ImmutableArray<DiagnosticAnalyzer> analyzers, out string error)
+    {
+        return TryResolveAnalyzers(diagnosticId,
+                                   CreateInstances<DiagnosticAnalyzer>(typeof(RH7101DoNotCombineFieldsAnalyzer).Assembly),
+                                   out analyzers,
+                                   out error);
+    }
+
+    /// <summary>
+    /// Selects the candidate analyzers that report the diagnostic ID. This is the one statement of which analyzers a
+    /// diagnostic ID resolves to, for both modes of the runner
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID to resolve</param>
+    /// <param name="candidateAnalyzers">Analyzers to consider</param>
+    /// <param name="analyzers">The analyzers that report the ID when resolution succeeds</param>
+    /// <param name="error">The reason resolution failed</param>
+    /// <returns><see langword="true"/> when at least one analyzer reports the ID; otherwise, <see langword="false"/></returns>
+    private static bool TryResolveAnalyzers(string diagnosticId,
+                                            IEnumerable<DiagnosticAnalyzer> candidateAnalyzers,
+                                            out ImmutableArray<DiagnosticAnalyzer> analyzers,
+                                            out string error)
+    {
+        error = null;
+        analyzers = candidateAnalyzers.Where(analyzer => analyzer.SupportedDiagnostics.Any(descriptor => descriptor.Id == diagnosticId))
+                                      .ToImmutableArray();
+
+        if (analyzers.Length == 0)
+        {
+            error = $"no analyzer reports '{diagnosticId}'.";
+
+            return false;
+        }
 
         return true;
     }

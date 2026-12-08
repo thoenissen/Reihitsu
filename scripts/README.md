@@ -14,7 +14,7 @@ Paths are resolved against **your** working directory, not the repository root: 
 | `format.sh` | Format the given paths through `Reihitsu.Cli` |
 | `trace.sh` | Trace source changes at each top-level formatter phase without modifying the input |
 | `benchmark.sh` | Time released `reihitsu-format` versions from NuGet on a fixed corpus, in total and per file |
-| `apply-fix.sh` | Run one diagnostic's code-fix surface over a fixture directory, under LF and CRLF |
+| `apply-fix.sh` | Run one diagnostic's code-fix surface over a fixture directory, under LF and CRLF, or list its diagnostics without a fix |
 | `compile-fixture.sh` | Compile a fixture file or every fixture below a directory and print its compiler errors |
 | `verify-text-only.sh` | Prove that a change carries no compiled behavior |
 | `lane-check.sh` | Confirm the squad lane a run claimed against the paths its diff changes |
@@ -32,6 +32,7 @@ scripts/format.sh src/Reihitsu.Formatter/Pipeline/LineBreaks/LineBreakDetection.
 scripts/trace.sh samples/Example.cs --passes 3 --no-install
 scripts/benchmark.sh --version 1.2.0 --version 1.3.0 --repetitions 5
 scripts/apply-fix.sh RH7101 /tmp/sweep
+scripts/apply-fix.sh --diagnostics-only RH8011 /tmp/sweep
 scripts/compile-fixture.sh /tmp/examples --lang-version 12
 scripts/verify-text-only.sh --base a1b2c3d --head worktree
 scripts/lane-check.sh bug-fix --head worktree
@@ -93,6 +94,36 @@ Each arm prints a header, an optional line-ending note, an optional document-ren
 Convergence is decided by **the diagnostic disappearing**, not by two consecutive passes producing the same text. A fixture carrying the same diagnostic in several places legitimately changes on every iteration while still converging, and a text-equality definition would misreport exactly that case.
 
 Exit codes are `0` when every fixture reached a supported end state, `1` when a fixture never stopped reporting the diagnostic (`not-converged` or `no-progress`), and `2` when the command could not run — bad arguments, an unresolvable ID, a missing or fixture-less directory, an unparseable fixture, a fix producing source that no longer parses or compiles, or an analyzer that threw. `no-diagnostic` and `no-fix-offered` deliberately stay at `0`: every negative sweep row depends on "ran, found nothing" being distinguishable from "could not run".
+
+### Diagnostics only
+
+`apply-fix.sh --diagnostics-only <diagnostic-id> <fixture-directory> [--lang-version <version>]` lists the diagnostics of one rule that each fixture produces, without applying a fix. It resolves only the analyzers that report the ID, so it also runs a rule that ships no code fix — the case the code-fix mode refuses — and for a rule with a code fix it shows what the analyzer reports before any fix runs. A role that needs a rule's diagnostics as the "before" of an output question or for a premise check runs this mode instead of writing its own harness. The option may stand anywhere among the arguments, once; an ID no analyzer reports fails before any fixture runs, and `--max-iterations` is refused because no fix iterates.
+
+Fixture selection, the LF and CRLF arms, the fixture's own path as its document identity, the disabled generated-code heuristic, the parse check, and `--lang-version` are the code-fix mode's. Each arm prints one header, and under a reporting header one line per diagnostic in source order, followed by one quotable `DIAGNOSTICS RUN: …` summary line that counts the diagnostics and the arms of each other status:
+
+```text
+RH8011 -> RH8011NonPrivateEnumsMustBeDocumentedAnalyzer
+
+== Direction.cs [LF] == 1 diagnostic(s)
+Direction.cs(1,13)-(1,22): RH8011: Non-private enums must be documented
+== Direction.cs [CRLF] == 1 diagnostic(s)
+Direction.cs(1,13)-(1,22): RH8011: Non-private enums must be documented
+
+DIAGNOSTICS RUN: 1 fixture(s) x 2 endings — 2 diagnostic(s), 0 no-diagnostic, 0 analyzer-failure, 0 parse-error
+```
+
+A diagnostic line is `<path>(<start line>,<start column>)-(<end line>,<end column>): <id>: <message>`, 1-based, with the end column one past the last character of the span. The listing carries only the requested rule's diagnostics: no compiler diagnostic, no fix status, and no diff.
+
+| Status | Meaning |
+|---|---|
+| `N diagnostic(s)` | The analyzer reported the rule `N` times; the lines below the header list them |
+| `no-diagnostic` | The analyzer never reported — the fixture does not reproduce |
+| `analyzer-failure` | An analyzer threw (`AD0001`), so nothing was observed about the rule |
+| `parse-error` | The fixture itself does not parse |
+
+Exit codes are `0` when every arm reported or did not, and `2` when the command could not run — bad arguments, an ID no analyzer reports, a missing or fixture-less directory, an unparseable fixture, or an analyzer that threw — so a crash never reads as "no diagnostic".
+
+### Implementation
 
 The implementation lives in `Reihitsu.Tooling`, a non-packable project inside `Reihitsu.sln`, with `scripts/apply-fix/apply-fix.cs` as a thin file-based shim over it. Unlike the trace and proof apps it is a real project, because the runner adds classification behavior — fixture selection, target resolution, convergence, exit-code mapping — that needs test coverage; `Reihitsu.Tooling.Test` provides it through `scripts/test.sh --project tooling`. It needs no formatter internals and widens no public API.
 

@@ -12,8 +12,8 @@ using Reihitsu.Tooling.Enumerations;
 namespace Reihitsu.Tooling;
 
 /// <summary>
-/// Runs the code-fix surface over a single fixture under a single line ending, and compiles a single fixture on its own,
-/// without an analyzer or a code fix
+/// Runs the code-fix surface over a single fixture under a single line ending, collects the diagnostics of a single fixture
+/// under a single line ending without a code fix, and compiles a single fixture on its own, without an analyzer or a code fix
 /// </summary>
 public static class FixtureRunner
 {
@@ -147,6 +147,52 @@ public static class FixtureRunner
     }
 
     /// <summary>
+    /// Analyzes the fixture once and collects every diagnostic of the requested ID, without a code fix provider, in the same
+    /// ad-hoc project and under the same parse check the code-fix run uses. An analyzer that threw (AD0001) makes the
+    /// fixture an analyzer failure rather than a fixture without a diagnostic, and a fixture that does not parse is a parse
+    /// error before any analyzer runs
+    /// </summary>
+    /// <param name="analyzers">Analyzers that report the diagnostic</param>
+    /// <param name="diagnosticId">Diagnostic ID to collect</param>
+    /// <param name="source">Fixture source</param>
+    /// <param name="lineEnding">Line ending the fixture is normalized to before it is analyzed</param>
+    /// <param name="fixturePath">The fixture's on-disk relative path, forward-slash separated, which every diagnostic location names</param>
+    /// <param name="languageVersion">C# language version of the parse check and of the project the analyzers report in</param>
+    /// <param name="cancellationToken">Cancellation token</param>
+    /// <returns>The outcome of this fixture and line-ending arm and the diagnostics of the requested ID in source order</returns>
+    public static async Task<FixtureDiagnosticsResult> CollectDiagnosticsAsync(ImmutableArray<DiagnosticAnalyzer> analyzers,
+                                                                               string diagnosticId,
+                                                                               string source,
+                                                                               string lineEnding,
+                                                                               string fixturePath,
+                                                                               LanguageVersion languageVersion,
+                                                                               CancellationToken cancellationToken = default)
+    {
+        var normalized = FixtureLineEndings.Normalize(source, lineEnding);
+
+        if (HasSyntaxErrors(normalized, languageVersion, cancellationToken))
+        {
+            return new FixtureDiagnosticsResult(FixtureOutcome.ParseError, []);
+        }
+
+        using (var workspace = new AdhocWorkspace())
+        {
+            var (document, _, _) = CreateDocument(workspace, normalized, fixturePath, languageVersion);
+
+            var reported = await AnalyzeAsync(document, analyzers, cancellationToken).ConfigureAwait(false);
+
+            if (reported.Any(diagnostic => diagnostic.Id == AnalyzerFailureDiagnosticId))
+            {
+                return new FixtureDiagnosticsResult(FixtureOutcome.AnalyzerFailure, []);
+            }
+
+            var diagnostics = SelectDiagnostics(reported, diagnosticId);
+
+            return new FixtureDiagnosticsResult(diagnostics.IsEmpty ? FixtureOutcome.NoDiagnostic : FixtureOutcome.Reported, diagnostics);
+        }
+    }
+
+    /// <summary>
     /// Determines whether the provided source contains syntax errors
     /// </summary>
     /// <param name="source">Source to parse</param>
@@ -269,7 +315,7 @@ public static class FixtureRunner
         {
             var (document, documentId, projectId) = CreateDocument(workspace, state.Current, state.DocumentPath, languageVersion);
 
-            var reported = await AnalyzeAsync(document, target, cancellationToken).ConfigureAwait(false);
+            var reported = await AnalyzeAsync(document, target.Analyzers, cancellationToken).ConfigureAwait(false);
 
             if (reported.Any(diagnostic => diagnostic.Id == AnalyzerFailureDiagnosticId))
             {
@@ -285,9 +331,7 @@ public static class FixtureRunner
                         state.RegisteredActions);
             }
 
-            var diagnostics = reported.Where(diagnostic => diagnostic.Id == target.DiagnosticId)
-                                      .OrderBy(diagnostic => diagnostic.Location.SourceSpan.Start)
-                                      .ToImmutableArray();
+            var diagnostics = SelectDiagnostics(reported, target.DiagnosticId);
             var terminalResult = GetDiagnosticTerminalResult(diagnostics,
                                                              normalized,
                                                              lineEnding,
@@ -388,15 +432,30 @@ public static class FixtureRunner
     }
 
     /// <summary>
-    /// Runs the target's analyzers over the document and returns every diagnostic they produced, unfiltered.
+    /// Selects the diagnostics of the requested ID from everything the analyzers reported, in source order of their start;
+    /// diagnostics starting at the same position keep the order the analyzers reported them in
+    /// </summary>
+    /// <param name="reported">Every diagnostic the analyzers reported</param>
+    /// <param name="diagnosticId">Diagnostic ID to select</param>
+    /// <returns>The diagnostics of the ID in source order</returns>
+    private static ImmutableArray<Diagnostic> SelectDiagnostics(ImmutableArray<Diagnostic> reported, string diagnosticId)
+    {
+        return [
+                   .. reported.Where(diagnostic => diagnostic.Id == diagnosticId)
+                              .OrderBy(diagnostic => diagnostic.Location.SourceSpan.Start)
+               ];
+    }
+
+    /// <summary>
+    /// Runs the analyzers over the document and returns every diagnostic they produced, unfiltered.
     /// Filtering to the resolved ID is the caller's job, because Roslyn reports an analyzer that threw as an
     /// AD0001 diagnostic — dropping it here would make a crashed analyzer look like a fixture that reports nothing
     /// </summary>
     /// <param name="document">Document to analyze</param>
-    /// <param name="target">Analyzer and code fix provider the diagnostic ID resolved to</param>
+    /// <param name="analyzers">Analyzers the diagnostic ID resolved to</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>Every diagnostic the analyzers reported</returns>
-    private static async Task<ImmutableArray<Diagnostic>> AnalyzeAsync(Document document, CodeFixTarget target, CancellationToken cancellationToken)
+    private static async Task<ImmutableArray<Diagnostic>> AnalyzeAsync(Document document, ImmutableArray<DiagnosticAnalyzer> analyzers, CancellationToken cancellationToken)
     {
         var compilation = await document.Project.GetCompilationAsync(cancellationToken).ConfigureAwait(false)
                               ?? throw new InvalidOperationException("Failed to compile the fixture document.");
@@ -404,7 +463,7 @@ public static class FixtureRunner
         // The overload accepting a CancellationToken here is obsolete (CS0618); GetAnalyzerDiagnosticsAsync below is
         // where Roslyn now expects cancellation to be observed
 #pragma warning disable S8949 // The CancellationToken parameter on this WithAnalyzers overload is obsolete
-        var diagnostics = await compilation.WithAnalyzers(target.Analyzers, document.Project.AnalyzerOptions)
+        var diagnostics = await compilation.WithAnalyzers(analyzers, document.Project.AnalyzerOptions)
                                            .GetAnalyzerDiagnosticsAsync(cancellationToken)
                                            .ConfigureAwait(false);
 #pragma warning restore S8949

@@ -1,4 +1,9 @@
+using System.Collections.Immutable;
+using System.Globalization;
+
+using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.Diagnostics;
 
 using Reihitsu.Formatter.Utilities;
 using Reihitsu.Tooling.Enumerations;
@@ -6,7 +11,8 @@ using Reihitsu.Tooling.Enumerations;
 namespace Reihitsu.Tooling;
 
 /// <summary>
-/// Runs the code-fix surface of one diagnostic ID over a directory of fixtures, under both line endings, and owns the
+/// Runs the code-fix surface of one diagnostic ID over a directory of fixtures, under both line endings, or with
+/// <c>--diagnostics-only</c> lists the diagnostics of the ID each fixture produces without applying a fix, and owns the
 /// fixture selection and the <c>--lang-version</c> parser that it shares with <c>CompileFixtureCommand</c>
 /// </summary>
 public static class CodeFixRunCommand
@@ -32,7 +38,7 @@ public static class CodeFixRunCommand
     #region Methods
 
     /// <summary>
-    /// Executes the repository-only code-fix fixture run
+    /// Executes the repository-only code-fix fixture run, or the diagnostics-only listing when <c>--diagnostics-only</c> is given
     /// </summary>
     /// <param name="args">Command arguments</param>
     /// <param name="output">Standard output writer</param>
@@ -40,7 +46,7 @@ public static class CodeFixRunCommand
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>
     /// Exit code 0 when every fixture reached a supported end state, 1 when a fixture never stopped reporting the
-    /// diagnostic, or 2 when the command could not run
+    /// diagnostic, or 2 when the command could not run; the diagnostics-only listing returns only 0 or 2
     /// </returns>
     public static async Task<int> ExecuteAsync(string[] args,
                                                TextWriter output,
@@ -71,7 +77,7 @@ public static class CodeFixRunCommand
 
         try
         {
-            return await ExecuteCoreAsync(diagnosticId, directory, options.MaximumIterations, options.LanguageVersion, output, error, cancellationToken).ConfigureAwait(false);
+            return await ExecuteCoreAsync(diagnosticId, directory, options, output, error, cancellationToken).ConfigureAwait(false);
         }
         catch (OperationCanceledException)
         {
@@ -159,20 +165,18 @@ public static class CodeFixRunCommand
     }
 
     /// <summary>
-    /// Validates the fixture run and executes every line-ending arm
+    /// Validates the fixture directory, which both modes share, and executes every line-ending arm of the selected mode
     /// </summary>
-    /// <param name="diagnosticId">Diagnostic ID whose code fix is exercised</param>
+    /// <param name="diagnosticId">Diagnostic ID whose code fix is exercised or whose diagnostics are listed</param>
     /// <param name="directory">Fixture directory</param>
-    /// <param name="maximumIterations">Maximum number of code actions per fixture arm</param>
-    /// <param name="languageVersion">Resolved C# language version of every parse and compilation</param>
+    /// <param name="options">Maximum number of code actions per fixture arm, resolved C# language version of every parse and compilation, and the selected mode</param>
     /// <param name="output">Standard output writer</param>
     /// <param name="error">Standard error writer</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The fixture command exit code</returns>
     private static async Task<int> ExecuteCoreAsync(string diagnosticId,
                                                     string directory,
-                                                    int maximumIterations,
-                                                    LanguageVersion languageVersion,
+                                                    (int MaximumIterations, LanguageVersion LanguageVersion, string ExceedingLanguageVersion, bool DiagnosticsOnly) options,
                                                     TextWriter output,
                                                     TextWriter error,
                                                     CancellationToken cancellationToken)
@@ -195,6 +199,30 @@ public static class CodeFixRunCommand
             return ExitCodes.Error;
         }
 
+        return options.DiagnosticsOnly
+                   ? await ExecuteDiagnosticsAsync(diagnosticId, fixtures, options.LanguageVersion, output, error, cancellationToken).ConfigureAwait(false)
+                   : await ExecuteCodeFixAsync(diagnosticId, fixtures, options.MaximumIterations, options.LanguageVersion, output, error, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Resolves the analyzers and the code fix provider of the diagnostic ID and runs the code fix over every fixture arm
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID whose code fix is exercised</param>
+    /// <param name="fixtures">Fixtures, each with its full path and its display path</param>
+    /// <param name="maximumIterations">Maximum number of code actions per fixture arm</param>
+    /// <param name="languageVersion">Resolved C# language version of every parse and compilation</param>
+    /// <param name="output">Standard output writer</param>
+    /// <param name="error">Standard error writer</param>
+    /// <param name="cancellationToken">Cancellation token</param>
+    /// <returns>The fixture command exit code</returns>
+    private static async Task<int> ExecuteCodeFixAsync(string diagnosticId,
+                                                       IReadOnlyCollection<(string FullPath, string DisplayPath)> fixtures,
+                                                       int maximumIterations,
+                                                       LanguageVersion languageVersion,
+                                                       TextWriter output,
+                                                       TextWriter error,
+                                                       CancellationToken cancellationToken)
+    {
         if (CodeFixTargetResolver.TryResolve(diagnosticId, out var target, out var resolveError) == false)
         {
             await error.WriteLineAsync($"apply-fix: {resolveError}", cancellationToken).ConfigureAwait(false);
@@ -202,9 +230,7 @@ public static class CodeFixRunCommand
             return ExitCodes.Error;
         }
 
-        var analyzerNames = string.Join(", ", target.Analyzers.Select(analyzer => analyzer.GetType().Name).OrderBy(name => name, StringComparer.Ordinal));
-
-        await output.WriteLineAsync($"{diagnosticId} -> {target.CodeFixProvider.GetType().Name} / {analyzerNames}", cancellationToken).ConfigureAwait(false);
+        await output.WriteLineAsync($"{diagnosticId} -> {target.CodeFixProvider.GetType().Name} / {GetAnalyzerNames(target.Analyzers)}", cancellationToken).ConfigureAwait(false);
         await output.WriteLineAsync(cancellationToken).ConfigureAwait(false);
 
         var results = await RunFixturesAsync(fixtures, target, maximumIterations, languageVersion, output, cancellationToken).ConfigureAwait(false);
@@ -212,6 +238,132 @@ public static class CodeFixRunCommand
         WriteSummary(output, fixtures.Count, results.Counters, results.LineEndingDrifts);
 
         return GetExitCode(results.Counters);
+    }
+
+    /// <summary>
+    /// Resolves the analyzers of the diagnostic ID, which needs no code fix provider, and lists the diagnostics of every
+    /// fixture arm without applying a fix
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID whose diagnostics are listed</param>
+    /// <param name="fixtures">Fixtures, each with its full path and its display path</param>
+    /// <param name="languageVersion">Resolved C# language version of every parse and compilation</param>
+    /// <param name="output">Standard output writer</param>
+    /// <param name="error">Standard error writer</param>
+    /// <param name="cancellationToken">Cancellation token</param>
+    /// <returns>The fixture command exit code: 0, or 2 when a fixture did not parse or an analyzer threw</returns>
+    private static async Task<int> ExecuteDiagnosticsAsync(string diagnosticId,
+                                                           IReadOnlyCollection<(string FullPath, string DisplayPath)> fixtures,
+                                                           LanguageVersion languageVersion,
+                                                           TextWriter output,
+                                                           TextWriter error,
+                                                           CancellationToken cancellationToken)
+    {
+        if (CodeFixTargetResolver.TryResolveAnalyzers(diagnosticId, out var analyzers, out var resolveError) == false)
+        {
+            await error.WriteLineAsync($"apply-fix: {resolveError}", cancellationToken).ConfigureAwait(false);
+
+            return ExitCodes.Error;
+        }
+
+        await output.WriteLineAsync($"{diagnosticId} -> {GetAnalyzerNames(analyzers)}", cancellationToken).ConfigureAwait(false);
+        await output.WriteLineAsync(cancellationToken).ConfigureAwait(false);
+
+        var counters = new Dictionary<FixtureOutcome, int>();
+        var diagnosticCount = 0;
+
+        foreach (var (fixturePath, displayPath) in fixtures)
+        {
+            var source = await File.ReadAllTextAsync(fixturePath, cancellationToken).ConfigureAwait(false);
+
+            foreach (var lineEnding in _lineEndings)
+            {
+                var result = await FixtureRunner.CollectDiagnosticsAsync(analyzers, diagnosticId, source, lineEnding, displayPath, languageVersion, cancellationToken).ConfigureAwait(false);
+
+                counters[result.Outcome] = counters.GetValueOrDefault(result.Outcome) + 1;
+                diagnosticCount += result.Diagnostics.Length;
+
+                WriteDiagnosticsReport(output, displayPath, lineEnding, result);
+            }
+        }
+
+        WriteDiagnosticsSummary(output, fixtures.Count, diagnosticCount, counters);
+
+        return GetExitCode(counters);
+    }
+
+    /// <summary>
+    /// Joins the type names of the resolved analyzers in ordinal order
+    /// </summary>
+    /// <param name="analyzers">Resolved analyzers</param>
+    /// <returns>The comma-separated analyzer type names</returns>
+    private static string GetAnalyzerNames(ImmutableArray<DiagnosticAnalyzer> analyzers)
+    {
+        return string.Join(", ", analyzers.Select(analyzer => analyzer.GetType().Name).OrderBy(name => name, StringComparer.Ordinal));
+    }
+
+    /// <summary>
+    /// Writes the header of one diagnostics-only fixture arm and, when the analyzers reported the diagnostic, one line per
+    /// diagnostic in source order
+    /// </summary>
+    /// <param name="output">Standard output writer</param>
+    /// <param name="displayPath">Fixture path relative to the fixture directory</param>
+    /// <param name="lineEnding">Line ending of this arm</param>
+    /// <param name="result">Result of this arm</param>
+    private static void WriteDiagnosticsReport(TextWriter output, string displayPath, string lineEnding, FixtureDiagnosticsResult result)
+    {
+        var status = result.Outcome switch
+                     {
+                         FixtureOutcome.Reported => $"{result.Diagnostics.Length} diagnostic(s)",
+                         FixtureOutcome.NoDiagnostic => "no-diagnostic",
+                         FixtureOutcome.AnalyzerFailure => "analyzer-failure",
+                         FixtureOutcome.ParseError => "parse-error",
+                         _ => result.Outcome.ToString()
+                     };
+
+        output.WriteLine($"== {displayPath} [{FixtureLineEndings.GetName(lineEnding)}] == {status}");
+
+        foreach (var diagnostic in result.Diagnostics)
+        {
+            output.WriteLine(FormatDiagnostic(displayPath, diagnostic));
+        }
+    }
+
+    /// <summary>
+    /// Renders one diagnostic as <c>path(startLine,startColumn)-(endLine,endColumn): id: message</c>. Lines and columns are
+    /// 1-based, and the end column is exclusive: it names the position one past the last character of the span
+    /// </summary>
+    /// <param name="displayPath">Fixture path relative to the fixture directory</param>
+    /// <param name="diagnostic">Diagnostic to render</param>
+    /// <returns>The rendered diagnostic</returns>
+    private static string FormatDiagnostic(string displayPath, Diagnostic diagnostic)
+    {
+        var span = diagnostic.Location.GetLineSpan();
+        var start = span.StartLinePosition;
+        var end = span.EndLinePosition;
+
+        return $"{displayPath}({start.Line + 1},{start.Character + 1})-({end.Line + 1},{end.Character + 1}): {diagnostic.Id}: {diagnostic.GetMessage(CultureInfo.InvariantCulture)}";
+    }
+
+    /// <summary>
+    /// Writes the aggregate diagnostics-only summary
+    /// </summary>
+    /// <param name="output">Standard output writer</param>
+    /// <param name="fixtureCount">Number of fixture files</param>
+    /// <param name="diagnosticCount">Number of diagnostics listed over every arm</param>
+    /// <param name="counters">Outcome counters of the arms</param>
+    private static void WriteDiagnosticsSummary(TextWriter output,
+                                                int fixtureCount,
+                                                int diagnosticCount,
+                                                IReadOnlyDictionary<FixtureOutcome, int> counters)
+    {
+        var summary = string.Join(", ",
+                                  $"{diagnosticCount} diagnostic(s)",
+                                  $"{counters.GetValueOrDefault(FixtureOutcome.NoDiagnostic)} no-diagnostic",
+                                  $"{counters.GetValueOrDefault(FixtureOutcome.AnalyzerFailure)} analyzer-failure",
+                                  $"{counters.GetValueOrDefault(FixtureOutcome.ParseError)} parse-error");
+
+        output.WriteLine();
+        output.WriteLine($"DIAGNOSTICS RUN: {fixtureCount} fixture(s) x 2 endings — {summary}");
     }
 
     /// <summary>
@@ -362,6 +514,7 @@ public static class CodeFixRunCommand
     private static void PrintUsage(TextWriter writer)
     {
         writer.WriteLine("usage: apply-fix <diagnostic-id> <fixture-directory> [--max-iterations <positive-integer>] [--lang-version <version>]");
+        writer.WriteLine("       apply-fix --diagnostics-only <diagnostic-id> <fixture-directory> [--lang-version <version>]");
         writer.WriteLine("       apply-fix --help");
     }
 
@@ -373,7 +526,8 @@ public static class CodeFixRunCommand
     /// <param name="directory">Directory holding the fixtures</param>
     /// <param name="options">
     /// Maximum number of code actions applied per fixture, the resolved C# language version (the newest supported one without
-    /// <c>--lang-version</c>), and the option's value when it names a version newer than that
+    /// <c>--lang-version</c>), the option's value when it names a version newer than that, and whether
+    /// <c>--diagnostics-only</c> selects the diagnostics-only mode
     /// </param>
     /// <param name="showHelp">Whether usage should be printed</param>
     /// <param name="error">Argument error when parsing fails</param>
@@ -381,13 +535,13 @@ public static class CodeFixRunCommand
     private static bool TryParseArguments(string[] args,
                                           out string diagnosticId,
                                           out string directory,
-                                          out (int MaximumIterations, LanguageVersion LanguageVersion, string ExceedingLanguageVersion) options,
+                                          out (int MaximumIterations, LanguageVersion LanguageVersion, string ExceedingLanguageVersion, bool DiagnosticsOnly) options,
                                           out bool showHelp,
                                           out string error)
     {
         diagnosticId = null;
         directory = null;
-        options = (DefaultMaximumIterations, LanguageVersionResolver.MaxSupportedLanguageVersion, null);
+        options = (DefaultMaximumIterations, LanguageVersionResolver.MaxSupportedLanguageVersion, null, false);
         showHelp = false;
         error = null;
 
@@ -422,6 +576,14 @@ public static class CodeFixRunCommand
             return false;
         }
 
+        // The diagnostics-only mode applies no fix, so an iteration limit would silently do nothing there.
+        if (options.DiagnosticsOnly && state.IterationsSpecified)
+        {
+            error = "--max-iterations does not apply to --diagnostics-only.";
+
+            return false;
+        }
+
         return true;
     }
 
@@ -432,7 +594,7 @@ public static class CodeFixRunCommand
     /// <param name="argumentIndex">Index of the next unread argument</param>
     /// <param name="argument">Current argument</param>
     /// <param name="positions">Parsed diagnostic ID and fixture directory</param>
-    /// <param name="options">Parsed iteration limit and language version</param>
+    /// <param name="options">Parsed iteration limit, language version, and mode</param>
     /// <param name="state">Mutable option parsing state</param>
     /// <param name="error">Argument error when parsing fails</param>
     /// <returns><see langword="true"/> when the argument is valid; otherwise, <see langword="false"/></returns>
@@ -440,7 +602,7 @@ public static class CodeFixRunCommand
                                          ref int argumentIndex,
                                          string argument,
                                          ref (string DiagnosticId, string Directory) positions,
-                                         ref (int MaximumIterations, LanguageVersion LanguageVersion, string ExceedingLanguageVersion) options,
+                                         ref (int MaximumIterations, LanguageVersion LanguageVersion, string ExceedingLanguageVersion, bool DiagnosticsOnly) options,
                                          ref (bool IterationsSpecified, bool LanguageVersionSpecified, bool PositionalOnly, bool ShowHelp) state,
                                          out string error)
     {
@@ -465,6 +627,11 @@ public static class CodeFixRunCommand
             return TryParseMaximumIterations(args, ref argumentIndex, ref options.MaximumIterations, ref state, out error);
         }
 
+        if (state.PositionalOnly == false && argument == "--diagnostics-only")
+        {
+            return TryParseDiagnosticsOnly(ref options.DiagnosticsOnly, out error);
+        }
+
         if (state.PositionalOnly == false && argument == "--lang-version")
         {
             if (TryParseLanguageVersion(args, ref argumentIndex, ref state.LanguageVersionSpecified, out var languageVersion, out var exceedingLanguageVersion, out error) == false)
@@ -486,6 +653,28 @@ public static class CodeFixRunCommand
         }
 
         return TryAddPosition(argument, ref positions, out error);
+    }
+
+    /// <summary>
+    /// Parses the <c>--diagnostics-only</c> option, which selects the diagnostics-only mode and may be given once
+    /// </summary>
+    /// <param name="diagnosticsOnly">Whether the option was already given; set once it is parsed</param>
+    /// <param name="error">Argument error when the option is repeated</param>
+    /// <returns><see langword="true"/> when the option is valid; otherwise, <see langword="false"/></returns>
+    private static bool TryParseDiagnosticsOnly(ref bool diagnosticsOnly, out string error)
+    {
+        error = null;
+
+        if (diagnosticsOnly)
+        {
+            error = "--diagnostics-only may only be specified once.";
+
+            return false;
+        }
+
+        diagnosticsOnly = true;
+
+        return true;
     }
 
     /// <summary>

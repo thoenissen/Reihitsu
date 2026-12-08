@@ -45,6 +45,7 @@ Settle a factual question by running the narrowest existing entry point, not by 
 
 - full formatting pipeline: `scripts/format.sh <fixture-dir>`, run twice to compare both passes;
 - code fix: `scripts/apply-fix.sh <RH####> <fixture-dir>`, which runs every fixture under LF and CRLF;
+- diagnostics of a rule, also one without a code fix: `scripts/apply-fix.sh --diagnostics-only <RH####> <fixture-dir>`, which lists each diagnostic with its span and message under LF and CRLF and applies no fix;
 - one existing test: `scripts/test.sh --project <name> --filter "FullyQualifiedName~<test>"`.
 
 Fixtures live in a temporary directory outside the repository and are deleted afterwards. Quote every fixture whose result your handover states inline, with the command and the observed output, so the test implementer reproduces exactly that input.
