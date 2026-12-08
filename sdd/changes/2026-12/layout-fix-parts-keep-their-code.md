@@ -11,9 +11,9 @@
 
 - **A part keeps its own code.** The fixes of RH5101, RH5102, RH5303 to RH5308, RH5403, RH5404, and RH5417 still lay out the construct their diagnostic is about through the formatter, but each part inside it now keeps its own code: an argument, an element, an inner pattern, the head of an object creation, the target of a nested initializer assignment, a condition and a branch of a conditional, a statement of the construct's own blocks or bodies, and a member of a type body. Only the construct's own tokens and the gaps between them and the parts are laid out as the formatter lays out the construct. SHARED-FIX-013 states this for the fixes, and each rule spec names its construct and its parts.
 - **The formatter's node-level entry point gets a layout-only mode.** `FormatNodeInDocumentAsync` lays out a target around the parts its caller names, and makes the decisions that depend on the parts on the parts as kept: whether the construct stays on one line, and the columns of the lines laid out from a token behind a part (FMT-PIPE-035). The fixes use this mode.
-- **A line break that formatting would join is joined.** Inside a part, a line break the formatter removes by a join is removed, as before, and the rest of the part keeps its code. A line break the formatter moves, such as one behind a binary operator, stays.
-- **A part that spans lines moves as one piece.** Its first token goes where the layout puts it, and every later line moves by the same number of columns. A later line laid out from a token that a join inside the part moves keeps its offset to that token instead of moving with the part's first token: a line written in that token's column stays aligned with it, as formatting leaves it, and a line written at another offset keeps that offset. A raw string literal moves with the part. A line inside another string literal that spans lines, inside a comment that spans lines, or in disabled text keeps its column.
-- **A part whose later lines would land left of its construct's line is laid out as before.** When a later line of a part would start left of the indentation of the line the construct starts on, the part is formatted with the construct, as before; the other parts keep their code.
+- **A line break that formatting would join is joined.** Inside a part, a line break the formatter removes by a join is removed, as before, and the rest of the part keeps its code. A line break the formatter moves across one token, such as one behind a binary operator, stays. A line break the formatter moves across more than one token, such as one behind a `?.` link that the chain layout moves in front of it, keeps nothing: the part that holds it is laid out as on `main`.
+- **A part that spans lines moves as one piece.** Its first token goes where the layout puts it, and every later line moves by the same number of columns. A later line laid out from a token that a join inside the part moves keeps its offset to that token instead of moving with the part's first token: a line written in that token's column stays aligned with it, as formatting leaves it, and a line written at another offset keeps that offset. A raw string literal moves with the part, with every line inside it, also a line in a hole of an interpolated string that stands in one of its holes; inside it, only a line in the text of a nested string literal that is not raw, a line inside a comment that spans lines, and a comment line in column 0 keep their column. Outside raw string literals, a line inside another string literal that spans lines, inside a comment that spans lines, or in disabled text keeps its column.
+- **A part whose later lines would land left of its construct's line is laid out as before.** When a later line of a part would start left of the indentation of the line the construct starts on, the part is formatted with the construct, as before; the other parts keep their code. A content line of a raw string literal that holds only whitespace counts, at the end of its whitespace; an empty one does not.
 - **The construct's shape follows the parts as they stay.** A part written on one line keeps its line, so an argument list or a conditional is judged on it as written, once the joins are made.
 - **Blank lines between two parts stay as written.** Between two statements or two members, the fix inserts no blank line and removes none.
 - **Nested constructs of the same rule.** A construct inside a part keeps its code with the part, apart from the joins. After one application of the outer fix it stays reported until its own fix runs, and a Fix All corrects both in one application (SHARED-FIX-002, unchanged).
@@ -984,6 +984,148 @@ The raw string is the second argument of the RH5102 fix, and it moves with its f
 
 The `#pragma` line lies inside the `if (b)` statement, a part of the RH5403 fix. Before, the part was formatted and the directive line went to column 0 (FMT-INDENT-009). After, it keeps its column and the whitespace in front of it, here a tab; the part's other lines move with its first token. The tab withholds nothing, unlike the tab of change 12, because the directive line does not move (SHARED-FIX-013). A directive line indented with spaces keeps its column the same way: written with four spaces in front of it, it moved to column 0 before and stays in column 4 after. `#region` and `#endregion` lines move with the part, before and after. Both outputs were measured with `scripts/apply-fix.sh` under LF and CRLF alike, before on `main` (179e7fbb) and after on this change.
 
+### 15. Every rule whose parts span lines · a line break the formatter moves across more than one token — the part laid out as before
+
+```csharp
+// input
+        if (b) { b = !b; } else {
+            var r = l
+                .Where(x => x != null)
+                .FirstOrDefault()?.
+                ToString();
+            return  r;
+        }
+```
+
+```csharp
+// before
+        if (b)
+        {
+            b = !b;
+        }
+        else
+        {
+            var r = l.Where(x => x != null)
+                     .FirstOrDefault()
+                     ?.ToString();
+
+            return r;
+        }
+```
+
+```csharp
+// after
+        if (b)
+        {
+            b = !b;
+        }
+        else
+        {
+            var r = l.Where(x => x != null)
+                     .FirstOrDefault()
+                     ?.ToString();
+
+            return  r;
+        }
+```
+
+The chain layout moves the line break behind `?.` in front of the `?`, across the two tokens of the link operator (FMT-BREAK-019). That is neither a move across one token, which the part keeps, nor a join, which the part makes, so the statement that holds it is laid out as before, its code formatted, as change 11 lays out a part that cannot keep its lines; `return  r;` keeps its code, and the blank line in front of it is laid out as before, because the statement in front of it is no longer kept. The same holds for `!.`. A line break behind a `.` link moves across one token and stays where it is written: `.FirstOrDefault().⏎ToString();` keeps its line break, where it became `.FirstOrDefault()⏎.ToString();` before. The lines are from an RH5403 fixture. The before output was measured with `scripts/apply-fix.sh` on `main` (179e7fbb) under LF and CRLF alike; the after output is derived from FMT-PIPE-035.
+
+### 16. Every rule whose parts hold a raw string literal · a line in a hole of the literal, and a content line that holds only whitespace
+
+```csharp
+// input
+        Q.M(
+  $$"""
+    a{{F($"x{
+  y}z")}}b
+    """,
+  2);
+```
+
+```csharp
+// before and after
+        Q.M($$"""
+              a{{F($"x{
+            y}z")}}b
+              """,
+            2);
+```
+
+The line `y}z")}}b` starts in a hole of the non-raw `$"x{…}z"`, which stands in a hole of the raw string. It moves with the raw string, ten columns to the right, before and after (RH5101).
+
+```csharp
+// input
+        if (b) { b = !b; } else {
+        var s = $$"""
+            a{{F(
+// c
+            y)}}b
+            """;
+        return  s;
+        }
+```
+
+```csharp
+// before
+        if (b)
+        {
+            b = !b;
+        }
+        else
+        {
+            var s = $$"""
+                      a{{F(
+                           // c
+                           y)}}b
+                      """;
+
+            return s;
+        }
+```
+
+```csharp
+// after
+        if (b)
+        {
+            b = !b;
+        }
+        else
+        {
+            var s = $$"""
+                a{{F(
+// c
+                y)}}b
+                """;
+            return  s;
+        }
+```
+
+The statement `var s = …` moves four columns to the right, and the lines of its raw string with it, as change 13 states; the comment line in column 0 inside the hole keeps its column, as such a line does elsewhere in a part (RH5403).
+
+```csharp
+// input; the line between a and b holds eleven spaces
+        M(1, """
+            a
+           
+            b
+            """);
+```
+
+```csharp
+// after
+        M(1,
+          """
+         a
+        
+         b
+         """);
+```
+
+The argument moves three columns to the left, and the line that holds only whitespace with it, to eight spaces: it starts in the column of `M`, so the argument keeps its code, as change 13 states. With ten spaces, it would start one column left of `M`, so the argument is laid out as before, as change 11 states; an empty line does not count (RH5102). Before, the argument was formatted in each case, its lines aligned under the opening quotes.
+
+The before outputs were measured with `scripts/apply-fix.sh` on `main` (179e7fbb) under LF and CRLF alike; the after outputs are derived from FMT-PIPE-035.
+
 ## Decisions
 
 ### Answers of the maintainer
@@ -1009,6 +1151,9 @@ The `#pragma` line lies inside the `if (b)` statement, a part of the RH5403 fix.
 - **A line laid out from a token that a join moves, and that would start left of the construct's line** follows the answer M: it counts like a line that moves by the shift, at the column the token it hangs from gives it, so a part with such a line is laid out as on `main`. A line written in the column of that token never starts left of it, because the token stands behind the part's first token on its line.
 - **A raw string literal that starts on a line laid out from a token that a join moves** follows the answer on later lines: a raw string moves with the line it starts on, so its lines move by as many columns as that line.
 - **A raw string whose lines do not stand under its opening quotes (change 13)** follows the answer on later lines: a raw string moves with its first line, so its lines keep their columns relative to its opening quotes, also where they do not stand under them, and the formatter's alignment under the opening quotes does not apply inside a part (FMT-PIPE-035).
+- **A line break moved across more than one token (change 15)** is refused by its cause: a part in which the line-break phase removes a line break that is neither moved across one token nor joined is laid out as on `main`, the fallback the answer M gives a part that cannot keep its lines. A line break behind a `?.` or `!.` link is rare in a chain that otherwise starts its links on their lines, and no further moves are modelled.
+- **The lines inside a raw string literal (change 16)** follow the answer on later lines: a raw string moves with its first line as one piece, so a line in one of its holes moves with it, also where it starts in a hole of a non-raw interpolated string nested there; the lines that keep their column are the ones the answer and SHARED-FIX-007 keep — a line inside the text of a verbatim string or a comment that spans lines, and a comment line in column 0.
+- **A content line of a raw string literal that holds only whitespace (change 16)** follows the answer M: it is text of the literal and moves with it, so it counts where it would start left of the construct's line, measured at the end of its whitespace; an empty line does not move and does not count.
 - **A directive line inside a part (change 14)** follows the answer on later lines: like a line inside a verbatim string, a multi-line comment, or disabled text, a directive line other than `#region` and `#endregion` keeps its column, as SHARED-FIX-007 classifies it, and keeps the whitespace in front of it, a tab included (FMT-PIPE-035, SHARED-FIX-013).
 
 ### A part's code is its tokens
@@ -1034,5 +1179,7 @@ Whether a list or a conditional stays on one line is decided in the line-break p
 - **Moving a later line laid out from a token that a join moves by the part's shift, unless it is written exactly in that token's column** — rejected by the maintainer's answer A on such lines: it puts the block of a lambda two columns left of its own `(`, and an operator line far left of the value it continues.
 - **Laying out such a line in the column the indentation phase gives it, with its code kept** — rejected by the same answer: it resets lines the author laid out, which the answer on later lines keeps.
 - **Withholding the fix for every part with a verbatim string, a comment, or disabled text that spans lines** — rejected by answer A. Those lines keep their column, as on `main`.
+- **Keeping a line break that the formatter moves across two tokens, such as one behind `?.`** — not chosen. Keeping it would need the layout-only mode to model each move the line-break phase makes; the move across one token is read from the phase's result, and the rarer moves across more tokens lay out the part as on `main` (change 15).
+- **Classifying a line inside a raw string literal by the innermost literal it starts in** — not chosen. It kept a line in a hole of a non-raw interpolated string nested in a raw string's hole in its column, while the raw string's own move moved it, so two rules decided one line's column; the raw string literal now decides for every line inside it (change 16).
 - **Counting a tab as one column when a part moves, as a member move does (SHARED-FIX-007)** — not chosen. A tab in front of a part's lines is rare (RH5601), and withholding is a cheap check.
 - **Keeping the leading comments of a part, such as a documentation comment above a member of a reported type body** — left to a change of its own. Those comments are trivia in a gap, laid out as on `main`.
