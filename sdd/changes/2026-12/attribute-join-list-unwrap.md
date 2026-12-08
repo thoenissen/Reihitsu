@@ -343,13 +343,15 @@ class C
 
 ### Existing tests whose expected value changes
 
-Five existing tests assert a *before* of this change and change their expected value; their names state the old outcome:
+Seven existing tests assert a *before* of this change and change their expected value; their names state the old outcome:
 
 - `AttributeListStructuralFinalOutputTests.LineBreakBetweenMergedListsStillWrapsTheParameterList` — FMT-STRUCT-029's former second example: `P`, `Q`, and `S` become one line each.
 - `AttributeListStructuralFinalOutputTests.LineBreakBetweenMergedListsWrapsARecordParameterList` — `record R2([A]⏎[property: B] [C] int X, int Y)`, lists of different targets and a merge.
 - `AttributeListStructuralFinalOutputTests.LineBreakBetweenMergedListsWrapsALocalFunctionParameterList` — the local-function form of the merged case.
 - `AttributeListStructuralFinalOutputTests.LineBreakBetweenMergedListsWrapsALambdaParameterList` — the *before* of `N` above.
 - `ListElementAttributeLayoutSinglePassTests.ParameterListSplitBySplitAttributeListsStaysSplit` — `void M([A]⏎[B] int x, int y)`.
+- `AttributeListStructuralFinalOutputTests.LineBreakInsideTheFirstMergedListStillWrapsTheParameterList`, renamed in this run — `record R([A,⏎C] [B] int X, int Y)`, `void T([A⏎, C] [B] int x, int y)`, and the local function `L([A,⏎C] [B] int x, int y)`: the merge leaves one line break behind the merged list (FMT-STRUCT-029), which the line-break phase joins, so each list becomes one line, such as `void T([A, C, B] int x, int y)`, as `S` above.
+- `AttributeListStructuralFinalOutputTests.LineBreakInFrontOfTheClosingBracketOfTheFirstMergedListStillWrapsTheParameterList`, renamed in this run — `void U([A⏎       ] [B] int x, int y)`: the line break in front of the first list's `]` is likewise moved behind the merged list and joined, so the list becomes `void U([A, B] int x, int y)`.
 
 ### Code fixes that format a node holding such a list
 
