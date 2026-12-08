@@ -5,6 +5,8 @@ using System.Threading.Tasks;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
+using Reihitsu.Analyzer.Rules.Clarity;
+using Reihitsu.Analyzer.Rules.Design;
 using Reihitsu.Analyzer.Rules.Documentation;
 using Reihitsu.Analyzer.Rules.Organization;
 using Reihitsu.Tooling.Test.Helpers;
@@ -73,6 +75,40 @@ public sealed class CodeFixRunCommandDiagnosticsOnlyTests
     /// A file declaring a union, which parses only from C# 15 on
     /// </summary>
     private const string UnionSource = "public union Pet(Cat, Dog)\n{\n    public int Legs() => 4;\n}\n\npublic class Cat { }\n\npublic class Dog { }\n";
+
+    /// <summary>
+    /// Diagnostic ID of the only rule whose descriptor is disabled by default, which reports a type that mixes member kinds
+    /// without regions
+    /// </summary>
+    private const string DisabledByDefaultDiagnosticId = "RH7305A";
+
+    /// <summary>
+    /// Diagnostic ID of the cognitive-complexity rule, which ships no code fix and whose message carries the measured
+    /// complexity and the limit as arguments
+    /// </summary>
+    private const string ComplexityDiagnosticId = "RH2009";
+
+    /// <summary>
+    /// Diagnostic ID of the rule for expression-bodied finalizers, which reports the whole arrow clause
+    /// </summary>
+    private const string ExpressionFinalizerDiagnosticId = "RH3207";
+
+    /// <summary>
+    /// A class with a property and a method outside regions. RH7305A reports <c>Example</c> at line 1, columns 16 to 23
+    /// </summary>
+    private const string MixedMemberKindsSource = "internal class Example\n{\n    public string Name { get; set; }\n\n    internal void Save()\n    {\n    }\n}\n";
+
+    /// <summary>
+    /// A method with six nested <c>if</c> statements, a cognitive complexity of 1 + 2 + 3 + 4 + 5 + 6 = 21 over the default
+    /// limit of 15. RH2009 reports <c>M</c> at line 3, columns 19 to 20
+    /// </summary>
+    private const string NestedConditionsSource = "internal class Complex\n{\n    internal void M(bool a)\n    {\n        if (a) { if (a) { if (a) { if (a) { if (a) { if (a) { } } } } } }\n    }\n}\n";
+
+    /// <summary>
+    /// An expression-bodied finalizer whose arrow clause crosses a line break. RH3207 reports the clause from line 3,
+    /// column 15 to line 4, column 14
+    /// </summary>
+    private const string MultiLineFinalizerSource = "internal class Sample\n{\n    ~Sample() => System.GC.KeepAlive(\n        this);\n}\n";
 
     #endregion // Constants
 
@@ -324,6 +360,108 @@ public sealed class CodeFixRunCommandDiagnosticsOnlyTests
             Assert.AreEqual(ExitCodes.Error, exitCode);
             Assert.Contains("apply-fix: no analyzer reports 'RH9998'.", SplitLines(error));
             Assert.DoesNotContain("== combined.cs", output);
+        }
+    }
+
+    /// <summary>
+    /// Verifies that a rule whose descriptor is disabled by default is listed like any other rule, because the requested
+    /// ID is turned on for the run, instead of reading as no-diagnostic. The rule enabled by default that reports the same
+    /// type is not listed
+    /// </summary>
+    /// <returns>A task representing the asynchronous test operation</returns>
+    [TestMethod]
+    public async Task ExecuteAsyncListsTheDiagnosticsOfARuleDisabledByDefault()
+    {
+        // Arrange
+        var analyzer = new RH7305ATypesShouldBeOrganizedWithRegionsForMultipleKindsAnalyzer();
+        var message = GetMessage(analyzer, DisabledByDefaultDiagnosticId);
+
+        Assert.IsFalse(analyzer.SupportedDiagnostics.Single(descriptor => descriptor.Id == DisabledByDefaultDiagnosticId).IsEnabledByDefault);
+
+        using (var fixture = new TemporaryDirectoryFixture())
+        {
+            fixture.CreateFile("Example.cs", MixedMemberKindsSource);
+
+            // Act
+            var (exitCode, output, error) = await RunAsync([DiagnosticsOnlyOption, DisabledByDefaultDiagnosticId, fixture.Path]);
+
+            // Assert
+            var lines = SplitLines(output);
+
+            Assert.AreEqual(ExitCodes.Success, exitCode, error);
+            Assert.AreEqual(string.Empty, error);
+            Assert.Contains("RH7305A -> RH7305ATypesShouldBeOrganizedWithRegionsForMultipleKindsAnalyzer", lines);
+            Assert.Contains("== Example.cs [LF] == 1 diagnostic(s)", lines);
+            Assert.Contains("== Example.cs [CRLF] == 1 diagnostic(s)", lines);
+            Assert.AreEqual(2, lines.Count(line => line == $"Example.cs(1,16)-(1,23): RH7305A: {message}"));
+            Assert.DoesNotContain("RH7305:", output);
+            Assert.Contains("DIAGNOSTICS RUN: 1 fixture(s) x 2 endings — 2 diagnostic(s), 0 no-diagnostic, 0 analyzer-failure, 0 parse-error", lines);
+        }
+    }
+
+    /// <summary>
+    /// Verifies that the listed message is the descriptor's message format with the diagnostic's arguments filled in, not
+    /// the unformatted format and not the title, for a rule without a code fix whose message carries arguments
+    /// </summary>
+    /// <returns>A task representing the asynchronous test operation</returns>
+    [TestMethod]
+    public async Task ExecuteAsyncListsTheFormattedMessageOfARuleWithMessageArguments()
+    {
+        // Arrange
+        var descriptor = new RH2009MethodsShouldNotExceedTheComplexityLimitAnalyzer().SupportedDiagnostics.Single(obj => obj.Id == ComplexityDiagnosticId);
+        var messageFormat = descriptor.MessageFormat.ToString(CultureInfo.InvariantCulture);
+        var message = string.Format(CultureInfo.InvariantCulture, messageFormat, 21, 15);
+
+        Assert.Contains("{0}", messageFormat);
+        Assert.Contains("{1}", messageFormat);
+
+        using (var fixture = new TemporaryDirectoryFixture())
+        {
+            fixture.CreateFile("Complex.cs", NestedConditionsSource);
+
+            // Act
+            var (exitCode, output, error) = await RunAsync([ComplexityDiagnosticId, fixture.Path, DiagnosticsOnlyOption]);
+
+            // Assert
+            var lines = SplitLines(output);
+
+            Assert.AreEqual(ExitCodes.Success, exitCode, error);
+            Assert.AreEqual(string.Empty, error);
+            Assert.Contains("== Complex.cs [LF] == 1 diagnostic(s)", lines);
+            Assert.Contains("== Complex.cs [CRLF] == 1 diagnostic(s)", lines);
+            Assert.AreEqual(2, lines.Count(line => line == $"Complex.cs(3,19)-(3,20): RH2009: {message}"));
+            Assert.DoesNotContain("{0}", output);
+            Assert.DoesNotContain("{1}", output);
+        }
+    }
+
+    /// <summary>
+    /// Verifies that a span crossing a line break is listed with its own end line and the end column on that line, under
+    /// both line endings
+    /// </summary>
+    /// <returns>A task representing the asynchronous test operation</returns>
+    [TestMethod]
+    public async Task ExecuteAsyncListsASpanThatCrossesALineWithItsEndLine()
+    {
+        // Arrange
+        var message = GetMessage(new RH3207ExpressionStyleFinalizersShouldNotBeUsedAnalyzer(), ExpressionFinalizerDiagnosticId);
+
+        using (var fixture = new TemporaryDirectoryFixture())
+        {
+            fixture.CreateFile("Sample.cs", MultiLineFinalizerSource);
+
+            // Act
+            var (exitCode, output, error) = await RunAsync([ExpressionFinalizerDiagnosticId, fixture.Path, DiagnosticsOnlyOption]);
+
+            // Assert
+            var lines = SplitLines(output);
+
+            Assert.AreEqual(ExitCodes.Success, exitCode, error);
+            Assert.AreEqual(string.Empty, error);
+            Assert.Contains("== Sample.cs [LF] == 1 diagnostic(s)", lines);
+            Assert.Contains("== Sample.cs [CRLF] == 1 diagnostic(s)", lines);
+            Assert.AreEqual(2, lines.Count(line => line == $"Sample.cs(3,15)-(4,14): RH3207: {message}"));
+            Assert.AreEqual(MultiLineFinalizerSource, await File.ReadAllTextAsync(Path.Combine(fixture.Path, "Sample.cs"), TestContext.CancellationToken));
         }
     }
 
