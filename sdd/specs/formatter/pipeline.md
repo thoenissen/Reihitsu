@@ -5,7 +5,7 @@
 | ID prefix | FMT-PIPE |
 | Status | Active |
 | Code owners | `ReihitsuFormatter`, `FormattingPipeline`, `IFormattingPhase`, `PreparationPhase`, `FormattingContext`, `RootConstruct`, `RootConstructExtensions`, `TriviaFact`, `FluentChainBoundary`, `ReihitsuFormatterHelpers`, `LanguageVersionResolver`, `LineEndingUtilities`, `BlockWrapTriviaUtilities` |
-| Uses | CLI-021, FMT-UNSUP-020, PLAY-009, RH3208-003, RH7101-006, RH7201-004, SHARED-ATTR-018, SHARED-BLANK-002, SHARED-BLANK-008, SHARED-CHAIN-001, SHARED-COMMENT-012, SHARED-DIAG-001, SHARED-DOC-004, SHARED-FIX-001, SHARED-FIX-003, SHARED-FIX-005, SHARED-FIX-006, SHARED-FIX-007, SHARED-FIX-008, SHARED-FIX-010, SHARED-FIX-011, SHARED-FIX-012, SHARED-USING-009, SHARED-USING-010, FMT-BLANK-001, FMT-BLANK-011, FMT-BLANK-012, FMT-BLANK-013, FMT-BLANK-014, FMT-BLANK-018, FMT-BREAK-001, FMT-BREAK-006, FMT-BREAK-007, FMT-BREAK-011, FMT-BREAK-012, FMT-BREAK-014, FMT-BREAK-016, FMT-BREAK-021, FMT-BREAK-022, FMT-BREAK-026, FMT-BREAK-029, FMT-BREAK-032, FMT-BREAK-033, FMT-BREAK-036, FMT-BREAK-046, FMT-BREAK-058, FMT-CLEAN-001, FMT-CLEAN-005, FMT-CLEAN-007, FMT-CLEAN-008, FMT-CLEAN-010, FMT-DOC-001, FMT-DOC-003, FMT-DOC-005, FMT-DOC-008, FMT-DOC-009, FMT-DOC-010, FMT-DOC-011, FMT-DOC-012, FMT-DOC-013, FMT-EOL-001, FMT-EOL-002, FMT-EOL-003, FMT-EOL-004, FMT-INDENT-002, FMT-INDENT-003, FMT-INDENT-004, FMT-INDENT-007, FMT-INDENT-008, FMT-INDENT-012, FMT-INDENT-018, FMT-INDENT-022, FMT-INDENT-024, FMT-INDENT-028, FMT-INDENT-030, FMT-INDENT-034, FMT-RAW-001, FMT-RAW-005, FMT-RAW-007, FMT-SPACE-002, FMT-SPACE-008, FMT-STRUCT-001, FMT-STRUCT-004, FMT-STRUCT-017, FMT-STRUCT-021, FMT-STRUCT-022, FMT-STRUCT-026, FMT-STRUCT-030, FMT-SWITCH-003, FMT-SWITCH-008, FMT-TAB-001, FMT-TAB-002, FMT-TAB-003, FMT-UNSUP-001, FMT-UNSUP-002, FMT-UNSUP-003, FMT-UNSUP-004, FMT-UNSUP-007, FMT-UNSUP-010, FMT-USING-003, FMT-USING-010 |
+| Uses | CLI-021, PLAY-009, RH3208-003, RH7101-006, RH7201-004, SHARED-ATTR-018, SHARED-BLANK-002, SHARED-BLANK-008, SHARED-CHAIN-001, SHARED-CHAIN-003, SHARED-COMMENT-012, SHARED-DIAG-001, SHARED-DOC-004, SHARED-FIX-001, SHARED-FIX-003, SHARED-FIX-005, SHARED-FIX-006, SHARED-FIX-007, SHARED-FIX-008, SHARED-FIX-010, SHARED-FIX-011, SHARED-FIX-012, SHARED-FIX-013, SHARED-USING-009, SHARED-USING-010, FMT-BLANK-001, FMT-BLANK-011, FMT-BLANK-012, FMT-BLANK-013, FMT-BLANK-014, FMT-BLANK-018, FMT-BREAK-001, FMT-BREAK-002, FMT-BREAK-006, FMT-BREAK-007, FMT-BREAK-011, FMT-BREAK-012, FMT-BREAK-013, FMT-BREAK-014, FMT-BREAK-015, FMT-BREAK-016, FMT-BREAK-017, FMT-BREAK-018, FMT-BREAK-021, FMT-BREAK-022, FMT-BREAK-026, FMT-BREAK-029, FMT-BREAK-031, FMT-BREAK-032, FMT-BREAK-033, FMT-BREAK-036, FMT-BREAK-046, FMT-BREAK-058, FMT-CLEAN-001, FMT-CLEAN-005, FMT-CLEAN-007, FMT-CLEAN-008, FMT-CLEAN-010, FMT-DOC-001, FMT-DOC-003, FMT-DOC-005, FMT-DOC-008, FMT-DOC-009, FMT-DOC-010, FMT-DOC-011, FMT-DOC-012, FMT-DOC-013, FMT-EOL-001, FMT-EOL-002, FMT-EOL-003, FMT-EOL-004, FMT-INDENT-002, FMT-INDENT-003, FMT-INDENT-004, FMT-INDENT-007, FMT-INDENT-008, FMT-INDENT-012, FMT-INDENT-018, FMT-INDENT-022, FMT-INDENT-023, FMT-INDENT-024, FMT-INDENT-028, FMT-INDENT-030, FMT-INDENT-034, FMT-RAW-001, FMT-RAW-005, FMT-RAW-007, FMT-SPACE-002, FMT-SPACE-008, FMT-STRUCT-001, FMT-STRUCT-004, FMT-STRUCT-017, FMT-STRUCT-021, FMT-STRUCT-022, FMT-STRUCT-026, FMT-STRUCT-030, FMT-SWITCH-003, FMT-SWITCH-008, FMT-TAB-001, FMT-TAB-002, FMT-TAB-003, FMT-UNSUP-001, FMT-UNSUP-002, FMT-UNSUP-003, FMT-UNSUP-004, FMT-UNSUP-007, FMT-UNSUP-010, FMT-UNSUP-020, FMT-USING-003, FMT-USING-010 |
 
 This spec covers what holds for the formatter as a whole: the public entry points, the fixed phase order, and the invariants every phase must keep. What an individual phase decides is specified in that phase's own spec.
 
@@ -1149,6 +1149,263 @@ class C
 ```
 
 On the other side, a documentation comment written behind the code in front of the target, as in `int _a; /** Doc */` followed by the target, a property `int P` written over several lines, on the next line, stays behind `int _a;`: the entry point writes the target's leading trivia back as it stands, so it neither moves the comment onto a line of its own (FMT-DOC-001) nor removes the whitespace in front of it.
+
+### FMT-PIPE-035 — The layout-only mode lays out a target around parts that keep their code
+
+`FormatNodeInDocumentAsync` MUST offer a layout-only mode, in which its caller passes, besides the target, the target's parts: nodes inside the target, none of which lies inside another. In that mode the entry point MUST format the target as it does otherwise (FMT-PIPE-010, FMT-PIPE-017, FMT-PIPE-018), except that each part keeps its own code and the target's own tokens are laid out around the parts as they are kept. In particular:
+
+- **A part's code.** A part's code is its tokens, from its first through its last token, and the trivia between them. It MUST stay as written — the spacing between its tokens, its line breaks, the blank lines, comments, and directives inside it, and every construct nested in it — also where formatting the target otherwise would change it, apart from the joins and the columns the next bullets state. The trivia in front of a part's first token and behind its last token is not the part's code: it belongs to the gap around the part, which the phases lay out.
+- **Joins inside a part.** A line break inside a part that the line-break phase removes by a join (FMT-BREAK-031) MUST be removed as the phase removes it, the blank lines of its gap with it, and the joined gap gets the spaces FMT-SPACE gives it (FMT-SPACE-002): `out⏎var v` becomes `out var v` (FMT-BREAK-015), `x⏎+= 1` becomes `x += 1` (FMT-BREAK-016), `s⏎.Length` becomes `s.Length` (SHARED-CHAIN-003), and the argument list `P(⏎1, 2)` of a call inside a part becomes `P(1, 2)` (FMT-BREAK-012). A line break that the phase moves into another gap of the part is kept where it is written, although FMT-BREAK-031 counts the gap it leaves as joined: the line break behind a binary operator or a pattern combinator that the phase moves to the start of the next line (FMT-BREAK-017), so `b +⏎a` keeps its line break behind `+`, and the line break in front of a comma that starts a line, which the phase moves behind the comma (FMT-BREAK-012). A line break the phase would write into a part, where the part has none, is not written.
+- **The shape around the parts.** Where a phase decides from the lines of a part whether a construct of the target stays on one line or puts each of its elements on a line of its own — an argument list (FMT-BREAK-012, FMT-BREAK-013), a bracketed argument list (FMT-BREAK-014), or a conditional expression (FMT-BREAK-018) — it MUST decide on the part as the result writes it: a part that still spans lines once its joins are made spans lines, and a part on one line does not, also where formatting it would break it over several lines, such as a lambda whose block body is written on one line.
+- **Where a part starts.** A part that starts a line of the result starts in the column the indentation phase gives that line. A part behind other code on its line follows that code as the result writes it, with the gap the phases write in front of the part. A token of the target behind a part, on the part's last line, follows the part as it is kept, and so does every line the indentation phase lays out from such a token: with the target `[1+2]` of an assignment kept as a part, the opening brace behind `[1+2] = ` stands two columns further left than behind the formatted `[1 + 2] = `, and the elements and the closing brace are laid out from the brace's column (FMT-INDENT-023).
+- **The later lines of a part.** Every later line of a part MUST start the part's shift further right than it is written — the number of columns the part's first token moves, negative for a move to the left — so that the part's lines keep their columns relative to each other; a line that a join removes is no later line. A line of a raw string literal moves by the shift, its closing quotes included, and one that holds only whitespace loses at most the whitespace it has. A line that starts inside another string literal that spans lines — a verbatim string, or an interpolated string, also where the line starts at a hole or at the closing quote — or inside a comment that spans lines, and a line of disabled text, MUST keep its column. A blank line is written empty, and a comment line in column 0 and the line of a directive other than `#region` and `#endregion` keep their column, as SHARED-FIX-007 (*Moved code*) classifies these lines. These are the columns the indentation phase gives the part's lines: no step after it moves a line (FMT-PIPE-017).
+- **A part that cannot keep its lines.** A part that spans lines, one of whose later lines would by the shift start left of the indentation of the line on which the target's first token stands — the column of the first token or comment on that line —, MUST NOT keep its code: the entry point lays it out as it lays out the target in its other mode, as if the caller had not passed it as a part. Only the lines that move by the shift count: a line that keeps its column and a blank line do not. A later line that starts in exactly that column keeps its code.
+- **Blank lines between parts.** The blank lines in a gap between the last token of one part and the first token of the next, with no token of the target between them, as between two statements or two members, MUST stay as written: the entry point inserts none and removes none there. The blank lines of every other gap, such as one between a part and a comma, a `?`, a `:`, or a brace, are the phases'.
+
+No caller passes a part that spans lines with a tab in the whitespace in front of one of its lines, because the fix is withheld for it (SHARED-FIX-013), so this requirement does not decide that case. It specifies the outcome only for the targets and parts that the code fixes pass under SHARED-FIX-013.
+
+Why: The code fixes of the layout rules lay out a construct whose diagnostic is about where its parts start and where its delimiters go, not about the code inside a part (SHARED-FIX-013). Two decisions of that layout depend on the parts: whether the construct stays on one line or is wrapped, which the line-break phase owns, and the column of a line laid out from a token behind a part, which the indentation phase owns. Only those phases can make them on the parts as kept; a step after the pipeline that wrote the parts back into a layout made for the formatted parts would have to predict both (FMT-PIPE-001, FMT-PIPE-025). A line break that a join removes is not the author's layout worth keeping: formatting the document removes it anyway, and a list or a conditional wrapped only by such a line break is laid out as the one line it becomes, as whole-document formatting lays it out. A part moves as one piece: one shift for all its lines needs no mapping from the written lines to the formatter's lines. A part whose lines would land left of the line its construct starts on — typically the block body of a lambda written under the statement that holds it — is laid out as formatting lays it out, because keeping it would put the body left of its own statement, which formatting the document then moves again. A line inside a string literal or a comment cannot move without changing it (SHARED-FIX-003), while the lines of a raw string literal all move together, which keeps its value. The blank lines between two statements or two members are the author's layout, as the blank lines between a node and its neighbours are (SHARED-FIX-006).
+
+Example — `FormatNodeInDocumentAsync` in the layout-only mode, with the argument list of `M` as target and its three arguments as parts:
+
+```csharp
+class C
+{
+    void N(int a, int b, int c, int x)
+    {
+        M(
+            1+2,
+            a+b
+                + c,
+            x
+            += 1);
+    }
+
+    void M(int p, int q, int r)
+    {
+    }
+}
+```
+
+```csharp
+class C
+{
+    void N(int a, int b, int c, int x)
+    {
+        M(1+2,
+          a+b
+              + c,
+          x += 1);
+    }
+
+    void M(int p, int q, int r)
+    {
+    }
+}
+```
+
+`1+2` keeps its spacing. The second argument moves two columns to the left, and `+ c` moves with it. The line break inside the third argument is joined, and the joined gap gets its space. The list is wrapped because the second argument still spans lines. In the other mode, the result is `M(1 + 2,⏎  a + b⏎  + c,⏎  x += 1);`, with `+ c` under `a`.
+
+Example — the layout-only mode with the argument list of `Q` as target and its two arguments as parts. The lambda is written on one line, so the list stays on one line:
+
+```csharp
+using System;
+
+class C
+{
+    void N()
+    {
+        Q(
+            x => { return x; }, 1);
+    }
+
+    void Q(Func<int, int> f, int i)
+    {
+    }
+}
+```
+
+```csharp
+using System;
+
+class C
+{
+    void N()
+    {
+        Q(x => { return x; }, 1);
+    }
+
+    void Q(Func<int, int> f, int i)
+    {
+    }
+}
+```
+
+In the other mode, the lambda's block is laid out over several lines (FMT-BREAK-002), and the list gets one argument per line (FMT-BREAK-013).
+
+Example — the layout-only mode with the assignment `[1+2] = { … }` as target, and its target `[1+2]` and the elements `1` and `2` as parts:
+
+```csharp
+using System.Collections.Generic;
+
+class X
+{
+    public List<int> this[int i]
+    {
+        get
+        {
+            return null;
+        }
+    }
+}
+
+class C
+{
+    void M()
+    {
+        var x = new X
+                {
+                    [1+2] =
+                    {
+                        1,
+                        2
+                    }
+                };
+    }
+}
+```
+
+```csharp
+using System.Collections.Generic;
+
+class X
+{
+    public List<int> this[int i]
+    {
+        get
+        {
+            return null;
+        }
+    }
+}
+
+class C
+{
+    void M()
+    {
+        var x = new X
+                {
+                    [1+2] = {
+                                1,
+                                2
+                            }
+                };
+    }
+}
+```
+
+In the other mode, the target becomes `[1 + 2]`, the brace stands two columns further right, and the elements and the closing brace with it.
+
+Example — the layout-only mode with the argument list of `GetOrAdd` as target and its two arguments as parts. The lambda moves five columns to the left, and its brace would start in column 3, left of `return` in column 8, so the lambda is laid out as in the other mode, its code formatted:
+
+```csharp
+using System.Collections.Concurrent;
+
+class C
+{
+    int N(ConcurrentDictionary<string, int> d, string key)
+    {
+        return d.GetOrAdd(key, k =>
+        {
+            return  k.Length;
+        });
+    }
+}
+```
+
+```csharp
+using System.Collections.Concurrent;
+
+class C
+{
+    int N(ConcurrentDictionary<string, int> d, string key)
+    {
+        return d.GetOrAdd(key,
+                          k =>
+                          {
+                              return k.Length;
+                          });
+    }
+}
+```
+
+Example — the two sides of that boundary, with the argument list of `M` as target and its arguments as parts. The second argument moves three columns to the left. Its second line, `c` in column 11, then starts in column 8, the column of `M`, and the argument keeps its code:
+
+```csharp
+class C
+{
+    void N(int a, int b, int c)
+    {
+        M(a, b +
+           c, 3);
+    }
+
+    void M(int x, int y, int z)
+    {
+    }
+}
+```
+
+```csharp
+class C
+{
+    void N(int a, int b, int c)
+    {
+        M(a,
+          b +
+        c,
+          3);
+    }
+
+    void M(int x, int y, int z)
+    {
+    }
+}
+```
+
+With `c` one column further left, in column 10, it would start in column 7, so the argument is laid out as in the other mode:
+
+```csharp
+class C
+{
+    void N(int a, int b, int c)
+    {
+        M(a, b +
+          c, 3);
+    }
+
+    void M(int x, int y, int z)
+    {
+    }
+}
+```
+
+```csharp
+class C
+{
+    void N(int a, int b, int c)
+    {
+        M(a,
+          b
+          + c,
+          3);
+    }
+
+    void M(int x, int y, int z)
+    {
+    }
+}
+```
 
 ### FMT-PIPE-019 — After the preparation phase, no phase sees or writes a tab in whitespace or a foreign line ending
 

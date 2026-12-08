@@ -4,33 +4,37 @@
 |---|---|
 | Status | Draft |
 | Date | 2026-12 |
-| Affected requirements | SHARED-FIX-007, SHARED-FIX-013, RH5101-003, RH5102-003, RH5303-005, RH5304-004, RH5305-004, RH5306-004, RH5307-004, RH5308-004, RH5403-003, RH5404-003, RH5417-003 |
+| Affected requirements | FMT-PIPE-035, SHARED-FIX-007, SHARED-FIX-013, RH5101-003, RH5102-003, RH5303-005, RH5304-004, RH5305-004, RH5306-004, RH5307-004, RH5308-004, RH5403-003, RH5404-003, RH5404-004, RH5417-003 |
 | Depends on | [A layout fix changes only its code](../2026-11/fix-layout-scope.md) |
 
 ## What
 
-- **A part keeps its own code.** The fixes of RH5101, RH5102, RH5303 to RH5308, RH5403, RH5404, and RH5417 still lay out the construct their diagnostic is about through the formatter, but each part inside it now keeps its own code: an argument, an element, an inner pattern, the condition and the branches of a conditional, a statement of a block or a body, and a member of a type body. Only the construct's delimiters and the gaps between them and the parts are laid out as the formatter lays out the construct. SHARED-FIX-013 states this once. Each rule spec names its construct and its parts, and SHARED-FIX-007 points to SHARED-FIX-013 for the lines of a part.
-- **A part that spans lines moves as one piece.** Its first token goes where the formatter's layout puts it, and every later line moves by the same number of columns. A raw string literal moves with the part. A line inside another string literal that spans lines, inside a comment that spans lines, or in disabled text keeps its column.
-- **The construct's shape follows the parts as they stay.** A part written over several lines counts as spanning lines, also where formatting the document would first join its lines. So an argument list with such an argument gets one argument per line instead of being joined onto one line.
-- **Blank lines between two parts stay as written.** The fix inserts none and removes none between two parts.
-- **Nested constructs of the same rule.** A construct inside a part keeps its code with the part. After one application of the outer fix it stays reported until its own fix runs, and a Fix All corrects both in one application (SHARED-FIX-002, unchanged).
-- **New withholding for a rare class.** The fix is withheld when a part that spans lines has a tab in front of one of its lines, or when a later line of a part has less whitespace in front of it than its shift to the left removes.
+- **A part keeps its own code.** The fixes of RH5101, RH5102, RH5303 to RH5308, RH5403, RH5404, and RH5417 still lay out the construct their diagnostic is about through the formatter, but each part inside it now keeps its own code: an argument, an element, an inner pattern, the head of an object creation, the target of a nested initializer assignment, a condition and a branch of a conditional, a statement of the construct's own blocks or bodies, and a member of a type body. Only the construct's own tokens and the gaps between them and the parts are laid out as the formatter lays out the construct. SHARED-FIX-013 states this for the fixes, and each rule spec names its construct and its parts.
+- **The formatter's node-level entry point gets a layout-only mode.** `FormatNodeInDocumentAsync` lays out a target around the parts its caller names, and makes the decisions that depend on the parts on the parts as kept: whether the construct stays on one line, and the columns of the lines laid out from a token behind a part (FMT-PIPE-035). The fixes use this mode.
+- **A line break that formatting would join is joined.** Inside a part, a line break the formatter removes by a join is removed, as before, and the rest of the part keeps its code. A line break the formatter moves, such as one behind a binary operator, stays.
+- **A part that spans lines moves as one piece.** Its first token goes where the layout puts it, and every later line moves by the same number of columns. A raw string literal moves with the part. A line inside another string literal that spans lines, inside a comment that spans lines, or in disabled text keeps its column.
+- **A part whose later lines would land left of its construct's line is laid out as before.** When a later line of a part would start left of the indentation of the line the construct starts on, the part is formatted with the construct, as before; the other parts keep their code.
+- **The construct's shape follows the parts as they stay.** A part written on one line keeps its line, so an argument list or a conditional is judged on it as written, once the joins are made.
+- **Blank lines between two parts stay as written.** Between two statements or two members, the fix inserts no blank line and removes none.
+- **Nested constructs of the same rule.** A construct inside a part keeps its code with the part, apart from the joins. After one application of the outer fix it stays reported until its own fix runs, and a Fix All corrects both in one application (SHARED-FIX-002, unchanged).
+- **New withholding for a rare class.** The fix is withheld when a part that spans lines has a tab in front of one of its lines.
 
 What stays:
 
-- The header of RH5403 and RH5404, the header of an `else if`, and the signature of the RH5417 member are laid out as on `main`. Narrowing them is tracked on thoenissen/Reihitsu#1140 together with RH5110.
+- The header of RH5403 and RH5404, the header of an `else if`, a lambda or an anonymous method in such a header, and the signature of the RH5417 member are laid out as on `main`. Narrowing them is tracked on thoenissen/Reihitsu#1140 together with RH5110.
 - The comments and directives in the gaps between parts and delimiters, such as a comment or a documentation comment on its own line above a member of a reported type body, are laid out as on `main`.
-- Every existing withholding of these fixes is kept, such as RH5101-004 and RH5102-004 for a comment inside the argument list.
+- The blank lines between a part and a delimiter, such as a comma, a `?`, a `:`, or a brace, are laid out as on `main`.
+- Every existing withholding of these fixes is kept, such as RH5101-004 and RH5102-004 for a comment inside the argument list, and SHARED-FIX-010 for an unsupported shape inside the formatted node, also where that shape lies inside a part.
 
-The callers that reach the change are the code fixes alone, applied in the IDE through the analyzer package (`sdd/policy.md`, *Supported inputs*).
+The callers that reach the change are the code fixes alone, applied in the IDE through the analyzer package (`sdd/policy.md`, *Supported inputs*). The layout-only mode has no other caller.
 
 ## Why
 
-The diagnostics of these rules are about the layout of a construct: where its parts start and where its delimiters go. Formatting the whole construct also formats the code inside each part. That changes code the diagnostic is not about, which SHARED-FIX-006 forbids, and hides the correction in a diff of unrelated changes. `fix-layout-scope.md` kept that behavior only until a shared step could write the parts back into the formatter's layout. The maintainer has answered how the parts look (Decisions), and this change builds that step.
+The diagnostics of these rules are about the layout of a construct: where its parts start and where its delimiters go. Formatting the whole construct also formats the code inside each part. That changes code the diagnostic is not about, which SHARED-FIX-006 forbids, and hides the correction in a diff of unrelated changes. `fix-layout-scope.md` kept that behavior only until the parts could be written back into the formatter's layout. Two decisions of that layout depend on the parts — whether the construct stays on one line, and the columns of lines laid out from a token behind a part — and both belong to formatter phases. A step after the formatter would have to predict them, so the formatter's node-level entry point makes them itself, in a mode in which the parts are kept. The maintainer has answered how the parts look (Decisions).
 
 ## Visible output changes
 
-Every change is a code-fix result. The "before" outputs were measured on `main` (f487f27d) with `scripts/apply-fix.sh`, under LF and CRLF alike. The "after" outputs are derived from the requirements, because the step is not built yet.
+Every change is a code-fix result. The "before" outputs were measured on `main` (f487f27d) with `scripts/apply-fix.sh`, under LF and CRLF alike. The "after" outputs are derived from the requirements, because the mode is not built yet; each was checked to compile and not to be reported again by its rule.
 
 ### 1. RH5101, RH5102 · the spacing inside an argument
 
@@ -115,7 +119,7 @@ Every change is a code-fix result. The "before" outputs were measured on `main` 
           3);
 ```
 
-The same rule holds for an element of RH5303 to RH5306, a branch of RH5308, and a member of RH5404 (change 7). A reported RH5307 list has no argument that spans lines (RH5307-002).
+The same rule holds for an element of RH5303 to RH5306, a branch of RH5308, a member of RH5404 (change 8), and a statement of RH5403 and RH5417 (change 9). A reported RH5307 list has no argument that spans lines (RH5307-002). Change 11 shows the parts whose lines would land left of their construct's line.
 
 ### 3. RH5101 · a verbatim string in an argument — unchanged
 
@@ -136,37 +140,140 @@ b",
 
 The line inside the string keeps its column, before and after. The lines of a raw string literal move with its first line, before and after, as the RH5101 example under SHARED-FIX-007 shows.
 
-### 4. RH5101, RH5102 · a line break inside an argument that formatting the document would join
+### 4. RH5101, RH5102, RH5303 to RH5305, RH5308, RH5403, RH5404, RH5417 · a line break inside a part that formatting would join
 
 ```csharp
 // input
         F(
             out
-            var v, 1);
+            var v, 1+2);
         M(x
-            += 1, y, y);
+            += 1+2, y, y);
+        var r = a ? s
+            .Length : 1+2;
+        var x = new  List<int>( 1 ) { s
+            .Length, 1+2 };
+        int[] a = [s
+            .Length, 1+2];
 ```
 
 ```csharp
 // before
-        F(out var v, 1);
-        M(x += 1, y, y);
+        F(out var v, 1 + 2);
+        M(x += 1 + 2, y, y);
+        var r = a ? s.Length : 1 + 2;
+        var x = new List<int>(1)
+                {
+                    s.Length,
+                    1 + 2
+                };
+        int[] a = [
+                      s.Length,
+                      1 + 2
+                  ];
 ```
 
 ```csharp
 // after
-        F(out
-          var v,
-          1);
-        M(x
-            += 1,
-          y,
-          y);
+        F(out var v, 1+2);
+        M(x += 1+2, y, y);
+        var r = a ? s.Length : 1+2;
+        var x = new  List<int>( 1 )
+                {
+                    s.Length,
+                    1+2
+                };
+        int[] a = [
+                      s.Length,
+                      1+2
+                  ];
 ```
 
-This is the same for `M(e⏎.B, y, y)`, which becomes `M(e⏎.B,⏎y,⏎y)`, and for every other line break inside an argument that FMT-BREAK-015, FMT-BREAK-047, or FMT-BREAK-061 would join. These outputs follow answer 1A, read as "the part keeps its line breaks"; see *Decisions*.
+The line break is joined as before, and the rest of the part keeps its code. The construct's shape follows: an argument list or a conditional whose only line break the join removes is laid out on one line, as before. Each line was measured in its own fixture (RH5101, RH5102, RH5308, RH5303, RH5305 in turn). The same holds for the parts of RH5304, RH5403, RH5404, and RH5417, whose outputs are open (handover 04, output question 2):
 
-### 5. RH5303 to RH5307 · the code inside an element, an inner pattern, or an index argument
+```csharp
+// input
+class C { int _x
+        = 1+2; }
+                    L =
+                    {
+                        s
+                            .Length,
+                        1+2
+                    }
+        if (a > 0) { a++; } else {
+            a = s
+                .Length+1;
+        }
+```
+
+```csharp
+// before
+class C
+{
+    int _x = 1 + 2;
+}
+                    L = {
+                            s.Length,
+                            1 + 2
+                        }
+        if (a > 0)
+        {
+            a++;
+        }
+        else
+        {
+            a = s.Length + 1;
+        }
+```
+
+```csharp
+// after
+class C
+{
+    int _x = 1+2;
+}
+                    L = {
+                            s.Length,
+                            1+2
+                        }
+        if (a > 0)
+        {
+            a++;
+        }
+        else
+        {
+            a = s.Length+1;
+        }
+```
+
+A line break that formatting moves rather than joins stays where it is written: `b +⏎a` keeps its line break behind `+` (change 2).
+
+### 5. RH5101, RH5102 · an argument written on one line keeps the list on one line
+
+```csharp
+// input
+        Q(
+            x => { return x; }, 1);
+```
+
+```csharp
+// before
+        Q(x =>
+          {
+              return x;
+          },
+          1);
+```
+
+```csharp
+// after
+        Q(x => { return x; }, 1);
+```
+
+The lambda keeps its one-line block, so no argument spans lines, and the list stays on one line, which RH5101 and RH5102 do not report.
+
+### 6. RH5303 to RH5307 · the code inside an element, an inner pattern, or an index argument, and the head and the target around them
 
 ```csharp
 // input
@@ -231,7 +338,34 @@ This is the same for `M(e⏎.B, y, y)`, which becomes `M(e⏎.B,⏎y,⏎y)`, and
 
 Each line was measured in its own fixture (RH5303, RH5304, RH5305, RH5306, RH5307 in turn), with the variable names adapted here; the `L =` assignment stands in an object initializer.
 
-### 6. RH5308 · a branch, and a conditional in parentheses
+The head of an RH5303 object creation and the target of an RH5304 assignment keep their code too; the head is shown in change 4. Behind a target that keeps its code, the brace and the lines laid out from it follow the target as kept:
+
+```csharp
+// input, in an object initializer
+                    [1+2] =
+                    {
+                        1,
+                        2
+                    }
+```
+
+```csharp
+// before
+                    [1 + 2] = {
+                                  1,
+                                  2
+                              }
+```
+
+```csharp
+// after
+                    [1+2] = {
+                                1,
+                                2
+                            }
+```
+
+### 7. RH5308 · a branch, and a conditional in parentheses
 
 ```csharp
 // input
@@ -264,9 +398,33 @@ Each line was measured in its own fixture (RH5303, RH5304, RH5305, RH5306, RH530
                     : (b ? 2 : 3);
 ```
 
-A conditional that is itself a branch, without parentheses, is still laid out with the outer one, as RH5308-001 checks it with the outer one.
+A conditional that is itself a branch, without parentheses, is still laid out with the outer one, as RH5308-001 checks it with the outer one. Its condition is a part and keeps its code:
 
-### 7. RH5404 · the members of a type body
+```csharp
+// input
+        var r = a ? 1
+            : b==c ? 2 : 3;
+```
+
+```csharp
+// before
+        var r = a
+                    ? 1
+                    : b == c
+                        ? 2
+                        : 3;
+```
+
+```csharp
+// after
+        var r = a
+                    ? 1
+                    : b==c
+                        ? 2
+                        : 3;
+```
+
+### 8. RH5404 · the members of a type body
 
 ```csharp
 // input
@@ -357,7 +515,36 @@ class K
 
 The two blank lines between `_a` and the attribute stay.
 
-### 8. RH5403, RH5417 · the statements of a block or a body
+A field with several declarators stays one declaration:
+
+```csharp
+// input
+class C { int  a, b; int M() => a; }
+```
+
+```csharp
+// before
+class C
+{
+    int a;
+    int b;
+    int M()
+    {
+        return a;
+    }
+}
+```
+
+```csharp
+// after
+class C
+{
+    int  a, b;
+    int M() => a;
+}
+```
+
+### 9. RH5403, RH5417 · the statements of a block or a body
 
 ```csharp
 // input
@@ -395,7 +582,71 @@ The two blank lines between `_a` and the attribute stay.
     }
 ```
 
-### 9. RH5403, RH5404 · a nested construct of the same rule, one application of the outer fix
+A statement that spans lines, in the block of an `else` (RH5403) or in the body of another accessor (RH5417), moves as one piece:
+
+```csharp
+// input
+        if (a > 0) { a++; } else {
+                N(1,
+                    2);
+        }
+    int P { get { return _x; } set {
+                _x = N(1,
+                    2);
+            } }
+```
+
+```csharp
+// before
+        if (a > 0)
+        {
+            a++;
+        }
+        else
+        {
+            N(1,
+              2);
+        }
+    int P
+    {
+        get
+        {
+            return _x;
+        }
+        set
+        {
+            _x = N(1,
+                   2);
+        }
+    }
+```
+
+```csharp
+// after
+        if (a > 0)
+        {
+            a++;
+        }
+        else
+        {
+            N(1,
+                2);
+        }
+    int P
+    {
+        get
+        {
+            return _x;
+        }
+        set
+        {
+            _x = N(1,
+                2);
+        }
+    }
+```
+
+### 10. RH5101, RH5403, RH5404 · a nested construct of the same rule, one application of the outer fix
 
 ```csharp
 // input
@@ -433,14 +684,123 @@ class A
 }
 ```
 
-The inner construct is still reported. Its own fix, or a Fix All over the document, gives the "before" layout of the braces, with `int  _x;` kept. The same holds for an argument list in an argument, an object creation in an element, and the other rules.
+The inner construct is still reported. Its own fix, or a Fix All over the document, gives the "before" layout of the braces, with `int  _x;` kept. The same holds for an object creation in an element and the other rules whose inner layout adds line breaks.
 
-### 10. RH5101, RH5102 · withheld for a part that cannot move
+A nested type with a comment in front of its own semicolon keeps its code with the semicolon. It stays reported, and its own fix stays withheld (RH5404-004), so a Fix All gives the same result:
 
 ```csharp
 // input
+class H { class I { int _x; } /* c */; }
+```
+
+```csharp
+// before
+class H
+{
+    class I
+    {
+        int _x;
+    } /* c */
+}
+```
+
+```csharp
+// after
+class H
+{
+    class I { int _x; } /* c */;
+}
+```
+
+A nested argument list whose correction is a join is corrected with the outer one, because the line breaks formatting would join are joined inside a part (change 4). This output is open (handover 04, output question 1):
+
+```csharp
+// input
+        M(
+            P(
+                1, 2), 3);
+```
+
+```csharp
+// before and after
+        M(P(1, 2), 3);
+```
+
+### 11. RH5102, RH5303, RH5404, and every rule whose parts span lines · a part whose later lines would land left of its construct's line — unchanged
+
+```csharp
+// input
+        return d.GetOrAdd(key, k =>
+        {
+            return  k.Length;
+        });
+        var x = new List<int> { N(1,
+            2), 3 };
         M(1, a
 + b);
+class E { void M()
+    {
+        M();
+    } }
+```
+
+```csharp
+// before and after
+        return d.GetOrAdd(key,
+                          k =>
+                          {
+                              return k.Length;
+                          });
+        var x = new List<int>
+                {
+                    N(1,
+                      2),
+                    3
+                };
+        M(1,
+          a
+          + b);
+class E
+{
+    void M()
+    {
+        M();
+    }
+}
+```
+
+Each of these parts moves to the left, and one of its later lines would then start left of the line the construct starts on: the lambda's `{` in column 3, left of `return`; `2),` in column 0, left of `var`; `+ b` in column -3; `{` of `M` in column -2. Such a part is laid out as before, its code formatted, and the other parts keep their code. The lines are from the RH5102, RH5303, RH5102, and RH5404 fixtures.
+
+The other side of the boundary: a later line that lands exactly in the column of the line the construct starts on keeps its code:
+
+```csharp
+// input
+        M(a, b +
+           c, 3);
+```
+
+```csharp
+// before
+        M(a,
+          b
+          + c,
+          3);
+```
+
+```csharp
+// after
+        M(a,
+          b +
+        c,
+          3);
+```
+
+### 12. Every rule whose parts span lines · withheld for a part with a tab in front of one of its lines
+
+```csharp
+// input; → is a tab
+        M(1, a
+→→→→+ b);
 ```
 
 ```csharp
@@ -455,21 +815,30 @@ The inner construct is still reported. Its own fix, or a Fix All over the docume
 no fix offered
 ```
 
-The argument `a⏎+ b` moves three columns to the left, and its second line, in column 0, cannot. The same holds for a part that spans lines with a tab in front of one of its lines. Before, the fix was offered and replaced the tab (measured: `a⏎→→→→+ b` became `a⏎  + b` under the argument). Both inputs are rare: RH5601 reports a tab.
+The part `a⏎+ b` spans lines and has a tab in front of its second line. Before, the fix was offered and replaced the tab (measured). The input is rare: RH5601 reports a tab.
 
 ## Decisions
 
 ### Answers of the maintainer
 
-- **The parts keep their own code** — answered in the run of `fix-layout-scope.md` (its *Decisions*, "The code inside the reported construct"): a list element keeps its spacing; the members of a reported type body and the statements of a reported block keep their own shape, with no blank line inserted between them. Changes 1, 5, 6, 7, and 8 follow from it.
-- **Where the later lines of a part that spans lines go** — answered in this run: A. The part keeps its code, and its later lines move by as many columns as its first line. A raw string moves with the part; a line inside a verbatim string, a multi-line comment, or disabled text keeps its column; a later line that cannot move far enough to the left withholds the fix. Changes 2, 3, and 10 follow from it.
-- **The shared write-back step** — answered in this run: build it.
+- **The parts keep their own code** — answered in the run of `fix-layout-scope.md` (its *Decisions*, "The code inside the reported construct"): a list element keeps its spacing; the members of a reported type body and the statements of a reported block keep their own shape, with no blank line inserted between them. Changes 1, 6, 7, 8, and 9 follow from it.
+- **Where the later lines of a part that spans lines go** — answered in this run: A. The part keeps its code, and its later lines move by as many columns as its first line. A raw string moves with the part; a line inside a verbatim string, a multi-line comment, or disabled text keeps its column. Changes 2 and 3 follow from it.
+- **A part whose later lines would land left of its construct's line** — answered in this run: M. Such a part is laid out as on `main`, its code formatted; every other part keeps its code as the previous answer states. Change 11 follows from it; it replaces the withholding the previous answer gave a later line that cannot move far enough to the left.
+- **A line break inside a part that formatting would join** — answered in this run: B. It is joined, as on `main`, and the rest of the part keeps its code. The answer named RH5101, RH5102, RH5303, RH5305, and RH5308. Change 4 follows from it.
+- **The shared write-back step** — answered in this run: build it, and build it as a layout-only mode of the formatter's node-level entry point, in which the phases lay out the construct around the parts as kept and each part's code is written back (FMT-PIPE-035).
 
 ### Cases decided by an answered pattern
 
-- **Nested constructs (change 9)** follow the first answer: the inner construct is a statement, a member, or the code of a part, and it keeps its shape.
-- **Blank lines between two parts stay** (change 7, `K`) — the first answer's reason, together with SHARED-FIX-006 (*Blank lines*): the blank lines between parts are not what the diagnostic is about.
-- **A line break inside an argument that formatting would join (change 4)** — decided by answer A's reason in this draft: one shift for the whole part, with no line mapping, keeps every line break of the part. The construct's shape then follows the part as it stays, which is the only shape the rule does not report again. If the lead asks this case instead, it is an open output question until answered.
+- **Nested constructs (change 10)** follow the first answer: the inner construct is a statement, a member, or the code of a part, and it keeps its shape. A nested type keeps the semicolon behind it with a comment in front of it; its own fix stays withheld for that rare class (RH5404-004).
+- **The condition of a nested conditional (change 7)** follows the first answer: it is the interior of an element, which stays as written.
+- **The head of an object creation and the target of a nested initializer assignment (changes 4 and 6)** follow the first answer: only the line breaks of the list change. Behind a kept target, the brace and the lines laid out from it follow the target as kept; laying them out in the columns of the formatted target would be reported again.
+- **An argument written on one line keeps the list on one line (change 5)** follows the first answer: the lambda is the interior of an element, so it keeps its one-line block, and the list is judged on it.
+- **Blank lines between two parts stay** (change 8, `K`) — the first answer's reason, together with SHARED-FIX-006 (*Blank lines*): the blank lines between statements or members are not what the diagnostic is about. The blank lines between a part and a delimiter are laid out as on `main`.
+- **A statement that spans lines in RH5403 and RH5417 (change 9)** follows the answer on later lines.
+
+### Open in this run
+
+- **A nested argument list whose correction is a join (change 10, last block)** and **a line break formatting would join inside a part of RH5304, RH5403, RH5404, or RH5417 (change 4, second block)** are output questions 1 and 2 of handover 04. The specs are written on the recommended outputs shown above.
 
 ### A part's code is its tokens
 
@@ -477,14 +846,20 @@ A part runs from its first token to its last token, with the trivia between them
 
 ### The construct and its parts for each rule
 
-Each rule spec names its own parts: the subtrees whose layout the rule does not check. The branches of RH5308 that are conditional expressions, and the complex element initializers of RH5303 and RH5304, are checked by those rules (RH5308-001, SHARED-INIT-002). They therefore belong to the construct, not to its parts, so that one application of the fix still corrects the diagnostic (SHARED-FIX-001).
+Each rule spec names its own parts: the subtrees whose layout the rule does not check. The branches of RH5308 that are conditional expressions, and the complex element initializers of RH5303 and RH5304, are checked by those rules (RH5308-001, SHARED-INIT-002). They therefore belong to the construct, not to its parts, so that one application of the fix still corrects the diagnostic (SHARED-FIX-001). The parts of RH5403 and RH5417 are the statements of the construct's own blocks and bodies; a statement in a block of the header, such as the body of a lambda in an `if` condition, belongs to the header, which stays as on `main`.
+
+### The decisions that depend on the parts belong to the formatter
+
+Whether a list or a conditional stays on one line is decided in the line-break phase, and the column of a line laid out from a token behind a part in the indentation phase. Both are made on the parts as kept, inside the formatter's layout-only mode, and every line's column stays final after the indentation phase (FMT-PIPE-017), the lines of the parts included.
 
 ## Alternatives considered
 
-- **B: the fix lays out a part's later lines in the columns formatting the document gives them** — rejected by the maintainer's answer. It needs a line-by-line mapping that does not exist where the formatter joins, splits, or adds lines inside a part.
-- **C: keep `main`'s output** — rejected by the maintainer's answer to build the step.
+- **Laying out a part's later lines in the columns formatting the document gives them** — rejected by the maintainer's answer A. It needs a line-by-line mapping that does not exist where the formatter joins, splits, or adds lines inside a part.
+- **Keeping `main`'s output** — rejected by the maintainer's answer to build the step.
+- **Keeping every later line of a part on its shift, also left of its construct's line** — rejected by the maintainer's answer M: it puts the block body of a lambda left of its own statement, and withholds the fix for a member on the line of a type's opening brace, the shape RH5404-005 reports.
+- **Keeping a line break inside a part that formatting would join, so the list puts each argument on its own line** — rejected by the maintainer's answer B.
+- **A write-back step in the code-fix layer, after the formatter** — rejected by the maintainer's answer on the step: it reads the one-line decision and the anchored columns from a layout made for the formatted parts, so it gives no progress for `a ? s⏎.Length : 2` and a re-reported layout behind `[1+2] =`, or it predicts the formatter's phases.
 - **Computing each part's columns inside every fix** — rejected, as in `fix-layout-scope.md`: it predicts the indentation phase.
-- **Joining the line breaks inside a part that the formatter's list layout joins (FMT-BREAK-015, FMT-BREAK-047, FMT-BREAK-061), and keeping the rest of the part** — not chosen. The part's line structure would then change, which brings back the mapping that answer A rules out. If the maintainer prefers this output for change 4, it replaces that change only.
 - **Withholding the fix for every part with a verbatim string, a comment, or disabled text that spans lines** — rejected by answer A. Those lines keep their column, as on `main`.
 - **Counting a tab as one column when a part moves, as a member move does (SHARED-FIX-007)** — not chosen. A tab in front of a part's lines is rare (RH5601), and withholding is a cheap check.
 - **Keeping the leading comments of a part, such as a documentation comment above a member of a reported type body** — left to a change of its own. Those comments are trivia in a gap, laid out as on `main`.
