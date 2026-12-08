@@ -81,6 +81,7 @@ Ran `scripts/apply-fix.sh` on RH5101 and RH5403 fixtures (LF and CRLF). The goal
 - 10-test-implementer: tests written (510f9f59, 8645341d). Disputed 20 pass; 09 examples pass; red: left-of-anchor case (RH5101 LF/CRLF + formatter layout-only test), col 24 vs 26.
 - 11-spec-author: decision 19 done (23a4d50c). 12-implementer: decision 18 done, tests pass (863e2728); anchor recorded in `TokenLayout.Anchor` by all 17 contributors, no new type. Architecture: `UsesListsExactlyTheReferencedRequirements` fails — pipeline.md references RH5303-005 without `Uses` (from 23a4d50c) → spec author 11 continued (small correction).
 - Spec author 11 fixed the Uses row (0c810e4f); architecture Debug 282/282.
-- Next: cleaner (13) — warnings RH2101, S2365, RH2008, S6966, RH2009, RH5025, CS0419 (decision 20).
+- 13-cleaner: clean (dfbeab6d); Release build 0 warnings.
+- Next: spec checker (14).
 - (done) test implementer (10): decisions 15–17, tests for 09's examples, and a test for a later line written left of its anchor (`"b"` one column left of `"a"`, FMT-PIPE-035 gives 26). Then spec author (11) for decision 19. Then implementer (12) for decision 18 and any failing tests. + Open-in-this-run replacement; then test implementer.
 - (older) Batch 2 answered. Next: fresh spec author (04) with worklist = answers + decisions 4–8 + skeptic's change-doc gaps; then test implementer.
