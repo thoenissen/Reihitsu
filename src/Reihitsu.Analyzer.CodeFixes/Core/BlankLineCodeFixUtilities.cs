@@ -48,7 +48,10 @@ internal static class BlankLineCodeFixUtilities
     /// <summary>
     /// Inserts a blank line in front of the given token, the first token of a statement. When a line break outside any
     /// comment already separates the token from the token before it, one line break is inserted into the token's leading
-    /// trivia, so every comment in front of the token stays with it below the new blank line. Otherwise the token shares
+    /// trivia: at its start, so every comment in front of the token stays with it below the new blank line, or, with
+    /// <paramref name="behindLeadingDirectives"/>, behind the last preprocessor directive, so only the trivia behind that
+    /// directive stays with the token and everything up to and including the directive stays above the new blank line.
+    /// Otherwise the token shares
     /// a line with the token before it — directly, or behind a comment that holds every line break of the gap — and the
     /// gap is rebuilt: the whitespace at the end of the previous line is removed, and the token moves onto a new line
     /// below one blank line, indented like the statements of its block or switch section. Where the text holds no such
