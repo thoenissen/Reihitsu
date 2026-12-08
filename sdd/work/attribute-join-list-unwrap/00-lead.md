@@ -11,7 +11,7 @@ Ran the issue's input through `scripts/format.sh` on `main` (f487f27) in `/tmp/i
 
 ## Maintainer answers
 
-(none yet)
+- Batch 1 (shape questions from 01-spec-author.md): **1A** — a parameter list whose only line break stands behind a parameter's attribute list (joined into the line) returns to one line, for the complete list of parameter-list kinds in the question (method, constructor, operator, local function, delegate, parenthesized lambda, primary constructor of class/struct/record) and every argument list around such a lambda at any depth; neighbours shown (break inside attribute arguments, inside one attribute list, between parameters, comment after `[A]`) keep one parameter per line. **2A** — the same holds when the line break stands between two attribute lists of one parameter (merged or different targets); the pinned test `LineBreakBetweenMergedListsWrapsALambdaParameterList` changes its expected value.
 
 ## Decisions taken
 
@@ -25,4 +25,5 @@ Ran the issue's input through `scripts/format.sh` on `main` (f487f27) in `/tmp/i
 ## State
 
 - Last step: spec author handed over `shape question` (01-spec-author.md, c49f49a); asked questions 1 and 2 as the run's first batch.
-- Next: route the maintainer's answer to the spec author (continue its agent) for the full draft.
+- Answer received: 1A, 2A.
+- Next: spec author (continued) writes change doc and spec diff; then skeptic.
