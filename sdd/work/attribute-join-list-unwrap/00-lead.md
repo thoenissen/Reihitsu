@@ -47,3 +47,4 @@ Ran the issue's input through `scripts/format.sh` on `main` (f487f27) in `/tmp/i
 - Test implementer: tests written (05-test-implementer.md, 9c975c8/b19032e); 28 formatter + 6 code-fix + cost test fail on today's code as intended; lane check confirmed.
 - Implementer: test disputed (06-implementer.md, fix 091423e, handover 75682ec); all handed tests pass; two older tests dispute.
 - Next: test implementer (fresh) for decisions 11–13, spec author (fresh) adds the two tests to the change doc list; then implementer for 13.
+- Spec author: change doc lists seven tests (08-spec-author.md, fab3e75); notes the single-list `[A⏎] int a` position may be a spec gap if the phase removes that line break.
