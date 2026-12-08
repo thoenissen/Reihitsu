@@ -26,7 +26,7 @@ None yet.
 | 2 | Implementer | `squad/lead.md` intake check: the implementer dropped "a diagnostic of a rule without a code fix" from the inputs that get no intake check | Keep | The new mode runs that input, so the intake check now reaches it — the issue's own purpose (premises found wrong late) | Squad process text only | 24560d6 |
 | 3 | Implementer | `CodeFixTargetResolver.TryResolveAnalyzers` is a new public method | Keep | `Reihitsu.Tooling` is not packaged; no assembly is a public API | Internal API | 24560d6 |
 | 4 | Implementer | `squad/roles/issue-manager.md` line 27 also names `apply-fix.sh` for a "before" output | Adjacent fix, taken in | One line in a file of the same kind the run changes; same purpose; lane unchanged | Squad process text only | 30b9eb8 |
-| 5 | Implementer | Architecture test `TestSourcesQuoteNoResourceText` fails on literals in `CodeFixRunCommandDiagnosticsOnlyTests.cs` | Route to the test implementer (fresh agent) | A test convention the new test file breaks; expected outputs must read the resource text | Test-only | pending |
+| 5 | Implementer | Architecture test `TestSourcesQuoteNoResourceText` fails on literals in `CodeFixRunCommandDiagnosticsOnlyTests.cs` | Route to the test implementer (fresh agent) | A test convention the new test file breaks; expected outputs must read the resource text | Test-only | 3597f98 |
 
 ## Follow-up candidates
 
@@ -36,4 +36,4 @@ None yet.
 
 - Last step finished: test implementer (acce1b6, handover 201499e); lane check confirmed tooling.
 - Implementer done (24560d6, handover e66ef7d).
-- Next: test implementer fixes the resource-text literals; implementer continued for issue-manager.md line 27; then cleaner.
+- Test implementer follow-up done (3597f98). Next: cleaner, spec checker, auditor, validator.
