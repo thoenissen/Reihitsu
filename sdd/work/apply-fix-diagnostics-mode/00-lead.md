@@ -44,3 +44,4 @@ None yet.
 - Cleaner 3d41b19, spec checker a7d42ce (consistent). Audit 1 of a7d42ce against main 4e53486: findings (06-auditor.md, 0802c0e).
 - Repair round 1: test implementer (findings #1 test, #2), then implementer (#1, #3, README hint), cleaner, spec checker, auditor on the repair, validator.
 - Audit 2 (repair 1) of aafb222: findings #4, #5 (11-auditor.md). Repair round 2: implementer, cleaner, spec checker, auditor on the repair, validator.
+- Repair 2: implementer fd8f1c3; cleaner 72d4758 clean (tooling 309/309, reported in its hand-back; its handover omits the line).
