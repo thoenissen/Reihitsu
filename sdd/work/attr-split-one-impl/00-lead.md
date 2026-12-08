@@ -19,6 +19,8 @@ The reported two-pass defect does not show on the surface checked. Per `lead.md`
 
 - Escalation 4 (two-pass evidence not reproduced; options A request evidence, B accept and close, C continue with the structural goal): **C** — continue: the code fix's split is to reuse the formatter's split with its separators passed in, output unchanged (SHARED-ATTR-017 for the code fix, formatter output unchanged). PR goes back to `Closes #1555` and notes that the two-pass evidence did not reproduce.
 
+- Escalation 10 (declare unsupported a line break between an attribute list's target specifier and its first attribute). The maintainer asked whether it could instead be joined onto one line; offered A keep / B declare / C1 join in a follow-up issue / C2 join in this run. Answer: **C1** — not declared; this run stays output-neutral; a follow-up issue carries the join: for `[method:⏎    A, B]` both the code fix and the formatter write `[method: A]` / `[method: B]` (as they already do for a bare `[⏎    A, B]`); a comment between the specifier and the attribute keeps the line as written and the fix stays withheld.
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -33,6 +35,7 @@ The reported two-pass defect does not show on the surface checked. Per `lead.md`
 ## Follow-up candidates
 
 - Formatter · a line break in front of an attribute list's `]` (`[B⏎    ]` becomes `[B⏎     ]`); no spec decides it, not specific to the split. Source: `02-skeptic.md`, *Follow-up candidates* (carries the output question).
+- Join a line break between an attribute list's target specifier and its first attribute onto one line, in the code fix (SHARED-ATTR-023 specifier clause lifted) and in the formatter: maintainer's answer C1 to escalation 10 (see *Maintainer answers*), carrying that answer.
 
 ## Worklist / next step
 
@@ -42,4 +45,5 @@ The reported two-pass defect does not show on the surface checked. Per `lead.md`
 - Spec author skipped: bug-fix lane, no clarification needed so far (no visible output changes; SHARED-ATTR-017 and FMT-STRUCT-028 stay as they are).
 - Done: skeptic → `02-skeptic.md`, verdict proceed narrower (commit `c986dbf`). No output questions.
 - Escalation 10 asked: declare unsupported a line break between a list's `[` or specifier `:` and its first attribute (skeptic recommends not declaring). Run refuses the class locally meanwhile (code fix already withholds it, SHARED-ATTR-023).
-- Next after the answer: spec author (SHARED-ATTR-017 clarification, decision 6) → test implementer (matrix, fresh) → implementer → cleaner → spec checker → auditor → validator.
+- Answered C1.
+- Next: spec author (SHARED-ATTR-017 clarification, decision 6) → test implementer (matrix, fresh) → implementer → cleaner → spec checker → auditor → validator.
