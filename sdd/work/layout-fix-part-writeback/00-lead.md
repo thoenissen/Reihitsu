@@ -30,9 +30,11 @@ Ran `scripts/apply-fix.sh` on RH5101 and RH5403 fixtures (LF and CRLF). The goal
 
 ## Follow-up candidates
 
-(none yet)
+- A part's own leading comments are still laid out by the formatter (e.g. `/// <summary>x</summary>` above a member in a body RH5404 reports spreads over three lines); keeping them is an output question for a change of its own — 02-spec-author.
 
 ## Worklist / next step
 
 - 01-spec-author: verdict `shape question` (commit 5e4ff052). Batch 1 asked: Q1 multi-line part (A/B/C) + Q2 escalation 9 (shared write-back step).
-- Answers 1A, 2A received. Next: continue the spec author for the full draft (02), then skeptic.
+- 02-spec-author: verdict `change doc written` (3af67046). Change doc `sdd/changes/2026-12/layout-fix-parts-keep-their-code.md`; new SHARED-FIX-013.
+- Open output question for batch 2 (before test implementer): 02 Q1 — line break inside an argument that formatting would join (RH5102/RH5101), A keep break → one argument per line, B join as `main`. Not recorded as answered pattern: the answer's reason does not decide the list's re-layout.
+- Next: skeptic (03).
