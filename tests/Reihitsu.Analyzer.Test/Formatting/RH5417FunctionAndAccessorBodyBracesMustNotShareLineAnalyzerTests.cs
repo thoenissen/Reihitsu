@@ -509,7 +509,8 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzerTests : 
 
     /// <summary>
     /// Verifies that the code fix for block accessors written on one line places the second accessor on its own
-    /// line instead of leaving it behind the first accessor's closing brace
+    /// line instead of leaving it behind the first accessor's closing brace, and inserts no blank line between the
+    /// statements of a body, which stay as written
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -535,7 +536,6 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzerTests : 
                                          get
                                          {
                                              var a = _x;
-
                                              return a;
                                          }
                                          set

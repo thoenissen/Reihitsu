@@ -1933,6 +1933,157 @@ public class RH5101FirstArgumentShouldBeOnSameLineAnalyzerTests : BatchCodeFixTe
         await VerifyEachCodeFixWithEndOfLine(testData, fixedData, "\n");
     }
 
+    /// <summary>
+    /// Verifies the RH5101-003 example of an operator line: <c>+"x"</c>, written four columns right of <c>"b"</c>, moves eleven
+    /// columns with <c>"b"</c> and <c>"a"</c>, which the join moves, not nine with the argument, and keeps its spacing
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5101-003")]
+    [Requirement("FMT-PIPE-035")]
+    public async Task FixMovesAnOperatorLineWithTheJoinedTokenItHangsFromAndKeepsItsOffset(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    static string Outer(string a, string b) => a + b;
+
+                                    static string Inner(string a, string b) => a + b;
+
+                                    static string Use()
+                                    {
+                                        return Outer(
+                                            {|RH5101:Inner(
+                                                {|RH5101:"a"|},
+                                                "b"
+                                                    +"x")|},
+                                            "c");
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     static string Outer(string a, string b) => a + b;
+
+                                     static string Inner(string a, string b) => a + b;
+
+                                     static string Use()
+                                     {
+                                         return Outer(Inner("a",
+                                                            "b"
+                                                                +"x"),
+                                                      "c");
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the RH5101-003 example of a line written in another column than the token it hangs from: <c>"b"</c>, written
+    /// one column right of <c>"a"</c>, moves eleven columns with <c>"a"</c>, which the join moves, and stays one column right
+    /// of it
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5101-003")]
+    [Requirement("FMT-PIPE-035")]
+    public async Task FixKeepsALineWrittenOneColumnRightOfTheJoinedTokenOneColumnRightOfIt(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    static string Outer(string a, string b) => a + b;
+
+                                    static string Inner(string a, string b) => a + b;
+
+                                    static string Use()
+                                    {
+                                        return Outer(
+                                            {|RH5101:Inner(
+                                                {|RH5101:"a"|},
+                                                 "b")|},
+                                            "c");
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     static string Outer(string a, string b) => a + b;
+
+                                     static string Inner(string a, string b) => a + b;
+
+                                     static string Use()
+                                     {
+                                         return Outer(Inner("a",
+                                                             "b"),
+                                                      "c");
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a line written one column left of the token it hangs from keeps that offset: <c>"b"</c>, written one
+    /// column left of <c>"a"</c>, moves eleven columns with <c>"a"</c>, which the join moves, into column 26, not nine columns
+    /// with the argument into column 24
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5101-003")]
+    [Requirement("FMT-PIPE-035")]
+    public async Task FixKeepsALineWrittenOneColumnLeftOfTheJoinedTokenOneColumnLeftOfIt(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    static string Outer(string a, string b) => a + b;
+
+                                    static string Inner(string a, string b) => a + b;
+
+                                    static string Use()
+                                    {
+                                        return Outer(
+                                            {|RH5101:Inner(
+                                                {|RH5101:"a"|},
+                                               "b")|},
+                                            "c");
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     static string Outer(string a, string b) => a + b;
+
+                                     static string Inner(string a, string b) => a + b;
+
+                                     static string Use()
+                                     {
+                                         return Outer(Inner("a",
+                                                           "b"),
+                                                      "c");
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase
