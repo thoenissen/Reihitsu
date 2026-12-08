@@ -35,7 +35,7 @@ None yet.
 
 ## Follow-up candidates
 
-None yet.
+- `scripts/apply-fix.sh` code-fix mode cannot give its temporary project the Reihitsu configuration file, so RH8402 (the only fixable rule that needs it) always reads `no-diagnostic`, and the code-fix section of `scripts/README.md` does not say so. Pre-existing on `main`. Options: a `--config <file>` option, or one README sentence. Source: 15-auditor.md.
 
 ## State
 
@@ -45,3 +45,5 @@ None yet.
 - Repair round 1: test implementer (findings #1 test, #2), then implementer (#1, #3, README hint), cleaner, spec checker, auditor on the repair, validator.
 - Audit 2 (repair 1) of aafb222: findings #4, #5 (11-auditor.md). Repair round 2: implementer, cleaner, spec checker, auditor on the repair, validator.
 - Repair 2: implementer fd8f1c3; cleaner 72d4758 clean (tooling 309/309, reported in its hand-back; its handover omits the line).
+- Audit 3 (repair 2) of 7cdb40b: pass (15-auditor.md, 82a66dc). Audited SHA: 7cdb40b. Hint on an early line wrap in the `AnalyzeAsync` summary not taken (cosmetic, no rule broken).
+- Next: validator, issue manager, note, publish.
