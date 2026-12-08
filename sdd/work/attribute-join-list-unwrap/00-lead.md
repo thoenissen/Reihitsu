@@ -32,6 +32,7 @@ Ran the issue's input through `scripts/format.sh` on `main` (f487f27) in `/tmp/i
 
 - Extend thoenissen/Reihitsu#2149: its body names `IsMultiLineAfterLaterIndexerParameterJoins` (now `IsMultiLineAfterLaterJoins`) and describes `HasElementSplitSignal` as this run changes it (03-skeptic.md).
 - Extend thoenissen/Reihitsu#2146: FMT-BREAK-012's list of joins that do not count omits the one behind the opening parenthesis of a nested single-line list (03-skeptic.md).
+- Whole-document formatting cost grows superlinearly with the depth of argument lists nested in lambda bodies; exists on `main` (05-test-implementer.md).
 
 ## State
 
@@ -40,4 +41,5 @@ Ran the issue's input through `scripts/format.sh` on `main` (f487f27) in `/tmp/i
 - Spec author wrote change doc + spec (02-spec-author.md, 670176a); lane check confirmed behavior-change.
 - Skeptic: proceed, three spec corrections (03-skeptic.md, 6e7c75d).
 - Spec author amended, change doc Accepted (04-spec-author.md, b732cb0); lane check confirmed. No open output questions.
-- Next: test implementer.
+- Test implementer: tests written (05-test-implementer.md, 9c975c8/b19032e); 28 formatter + 6 code-fix + cost test fail on today's code as intended; lane check confirmed.
+- Next: implementer.
