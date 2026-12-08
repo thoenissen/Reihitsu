@@ -59,5 +59,8 @@ Ran `scripts/apply-fix.sh` on RH5101 and RH5403 fixtures (LF and CRLF). The goal
 - 04-spec-author: verdict `spec written` (972a62fc), change doc still Draft. New FMT-PIPE-035 (layout-only mode); SHARED-FIX-013 rewritten.
 - Batch 3 asked: 04 Q2 — Q2 B's list was declared complete but RH5304, RH5403, RH5404, RH5417 reach the join case too (A join / B keep). Not decided as a pattern because the maintainer was told the list was complete.
 - 05-spec-author: change doc Accepted (e724e9b1); no spec change. Lead accepts the change doc.
-- Next: test implementer (06). + Open-in-this-run replacement; then test implementer.
+- 06-test-implementer: verdict `tests written` (52741c5f tests, 5ffbccda handover); 131 focused failures on main as expected; architecture 282/282.
+- For the spec checker: stale FMT-INDENT-034 sentence (`indentation.md` ~3551, RH5308 `x + 3) > 0` column 12 → now 8); skeptic's item 3 was wrong about RH5305 having no nested case (its Fix All scenario is one, re-expected).
+- Batch 4 asked at once (blocks a test): RH5101 `GetFixAllScenario` — join inside a part whose later line was aligned to a token behind the joined break: `"b"` aligned under `"a"` (col 27, as `main`) vs moved with the part's shift (col 25).
+- Next: on the answer, route to test implementer if the expected value changes, then implementer (07). + Open-in-this-run replacement; then test implementer.
 - (older) Batch 2 answered. Next: fresh spec author (04) with worklist = answers + decisions 4–8 + skeptic's change-doc gaps; then test implementer.
