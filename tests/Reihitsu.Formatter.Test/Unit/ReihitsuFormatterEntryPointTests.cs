@@ -146,7 +146,7 @@ public class ReihitsuFormatterEntryPointTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the spec example: <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync"/> returns a document with a missing
+    /// Verifies the spec example: <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken)"/> returns a document with a missing
     /// semicolon unchanged when the method is the target
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
@@ -182,7 +182,7 @@ public class ReihitsuFormatterEntryPointTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync"/> returns the document unchanged when the syntax
+    /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken)"/> returns the document unchanged when the syntax
     /// error lies outside the target
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
@@ -206,7 +206,7 @@ public class ReihitsuFormatterEntryPointTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the spec example: <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync"/> formats the method <c>M</c> in a file
+    /// Verifies the spec example: <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken)"/> formats the method <c>M</c> in a file
     /// whose header marks it as generated, because only the document-level entry points check the marker
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
@@ -251,7 +251,7 @@ public class ReihitsuFormatterEntryPointTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a generated-code marker inside the type does not stop <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync"/>
+    /// Verifies that a generated-code marker inside the type does not stop <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken)"/>
     /// from formatting the target
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
@@ -657,7 +657,7 @@ public class ReihitsuFormatterEntryPointTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Formats the named target through <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync"/>, or through
+    /// Formats the named target through <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken)"/>, or through
     /// <see cref="ReihitsuFormatter.FormatNodeInDocumentWithContextAsync"/> when a context name is given, under every line ending
     /// </summary>
     /// <param name="source">The document source</param>

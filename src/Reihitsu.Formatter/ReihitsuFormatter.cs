@@ -253,35 +253,12 @@ public static class ReihitsuFormatter
                                             formatsRegionDirectives: false,
                                             rootLineStartColumn: rootLineStartColumn);
         var lastTokenAnnotation = new SyntaxAnnotation();
-        var partSpans = targetNode == root ? [] : parts;
-        SyntaxNode detachedTarget;
-        FormattingResult<SyntaxNode> result;
-
-        // A part one of whose later lines would start left of the target's line is laid out as if it were no part, so the
-        // target is laid out again without it, until every part that is left keeps its code (FMT-PIPE-035)
-        while (true)
-        {
-            KeptParts keptParts = null;
-            var markedTarget = targetNode;
-
-            if (partSpans.Count > 0)
-            {
-                markedTarget = CSharpSyntaxTree.Create((CSharpSyntaxNode)KeptParts.Mark(targetNode, partSpans, out keptParts), syntaxTree.Options as CSharpParseOptions)
-                                               .GetRoot(cancellationToken);
-            }
-
-            detachedTarget = DetachWithAnnotatedLastToken(markedTarget, targetNode == root ? null : lastTokenAnnotation, cancellationToken);
-            result = FormattingPipeline.Execute(detachedTarget, context.WithKeptParts(keptParts), cancellationToken);
-
-            if (keptParts == null
-                || result.Unsupported != null
-                || keptParts.FailedParts.Count == 0)
-            {
-                break;
-            }
-
-            partSpans = keptParts.Spans.Where((_, partIndex) => keptParts.FailedParts.Contains(partIndex) == false).ToList();
-        }
+        var (detachedTarget, result) = await FormatAroundPartsAsync(syntaxTree,
+                                                                    targetNode,
+                                                                    targetNode == root ? [] : parts,
+                                                                    context,
+                                                                    targetNode == root ? null : lastTokenAnnotation,
+                                                                    cancellationToken).ConfigureAwait(false);
 
         if (result.Unsupported != null)
         {
@@ -549,6 +526,51 @@ public static class ReihitsuFormatter
     public static UnsupportedSyntax FindUnsupportedSyntax(SyntaxNode node)
     {
         return PrecheckPhase.FindUnsupportedSyntax(node);
+    }
+
+    /// <summary>
+    /// Formats a target around its parts. A part one of whose later lines would start left of the target's line is laid out
+    /// as if it were no part, so the target is laid out again without it, until every part that is left keeps its code
+    /// (FMT-PIPE-035)
+    /// </summary>
+    /// <param name="syntaxTree">The syntax tree of the document</param>
+    /// <param name="targetNode">The target</param>
+    /// <param name="partSpans">The spans of the parts</param>
+    /// <param name="context">The formatting context</param>
+    /// <param name="lastTokenAnnotation">The annotation of the target's last token, or <see langword="null"/> for the root</param>
+    /// <param name="cancellationToken">Cancellation token</param>
+    /// <returns>The detached target of the last run and the result of that run</returns>
+    private static async Task<(SyntaxNode DetachedTarget, FormattingResult<SyntaxNode> Result)> FormatAroundPartsAsync(SyntaxTree syntaxTree,
+                                                                                                                       SyntaxNode targetNode,
+                                                                                                                       IReadOnlyList<TextSpan> partSpans,
+                                                                                                                       FormattingContext context,
+                                                                                                                       SyntaxAnnotation lastTokenAnnotation,
+                                                                                                                       CancellationToken cancellationToken)
+    {
+        while (true)
+        {
+            KeptParts keptParts = null;
+            var markedTarget = targetNode;
+
+            if (partSpans.Count > 0)
+            {
+                var markedTree = CSharpSyntaxTree.Create((CSharpSyntaxNode)KeptParts.Mark(targetNode, partSpans, out keptParts), syntaxTree.Options as CSharpParseOptions);
+
+                markedTarget = await markedTree.GetRootAsync(cancellationToken).ConfigureAwait(false);
+            }
+
+            var detachedTarget = DetachWithAnnotatedLastToken(markedTarget, lastTokenAnnotation, cancellationToken);
+            var result = FormattingPipeline.Execute(detachedTarget, context.WithKeptParts(keptParts), cancellationToken);
+
+            if (keptParts == null
+                || result.Unsupported != null
+                || keptParts.FailedParts.Count == 0)
+            {
+                return (detachedTarget, result);
+            }
+
+            partSpans = keptParts.GetSpans().Where((_, partIndex) => keptParts.FailedParts.Contains(partIndex) == false).ToList();
+        }
     }
 
     /// <summary>

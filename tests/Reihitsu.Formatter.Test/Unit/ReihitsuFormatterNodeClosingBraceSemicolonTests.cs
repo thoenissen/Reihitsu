@@ -21,7 +21,7 @@ public class ReihitsuFormatterNodeClosingBraceSemicolonTests : FormatterTestsBas
 
     /// <summary>
     /// Verifies that a nested class given as target loses the semicolon on a line of its own behind its closing brace, through
-    /// <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync"/> and through <see cref="ReihitsuFormatter.FormatNode"/>
+    /// <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken)"/> and through <see cref="ReihitsuFormatter.FormatNode"/>
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
     [TestMethod]
@@ -111,7 +111,7 @@ public class ReihitsuFormatterNodeClosingBraceSemicolonTests : FormatterTestsBas
 
     /// <summary>
     /// Formats the class with the given name under LF and CRLF line endings through
-    /// <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync"/>, asserting the document's text after one pass and that a
+    /// <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken)"/>, asserting the document's text after one pass and that a
     /// second pass leaves it unchanged
     /// </summary>
     /// <param name="inputWithLf">Input with LF line endings</param>
@@ -154,7 +154,7 @@ public class ReihitsuFormatterNodeClosingBraceSemicolonTests : FormatterTestsBas
     }
 
     /// <summary>
-    /// Formats the class with the given name in the given text through <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync"/>
+    /// Formats the class with the given name in the given text through <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken)"/>
     /// </summary>
     /// <param name="text">Document text</param>
     /// <param name="className">Name of the target class</param>

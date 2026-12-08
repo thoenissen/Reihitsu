@@ -145,7 +145,7 @@ public class LambdaArrowJoinTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that the join applies in a node-level root: <see cref="ReihitsuFormatter.FormatNode"/> of the lambda and of its
-    /// statement joins the <c>=&gt;</c> onto the parameter's line, and <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync"/>
+    /// statement joins the <c>=&gt;</c> onto the parameter's line, and <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken)"/>
     /// of the lambda gives the document whole-document formatting gives
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>

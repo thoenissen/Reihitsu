@@ -883,7 +883,7 @@ public class WrappedDeclarationAccessorListLayoutTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync"/> joins the wrapped parameter list of the target
+    /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken)"/> joins the wrapped parameter list of the target
     /// indexer and its expanded accessor list onto one line, and leaves both lists of the indexer behind the target as written
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>

@@ -46,7 +46,7 @@ internal sealed class KeptParts
     /// <summary>
     /// The parts, in the order of their positions in the target
     /// </summary>
-    private readonly Part[] _parts;
+    private readonly KeptPart[] _parts;
 
     /// <summary>
     /// The indexes of the parts that cannot keep their code
@@ -61,7 +61,7 @@ internal sealed class KeptParts
     /// Constructor
     /// </summary>
     /// <param name="parts">The parts, in the order of their positions in the target</param>
-    private KeptParts(Part[] parts)
+    private KeptParts(KeptPart[] parts)
     {
         _parts = parts;
     }
@@ -69,11 +69,6 @@ internal sealed class KeptParts
     #endregion // Constructor
 
     #region Properties
-
-    /// <summary>
-    /// The spans of the parts in their document, in the order of the parts
-    /// </summary>
-    public IReadOnlyList<TextSpan> Spans => [.. _parts.Select(static part => part.Span)];
 
     /// <summary>
     /// The indexes of the parts that cannot keep their code: a part one of whose later lines would start left of the line on
@@ -97,7 +92,7 @@ internal sealed class KeptParts
     /// <returns>The target with its parts marked, as a node without a parent</returns>
     public static SyntaxNode Mark(SyntaxNode target, IReadOnlyList<TextSpan> partSpans, out KeptParts keptParts)
     {
-        var parts = new List<Part>();
+        var parts = new List<KeptPart>();
         var tokens = new Dictionary<SyntaxToken, string>();
         var nodes = new Dictionary<SyntaxNode, string>();
 
@@ -113,7 +108,7 @@ internal sealed class KeptParts
             }
 
             var partIndex = parts.Count;
-            var part = new Part(partTokens.Count, span);
+            var part = new KeptPart(partTokens.Count, span);
 
             for (var tokenIndex = 0; tokenIndex < partTokens.Count; tokenIndex++)
             {
@@ -205,6 +200,15 @@ internal sealed class KeptParts
     }
 
     /// <summary>
+    /// Gets the spans of the parts in their document
+    /// </summary>
+    /// <returns>The spans, in the order of the parts</returns>
+    public IReadOnlyList<TextSpan> GetSpans()
+    {
+        return [.. _parts.Select(static part => part.Span)];
+    }
+
+    /// <summary>
     /// Puts the code of every part back as it was kept, after a phase that changes no token of a part: the trivia between two
     /// tokens of a part as it was kept, except in a gap a join removed a line break from, which, like the trivia in front of
     /// the part's first token and behind its last token, keeps what the phase wrote
@@ -228,22 +232,7 @@ internal sealed class KeptParts
                 continue;
             }
 
-            for (var tokenIndex = 0; tokenIndex < partTokens.Length; tokenIndex++)
-            {
-                var token = partTokens[tokenIndex];
-                var keepsLeadingTrivia = tokenIndex > 0
-                                         && part.Joined[tokenIndex - 1] == false
-                                         && Matches(token.LeadingTrivia, part.LeadingTrivia[tokenIndex]) == false;
-                var keepsTrailingTrivia = tokenIndex < partTokens.Length - 1
-                                          && part.Joined[tokenIndex] == false
-                                          && Matches(token.TrailingTrivia, part.TrailingTrivia[tokenIndex]) == false;
-
-                if (keepsLeadingTrivia || keepsTrailingTrivia)
-                {
-                    replacements[token] = token.WithLeadingTrivia(keepsLeadingTrivia ? FromValues(part.LeadingTrivia[tokenIndex]) : token.LeadingTrivia)
-                                               .WithTrailingTrivia(keepsTrailingTrivia ? FromValues(part.TrailingTrivia[tokenIndex]) : token.TrailingTrivia);
-                }
-            }
+            CollectRestoredTokens(part, partTokens, replacements);
         }
 
         return replacements.Count == 0
@@ -276,40 +265,7 @@ internal sealed class KeptParts
                 continue;
             }
 
-            var gapCount = partTokensBefore.Length - 1;
-            var removed = new bool[gapCount];
-            var added = new bool[gapCount];
-
-            for (var gapIndex = 0; gapIndex < gapCount; gapIndex++)
-            {
-                var breaksBefore = SyntaxTriviaUtilities.AreSeparatedByEndOfLine(partTokensBefore[gapIndex], partTokensBefore[gapIndex + 1]);
-                var breaksAfter = SyntaxTriviaUtilities.AreSeparatedByEndOfLine(partTokensAfter[gapIndex], partTokensAfter[gapIndex + 1]);
-
-                removed[gapIndex] = breaksBefore && breaksAfter == false;
-                added[gapIndex] = breaksBefore == false && breaksAfter;
-            }
-
-            for (var gapIndex = 0; gapIndex < gapCount; gapIndex++)
-            {
-                if (removed[gapIndex] == false
-                    || part.Joined[gapIndex])
-                {
-                    continue;
-                }
-
-                var movedBehindOperator = gapIndex > 0
-                                          && added[gapIndex - 1]
-                                          && IsLineBreakMovingToken(partTokensBefore[gapIndex]);
-                var movedBehindComma = gapIndex + 1 < gapCount
-                                       && added[gapIndex + 1]
-                                       && IsLineBreakMovingToken(partTokensBefore[gapIndex + 1]);
-
-                if (movedBehindOperator == false
-                    && movedBehindComma == false)
-                {
-                    part.Joined[gapIndex] = true;
-                }
-            }
+            MarkJoinedGaps(part, partTokensBefore, partTokensAfter);
         }
 
         return Restore(after);
@@ -530,6 +486,76 @@ internal sealed class KeptParts
     }
 
     /// <summary>
+    /// Collects the tokens of one part whose trivia has to be put back as it was kept
+    /// </summary>
+    /// <param name="part">The part</param>
+    /// <param name="partTokens">The tokens of the part in the root a phase returned</param>
+    /// <param name="replacements">The replacements, to which each token that changes is added</param>
+    private static void CollectRestoredTokens(KeptPart part, SyntaxToken[] partTokens, Dictionary<SyntaxToken, SyntaxToken> replacements)
+    {
+        for (var tokenIndex = 0; tokenIndex < partTokens.Length; tokenIndex++)
+        {
+            var token = partTokens[tokenIndex];
+            var keepsLeadingTrivia = tokenIndex > 0
+                                     && part.Joined[tokenIndex - 1] == false
+                                     && Matches(token.LeadingTrivia, part.LeadingTrivia[tokenIndex]) == false;
+            var keepsTrailingTrivia = tokenIndex < partTokens.Length - 1
+                                      && part.Joined[tokenIndex] == false
+                                      && Matches(token.TrailingTrivia, part.TrailingTrivia[tokenIndex]) == false;
+
+            if (keepsLeadingTrivia || keepsTrailingTrivia)
+            {
+                replacements[token] = token.WithLeadingTrivia(keepsLeadingTrivia ? FromValues(part.LeadingTrivia[tokenIndex]) : token.LeadingTrivia)
+                                           .WithTrailingTrivia(keepsTrailingTrivia ? FromValues(part.TrailingTrivia[tokenIndex]) : token.TrailingTrivia);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Records the gaps of one part from which a rewriter of the line-break phase removed a line break by a join
+    /// </summary>
+    /// <param name="part">The part</param>
+    /// <param name="partTokensBefore">The tokens of the part in the root the rewriter received</param>
+    /// <param name="partTokensAfter">The tokens of the part in the root the rewriter returned</param>
+    private static void MarkJoinedGaps(KeptPart part, SyntaxToken[] partTokensBefore, SyntaxToken[] partTokensAfter)
+    {
+        var gapCount = partTokensBefore.Length - 1;
+        var removed = new bool[gapCount];
+        var added = new bool[gapCount];
+
+        for (var gapIndex = 0; gapIndex < gapCount; gapIndex++)
+        {
+            var breaksBefore = SyntaxTriviaUtilities.AreSeparatedByEndOfLine(partTokensBefore[gapIndex], partTokensBefore[gapIndex + 1]);
+            var breaksAfter = SyntaxTriviaUtilities.AreSeparatedByEndOfLine(partTokensAfter[gapIndex], partTokensAfter[gapIndex + 1]);
+
+            removed[gapIndex] = breaksBefore && breaksAfter == false;
+            added[gapIndex] = breaksBefore == false && breaksAfter;
+        }
+
+        for (var gapIndex = 0; gapIndex < gapCount; gapIndex++)
+        {
+            if (removed[gapIndex] == false
+                || part.Joined[gapIndex])
+            {
+                continue;
+            }
+
+            var movedBehindOperator = gapIndex > 0
+                                      && added[gapIndex - 1]
+                                      && IsLineBreakMovingToken(partTokensBefore[gapIndex]);
+            var movedBehindComma = gapIndex + 1 < gapCount
+                                   && added[gapIndex + 1]
+                                   && IsLineBreakMovingToken(partTokensBefore[gapIndex + 1]);
+
+            if (movedBehindOperator == false
+                && movedBehindComma == false)
+            {
+                part.Joined[gapIndex] = true;
+            }
+        }
+    }
+
+    /// <summary>
     /// Determines whether the line-break phase moves a line break across a token from one side to the other: a binary
     /// operator or a pattern combinator, in front of which a line break behind it moves (FMT-BREAK-017), or a comma, behind
     /// which a line break in front of it moves (FMT-BREAK-012)
@@ -544,67 +570,4 @@ internal sealed class KeptParts
     }
 
     #endregion // Methods
-
-    #region Nested types
-
-    /// <summary>
-    /// One part and its kept code
-    /// </summary>
-    private sealed class Part
-    {
-        #region Constructor
-
-        /// <summary>
-        /// Constructor
-        /// </summary>
-        /// <param name="tokenCount">The number of tokens of the part</param>
-        /// <param name="span">The span of the part in its document</param>
-        public Part(int tokenCount, TextSpan span)
-        {
-            Span = span;
-            OriginalColumns = new int[tokenCount];
-            StartsLine = new bool[tokenCount];
-            LeadingTrivia = new (SyntaxKind Kind, string Text)[tokenCount][];
-            TrailingTrivia = new (SyntaxKind Kind, string Text)[tokenCount][];
-            Joined = new bool[System.Math.Max(0, tokenCount - 1)];
-        }
-
-        #endregion // Constructor
-
-        #region Properties
-
-        /// <summary>
-        /// The span of the part in its document
-        /// </summary>
-        public TextSpan Span { get; }
-
-        /// <summary>
-        /// The column of each token in the document
-        /// </summary>
-        public int[] OriginalColumns { get; }
-
-        /// <summary>
-        /// Whether each token starts its line in the document
-        /// </summary>
-        public bool[] StartsLine { get; }
-
-        /// <summary>
-        /// The kept leading trivia of each token, as the kind and the text of each trivia (FMT-PIPE-024)
-        /// </summary>
-        public (SyntaxKind Kind, string Text)[][] LeadingTrivia { get; }
-
-        /// <summary>
-        /// The kept trailing trivia of each token, as the kind and the text of each trivia (FMT-PIPE-024)
-        /// </summary>
-        public (SyntaxKind Kind, string Text)[][] TrailingTrivia { get; }
-
-        /// <summary>
-        /// Whether a join removed the line break of each gap between two tokens
-        /// </summary>
-        public bool[] Joined { get; }
-
-        #endregion // Properties
-    }
-
-    #endregion // Nested types
 }

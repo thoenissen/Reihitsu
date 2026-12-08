@@ -110,7 +110,7 @@ public class NodeLevelStructuralTransformTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync"/> applies the brace, expression-body,
+    /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken)"/> applies the brace, expression-body,
     /// empty-type, trailing-comma, and field-split transforms to the node it formats
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>

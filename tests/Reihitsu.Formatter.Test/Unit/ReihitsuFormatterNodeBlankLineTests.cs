@@ -12,7 +12,7 @@ using Reihitsu.Formatter.Test.Helpers;
 namespace Reihitsu.Formatter.Test.Unit;
 
 /// <summary>
-/// Tests that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync"/> writes back the leading trivia of its target as it
+/// Tests that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken)"/> writes back the leading trivia of its target as it
 /// stands in the document — its blank lines, comments, directives, and documentation comments, also one written behind the
 /// code in front of the target — whatever the token in front of the target or the sibling in front of it in its list, both
 /// for an unchanged target and when a phase before the blank-line phase replaced the target with a detached node
@@ -3013,7 +3013,7 @@ public class ReihitsuFormatterNodeBlankLineTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Formats the selected target of the given source through <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync"/>
+    /// Formats the selected target of the given source through <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken)"/>
     /// </summary>
     /// <param name="source">The source text</param>
     /// <param name="selectTarget">Selects the target node from the document root</param>

@@ -71,7 +71,7 @@ public class ReihitsuFormatterDetachedRootTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the spec example: <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync"/> with a statement behind a blank line
+    /// Verifies the spec example: <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken)"/> with a statement behind a blank line
     /// keeps the blank line and returns the document as it is, the tab replaced by one space
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
