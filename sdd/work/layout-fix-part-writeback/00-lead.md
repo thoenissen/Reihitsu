@@ -19,6 +19,10 @@ Ran `scripts/apply-fix.sh` on RH5101 and RH5403 fixtures (LF and CRLF). The goal
 ## Maintainer answers
 
 - Batch 1, Q1 (shape question, multi-line part in RH5101/RH5102/RH5303–RH5308/RH5404 fixes): **A** — the part keeps its code, and its later lines move by as many columns as its first line. Consequences recorded with the question: a raw string moves with its first line; a line inside a verbatim string, multi-line comment, or disabled text keeps its column; a later line that cannot move far enough left withholds the fix (rare class).
+- Batch 2 (answer: "as recommended"):
+  - Q1 **M** — a multi-line part whose shifted later lines would start left of the indentation of the line the construct starts on is laid out as on `main` (its code formatted); every other part keeps its code as 1A. Covers RH5102 trailing lambda `d.GetOrAdd(key, k =>⏎{…});`, RH5404-005 member on the brace line, RH5303 element on the brace line.
+  - Q2 **B** — a line break inside a part that formatting would join is joined, as on `main` (RH5101, RH5102, RH5303, RH5305, RH5308; complete list): `var r = a ? s⏎.Length : 2;` → `var r = a ? s.Length : 2;`, `M(x⏎+= 1, y, y);` → `M(x += 1, y, y);`, `F(⏎out⏎var v, 1);` → `F(out var v, 1);`, RH5303/RH5305 element `s⏎.Length` → `s.Length`.
+  - Q3 **A** (escalation 9 re-confirmed) — build the step as a layout-only mode of the formatter's node-level entry point: the phases lay out the construct's delimiters around the parts as kept, then each part's code is written back; likely a new type > ~100 lines in `Reihitsu.Formatter`.
 - Batch 1, Q2 (escalation 9, the shared write-back step in the code-fix layer, likely a new type > ~100 lines): **A** — build it.
 
 ## Decisions taken
@@ -50,4 +54,4 @@ Ran `scripts/apply-fix.sh` on RH5101 and RH5403 fixtures (LF and CRLF). The goal
 - Open output question for batch 2 (before test implementer): 02 Q1 — line break inside an argument that formatting would join (RH5102/RH5101), A keep break → one argument per line, B join as `main`. Not recorded as answered pattern: the answer's reason does not decide the list's re-layout.
 - 03-skeptic: verdict `output question` (05e070c4). Architecture finding: one-line/wrapped decision (FMT-BREAK-012/013/018, LineBreakPhase) and anchored columns behind a kept part (FMT-INDENT-023, IndentationPhase) must be read from a formatter run that sees the parts as kept; a code-fix-layer step on formatted parts predicts those phases (FC-044). Decision: change the structure (refusal not viable — common code); it moves the step into the formatter's node-level entry point, which goes beyond answer 2A's "step in the code-fix layer" → re-asked as escalation 9 in batch 2.
 - Batch 2 asked: Q1 (trailing multi-line part left of its statement: A vs M), Q2 (line break inside a part that formatting would join: RH5101/5102/5303/5305/5308, keep vs join), Q3 (escalation 9 re-confirm: formatter layout-only mode).
-- Next: on answers, fresh spec author (04) with worklist = answers + decisions 4–8 + skeptic's change-doc gaps; then test implementer.
+- Batch 2 answered. Next: fresh spec author (04) with worklist = answers + decisions 4–8 + skeptic's change-doc gaps; then test implementer.
