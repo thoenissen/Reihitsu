@@ -64,7 +64,7 @@ internal static class KeptPartLayout
 
         for (var partIndex = 0; partIndex < tokens.Length; partIndex++)
         {
-            if (tokens[partIndex] is { Length: > 1 } partTokens)
+            if (tokens[partIndex] is { Length: > 0 } partTokens)
             {
                 PlacePart(root, text, lineStarts, model, context, keptParts, partIndex, partTokens, recordsFailures);
             }
