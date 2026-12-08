@@ -44,6 +44,8 @@ Ran `scripts/apply-fix.sh` on RH5101 and RH5403 fixtures (LF and CRLF). The goal
 | 10 | skeptic 03 | Issue goal: placement `src/Reihitsu.Analyzer.CodeFixes/Core/` | Dropped as a prescription; placement follows the architecture decision | Defects 1/2 are formatter-phase decisions | Internal | — |
 | 11 | skeptic 03 | Issue goal: header and RH5110 narrowing | Dropped from run; stays on #1140 | Scope | No change vs `main` | — |
 | 12 | spec author 04 | 04 Q1: nested argument list that is also reported, inside an argument (`M(⏎P(⏎1, 2), 3)`) | Answered pattern of batch-2 Q2 B: the line break lies inside a part and formatting would join it, so it is joined → `M(P(1, 2), 3);` (as `main`); narrows decision 1 for joins | Q2 B's reason (a line break formatting would remove is not intended layout) gives one output | Pattern of a recorded answer; equals `main` | 972a62fc |
+| 13 | spec author 09 | Answer M's left-of-construct measure: count lines placed by the batch-5 rule? | Count them | M's reason (no line left of its own statement) gives one output; leaving them out lets an offset line land left of the statement | Pattern of a recorded answer | 9e67d588 |
+| 14 | spec author 09 | Raw string starting on a line the batch-5 rule places | Moves with that line | Answer 1A: a raw string moves with its first line | Pattern of a recorded answer | 9e67d588 |
 
 ## Follow-up candidates
 
@@ -67,5 +69,6 @@ Ran `scripts/apply-fix.sh` on RH5101 and RH5403 fixtures (LF and CRLF). The goal
 - Batch 4 answered A; the test already expects it (no test change).
 - 07-spec-author: spec written (46ddd395); FMT-PIPE-035 new bullet (line aligned with a joined token). Chain links read as covered (internal choice).
 - Batch 5 asked (before implementer, so it builds one rule): 07 Q1 — a later line hanging from a token a join moved, at an offset / not exactly in its column (A follow token keep offset; B part's shift; C formatter's column, code kept).
-- Batch 5 answered A. Next (parallel): implementer (08), spec author (09) replaces the undecided sentence in FMT-PIPE-035 + change doc entry. + Open-in-this-run replacement; then test implementer.
+- Batch 5 answered A. 09-spec-author: spec written (9e67d588); new examples FMT-PIPE-035 (lambda under `"a"`), RH5101-003 (operator line `+"x"`, `"b"` one column off), RH5404-003 (`string _x = "a"⏎+"b"`) need covering tests.
+- Implementer (08) running. Next: after 08, test implementer (10) for the 09 examples (not in parallel: both build in the shared tree), then implementer again if they fail. + Open-in-this-run replacement; then test implementer.
 - (older) Batch 2 answered. Next: fresh spec author (04) with worklist = answers + decisions 4–8 + skeptic's change-doc gaps; then test implementer.
