@@ -34,7 +34,8 @@ The reported two-pass defect does not show on the surface checked. Per `lead.md`
 
 ## Follow-up candidates
 
-- Formatter · a line break in front of an attribute list's `]` (`[B⏎    ]` becomes `[B⏎     ]`); no spec decides it, not specific to the split. Source: `02-skeptic.md`, *Follow-up candidates* (carries the output question).
+- Formatter · a line break in front of an attribute list's `]` (`[B⏎    ]` becomes `[B⏎     ]`); no spec decides it, not specific to the split; the accessor path shows the same one-column shift (`04-test-implementer.md`). Source: `02-skeptic.md`, *Follow-up candidates* (carries the output question).
+- Formatter · `[/* c */ A, B]` becomes `[/* c */A, B]` (space between a block comment behind `[` and the attribute removed); no split involved. Source: `04-test-implementer.md`.
 - Join a line break between an attribute list's target specifier and its first attribute onto one line, in the code fix (SHARED-ATTR-023 specifier clause lifted) and in the formatter: maintainer's answer C1 to escalation 10 (see *Maintainer answers*), carrying that answer.
 
 ## Worklist / next step
@@ -47,4 +48,5 @@ The reported two-pass defect does not show on the surface checked. Per `lead.md`
 - Escalation 10 asked: declare unsupported a line break between a list's `[` or specifier `:` and its first attribute (skeptic recommends not declaring). Run refuses the class locally meanwhile (code fix already withholds it, SHARED-ATTR-023).
 - Answered C1.
 - Done: spec author → `03-spec-author.md` (commit `cfd4415`), clarification written, no open questions.
-- Next: test implementer, matrix, fresh agent → `04-test-implementer.md`.
+- Done: test implementer matrix → `04-test-implementer.md` (commit `b772b5e`), all tests green on `main` behaviour (output-neutral refactor). FC-046 cost check left to the auditor.
+- Next: implementer → `05-implementer.md`.
