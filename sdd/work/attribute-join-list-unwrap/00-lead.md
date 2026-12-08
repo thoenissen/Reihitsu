@@ -17,6 +17,7 @@ Ran the issue's input through `scripts/format.sh` on `main` (f487f27) in `/tmp/i
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | spec author | Continue the spec author with the answer, or spawn fresh? | Fresh agent | `scripts/usage.sh`: context growth 90k, last response >5 min old (cold) — above the 50k cold threshold | Process only | — |
 
 ## Follow-up candidates
 
@@ -26,4 +27,4 @@ Ran the issue's input through `scripts/format.sh` on `main` (f487f27) in `/tmp/i
 
 - Last step: spec author handed over `shape question` (01-spec-author.md, c49f49a); asked questions 1 and 2 as the run's first batch.
 - Answer received: 1A, 2A.
-- Next: spec author (continued) writes change doc and spec diff; then skeptic.
+- Next: spec author (fresh) writes change doc and spec diff; then skeptic.
