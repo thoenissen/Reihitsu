@@ -61,4 +61,5 @@ Ran the issue's input through `scripts/format.sh` on `main` (f487f27) in `/tmp/i
 - Spec checker: findings (1) (11-spec-checker.md, 0430a5d). Repair round 1 of 3.
 - Spec author repaired finding 1 (12-spec-author.md, b429cc2).
 - Spec checker: consistent (13-spec-checker.md, f15eeb7). Section 6: branch up to date with origin/main; build green.
-- Next: auditor.
+- Auditor: findings (14-auditor.md, 482c070) on audited SHA 186f055: 1 undecided output (lambda's own `param:`/`typevar:` list joined → list one line); 2 comment (FC-031).
+- Asked output question 3 (lambda's own `param:` list) at once. Waiting for the answer; then repair round 2: spec author (finding 1 per answer, plus code only if answer B), cleaner (finding 2 comment), spec checker, auditor on the repair.
