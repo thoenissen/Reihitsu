@@ -22,12 +22,13 @@ Ran on `main` (f487f27) with `scripts/apply-fix.sh RH5002` over the issue's exam
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | spec author | New requirement or a bullet in SHARED-STMT-004 | New requirement SHARED-STMT-006; SHARED-STMT-004 points to it; SHARED-AFTERBRACE-001 unchanged; no rule page change | Own reason; rule pages show no directive | Spec structure only; the outputs are asked as output questions | 1b7722f |
 
 ## Follow-up candidates
 
-(none yet)
+- RH5011 with a trailing comment on the `break` line and a directive directly below it: the fix puts the blank line directly in front of `#if X`; the formatter changes nothing (FMT-BLANK-006). Carries an open output question (A: not reported; B: blank line behind `#endif`). Source: `01-spec-author.md`.
 
 ## State
 
-- Last step: claim pushed, intake check done, lane claimed.
-- Next: spec author (01).
+- Last step: spec author 01 (change doc Draft, SHARED-STMT-006, five visible output changes), 1b7722f.
+- Next: skeptic (02); then output-question batch with the change doc's five visible output changes before the test implementer.
