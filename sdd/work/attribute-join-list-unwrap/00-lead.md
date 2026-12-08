@@ -65,3 +65,4 @@ Ran the issue's input through `scripts/format.sh` on `main` (f487f27) in `/tmp/i
 - Spec checker: consistent (13-spec-checker.md, f15eeb7). Section 6: branch up to date with origin/main; build green.
 - Auditor: findings (14-auditor.md, 482c070) on audited SHA 186f055: 1 undecided output (lambda's own `param:`/`typevar:` list joined → list one line); 2 comment (FC-031).
 - Asked output question 3 (lambda's own `param:` list) at once. Answer: 3A. Repair round 2 of 3 (decision 21).
+- Test implementer: 8 tests pin 3A, pass on head (16-test-implementer.md, c9bb34d/c2848b4). Waiting for spec author (15).
