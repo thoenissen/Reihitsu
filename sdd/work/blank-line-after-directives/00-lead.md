@@ -40,4 +40,5 @@ Batch 1 (before the test implementer), answered "as recommended" = 1A, 2A, 3A, 4
 
 - Last step: skeptic 02 (846742c): verdict output question on case 4 (A draft vs B unchanged, B recommended); cases 1-3, 5 fine. Draft claims to correct whatever the answer: SHARED-STMT-006 Why (fix = formatter) and the change doc's rejection reasoning (FMT-BLANK-016 in both shapes) are false for case 4.
 - Batch 1 answered. Spec author 03 done (6dd6842): SHARED-STMT-006 limited to gaps a directive opens; change doc Accepted. Note: change-doc case numbers now differ from the batch-1 question numbers (RH5008 = change-doc case 4).
-- Next: test implementer (04).
+- Test implementer 04 done (224bf54): 23 methods, 39 of 44 cases red before the fix (blank-line placement only), 5 comment-opened cases green and must stay.
+- Next: implementer (05).
