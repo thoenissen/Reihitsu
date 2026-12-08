@@ -68,10 +68,12 @@ public abstract class TargetAttributeListShapeCodeFixProviderBase : ReihitsuCode
     }
 
     /// <summary>
-    /// Applies split-list fix for a single attribute list. The reported list is replaced, in the text, by one list per
-    /// attribute, and nothing else changes (SHARED-ATTR-017): the first list stays where the reported list starts, and each
-    /// further list starts a new line, behind a copy of the whitespace at the start of the line on which the reported list
-    /// starts. The line breaks between the lists are the document's line ending (SHARED-FIX-008)
+    /// Applies split-list fix for a single attribute list. The reported list is replaced by the lists the shared split
+    /// construction creates (<see cref="AttributeTargetUtilities.CreateSplitAttributeLists"/>), one per attribute, and
+    /// nothing else changes (SHARED-ATTR-017): the first list stays where the reported list starts, each further list
+    /// starts a new line, behind a copy of the whitespace at the start of the line on which the reported list starts, and
+    /// each list holds nothing between its brackets but the reported list's specifier and its attribute. The line breaks
+    /// between the lists are the document's line ending (SHARED-FIX-008)
     /// </summary>
     /// <param name="document">Document</param>
     /// <param name="attributeList">Attribute list</param>
@@ -91,11 +93,16 @@ public abstract class TargetAttributeListShapeCodeFixProviderBase : ReihitsuCode
         var sourceText = await document.GetTextAsync(cancellationToken).ConfigureAwait(false);
         var line = sourceText.Lines.GetLineFromPosition(attributeList.SpanStart);
         var lineIndentation = FormattingTextAnalysisUtilities.GetLeadingWhitespace(FormattingTextAnalysisUtilities.GetLineText(sourceText, line));
-        var separator = ReihitsuFormatterHelpers.DetectEndOfLine(root) + lineIndentation;
-        var target = attributeList.Target?.ToFullString() ?? string.Empty;
-        var replacement = string.Join(separator, attributeList.Attributes.Select(attribute => $"[{target}{attribute}]"));
+        var separator = SyntaxFactory.TriviaList(SyntaxFactory.EndOfLine(ReihitsuFormatterHelpers.DetectEndOfLine(root)));
 
-        return document.WithText(sourceText.Replace(attributeList.Span, replacement));
+        if (lineIndentation.Length > 0)
+        {
+            separator = separator.Add(SyntaxFactory.Whitespace(lineIndentation));
+        }
+
+        var createdLists = AttributeTargetUtilities.CreateSplitAttributeLists(attributeList, separator, false);
+
+        return document.WithSyntaxRoot(root.ReplaceNode(attributeList, createdLists));
     }
 
     /// <summary>
