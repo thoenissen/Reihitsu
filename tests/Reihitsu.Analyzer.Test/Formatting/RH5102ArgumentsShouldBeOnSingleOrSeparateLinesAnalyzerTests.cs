@@ -1949,17 +1949,19 @@ public class RH5102ArgumentsShouldBeOnSingleOrSeparateLinesAnalyzerTests : Batch
     }
 
     /// <summary>
-    /// Verifies that the fix, which puts every argument on its own line, aligns the block of an anonymous method argument under <c>delegate</c>, in the column of the arguments behind it
+    /// Verifies that the fix, which puts every argument on its own line, keeps an anonymous method argument written on one line
+    /// as written and aligns the arguments behind it under <c>delegate</c>
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [DataRow("\n")]
-    [DataRow("\r\n")]
-    [Requirement("FMT-INDENT-031")]
-    public async Task VerifyFixAlignsTheBlockOfAnAnonymousMethodArgumentUnderDelegate(string endOfLine)
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5102-003")]
+    [Requirement("SHARED-FIX-013")]
+    public async Task VerifyFixKeepsAnAnonymousMethodArgumentWrittenOnOneLine(string endOfLine)
     {
-        const string testCode = """
+        const string testData = """
                                 class C
                                 {
                                     object M(System.Func<int> f, int y = 0, int z = 0)
@@ -1969,22 +1971,19 @@ public class RH5102ArgumentsShouldBeOnSingleOrSeparateLinesAnalyzerTests : Batch
                                     }
                                 }
                                 """;
-        const string fixedCode = """
+        const string fixedData = """
                                  class C
                                  {
                                      object M(System.Func<int> f, int y = 0, int z = 0)
                                      {
-                                         return M(delegate
-                                                  {
-                                                      return 1;
-                                                  },
+                                         return M(delegate { return 1; },
                                                   2,
                                                   3);
                                      }
                                  }
                                  """;
 
-        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
     /// <summary>
@@ -2235,6 +2234,363 @@ public class RH5102ArgumentsShouldBeOnSingleOrSeparateLinesAnalyzerTests : Batch
         await Verify(NormalizeToCarriageReturnLineFeed(testData), NormalizeToCarriageReturnLineFeed(resultData));
     }
 
+    /// <summary>
+    /// Verifies the RH5102-003 example: each argument keeps its spacing, and an argument that spans lines moves onto its own
+    /// line as one piece with its second line
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5102-003")]
+    [Requirement("SHARED-FIX-013")]
+    [Requirement("FMT-PIPE-035")]
+    public async Task FixKeepsTheCodeOfEachArgument(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void N(int a, int b)
+                                    {
+                                        M{|RH5102:(1+2, 3,
+                                          4)|};
+                                        M{|RH5102:(a, b +
+                                                 a, 3)|};
+                                    }
+
+                                    void M(params int[] values)
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void N(int a, int b)
+                                     {
+                                         M(1+2,
+                                           3,
+                                           4);
+                                         M(a,
+                                           b +
+                                               a,
+                                           3);
+                                     }
+
+                                     void M(params int[] values)
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifyEachCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the RH5102-003 example: a line break inside an argument that formatting would join is joined, the list is then
+    /// judged on one line, and the rest of the argument keeps its spacing
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5102-003")]
+    [Requirement("FMT-PIPE-035")]
+    public async Task FixJoinsALineBreakInsideAnArgumentAndPutsTheListOnOneLine(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void N(int x, int y)
+                                    {
+                                        M{|RH5102:(x
+                                            += 1+2, y, y)|};
+                                    }
+
+                                    void M(int a, int b, int c)
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void N(int x, int y)
+                                     {
+                                         M(x += 1+2, y, y);
+                                     }
+
+                                     void M(int a, int b, int c)
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the RH5102-003 example: a lambda whose later lines would start left of the line the argument list starts on is
+    /// laid out as the formatter lays it out, its code formatted
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5102-003")]
+    [Requirement("FMT-PIPE-035")]
+    public async Task FixLaysOutAnArgumentWhoseLaterLinesWouldStartLeftOfTheListsLine(string endOfLine)
+    {
+        const string testData = """
+                                using System.Collections.Concurrent;
+
+                                class C
+                                {
+                                    int N(ConcurrentDictionary<string, int> d, string key)
+                                    {
+                                        return d.GetOrAdd{|RH5102:(key, k =>
+                                        {
+                                            return  k.Length;
+                                        })|};
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 using System.Collections.Concurrent;
+
+                                 class C
+                                 {
+                                     int N(ConcurrentDictionary<string, int> d, string key)
+                                     {
+                                         return d.GetOrAdd(key,
+                                                           k =>
+                                                           {
+                                                               return k.Length;
+                                                           });
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the RH5102-003 boundary example: an argument whose later line lands exactly in the column of the line the list
+    /// starts on keeps its code
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5102-003")]
+    [Requirement("FMT-PIPE-035")]
+    public async Task FixKeepsAnArgumentWhoseLaterLineLandsInTheColumnOfTheListsLine(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void N(int a, int b, int c)
+                                    {
+                                        M{|RH5102:(a, b +
+                                           c, 3)|};
+                                    }
+
+                                    void M(int x, int y, int z)
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void N(int a, int b, int c)
+                                     {
+                                         M(a,
+                                           b +
+                                         c,
+                                           3);
+                                     }
+
+                                     void M(int x, int y, int z)
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the other side of the RH5102-003 boundary example: an argument whose later line would land one column left of
+    /// the line the list starts on is laid out as the formatter lays it out
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5102-003")]
+    [Requirement("FMT-PIPE-035")]
+    public async Task FixLaysOutAnArgumentWhoseLaterLineLandsOneColumnLeftOfTheListsLine(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void N(int a, int b, int c)
+                                    {
+                                        M{|RH5102:(a, b +
+                                          c, 3)|};
+                                    }
+
+                                    void M(int x, int y, int z)
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void N(int a, int b, int c)
+                                     {
+                                         M(a,
+                                           b
+                                           + c,
+                                           3);
+                                     }
+
+                                     void M(int x, int y, int z)
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that an argument whose later line would land left of the first column is laid out as the formatter lays it
+    /// out, its code formatted
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("FMT-PIPE-035")]
+    public async Task FixLaysOutAnArgumentWhoseLaterLineWouldLandLeftOfColumnZero(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void N(int a, int b)
+                                    {
+                                        M{|RH5102:(1, a
+                                + b)|};
+                                    }
+
+                                    void M(int x, int y)
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void N(int a, int b)
+                                     {
+                                         M(1,
+                                           a
+                                           + b);
+                                     }
+
+                                     void M(int x, int y)
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix is withheld when an argument that spans lines has a tab in front of its second line, and that
+    /// the diagnostic is still reported
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("SHARED-FIX-013")]
+    public async Task FixIsWithheldForATabInFrontOfALaterLineOfAnArgument(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void N(int a, int b)
+                                    {
+                                        M{|RH5102:(1, a
+                                →→→→+ b)|};
+                                    }
+
+                                    void M(int x, int y)
+                                    {
+                                    }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(ExpandWhitespaceMarkers(testData), endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that a tab between two tokens of an argument on one line is the argument's code: the fix is offered and keeps
+    /// it
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("SHARED-FIX-013")]
+    public async Task FixKeepsATabBetweenTwoTokensOfAnArgumentOnOneLine(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void N()
+                                    {
+                                        M{|RH5102:(1+→2, 3,
+                                          4)|};
+                                    }
+
+                                    void M(params int[] values)
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void N()
+                                     {
+                                         M(1+→2,
+                                           3,
+                                           4);
+                                     }
+
+                                     void M(params int[] values)
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(testData), ExpandWhitespaceMarkers(fixedData), endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase
@@ -2276,9 +2632,9 @@ public class RH5102ArgumentsShouldBeOnSingleOrSeparateLinesAnalyzerTests : Batch
                                  }
                                  """;
 
-        // The outer diagnostic's fix reformats the whole outer argument list, whose span fully contains the inner
-        // argument list rewritten by the inner diagnostic's fix, so the batch fixer discards the overlapping inner
-        // change while the outer rewrite already carries the correctly formatted nested call
+        // The inner argument list stands inside the first argument of the outer list, which keeps it as written and
+        // leaves it reported; one Fix All application still has to correct both diagnostics, as applying the fixes one
+        // after the other does
         return new FixAllScenario(testCode,
                                   fixedCode,
                                   Diagnostics(RH5102ArgumentsShouldBeOnSingleOrSeparateLinesAnalyzer.DiagnosticId, MessageFormat, 2));

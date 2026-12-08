@@ -1054,17 +1054,19 @@ public class RH5101FirstArgumentShouldBeOnSameLineAnalyzerTests : BatchCodeFixTe
     }
 
     /// <summary>
-    /// Verifies that the fix, which formats the argument list, aligns the block of the anonymous method it joins onto the opening parenthesis under <c>delegate</c>, in the column of the argument behind it
+    /// Verifies that the fix keeps an anonymous method argument written on one line as written, so the argument list it joins
+    /// onto the opening parenthesis stays on one line
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [DataRow("\n")]
-    [DataRow("\r\n")]
-    [Requirement("FMT-INDENT-031")]
-    public async Task VerifyFixAlignsTheBlockOfAnAnonymousMethodArgumentUnderDelegate(string endOfLine)
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5101-003")]
+    [Requirement("SHARED-FIX-013")]
+    public async Task VerifyFixKeepsAnAnonymousMethodArgumentWrittenOnOneLine(string endOfLine)
     {
-        const string testCode = """
+        const string testData = """
                                 class C
                                 {
                                     object M(System.Func<int> f, int y = 0)
@@ -1074,21 +1076,17 @@ public class RH5101FirstArgumentShouldBeOnSameLineAnalyzerTests : BatchCodeFixTe
                                     }
                                 }
                                 """;
-        const string fixedCode = """
+        const string fixedData = """
                                  class C
                                  {
                                      object M(System.Func<int> f, int y = 0)
                                      {
-                                         return M(delegate
-                                                  {
-                                                      return 1;
-                                                  },
-                                                  2);
+                                         return M(delegate { return 1; }, 2);
                                      }
                                  }
                                  """;
 
-        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
     /// <summary>
@@ -1189,6 +1187,752 @@ public class RH5101FirstArgumentShouldBeOnSameLineAnalyzerTests : BatchCodeFixTe
         await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies the SHARED-FIX-013 example for RH5101: the fix moves the argument onto the line of the opening parenthesis and
+    /// keeps the spacing inside it, where formatting the document would also write <c>1 + 2</c>
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("SHARED-FIX-013")]
+    [Requirement("RH5101-003")]
+    public async Task FixKeepsTheSpacingInsideAnArgument(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void N()
+                                    {
+                                        M(
+                                            {|RH5101:1+2|},
+                                            3);
+                                    }
+
+                                    void M(int x, int y)
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void N()
+                                     {
+                                         M(1+2,
+                                           3);
+                                     }
+
+                                     void M(int x, int y)
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the SHARED-FIX-013 example for RH5101: an argument that spans lines and a lambda with a block body each move
+    /// as one piece with their first token, keeping their later lines relative to it and the code of the lambda body
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("SHARED-FIX-013")]
+    [Requirement("FMT-PIPE-035")]
+    [Requirement("RH5101-003")]
+    public async Task FixMovesAnArgumentThatSpansLinesAsOnePiece(string endOfLine)
+    {
+        const string testData = """
+                                using System;
+
+                                class C
+                                {
+                                    void N(int a, int b, int c)
+                                    {
+                                        M(
+                                            {|RH5101:a+b
+                                                + c|},
+                                            3);
+                                        Q(
+                                            {|RH5101:x =>
+                                            {
+                                                int  y = x;
+                                                return y;
+                                            }|},
+                                            3);
+                                    }
+
+                                    void M(int x, int y)
+                                    {
+                                    }
+
+                                    void Q(Func<int, int> f, int i)
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     void N(int a, int b, int c)
+                                     {
+                                         M(a+b
+                                               + c,
+                                           3);
+                                         Q(x =>
+                                           {
+                                               int  y = x;
+                                               return y;
+                                           },
+                                           3);
+                                     }
+
+                                     void M(int x, int y)
+                                     {
+                                     }
+
+                                     void Q(Func<int, int> f, int i)
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifyEachCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the SHARED-FIX-013 example for RH5101: a line inside a verbatim string that spans lines keeps its column when
+    /// the argument moves
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("SHARED-FIX-013")]
+    [Requirement("FMT-PIPE-035")]
+    [Requirement("RH5101-003")]
+    public async Task FixKeepsTheColumnOfALineInsideAVerbatimStringArgument(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void N()
+                                    {
+                                        M(
+                                            {|RH5101:@"a
+                                b"|},
+                                            2);
+                                    }
+
+                                    void M(string s, int i)
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void N()
+                                     {
+                                         M(@"a
+                                 b",
+                                           2);
+                                     }
+
+                                     void M(string s, int i)
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the RH5101-003 example: a line break that formatting would join inside an argument is joined, the list is
+    /// then laid out on one line, and the other argument keeps its spacing
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5101-003")]
+    [Requirement("FMT-PIPE-035")]
+    public async Task FixJoinsALineBreakInsideAnArgumentAndKeepsTheRestOfItsCode(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void N()
+                                    {
+                                        F(
+                                            {|RH5101:out
+                                            var v|}, 1+2);
+                                    }
+
+                                    void F(out int a, int b)
+                                    {
+                                        a = 0;
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void N()
+                                     {
+                                         F(out var v, 1+2);
+                                     }
+
+                                     void F(out int a, int b)
+                                     {
+                                         a = 0;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the RH5101-003 example: a lambda whose block body is written on one line keeps its line, so the argument list
+    /// is judged on it and stays on one line
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5101-003")]
+    [Requirement("FMT-PIPE-035")]
+    public async Task FixKeepsTheListOnOneLineWhenEveryArgumentIsWrittenOnOneLine(string endOfLine)
+    {
+        const string testData = """
+                                using System;
+
+                                class C
+                                {
+                                    void N()
+                                    {
+                                        Q(
+                                            {|RH5101:x => { return x; }|}, 1);
+                                    }
+
+                                    void Q(Func<int, int> f, int i)
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     void N()
+                                     {
+                                         Q(x => { return x; }, 1);
+                                     }
+
+                                     void Q(Func<int, int> f, int i)
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the RH5101-003 example of a nested argument list that is reported as well: the line breaks formatting would
+    /// join inside the argument are joined, so one application of the fix to the outer list corrects both lists, and fixing
+    /// every diagnostic gives the same result
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5101-003")]
+    [Requirement("SHARED-FIX-013")]
+    [Requirement("FMT-PIPE-035")]
+    public async Task FixOfTheOuterListJoinsANestedReportedListInsideItsArgument(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void N()
+                                    {
+                                        M(
+                                            {|RH5101:P(
+                                                {|RH5101:1|}, 2)|}, 3);
+                                    }
+
+                                    int P(int a, int b)
+                                    {
+                                        return a;
+                                    }
+
+                                    void M(int x, int y)
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedByOuterData = """
+                                        class C
+                                        {
+                                            void N()
+                                            {
+                                                M(P(1, 2), 3);
+                                            }
+
+                                            int P(int a, int b)
+                                            {
+                                                return a;
+                                            }
+
+                                            void M(int x, int y)
+                                            {
+                                            }
+                                        }
+                                        """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void N()
+                                     {
+                                         M(P(1, 2), 3);
+                                     }
+
+                                     int P(int a, int b)
+                                     {
+                                         return a;
+                                     }
+
+                                     void M(int x, int y)
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        var fixedByOuter = await TryApplyCodeFixAtAsync(RemoveMarkup(ConvertEndOfLine(testData, endOfLine)),
+                                                        RH5101FirstArgumentShouldBeOnSameLineAnalyzer.DiagnosticId,
+                                                        root => root.DescendantNodes().OfType<ArgumentListSyntax>().First().Arguments[0].GetLocation());
+
+        Assert.AreEqual(RemoveMarkup(ConvertEndOfLine(fixedByOuterData, endOfLine)), fixedByOuter);
+
+        await Verify(ConvertEndOfLine(fixedByOuterData, endOfLine));
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the first FMT-PIPE-035 example through the RH5101 fix: the first argument keeps its spacing, the second moves
+    /// as one piece with its continuation line, and the line break inside the third is joined
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("FMT-PIPE-035")]
+    [Requirement("RH5101-003")]
+    public async Task FixKeepsTheCodeOfEveryArgumentAndJoinsOnlyTheLineBreakFormattingWouldJoin(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void N(int a, int b, int c, int x)
+                                    {
+                                        M(
+                                            {|RH5101:1+2|},
+                                            a+b
+                                                + c,
+                                            x
+                                            += 1);
+                                    }
+
+                                    void M(int p, int q, int r)
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void N(int a, int b, int c, int x)
+                                     {
+                                         M(1+2,
+                                           a+b
+                                               + c,
+                                           x += 1);
+                                     }
+
+                                     void M(int p, int q, int r)
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the lines of a raw string literal move with the argument that holds it, here to the right, closing
+    /// quotes included
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("FMT-PIPE-035")]
+    public async Task FixMovesTheLinesOfARawStringArgumentToTheRightWithItsFirstLine(string endOfLine)
+    {
+        const string testData = """"
+                                class C
+                                {
+                                    void N()
+                                    {
+                                        LongMethodName(
+                                            {|RH5101:"""
+                                            a
+                                              b
+                                            """|},
+                                            2);
+                                    }
+
+                                    void LongMethodName(string s, int i)
+                                    {
+                                    }
+                                }
+                                """";
+        const string fixedData = """"
+                                 class C
+                                 {
+                                     void N()
+                                     {
+                                         LongMethodName("""
+                                                        a
+                                                          b
+                                                        """,
+                                                        2);
+                                     }
+
+                                     void LongMethodName(string s, int i)
+                                     {
+                                     }
+                                 }
+                                 """";
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the lines of a raw string literal move to the left with the argument that holds it, and that a content
+    /// line holding only whitespace loses as much of it as the shift removes
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("FMT-PIPE-035")]
+    public async Task FixMovesTheLinesOfARawStringArgumentToTheLeftAndShortensAWhitespaceOnlyLine(string endOfLine)
+    {
+        const string testData = """"
+                                class C
+                                {
+                                    void N()
+                                    {
+                                        M(
+                                            {|RH5101:"""
+                                            a
+                                ········
+                                            b
+                                            """|},
+                                            2);
+                                    }
+
+                                    void M(string s, int i)
+                                    {
+                                    }
+                                }
+                                """";
+        const string fixedData = """"
+                                 class C
+                                 {
+                                     void N()
+                                     {
+                                         M("""
+                                           a
+                                 ······
+                                           b
+                                           """,
+                                           2);
+                                     }
+
+                                     void M(string s, int i)
+                                     {
+                                     }
+                                 }
+                                 """";
+
+        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(testData), ExpandWhitespaceMarkers(fixedData), endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a line holding only whitespace inside an argument that moves, outside any literal, is written empty while
+    /// the argument keeps its other lines and its code
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("FMT-PIPE-035")]
+    public async Task FixWritesAWhitespaceLineInsideAMovedArgumentEmpty(string endOfLine)
+    {
+        const string testData = """
+                                using System;
+
+                                class C
+                                {
+                                    void N()
+                                    {
+                                        Q(
+                                            {|RH5101:x =>
+                                            {
+                                                int  y = x;
+                                ········
+                                                return y;
+                                            }|},
+                                            3);
+                                    }
+
+                                    void Q(Func<int, int> f, int i)
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     void N()
+                                     {
+                                         Q(x =>
+                                           {
+                                               int  y = x;
+
+                                               return y;
+                                           },
+                                           3);
+                                     }
+
+                                     void Q(Func<int, int> f, int i)
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(testData), fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix is withheld when an argument that spans lines has a tab in the whitespace in front of its first
+    /// line, and that the diagnostic is still reported
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("SHARED-FIX-013")]
+    public async Task FixIsWithheldForATabInFrontOfTheFirstLineOfAnArgumentThatSpansLines(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void N(int a, int b, int c)
+                                    {
+                                        M(
+                                →   {|RH5101:a+b
+                                                + c|},
+                                            3);
+                                    }
+
+                                    void M(int x, int y)
+                                    {
+                                    }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(ExpandWhitespaceMarkers(testData), endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the other side of the tab withholding: a tab between two tokens of an argument that spans lines is the
+    /// argument's code, so the fix is offered and keeps it
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("SHARED-FIX-013")]
+    public async Task FixKeepsATabBetweenTwoTokensOfAnArgumentThatSpansLines(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void N(int a, int b, int c)
+                                    {
+                                        M(
+                                            {|RH5101:a+→b
+                                                + c|},
+                                            3);
+                                    }
+
+                                    void M(int x, int y)
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void N(int a, int b, int c)
+                                     {
+                                         M(a+→b
+                                               + c,
+                                           3);
+                                     }
+
+                                     void M(int x, int y)
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(testData), ExpandWhitespaceMarkers(fixedData), endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that arguments holding the same tokens with different spacing each keep their own spacing, so an argument is
+    /// never mapped back by its text
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("SHARED-FIX-013")]
+    public async Task FixKeepsTheCodeOfArgumentsWithTheSameTokensButDifferentSpacing(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void N()
+                                    {
+                                        M(
+                                            {|RH5101:1+2|}, 1 + 2, 1+2);
+                                    }
+
+                                    void M(int x, int y, int z)
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void N()
+                                     {
+                                         M(1+2, 1 + 2, 1+2);
+                                     }
+
+                                     void M(int x, int y, int z)
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix completes for a list of two thousand arguments and for an argument that nests two hundred
+    /// invocations, and keeps the code of every argument
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task FixCompletesForALongListAndADeeplyNestedArgument()
+    {
+        var arguments = string.Join(", ", Enumerable.Repeat("1+2", 2000));
+        var firstArgument = "{|RH5101:1+2|}";
+        var otherArguments = string.Join(", ", Enumerable.Repeat("1+2", 1999));
+        var nested = $"{string.Concat(Enumerable.Repeat("P(", 200))}1+2{new string(')', 200)}";
+        var testData = $$"""
+                         class C
+                         {
+                             void N()
+                             {
+                                 M(
+                                     {{firstArgument}}, {{otherArguments}});
+                                 Q(
+                                     {|RH5101:{{nested}}|}, 2);
+                             }
+
+                             void M(params int[] values)
+                             {
+                             }
+
+                             void Q(int a, int b)
+                             {
+                             }
+
+                             int P(int a)
+                             {
+                                 return a;
+                             }
+                         }
+                         """;
+        var fixedData = $$"""
+                          class C
+                          {
+                              void N()
+                              {
+                                  M({{arguments}});
+                                  Q({{nested}}, 2);
+                              }
+
+                              void M(params int[] values)
+                              {
+                              }
+
+                              void Q(int a, int b)
+                              {
+                              }
+
+                              int P(int a)
+                              {
+                                  return a;
+                              }
+                          }
+                          """;
+
+        await VerifyEachCodeFixWithEndOfLine(testData, fixedData, "\n");
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase
@@ -1230,9 +1974,9 @@ public class RH5101FirstArgumentShouldBeOnSameLineAnalyzerTests : BatchCodeFixTe
                                  }
                                  """;
 
-        // The outer diagnostic's fix reformats the whole outer argument list, whose span fully contains the inner
-        // argument list rewritten by the inner diagnostic's fix, so the batch fixer discards the overlapping inner
-        // change while the outer rewrite already carries the correctly formatted nested call
+        // The inner argument list stands inside the first argument of the outer list, so the two fixes change
+        // overlapping code; one Fix All application still has to correct both diagnostics, as applying the fixes one
+        // after the other does
         return new FixAllScenario(testCode,
                                   fixedCode,
                                   Diagnostics(RH5101FirstArgumentShouldBeOnSameLineAnalyzer.DiagnosticId, MessageFormat, 2));

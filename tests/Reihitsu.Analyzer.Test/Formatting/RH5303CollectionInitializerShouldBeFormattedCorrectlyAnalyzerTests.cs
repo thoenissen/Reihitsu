@@ -1,6 +1,8 @@
-﻿using System.Threading.Tasks;
+﻿using System.Linq;
+using System.Threading.Tasks;
 
 using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using Reihitsu.Analyzer.CodeFixes.Rules.Layout;
@@ -2593,7 +2595,7 @@ public class RH5303CollectionInitializerShouldBeFormattedCorrectlyAnalyzerTests 
 
     /// <summary>
     /// Verifies the spec example: the fix lays out the object creation from the column of new, which keeps its line and
-    /// column, while the misspaced declaration in front of it stays as written
+    /// column, while the misspaced declaration in front of it and the code of the element stay as written
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -2602,6 +2604,7 @@ public class RH5303CollectionInitializerShouldBeFormattedCorrectlyAnalyzerTests 
     [DataRow("\r\n")]
     [Requirement("RH5303-005")]
     [Requirement("SHARED-FIX-006")]
+    [Requirement("SHARED-FIX-013")]
     public async Task VerifyFixLeavesTheCodeInFrontOfTheObjectCreationAsWritten(string endOfLine)
     {
         const string testData = """
@@ -2625,7 +2628,7 @@ public class RH5303CollectionInitializerShouldBeFormattedCorrectlyAnalyzerTests 
                                      {
                                          var  x=new List<int>
                                                 {
-                                                    1 + 2,
+                                                    1+2,
                                                     3
                                                 };
                                      }
@@ -3093,15 +3096,14 @@ public class RH5303CollectionInitializerShouldBeFormattedCorrectlyAnalyzerTests 
     }
 
     /// <summary>
-    /// Verifies the code-fix result of the change that joins every assigned initializer: the fix lays out the collection
-    /// initializer, and the initializer that sets members inside its element keeps its opening brace on the line of its equals
-    /// sign, with its member one level deeper than the brace and its closing brace under it
+    /// Verifies that the fix lays out the collection initializer and keeps an element written on one line, an object creation
+    /// whose initializer sets a member through another initializer, as written
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5303-005")]
-    [Requirement("FMT-BREAK-016")]
-    public async Task VerifyFixKeepsTheBraceOfAMemberSettingInitializerInsideAnElementOnItsEqualsLine()
+    [Requirement("SHARED-FIX-013")]
+    public async Task VerifyFixKeepsAnElementWithAMemberSettingInitializerWrittenOnOneLine()
     {
         const string testData = """
                                 using System.Collections.Generic;
@@ -3141,12 +3143,7 @@ public class RH5303CollectionInitializerShouldBeFormattedCorrectlyAnalyzerTests 
                                       {
                                           var b = new List<D>
                                                   {
-                                                      new D
-                                                      {
-                                                          Inner = {
-                                                                      X = 1
-                                                                  }
-                                                      }
+                                                      new D { Inner = { X = 1 } }
                                                   };
                                       }
                                   }
@@ -3155,6 +3152,232 @@ public class RH5303CollectionInitializerShouldBeFormattedCorrectlyAnalyzerTests 
         await Verify(testData,
                      resultData,
                      Diagnostics(RH5303CollectionInitializerShouldBeFormattedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
+    /// Verifies the RH5303-005 example: the head of the object creation keeps its code, a line break formatting would join
+    /// inside an element is joined, and the other element keeps its spacing
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5303-005")]
+    [Requirement("FMT-PIPE-035")]
+    public async Task FixKeepsTheHeadOfTheObjectCreationAndJoinsALineBreakInsideAnElement(string endOfLine)
+    {
+        const string testData = """
+                                using System.Collections.Generic;
+
+                                class C
+                                {
+                                    void M(string s)
+                                    {
+                                        var x = {|RH5303:new  List<int>( 1 ) { s
+                                            .Length, 1+2 }|};
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 using System.Collections.Generic;
+
+                                 class C
+                                 {
+                                     void M(string s)
+                                     {
+                                         var x = new  List<int>( 1 )
+                                                 {
+                                                     s.Length,
+                                                     1+2
+                                                 };
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the RH5303-005 example: an element whose later line would start left of the line the object creation starts on
+    /// is laid out as the formatter lays it out
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5303-005")]
+    [Requirement("FMT-PIPE-035")]
+    public async Task FixLaysOutAnElementWhoseLaterLinesWouldStartLeftOfTheObjectCreationsLine(string endOfLine)
+    {
+        const string testData = """
+                                using System.Collections.Generic;
+
+                                class C
+                                {
+                                    void M()
+                                    {
+                                        var x = {|RH5303:new List<int> { N(1,
+                                            2), 3 }|};
+                                    }
+
+                                    int N(int a, int b)
+                                    {
+                                        return a;
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 using System.Collections.Generic;
+
+                                 class C
+                                 {
+                                     void M()
+                                     {
+                                         var x = new List<int>
+                                                 {
+                                                     N(1,
+                                                       2),
+                                                     3
+                                                 };
+                                     }
+
+                                     int N(int a, int b)
+                                     {
+                                         return a;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that an element that spans lines moves as one piece with its first token, so its second line keeps its column
+    /// relative to the first, where formatting the document would align it under the first argument
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5303-005")]
+    [Requirement("FMT-PIPE-035")]
+    public async Task FixMovesAnElementThatSpansLinesAsOnePiece(string endOfLine)
+    {
+        const string testData = """
+                                using System.Collections.Generic;
+
+                                class C
+                                {
+                                    void M()
+                                    {
+                                        var x = {|RH5303:new List<int> { 1,
+                                            N(1,
+                                                2) }|};
+                                    }
+
+                                    int N(int a, int b)
+                                    {
+                                        return a;
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 using System.Collections.Generic;
+
+                                 class C
+                                 {
+                                     void M()
+                                     {
+                                         var x = new List<int>
+                                                 {
+                                                     1,
+                                                     N(1,
+                                                         2)
+                                                 };
+                                     }
+
+                                     int N(int a, int b)
+                                     {
+                                         return a;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that one application of the fix to the outer object creation keeps the code of an object creation in an
+    /// element, which stays reported until its own fix runs, and that fixing every diagnostic lays out both
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("SHARED-FIX-013")]
+    [Requirement("RH5303-005")]
+    public async Task FixOfTheOuterObjectCreationKeepsANestedReportedObjectCreationInAnElement(string endOfLine)
+    {
+        const string testData = """
+                                using System.Collections.Generic;
+
+                                class C
+                                {
+                                    void M()
+                                    {
+                                        var x = {|RH5303:new List<List<int>> { {|RH5303:new List<int> { 1,
+                                                                                      2 }|}, new List<int>() }|};
+                                    }
+                                }
+                                """;
+        const string fixedByOuterData = """
+                                        using System.Collections.Generic;
+
+                                        class C
+                                        {
+                                            void M()
+                                            {
+                                                var x = new List<List<int>>
+                                                        {
+                                                            {|RH5303:new List<int> { 1,
+                                                                            2 }|},
+                                                            new List<int>()
+                                                        };
+                                            }
+                                        }
+                                        """;
+        const string fixedData = """
+                                 using System.Collections.Generic;
+
+                                 class C
+                                 {
+                                     void M()
+                                     {
+                                         var x = new List<List<int>>
+                                                 {
+                                                     new List<int>
+                                                     {
+                                                         1,
+                                                         2
+                                                     },
+                                                     new List<int>()
+                                                 };
+                                     }
+                                 }
+                                 """;
+
+        var fixedByOuter = await TryApplyCodeFixAtAsync(RemoveMarkup(ConvertEndOfLine(testData, endOfLine)),
+                                                        RH5303CollectionInitializerShouldBeFormattedCorrectlyAnalyzer.DiagnosticId,
+                                                        root => root.DescendantNodes().OfType<ObjectCreationExpressionSyntax>().First().GetLocation());
+
+        Assert.AreEqual(RemoveMarkup(ConvertEndOfLine(fixedByOuterData, endOfLine)), fixedByOuter);
+
+        await Verify(ConvertEndOfLine(fixedByOuterData, endOfLine));
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
     #endregion // Tests

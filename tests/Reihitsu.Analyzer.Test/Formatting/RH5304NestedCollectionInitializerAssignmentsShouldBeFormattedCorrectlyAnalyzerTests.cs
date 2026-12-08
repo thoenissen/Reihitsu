@@ -2338,15 +2338,14 @@ public class RH5304NestedCollectionInitializerAssignmentsShouldBeFormattedCorrec
     }
 
     /// <summary>
-    /// Verifies the code-fix result of the change that joins every assigned initializer: the fix lays out the reported
-    /// assignment, and the initializer that sets members inside its element keeps its opening brace on the line of its equals
-    /// sign, with its member one level deeper than the brace and its closing brace under it
+    /// Verifies that the fix lays out the reported assignment and keeps an element written on one line, an object creation
+    /// whose initializer sets a member through another initializer, as written
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5304-004")]
-    [Requirement("FMT-BREAK-016")]
-    public async Task VerifyFixKeepsTheBraceOfAMemberSettingInitializerInsideAnElementOnItsEqualsLine()
+    [Requirement("SHARED-FIX-013")]
+    public async Task VerifyFixKeepsAnElementWithAMemberSettingInitializerWrittenOnOneLine()
     {
         const string testData = """
                                 using System.Collections.Generic;
@@ -2393,12 +2392,7 @@ public class RH5304NestedCollectionInitializerAssignmentsShouldBeFormattedCorrec
                                          var b = new D
                                                  {
                                                      All = {
-                                                               new D
-                                                               {
-                                                                   Inner = {
-                                                                               X = 1
-                                                                           }
-                                                               }
+                                                               new D { Inner = { X = 1 } }
                                                            }
                                                  };
                                      }
@@ -2408,6 +2402,193 @@ public class RH5304NestedCollectionInitializerAssignmentsShouldBeFormattedCorrec
         await Verify(testData,
                      fixedData,
                      Diagnostics(RH5304NestedCollectionInitializerAssignmentsShouldBeFormattedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
+    /// Verifies the RH5304-004 example: the fix puts the opening brace on the line of the equals sign and keeps the spacing
+    /// inside an element
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5304-004")]
+    [Requirement("SHARED-FIX-013")]
+    public async Task FixKeepsTheCodeOfAnElement(string endOfLine)
+    {
+        const string testData = """
+                                using System.Collections.Generic;
+
+                                class C
+                                {
+                                    List<int> L { get; } = new List<int>();
+
+                                    void M()
+                                    {
+                                        var a = new C
+                                                {
+                                                    {|RH5304:L =
+                                                    {
+                                                        1+2,
+                                                        2
+                                                    }|}
+                                                };
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 using System.Collections.Generic;
+
+                                 class C
+                                 {
+                                     List<int> L { get; } = new List<int>();
+
+                                     void M()
+                                     {
+                                         var a = new C
+                                                 {
+                                                     L = {
+                                                             1+2,
+                                                             2
+                                                         }
+                                                 };
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the RH5304-004 example: the target of the assignment keeps its code, and the brace behind it, the elements, and
+    /// the closing brace follow the target as kept
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5304-004")]
+    [Requirement("FMT-PIPE-035")]
+    public async Task FixLaysOutTheBraceAndTheElementsBehindATargetThatKeepsItsCode(string endOfLine)
+    {
+        const string testData = """
+                                using System.Collections.Generic;
+
+                                class X
+                                {
+                                    public List<int> this[int i]
+                                    {
+                                        get
+                                        {
+                                            return null;
+                                        }
+                                    }
+                                }
+
+                                class C
+                                {
+                                    void M()
+                                    {
+                                        var x = new X
+                                                {
+                                                    {|RH5304:[1+2] =
+                                                    {
+                                                        1,
+                                                        2
+                                                    }|}
+                                                };
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 using System.Collections.Generic;
+
+                                 class X
+                                 {
+                                     public List<int> this[int i]
+                                     {
+                                         get
+                                         {
+                                             return null;
+                                         }
+                                     }
+                                 }
+
+                                 class C
+                                 {
+                                     void M()
+                                     {
+                                         var x = new X
+                                                 {
+                                                     [1+2] = {
+                                                                 1,
+                                                                 2
+                                                             }
+                                                 };
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a line break formatting would join inside an element is joined, and that the rest of the element and the
+    /// other element keep their code
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5304-004")]
+    [Requirement("FMT-PIPE-035")]
+    public async Task FixJoinsALineBreakInsideAnElementAndKeepsTheRestOfItsCode(string endOfLine)
+    {
+        const string testData = """
+                                using System.Collections.Generic;
+
+                                class C
+                                {
+                                    List<int> L { get; } = new List<int>();
+
+                                    void M(string s)
+                                    {
+                                        var a = new C
+                                                {
+                                                    {|RH5304:L =
+                                                    {
+                                                        s
+                                                            .Length,
+                                                        1+2
+                                                    }|}
+                                                };
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 using System.Collections.Generic;
+
+                                 class C
+                                 {
+                                     List<int> L { get; } = new List<int>();
+
+                                     void M(string s)
+                                     {
+                                         var a = new C
+                                                 {
+                                                     L = {
+                                                             s.Length,
+                                                             1+2
+                                                         }
+                                                 };
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
     #endregion // Tests

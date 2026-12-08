@@ -1046,7 +1046,7 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyAnalyzerTests
 
     /// <summary>
     /// Verifies the spec example: the fix lays out the conditional from the column its condition keeps, while the
-    /// misspaced declaration in front of it stays as written
+    /// misspaced declaration in front of it and the code of the branch stay as written
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -1055,6 +1055,7 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyAnalyzerTests
     [DataRow("\r\n")]
     [Requirement("RH5308-004")]
     [Requirement("SHARED-FIX-006")]
+    [Requirement("SHARED-FIX-013")]
     public async Task VerifyFixLeavesTheCodeInFrontOfTheConditionalAsWritten(string endOfLine)
     {
         const string testData = """
@@ -1075,7 +1076,7 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyAnalyzerTests
                                      int M(bool a, int b)
                                      {
                                          var  r=a
-                                                    ? b + 1
+                                                    ? b+1
                                                     : 2;
 
                                          return r;
@@ -1293,18 +1294,17 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyAnalyzerTests
     }
 
     /// <summary>
-    /// Verifies the specification example: the fix formats the conditional as a root of its own that starts behind
-    /// <c>var s = </c>, and the continuation of the parenthesized expression, whose construct starts on the root's first line, is
-    /// indented four columns right of where the document begins that line, as whole-document formatting indents it
+    /// Verifies that the fix keeps the code of a condition that spans lines: the condition's first token keeps its column, so
+    /// its continuation line keeps its column too, and only the operators are laid out from the condition
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("FMT-INDENT-034")]
-    [Requirement("FMT-PIPE-024")]
+    [Requirement("RH5308-004")]
+    [Requirement("FMT-PIPE-035")]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    public async Task VerifyFixIndentsAContinuationOnTheRootsFirstLineFromTheDocumentsLineStart(string endOfLine)
+    public async Task VerifyFixKeepsTheContinuationLineOfAConditionThatSpansLines(string endOfLine)
     {
         const string testData = """
                                 class C
@@ -1326,7 +1326,7 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyAnalyzerTests
                                       int M(int x)
                                       {
                                           var s = ( // c
-                                              x + 3) > 0
+                                          x + 3) > 0
                                                       ? 1
                                                       : 2;
 
@@ -1341,8 +1341,8 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyAnalyzerTests
     }
 
     /// <summary>
-    /// Verifies that the fix of a conditional whose operators end their lines also spreads the conditional in parentheses that is
-    /// its true branch, with that conditional's operators one level deeper than its own condition
+    /// Verifies that the fix of a conditional whose operators end their lines keeps the conditional in parentheses that is its
+    /// true branch as written, because a branch in parentheses is a part of the construct
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -1350,8 +1350,8 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyAnalyzerTests
     [DataRow("\n")]
     [DataRow("\r\n")]
     [Requirement("RH5308-004")]
-    [Requirement("FMT-BREAK-018")]
-    public async Task VerifyFixSpreadsAParenthesizedConditionalInTheBranchOfAReportedConditional(string endOfLine)
+    [Requirement("SHARED-FIX-013")]
+    public async Task VerifyFixKeepsAParenthesizedConditionalInTheBranchOfAReportedConditional(string endOfLine)
     {
         const string testCode = """
                                 class C
@@ -1372,9 +1372,7 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyAnalyzerTests
                                      int M(bool a, bool b)
                                      {
                                          var q = a
-                                                     ? (b
-                                                            ? 1
-                                                            : 2)
+                                                     ? (b ? 1 : 2)
                                                      : 3;
 
                                          return q;
@@ -1441,6 +1439,175 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyAnalyzerTests
                                  """;
 
         await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the RH5308-004 example: a conditional in parentheses is a branch that keeps its own code, and so does the other
+    /// branch
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5308-004")]
+    [Requirement("SHARED-FIX-013")]
+    public async Task FixKeepsAConditionalInParenthesesAndTheCodeOfABranch(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int M(bool a, bool b, int c)
+                                    {
+                                        var x = a {|RH5308:?|}
+                                                c+1 :
+                                                (b ? 2 : 3);
+
+                                        return x;
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     int M(bool a, bool b, int c)
+                                     {
+                                         var x = a
+                                                     ? c+1
+                                                     : (b ? 2 : 3);
+
+                                         return x;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the RH5308-004 example: a conditional that is a branch without parentheses is laid out with the outer one, and
+    /// its condition keeps its code
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5308-004")]
+    [Requirement("SHARED-FIX-013")]
+    public async Task FixKeepsTheConditionOfANestedConditional(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int M(bool a, int b, int c)
+                                    {
+                                        var r = a {|RH5308:?|} 1
+                                            : b==c ? 2 : 3;
+
+                                        return r;
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     int M(bool a, int b, int c)
+                                     {
+                                         var r = a
+                                                     ? 1
+                                                     : b==c
+                                                         ? 2
+                                                         : 3;
+
+                                         return r;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the RH5308-004 example: a line break formatting would join inside a branch is joined, the conditional is then
+    /// judged on one line and laid out on it, and the other branch keeps its code
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5308-004")]
+    [Requirement("FMT-PIPE-035")]
+    public async Task FixLaysOutTheConditionalOnOneLineWhenAJoinRemovesItsOnlyLineBreak(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int M(bool a, string s)
+                                    {
+                                        var r = a {|RH5308:?|} s
+                                            .Length : 1+2;
+
+                                        return r;
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     int M(bool a, string s)
+                                     {
+                                         var r = a ? s.Length : 1+2;
+
+                                         return r;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the blank lines between an operator and the branch behind it are laid out as the formatter lays them out:
+    /// they are no gap between two parts
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("FMT-PIPE-035")]
+    public async Task FixRemovesABlankLineBetweenAnOperatorAndItsBranch(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int M(bool a)
+                                    {
+                                        var r = a {|RH5308:?|} 1 :
+
+                                            2;
+
+                                        return r;
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     int M(bool a)
+                                     {
+                                         var r = a
+                                                     ? 1
+                                                     : 2;
+
+                                         return r;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
     #endregion // Tests

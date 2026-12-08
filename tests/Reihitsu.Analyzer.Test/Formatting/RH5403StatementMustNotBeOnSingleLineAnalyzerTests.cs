@@ -1,6 +1,8 @@
-﻿using System.Threading.Tasks;
+﻿using System.Linq;
+using System.Threading.Tasks;
 
 using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using Reihitsu.Analyzer.CodeFixes.Rules.Layout;
@@ -368,14 +370,14 @@ public class RH5403StatementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTes
     }
 
     /// <summary>
-    /// Verifies that the fix of a one-line loop body that holds a switch statement lays out every switch section and its
-    /// first statement on lines of their own, under LF and CRLF
+    /// Verifies that the fix of a one-line loop body that holds a switch statement keeps the switch statement as written, on
+    /// one line, because it is a statement of the block, under LF and CRLF
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("FMT-BREAK-033")]
-    [Requirement("FMT-BREAK-035")]
-    public async Task VerifyFixOfABodyHoldingASwitchPutsEverySectionOnItsOwnLine()
+    [Requirement("RH5403-003")]
+    [Requirement("SHARED-FIX-013")]
+    public async Task VerifyFixOfABodyHoldingASwitchKeepsTheSwitchStatementAsWritten()
     {
         const string testCode = """
                                 class C
@@ -393,13 +395,7 @@ public class RH5403StatementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTes
                                      {
                                          foreach (var x in xs)
                                          {
-                                             switch (x)
-                                             {
-                                                 case 1:
-                                                     continue;
-                                                 case 2:
-                                                     return;
-                                             }
+                                             switch (x) { case 1: continue; case 2: return; }
                                          }
                                      }
                                  }
@@ -1018,17 +1014,17 @@ public class RH5403StatementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTes
     }
 
     /// <summary>
-    /// Verifies the change example: the fix formats a query in the block it lays out as the formatter does, so a <c>select</c>
-    /// written directly in front of an opening parenthesis gets one space behind it, under LF and CRLF
+    /// Verifies that the fix keeps the code of a statement that holds a query, so a <c>select</c> written directly in front
+    /// of an opening parenthesis stays as written, under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5403-003")]
-    [Requirement("FMT-SPACE-030")]
+    [Requirement("SHARED-FIX-013")]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    public async Task VerifyFixWritesTheSpaceBehindAQueryKeywordInFrontOfPunctuation(string endOfLine)
+    public async Task VerifyFixKeepsASelectWrittenDirectlyInFrontOfPunctuation(string endOfLine)
     {
         const string testCode = """
                                 using System.Linq;
@@ -1050,7 +1046,7 @@ public class RH5403StatementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTes
                                      {
                                          if (b)
                                          {
-                                             var a = from x in xs select (x, x);
+                                             var a = from x in xs select(x, x);
                                          }
                                      }
                                  }
@@ -1060,18 +1056,17 @@ public class RH5403StatementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTes
     }
 
     /// <summary>
-    /// Verifies the change example: the fix formats a query in the block it lays out as the formatter does, so a <c>select</c>
-    /// clause written directly behind the <c>)</c> of the <c>where</c> clause in front gets one space in front of it, under LF and
-    /// CRLF
+    /// Verifies that the fix keeps the code of a statement that holds a query, so a <c>select</c> clause written directly
+    /// behind the <c>)</c> of the <c>where</c> clause in front stays as written, under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5403-003")]
-    [Requirement("FMT-SPACE-030")]
+    [Requirement("SHARED-FIX-013")]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    public async Task VerifyFixWritesTheSpaceInFrontOfAQueryClauseBehindPunctuation(string endOfLine)
+    public async Task VerifyFixKeepsAQueryClauseWrittenDirectlyBehindPunctuation(string endOfLine)
     {
         const string testCode = """
                                 using System.Linq;
@@ -1093,13 +1088,411 @@ public class RH5403StatementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTes
                                      {
                                          if (b)
                                          {
-                                             var a = from x in xs where (x > 0) select x;
+                                             var a = from x in xs where (x > 0)select x;
                                          }
                                      }
                                  }
                                  """;
 
         await Verify(ConvertEndOfLine(testCode, endOfLine), ConvertEndOfLine(fixedCode, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the SHARED-FIX-013 example for RH5403: the statements of the block keep their own code, and no blank line is
+    /// inserted between them
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("SHARED-FIX-013")]
+    [Requirement("RH5403-003")]
+    public async Task FixKeepsTheCodeOfTheStatementsOfTheBlock(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M(int a)
+                                    {
+                                        if (a > 0) {|RH5403:{|} int  y = a; a++; }
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void M(int a)
+                                     {
+                                         if (a > 0)
+                                         {
+                                             int  y = a;
+                                             a++;
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the SHARED-FIX-013 example of a nested construct for RH5403: one application of the fix to the outer block keeps
+    /// the nested statement, whose block stays reported, and fixing every diagnostic lays out both
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("SHARED-FIX-013")]
+    [Requirement("RH5403-003")]
+    public async Task FixOfTheOuterBlockKeepsANestedReportedBlock(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M(int a)
+                                    {
+                                        if (a > 0) {|RH5403:{|} if (a > 1) {|RH5403:{|} a++; } }
+                                    }
+                                }
+                                """;
+        const string fixedByOuterData = """
+                                        class C
+                                        {
+                                            void M(int a)
+                                            {
+                                                if (a > 0)
+                                                {
+                                                    if (a > 1) {|RH5403:{|} a++; }
+                                                }
+                                            }
+                                        }
+                                        """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void M(int a)
+                                     {
+                                         if (a > 0)
+                                         {
+                                             if (a > 1)
+                                             {
+                                                 a++;
+                                             }
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        var fixedByOuter = await TryApplyCodeFixAtAsync(RemoveMarkup(ConvertEndOfLine(testData, endOfLine)),
+                                                        RH5403StatementMustNotBeOnSingleLineAnalyzer.DiagnosticId,
+                                                        root => root.DescendantNodes().OfType<BlockSyntax>().First(block => block.Parent is IfStatementSyntax).OpenBraceToken.GetLocation());
+
+        Assert.AreEqual(RemoveMarkup(ConvertEndOfLine(fixedByOuterData, endOfLine)), fixedByOuter);
+
+        await Verify(ConvertEndOfLine(fixedByOuterData, endOfLine));
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the RH5403-003 example: a statement that spans lines in the block of the <c>else</c> moves as one piece with its
+    /// first token
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5403-003")]
+    [Requirement("FMT-PIPE-035")]
+    public async Task FixMovesAStatementThatSpansLinesInTheBlockOfTheElseAsOnePiece(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M(int a)
+                                    {
+                                        if (a > 0) {|RH5403:{|} a++; } else {
+                                                N(1,
+                                                    2);
+                                        }
+                                    }
+
+                                    void N(int x, int y)
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void M(int a)
+                                     {
+                                         if (a > 0)
+                                         {
+                                             a++;
+                                         }
+                                         else
+                                         {
+                                             N(1,
+                                                 2);
+                                         }
+                                     }
+
+                                     void N(int x, int y)
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a line break formatting would join inside a statement of the block of the <c>else</c> is joined, and that
+    /// the rest of the statement keeps its code
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5403-003")]
+    [Requirement("FMT-PIPE-035")]
+    public async Task FixJoinsALineBreakInsideAStatementAndKeepsTheRestOfItsCode(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M(int a, string s)
+                                    {
+                                        if (a > 0) {|RH5403:{|} a++; } else {
+                                            a = s
+                                                .Length+1;
+                                        }
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void M(int a, string s)
+                                     {
+                                         if (a > 0)
+                                         {
+                                             a++;
+                                         }
+                                         else
+                                         {
+                                             a = s.Length+1;
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the blank lines between two statements of a block of the statement stay as written, where formatting the
+    /// document would collapse them to one
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5403-003")]
+    [Requirement("FMT-PIPE-035")]
+    public async Task FixKeepsTheBlankLinesBetweenTwoStatements(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M(int a)
+                                    {
+                                        if (a > 0) {|RH5403:{|} a++; } else {
+                                            a++;
+
+
+                                            a--;
+                                        }
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void M(int a)
+                                     {
+                                         if (a > 0)
+                                         {
+                                             a++;
+                                         }
+                                         else
+                                         {
+                                             a++;
+
+
+                                             a--;
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a line that starts inside a comment that spans lines keeps its column while the statement that holds the
+    /// comment moves
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("FMT-PIPE-035")]
+    public async Task FixKeepsTheColumnOfALineInsideACommentThatSpansLinesInAMovedStatement(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M(int a)
+                                    {
+                                        if (a > 0) {|RH5403:{|} a++; } else {
+                                                N(1, /* x
+                                   y */ 2);
+                                        }
+                                    }
+
+                                    void N(int x, int y)
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void M(int a)
+                                     {
+                                         if (a > 0)
+                                         {
+                                             a++;
+                                         }
+                                         else
+                                         {
+                                             N(1, /* x
+                                    y */ 2);
+                                         }
+                                     }
+
+                                     void N(int x, int y)
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a comment on a line of its own between two statements keeps its place and gets no blank line above it, and
+    /// that an end-of-line comment behind a statement stays behind it
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("FMT-PIPE-035")]
+    public async Task FixInsertsNoBlankLineAboveACommentBetweenTwoStatements(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M(int a)
+                                    {
+                                        if (a > 0) {|RH5403:{|} a++; } else {
+                                            a++; // c
+                                            /* d */
+                                            a--;
+                                        }
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void M(int a)
+                                     {
+                                         if (a > 0)
+                                         {
+                                             a++;
+                                         }
+                                         else
+                                         {
+                                             a++; // c
+                                             /* d */
+                                             a--;
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the directive lines between two statements keep their place and that the statement between them keeps its
+    /// code
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("SHARED-FIX-013")]
+    [Requirement("RH5403-003")]
+    public async Task FixKeepsTheCodeOfAStatementBetweenTwoPragmaDirectives(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M(int a)
+                                    {
+                                        if (a > 0) {|RH5403:{|} a++; } else {
+                                            a++;
+                                #pragma warning disable CS0219
+                                            int  b = 1;
+                                #pragma warning restore CS0219
+                                        }
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void M(int a)
+                                     {
+                                         if (a > 0)
+                                         {
+                                             a++;
+                                         }
+                                         else
+                                         {
+                                             a++;
+                                 #pragma warning disable CS0219
+                                             int  b = 1;
+                                 #pragma warning restore CS0219
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
     #endregion // Tests
@@ -1135,9 +1528,9 @@ public class RH5403StatementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTes
                                  }
                                  """;
 
-        // The inner if statement is entirely nested inside the outer if's single-line body, so the outer fix's
-        // reformatted statement span fully contains the inner occurrence, exercising the batch fixer's
-        // overlap-discarding path rather than two independently applied changes
+        // The inner if statement is a statement of the outer block, so the outer fix keeps it as written and its block stays
+        // reported; one Fix All application still has to lay out both blocks, as applying the two fixes one after the
+        // other does
         return new FixAllScenario(testCode,
                                   fixedCode,
                                   Diagnostics(RH5403StatementMustNotBeOnSingleLineAnalyzer.DiagnosticId, MessageFormat, 2));
