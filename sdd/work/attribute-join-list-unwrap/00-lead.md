@@ -39,6 +39,8 @@ Ran the issue's input through `scripts/format.sh` on `main` (f487f27) in `/tmp/i
 | 19 | spec author (repair 1) | Final layout change: indexer `int this[[A⏎ ] [B] int i, int j]` (wrapped on `main`) and `V` (blank line) now one line — covered? | Covered: indexer returns to unchanged FMT-BREAK-058 (bug fix toward an unchanged requirement); `V` is decision 17 (answer 2A). Both listed in the PR's Review notes | `maintainer.md`: a fix toward an unchanged requirement puts nothing in question | Unchanged requirement / answer 2A | b429cc2 |
 | 20 | spec author (repair 1) | Single unmerged `[A⏎    ] int a` unspecified? (08, 12) | No action: FMT-BREAK-062's third bullet names a kept line break in front of `]`, and `LineBreakKeptInFrontOfTheClosingBracketKeepsOneParameterPerLine` pins it | Spec already decides it | Unchanged output | — |
 | 21 | auditor | Repair round 2 worklist | Finding 1 per answer 3A → spec author (state the join by its cause in FMT-BREAK-012/062, correct change doc *Unchanged* and *Visible output changes*, record 3A) + test implementer (pin 3A: `param:`, `typevar:`, explicit return type, with the `[A]`/`return:` neighbours); finding 2 (comment) → cleaner; then spec checker, auditor on the repair, validator | `repairs.md` | Decided by answer 3A | (repair) |
+| 22 | auditor (round 2) | Lambda's own `param:`/`typevar:` list followed by a modifier (`static`, `async`, `static int`) or another own `param:`/`typevar:` list: argument list now one line (wrapped on `main`) | Covered by answered pattern 3A (the list is joined onto the lambda's line, nothing wraps the list); listed in the PR's Review notes; spec author states the position by cause (finding 3) | 3A's reason gives exactly one output | Covered by answer 3A | (text cleanup) |
+| 23 | auditor (round 2) | Pass with text findings 3, 4 | Route to spec author; prove with `scripts/verify-text-only.sh --base 95002260 --head worktree`; no second audit | lead.md section 7 | Text only | (text cleanup) |
 
 ## Follow-up candidates
 
@@ -67,4 +69,5 @@ Ran the issue's input through `scripts/format.sh` on `main` (f487f27) in `/tmp/i
 - Asked output question 3 (lambda's own `param:` list) at once. Answer: 3A. Repair round 2 of 3 (decision 21).
 - Test implementer: 8 tests pin 3A, pass on head (16-test-implementer.md, c9bb34d/c2848b4). Spec author: 3A in FMT-BREAK-012/027/062 and change doc (15-spec-author.md, df88b6d); one change-doc before (lambda as later argument) derived, not run on `main` — auditor to confirm. Cleaner: clean, finding 2 fixed, text-only proof PASS (17-cleaner.md, b7c88d7).
 - Spec checker: consistent (18-spec-checker.md, 11294ac); later-argument before confirmed by 16's `main` run.
-- Next: auditor on repair round 2.
+- Auditor round 2: pass, text cleanup (19-auditor.md, a97ecfc). **Audited SHA: 95002260c8500c718202de0b80397377f33cec5c.**
+- Next: spec author (fresh) for findings 3, 4; text-only proof; validator; publish.
