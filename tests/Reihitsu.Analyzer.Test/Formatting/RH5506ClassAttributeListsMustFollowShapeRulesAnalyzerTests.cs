@@ -951,6 +951,41 @@ public class RH5506ClassAttributeListsMustFollowShapeRulesAnalyzerTests : BatchC
         await Verify(ConvertEndOfLine(testData, endOfLine));
     }
 
+    /// <summary>
+    /// Verifies that a list whose <c>]</c> is missing in front of the class declaration on its line is reported, and that
+    /// no split fix is offered, under LF and CRLF line endings
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ATTR-025")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task SplitFixIsWithheldForAListWhoseClosingBracketIsMissingInFrontOfTheClass(string endOfLine)
+    {
+        const string testData = """
+                                {|RH5506:[A, B |}class D
+                                {
+                                }
+                                sealed class A : System.Attribute
+                                {
+                                }
+                                sealed class B : System.Attribute
+                                {
+                                }
+                                """;
+        var source = ConvertEndOfLine(testData, endOfLine);
+
+        Assert.IsTrue(Microsoft.CodeAnalysis.CSharp.SyntaxFactory.ParseCompilationUnit(RemoveMarkup(source))
+                                                                 .DescendantNodes()
+                                                                 .OfType<AttributeListSyntax>()
+                                                                 .First()
+                                                                 .ContainsDiagnostics,
+                      "The reported list must hold a syntax error.");
+
+        await VerifyNoCodeFixIsOffered(source, test => test.CompilerDiagnostics = CompilerDiagnostics.None);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

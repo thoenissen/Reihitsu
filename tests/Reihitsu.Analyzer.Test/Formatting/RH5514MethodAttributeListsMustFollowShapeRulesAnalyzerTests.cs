@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.CodeAnalysis.Testing;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using Reihitsu.Analyzer.CodeFixes.Rules.Layout;
@@ -109,6 +110,26 @@ public class RH5514MethodAttributeListsMustFollowShapeRulesAnalyzerTests : Batch
                                                         {
                                                         }
                                                         """;
+
+    /// <summary>
+    /// Declarations of the attributes whose argument is optional that the examples with a syntax error use, appended to each
+    /// example
+    /// </summary>
+    private const string OptionalArgumentAttributeDeclarations = """
+
+                                                                 sealed class A : System.Attribute
+                                                                 {
+                                                                     public A(int x = 0)
+                                                                     {
+                                                                     }
+                                                                 }
+                                                                 sealed class B : System.Attribute
+                                                                 {
+                                                                     public B(int x = 0)
+                                                                     {
+                                                                     }
+                                                                 }
+                                                                 """;
 
     #endregion // Constants
 
@@ -2421,6 +2442,127 @@ public class RH5514MethodAttributeListsMustFollowShapeRulesAnalyzerTests : Batch
         await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, endOfLine), DocumentationMode.Parse, "DEBUG");
     }
 
+    /// <summary>
+    /// Verifies that a syntax error inside the reported list — a missing <c>]</c> in front of code on the list's line or in
+    /// front of a line break, a missing attribute between two commas, or an error inside an attribute's argument list —
+    /// withholds the split fix, as does a token the parser skipped inside the list, while the diagnostic is still reported,
+    /// under LF and CRLF line endings
+    /// </summary>
+    /// <param name="list">The reported list with markup and the method header it stands in front of, with LF line endings</param>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ATTR-025")]
+    [DataRow("{|RH5514:[A, B |}void M()", "\n", DisplayName = "ClosingBracketMissingInFrontOfTheMethodOnItsLine LF")]
+    [DataRow("{|RH5514:[A, B |}void M()", "\r\n", DisplayName = "ClosingBracketMissingInFrontOfTheMethodOnItsLine CRLF")]
+    [DataRow("{|RH5514:[method: A, B |}void M()", "\n", DisplayName = "ClosingBracketMissingBehindASpecifiedList LF")]
+    [DataRow("{|RH5514:[method: A, B |}void M()", "\r\n", DisplayName = "ClosingBracketMissingBehindASpecifiedList CRLF")]
+    [DataRow("{|RH5514:[A(1), B(2) |}void M()", "\n", DisplayName = "ClosingBracketMissingBehindAnArgumentList LF")]
+    [DataRow("{|RH5514:[A(1), B(2) |}void M()", "\r\n", DisplayName = "ClosingBracketMissingBehindAnArgumentList CRLF")]
+    [DataRow("{|RH5514:[A, B\n|}    void M()", "\n", DisplayName = "ClosingBracketMissingInFrontOfALineBreak LF")]
+    [DataRow("{|RH5514:[A, B\n|}    void M()", "\r\n", DisplayName = "ClosingBracketMissingInFrontOfALineBreak CRLF")]
+    [DataRow("{|RH5514:[A,, B]|}\n    void M()", "\n", DisplayName = "AttributeMissingBetweenTwoCommas LF")]
+    [DataRow("{|RH5514:[A,, B]|}\n    void M()", "\r\n", DisplayName = "AttributeMissingBetweenTwoCommas CRLF")]
+    [DataRow("{|RH5514:[A(1 +), B]|}\n    void M()", "\n", DisplayName = "ErrorInsideAnAttributeArgumentList LF")]
+    [DataRow("{|RH5514:[A(1 +), B]|}\n    void M()", "\r\n", DisplayName = "ErrorInsideAnAttributeArgumentList CRLF")]
+    [DataRow("{|RH5514:[A, B ) ]|}\n    void M()", "\n", DisplayName = "SkippedTokenInFrontOfClosingBracket LF")]
+    [DataRow("{|RH5514:[A, B ) ]|}\n    void M()", "\r\n", DisplayName = "SkippedTokenInFrontOfClosingBracket CRLF")]
+    public async Task SplitFixIsWithheldForASyntaxErrorInsideTheList(string list, string endOfLine)
+    {
+        var testData = $$"""
+                         class C
+                         {
+                             {{list}}
+                             {
+                             }
+                         }
+                         """;
+
+        await VerifySplitFixIsWithheldForASyntaxErrorInTheList(testData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a trailing comma in front of the list's <c>]</c>, which parses without an error, keeps the split fix on
+    /// offer, and that no new list keeps the comma, with and without a target specifier, under LF and CRLF line endings
+    /// </summary>
+    /// <param name="list">The reported list with markup</param>
+    /// <param name="fixedLists">The lists the fix writes, with LF line endings</param>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ATTR-017")]
+    [DataRow("{|RH5514:[A, B, ]|}", "[A]\n    [B]", "\n", DisplayName = "TrailingCommaAndSpace LF")]
+    [DataRow("{|RH5514:[A, B, ]|}", "[A]\n    [B]", "\r\n", DisplayName = "TrailingCommaAndSpace CRLF")]
+    [DataRow("{|RH5514:[A, B,]|}", "[A]\n    [B]", "\n", DisplayName = "TrailingComma LF")]
+    [DataRow("{|RH5514:[A, B,]|}", "[A]\n    [B]", "\r\n", DisplayName = "TrailingComma CRLF")]
+    [DataRow("{|RH5514:[method: A, B, ]|}", "[method: A]\n    [method: B]", "\n", DisplayName = "TrailingCommaBehindASpecifiedList LF")]
+    [DataRow("{|RH5514:[method: A, B, ]|}", "[method: A]\n    [method: B]", "\r\n", DisplayName = "TrailingCommaBehindASpecifiedList CRLF")]
+    public async Task SplitFixIsOfferedForAListWithATrailingComma(string list, string fixedLists, string endOfLine)
+    {
+        var testData = $$"""
+                         class C
+                         {
+                             {{list}}
+                             void M()
+                             {
+                             }
+                         }
+                         """;
+        var fixedData = $$"""
+                          class C
+                          {
+                              {{fixedLists}}
+                              void M()
+                              {
+                              }
+                          }
+                          """;
+
+        await VerifySplitFix(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a syntax error outside the reported list — in the parameter list of the method the list belongs to, or
+    /// in an unclosed parameter list of another method — keeps the split fix on offer, since it does not format through the
+    /// formatter, and that the fix changes only the list, under LF and CRLF line endings
+    /// </summary>
+    /// <param name="declarations">The code behind the reported list, with LF line endings</param>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ATTR-017")]
+    [Requirement("SHARED-ATTR-025")]
+    [DataRow("void M(int)\n    {\n    }", "\n", DisplayName = "ErrorInTheParameterListOfTheMethod LF")]
+    [DataRow("void M(int)\n    {\n    }", "\r\n", DisplayName = "ErrorInTheParameterListOfTheMethod CRLF")]
+    [DataRow("void M()\n    {\n    }\n\n    void N(", "\n", DisplayName = "ErrorInAnotherMethod LF")]
+    [DataRow("void M()\n    {\n    }\n\n    void N(", "\r\n", DisplayName = "ErrorInAnotherMethod CRLF")]
+    public async Task SplitFixIsOfferedForAListWithoutASyntaxErrorInAFileWithOne(string declarations, string endOfLine)
+    {
+        var testData = $$"""
+                         class C
+                         {
+                             [A, B]
+                             {{declarations}}
+                         }
+                         """;
+        var fixedData = $$"""
+                          class C
+                          {
+                              [A]
+                              [B]
+                              {{declarations}}
+                          }
+                          """;
+
+        var source = ConvertEndOfLine(testData + OptionalArgumentAttributeDeclarations, endOfLine);
+        var root = SyntaxFactory.ParseCompilationUnit(source);
+
+        Assert.IsTrue(root.ContainsDiagnostics, "The file must hold a syntax error.");
+        Assert.IsFalse(root.DescendantNodes().OfType<AttributeListSyntax>().First().ContainsDiagnostics, "The reported list must hold no syntax error.");
+
+        Assert.AreEqual(ConvertEndOfLine(fixedData + OptionalArgumentAttributeDeclarations, endOfLine), await ApplyCodeFixAsync(source));
+    }
+
     #endregion // Tests
 
     #region Methods
@@ -2516,6 +2658,27 @@ public class RH5514MethodAttributeListsMustFollowShapeRulesAnalyzerTests : Batch
                      test => test.SolutionTransforms.Add((solution, projectId) => solution.WithProjectParseOptions(projectId, ((CSharpParseOptions)solution.GetProject(projectId).ParseOptions).WithDocumentationMode(documentationMode))));
 
         Assert.AreEqual(fixedSource, await ApplyCodeFixAsync(RemoveMarkup(source)));
+    }
+
+    /// <summary>
+    /// Verifies that the first attribute list of the source holds a syntax error, that the analyzer reports exactly the
+    /// diagnostics marked in the source, and that the split fix registers no action for any of them, with the declarations of
+    /// the attributes with an optional argument appended and every line break written as <paramref name="endOfLine"/>
+    /// </summary>
+    /// <param name="testData">Source with markup, without the attribute declarations</param>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifySplitFixIsWithheldForASyntaxErrorInTheList(string testData, string endOfLine)
+    {
+        var source = ConvertEndOfLine(testData + OptionalArgumentAttributeDeclarations, endOfLine);
+        var reportedList = SyntaxFactory.ParseCompilationUnit(RemoveMarkup(source))
+                                        .DescendantNodes()
+                                        .OfType<AttributeListSyntax>()
+                                        .First();
+
+        Assert.IsTrue(reportedList.ContainsDiagnostics, "The reported list must hold a syntax error.");
+
+        await VerifyNoCodeFixIsOffered(source, test => test.CompilerDiagnostics = CompilerDiagnostics.None);
     }
 
     /// <summary>
