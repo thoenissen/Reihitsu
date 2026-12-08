@@ -66,4 +66,5 @@ Ran the issue's input through `scripts/format.sh` on `main` (f487f27) in `/tmp/i
 - Auditor: findings (14-auditor.md, 482c070) on audited SHA 186f055: 1 undecided output (lambda's own `param:`/`typevar:` list joined → list one line); 2 comment (FC-031).
 - Asked output question 3 (lambda's own `param:` list) at once. Answer: 3A. Repair round 2 of 3 (decision 21).
 - Test implementer: 8 tests pin 3A, pass on head (16-test-implementer.md, c9bb34d/c2848b4). Spec author: 3A in FMT-BREAK-012/027/062 and change doc (15-spec-author.md, df88b6d); one change-doc before (lambda as later argument) derived, not run on `main` — auditor to confirm. Cleaner: clean, finding 2 fixed, text-only proof PASS (17-cleaner.md, b7c88d7).
-- Next: spec checker (fresh), then auditor on the repair (base 482c070).
+- Spec checker: consistent (18-spec-checker.md, 11294ac); later-argument before confirmed by 16's `main` run.
+- Next: auditor on repair round 2.
