@@ -16,6 +16,7 @@ The tooling tests all pass (306/306). The verdict is `test disputed` because the
 | `scripts/README.md` | Script table row, an example line, and a new `### Diagnostics only` subsection (purpose, argument rules, shared behavior, sample output, line format, status table, exit codes). The existing implementation paragraph now sits under `### Implementation`, so it does not fall under the new subsection | issue goal 1 (documentation) |
 | `squad/roles/skeptic.md` | *Executing a question*: a bullet for the mode, for a rule's diagnostics, including a rule without a code fix | issue goal 2 |
 | `squad/roles/spec-author.md` | Step 8, both example-checking bullets: the mode for the diagnostics of a rule without a code fix | issue goal 2 |
+| `squad/roles/issue-manager.md` | Line 27, the "before" output of a follow-up issue: names `--diagnostics-only` for the diagnostics of a rule without a code fix (adjacent fix the lead took in) | issue goal 2 |
 | `squad/lead.md` | Section 5, *Reachable "after" outputs*: names the mode. Section 3, *Intake check*: names the mode for a rule without a code fix, and drops "such as a diagnostic of a rule without a code fix" from the inputs no script runs (see scope) | issue goal 2 |
 
 Checked end to end through the wrapper: `scripts/apply-fix.sh --diagnostics-only RH8011 <dir>` on an undocumented public enum listed `Direction.cs(1,13)-(1,22): RH8011: Non-private enums must be documented` under LF and CRLF and exited 0. Adding `--max-iterations 2` printed the refusal and the three usage lines and exited 2.
@@ -50,4 +51,4 @@ _N/A._
 _None._
 
 ## Follow-up candidates
-- `squad/roles/issue-manager.md` line 27 names `scripts/apply-fix.sh` as a way to observe a "before" output. That holds for the code-fix mode; the issue does not name this file, and I left it unchanged. The mode could be named there too.
+_None._ The issue-manager.md candidate was taken in as an adjacent fix by the lead and is done (see *Changes*). The lead kept the `squad/lead.md` intake-check change and `TryResolveAnalyzers`, and routed the architecture-test literals to the test implementer.
