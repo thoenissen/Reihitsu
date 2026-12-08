@@ -18,6 +18,10 @@ Ran the issue's input through `scripts/format.sh` on `main` (f487f27) in `/tmp/i
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 1 | spec author | Continue the spec author with the answer, or spawn fresh? | Fresh agent | `scripts/usage.sh`: context growth 90k, last response >5 min old (cold) — above the 50k cold threshold | Process only | — |
+| 2 | spec author | Code-fix results of RH5101, RH5110, RH5111 change through the formatter (change doc, Visible output changes) — ask? | Decided by answered pattern 1A: the list returns to one line exactly as whole-document formatting does | Answer 1A's reason (nothing left wraps the list once `[A]` joins the parameter's line) gives exactly one output for these inputs; listed in the PR's Review notes | Covered by answer 1A | 670176a |
+| 3 | spec author | FMT-STRUCT-029: keep "MUST keep one line break in the stretch" or relax to MAY | Keep MUST | Smallest spec change; deleting the code is a cleanup outside the issue's purpose | No output depends on it any more (02-spec-author.md) | 670176a |
+| 4 | spec author | Line break behind a lambda's own attribute list | Left outside the run | Not a parameter's attribute list; unchanged in every option (01-spec-author.md) | Unchanged output | 670176a |
+| 5 | spec author | Collection expression between a list and the lambda | Judged on written lines (FMT-BREAK-022), as FMT-BREAK-061 | Follows precedent | Unchanged output | 670176a |
 
 ## Follow-up candidates
 
@@ -27,4 +31,5 @@ Ran the issue's input through `scripts/format.sh` on `main` (f487f27) in `/tmp/i
 
 - Last step: spec author handed over `shape question` (01-spec-author.md, c49f49a); asked questions 1 and 2 as the run's first batch.
 - Answer received: 1A, 2A.
-- Next: spec author (fresh) writes change doc and spec diff; then skeptic.
+- Spec author wrote change doc + spec (02-spec-author.md, 670176a); lane check confirmed behavior-change.
+- Next: skeptic.
