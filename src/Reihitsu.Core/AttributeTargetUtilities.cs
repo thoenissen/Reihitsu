@@ -252,26 +252,8 @@ public static class AttributeTargetUtilities
         lists = GetAttributeLists(owner);
 
         var firstList = lists[groupIndices[0]];
-        var mergedAttributes = groupIndices.SelectMany(index => lists[index].Attributes)
-                                           .Select(attribute => attribute.WithLeadingTrivia(SyntaxFactory.TriviaList())
-                                                                         .WithTrailingTrivia(SyntaxFactory.TriviaList()))
-                                           .ToArray();
         var spacesBehindList = separators != AttributeListMergeSeparators.None;
-        var mergedAttributeList = separators == AttributeListMergeSeparators.Spaced
-                                      ? SyntaxFactory.SeparatedList(mergedAttributes)
-                                      : SyntaxFactory.SeparatedList(mergedAttributes, mergedAttributes.Skip(1).Select(_ => SyntaxFactory.Token(SyntaxFactory.TriviaList(), SyntaxKind.CommaToken, SyntaxFactory.TriviaList())));
-        var closeBracket = firstList.CloseBracketToken;
-
-        // The merged attributes carry no trailing trivia, so the closing bracket no longer starts a line; the same allowlist as for the joined tokens below applies
-        if (closeBracket.LeadingTrivia.All(trivia => trivia.IsKind(SyntaxKind.WhitespaceTrivia)
-                                                     || trivia.IsKind(SyntaxKind.EndOfLineTrivia)))
-        {
-            closeBracket = closeBracket.WithLeadingTrivia(SyntaxFactory.TriviaList());
-        }
-
-        var mergedList = firstList.WithAttributes(mergedAttributeList)
-                                  .WithCloseBracketToken(closeBracket)
-                                  .WithTrailingTrivia(spacesBehindList ? SyntaxFactory.TriviaList(SyntaxFactory.Space) : SyntaxFactory.TriviaList());
+        var mergedList = BuildMergedList(lists, groupIndices, firstList, separators);
         var updatedLists = lists.Where((_, index) => index == groupIndices[0] || groupIndices.Contains(index) == false)
                                 .Select(list => ReferenceEquals(list, firstList) ? mergedList : list);
 
@@ -323,6 +305,37 @@ public static class AttributeTargetUtilities
         token = SyntaxTokenNavigationUtilities.GetNextToken(attributeList.CloseBracketToken);
 
         return token.IsKind(SyntaxKind.None) == false;
+    }
+
+    /// <summary>
+    /// Builds the merged attribute list from the group's attributes, reusing the first list's brackets
+    /// </summary>
+    /// <param name="lists">The owner's attribute lists</param>
+    /// <param name="groupIndices">Indices of the group's lists</param>
+    /// <param name="firstList">The first list of the group</param>
+    /// <param name="separators">The separators the merge writes</param>
+    /// <returns>The merged attribute list</returns>
+    private static AttributeListSyntax BuildMergedList(IReadOnlyList<AttributeListSyntax> lists, int[] groupIndices, AttributeListSyntax firstList, AttributeListMergeSeparators separators)
+    {
+        var mergedAttributes = groupIndices.SelectMany(index => lists[index].Attributes)
+                                           .Select(attribute => attribute.WithLeadingTrivia(SyntaxFactory.TriviaList())
+                                                                         .WithTrailingTrivia(SyntaxFactory.TriviaList()))
+                                           .ToArray();
+        var mergedAttributeList = separators == AttributeListMergeSeparators.Spaced
+                                      ? SyntaxFactory.SeparatedList(mergedAttributes)
+                                      : SyntaxFactory.SeparatedList(mergedAttributes, mergedAttributes.Skip(1).Select(_ => SyntaxFactory.Token(SyntaxFactory.TriviaList(), SyntaxKind.CommaToken, SyntaxFactory.TriviaList())));
+        var closeBracket = firstList.CloseBracketToken;
+
+        // The merged attributes carry no trailing trivia, so the closing bracket no longer starts a line; the same allowlist as for the joined tokens below applies
+        if (closeBracket.LeadingTrivia.All(trivia => trivia.IsKind(SyntaxKind.WhitespaceTrivia)
+                                                     || trivia.IsKind(SyntaxKind.EndOfLineTrivia)))
+        {
+            closeBracket = closeBracket.WithLeadingTrivia(SyntaxFactory.TriviaList());
+        }
+
+        return firstList.WithAttributes(mergedAttributeList)
+                        .WithCloseBracketToken(closeBracket)
+                        .WithTrailingTrivia(separators != AttributeListMergeSeparators.None ? SyntaxFactory.TriviaList(SyntaxFactory.Space) : SyntaxFactory.TriviaList());
     }
 
     /// <summary>
