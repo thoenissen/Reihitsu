@@ -27,6 +27,9 @@ Ran the issue's input through `scripts/format.sh` on `main` (f487f27) in `/tmp/i
 | 8 | skeptic | FMT-BREAK-062 third bullet too broad (line breaks the phase removes inside attribute arguments) | Narrow to line breaks the phase keeps; today's one-line output stays | Unchanged output; avoids asserting an undecided wrap | Output unchanged from `main` | (spec amendment) |
 | 9 | skeptic | Five existing tests change expected values, not one | Record all five in the change doc; decided by 1A/2A | 03-skeptic.md | Covered by answers 1A, 2A | (spec amendment) |
 | 10 | skeptic | Design: three judgments of "element spans lines" | Narrow fix here adding no fourth judgment (reuse the existing later-joins judgment where it fits); unification stays in #2149/#2146 | Already filed; maintainer ordered this run first | Internal | — |
+| 11 | implementer | Disputed test `LineBreakInsideTheFirstMergedListStillWrapsTheParameterList` (`[A,⏎C] [B] int x, int y`) | Test is wrong: expected value becomes one line `[A, C, B] int x, int y` | Answer 2A showed this exact shape (`S`) with one-line After | Decided by answer 2A | (repair) |
+| 12 | implementer | Disputed test `LineBreakInFrontOfTheClosingBracketOfTheFirstMergedListStillWrapsTheParameterList` (`[A⏎] [B] int x, int y`) | Test is wrong: final layout `void U([A, B] int x, int y)` | Answered pattern 2A: every attribute list ends on the parameter's line, nothing wraps the list | Covered by answer 2A | (repair) |
+| 13 | implementer | `[A⏎] [B]` needs two passes (`[A, B        ]` first) — on `main` too, but this run changes that output | Not shipped as-is (safety rail, idempotency): route as repair — test asserts the final layout after one pass, enumerating the class (whitespace/line break in front of a parameter attribute list's `]`, merged or single); implementer repairs with a cheap check or reports for a refusal/escalation 2 | lead.md *Never*: no safety-rail defect kept in an output the run changes | Output decided by 2A; idempotency is a rail, not a choice | (repair) |
 
 ## Follow-up candidates
 
@@ -42,4 +45,5 @@ Ran the issue's input through `scripts/format.sh` on `main` (f487f27) in `/tmp/i
 - Skeptic: proceed, three spec corrections (03-skeptic.md, 6e7c75d).
 - Spec author amended, change doc Accepted (04-spec-author.md, b732cb0); lane check confirmed. No open output questions.
 - Test implementer: tests written (05-test-implementer.md, 9c975c8/b19032e); 28 formatter + 6 code-fix + cost test fail on today's code as intended; lane check confirmed.
-- Next: implementer.
+- Implementer: test disputed (06-implementer.md, fix 091423e, handover 75682ec); all handed tests pass; two older tests dispute.
+- Next: test implementer (fresh) for decisions 11–13, spec author (fresh) adds the two tests to the change doc list; then implementer for 13.
