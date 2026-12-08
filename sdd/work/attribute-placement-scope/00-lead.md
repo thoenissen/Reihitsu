@@ -46,4 +46,5 @@ Roles: skeptic (premise, reachability, whether both owners really answer the sam
 - Audit 1 (head ec1b9de6, main f487f27): block, 1 finding (06-auditor.md, 9c1c2b84) — PR-introduced, SHARED-ATTR-012: a missing opening namespace brace with the list starting exactly at its zero-width position is no longer judged enclosing, so the fix is offered (regression vs main). Two wording hints on the `TryGetEnclosingBraces` summary.
 - Repair round 1 (of 3): worklist = finding #1 → test implementer (boundary tests) then implementer (code + summary wording hints); then cleaner, spec checker, auditor (repair only), validator.
 - Repair 1 tests: written (07-test-implementer.md; tests 2d3637ce): 4 RH5505 boundary tests, 8 runs fail on head as expected.
-- Next: implementer (repair 1).
+- Repair 1 code: tests pass (08-implementer.md; code 3c5bc521).
+- Next: cleaner, spec checker (repair 1).
