@@ -61,6 +61,7 @@ Ran `scripts/apply-fix.sh` on RH5101 and RH5403 fixtures (LF and CRLF). The goal
 | 27 | implementer 20 | Disputed: RH5102 `FixLaysOutARawStringLiteralArgumentAsTheFormatterDoes` expects FMT-RAW alignment (col 10) for a misaligned raw string inside a part; FMT-PIPE-035 (amended) moves it by the part's shift (col 9) | Test implementer re-expects col 9, same input; the change doc lists it with the misaligned raw-string change | Answer 1A (raw string moves with its first line) + amended FMT-PIPE-035 | Pattern of a recorded answer | (tests) |
 | 28 | implementer 20 | `RecordRawStringLinesLeftOfTarget` (~40 lines) has no test | Test implementer adds one | Every production path gets a test | Internal | (tests) |
 | 29 | cleaner 24 | One unnamed formatter test failed once, passed on rerun (9144/9144) | Not a follow-up yet: no test name, no evidence. The validator's run decides; a repeat with a name is routed then | A follow-up needs a reproducible input | Internal | — |
+| 30 | spec checker 25 | Finding 1: FMT-PIPE-035 ambiguous whether a whitespace-only raw-string content line counts toward "cannot keep its lines" | Reading that matches the code: an empty line does not count; a whitespace-only line inside a raw string counts, measured at the end of its whitespace after the shift. Spec author states it, test implementer pins it. Held for the round-3 worklist together with the repair audit's findings | Answer 1A (raw string lines move) in a rare class; SHARED-FIX-007 defines blank lines outside literals only | Pattern of a recorded answer; rare class | (round 3) |
 
 ## Follow-up candidates
 
@@ -99,7 +100,9 @@ Ran `scripts/apply-fix.sh` on RH5101 and RH5403 fixtures (LF and CRLF). The goal
 - 21-test-implementer: decisions 27, 28 done (913091c6). 22-spec-author: change doc changes 13, 14 (9b4ccce6).
 - Merged origin/main 179e7fbb (conflict in RH5101 tests resolved by test implementer 23: 58f5c098, de0d6bb2; analyzer 14318/0, formatter 9144/0).
 - 24-cleaner: clean (67debc7b), Release 0 warnings.
-- Next: spec checker (25), auditor on the repair (26), validator.
+- 25-spec-checker: findings 1 (c4385ec8) → decision 30, held for round 3.
+- Next: auditor on the repair of round 2 (26) now, so its findings and decision 30 form one round-3 worklist.
+- (done) spec checker (25), auditor on the repair (26), validator.
 - Repair round 2 (decisions 22–25): spec author (18, no build) ∥ test implementer (19); then implementer (20); cleaner (21); spec checker (22); auditor on the repair (23); validator.
 - (done) test implementer (10): decisions 15–17, tests for 09's examples, and a test for a later line written left of its anchor (`"b"` one column left of `"a"`, FMT-PIPE-035 gives 26). Then spec author (11) for decision 19. Then implementer (12) for decision 18 and any failing tests. + Open-in-this-run replacement; then test implementer.
 - (older) Batch 2 answered. Next: fresh spec author (04) with worklist = answers + decisions 4–8 + skeptic's change-doc gaps; then test implementer.
