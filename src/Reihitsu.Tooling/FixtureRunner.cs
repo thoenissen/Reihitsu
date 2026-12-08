@@ -179,7 +179,7 @@ public static class FixtureRunner
         {
             var (document, _, _) = CreateDocument(workspace, normalized, fixturePath, languageVersion);
 
-            var reported = await AnalyzeAsync(document, analyzers, cancellationToken).ConfigureAwait(false);
+            var reported = await AnalyzeAsync(document, analyzers, diagnosticId, cancellationToken).ConfigureAwait(false);
 
             if (reported.Any(diagnostic => diagnostic.Id == AnalyzerFailureDiagnosticId))
             {
@@ -315,7 +315,7 @@ public static class FixtureRunner
         {
             var (document, documentId, projectId) = CreateDocument(workspace, state.Current, state.DocumentPath, languageVersion);
 
-            var reported = await AnalyzeAsync(document, target.Analyzers, cancellationToken).ConfigureAwait(false);
+            var reported = await AnalyzeAsync(document, target.Analyzers, target.DiagnosticId, cancellationToken).ConfigureAwait(false);
 
             if (reported.Any(diagnostic => diagnostic.Id == AnalyzerFailureDiagnosticId))
             {
@@ -449,16 +449,28 @@ public static class FixtureRunner
     /// <summary>
     /// Runs the analyzers over the document and returns every diagnostic they produced, unfiltered.
     /// Filtering to the resolved ID is the caller's job, because Roslyn reports an analyzer that threw as an
-    /// AD0001 diagnostic — dropping it here would make a crashed analyzer look like a fixture that reports nothing
+    /// AD0001 diagnostic — dropping it here would make a crashed analyzer look like a fixture that reports nothing.
+    /// The requested ID is turned on at its descriptor's default severity before the analysis, so a rule whose
+    /// descriptor is disabled by default is reported like every other rule instead of being dropped by the compilation
+    /// and read as a fixture that reports nothing. A fixture's own <c>#pragma warning disable</c> or
+    /// <c>[SuppressMessage]</c> still suppresses it, as in a project that turns the rule on
     /// </summary>
     /// <param name="document">Document to analyze</param>
     /// <param name="analyzers">Analyzers the diagnostic ID resolved to</param>
+    /// <param name="diagnosticId">Diagnostic ID the run requested, which is turned on for the analysis</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>Every diagnostic the analyzers reported</returns>
-    private static async Task<ImmutableArray<Diagnostic>> AnalyzeAsync(Document document, ImmutableArray<DiagnosticAnalyzer> analyzers, CancellationToken cancellationToken)
+    private static async Task<ImmutableArray<Diagnostic>> AnalyzeAsync(Document document,
+                                                                       ImmutableArray<DiagnosticAnalyzer> analyzers,
+                                                                       string diagnosticId,
+                                                                       CancellationToken cancellationToken)
     {
         var compilation = await document.Project.GetCompilationAsync(cancellationToken).ConfigureAwait(false)
                               ?? throw new InvalidOperationException("Failed to compile the fixture document.");
+        var severity = GetDefaultReportDiagnostic(analyzers, diagnosticId);
+        var options = compilation.Options.WithSpecificDiagnosticOptions(compilation.Options.SpecificDiagnosticOptions.SetItem(diagnosticId, severity));
+
+        compilation = compilation.WithOptions(options);
 
         // The overload accepting a CancellationToken here is obsolete (CS0618); GetAnalyzerDiagnosticsAsync below is
         // where Roslyn now expects cancellation to be observed
@@ -469,6 +481,29 @@ public static class FixtureRunner
 #pragma warning restore S8949
 
         return diagnostics;
+    }
+
+    /// <summary>
+    /// Returns the severity a project that turns the diagnostic ID on reports it at: the default severity of the
+    /// descriptor of that ID which the analyzers declare
+    /// </summary>
+    /// <param name="analyzers">Analyzers the diagnostic ID resolved to</param>
+    /// <param name="diagnosticId">Diagnostic ID to turn on</param>
+    /// <returns>The report setting that enables the ID at its default severity</returns>
+    private static ReportDiagnostic GetDefaultReportDiagnostic(ImmutableArray<DiagnosticAnalyzer> analyzers, string diagnosticId)
+    {
+        var defaultSeverity = analyzers.SelectMany(analyzer => analyzer.SupportedDiagnostics)
+                                       .Where(descriptor => descriptor.Id == diagnosticId)
+                                       .Select(descriptor => descriptor.DefaultSeverity)
+                                       .FirstOrDefault(DiagnosticSeverity.Warning);
+
+        return defaultSeverity switch
+               {
+                   DiagnosticSeverity.Error => ReportDiagnostic.Error,
+                   DiagnosticSeverity.Info => ReportDiagnostic.Info,
+                   DiagnosticSeverity.Hidden => ReportDiagnostic.Hidden,
+                   _ => ReportDiagnostic.Warn
+               };
     }
 
     /// <summary>

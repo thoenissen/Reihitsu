@@ -169,7 +169,7 @@ public static class CodeFixRunCommand
     /// </summary>
     /// <param name="diagnosticId">Diagnostic ID whose code fix is exercised or whose diagnostics are listed</param>
     /// <param name="directory">Fixture directory</param>
-    /// <param name="options">Maximum number of code actions per fixture arm, resolved C# language version of every parse and compilation, and the selected mode</param>
+    /// <param name="options">Maximum number of code actions per fixture arm, resolved C# language version of every parse and compilation, the requested version the resolved one replaced, which the caller has already warned about and this method does not read, and the selected mode</param>
     /// <param name="output">Standard output writer</param>
     /// <param name="error">Standard error writer</param>
     /// <param name="cancellationToken">Cancellation token</param>
