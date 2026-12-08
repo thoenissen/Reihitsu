@@ -1,8 +1,12 @@
+using System.Globalization;
 using System.IO;
 using System.Threading.Tasks;
 
+using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
+using Reihitsu.Analyzer.Rules.Documentation;
+using Reihitsu.Analyzer.Rules.Organization;
 using Reihitsu.Tooling.Test.Helpers;
 
 namespace Reihitsu.Tooling.Test.Unit;
@@ -72,6 +76,20 @@ public sealed class CodeFixRunCommandDiagnosticsOnlyTests
 
     #endregion // Constants
 
+    #region Fields
+
+    /// <summary>
+    /// The message of an RH7101 diagnostic, read from the analyzer's descriptor so the tests follow its resource text
+    /// </summary>
+    private static readonly string _combinedFieldsMessage = GetMessage(new RH7101DoNotCombineFieldsAnalyzer(), CombinedFieldsDiagnosticId);
+
+    /// <summary>
+    /// The message of an RH8011 diagnostic, read from the analyzer's descriptor so the tests follow its resource text
+    /// </summary>
+    private static readonly string _undocumentedEnumMessage = GetMessage(new RH8011NonPrivateEnumsMustBeDocumentedAnalyzer(), DiagnosticIdWithoutCodeFix);
+
+    #endregion // Fields
+
     #region Properties
 
     /// <summary>
@@ -114,7 +132,7 @@ public sealed class CodeFixRunCommandDiagnosticsOnlyTests
             Assert.Contains("RH8011 -> RH8011NonPrivateEnumsMustBeDocumentedAnalyzer", lines);
             Assert.Contains("== Direction.cs [LF] == 1 diagnostic(s)", lines);
             Assert.Contains("== Direction.cs [CRLF] == 1 diagnostic(s)", lines);
-            Assert.AreEqual(2, lines.Count(line => line == "Direction.cs(1,13)-(1,22): RH8011: Non-private enums must be documented"));
+            Assert.AreEqual(2, lines.Count(line => line == $"Direction.cs(1,13)-(1,22): RH8011: {_undocumentedEnumMessage}"));
             Assert.DoesNotContain("no code fix provider", error);
         }
     }
@@ -143,7 +161,7 @@ public sealed class CodeFixRunCommandDiagnosticsOnlyTests
             Assert.Contains("RH7101 -> RH7101DoNotCombineFieldsAnalyzer", lines);
             Assert.Contains("== combined.cs [LF] == 1 diagnostic(s)", lines);
             Assert.Contains("== combined.cs [CRLF] == 1 diagnostic(s)", lines);
-            Assert.AreEqual(2, lines.Count(line => line == "combined.cs(3,25)-(3,32): RH7101: Do not combine fields"));
+            Assert.AreEqual(2, lines.Count(line => line == $"combined.cs(3,25)-(3,32): RH7101: {_combinedFieldsMessage}"));
             Assert.DoesNotContain("CodeFixProvider", output);
             Assert.DoesNotContain("fixed", output);
             Assert.DoesNotContain("--- a/combined.cs", output);
@@ -180,9 +198,9 @@ public sealed class CodeFixRunCommandDiagnosticsOnlyTests
 
             foreach (var header in new[] { lineFeedHeader, carriageReturnHeader })
             {
-                Assert.AreEqual("three.cs(3,21)-(3,23): RH7101: Do not combine fields", lines[header + 1]);
-                Assert.AreEqual("three.cs(5,21)-(5,23): RH7101: Do not combine fields", lines[header + 2]);
-                Assert.AreEqual("three.cs(7,21)-(7,23): RH7101: Do not combine fields", lines[header + 3]);
+                Assert.AreEqual($"three.cs(3,21)-(3,23): RH7101: {_combinedFieldsMessage}", lines[header + 1]);
+                Assert.AreEqual($"three.cs(5,21)-(5,23): RH7101: {_combinedFieldsMessage}", lines[header + 2]);
+                Assert.AreEqual($"three.cs(7,21)-(7,23): RH7101: {_combinedFieldsMessage}", lines[header + 3]);
             }
         }
     }
@@ -213,7 +231,7 @@ public sealed class CodeFixRunCommandDiagnosticsOnlyTests
             Assert.AreEqual("== clean.cs [CRLF] == no-diagnostic", lines[cleanHeader + 1]);
             Assert.Contains("== nested/combined.cs [LF] == 1 diagnostic(s)", lines);
             Assert.Contains("== nested/combined.cs [CRLF] == 1 diagnostic(s)", lines);
-            Assert.AreEqual(2, lines.Count(line => line == "nested/combined.cs(3,25)-(3,32): RH7101: Do not combine fields"));
+            Assert.AreEqual(2, lines.Count(line => line == $"nested/combined.cs(3,25)-(3,32): RH7101: {_combinedFieldsMessage}"));
             Assert.Contains("DIAGNOSTICS RUN: 2 fixture(s) x 2 endings — 2 diagnostic(s), 2 no-diagnostic, 0 analyzer-failure, 0 parse-error", lines);
             Assert.DoesNotContain("CODE-FIX RUN", output);
         }
@@ -373,6 +391,22 @@ public sealed class CodeFixRunCommandDiagnosticsOnlyTests
             Assert.Contains("apply-fix: no code fix provider declares 'RH8011' as fixable.", SplitLines(error));
             Assert.DoesNotContain("== Direction.cs", output);
         }
+    }
+
+    /// <summary>
+    /// Reads the message an analyzer reports for a diagnostic ID from its descriptor, in the invariant culture the
+    /// command renders messages in. The message must carry no placeholder, so the format is the reported text
+    /// </summary>
+    /// <param name="analyzer">The analyzer reporting the diagnostic</param>
+    /// <param name="diagnosticId">The diagnostic ID</param>
+    /// <returns>The message</returns>
+    private static string GetMessage(DiagnosticAnalyzer analyzer, string diagnosticId)
+    {
+        var message = analyzer.SupportedDiagnostics.Single(descriptor => descriptor.Id == diagnosticId).MessageFormat.ToString(CultureInfo.InvariantCulture);
+
+        Assert.DoesNotContain("{0}", message);
+
+        return message;
     }
 
     /// <summary>
