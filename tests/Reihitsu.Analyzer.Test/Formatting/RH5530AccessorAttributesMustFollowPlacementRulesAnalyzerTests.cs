@@ -481,6 +481,40 @@ public class RH5530AccessorAttributesMustFollowPlacementRulesAnalyzerTests : Bat
         await Verify(testData);
     }
 
+    /// <summary>
+    /// Verifies that the diagnostic is reported and no code fix is offered when the accessor list that encloses the
+    /// accessor is missing its closing brace
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5530-005")]
+    [Requirement("SHARED-ATTR-012")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task NoFixIsOfferedWhenTheEnclosingAccessorListIsMissingItsClosingBrace(string endOfLine)
+    {
+        const string testCode = """
+                                using System;
+
+                                internal class C
+                                {
+                                    internal int P
+                                    {
+                                        [Obsolete] get
+                                        {
+                                            return 0;
+                                        }
+
+                                    internal void N()
+                                    {
+                                    }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOfferedWhileAnEnclosingBraceIsMissing<AccessorListSyntax>(ConvertEndOfLine(testCode, endOfLine), scope => scope.CloseBraceToken);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

@@ -491,6 +491,184 @@ public class RH5505ClassAttributesMustFollowPlacementRulesAnalyzerTests : BatchC
         await Verify(ConvertEndOfLine(testCode, endOfLine), ConvertEndOfLine(fixedCode, endOfLine));
     }
 
+    /// <summary>
+    /// Verifies that the code fix is offered and moves the class onto its own line when the class that owns the list
+    /// is missing its closing brace: the class's own braces follow the list and do not enclose it, so no enclosing
+    /// brace is missing
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5505-003")]
+    [Requirement("SHARED-ATTR-008")]
+    [Requirement("SHARED-ATTR-012")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task FixIsOfferedWhenTheClassOwningTheListIsMissingItsClosingBrace(string endOfLine)
+    {
+        const string testCode = """
+                                using System;
+
+                                [Serializable] internal class C
+                                {
+                                    internal int Value;
+                                """;
+        const string fixedCode = """
+                                 using System;
+
+                                 [Serializable]
+                                 internal class C
+                                 {
+                                     internal int Value;
+                                 """;
+
+        await VerifyCodeFixWhileABraceOfTheOwnDeclarationIsMissing(ConvertEndOfLine(testCode, endOfLine), ConvertEndOfLine(fixedCode, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that the code fix is offered and moves the class onto its own line when the class that owns the list
+    /// is missing its opening brace
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5505-003")]
+    [Requirement("SHARED-ATTR-008")]
+    [Requirement("SHARED-ATTR-012")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task FixIsOfferedWhenTheClassOwningTheListIsMissingItsOpeningBrace(string endOfLine)
+    {
+        const string testCode = """
+                                using System;
+
+                                [Serializable] internal class C
+                                    internal int Value;
+                                }
+                                """;
+        const string fixedCode = """
+                                 using System;
+
+                                 [Serializable]
+                                 internal class C
+                                     internal int Value;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWhileABraceOfTheOwnDeclarationIsMissing(ConvertEndOfLine(testCode, endOfLine), ConvertEndOfLine(fixedCode, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that the code fix is offered and moves the record onto its own line when the record that owns the list
+    /// is missing its closing brace
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5505-003")]
+    [Requirement("SHARED-ATTR-008")]
+    [Requirement("SHARED-ATTR-012")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task FixIsOfferedWhenTheRecordOwningTheListIsMissingItsClosingBrace(string endOfLine)
+    {
+        const string testCode = """
+                                using System;
+
+                                [Serializable] internal record R
+                                {
+                                    internal int Value { get; init; }
+                                """;
+        const string fixedCode = """
+                                 using System;
+
+                                 [Serializable]
+                                 internal record R
+                                 {
+                                     internal int Value { get; init; }
+                                 """;
+
+        await VerifyCodeFixWhileABraceOfTheOwnDeclarationIsMissing(ConvertEndOfLine(testCode, endOfLine), ConvertEndOfLine(fixedCode, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that the diagnostic is reported and no code fix is offered when the block-scoped namespace that
+    /// encloses the class is missing its closing brace
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5505-004")]
+    [Requirement("SHARED-ATTR-012")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task NoFixIsOfferedWhenTheEnclosingNamespaceIsMissingItsClosingBrace(string endOfLine)
+    {
+        const string testCode = """
+                                using System;
+
+                                namespace N
+                                {
+                                    [Serializable] internal class C
+                                    {
+                                    }
+                                """;
+
+        await VerifyNoCodeFixIsOfferedWhileAnEnclosingBraceIsMissing<NamespaceDeclarationSyntax>(ConvertEndOfLine(testCode, endOfLine), scope => scope.CloseBraceToken);
+    }
+
+    /// <summary>
+    /// Verifies that the diagnostic is reported and no code fix is offered when the block-scoped namespace that
+    /// encloses the class is missing its opening brace
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5505-004")]
+    [Requirement("SHARED-ATTR-012")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task NoFixIsOfferedWhenTheEnclosingNamespaceIsMissingItsOpeningBrace(string endOfLine)
+    {
+        const string testCode = """
+                                using System;
+
+                                namespace N
+                                    [Serializable] internal class C
+                                    {
+                                    }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOfferedWhileAnEnclosingBraceIsMissing<NamespaceDeclarationSyntax>(ConvertEndOfLine(testCode, endOfLine), scope => scope.OpenBraceToken);
+    }
+
+    /// <summary>
+    /// Verifies that for a record declared with a semicolon inside a class whose opening brace is not indented at its
+    /// depth, the diagnostic is reported and no code fix is offered: the record has no braces, so the innermost
+    /// enclosing brace is the class's
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5505-004")]
+    [Requirement("SHARED-ATTR-021")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task NoFixIsOfferedForASemicolonRecordWhenTheEnclosingBraceIsOffItsDepthColumn(string endOfLine)
+    {
+        const string testCode = """
+                                using System;
+
+                                internal class Outer
+                                  {
+                                    {|RH5505:[Serializable]|} internal record Inner(int X);
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testCode, endOfLine));
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase
