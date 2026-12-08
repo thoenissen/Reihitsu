@@ -3369,6 +3369,38 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
         await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies that the line breaks behind the question mark and the colon of a conditional expression in a field initializer
+    /// are kept where they are written, although the line-break phase moves them in front of those tokens, and that the field
+    /// moves as one piece, its later lines by the twenty-one columns its first token moves to the left
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5404-003")]
+    [Requirement("FMT-PIPE-035")]
+    public async Task FixKeepsTheLineBreaksBehindTheOperatorsOfAConditionalInAFieldInitializer(string endOfLine)
+    {
+        const string testData = """
+                                class {|RH5404:C|} { static bool a; int _x = a ?
+                                                              1 :
+                                                              2; }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     static bool a;
+                                     int _x = a ?
+                                          1 :
+                                          2;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
     #endregion // Tests
 
     #region Methods

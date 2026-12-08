@@ -1495,6 +1495,445 @@ public class RH5403StatementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTes
         await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies that the line breaks behind the question mark and the colon of a conditional expression in a statement of the
+    /// reported block are kept where they are written, although the line-break phase moves them in front of those tokens
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5403-003")]
+    [Requirement("FMT-PIPE-035")]
+    public async Task FixKeepsTheLineBreaksBehindTheOperatorsOfAConditionalInAStatement(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int M(bool a, int b, int c)
+                                    {
+                                        if (a) {|RH5403:{|} b++; } else {
+                                            var r = a ?
+                                                b :
+                                                c;
+                                            return r;
+                                        }
+                                        return 0;
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     int M(bool a, int b, int c)
+                                     {
+                                         if (a)
+                                         {
+                                             b++;
+                                         }
+                                         else
+                                         {
+                                             var r = a ?
+                                                 b :
+                                                 c;
+                                             return r;
+                                         }
+                                         return 0;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the line breaks behind a binary operator and behind a pattern combinator in a statement of the reported
+    /// block are kept where they are written, although the line-break phase moves them to the start of the next line
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5403-003")]
+    [Requirement("FMT-PIPE-035")]
+    public async Task FixKeepsTheLineBreaksBehindABinaryOperatorAndAPatternCombinatorInAStatement(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int M(bool a, int b, int c)
+                                    {
+                                        if (a) {|RH5403:{|} b++; } else {
+                                            var u = b +
+                                                c;
+                                            var x = b is > 0 and
+                                                < 9;
+                                            return x ? u : 0;
+                                        }
+                                        return 0;
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     int M(bool a, int b, int c)
+                                     {
+                                         if (a)
+                                         {
+                                             b++;
+                                         }
+                                         else
+                                         {
+                                             var u = b +
+                                                 c;
+                                             var x = b is > 0 and
+                                                 < 9;
+                                             return x ? u : 0;
+                                         }
+                                         return 0;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the line breaks behind the dots of a member access chain and behind <c>is</c> in the statements of the
+    /// reported block are joined, as the line-break phase joins them
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5403-003")]
+    [Requirement("FMT-PIPE-035")]
+    public async Task FixJoinsTheLineBreaksBehindTheDotsOfAChainAndBehindIsInTheStatements(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    bool M(object o, int i, string s, bool a)
+                                    {
+                                        if (a) {|RH5403:{|} i++; } else {
+                                            var t = s.
+                                                Trim().
+                                                ToUpper().
+                                                Length;
+                                            var p = o is
+                                                string;
+                                            var q = i is
+                                                > 0;
+                                            var w = o is
+                                                string v && v.Length > t;
+                                            return p && q && w;
+                                        }
+                                        return false;
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     bool M(object o, int i, string s, bool a)
+                                     {
+                                         if (a)
+                                         {
+                                             i++;
+                                         }
+                                         else
+                                         {
+                                             var t = s.Trim().ToUpper().Length;
+                                             var p = o is string;
+                                             var q = i is > 0;
+                                             var w = o is string v && v.Length > t;
+                                             return p && q && w;
+                                         }
+                                         return false;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the content and closing-quote lines of a raw string literal in a statement that keeps its column keep their
+    /// columns, also where they do not stand in the column of the opening quotes
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5403-003")]
+    [Requirement("FMT-PIPE-035")]
+    public async Task FixKeepsTheLinesOfARawStringInAStatementThatKeepsItsColumn(string endOfLine)
+    {
+        const string testData = """"
+                                class C
+                                {
+                                    string M(int a)
+                                    {
+                                        if (a > 0) {|RH5403:{|} a++; } else {
+                                            var s = """
+                                                text
+                                                """;
+                                            return s;
+                                        }
+                                        return "";
+                                    }
+                                }
+                                """";
+        const string fixedData = """"
+                                 class C
+                                 {
+                                     string M(int a)
+                                     {
+                                         if (a > 0)
+                                         {
+                                             a++;
+                                         }
+                                         else
+                                         {
+                                             var s = """
+                                                 text
+                                                 """;
+                                             return s;
+                                         }
+                                         return "";
+                                     }
+                                 }
+                                 """";
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the content and closing-quote lines of a raw string literal in a statement that moves six columns to the
+    /// right move by those six columns, also where they do not stand in the column of the opening quotes
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5403-003")]
+    [Requirement("FMT-PIPE-035")]
+    public async Task FixMovesTheLinesOfARawStringByTheShiftOfItsStatement(string endOfLine)
+    {
+        const string testData = """"
+                                class C
+                                {
+                                    string M(int a)
+                                    {
+                                        if (a > 0) {|RH5403:{|} a++; } else {
+                                      var s = """
+                                          text
+                                          """;
+                                      return s;
+                                        }
+                                        return "";
+                                    }
+                                }
+                                """";
+        const string fixedData = """"
+                                 class C
+                                 {
+                                     string M(int a)
+                                     {
+                                         if (a > 0)
+                                         {
+                                             a++;
+                                         }
+                                         else
+                                         {
+                                             var s = """
+                                                 text
+                                                 """;
+                                             return s;
+                                         }
+                                         return "";
+                                     }
+                                 }
+                                 """";
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the line of a directive written indented inside a statement that moves keeps its column, while the
+    /// statement's code lines move with it
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5403-003")]
+    [Requirement("FMT-PIPE-035")]
+    public async Task FixKeepsTheColumnOfAnIndentedDirectiveInsideAStatementThatMoves(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M(int a, bool b)
+                                    {
+                                        if (a > 0) {|RH5403:{|} a++; }
+                                        else {
+                                          if (b)
+                                          {
+                                              #pragma warning disable CS0168
+                                              a += 2;
+                                          }
+                                        }
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void M(int a, bool b)
+                                     {
+                                         if (a > 0)
+                                         {
+                                             a++;
+                                         }
+                                         else
+                                         {
+                                             if (b)
+                                             {
+                                               #pragma warning disable CS0168
+                                                 a += 2;
+                                             }
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the conditional directives in column 0 and the disabled text inside a statement that moves keep their
+    /// columns, while the statement's code lines, the active branch included, move with it
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5403-003")]
+    [Requirement("FMT-PIPE-035")]
+    public async Task FixKeepsTheColumnsOfDirectivesInColumnZeroAndOfDisabledTextInsideAStatementThatMoves(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M(int a, bool b)
+                                    {
+                                        if (a > 0) {|RH5403:{|} a++; }
+                                        else {
+                                          if (b)
+                                          {
+                                #if NEVER
+                                              a += 2;
+                                #else
+                                              a += 3;
+                                #endif
+                                          }
+                                        }
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void M(int a, bool b)
+                                     {
+                                         if (a > 0)
+                                         {
+                                             a++;
+                                         }
+                                         else
+                                         {
+                                             if (b)
+                                             {
+                                 #if NEVER
+                                               a += 2;
+                                 #else
+                                                 a += 3;
+                                 #endif
+                                             }
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the comment lines inside a statement that moves move with it, one in the column of the code and one
+    /// written right of it, so each keeps its column relative to the code
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5403-003")]
+    [Requirement("FMT-PIPE-035")]
+    public async Task FixMovesTheCommentLinesInsideAStatementWithIt(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M(int a, bool b)
+                                    {
+                                        if (a > 0) {|RH5403:{|} a++; }
+                                        else {
+                                          if (b)
+                                          {
+                                              // aligned note
+                                              a += 2;
+                                                  // off note
+                                              a += 3;
+                                          }
+                                        }
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void M(int a, bool b)
+                                     {
+                                         if (a > 0)
+                                         {
+                                             a++;
+                                         }
+                                         else
+                                         {
+                                             if (b)
+                                             {
+                                                 // aligned note
+                                                 a += 2;
+                                                     // off note
+                                                 a += 3;
+                                             }
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

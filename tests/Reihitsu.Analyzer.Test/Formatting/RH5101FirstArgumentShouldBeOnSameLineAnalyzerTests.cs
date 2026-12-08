@@ -2084,6 +2084,375 @@ public class RH5101FirstArgumentShouldBeOnSameLineAnalyzerTests : BatchCodeFixTe
         await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies that the line breaks behind the question mark and the colon of a conditional expression in an argument are kept
+    /// where they are written, although the line-break phase moves them in front of those tokens, and that the argument moves
+    /// as one piece, so the list is wrapped
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5101-003")]
+    [Requirement("FMT-PIPE-035")]
+    public async Task FixKeepsTheLineBreaksBehindTheOperatorsOfAConditionalArgument(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void N(bool a)
+                                    {
+                                        M(
+                                            {|RH5101:a ?
+                                                1 :
+                                                2|},
+                                            3);
+                                    }
+
+                                    void M(int x, int y)
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void N(bool a)
+                                     {
+                                         M(a ?
+                                               1 :
+                                               2,
+                                           3);
+                                     }
+
+                                     void M(int x, int y)
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the line break behind the question mark of a conditional expression in an argument, whose colon already
+    /// starts its line, is kept where it is written, although the line-break phase moves it in front of the question mark
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5101-003")]
+    [Requirement("FMT-PIPE-035")]
+    public async Task FixKeepsTheLineBreakBehindTheQuestionMarkOfAConditionalArgumentWhoseColonStartsItsLine(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void N(bool a)
+                                    {
+                                        M(
+                                            {|RH5101:a ?
+                                                1
+                                                : 2|},
+                                            3);
+                                    }
+
+                                    void M(int x, int y)
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void N(bool a)
+                                     {
+                                         M(a ?
+                                               1
+                                               : 2,
+                                           3);
+                                     }
+
+                                     void M(int x, int y)
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that every later line of a raw interpolated string argument, the line that starts in a hole and the closing
+    /// quotes included, moves by the ten columns its opening quotes move
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5101-003")]
+    [Requirement("FMT-PIPE-035")]
+    public async Task FixMovesTheLinesOfARawInterpolatedStringArgumentByItsShift(string endOfLine)
+    {
+        const string testData = """"
+                                class C
+                                {
+                                    void N(int x)
+                                    {
+                                        Q.M(
+                                  {|RH5101:$"""
+                                    a{
+                                      x}b
+                                    """|},
+                                  2);
+                                    }
+                                }
+
+                                static class Q
+                                {
+                                    public static void M(string s, int i)
+                                    {
+                                    }
+                                }
+                                """";
+        const string fixedData = """"
+                                 class C
+                                 {
+                                     void N(int x)
+                                     {
+                                         Q.M($"""
+                                               a{
+                                                 x}b
+                                               """,
+                                             2);
+                                     }
+                                 }
+
+                                 static class Q
+                                 {
+                                     public static void M(string s, int i)
+                                     {
+                                     }
+                                 }
+                                 """";
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a line that starts at a hole of a verbatim interpolated string argument keeps its column when the argument
+    /// moves ten columns to the right
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5101-003")]
+    [Requirement("FMT-PIPE-035")]
+    public async Task FixKeepsTheColumnOfAHoleLineOfAVerbatimInterpolatedStringArgumentThatMovesRight(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void N(int x)
+                                    {
+                                        Q.M(
+                                  {|RH5101:$@"a{
+                                      x}b"|},
+                                  2);
+                                    }
+                                }
+
+                                static class Q
+                                {
+                                    public static void M(string s, int i)
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void N(int x)
+                                     {
+                                         Q.M($@"a{
+                                       x}b",
+                                             2);
+                                     }
+                                 }
+
+                                 static class Q
+                                 {
+                                     public static void M(string s, int i)
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a line that starts at a hole of a verbatim interpolated string argument keeps its column when the argument
+    /// moves two columns to the left, and does not count as a line left of the list's line, so the argument keeps its code
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5101-003")]
+    [Requirement("FMT-PIPE-035")]
+    public async Task FixKeepsTheColumnOfAHoleLineOfAVerbatimInterpolatedStringArgumentThatMovesLeft(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void N(int x)
+                                    {
+                                        M(
+                                            {|RH5101:$@"a{
+                                      x}b"|},
+                                            2);
+                                    }
+
+                                    void M(string s, int i)
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void N(int x)
+                                     {
+                                         M($@"a{
+                                       x}b",
+                                           2);
+                                     }
+
+                                     void M(string s, int i)
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a line in column 0 that starts at a hole of a non-verbatim interpolated string argument keeps its column
+    /// when the argument moves ten columns to the right
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5101-003")]
+    [Requirement("FMT-PIPE-035")]
+    public async Task FixKeepsTheColumnOfAHoleLineOfAnInterpolatedStringArgument(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void N(int x)
+                                    {
+                                        Q.M(
+                                  {|RH5101:$"a{
+                                x}b"|},
+                                  2);
+                                    }
+                                }
+
+                                static class Q
+                                {
+                                    public static void M(string s, int i)
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void N(int x)
+                                     {
+                                         Q.M($"a{
+                                 x}b",
+                                             2);
+                                     }
+                                 }
+
+                                 static class Q
+                                 {
+                                     public static void M(string s, int i)
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the closing quote of a verbatim interpolated string argument, written in column 0, keeps its column when
+    /// the argument moves ten columns to the right
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5101-003")]
+    [Requirement("FMT-PIPE-035")]
+    public async Task FixKeepsTheColumnOfTheClosingQuoteOfAVerbatimInterpolatedStringArgument(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void N(int x)
+                                    {
+                                        Q.M(
+                                  {|RH5101:$@"a{x}
+                                "|},
+                                  2);
+                                    }
+                                }
+
+                                static class Q
+                                {
+                                    public static void M(string s, int i)
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void N(int x)
+                                     {
+                                         Q.M($@"a{x}
+                                 ",
+                                             2);
+                                     }
+                                 }
+
+                                 static class Q
+                                 {
+                                     public static void M(string s, int i)
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

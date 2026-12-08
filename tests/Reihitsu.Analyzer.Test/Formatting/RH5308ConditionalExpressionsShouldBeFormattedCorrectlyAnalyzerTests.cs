@@ -1,5 +1,7 @@
-﻿using System.Threading.Tasks;
+﻿using System.Linq;
+using System.Threading.Tasks;
 
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Testing;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
@@ -1608,6 +1610,58 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyAnalyzerTests
                                  """;
 
         await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the line breaks behind the question mark and the colon of a conditional in parentheses, which is a branch
+    /// of the reported conditional and so one of its parts, are kept where they are written, although the line-break phase
+    /// moves them in front of those tokens, and that the branch moves as one piece, so the conditional in parentheses stays
+    /// reported
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5308-004")]
+    [Requirement("FMT-PIPE-035")]
+    public async Task FixKeepsTheLineBreaksBehindTheOperatorsOfAConditionalInParenthesesInABranch(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int N(bool a, bool b)
+                                    {
+                                        return a {|RH5308:?|} 1
+                                            : (b {|RH5308:?|}
+                                                  2 :
+                                                  3);
+                                    }
+                                }
+                                """;
+        const string fixedByOuterData = """
+                                        class C
+                                        {
+                                            int N(bool a, bool b)
+                                            {
+                                                return a
+                                                           ? 1
+                                                           : (b {|RH5308:?|}
+                                                                 2 :
+                                                                 3);
+                                            }
+                                        }
+                                        """;
+
+        await Verify(ConvertEndOfLine(testData, endOfLine));
+
+        var fixedByOuter = await TryApplyCodeFixAtAsync(RemoveMarkup(ConvertEndOfLine(testData, endOfLine)),
+                                                        RH5308ConditionalExpressionsShouldBeFormattedCorrectlyAnalyzer.DiagnosticId,
+                                                        root => root.DescendantNodes().OfType<ConditionalExpressionSyntax>().First().QuestionToken.GetLocation());
+
+        Assert.AreEqual(RemoveMarkup(ConvertEndOfLine(fixedByOuterData, endOfLine)), fixedByOuter);
+
+        await Verify(ConvertEndOfLine(fixedByOuterData, endOfLine));
     }
 
     #endregion // Tests
