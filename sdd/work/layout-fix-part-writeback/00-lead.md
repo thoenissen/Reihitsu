@@ -58,6 +58,8 @@ Ran `scripts/apply-fix.sh` on RH5101 and RH5403 fixtures (LF and CRLF). The goal
 | 24 | auditor 17 | #3 quadratic cost in `KeptParts.Mark/RemoveMarks/Restore` (8,000 args 117.7 s vs 10.2 s on `main`) | Repair: implementer makes cost linear; test implementer adds a cost test that shows growth (#4) | PR-introduced | Internal | (repair 2) |
 | 25 | auditor 17 | #5 SHARED-FIX-013 *Withholding* says any line with a leading tab withholds; guard only checks lines that move | Spec author words the clause as "a line that moves" | A line that keeps its column is not changed, so a tab in front of it is harmless | Matches the code; rare class | (repair 2) |
 | 26 | spec author 18 | Hole lines of a raw interpolated string in a part; tab-indented directive line inside a part | Hole lines move with the part (answer 1A, raw string moves with its first line); a tab-indented directive keeps its column and the fix is offered (line keeps its column, as verbatim/comment lines in 1A). The change doc gets a before/after block for the directive case at the next spec-author pass | Answered pattern of 1A | Pattern of a recorded answer; rare class | 2f98b98f |
+| 27 | implementer 20 | Disputed: RH5102 `FixLaysOutARawStringLiteralArgumentAsTheFormatterDoes` expects FMT-RAW alignment (col 10) for a misaligned raw string inside a part; FMT-PIPE-035 (amended) moves it by the part's shift (col 9) | Test implementer re-expects col 9, same input; the change doc lists it with the misaligned raw-string change | Answer 1A (raw string moves with its first line) + amended FMT-PIPE-035 | Pattern of a recorded answer | (tests) |
+| 28 | implementer 20 | `RecordRawStringLinesLeftOfTarget` (~40 lines) has no test | Test implementer adds one | Every production path gets a test | Internal | (tests) |
 
 ## Follow-up candidates
 
@@ -92,7 +94,8 @@ Ran `scripts/apply-fix.sh` on RH5101 and RH5403 fixtures (LF and CRLF). The goal
 - 17-auditor: findings (b17c2caa) — #1 high conditional collapse, #2 high later-line second owner (raw string / directive / interpolation hole), #3 high quadratic cost, #4 medium cost test without bound, #5 low SHARED-FIX-013 wording; architecture findings A, B. Audited SHA fe223722.
 - 18-spec-author: spec written (2f98b98f); architecture tests not run (no build).
 - 19-test-implementer: tests written (7a6ac70c, d4d7a50d, 31e478a5); 13 new tests fail (classes #1, #2, tab directive, cost bound 20).
-- Next: implementer (20) for decisions 22, 23, 24, 26.
+- 20-implementer: test disputed (677eb121, 0cca9deb, be10395a); all 19 tests pass, cost ratio 8–9.4; 1 older test disputed (decision 27). Run total +2131/−178, no new type this round.
+- Next (parallel): test implementer (21) decisions 27, 28; spec author (22, no build) change-doc block for decision 26 and the misaligned raw string in an argument (decision 27). Then cleaner, spec checker, auditor (repair only), validator.
 - Repair round 2 (decisions 22–25): spec author (18, no build) ∥ test implementer (19); then implementer (20); cleaner (21); spec checker (22); auditor on the repair (23); validator.
 - (done) test implementer (10): decisions 15–17, tests for 09's examples, and a test for a later line written left of its anchor (`"b"` one column left of `"a"`, FMT-PIPE-035 gives 26). Then spec author (11) for decision 19. Then implementer (12) for decision 18 and any failing tests. + Open-in-this-run replacement; then test implementer.
 - (older) Batch 2 answered. Next: fresh spec author (04) with worklist = answers + decisions 4–8 + skeptic's change-doc gaps; then test implementer.
