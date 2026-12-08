@@ -14,7 +14,7 @@ Paths are resolved against **your** working directory, not the repository root: 
 | `format.sh` | Format the given paths through `Reihitsu.Cli` |
 | `trace.sh` | Trace source changes at each top-level formatter phase without modifying the input |
 | `benchmark.sh` | Time released `reihitsu-format` versions from NuGet on a fixed corpus, in total and per file |
-| `apply-fix.sh` | Run one diagnostic's code-fix surface over a fixture directory, under LF and CRLF |
+| `apply-fix.sh` | Run one diagnostic's code-fix surface over a fixture directory, under LF and CRLF, or list its diagnostics without a fix |
 | `compile-fixture.sh` | Compile a fixture file or every fixture below a directory and print its compiler errors |
 | `verify-text-only.sh` | Prove that a change carries no compiled behavior |
 | `lane-check.sh` | Confirm the squad lane a run claimed against the paths its diff changes |
@@ -32,6 +32,7 @@ scripts/format.sh src/Reihitsu.Formatter/Pipeline/LineBreaks/LineBreakDetection.
 scripts/trace.sh samples/Example.cs --passes 3 --no-install
 scripts/benchmark.sh --version 1.2.0 --version 1.3.0 --repetitions 5
 scripts/apply-fix.sh RH7101 /tmp/sweep
+scripts/apply-fix.sh --diagnostics-only RH8011 /tmp/sweep
 scripts/compile-fixture.sh /tmp/examples --lang-version 12
 scripts/verify-text-only.sh --base a1b2c3d --head worktree
 scripts/lane-check.sh bug-fix --head worktree
@@ -74,7 +75,7 @@ Fixtures are only read, and paths resolve against the caller's working directory
 
 Everything after a literal `--` is forwarded to the runner as-is by the wrapper, so a fixture directory that is itself named like an option (`--no-install`, for example) still reaches the runner instead of being consumed as the wrapper's own flag.
 
-Each fixture is analyzed under its own on-disk relative path rather than a constant placeholder, so a rule that reads the document's file name (RH4001, for example) observes the fixture's real identity, and Roslyn's own generated-code heuristic — file name pattern and leading comment alike — is disabled so a fixture that happens to look generated is still analyzed like every other fixture. Each fixture is also the only document in its ad-hoc project, so a code fix that inspects sibling documents (RH4001's own rename-collision guard, for example) never observes another fixture in the sweep. A code fix that replaces the document's identity instead of only its text — RH4001's rename is the shipped example — is followed into the next iteration under its new name; the rename counts as progress on its own, so a rename-only fix still converges rather than being reported as `no-progress`. The arm header always names the fixture's on-disk path, never the renamed document, and an arm whose analyzed document was renamed prints one additional `Document renamed: <before> -> <after>` line.
+Each fixture is analyzed under its own on-disk relative path rather than a constant placeholder, so a rule that reads the document's file name (RH4001, for example) observes the fixture's real identity, and Roslyn's own generated-code heuristic — file name pattern and leading comment alike — is disabled so a fixture that happens to look generated is still analyzed like every other fixture. The requested ID is turned on as a warning, so a rule that is off by default (RH7305A) is reported as if the project had enabled it; a fixture's own `#pragma warning disable` or `[SuppressMessage]` still suppresses it. Each fixture is also the only document in its ad-hoc project, so a code fix that inspects sibling documents (RH4001's own rename-collision guard, for example) never observes another fixture in the sweep. A code fix that replaces the document's identity instead of only its text — RH4001's rename is the shipped example — is followed into the next iteration under its new name; the rename counts as progress on its own, so a rename-only fix still converges rather than being reported as `no-progress`. The arm header always names the fixture's on-disk path, never the renamed document, and an arm whose analyzed document was renamed prints one additional `Document renamed: <before> -> <after>` line.
 
 Each arm prints a header, an optional line-ending note, an optional document-rename note, and the unified diff from the fixture's input to the final text, followed by one quotable `CODE-FIX RUN: …` summary line. The status token is the sweep's observation:
 
@@ -93,6 +94,38 @@ Each arm prints a header, an optional line-ending note, an optional document-ren
 Convergence is decided by **the diagnostic disappearing**, not by two consecutive passes producing the same text. A fixture carrying the same diagnostic in several places legitimately changes on every iteration while still converging, and a text-equality definition would misreport exactly that case.
 
 Exit codes are `0` when every fixture reached a supported end state, `1` when a fixture never stopped reporting the diagnostic (`not-converged` or `no-progress`), and `2` when the command could not run — bad arguments, an unresolvable ID, a missing or fixture-less directory, an unparseable fixture, a fix producing source that no longer parses or compiles, or an analyzer that threw. `no-diagnostic` and `no-fix-offered` deliberately stay at `0`: every negative sweep row depends on "ran, found nothing" being distinguishable from "could not run".
+
+### Diagnostics only
+
+`apply-fix.sh --diagnostics-only <diagnostic-id> <fixture-directory> [--lang-version <version>]` lists the diagnostics of one rule that each fixture produces, without applying a fix. It resolves only the analyzers that report the ID, so it also runs a rule that ships no code fix — the case the code-fix mode refuses — and for a rule with a code fix it shows what the analyzer reports before any fix runs. A role that needs a rule's diagnostics as the "before" of an output question or for a premise check runs this mode instead of writing its own harness. The option may stand anywhere among the arguments, once; an ID no analyzer reports fails before any fixture runs, and `--max-iterations` is refused because no fix iterates.
+
+Fixture selection, the LF and CRLF arms, the fixture's own path as its document identity, the disabled generated-code heuristic, the requested rule turned on even when it is off by default, the parse check, and `--lang-version` are the code-fix mode's. Each arm prints one header, and under a reporting header one line per diagnostic in source order, followed by one quotable `DIAGNOSTICS RUN: …` summary line that counts the diagnostics and the arms of each other status:
+
+```text
+RH8011 -> RH8011NonPrivateEnumsMustBeDocumentedAnalyzer
+
+== Direction.cs [LF] == 1 diagnostic(s)
+Direction.cs(1,13)-(1,22): RH8011: Non-private enums must be documented
+== Direction.cs [CRLF] == 1 diagnostic(s)
+Direction.cs(1,13)-(1,22): RH8011: Non-private enums must be documented
+
+DIAGNOSTICS RUN: 1 fixture(s) x 2 endings — 2 diagnostic(s), 0 no-diagnostic, 0 analyzer-failure, 0 parse-error
+```
+
+A diagnostic line is `<path>(<start line>,<start column>)-(<end line>,<end column>): <id>: <message>`, 1-based, with the end column one past the last character of the span. The listing carries only the requested rule's diagnostics: no compiler diagnostic, no fix status, and no diff.
+
+| Status | Meaning |
+|---|---|
+| `N diagnostic(s)` | The analyzer reported the rule `N` times; the lines below the header list them |
+| `no-diagnostic` | The analyzer never reported — the fixture does not reproduce |
+| `analyzer-failure` | An analyzer threw (`AD0001`), so nothing was observed about the rule |
+| `parse-error` | The fixture itself does not parse |
+
+The mode sees only what the C# fixture carries: the ad-hoc project has no additional files and does not set its documentation mode to `None`. A rule that reads the Reihitsu configuration file or another additional file, or the project's documentation mode, therefore reads `no-diagnostic` whatever the fixture holds. The shipped rules of this kind are RH0001 (the configuration file), RH4009 (allowed namespaces from the configuration file), RH8402 (copyright text from the configuration file), RH2109 (Razor additional files), and RH0002 (the project's documentation mode).
+
+Exit codes are `0` when every arm reported or did not, and `2` when the command could not run — bad arguments, an ID no analyzer reports, a missing or fixture-less directory, an unparseable fixture, or an analyzer that threw — so a crash never reads as "no diagnostic".
+
+### Implementation
 
 The implementation lives in `Reihitsu.Tooling`, a non-packable project inside `Reihitsu.sln`, with `scripts/apply-fix/apply-fix.cs` as a thin file-based shim over it. Unlike the trace and proof apps it is a real project, because the runner adds classification behavior — fixture selection, target resolution, convergence, exit-code mapping — that needs test coverage; `Reihitsu.Tooling.Test` provides it through `scripts/test.sh --project tooling`. It needs no formatter internals and widens no public API.
 
