@@ -198,18 +198,17 @@ public abstract class TargetAttributePlacementCodeFixProviderBase : ReihitsuCode
     }
 
     /// <summary>
-    /// Determines whether an enclosing scope owns a brace the parser could not find. Such a scope silently drops
-    /// out of <see cref="SyntaxIndentationUtilities.ComputeBaseIndentLevel"/>'s count instead of raising an error,
-    /// which would understate the level-fallback indentation on exactly the transient, mid-edit documents where an
-    /// IDE offers "Fix all in document" most often. This is unrelated to whether the level fallback is actually
-    /// taken for a given attribute list, so the guard stays unconditional rather than trying to predict it. Its
-    /// node-kind set is a private mirror of <see cref="SyntaxIndentationUtilities"/>'s internal
-    /// <c>IsIndentingAncestor</c> brace kinds and must be kept in parity with it - this repository has already
-    /// let such a mirror drift out of sync once, so this guard checks parity explicitly rather than assuming it.
-    /// Outside every initializer and anonymous object, the guard is also true when the line of the innermost enclosing
-    /// opening brace is not indented four spaces per enclosing scope, a tab counted as four spaces: the nesting depth
-    /// matches the formatter's column only where that brace sits at its own depth (SHARED-ATTR-021). A type declared
-    /// with a semicolon has no braces, so it is skipped as no scope
+    /// Determines whether a brace scope whose braces enclose the attribute list owns a brace the parser could not find
+    /// (SHARED-ATTR-012). Such a scope silently drops out of <see cref="SyntaxIndentationUtilities.ComputeBaseIndentLevel"/>'s
+    /// count instead of raising an error, which would understate the level-fallback indentation on exactly the transient,
+    /// mid-edit documents where an IDE offers "Fix all in document" most often. This is unrelated to whether the level
+    /// fallback is actually taken for a given attribute list, so the guard stays unconditional rather than trying to
+    /// predict it. The scopes and their braces come from <see cref="SyntaxIndentationUtilities.TryGetEnclosingBraces"/>,
+    /// the list the count itself uses, so a missing brace of the list's own declaration, whose braces follow the list,
+    /// and a type declared with a semicolon, which has no braces, withhold nothing. Outside every initializer and anonymous
+    /// object, the guard is also true when the line of the innermost enclosing opening brace is not indented four spaces
+    /// per enclosing scope, a tab counted as four spaces: the nesting depth matches the formatter's column only where that
+    /// brace sits at its own depth (SHARED-ATTR-021)
     /// </summary>
     /// <param name="attributeList">Attribute list</param>
     /// <returns><see langword="true"/> when an enclosing scope has a missing brace or its innermost brace is off its column</returns>
@@ -219,26 +218,22 @@ public abstract class TargetAttributePlacementCodeFixProviderBase : ReihitsuCode
 
         for (var ancestor = attributeList.Parent; ancestor != null; ancestor = ancestor.Parent)
         {
-            var braces = GetScopeBraces(ancestor);
-
-            // A type declared with a semicolon has no braces and encloses nothing
-            if (braces is { Open.RawKind: (int)SyntaxKind.None })
+            if (SyntaxIndentationUtilities.TryGetEnclosingBraces(ancestor, attributeList.SpanStart, out var openBrace, out var closeBrace) == false)
             {
                 continue;
             }
 
-            if (braces is { Open.IsMissing: true } or { Close.IsMissing: true })
+            if (openBrace.IsMissing
+                || closeBrace.IsMissing)
             {
                 return true;
             }
 
-            if (checksColumn
-                && braces is { } found
-                && found.Open.SpanStart < attributeList.SpanStart)
+            if (checksColumn)
             {
                 checksColumn = false;
 
-                if (IsOffItsDepthColumn(found.Open, ancestor))
+                if (IsOffItsDepthColumn(openBrace, ancestor))
                 {
                     return true;
                 }
@@ -246,28 +241,6 @@ public abstract class TargetAttributePlacementCodeFixProviderBase : ReihitsuCode
         }
 
         return false;
-    }
-
-    /// <summary>
-    /// Gets the braces of a scope that <see cref="HasUnusableEnclosingScope"/> counts. Its node-kind set mirrors
-    /// <see cref="SyntaxIndentationUtilities"/>'s internal <c>IsIndentingAncestor</c> brace kinds
-    /// </summary>
-    /// <param name="ancestor">Enclosing node</param>
-    /// <returns>The braces of the scope, or <see langword="null"/> when the node is no such scope</returns>
-    private static (SyntaxToken Open, SyntaxToken Close)? GetScopeBraces(SyntaxNode ancestor)
-    {
-        return ancestor switch
-               {
-                   BlockSyntax block => (Open: block.OpenBraceToken, Close: block.CloseBraceToken),
-                   TypeDeclarationSyntax typeDeclaration => (typeDeclaration.OpenBraceToken, typeDeclaration.CloseBraceToken),
-                   NamespaceDeclarationSyntax namespaceDeclaration => (namespaceDeclaration.OpenBraceToken, namespaceDeclaration.CloseBraceToken),
-                   EnumDeclarationSyntax enumDeclaration => (enumDeclaration.OpenBraceToken, enumDeclaration.CloseBraceToken),
-                   SwitchStatementSyntax switchStatement => (switchStatement.OpenBraceToken, switchStatement.CloseBraceToken),
-                   AccessorListSyntax accessorList => (accessorList.OpenBraceToken, accessorList.CloseBraceToken),
-                   InitializerExpressionSyntax initializer => (initializer.OpenBraceToken, initializer.CloseBraceToken),
-                   AnonymousObjectCreationExpressionSyntax anonymousObject => (anonymousObject.OpenBraceToken, anonymousObject.CloseBraceToken),
-                   _ => default((SyntaxToken Open, SyntaxToken Close)?)
-               };
     }
 
     /// <summary>

@@ -313,6 +313,34 @@ public class RH5517FieldAttributesMustFollowPlacementRulesAnalyzerTests : BatchC
         await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies that the diagnostic is reported and no code fix is offered for an enum member when the enum that
+    /// encloses it is missing its closing brace
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5517-004")]
+    [Requirement("SHARED-ATTR-012")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task NoFixIsOfferedWhenTheEnclosingEnumIsMissingItsClosingBrace(string endOfLine)
+    {
+        const string testCode = """
+                                using System;
+
+                                internal enum E
+                                {
+                                    [Obsolete] A,
+
+                                internal class C
+                                {
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOfferedWhileAnEnclosingBraceIsMissing<EnumDeclarationSyntax>(ConvertEndOfLine(testCode, endOfLine), scope => scope.CloseBraceToken);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase
