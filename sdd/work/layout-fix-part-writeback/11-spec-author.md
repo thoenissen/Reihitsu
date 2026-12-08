@@ -16,7 +16,12 @@ _None._ The change is wording; no example and no visible output changed.
 
 ## Examples checked
 
-_None run._ No example was added or changed; per the prompt I neither built nor ran tests. No requirement-ID reference, `Uses` row, or code owner was added or removed.
+No example was added or changed, so none was run.
+
+Repair after commit 23a4d50c: the new *Why* sentence references RH5303-005, which was missing from the `Uses` row of `formatter/pipeline.md`, so `SpecStructureTests.UsesListsExactlyTheReferencedRequirements` failed. RH5303-005 is now in that row, in sorted position.
+
+- `scripts/test.sh --project architecture` (Release): the build fails before the tests run, on the implementer's open warnings that the cleaner owns (RH2101, S2365, RH2008, S6966, RH2009 in `KeptParts.cs` and `ReihitsuFormatter.cs`, implementer 08 scope item 6).
+- `scripts/test.sh --configuration Debug --project architecture`: Failed: 0, Passed: 282.
 
 ## Output questions
 
