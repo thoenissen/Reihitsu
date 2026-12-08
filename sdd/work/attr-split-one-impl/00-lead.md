@@ -23,12 +23,12 @@ The reported two-pass defect does not show on the surface checked. Per `lead.md`
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Not reproduced | Run spec checker and validator before or after asking escalation 4? | Ask first; run them once the answer decides which roles follow | If the maintainer chooses to continue, the remaining roles run anyway and a spec-checker/validator pass now would be repeated | Ordering of internal roles only | — |
 | 2 | Skeptic | Issue goal "one split decides which lists split" | Narrow to: one shared construction decides what each created list holds between its brackets, given the original list and the separator; which lists split stays with each caller | Sharing the selection would make a single fix split the owner's other lists (against SHARED-ATTR-017 "change nothing else") or carry the code fix's withholdings into the formatter (`02-skeptic.md`, *Issue goals*) | Dropping the selection part changes no output; the narrowed goal keeps both surfaces' outputs unchanged | — |
 | 3 | Skeptic | Issue's two-pass evidence paragraph | Drop it; PR states it did not reproduce | Not reproduced (`01-test-implementer.md`) and does not follow from the code (`02-skeptic.md`) | No output involved | — |
 | 4 | Skeptic | Where the shared per-list split lives | `Reihitsu.Core`, next to `MergeAttributeListGroup` | Matches the merge the issue cites; needs only `AttributeTargetUtilities.WithAttributeLists` | Placement is internal | — |
 | 5 | Skeptic | Pin the formatter's output for trivia in front of `]` (cell f02) | Yes, as a characterization test whose comment says FMT-STRUCT-028 leaves that trivia outside its requirement | The refactor touches exactly this trivia, and the maintainer's answer keeps formatter output unchanged | Pins today's output; the open question about it is a follow-up | — |
 | 6 | Skeptic | Clarify SHARED-ATTR-017: a created list holds only its specifier (with its trailing whitespace) and its attribute | Yes; spec author runs for this clarification (bug-fix lane allows it) | So the trivia-before-`]` cells test a stated requirement | States today's output (cells 1–4, 7–11 of `02-skeptic.md`) | — |
-| 1 | Not reproduced | Run spec checker and validator before or after asking escalation 4? | Ask first; run them once the answer decides which roles follow | If the maintainer chooses to continue, the remaining roles run anyway and a spec-checker/validator pass now would be repeated | Ordering of internal roles only | — |
 
 ## Follow-up candidates
 
