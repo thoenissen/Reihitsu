@@ -47,4 +47,5 @@ Batch 1 (before the test implementer), answered "as recommended" = 1A, 2A, 3A, 4
 - Spec checker 07 done (ebb5404): consistent, no findings.
 - Auditor 08 (f4c0943): pass, no findings, one comment-only hint. **Audited SHA: 7db82014ab662fbd39f0659afc164bb7532adb15** (base f487f27).
 - Cleaner 09 (915c7be): comment fixed; TEXT-ONLY PROOF: PASS vs 7db8201 (xml-doc impact 1 file). No re-audit needed. Diff vs audited SHA beyond sdd/work and notes = only that comment.
-- Next: validator (10), issue manager (11), publish.
+- Validator 10 (cf5dc86): pass, full default set green, line-count rows 18/18.
+- Next: issue manager (11) with both follow-up candidates, then publish.
