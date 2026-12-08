@@ -12,7 +12,9 @@ The line-break phase keeps a parameter's attribute lists on the parameter's line
 
 This holds for every parameter list FMT-BREAK-012 lays out — of a method, a constructor, an operator, a local function, a delegate, a parenthesized lambda, and the primary constructor of a class, a struct, or a record — for the attribute lists of any parameter, for a blank line the join removes with the line break, and for a line break between two attribute lists of one parameter, whether the merge of FMT-STRUCT-029 joins them into one list or they name different targets. A parenthesized lambda whose parameter list is then on one line is an element on one line of every list around it, at every depth — of every list FMT-BREAK-012 lays out, and of an index list FMT-BREAK-014 joins, which judges its elements as the phase leaves them.
 
-FMT-STRUCT-029 keeps its merge, and the line break it keeps in the stretch it rewrites; its statement of what the line-break phase does with that line break, its `Why:`, and its example change, since the line-break phase now joins that line break without wrapping the list. FMT-STRUCT-029 also gains one sentence: the merged list's `]` directly follows its last attribute, so whitespace, a line break, or a blank line written in front of the first list's `]` does not stay in front of it, on every owner, and the merge's output reads `[A, B]` in one pass (FMT-PIPE-004). FMT-BREAK-012 names the new join among those that do not count, FMT-BREAK-027 points at FMT-BREAK-062, and FMT-BREAK-061 names it among the other joins.
+The same holds for the attribute list of a parenthesized lambda itself, in front of its parameter list or its return type, when its target is `param:` or `typevar:`: FMT-BREAK-027 keeps it on the lambda's line, as it keeps a parameter's list, and FMT-BREAK-027 now states that placement; the line break that join removes does not make the lambda span lines, so the list around it stays on one line. Stated by its cause, FMT-BREAK-012 and FMT-BREAK-062 do not count a line break behind an attribute list that FMT-BREAK-027 keeps on its owner's line.
+
+FMT-STRUCT-029 keeps its merge, and the line break it keeps in the stretch it rewrites; its statement of what the line-break phase does with that line break, its `Why:`, and its example change, since the line-break phase now joins that line break without wrapping the list. FMT-STRUCT-029 also gains one sentence: the merged list's `]` directly follows its last attribute, so whitespace, a line break, or a blank line written in front of the first list's `]` does not stay in front of it, on every owner, and the merge's output reads `[A, B]` in one pass (FMT-PIPE-004). FMT-BREAK-012 names the new join among those that do not count, FMT-BREAK-027 points at FMT-BREAK-062 and states the placement of a lambda's own `param:` or `typevar:` list, and FMT-BREAK-061 names it among the other joins.
 
 Unchanged:
 
@@ -20,7 +22,7 @@ Unchanged:
 - A comment, a directive, or disabled text in the gap keeps the line break (FMT-BREAK-001), which still counts.
 - A line break between two parameters still makes the list one parameter per line.
 - An indexer's parameter list (FMT-BREAK-058) and a type parameter list (FMT-BREAK-014) are joined onto one line already, and the line break behind a parameter's attribute list already did not count for them.
-- The attribute list of a lambda itself, in front of its parameter list, belongs to no parameter, and this change does not decide the line break behind it.
+- An attribute list of a lambda itself whose target is not `param:` or `typevar:` — no target, `return:`, `method:`, or a specifier the compiler does not know — is not kept on the lambda's line, and its line break still makes the lambda span lines, so the list around it gets one element per line.
 - A construct that lays out its own lines between the list and the lambda, such as a collection expression (FMT-BREAK-022), still decides them.
 
 ## Why
@@ -341,6 +343,63 @@ class C
 }
 ```
 
+### Formatter — a lambda's own `param:` or `typevar:` list
+
+Input (compiles with warning CS0657):
+
+```csharp
+using System;
+
+class A : Attribute;
+
+class C
+{
+    void M(Func<int, int> f, int b)
+    {
+    }
+
+    void N(int b, Func<int, int> f)
+    {
+    }
+
+    void O(int y)
+    {
+        M([param: A]
+            (int a) => a, y);
+        M([typevar: A]
+            (int a) => a, y);
+        M([param: A]
+            int (int a) => a, y);
+        N(y, [param: A]
+            (int a) => a);
+    }
+}
+```
+
+Before (`main` at f487f27; the first three were run on `main` during the audit, the fourth, a later argument, is derived from FMT-BREAK-012 and was not run on `main` in this round):
+
+```csharp
+        M([param: A] (int a) => a,
+          y);
+        M([typevar: A] (int a) => a,
+          y);
+        M([param: A] int (int a) => a,
+          y);
+        N(y,
+          [param: A] (int a) => a);
+```
+
+After:
+
+```csharp
+        M([param: A] (int a) => a, y);
+        M([typevar: A] (int a) => a, y);
+        M([param: A] int (int a) => a, y);
+        N(y, [param: A] (int a) => a);
+```
+
+An own list without a target or with `return:` or `method:` keeps the output of `main`: `M([A]⏎(int a) => a, y)` keeps the line break behind `[A]` and gets one argument per line. An index list around such a lambda, `this[[param: A]⏎(int a) => a, y]`, was already on one line on `main` (FMT-BREAK-014). A code fix that formats a node holding such a lambda gives the same layout through the same formatting path as the RH5101 result below.
+
 ### Existing tests whose expected value changes
 
 Seven existing tests assert a *before* of this change and change their expected value; their names state the old outcome:
@@ -547,6 +606,10 @@ FMT-BREAK-062 is stated by the gap the join removes — between the `]` of a par
 ### The merge writes the merged list's `]` behind its last attribute
 
 The merge removes the trivia behind every merged attribute, so the first list's `]` no longer starts a line; the whitespace and line breaks in front of it separated it from an attribute that now stands elsewhere. The merge drops them, and the line break among them is the one it keeps behind the merged list. A comment, a directive, or disabled text there already keeps the lists from being merged, so no other trivia can stand in front of that `]`. This gives the final layout in one pass, which FMT-PIPE-004 requires, on every owner the merge serves, an indexer parameter and a type parameter included. A blank line there is one of the line breaks the merge may drop, so `void V([A⏎⏎    ] [B] int x, int y)` follows answer 2A, as `void U` does.
+
+### A lambda's own `param:` or `typevar:` list follows the same join
+
+The maintainer answered 3A: a lambda whose own attribute list has a `param:` or `typevar:` target, followed by a line break, gets that list joined onto its line, and the list around the lambda returns to one line, as for a parameter's list; an own list without a target, or with `return:` or `method:`, keeps the output of `main`. The join was already made on `main` (these targets get the parameter layout on every owner); FMT-BREAK-027 now states it for the lambda, and FMT-BREAK-012 and FMT-BREAK-062 state the line break that does not count by its cause — a line break behind an attribute list that FMT-BREAK-027 keeps on its owner's line — instead of by the parameter alone.
 
 ## Alternatives considered
 
