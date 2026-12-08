@@ -60,4 +60,5 @@ The reported two-pass defect does not show on the surface checked. Per `lead.md`
 - Repair round 1 (decision 9): spec author → `09-spec-author.md` and test implementer → `10-test-implementer.md` (parallel), then implementer → `11-implementer.md`, cleaner, spec checker, auditor (repair only), validator.
 - Done (repair 1): spec author → `09-spec-author.md` (commit `4902f71`, new SHARED-ATTR-025); test implementer → `10-test-implementer.md` (commit `9342936`), reproduced (16 withheld rows failing, 10 kept-fix rows green).
 - Done: implementer → `11-implementer.md` (commit `a03fb60`), tests pass.
-- Next: test implementer for decision 10 → `12-test-implementer.md`, then cleaner, spec checker, auditor (repair only), validator.
+- Done: test implementer → `12-test-implementer.md` (commit `cfeaaa9`), edge rows green.
+- Next: cleaner → `13-cleaner.md`, spec checker → `14-spec-checker.md`, auditor (repair only) → `15-auditor.md`, validator.
