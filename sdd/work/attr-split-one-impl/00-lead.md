@@ -46,4 +46,5 @@ The reported two-pass defect does not show on the surface checked. Per `lead.md`
 - Done: skeptic → `02-skeptic.md`, verdict proceed narrower (commit `c986dbf`). No output questions.
 - Escalation 10 asked: declare unsupported a line break between a list's `[` or specifier `:` and its first attribute (skeptic recommends not declaring). Run refuses the class locally meanwhile (code fix already withholds it, SHARED-ATTR-023).
 - Answered C1.
-- Next: spec author (SHARED-ATTR-017 clarification, decision 6) → test implementer (matrix, fresh) → implementer → cleaner → spec checker → auditor → validator.
+- Done: spec author → `03-spec-author.md` (commit `cfd4415`), clarification written, no open questions.
+- Next: test implementer, matrix, fresh agent → `04-test-implementer.md`.
