@@ -63,4 +63,5 @@ The reported two-pass defect does not show on the surface checked. Per `lead.md`
 - Done: test implementer → `12-test-implementer.md` (commit `cfeaaa9`), edge rows green.
 - Done: cleaner → `13-cleaner.md` (commit `b0e2a63`), clean (one MSTEST0037 rewrite, assertion unchanged).
 - Done: spec checker → `14-spec-checker.md` (commit `2f98f70`), consistent.
-- Next: auditor (repair only) → `15-auditor.md`, validator.
+- Done: auditor (repair) → `15-auditor.md` (commit `b772c28`), audited SHA `ae4235a`: **pass, text cleanup** (finding #2: headings and `Why:` of the withholding requirement in 14 split-mode rule specs omit the syntax-error cause).
+- Next: spec author text cleanup → `16-spec-author.md`; prove text-only against `ae4235a`; validator → `17-validator.md`; publish.
