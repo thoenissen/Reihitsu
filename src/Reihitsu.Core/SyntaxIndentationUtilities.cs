@@ -137,6 +137,40 @@ public static class SyntaxIndentationUtilities
     }
 
     /// <summary>
+    /// Gets the braces of a brace scope that <see cref="ComputeBaseIndentLevel"/> counts when they enclose a position: a
+    /// block, a type, a block-scoped namespace, an enum, a switch statement, an accessor list, an initializer of any kind,
+    /// or an anonymous object. This is the one list of those kinds and their braces. A brace the parser could not find
+    /// still encloses by the position the parser gave it, so the braces are returned with a missing brace among them;
+    /// <see cref="ComputeBaseIndentLevel"/> counts the scope only when both are present. A type declared with a semicolon
+    /// has no braces and encloses nothing, and the braces of a declaration do not enclose its own attribute lists, which
+    /// stand in front of them
+    /// </summary>
+    /// <param name="node">Node to inspect</param>
+    /// <param name="position">Position that the braces have to enclose</param>
+    /// <param name="openBrace">The opening brace, which may be missing</param>
+    /// <param name="closeBrace">The closing brace, which may be missing</param>
+    /// <returns><see langword="true"/> if the node is such a brace scope and its braces enclose the position</returns>
+    public static bool TryGetEnclosingBraces(SyntaxNode node, int position, out SyntaxToken openBrace, out SyntaxToken closeBrace)
+    {
+        (openBrace, closeBrace) = node switch
+                                  {
+                                      BlockSyntax block => (block.OpenBraceToken, block.CloseBraceToken),
+                                      TypeDeclarationSyntax typeDeclaration => (typeDeclaration.OpenBraceToken, typeDeclaration.CloseBraceToken),
+                                      NamespaceDeclarationSyntax namespaceDeclaration => (namespaceDeclaration.OpenBraceToken, namespaceDeclaration.CloseBraceToken),
+                                      EnumDeclarationSyntax enumDeclaration => (enumDeclaration.OpenBraceToken, enumDeclaration.CloseBraceToken),
+                                      SwitchStatementSyntax switchStatement => (switchStatement.OpenBraceToken, switchStatement.CloseBraceToken),
+                                      AccessorListSyntax accessorList => (accessorList.OpenBraceToken, accessorList.CloseBraceToken),
+                                      InitializerExpressionSyntax initializer => (initializer.OpenBraceToken, initializer.CloseBraceToken),
+                                      AnonymousObjectCreationExpressionSyntax anonymousObject => (anonymousObject.OpenBraceToken, anonymousObject.CloseBraceToken),
+                                      _ => (default, default)
+                                  };
+
+        return openBrace.IsKind(SyntaxKind.None) == false
+               && position > openBrace.SpanStart
+               && position < closeBrace.SpanStart;
+    }
+
+    /// <summary>
     /// Determines whether a node on the path from a token to the construct around it lays out the token's line itself -
     /// an indenting scope (<see cref="IsIndentingScope"/>), an initializer, an anonymous object, a switch expression, the
     /// interior of a collection expression behind its <c>[</c>, a recursive, list, or parenthesized pattern, an accessor
@@ -396,8 +430,9 @@ public static class SyntaxIndentationUtilities
     }
 
     /// <summary>
-    /// Determines whether an ancestor owns an indenting scope containing the specified position. This model
-    /// additionally recognizes <see cref="InitializerExpressionSyntax"/> and
+    /// Determines whether an ancestor owns an indenting scope containing the specified position: a brace scope whose
+    /// braces enclose the position and are both present (<see cref="TryGetEnclosingBraces"/>), or a switch section whose
+    /// statements hold it. This model additionally recognizes <see cref="InitializerExpressionSyntax"/> and
     /// <see cref="AnonymousObjectCreationExpressionSyntax"/>, unlike <see cref="GetIndentingScopeRange"/>, because
     /// its consumer - <see cref="ComputeBaseIndentLevel"/>'s caller in the attribute-placement code fixes - needs an
     /// absolute level for every node, including one nested in an initializer, rather than a level that stops at the
@@ -413,38 +448,14 @@ public static class SyntaxIndentationUtilities
     /// <returns><see langword="true"/> if the ancestor adds one indentation level</returns>
     private static bool IsIndentingAncestor(SyntaxNode node, int spanStart)
     {
-        switch (node)
+        if (node is SwitchSectionSyntax switchSection)
         {
-            case BlockSyntax block:
-                return IsBetweenBraces(spanStart, block.OpenBraceToken, block.CloseBraceToken);
-
-            case TypeDeclarationSyntax typeDeclaration:
-                return IsBetweenBraces(spanStart, typeDeclaration.OpenBraceToken, typeDeclaration.CloseBraceToken);
-
-            case NamespaceDeclarationSyntax namespaceDeclaration:
-                return IsBetweenBraces(spanStart, namespaceDeclaration.OpenBraceToken, namespaceDeclaration.CloseBraceToken);
-
-            case EnumDeclarationSyntax enumDeclaration:
-                return IsBetweenBraces(spanStart, enumDeclaration.OpenBraceToken, enumDeclaration.CloseBraceToken);
-
-            case SwitchStatementSyntax switchStatement:
-                return IsBetweenBraces(spanStart, switchStatement.OpenBraceToken, switchStatement.CloseBraceToken);
-
-            case SwitchSectionSyntax switchSection:
-                return IsInsideScopeRange(spanStart, GetIndentingScopeRange(switchSection));
-
-            case AccessorListSyntax accessorList:
-                return IsBetweenBraces(spanStart, accessorList.OpenBraceToken, accessorList.CloseBraceToken);
-
-            case InitializerExpressionSyntax initializer:
-                return IsBetweenBraces(spanStart, initializer.OpenBraceToken, initializer.CloseBraceToken);
-
-            case AnonymousObjectCreationExpressionSyntax anonymousObject:
-                return IsBetweenBraces(spanStart, anonymousObject.OpenBraceToken, anonymousObject.CloseBraceToken);
-
-            default:
-                return false;
+            return IsInsideScopeRange(spanStart, GetIndentingScopeRange(switchSection));
         }
+
+        return TryGetEnclosingBraces(node, spanStart, out var openBrace, out var closeBrace)
+               && openBrace.IsMissing == false
+               && closeBrace.IsMissing == false;
     }
 
     /// <summary>
@@ -558,23 +569,6 @@ public static class SyntaxIndentationUtilities
         return scopeRange is { } range
                && position >= range.Start
                && position < range.End;
-    }
-
-    /// <summary>
-    /// Determines whether a position lies between two brace tokens
-    /// </summary>
-    /// <param name="spanStart">Position to inspect</param>
-    /// <param name="openBrace">Opening brace</param>
-    /// <param name="closeBrace">Closing brace</param>
-    /// <returns><see langword="true"/> if the position lies between the braces</returns>
-    private static bool IsBetweenBraces(int spanStart, SyntaxToken openBrace, SyntaxToken closeBrace)
-    {
-        if (openBrace.IsMissing || closeBrace.IsMissing)
-        {
-            return false;
-        }
-
-        return spanStart > openBrace.SpanStart && spanStart < closeBrace.SpanStart;
     }
 
     /// <summary>
