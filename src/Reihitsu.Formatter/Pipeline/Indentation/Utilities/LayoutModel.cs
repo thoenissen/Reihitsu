@@ -64,6 +64,11 @@ internal sealed class LayoutModel
     private readonly Dictionary<int, Type> _fallbackContributors = [];
 
     /// <summary>
+    /// Lines that keep the whitespace in front of them as written (<see cref="SetKeepingWhitespace"/>)
+    /// </summary>
+    private readonly HashSet<int> _linesKeepingWhitespace = [];
+
+    /// <summary>
     /// The moves of the lines of multi-line raw string literals, or <see langword="null"/> when the tree holds no
     /// such literal
     /// </summary>
@@ -197,6 +202,31 @@ internal sealed class LayoutModel
         RecordAlignmentContributor(lineNumber);
 
         _layouts[lineNumber] = ToLayoutBeforeRawStringShift(layout.Column, layout.Source, layout.Anchor, GetRawStringShift(lineNumber));
+    }
+
+    /// <summary>
+    /// Sets the layout of a line that keeps its column and the whitespace in front of it as written, such as a line inside
+    /// a part that keeps its code and keeps its column there (FMT-PIPE-035): the layout's column is the column the line is
+    /// written in, which a line laid out from a token on it reads, and the rewriter writes the line's whitespace as it is,
+    /// also in front of a directive
+    /// </summary>
+    /// <param name="lineNumber">The 0-based line number</param>
+    /// <param name="layout">The layout, with the column the line is written in</param>
+    public void SetKeepingWhitespace(int lineNumber, TokenLayout layout)
+    {
+        Set(lineNumber, layout);
+
+        _linesKeepingWhitespace.Add(lineNumber);
+    }
+
+    /// <summary>
+    /// Determines whether a line keeps the whitespace in front of it as written (<see cref="SetKeepingWhitespace"/>)
+    /// </summary>
+    /// <param name="lineNumber">The 0-based line number</param>
+    /// <returns><see langword="true"/> if the line keeps its whitespace</returns>
+    public bool KeepsWhitespace(int lineNumber)
+    {
+        return _linesKeepingWhitespace.Contains(lineNumber);
     }
 
     /// <summary>

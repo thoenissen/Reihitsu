@@ -53,7 +53,7 @@ internal static class LayoutComputer
         var model = new LayoutModel();
         var baseColumn = context.BaseIndentLevel * FormattingContext.IndentSize;
 
-        model.UseRawStringLineShifts(new RawStringLineShifts(root, root.SyntaxTree.GetText(cancellationToken), cancellationToken),
+        model.UseRawStringLineShifts(new RawStringLineShifts(root, root.SyntaxTree.GetText(cancellationToken), KeptPartLayout.GetKeptColumnReader(context), cancellationToken),
                                      token => GetOpeningQuotesColumnBeforeRawStringShift(token, model));
 
         RegisterRawStringHoleLines(root, model);

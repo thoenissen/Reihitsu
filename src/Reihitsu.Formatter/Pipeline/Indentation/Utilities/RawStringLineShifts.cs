@@ -15,7 +15,9 @@ namespace Reihitsu.Formatter.Pipeline.Indentation.Utilities;
 /// its opening quotes and its closing marker; a literal nested in an interpolation hole adds its own distance to the
 /// lines inside it, measured after the literals around it moved its opening quotes and its closing marker; and a line
 /// that starts inside the text of a nested literal other than a raw string, or inside a nested <c>/* */</c> or
-/// <c>/** */</c> comment, never moves. When the whitespace in front of a literal's closing marker holds a tab, the move
+/// <c>/** */</c> comment, never moves. A literal inside a part that keeps its code moves its lines by the distance its
+/// opening quotes move from the column they are written in instead, so all its lines move with its first line and keep
+/// their columns relative to it, whether or not its closing marker stands under its opening quotes (FMT-PIPE-035). When the whitespace in front of a literal's closing marker holds a tab, the move
 /// also writes, on every line that starts in that literal's own text, the leading whitespace within the width the closing
 /// marker's whitespace has after the move as spaces, one for each character, so no column changes (FMT-RAW-010). The indentation phase measures every anchor after these moves and applies them
 /// itself, so a line that is aligned to a token or a comment that takes a token's column ends up where that token
@@ -44,8 +46,9 @@ internal sealed class RawStringLineShifts
     /// </summary>
     /// <param name="root">The syntax root</param>
     /// <param name="text">The text of the syntax tree</param>
+    /// <param name="getKeptColumn">Gets the column a token of a part that keeps its code is written in, or <see langword="null"/> for any other token; it is <see langword="null"/> itself when the tree holds no such part</param>
     /// <param name="cancellationToken">Cancellation token</param>
-    public RawStringLineShifts(SyntaxNode root, SourceText text, CancellationToken cancellationToken)
+    public RawStringLineShifts(SyntaxNode root, SourceText text, Func<SyntaxToken, int?> getKeptColumn, CancellationToken cancellationToken)
     {
         foreach (var node in root.DescendantNodesAndSelf())
         {
@@ -65,12 +68,16 @@ internal sealed class RawStringLineShifts
             }
 
             var literalIndex = _literals.Count;
+            var quoteOffset = GetQuoteOffset(node);
+            var baseColumn = getKeptColumn?.Invoke(node.GetFirstToken()) is { } keptColumn
+                                 ? keptColumn + quoteOffset
+                                 : GetLeadingWhitespaceLength(closingLine);
 
             _literals.Add(new RawStringLiteral(node,
                                                openingLine.LineNumber,
                                                closingLine.LineNumber,
-                                               GetLeadingWhitespaceLength(closingLine),
-                                               GetQuoteOffset(node)));
+                                               baseColumn,
+                                               quoteOffset));
 
             for (var lineNumber = openingLine.LineNumber + 1; lineNumber <= closingLine.LineNumber; lineNumber++)
             {
@@ -548,8 +555,10 @@ internal sealed class RawStringLineShifts
     }
 
     /// <summary>
-    /// Gets the distance from a literal's closing marker to its opening quotes, both measured after the literals
-    /// before and around it moved them. The literal moves its lines by that distance
+    /// Gets the distance from a literal's base column to its opening quotes, both measured after the literals before and
+    /// around it moved them: from its closing marker, or, for a literal inside a part that keeps its code, from the column
+    /// its opening quotes are written in (<see cref="RawStringLiteral.BaseColumn"/>). The literal moves its lines by that
+    /// distance
     /// </summary>
     /// <param name="literalIndex">The index of the literal</param>
     /// <param name="getColumnBeforeShift">Gets the column a literal's first token has once its line is placed, before any raw string literal's line moves</param>
@@ -560,9 +569,9 @@ internal sealed class RawStringLineShifts
         var openingColumn = getColumnBeforeShift(literal.Node.GetFirstToken())
                             + literal.QuoteOffset
                             + GetShift(literal.OpeningLine, getColumnBeforeShift);
-        var closingColumn = literal.ClosingColumn;
+        var baseColumn = literal.BaseColumn;
 
-        // The closing line is moved by the literal itself and by the literals around it, which come first
+        // The literal's lines are moved by the literal itself and by the literals around it, which come first
         foreach (var outerIndex in _movingLiterals[literal.ClosingLine])
         {
             if (outerIndex == literalIndex)
@@ -570,10 +579,10 @@ internal sealed class RawStringLineShifts
                 break;
             }
 
-            closingColumn += GetDistance(outerIndex, getColumnBeforeShift);
+            baseColumn += GetDistance(outerIndex, getColumnBeforeShift);
         }
 
-        return openingColumn - closingColumn;
+        return openingColumn - baseColumn;
     }
 
     #endregion // Methods

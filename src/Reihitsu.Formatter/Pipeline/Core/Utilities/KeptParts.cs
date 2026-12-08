@@ -4,10 +4,10 @@ using System.Linq;
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
-using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Text;
 
 using Reihitsu.Core;
+using Reihitsu.Formatter.Pipeline.Core.Rewriter;
 using Reihitsu.Formatter.Utilities;
 
 namespace Reihitsu.Formatter.Pipeline.Core.Utilities;
@@ -84,7 +84,8 @@ internal sealed class KeptParts
     /// Marks the parts of a target, which still stands in its document. Each part is the run of the target's tokens whose
     /// spans lie inside one of the given spans; a span that holds no token is no part. For every token of a part, the column
     /// it has in the document and whether it starts its line there are recorded, which the indentation phase reads to move
-    /// the part's later lines
+    /// the part's later lines. The tokens and the outermost nodes of the parts are found and marked in single walks of the
+    /// target, so the cost grows with the size of the target, not with the product of its size and the number of parts
     /// </summary>
     /// <param name="target">The target, as it stands in its document</param>
     /// <param name="partSpans">The spans of the parts, none of which overlaps another</param>
@@ -92,23 +93,22 @@ internal sealed class KeptParts
     /// <returns>The target with its parts marked, as a node without a parent</returns>
     public static SyntaxNode Mark(SyntaxNode target, IReadOnlyList<TextSpan> partSpans, out KeptParts keptParts)
     {
+        var spans = partSpans.OrderBy(static span => span.Start).ToArray();
+        var spanTokens = GetTokensBySpan(target, spans);
+
         var parts = new List<KeptPart>();
+        var partBounds = new List<TextSpan>();
         var tokens = new Dictionary<SyntaxToken, string>();
-        var nodes = new Dictionary<SyntaxNode, string>();
 
-        foreach (var span in partSpans.OrderBy(static span => span.Start))
+        for (var index = 0; index < spans.Length; index++)
         {
-            var partTokens = target.DescendantTokens(span)
-                                   .Where(token => token.Span.IsEmpty == false && span.Contains(token.Span))
-                                   .ToList();
-
-            if (partTokens.Count == 0)
+            if (spanTokens[index] is not { } partTokens)
             {
                 continue;
             }
 
             var partIndex = parts.Count;
-            var part = new KeptPart(partTokens.Count, span);
+            var part = new KeptPart(partTokens.Count, spans[index]);
 
             for (var tokenIndex = 0; tokenIndex < partTokens.Count; tokenIndex++)
             {
@@ -117,27 +117,21 @@ internal sealed class KeptParts
                 tokens[partTokens[tokenIndex]] = CreateData(partIndex, tokenIndex);
             }
 
-            var partSpan = TextSpan.FromBounds(partTokens[0].SpanStart, partTokens[partTokens.Count - 1].Span.End);
-            var nodeIndex = 0;
-
-            foreach (var node in target.DescendantNodes(partSpan).Where(node => node.Span.IsEmpty == false
-                                                                                && partSpan.Contains(node.Span)
-                                                                                && (node.Parent == null || partSpan.Contains(node.Parent.Span) == false)))
-            {
-                nodes[node] = CreateData(partIndex, nodeIndex++);
-            }
-
             parts.Add(part);
+            partBounds.Add(TextSpan.FromBounds(partTokens[0].SpanStart, partTokens[partTokens.Count - 1].Span.End));
         }
+
+        var nodes = GetOutermostNodes(target, partBounds);
 
         keptParts = new KeptParts([.. parts]);
 
-        var markedTarget = target.ReplaceSyntax(nodes.Keys,
-                                                (original, rewritten) => rewritten.WithAdditionalAnnotations(new SyntaxAnnotation(NodeAnnotationKind, nodes[original])),
-                                                tokens.Keys,
-                                                (original, rewritten) => rewritten.WithAdditionalAnnotations(new SyntaxAnnotation(TokenAnnotationKind, tokens[original])),
-                                                [],
-                                                static (_, rewritten) => rewritten);
+        var markedTarget = TokenRewriter.RewriteTokensAndNodes(target,
+                                                               token => tokens.TryGetValue(token, out var data)
+                                                                            ? token.WithAdditionalAnnotations(new SyntaxAnnotation(TokenAnnotationKind, data))
+                                                                            : token,
+                                                               (original, rewritten) => nodes.TryGetValue(original, out var data)
+                                                                                            ? rewritten.WithAdditionalAnnotations(new SyntaxAnnotation(NodeAnnotationKind, data))
+                                                                                            : rewritten);
 
         keptParts.Snapshot(markedTarget);
 
@@ -162,17 +156,15 @@ internal sealed class KeptParts
     /// <returns>The root without the marks</returns>
     public static SyntaxNode RemoveMarks(SyntaxNode root)
     {
-        var nodes = root.GetAnnotatedNodes(NodeAnnotationKind).ToList();
-        var tokens = root.GetAnnotatedTokens(TokenAnnotationKind).ToList();
-
-        return nodes.Count == 0 && tokens.Count == 0
+        return root.ContainsAnnotations == false
                    ? root
-                   : root.ReplaceSyntax(nodes,
-                                        static (_, rewritten) => rewritten.WithoutAnnotations(NodeAnnotationKind),
-                                        tokens,
-                                        static (_, rewritten) => rewritten.WithoutAnnotations(TokenAnnotationKind),
-                                        [],
-                                        static (_, rewritten) => rewritten);
+                   : TokenRewriter.RewriteTokensAndNodes(root,
+                                                         static token => token.HasAnnotations(TokenAnnotationKind)
+                                                                             ? token.WithoutAnnotations(TokenAnnotationKind)
+                                                                             : token,
+                                                         static (_, rewritten) => rewritten.HasAnnotations(NodeAnnotationKind)
+                                                                                      ? rewritten.WithoutAnnotations(NodeAnnotationKind)
+                                                                                      : rewritten);
     }
 
     /// <summary>
@@ -235,17 +227,16 @@ internal sealed class KeptParts
             CollectRestoredTokens(part, partTokens, replacements);
         }
 
-        return replacements.Count == 0
-                   ? root
-                   : root.ReplaceTokens(replacements.Keys, (original, _) => replacements[original]);
+        return Replace(root, replacements);
     }
 
     /// <summary>
     /// Keeps the parts after one rewriter of the line-break phase. A gap of a part that held a line break in front of the
     /// rewriter and holds none behind it is joined, and keeps what the rewriter wrote from then on — unless the rewriter
-    /// moved that line break into the neighbouring gap of the part, across a binary operator, a pattern combinator, or a
-    /// comma (FMT-BREAK-017, FMT-BREAK-012), where both gaps are put back as written. Every other gap of the part is put
-    /// back, so a line break the rewriter wrote into a part is not written
+    /// moved that line break across a single token: it wrote one into the gap on the other side of a token next to the
+    /// gap, which held none, whatever the token's kind (FMT-BREAK-012, FMT-BREAK-017, FMT-BREAK-018). Then both gaps are
+    /// put back as written. Every other gap of the part is put back, so a line break the rewriter wrote into a part is not
+    /// written
     /// </summary>
     /// <param name="before">The root the rewriter received</param>
     /// <param name="after">The root the rewriter returned</param>
@@ -310,12 +301,7 @@ internal sealed class KeptParts
             replacements[firstTokenAfter] = (replacements.TryGetValue(firstTokenAfter, out var replacedFirstToken) ? replacedFirstToken : firstTokenAfter).WithLeadingTrivia(nextBefore[0].LeadingTrivia);
         }
 
-        if (replacements.Count > 0)
-        {
-            after = after.ReplaceTokens(replacements.Keys, (original, _) => replacements[original]);
-        }
-
-        return Restore(after);
+        return Restore(Replace(after, replacements));
     }
 
     /// <summary>
@@ -365,6 +351,28 @@ internal sealed class KeptParts
     }
 
     /// <summary>
+    /// Gets the column a token has in the document when it is a token of a part
+    /// </summary>
+    /// <param name="token">The token</param>
+    /// <param name="column">The column of the token in the document</param>
+    /// <returns><see langword="true"/> if the token is a token of a part</returns>
+    public bool TryGetOriginalColumn(SyntaxToken token, out int column)
+    {
+        if (token.GetAnnotations(TokenAnnotationKind).FirstOrDefault() is not { } annotation)
+        {
+            column = 0;
+
+            return false;
+        }
+
+        ParseData(annotation.Data, out var partIndex, out var tokenIndex);
+
+        column = GetOriginalColumn(partIndex, tokenIndex);
+
+        return true;
+    }
+
+    /// <summary>
     /// Determines whether a token of a part starts its line in the document
     /// </summary>
     /// <param name="partIndex">The index of the part</param>
@@ -382,6 +390,110 @@ internal sealed class KeptParts
     public void MarkFailed(int partIndex)
     {
         _failedParts.Add(partIndex);
+    }
+
+    /// <summary>
+    /// Gets the tokens of a target that lie inside each of the given spans, in one walk of the target: the spans and the
+    /// tokens are both in text order and the spans do not overlap
+    /// </summary>
+    /// <param name="target">The target</param>
+    /// <param name="spans">The spans, in text order, none of which overlaps another</param>
+    /// <returns>For each span its tokens, or <see langword="null"/> where it holds none</returns>
+    private static List<SyntaxToken>[] GetTokensBySpan(SyntaxNode target, TextSpan[] spans)
+    {
+        var spanTokens = new List<SyntaxToken>[spans.Length];
+        var spanIndex = 0;
+
+        foreach (var token in target.DescendantTokens().Where(static token => token.Span.IsEmpty == false))
+        {
+            while (spanIndex < spans.Length
+                   && spans[spanIndex].End < token.Span.End)
+            {
+                spanIndex++;
+            }
+
+            if (spanIndex == spans.Length)
+            {
+                break;
+            }
+
+            if (spans[spanIndex].Contains(token.Span))
+            {
+                (spanTokens[spanIndex] ??= []).Add(token);
+            }
+        }
+
+        return spanTokens;
+    }
+
+    /// <summary>
+    /// Gets the outermost nodes inside each part, in one walk of the target that does not descend into a node inside a part,
+    /// so every node inside a part it reaches is an outermost one
+    /// </summary>
+    /// <param name="target">The target</param>
+    /// <param name="partBounds">The spans of the parts, from the first through the last token of each, in text order</param>
+    /// <returns>The data of the annotation of each outermost node, which names its part and its index in it</returns>
+    private static Dictionary<SyntaxNode, string> GetOutermostNodes(SyntaxNode target, List<TextSpan> partBounds)
+    {
+        var nodes = new Dictionary<SyntaxNode, string>();
+        var nodeCounts = new int[partBounds.Count];
+
+        foreach (var node in target.DescendantNodes(descendant => FindContainingPart(partBounds, descendant.Span) < 0))
+        {
+            if (node.Span.IsEmpty == false
+                && FindContainingPart(partBounds, node.Span) is var partIndex and >= 0)
+            {
+                nodes[node] = CreateData(partIndex, nodeCounts[partIndex]++);
+            }
+        }
+
+        return nodes;
+    }
+
+    /// <summary>
+    /// Replaces tokens of a root in one walk of its tree, at a cost that grows with the number of its tokens rather than
+    /// with the product of that number and the number of replaced tokens, as a replacement call's would
+    /// </summary>
+    /// <param name="root">The root</param>
+    /// <param name="replacements">The replacement of each token of the root that changes</param>
+    /// <returns>The root with the tokens replaced</returns>
+    private static SyntaxNode Replace(SyntaxNode root, Dictionary<SyntaxToken, SyntaxToken> replacements)
+    {
+        return replacements.Count == 0
+                   ? root
+                   : TokenRewriter.RewriteTokens(root, token => replacements.TryGetValue(token, out var replacement) ? replacement : token);
+    }
+
+    /// <summary>
+    /// Finds the part whose span, from its first through its last token, contains a span
+    /// </summary>
+    /// <param name="partBounds">The spans of the parts, in text order, none of which overlaps another</param>
+    /// <param name="span">The span</param>
+    /// <returns>The index of the part, or -1 when no part contains the span</returns>
+    private static int FindContainingPart(List<TextSpan> partBounds, TextSpan span)
+    {
+        var low = 0;
+        var high = partBounds.Count - 1;
+
+        while (low <= high)
+        {
+            var middle = low + ((high - low) / 2);
+
+            if (partBounds[middle].End < span.End)
+            {
+                low = middle + 1;
+            }
+            else if (partBounds[middle].Start > span.Start)
+            {
+                high = middle - 1;
+            }
+            else
+            {
+                return middle;
+            }
+        }
+
+        return -1;
     }
 
     /// <summary>
@@ -512,7 +624,10 @@ internal sealed class KeptParts
     }
 
     /// <summary>
-    /// Records the gaps of one part from which a rewriter of the line-break phase removed a line break by a join
+    /// Records the gaps of one part from which a rewriter of the line-break phase removed a line break by a join. A removal
+    /// is a move, not a join, when the rewriter wrote a line break into a neighbouring gap that held none, so that the token
+    /// between the two gaps went from the end of one line to the start of the next or back; the move is read from the
+    /// rewriter's result, not from the kind of that token
     /// </summary>
     /// <param name="part">The part</param>
     /// <param name="partTokensBefore">The tokens of the part in the root the rewriter received</param>
@@ -540,33 +655,17 @@ internal sealed class KeptParts
                 continue;
             }
 
-            var movedBehindOperator = gapIndex > 0
-                                      && added[gapIndex - 1]
-                                      && IsLineBreakMovingToken(partTokensBefore[gapIndex]);
-            var movedBehindComma = gapIndex + 1 < gapCount
-                                   && added[gapIndex + 1]
-                                   && IsLineBreakMovingToken(partTokensBefore[gapIndex + 1]);
+            var movedAcrossPreviousToken = gapIndex > 0
+                                           && added[gapIndex - 1];
+            var movedAcrossNextToken = gapIndex + 1 < gapCount
+                                       && added[gapIndex + 1];
 
-            if (movedBehindOperator == false
-                && movedBehindComma == false)
+            if (movedAcrossPreviousToken == false
+                && movedAcrossNextToken == false)
             {
                 part.Joined[gapIndex] = true;
             }
         }
-    }
-
-    /// <summary>
-    /// Determines whether the line-break phase moves a line break across a token from one side to the other: a binary
-    /// operator or a pattern combinator, in front of which a line break behind it moves (FMT-BREAK-017), or a comma, behind
-    /// which a line break in front of it moves (FMT-BREAK-012)
-    /// </summary>
-    /// <param name="token">The token</param>
-    /// <returns><see langword="true"/> if the phase moves a line break across the token</returns>
-    private static bool IsLineBreakMovingToken(SyntaxToken token)
-    {
-        return token.IsKind(SyntaxKind.CommaToken)
-               || (token.Parent is BinaryExpressionSyntax binaryExpression && binaryExpression.OperatorToken == token)
-               || (token.Parent is BinaryPatternSyntax binaryPattern && binaryPattern.OperatorToken == token);
     }
 
     #endregion // Methods

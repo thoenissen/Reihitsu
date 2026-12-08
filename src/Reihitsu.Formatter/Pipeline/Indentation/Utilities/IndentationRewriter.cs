@@ -162,8 +162,9 @@ internal static class IndentationRewriter
     }
 
     /// <summary>
-    /// Writes the start of a line in place of the whitespace in front of the element its text starts at. The whitespace in
-    /// front of an active non-region directive is removed, so the directive starts in column 0. A line with a layout gets
+    /// Writes the start of a line in place of the whitespace in front of the element its text starts at. A line that keeps
+    /// its whitespace (<see cref="LayoutModel.KeepsWhitespace"/>) keeps it as written, whatever starts the line. Otherwise
+    /// the whitespace in front of an active non-region directive is removed, so the directive starts in column 0. A line with a layout gets
     /// its column before the lines of multi-line raw string literals move, and that column is recorded for the move; a
     /// column below 0, which only a line that moves has, gets no whitespace, and the move gives the line its column. A
     /// line without a layout keeps its whitespace. A byte order mark at the start of the whitespace is kept in front of
@@ -175,9 +176,16 @@ internal static class IndentationRewriter
     /// <param name="model">The layout model</param>
     /// <param name="placedColumns">Receives the column before the move of the line, when it has a layout</param>
     /// <param name="isNonRegionDirective">Whether the element is an active non-region directive</param>
-    /// <returns>The layout's column before the move, or <see langword="null"/> when the line has no layout or starts with a directive</returns>
+    /// <returns>The layout's column before the move, or <see langword="null"/> when the line has no layout, keeps its whitespace, or starts with a directive</returns>
     private static int? WriteLineStart(List<SyntaxTrivia> result, List<SyntaxTrivia> whitespace, int lineNumber, LayoutModel model, Dictionary<int, int> placedColumns, bool isNonRegionDirective)
     {
+        if (model.KeepsWhitespace(lineNumber))
+        {
+            result.AddRange(whitespace);
+
+            return null;
+        }
+
         var hasByteOrderMark = whitespace.Count > 0 && ByteOrderMarkUtilities.StartsWithByteOrderMark(whitespace[0]);
 
         if (isNonRegionDirective)
