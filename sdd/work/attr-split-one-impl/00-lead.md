@@ -42,6 +42,8 @@ The reported two-pass defect does not show on the surface checked. Per `lead.md`
 - Formatter · `[/* c */ A, B]` becomes `[/* c */A, B]` (space between a block comment behind `[` and the attribute removed); no split involved. Source: `04-test-implementer.md`.
 - Join a line break between an attribute list's target specifier and its first attribute onto one line, in the code fix (SHARED-ATTR-023 specifier clause lifted) and in the formatter: maintainer's answer C1 to escalation 10 (see *Maintainer answers*), carrying that answer.
 
+- Issue manager → `18-issue-manager.md`: created thoenissen/Reihitsu#2172 (line break in front of `]`), thoenissen/Reihitsu#2173 (`[/* c */ A, B]` space), extended thoenissen/Reihitsu#1549 (C1 join).
+
 ## Worklist / next step
 
 - Done: test implementer reproduction pass → `01-test-implementer.md`, verdict **not reproduced** (commit `1269dfd`; five characterization tests in the RH5514 analyzer and formatter test classes, all green).
