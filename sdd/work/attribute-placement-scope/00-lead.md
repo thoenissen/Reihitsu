@@ -42,4 +42,5 @@ Roles: skeptic (premise, reachability, whether both owners really answer the sam
 - Test implementer: tests written (`02-test-implementer.md`, ba22cd90 tests, 34816084 handover). Cell 6 confirmed: 7 tests (14 runs, LF/CRLF) fail on the head — the fix is withheld on the list's own declaration with a missing brace; decision 2 applies. Cells 3, 5, 7 and the cost test (FC-046 precedent) pass. Lane check after it: confirmed bug-fix. No follow-up candidates.
 - Implementer: tests pass (`03-implementer.md`; code fef6735a, handover f4d997a6). One owner `SyntaxIndentationUtilities.TryGetEnclosingBraces`; mirror deleted; 59+/92-, no new type. Lane check confirmed bug-fix.
 - Cleaner: clean (5733d43c), Release build 0 warnings.
-- Next: spec checker.
+- Spec checker: consistent (074b6b4f), no findings.
+- Next: auditor.
