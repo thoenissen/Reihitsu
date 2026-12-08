@@ -1364,6 +1364,1090 @@ public class RH5002IfStatementsShouldBePrecededByABlankLineAnalyzerTests : Batch
         await Verify(testCode, test => test.SolutionTransforms.Add(CreateLanguageVersionTransform(LanguageVersion.CSharp10)));
     }
 
+    /// <summary>
+    /// Verifies the SHARED-STMT-006 example: when a directive opens the gap, the fix inserts the blank line behind the last
+    /// directive — behind a conditional group whose branch the build does not compile, behind an <c>#endif</c> that closes the
+    /// branch the previous statement stands in, and directly behind an <c>#if</c> that opens the statement's branch
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-STMT-006")]
+    public async Task SpecExampleFixInsertsBlankLineBehindLastDirectiveThatOpensTheGap(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(int a)
+                                    {
+                                        a++;
+                                #if NEVER
+                                        a--;
+                                #endif
+                                        // why
+                                        {|RH5002:if|} (a > 0)
+                                        {
+                                        }
+                                    }
+
+                                    void N(int a)
+                                    {
+                                #if NEVER
+                                        a--;
+                                #else
+                                        a++;
+                                #endif
+                                        // why
+                                        {|RH5002:if|} (a > 0)
+                                        {
+                                        }
+                                    }
+
+                                    void O(int a)
+                                    {
+                                        a++;
+                                #if !NEVER
+                                        // why
+                                        {|RH5002:if|} (a > 0)
+                                        {
+                                        }
+                                #endif
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void M(int a)
+                                     {
+                                         a++;
+                                 #if NEVER
+                                         a--;
+                                 #endif
+
+                                         // why
+                                         if (a > 0)
+                                         {
+                                         }
+                                     }
+
+                                     void N(int a)
+                                     {
+                                 #if NEVER
+                                         a--;
+                                 #else
+                                         a++;
+                                 #endif
+
+                                         // why
+                                         if (a > 0)
+                                         {
+                                         }
+                                     }
+
+                                     void O(int a)
+                                     {
+                                         a++;
+                                 #if !NEVER
+
+                                         // why
+                                         if (a > 0)
+                                         {
+                                         }
+                                 #endif
+                                     }
+                                 }
+                                 """;
+
+        await VerifyEachCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the SHARED-STMT-006 example of both sides of its condition: a comment on its own line that opens the gap gets
+    /// the blank line above it, with the directive and the comment below it kept as written, while a comment at the end of the
+    /// previous statement's line is that statement's trailing trivia, so the directive below it opens the gap and the blank
+    /// line goes behind the directive
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-STMT-006")]
+    [Requirement("SHARED-STMT-004")]
+    public async Task SpecExampleBlankLineGoesAboveCommentThatOpensTheGapAndBehindDirectiveThatOpensIt(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(int a)
+                                    {
+                                        a++;
+                                        // first
+                                #pragma warning disable CS0168
+                                        // second
+                                        {|RH5002:if|} (a > 0)
+                                        {
+                                        }
+                                    }
+
+                                    void N(int a)
+                                    {
+                                        a++; // t
+                                #pragma warning restore CS0168
+                                        // second
+                                        {|RH5002:if|} (a > 0)
+                                        {
+                                        }
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void M(int a)
+                                     {
+                                         a++;
+
+                                         // first
+                                 #pragma warning disable CS0168
+                                         // second
+                                         if (a > 0)
+                                         {
+                                         }
+                                     }
+
+                                     void N(int a)
+                                     {
+                                         a++; // t
+                                 #pragma warning restore CS0168
+
+                                         // second
+                                         if (a > 0)
+                                         {
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyEachCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies a comment on its own line that opens the gap keeps the blank line above it when a whole conditional group with
+    /// disabled text and a second comment follow it: the group and the comment below it stay as written
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-STMT-006")]
+    [Requirement("SHARED-STMT-004")]
+    public async Task VerifyFixInsertsBlankLineAboveCommentThatOpensTheGapInFrontOfConditionalGroup(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(int a)
+                                    {
+                                        a++;
+                                        // first
+                                #if NEVER
+                                        a--;
+                                #endif
+                                        // second
+                                        {|RH5002:if|} (a > 0)
+                                        {
+                                        }
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void M(int a)
+                                     {
+                                         a++;
+
+                                         // first
+                                 #if NEVER
+                                         a--;
+                                 #endif
+                                         // second
+                                         if (a > 0)
+                                         {
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies a block comment spanning two lines of its own that opens the gap keeps the blank line above it when a directive
+    /// and a second comment follow it
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-STMT-006")]
+    [Requirement("SHARED-STMT-004")]
+    public async Task VerifyFixInsertsBlankLineAboveMultiLineBlockCommentThatOpensTheGapInFrontOfDirective(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(int a)
+                                    {
+                                        a++;
+                                        /* first
+                                           more */
+                                #pragma warning disable CS0168
+                                        // second
+                                        {|RH5002:if|} (a > 0)
+                                        {
+                                        }
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void M(int a)
+                                     {
+                                         a++;
+
+                                         /* first
+                                            more */
+                                 #pragma warning disable CS0168
+                                         // second
+                                         if (a > 0)
+                                         {
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the fix inserts the blank line behind the <c>#endif</c> of an empty conditional group that opens the gap,
+    /// above the comment below it
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-STMT-006")]
+    public async Task VerifyFixInsertsBlankLineBehindEndIfOfEmptyConditionalGroup(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(int a)
+                                    {
+                                        a++;
+                                #if X
+                                #endif
+                                        // note
+                                        {|RH5002:if|} (a > 0)
+                                        {
+                                        }
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void M(int a)
+                                     {
+                                         a++;
+                                 #if X
+                                 #endif
+
+                                         // note
+                                         if (a > 0)
+                                         {
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the fix inserts the blank line behind the <c>#endif</c> of a conditional group whose disabled text holds an
+    /// empty line, and inserts nothing into the disabled text
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-STMT-006")]
+    public async Task VerifyFixInsertsBlankLineBehindEndIfWhenDisabledTextHoldsEmptyLine(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(int a)
+                                    {
+                                        a++;
+                                #if NEVER_DEFINED
+
+                                #endif
+                                        // note
+                                        {|RH5002:if|} (a > 1)
+                                        {
+                                        }
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void M(int a)
+                                     {
+                                         a++;
+                                 #if NEVER_DEFINED
+
+                                 #endif
+
+                                         // note
+                                         if (a > 1)
+                                         {
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the fix inserts the blank line behind the last directive when a comment stands between two directives of one
+    /// conditional group, and keeps that comment as written
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-STMT-006")]
+    public async Task VerifyFixInsertsBlankLineBehindEndIfWhenCommentStandsInsideTheGroup(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(int a)
+                                    {
+                                        a++;
+                                #if !NEVER
+                                        // mid
+                                #endif
+                                        // second
+                                        {|RH5002:if|} (a > 0)
+                                        {
+                                        }
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void M(int a)
+                                     {
+                                         a++;
+                                 #if !NEVER
+                                         // mid
+                                 #endif
+
+                                         // second
+                                         if (a > 0)
+                                         {
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the fix inserts the blank line behind the second of two pragma directives with a comment between them, and
+    /// keeps that comment as written
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-STMT-006")]
+    public async Task VerifyFixInsertsBlankLineBehindSecondOfTwoPragmaDirectives(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(int a)
+                                    {
+                                        a++;
+                                #pragma warning disable CS0168
+                                        // x
+                                #pragma warning restore CS0168
+                                        // y
+                                        {|RH5002:if|} (a > 0)
+                                        {
+                                        }
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void M(int a)
+                                     {
+                                         a++;
+                                 #pragma warning disable CS0168
+                                         // x
+                                 #pragma warning restore CS0168
+
+                                         // y
+                                         if (a > 0)
+                                         {
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the fix inserts the blank line behind the last of three directives, so neither the first nor the middle one
+    /// is taken for it, and keeps the comments between them as written
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-STMT-006")]
+    public async Task VerifyFixInsertsBlankLineBehindLastOfThreeDirectives(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(int a)
+                                    {
+                                        a++;
+                                #pragma warning disable CS0168
+                                        // x
+                                #if !NEVER
+                                        // y
+                                #endif
+                                        // z
+                                        {|RH5002:if|} (a > 0)
+                                        {
+                                        }
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void M(int a)
+                                     {
+                                         a++;
+                                 #pragma warning disable CS0168
+                                         // x
+                                 #if !NEVER
+                                         // y
+                                 #endif
+
+                                         // z
+                                         if (a > 0)
+                                         {
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the fix inserts the blank line behind the second of two identical directives, not behind the first one
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-STMT-006")]
+    public async Task VerifyFixInsertsBlankLineBehindSecondOfTwoIdenticalDirectives(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(int a)
+                                    {
+                                        a++;
+                                #pragma warning disable CS0168
+                                        // x
+                                #pragma warning disable CS0168
+                                        // y
+                                        {|RH5002:if|} (a > 0)
+                                        {
+                                        }
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void M(int a)
+                                     {
+                                         a++;
+                                 #pragma warning disable CS0168
+                                         // x
+                                 #pragma warning disable CS0168
+
+                                         // y
+                                         if (a > 0)
+                                         {
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the fix inserts the blank line directly behind an <c>#else</c> that opens the branch the statement stands in,
+    /// and inserts nothing into the disabled text of the branch above it
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-STMT-006")]
+    public async Task VerifyFixInsertsBlankLineBehindElseDirectiveThatOpensTheStatementBranch(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(int a)
+                                    {
+                                        a++;
+                                #if NEVER
+                                        a--;
+                                #else
+                                        // c
+                                        {|RH5002:if|} (a > 0)
+                                        {
+                                        }
+                                #endif
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void M(int a)
+                                     {
+                                         a++;
+                                 #if NEVER
+                                         a--;
+                                 #else
+
+                                         // c
+                                         if (a > 0)
+                                         {
+                                         }
+                                 #endif
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the fix inserts the blank line behind a <c>#nullable</c> directive that opens the gap
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-STMT-006")]
+    public async Task VerifyFixInsertsBlankLineBehindNullableDirective(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(int a)
+                                    {
+                                        a++;
+                                #nullable enable
+                                        // c
+                                        {|RH5002:if|} (a > 0)
+                                        {
+                                        }
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void M(int a)
+                                     {
+                                         a++;
+                                 #nullable enable
+
+                                         // c
+                                         if (a > 0)
+                                         {
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the fix inserts the blank line behind a <c>#region</c> directive inside a member that opens the gap, like
+    /// behind any other directive
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-STMT-006")]
+    public async Task VerifyFixInsertsBlankLineBehindRegionDirectiveInsideMember(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(int a)
+                                    {
+                                        a++;
+                                        #region R
+                                        // c
+                                        {|RH5002:if|} (a > 0)
+                                        {
+                                        }
+                                        #endregion
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void M(int a)
+                                     {
+                                         a++;
+                                         #region R
+
+                                         // c
+                                         if (a > 0)
+                                         {
+                                         }
+                                         #endregion
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the fix inserts the blank line behind the last directive when the directives are indented, with whitespace in
+    /// front of the hash sign
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-STMT-006")]
+    public async Task VerifyFixInsertsBlankLineBehindIndentedEndIfDirective(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(int a)
+                                    {
+                                        a++;
+                                        #if NEVER
+                                        a--;
+                                        #endif
+                                        // c
+                                        {|RH5002:if|} (a > 0)
+                                        {
+                                        }
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void M(int a)
+                                     {
+                                         a++;
+                                         #if NEVER
+                                         a--;
+                                         #endif
+
+                                         // c
+                                         if (a > 0)
+                                         {
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the fix inserts the blank line behind the directive that opens the gap when a block comment starts the
+    /// statement's line below it, so the comment stays in front of the statement
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-STMT-006")]
+    public async Task VerifyFixInsertsBlankLineBehindDirectiveAboveBlockCommentStartingStatementLine(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(int a)
+                                    {
+                                        a++;
+                                #if X
+                                #endif
+                                        /* c */ {|RH5002:if|} (a > 0)
+                                        {
+                                        }
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void M(int a)
+                                     {
+                                         a++;
+                                 #if X
+                                 #endif
+
+                                         /* c */ if (a > 0)
+                                         {
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the fix inserts the blank line behind the directive that opens the gap, above a block comment that spans two
+    /// lines of its own in front of the statement
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-STMT-006")]
+    public async Task VerifyFixInsertsBlankLineBehindDirectiveAboveMultiLineBlockComment(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(int a)
+                                    {
+                                        a++;
+                                #pragma warning disable CS0168
+                                        /* c
+                                           d */
+                                        {|RH5002:if|} (a > 0)
+                                        {
+                                        }
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void M(int a)
+                                     {
+                                         a++;
+                                 #pragma warning disable CS0168
+
+                                         /* c
+                                            d */
+                                         if (a > 0)
+                                         {
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the fix inserts the blank line behind the directive that opens the gap, above a documentation comment, in the
+    /// single-line and in the delimited form: a documentation comment is not a directive
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-STMT-006")]
+    public async Task VerifyFixInsertsBlankLineBehindDirectiveAboveDocumentationComments(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(int a)
+                                    {
+                                        a++;
+                                #if X
+                                #endif
+                                        /// c
+                                        {|RH5002:if|} (a > 0)
+                                        {
+                                        }
+                                    }
+
+                                    void N(int a)
+                                    {
+                                        a++;
+                                #if X
+                                #endif
+                                        /** c */
+                                        {|RH5002:if|} (a > 0)
+                                        {
+                                        }
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void M(int a)
+                                     {
+                                         a++;
+                                 #if X
+                                 #endif
+
+                                         /// c
+                                         if (a > 0)
+                                         {
+                                         }
+                                     }
+
+                                     void N(int a)
+                                     {
+                                         a++;
+                                 #if X
+                                 #endif
+
+                                         /** c */
+                                         if (a > 0)
+                                         {
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyEachCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the fix inserts the blank line behind the directive that opens the gap inside a switch section
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-STMT-006")]
+    public async Task VerifyFixInsertsBlankLineBehindDirectiveInsideSwitchSection(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(int a)
+                                    {
+                                        switch (a)
+                                        {
+                                            case 1:
+                                                a++;
+                                #pragma warning disable CS0168
+                                                // why
+                                                {|RH5002:if|} (a > 0)
+                                                {
+                                                }
+                                                break;
+                                        }
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void M(int a)
+                                     {
+                                         switch (a)
+                                         {
+                                             case 1:
+                                                 a++;
+                                 #pragma warning disable CS0168
+
+                                                 // why
+                                                 if (a > 0)
+                                                 {
+                                                 }
+                                                 break;
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the fix inserts the blank line behind the directive that opens the gap when the previous statement ends with a
+    /// closing brace, the place the blank line after a closing brace takes in the same gap
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-STMT-006")]
+    public async Task VerifyFixInsertsBlankLineBehindDirectiveWhenPreviousStatementEndsWithClosingBrace(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(int a)
+                                    {
+                                        if (a > 0)
+                                        {
+                                        }
+                                #if X
+                                #endif
+                                        // note
+                                        {|RH5002:if|} (a > 1)
+                                        {
+                                        }
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void M(int a)
+                                     {
+                                         if (a > 0)
+                                         {
+                                         }
+                                 #if X
+                                 #endif
+
+                                         // note
+                                         if (a > 1)
+                                         {
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the fix lays out a gap that a directive opens as the formatter lays out the whole document: the blank line
+    /// behind the <c>#endif</c> that closes the branch the previous statement stands in
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task VerifyFixMatchesFormatterWhenDirectiveOpensTheGap()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(int a)
+                                    {
+                                #if NEVER
+                                        a--;
+                                #else
+                                        a++;
+                                #endif
+                                        // note
+                                        {|RH5002:if|} (a > 0)
+                                        {
+                                        }
+                                    }
+                                }
+                                """;
+
+        await VerifyCodeFixMatchesFormatter(testCode);
+    }
+
+    /// <summary>
+    /// Verifies the fix lays out a gap that a comment on its own line opens, with a directive below that comment, as the
+    /// formatter lays out the whole document: the blank line above that comment
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task VerifyFixMatchesFormatterWhenCommentOpensTheGapInFrontOfDirective()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(int a)
+                                    {
+                                        a++;
+                                        // first
+                                #if NEVER
+                                        a--;
+                                #endif
+                                        // second
+                                        {|RH5002:if|} (a > 0)
+                                        {
+                                        }
+                                    }
+                                }
+                                """;
+
+        await VerifyCodeFixMatchesFormatter(testCode);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase
