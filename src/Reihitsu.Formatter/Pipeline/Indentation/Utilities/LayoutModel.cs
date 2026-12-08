@@ -159,12 +159,19 @@ internal sealed class LayoutModel
 
     /// <summary>
     /// Gets the number of columns the indentation phase moves the given line after placing it. The same shift converts
-    /// the columns of this model and moves the line, so the move is computed once
+    /// the columns of this model and moves the line, so the move is computed once. A line that keeps its whitespace as
+    /// written (<see cref="SetKeepingWhitespace"/>) does not move, also inside a raw string literal, so the column of such
+    /// a line has one owner
     /// </summary>
     /// <param name="lineNumber">The 0-based line number</param>
-    /// <returns>The number of columns; zero for a line outside multi-line raw string literals</returns>
+    /// <returns>The number of columns; zero for a line outside multi-line raw string literals and for a line that keeps its whitespace</returns>
     public int GetRawStringShift(int lineNumber)
     {
+        if (_linesKeepingWhitespace.Contains(lineNumber))
+        {
+            return 0;
+        }
+
         return _rawStringLineShifts?.GetShift(lineNumber, _getColumnBeforeRawStringShift) ?? 0;
     }
 
@@ -208,15 +215,16 @@ internal sealed class LayoutModel
     /// Sets the layout of a line that keeps its column and the whitespace in front of it as written, such as a line inside
     /// a part that keeps its code and keeps its column there (FMT-PIPE-035): the layout's column is the column the line is
     /// written in, which a line laid out from a token on it reads, and the rewriter writes the line's whitespace as it is,
-    /// also in front of a directive
+    /// also in front of a directive. The line does not move with a raw string literal it stands in
+    /// (<see cref="GetRawStringShift"/>)
     /// </summary>
     /// <param name="lineNumber">The 0-based line number</param>
     /// <param name="layout">The layout, with the column the line is written in</param>
     public void SetKeepingWhitespace(int lineNumber, TokenLayout layout)
     {
-        Set(lineNumber, layout);
-
         _linesKeepingWhitespace.Add(lineNumber);
+
+        Set(lineNumber, layout);
     }
 
     /// <summary>

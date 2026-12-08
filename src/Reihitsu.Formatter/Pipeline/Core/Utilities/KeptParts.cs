@@ -235,8 +235,9 @@ internal sealed class KeptParts
     /// rewriter and holds none behind it is joined, and keeps what the rewriter wrote from then on — unless the rewriter
     /// moved that line break across a single token: it wrote one into the gap on the other side of a token next to the
     /// gap, which held none, whatever the token's kind (FMT-BREAK-012, FMT-BREAK-017, FMT-BREAK-018). Then both gaps are
-    /// put back as written. Every other gap of the part is put back, so a line break the rewriter wrote into a part is not
-    /// written
+    /// put back as written. A part in which the rewriter moved a line break across two or more tokens on one line, such as
+    /// the chain layout's move in front of <c>?.</c> (FMT-BREAK-019), is recorded as a part that cannot keep its code.
+    /// Every other gap of the part is put back, so a line break the rewriter wrote into a part is not written
     /// </summary>
     /// <param name="before">The root the rewriter received</param>
     /// <param name="after">The root the rewriter returned</param>
@@ -248,15 +249,13 @@ internal sealed class KeptParts
 
         for (var partIndex = 0; partIndex < _parts.Length; partIndex++)
         {
-            var part = _parts[partIndex];
-
             if (tokensBefore[partIndex] is not { } partTokensBefore
                 || tokensAfter[partIndex] is not { } partTokensAfter)
             {
                 continue;
             }
 
-            MarkJoinedGaps(part, partTokensBefore, partTokensAfter);
+            MarkJoinedGaps(partIndex, partTokensBefore, partTokensAfter);
         }
 
         return Restore(after);
@@ -624,44 +623,74 @@ internal sealed class KeptParts
     }
 
     /// <summary>
-    /// Records the gaps of one part from which a rewriter of the line-break phase removed a line break by a join. A removal
-    /// is a move, not a join, when the rewriter wrote a line break into a neighbouring gap that held none, so that the token
-    /// between the two gaps went from the end of one line to the start of the next or back; the move is read from the
-    /// rewriter's result, not from the kind of that token
+    /// Gets the number of tokens between a gap and the nearest gap on one side of it that held or holds a line break, where
+    /// that gap held none in front of the rewriter and holds one behind it
     /// </summary>
-    /// <param name="part">The part</param>
+    /// <param name="breaksBefore">For each gap whether it held a line break in front of the rewriter</param>
+    /// <param name="breaksAfter">For each gap whether it holds a line break behind the rewriter</param>
+    /// <param name="gapIndex">The index of the gap</param>
+    /// <param name="direction">-1 to search the gaps in front of the gap, 1 to search the gaps behind it</param>
+    /// <returns>The number of tokens between the two gaps, or 0 when the nearest such gap gained no line break or there is none</returns>
+    private static int GetDistanceToAddedLineBreak(bool[] breaksBefore, bool[] breaksAfter, int gapIndex, int direction)
+    {
+        for (var otherIndex = gapIndex + direction; otherIndex >= 0 && otherIndex < breaksBefore.Length; otherIndex += direction)
+        {
+            if (breaksBefore[otherIndex]
+                || breaksAfter[otherIndex])
+            {
+                return breaksBefore[otherIndex] == false
+                           ? (otherIndex - gapIndex) * direction
+                           : 0;
+            }
+        }
+
+        return 0;
+    }
+
+    /// <summary>
+    /// Records the gaps of one part from which a rewriter of the line-break phase removed a line break by a join, and records
+    /// a part that cannot keep its code because the rewriter moved a line break across more than one token. The outcome is
+    /// read from the rewriter's result, not from the kinds of the tokens: on each side of a removed line break, the nearest
+    /// gap that held or holds a line break is found, so that only tokens on one line separate the two gaps. Where that gap
+    /// gained a line break across a single token, the line break was moved and both gaps are put back as written; where it
+    /// gained one across two or more tokens, the line break was neither moved across one token nor joined, and the part is
+    /// laid out as if it were no part (FMT-PIPE-035); where neither side gained one, the line break was joined
+    /// </summary>
+    /// <param name="partIndex">The index of the part</param>
     /// <param name="partTokensBefore">The tokens of the part in the root the rewriter received</param>
     /// <param name="partTokensAfter">The tokens of the part in the root the rewriter returned</param>
-    private static void MarkJoinedGaps(KeptPart part, SyntaxToken[] partTokensBefore, SyntaxToken[] partTokensAfter)
+    private void MarkJoinedGaps(int partIndex, SyntaxToken[] partTokensBefore, SyntaxToken[] partTokensAfter)
     {
+        var part = _parts[partIndex];
         var gapCount = partTokensBefore.Length - 1;
-        var removed = new bool[gapCount];
-        var added = new bool[gapCount];
+        var breaksBefore = new bool[gapCount];
+        var breaksAfter = new bool[gapCount];
 
         for (var gapIndex = 0; gapIndex < gapCount; gapIndex++)
         {
-            var breaksBefore = SyntaxTriviaUtilities.AreSeparatedByEndOfLine(partTokensBefore[gapIndex], partTokensBefore[gapIndex + 1]);
-            var breaksAfter = SyntaxTriviaUtilities.AreSeparatedByEndOfLine(partTokensAfter[gapIndex], partTokensAfter[gapIndex + 1]);
-
-            removed[gapIndex] = breaksBefore && breaksAfter == false;
-            added[gapIndex] = breaksBefore == false && breaksAfter;
+            breaksBefore[gapIndex] = SyntaxTriviaUtilities.AreSeparatedByEndOfLine(partTokensBefore[gapIndex], partTokensBefore[gapIndex + 1]);
+            breaksAfter[gapIndex] = SyntaxTriviaUtilities.AreSeparatedByEndOfLine(partTokensAfter[gapIndex], partTokensAfter[gapIndex + 1]);
         }
 
         for (var gapIndex = 0; gapIndex < gapCount; gapIndex++)
         {
-            if (removed[gapIndex] == false
+            if (breaksBefore[gapIndex] == false
+                || breaksAfter[gapIndex]
                 || part.Joined[gapIndex])
             {
                 continue;
             }
 
-            var movedAcrossPreviousToken = gapIndex > 0
-                                           && added[gapIndex - 1];
-            var movedAcrossNextToken = gapIndex + 1 < gapCount
-                                       && added[gapIndex + 1];
+            var previousDistance = GetDistanceToAddedLineBreak(breaksBefore, breaksAfter, gapIndex, -1);
+            var nextDistance = GetDistanceToAddedLineBreak(breaksBefore, breaksAfter, gapIndex, 1);
 
-            if (movedAcrossPreviousToken == false
-                && movedAcrossNextToken == false)
+            if (previousDistance > 1
+                || nextDistance > 1)
+            {
+                MarkFailed(partIndex);
+            }
+            else if (previousDistance == 0
+                     && nextDistance == 0)
             {
                 part.Joined[gapIndex] = true;
             }

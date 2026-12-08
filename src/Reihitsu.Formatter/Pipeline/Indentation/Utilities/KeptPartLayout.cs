@@ -17,15 +17,16 @@ namespace Reihitsu.Formatter.Pipeline.Indentation.Utilities;
 /// (<see cref="TokenLayout.Anchor"/>). An anchor inside the part, in front of the line, moves where the layout and the joins
 /// put it, so a line that hangs from a token a join moved, or from a token on a line placed that way, keeps its offset to
 /// that token. A line without an anchor in front of it inside the part, such as a line placed by its depth alone, moves by
-/// the part's shift, the number of columns the part's first token moves. A line is classified by the innermost string
-/// literal or comment it starts inside: a line inside a raw string literal, a line of its interpolation holes included,
-/// moves with the literal's opening quotes (the raw string's own alignment is replaced by that move,
-/// <see cref="GetKeptColumnReader"/>); a line that starts in a hole of another interpolated string keeps its column. A line
-/// of a comment moves with the token in front of which it stands; a comment line in column 0, the line of a directive
-/// other than <c>#region</c> and <c>#endregion</c>, and a line of disabled text keep their column, as moved code keeps them
-/// (<see cref="SyntaxIndentationUtilities.KeepsItsColumn"/>). A line that keeps its column keeps the whitespace in front of
-/// it as written (<see cref="LayoutModel.SetKeepingWhitespace"/>), and a line inside another string literal or a comment
-/// that spans lines starts no line the phase places, so it keeps its column as well
+/// the part's shift, the number of columns the part's first token moves. A raw string literal decides for every line inside
+/// it: a line of its interpolation holes, at any depth and also in a hole of another interpolated string nested in one of
+/// them, moves with the literal's opening quotes (the raw string's own alignment is replaced by that move,
+/// <see cref="GetKeptColumnReader"/>); outside every raw string literal, a line that starts in a hole of another
+/// interpolated string keeps its column. A line of a comment moves with the token in front of which it stands; a comment
+/// line in column 0, the line of a directive other than <c>#region</c> and <c>#endregion</c>, and a line of disabled text
+/// keep their column, as moved code keeps them (<see cref="SyntaxIndentationUtilities.KeepsItsColumn"/>), also inside a raw
+/// string literal. A line that keeps its column keeps the whitespace in front of it as written and does not move with a raw
+/// string literal around it (<see cref="LayoutModel.SetKeepingWhitespace"/>), and a line inside another string literal or a
+/// comment that spans lines starts no line the phase places, so it keeps its column as well
 /// </summary>
 internal static class KeptPartLayout
 {
@@ -158,7 +159,7 @@ internal static class KeptPartLayout
     /// </summary>
     /// <param name="model">The layout model</param>
     /// <param name="lineNumber">The line</param>
-    /// <param name="interpolatedString">The innermost interpolated string in a hole of which the line starts, or <see langword="null"/></param>
+    /// <param name="interpolatedString">The interpolated string that decides for the line (<see cref="GetEnclosingInterpolatedString"/>), or <see langword="null"/></param>
     /// <returns>The token, or <see langword="default"/> when the line has no anchor</returns>
     private static SyntaxToken GetLineAnchor(LayoutModel model, int lineNumber, InterpolatedStringExpressionSyntax interpolatedString)
     {
@@ -174,22 +175,32 @@ internal static class KeptPartLayout
     }
 
     /// <summary>
-    /// Gets the innermost interpolated string inside a part in one of whose holes a token stands
+    /// Gets the interpolated string inside a part that decides for a token standing in one of its holes: the innermost raw
+    /// string literal around the token, because a raw string literal decides for every line inside it at any depth of holes,
+    /// also for a line in a hole of another interpolated string nested in one of its holes; otherwise the innermost
+    /// interpolated string around the token
     /// </summary>
     /// <param name="token">The token</param>
     /// <param name="partSpan">The span of the part, from its first token through its last</param>
     /// <returns>The interpolated string, or <see langword="null"/> when the token stands in no hole inside the part</returns>
     private static InterpolatedStringExpressionSyntax GetEnclosingInterpolatedString(SyntaxToken token, TextSpan partSpan)
     {
+        InterpolatedStringExpressionSyntax innermost = null;
+
         for (var node = token.Parent; node != null && partSpan.Contains(node.Span); node = node.Parent)
         {
             if (node is InterpolatedStringExpressionSyntax interpolatedString)
             {
-                return interpolatedString;
+                if (IsRawString(interpolatedString))
+                {
+                    return interpolatedString;
+                }
+
+                innermost ??= interpolatedString;
             }
         }
 
-        return null;
+        return innermost;
     }
 
     /// <summary>
