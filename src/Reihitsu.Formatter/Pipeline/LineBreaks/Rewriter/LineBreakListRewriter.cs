@@ -459,8 +459,8 @@ internal sealed class LineBreakListRewriter : CSharpSyntaxRewriter
     /// (<see cref="IsMultiLineAfterChainLayout"/>). <see cref="AttributeTargetFormattingRewriter"/> and
     /// <see cref="ChainLineBreakRewriter"/> run after this rewriter in the same pass, so a list decided on the element as
     /// written would only settle on the next pass. Indexer parameter lists (FMT-BREAK-058), bracketed argument lists
-    /// that hold an index (FMT-BREAK-014), and <see cref="HasElementSplitSignal{TElement}"/> for an element that holds
-    /// attribute lists judge their elements this way
+    /// that hold an index (FMT-BREAK-014), and the argument, attribute-argument, and parameter lists that
+    /// <see cref="HasElementSplitSignal{TElement}"/> judges (FMT-BREAK-012, FMT-BREAK-062) judge their elements this way
     /// </summary>
     /// <param name="element">The list element</param>
     /// <returns><see langword="true"/> if the element spans multiple lines after this pass; otherwise, <see langword="false"/></returns>
@@ -603,18 +603,17 @@ internal sealed class LineBreakListRewriter : CSharpSyntaxRewriter
     /// <param name="list">The separated syntax list to inspect</param>
     /// <returns><see langword="true"/> if any element already signals an outer split; otherwise, <see langword="false"/></returns>
     /// <remarks>
-    /// An element spans lines when it still does once the chain layout later in the same pass has joined the line breaks
-    /// of its member accesses (FMT-BREAK-061, <see cref="IsMultiLineAfterChainLayout"/>). An element that attribute
-    /// formatting will spread over several lines later in the same pass signals the split as well. A line break that
-    /// attribute formatting would join keeps signaling it, so a list that is already split there stays split
+    /// An element spans lines when it still does as this pass leaves it (<see cref="IsMultiLineAfterLaterJoins"/>): once
+    /// attribute formatting later in the same pass has placed the attribute lists inside it and the chain layout has
+    /// joined the line breaks of its member accesses (FMT-BREAK-061). A line break that attribute formatting joins behind
+    /// a parameter's attribute list counts for nothing (FMT-BREAK-062), and an element that attribute formatting spreads
+    /// over several lines signals the split
     /// </remarks>
     private bool HasElementSplitSignal<TElement>(SeparatedSyntaxList<TElement> list)
         where TElement : SyntaxNode
     {
         return list.Any(element => LineBreakTriviaUtilities.HasLeadingEndOfLine(element.GetFirstToken())
-                                   || IsMultiLineAfterChainLayout(element)
-                                   || (element.DescendantNodes().Any(descendant => descendant is AttributeListSyntax)
-                                       && IsMultiLineAfterLaterJoins(element)));
+                                   || IsMultiLineAfterLaterJoins(element));
     }
 
     #endregion // Methods
