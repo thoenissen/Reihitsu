@@ -376,7 +376,7 @@ class C
 }
 ```
 
-Before (`main` at f487f27; the first three were run on `main` during the audit, the fourth, a later argument, is derived from FMT-BREAK-012 and was not run on `main` in this round):
+Before (`main` at f487f27; all four were run on `main`):
 
 ```csharp
         M([param: A] (int a) => a,
