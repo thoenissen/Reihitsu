@@ -43,4 +43,5 @@ Batch 1 (before the test implementer), answered "as recommended" = 1A, 2A, 3A, 4
 - Test implementer 04 done (224bf54): 23 methods, 39 of 44 cases red before the fix (blank-line placement only), 5 comment-opened cases green and must stay.
 - Implementer 05 done (75c3bec, cba2712): 2 files, +10/-3; focused 115/115, analyzer 14011/14011, architecture 282/282.
 - Cleaner 06 done (58e5a4f): clean, Release 0 warnings.
-- Next: spec checker (07).
+- Spec checker 07 done (ebb5404): consistent, no findings.
+- Next: before-auditor checks, auditor (08).
