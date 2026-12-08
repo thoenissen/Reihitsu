@@ -2708,6 +2708,163 @@ public class RH5102ArgumentsShouldBeOnSingleOrSeparateLinesAnalyzerTests : Batch
         await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(testData), ExpandWhitespaceMarkers(fixedData), endOfLine);
     }
 
+    /// <summary>
+    /// Verifies that a content line of a raw string literal argument that holds only whitespace moves with the literal and
+    /// counts toward the indentation of the list's line: eleven spaces lose three and start exactly in that column, so the
+    /// argument keeps its code
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5102-003")]
+    [Requirement("FMT-PIPE-035")]
+    public async Task FixKeepsARawStringLiteralArgumentWhoseWhitespaceOnlyLineMovesIntoTheIndentationOfTheList(string endOfLine)
+    {
+        const string testData = """"
+                                class C
+                                {
+                                    void N()
+                                    {
+                                        M{|RH5102:(1, """
+                                            a
+                                ···········
+                                            b
+                                            """)|};
+                                    }
+
+                                    void M(int i, string s)
+                                    {
+                                    }
+                                }
+                                """";
+        const string fixedData = """"
+                                 class C
+                                 {
+                                     void N()
+                                     {
+                                         M(1,
+                                           """
+                                          a
+                                 ········
+                                          b
+                                          """);
+                                     }
+
+                                     void M(int i, string s)
+                                     {
+                                     }
+                                 }
+                                 """";
+
+        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(testData), ExpandWhitespaceMarkers(fixedData), endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a raw string literal argument whose content line of ten spaces would start left of the indentation of the
+    /// list's line after the shift is laid out as formatting lays it out
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5102-003")]
+    [Requirement("FMT-PIPE-035")]
+    public async Task FixLaysOutARawStringLiteralArgumentWhoseWhitespaceOnlyLineWouldMoveLeftOfTheListAsTheFormatterDoes(string endOfLine)
+    {
+        const string testData = """"
+                                class C
+                                {
+                                    void N()
+                                    {
+                                        M{|RH5102:(1, """
+                                            a
+                                ··········
+                                            b
+                                            """)|};
+                                    }
+
+                                    void M(int i, string s)
+                                    {
+                                    }
+                                }
+                                """";
+        const string fixedData = """"
+                                 class C
+                                 {
+                                     void N()
+                                     {
+                                         M(1,
+                                           """
+                                           a
+                                 ········
+                                           b
+                                           """);
+                                     }
+
+                                     void M(int i, string s)
+                                     {
+                                     }
+                                 }
+                                 """";
+
+        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(testData), ExpandWhitespaceMarkers(fixedData), endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that an empty content line of a raw string literal argument does not count toward the indentation of the
+    /// list's line, so the argument keeps its code and the line stays empty
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5102-003")]
+    [Requirement("FMT-PIPE-035")]
+    public async Task FixKeepsARawStringLiteralArgumentWithAnEmptyContentLineThatMovesLeft(string endOfLine)
+    {
+        const string testData = """"
+                                class C
+                                {
+                                    void N()
+                                    {
+                                        M{|RH5102:(1, """
+                                            a
+
+                                            b
+                                            """)|};
+                                    }
+
+                                    void M(int i, string s)
+                                    {
+                                    }
+                                }
+                                """";
+        const string fixedData = """"
+                                 class C
+                                 {
+                                     void N()
+                                     {
+                                         M(1,
+                                           """
+                                          a
+
+                                          b
+                                          """);
+                                     }
+
+                                     void M(int i, string s)
+                                     {
+                                     }
+                                 }
+                                 """";
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

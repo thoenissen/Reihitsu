@@ -2,6 +2,7 @@
 using System.Threading.Tasks;
 
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.CodeAnalysis.Testing;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using Reihitsu.Analyzer.CodeFixes.Rules.Layout;
@@ -2509,6 +2510,79 @@ public class RH5101FirstArgumentShouldBeOnSameLineAnalyzerTests : BatchCodeFixTe
                                  """;
 
         await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a line in a hole of a non-raw interpolated string that stands in a hole of a raw string literal argument
+    /// moves with the raw string, by the ten columns its opening quotes move
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5101-003")]
+    [Requirement("FMT-PIPE-035")]
+    public async Task FixMovesALineInAHoleOfAnInterpolatedStringNestedInARawStringArgumentWithTheRawString(string endOfLine)
+    {
+        const string testData = """"
+                                class C
+                                {
+                                    static string F(string s) => s;
+                                    void N(int y)
+                                    {
+                                        Q.M(
+                                  $$"""
+                                    a{{F($"x{
+                                  y}z")}}b
+                                    """,
+                                  2);
+                                    }
+                                }
+
+                                static class Q
+                                {
+                                    public static void M(string s, int i)
+                                    {
+                                    }
+                                }
+                                """";
+        const string fixedData = """"
+                                 class C
+                                 {
+                                     static string F(string s) => s;
+                                     void N(int y)
+                                     {
+                                         Q.M($$"""
+                                               a{{F($"x{
+                                             y}z")}}b
+                                               """,
+                                             2);
+                                     }
+                                 }
+
+                                 static class Q
+                                 {
+                                     public static void M(string s, int i)
+                                     {
+                                     }
+                                 }
+                                 """";
+
+        var source = ConvertEndOfLine(testData, endOfLine);
+        var expected = ConvertEndOfLine(fixedData, endOfLine);
+
+        // "$$" is the caret marker of the test markup, so the source carries no markup and the location is given as a span
+        await Verify(source,
+                     expected,
+                     static test =>
+                            {
+                                test.TestState.MarkupHandling = MarkupMode.None;
+                                test.FixedState.MarkupHandling = MarkupMode.None;
+                            },
+                     Diagnostic(RH5101FirstArgumentShouldBeOnSameLineAnalyzer.DiagnosticId).WithSpan(7, 3, 10, 8).WithMessage(MessageFormat));
+
+        Assert.AreEqual(expected, await ApplyCodeFixAsync(source));
     }
 
     #endregion // Tests
