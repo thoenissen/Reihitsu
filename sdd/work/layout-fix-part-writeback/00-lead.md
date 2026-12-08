@@ -91,6 +91,8 @@ Ran `scripts/apply-fix.sh` on RH5101 and RH5403 fixtures (LF and CRLF). The goal
 - Merged origin/main 69c6a114 before the audit (clean; it touched `BlankLineCodeFixUtilities.cs` and `SyntaxIndentationUtilities.cs`, which the run uses). `scripts/build.sh` green, 0 warnings.
 - 17-auditor: findings (b17c2caa) — #1 high conditional collapse, #2 high later-line second owner (raw string / directive / interpolation hole), #3 high quadratic cost, #4 medium cost test without bound, #5 low SHARED-FIX-013 wording; architecture findings A, B. Audited SHA fe223722.
 - 18-spec-author: spec written (2f98b98f); architecture tests not run (no build).
+- 19-test-implementer: tests written (7a6ac70c, d4d7a50d, 31e478a5); 13 new tests fail (classes #1, #2, tab directive, cost bound 20).
+- Next: implementer (20) for decisions 22, 23, 24, 26.
 - Repair round 2 (decisions 22–25): spec author (18, no build) ∥ test implementer (19); then implementer (20); cleaner (21); spec checker (22); auditor on the repair (23); validator.
 - (done) test implementer (10): decisions 15–17, tests for 09's examples, and a test for a later line written left of its anchor (`"b"` one column left of `"a"`, FMT-PIPE-035 gives 26). Then spec author (11) for decision 19. Then implementer (12) for decision 18 and any failing tests. + Open-in-this-run replacement; then test implementer.
 - (older) Batch 2 answered. Next: fresh spec author (04) with worklist = answers + decisions 4–8 + skeptic's change-doc gaps; then test implementer.
