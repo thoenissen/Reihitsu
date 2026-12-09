@@ -40,8 +40,8 @@ Run: spec author (spec text, rule page) → skeptic (spec against the code) → 
 | 5 | Spec author | FMT-PIPE-007 changed in place, no new requirement | Accept | Same requirement, the Unicode terminators are instances of "a line break of a single character" | Output unchanged | 80cd77e |
 | 6 | Spec author | Rule page RH5025 text widened | **Withdrawn after skeptic (02):** no maintainer answer covers the page, and `blank-line-sole-owner.md` kept the page as is → output question 1 | — | — | — |
 
-| 7 | Skeptic | RH5025-008 leaves the first list element undecided | Drop the "follows an earlier element" condition so the spec states today's output (first element reported too, RH5022 reports the same line) | Matches `main` and the double report RH5025-005 already accepts for the first block statement | Today's output, unchanged | pending |
-| 8 | Skeptic | RH5025-001's list reads as complete but eight more shapes are reported | Make the list open ("such as") | Spec wording; states today's output without enumerating | Diagnostics unchanged | pending |
+| 7 | Skeptic | RH5025-008 leaves the first list element undecided | Drop the "follows an earlier element" condition so the spec states today's output (first element reported too, RH5022 reports the same line) | Matches `main` and the double report RH5025-005 already accepts for the first block statement | Today's output, unchanged | 2e7f6ee |
+| 8 | Skeptic | RH5025-001's list reads as complete but eight more shapes are reported | Make the list open ("such as") | Spec wording; states today's output without enumerating | Diagnostics unchanged | 2e7f6ee |
 | 9 | Skeptic | SHARED-FIX-008 names only a lone `\r` | Leave it | Outside the run's goals; not wrong | Nothing changes | — |
 | 10 | Skeptic | Intake claimed no FMT-PIPE-007 test pins Unicode terminators | Corrected: the all-one-terminator sentence is pinned; only the mixed and tie cells need tests | Skeptic 02 named the two existing tests | — | — |
 
