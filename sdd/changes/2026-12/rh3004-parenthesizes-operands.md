@@ -4,7 +4,7 @@
 |---|---|
 | Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | RH3004-005 (retired), RH3004-012 (added), RH3004-003 (changed: names RH3004-012 instead of RH3004-005, also among the requirements that withhold the fix) |
+| Affected requirements | RH3004-005 (retired), RH3004-012 (added), RH3004-003 (changed: names RH3004-012 instead of RH3004-005, also among the requirements that withhold the fix, and states that the trivia behind the closing brace of such an operand is not part of the block) |
 
 ## What
 
@@ -140,6 +140,18 @@ After:
 
 The comment stays behind the closing parenthesis, between the operand and the operator, where it stood.
 
+Where the block only returns a value, a comment behind its closing brace stands behind the closing parenthesis in the same way, and the block becomes an expression body:
+
+```csharp
+        var a = delegate () { return 1; } /* c */ + p;
+```
+
+Before: no fix offered; the diagnostic stays. After:
+
+```csharp
+        var a = (() => 1) /* c */ + p;
+```
+
 ### 5. The operand of the null-forgiving `!`
 
 ```csharp
@@ -193,6 +205,10 @@ The maintainer answered the output questions of the run's first batch "as recomm
 1. Cast and binary operands (`+`, `??`, between two operators; expression and block bodies, `static` kept): the fix is offered and writes the lambda inside one pair of parentheses, as entries 1 to 3 show. Positions already in parentheses, the values of `=` and `+=`, the branches of `?:`, and arguments stay without a pair.
 2. A comment between the operand and the operator, `delegate () { } /* c */ + q`: the comment stays behind the closing parenthesis, `(() => { }) /* c */ + q`, as entry 4 shows.
 3. An anonymous method followed by the null-forgiving `!`: the pair is added, `(() => s)!` and `(() => { })!`, as entry 5 shows. The parents that get the pair — a cast, a binary operator, the null-forgiving `!` — are the complete list: no other parent where an anonymous method compiles makes the lambda regroup.
+
+### A comment behind the closing brace of an operand
+
+This case follows the maintainer's answers 1 and 2 (answered pattern); it was not asked. `delegate () { return 1; } /* c */ + h` — a comment behind the closing brace of a block that only returns a value, in an operand position — becomes `(() => 1) /* c */ + h`: the comment is the trivia behind the anonymous method, stands behind the closing parenthesis, and is not part of the block, so the block becomes an expression body (RH3004-012, RH3004-003 first item). Answer 1 took as the result what today's fix gives with the parentheses written by hand, and today's fix gives `(() => 1) /* c */ + h` for `(delegate () { return 1; }) /* c */ + h`; answer 2 puts the comment behind the pair, between the operand and the operator. A comment between the braces still keeps a block body.
 
 ### A user-defined operator withholds the fix
 
