@@ -72,4 +72,5 @@
   - A2 (low, PR-introduced, text): RH5110.md RH5110-006 rationale "in every case" → spec author.
 - Repair round 1: 11-spec-author A2 done (3309931); 12-test-implementer A1 tests written (5693332), class = exactly the five providers, 10 runs fail as expected.
 - 13-implementer: five providers switched to DocumentOrderFixAllProvider (0091ef2); disputes the test helper's diagnostic order (decision 17).
-- Next: test implementer (14) for decision 17, then cleaner, spec checker, auditor repair-only, validator.
+- 14-test-implementer: single-fix order deterministic in document order (8c65a7e); filter 6/6 green, analyzer project 14526 passed twice.
+- Next: cleaner (15), spec checker (16), auditor repair-only (17), validator (18).
