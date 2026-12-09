@@ -47,5 +47,6 @@ Batch 1 (before test implementer), maintainer answered "as recommended" = 1A, 2A
 - 03 spec author done (8f79375): answers in RH2004-007 and change doc Decisions; change doc Accepted. Lane check confirmed.
 - 04 test implementer done (1e57cc1): 22 new RH2004-007 cases fail on one keyword, 60 existing pass; architecture 282/282.
 - 05 implementer done (218cc7f prod, a2b1ed2 handover): RH2004 82/82, analyzer 14365/14365, architecture 282/282. One file changed. Note for the run's note: implementer used `git stash` for its before-run (forbidden in shared tree; no concurrent role, no harm).
-- Next: cleaner (06).
+- 06 cleaner done (75efe14): clean, Release 0 warnings.
+- Next: spec checker (07).
 - After the answers: route to spec author (change doc Decisions, RH2004-007 wording incl. SHARED-FIX-003 exception if Q2=A, scope for Q3), set change doc Accepted, then test implementer. Test to update: `VerifyFixAddsPrivateToOperator`.
