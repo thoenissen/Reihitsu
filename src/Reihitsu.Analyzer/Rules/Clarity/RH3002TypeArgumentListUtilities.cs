@@ -6,6 +6,8 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
+using Reihitsu.Core;
+
 namespace Reihitsu.Analyzer.Rules.Clarity;
 
 /// <summary>
@@ -114,7 +116,7 @@ internal static class RH3002TypeArgumentListUtilities
     /// <returns><see langword="true"/> if the type argument list would lose its following token</returns>
     internal static bool WouldDetachTypeArgumentList(ParenthesizedExpressionSyntax parenthesizedExpression, Dictionary<ParenthesizedExpressionSyntax, bool> decisions)
     {
-        if (IsTypeArgumentListFollower(parenthesizedExpression.CloseParenToken.GetNextToken()))
+        if (IsTypeArgumentListFollower(SyntaxTokenNavigationUtilities.GetNextToken(parenthesizedExpression.CloseParenToken)))
         {
             return false;
         }
@@ -125,7 +127,7 @@ internal static class RH3002TypeArgumentListUtilities
                && lastToken == nestedExpression.CloseParenToken
                && RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.ShouldReport(nestedExpression, decisions))
         {
-            lastToken = lastToken.GetPreviousToken();
+            lastToken = SyntaxTokenNavigationUtilities.GetPreviousToken(lastToken);
         }
 
         return lastToken.IsKind(SyntaxKind.GreaterThanToken)
@@ -195,26 +197,23 @@ internal static class RH3002TypeArgumentListUtilities
     /// or <c>^</c>.
     /// </summary>
     /// <param name="parenthesizedExpression">Parenthesized expression</param>
+    /// <param name="getJoiningOperatorPositions">
+    /// Returns, for a <c>&lt;</c> or <c>&gt;</c> binary expression, the position of the latest <c>&gt;</c> of its operator's
+    /// span that is followed by a joining token, or -1, and the position of the earliest <c>&lt;</c> of that span, or
+    /// <see cref="int.MaxValue"/>; <see cref="RH3002OperatorSpanUtilities.GetPairsKeptByJoiningOperators"/> owns them
+    /// </param>
     /// <returns><see langword="true"/> if a <c>&lt;</c> and a later <c>&gt;</c> could join around the parentheses</returns>
-    internal static bool WouldJoinTypeArgumentListAcrossOperands(ParenthesizedExpressionSyntax parenthesizedExpression)
+    internal static bool WouldJoinTypeArgumentListAcrossOperands(ParenthesizedExpressionSyntax parenthesizedExpression, Func<BinaryExpressionSyntax, (int LatestJoiningGreaterThan, int EarliestLessThan)> getJoiningOperatorPositions)
     {
         var openParenToken = parenthesizedExpression.OpenParenToken;
-        var previousToken = openParenToken.GetPreviousToken();
-        (int LatestJoiningGreaterThan, int EarliestLessThan)? sharedPositions = null;
+        var previousToken = SyntaxTokenNavigationUtilities.GetPreviousToken(openParenToken);
 
         for (SyntaxNode node = parenthesizedExpression; node.Parent is ExpressionSyntax parent; node = parent)
         {
-            // Only an operand whose first token is the opening parenthesis is continued by the operators around it
-            var startsWithParentheses = RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.StartsWithToken(parent, openParenToken, previousToken);
-
             if (parent is BinaryExpressionSyntax binaryExpression
                 && CanBracketTypeArgumentList(binaryExpression, node))
             {
-                // Every operator whose expression starts with the parentheses has the same span holder and the same
-                // innermost bracket pair, so the operators of that span are collected once for all of them
-                var positions = startsWithParentheses
-                                    ? sharedPositions ??= RH3002OperatorSpanUtilities.GetJoiningOperatorPositions(binaryExpression.OperatorToken)
-                                    : RH3002OperatorSpanUtilities.GetJoiningOperatorPositions(binaryExpression.OperatorToken);
+                var positions = getJoiningOperatorPositions(binaryExpression);
                 var position = binaryExpression.OperatorToken.SpanStart;
 
                 if (binaryExpression.IsKind(SyntaxKind.LessThanExpression)
@@ -225,7 +224,8 @@ internal static class RH3002TypeArgumentListUtilities
                 }
             }
 
-            if (startsWithParentheses == false)
+            // Only an operand whose first token is the opening parenthesis is continued by the operators around it
+            if (RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.StartsWithToken(parent, openParenToken, previousToken) == false)
             {
                 break;
             }
@@ -607,7 +607,7 @@ internal static class RH3002TypeArgumentListUtilities
 
         var firstNameToken = name.GetFirstToken();
 
-        if (firstNameToken.GetPreviousToken().Kind() is SyntaxKind.IsKeyword or SyntaxKind.OutKeyword or SyntaxKind.NotKeyword or SyntaxKind.AndKeyword or SyntaxKind.OrKeyword)
+        if (SyntaxTokenNavigationUtilities.GetPreviousToken(firstNameToken).Kind() is SyntaxKind.IsKeyword or SyntaxKind.OutKeyword or SyntaxKind.NotKeyword or SyntaxKind.AndKeyword or SyntaxKind.OrKeyword)
         {
             return static _ => true;
         }
@@ -670,12 +670,12 @@ internal static class RH3002TypeArgumentListUtilities
     /// <returns>The first following token that is not the closing parenthesis of a parenthesized expression</returns>
     private static SyntaxToken GetTokenAfterParentheses(SyntaxToken token)
     {
-        var nextToken = token.GetNextToken();
+        var nextToken = SyntaxTokenNavigationUtilities.GetNextToken(token);
 
         while (nextToken.IsKind(SyntaxKind.CloseParenToken)
                && nextToken.Parent is ParenthesizedExpressionSyntax)
         {
-            nextToken = nextToken.GetNextToken();
+            nextToken = SyntaxTokenNavigationUtilities.GetNextToken(nextToken);
         }
 
         return nextToken;
@@ -705,7 +705,7 @@ internal static class RH3002TypeArgumentListUtilities
                 && binaryExpression.IsKind(SyntaxKind.GreaterThanExpression)
                 && IsTypeShaped(binaryExpression.Left))
             {
-                var nextToken = binaryExpression.OperatorToken.GetNextToken();
+                var nextToken = SyntaxTokenNavigationUtilities.GetNextToken(binaryExpression.OperatorToken);
 
                 if (RH3002OperatorSpanUtilities.IsFollowedByJoiningToken(binaryExpression)
                     || (declarationEnd != null
