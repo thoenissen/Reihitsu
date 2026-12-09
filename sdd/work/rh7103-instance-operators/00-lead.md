@@ -32,5 +32,6 @@
 - Answers received (1B, 2B1). 01 spec author full draft: change doc written (0ad2a61), `sdd/changes/2026-12/rh7103-instance-operators.md` (Draft). Lane check confirmed behavior-change.
 - 02 skeptic: proceed (f2a0c46).
 - 03 spec author: header + Accepted (d39566d). No output question open before tests.
-- Next: test implementer (04).
+- 04 test implementer: tests written (f351702); 26+4 failing as expected.
+- Next: implementer (05).
 - Previously: skeptic (02) running; then accept change doc (status-only follow-up to spec author if needed), test implementer.
