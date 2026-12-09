@@ -50,4 +50,5 @@
 - Repair 1 cleaner done (7a4b4aa9): clean.
 - Repair 1 spec checker done (2943e79c): consistent.
 - Audit of repair 1 passed (handover 7b683c9d). **Audited SHA: fb1ea278.**
-- Next: validator on the final tree, issue manager with the one follow-up candidate; then note, delete sdd/work, trigger commit, publish.
+- Issue manager done (69019509): follow-up filed as #2187.
+- Next: validator on the final tree; then note, delete sdd/work, trigger commit, publish.
