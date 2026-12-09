@@ -36,5 +36,6 @@
 - 04 test implementer: tests written (f351702); 26+4 failing as expected.
 - 05 implementer: test disputed (44e9441); IsStatic change in OrderingDeclarationUtilities.
 - 06 test implementer: two markups fixed (886cb83); RH7103 filter 250/250.
-- Next: cleaner (07).
+- 07 cleaner: clean (d7c757d).
+- Next: spec checker (08).
 - Previously: skeptic (02) running; then accept change doc (status-only follow-up to spec author if needed), test implementer.
