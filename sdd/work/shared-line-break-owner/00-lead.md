@@ -68,4 +68,5 @@
 - 10-auditor (1af60ee, audited 9f6adf6 vs main 2e9d7af): findings. Repair round 1 worklist:
   - A1 (high, same requirement SHARED-FIX-002): RH5111, RH5113, RH5401, RH5408, RH5419 Fix All with three members chained across lines → test implementer (three-member Fix All tests), then implementer.
   - A2 (low, PR-introduced, text): RH5110.md RH5110-006 rationale "in every case" → spec author.
-- Next: repair round 1 — spec author (11) and test implementer (12) in parallel, then implementer (13), cleaner, spec checker, auditor (repair only), validator.
+- Repair round 1: 11-spec-author A2 done (3309931); 12-test-implementer A1 tests written (5693332), class = exactly the five providers, 10 runs fail as expected.
+- Next: implementer (13), cleaner (14), spec checker (15), auditor repair-only (16), validator (17).
