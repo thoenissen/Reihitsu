@@ -49,4 +49,5 @@
 - Repair 1 implementer done (2a12f18f, handover d8dfb5c9): finding #2 fixed, text-only proof PASS.
 - Repair 1 cleaner done (7a4b4aa9): clean.
 - Repair 1 spec checker done (2943e79c): consistent.
-- Next: auditor on repair round 1 (base of the repair: 191c62b4).
+- Audit of repair 1 passed (handover 7b683c9d). **Audited SHA: fb1ea278.**
+- Next: validator on the final tree, issue manager with the one follow-up candidate; then note, delete sdd/work, trigger commit, publish.
