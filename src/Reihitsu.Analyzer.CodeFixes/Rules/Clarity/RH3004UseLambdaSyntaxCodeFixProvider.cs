@@ -14,6 +14,7 @@ using Microsoft.CodeAnalysis.Text;
 
 using Reihitsu.Analyzer.CodeFixes.Base;
 using Reihitsu.Analyzer.CodeFixes.Core;
+using Reihitsu.Analyzer.Core;
 using Reihitsu.Analyzer.Rules.Clarity;
 using Reihitsu.Core;
 using Reihitsu.Formatter;
@@ -580,13 +581,14 @@ public class RH3004UseLambdaSyntaxCodeFixProvider : ReihitsuCodeFixProviderBase
     /// <summary>
     /// Determines whether the anonymous method is an operand of a binary expression whose operator is a user-defined
     /// operator. The anonymous method is such an operand where its parent is the binary expression, and also where it
-    /// reaches the binary expression through parentheses and the null-forgiving operator, in any order and number: both
-    /// pass their operand on as it is, so the anonymous method still takes part in the binary expression's operator
-    /// resolution. A cast or any other parent stops the walk. A lambda converts to an expression tree and an anonymous
-    /// method does not, so the lambda can bind another candidate of a user-defined operator; the check reads the operator
-    /// the compiler bound for the binary expression, and where it bound none, the candidate operators it names, and does
-    /// not predict which operator the lambda would bind. Without a semantic model, the binary expression's operator is
-    /// unknown, and the anonymous method counts as an operand of a user-defined operator
+    /// reaches the binary expression through parentheses and the null-forgiving operator, in any order and number
+    /// (<see cref="ValueTransparencyUtilities.GetOutermostTransparentWrapper"/>): both pass their operand on as it is, so
+    /// the anonymous method still takes part in the binary expression's operator resolution. A cast or any other parent
+    /// stops the walk. A lambda converts to an expression tree and an anonymous method does not, so the lambda can bind
+    /// another candidate of a user-defined operator; the check reads the operator the compiler bound for the binary
+    /// expression, and where it bound none, the candidate operators it names, and does not predict which operator the
+    /// lambda would bind. Without a semantic model, the binary expression's operator is unknown, and the anonymous method
+    /// counts as an operand of a user-defined operator
     /// </summary>
     /// <param name="document">Document</param>
     /// <param name="anonymousMethodExpression">Anonymous method expression</param>
@@ -594,15 +596,7 @@ public class RH3004UseLambdaSyntaxCodeFixProvider : ReihitsuCodeFixProviderBase
     /// <returns><see langword="true"/> if the anonymous method is an operand of a user-defined binary operator, or the semantic model is not available for an operand of a binary expression</returns>
     private static async Task<bool> IsOperandOfUserDefinedOperatorAsync(Document document, AnonymousMethodExpressionSyntax anonymousMethodExpression, CancellationToken cancellationToken)
     {
-        SyntaxNode operand = anonymousMethodExpression;
-
-        while (operand.Parent is ParenthesizedExpressionSyntax
-               || operand.Parent.IsKind(SyntaxKind.SuppressNullableWarningExpression))
-        {
-            operand = operand.Parent;
-        }
-
-        if (operand.Parent is not BinaryExpressionSyntax binaryExpression)
+        if (ValueTransparencyUtilities.GetOutermostTransparentWrapper(anonymousMethodExpression).Parent is not BinaryExpressionSyntax binaryExpression)
         {
             return false;
         }
