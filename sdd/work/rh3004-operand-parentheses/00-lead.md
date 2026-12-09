@@ -33,6 +33,7 @@ Batch 1 (before the test implementer), answered "as recommended":
 | 5 | Skeptic | Tags of `ParenthesizedCastOperandAndCompoundAssignmentValueAreFixed`, `ConditionalBranchIsFixed` | Retag RH3004-012 alongside RH3004-003, no new tests for those cells | Coverage first | Tests only | pending |
 | 6 | Lead | Output batch asked before the skeptic-caused amendment is written | Ask now; one spec-author pass afterwards writes the amendment and the answers | The amendment changes no shown output; saves a second spec-author pass | Process order only | — |
 | 7 | Test implementer | `delegate () { return 1; } /* c */ + h` — comment behind `}` of a single-return anonymous method in an operand position: block body or expression body? | Answered pattern of answers 1A and 2A: `(() => 1) /* c */ + h` | 1A's reason: the output is what today's fix gives with the parentheses written by hand; 2A puts the comment behind the pair, between operand and operator. Today's fix on `(delegate () { return 1; }) /* c */ + h` gives `(() => 1) /* c */ + h` (apply-fix on 934da93's base, LF and CRLF) — one output | Decided by the answers' reasons (maintainer.md, answered pattern); listed in the PR's Review notes | 07540a5 (spec) |
+| 8 | Implementer | User-defined operator only among `CandidateSymbols` (binary expression failed to bind) | Keep withholding | Unbound operator in code that does not compile; withholding is the safe side and keeps today's output | Keeps today's output (no fix) on non-compiling code | 4eb5a2f |
 
 ## Follow-up candidates
 
@@ -41,4 +42,4 @@ Batch 1 (before the test implementer), answered "as recommended":
 
 ## Worklist / next step
 
-- Spec author done (01, aae74b2). Skeptic done (02, 3e33a50, output question on `!`). Output batch 1 sent to maintainer (cast/binary pair; comment placement; `!`). Answers received (1A, 2A, 3A). Spec amendment done (03, 4dffea1, change doc Accepted). Test implementer done (04, 934da93, 31 RH3004 tests fail as expected). Spec author 05 done (07540a5). Tests 06 done (b907510; operand class 27 fail as expected). Next: implementer (07).
+- Spec author done (01, aae74b2). Skeptic done (02, 3e33a50, output question on `!`). Output batch 1 sent to maintainer (cast/binary pair; comment placement; `!`). Answers received (1A, 2A, 3A). Spec amendment done (03, 4dffea1, change doc Accepted). Test implementer done (04, 934da93, 31 RH3004 tests fail as expected). Spec author 05 done (07540a5). Tests 06 done (b907510; operand class 27 fail as expected). Implementer done (07, 4eb5a2f; 258 RH3004, 14395 analyzer, 282 architecture pass in Debug). Next: cleaner (08).
