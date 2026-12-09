@@ -24,11 +24,15 @@
 |---|---|---|---|---|---|---|
 | 1 | Intake | Issue goal "keep `static`/`async`" already holds on main and tests pin it | Drop it from the run's work; PR states it already holds | `agent-filed` goal; the intake check shows it holds and is pinned | Output unchanged from main | — |
 | 2 | Spec author | Retire RH3004-005 and add RH3004-012, or rewrite RH3004-005 in place | Retire and add (as drafted) | The requirement's meaning reverses; a new ID keeps old test tags from silently claiming the opposite behavior | Requirement IDs are internal | aae74b2 |
+| 3 | Skeptic | User-defined binary operator with an expression-tree candidate binds differently after the rewrite (silent run-time change or CS9342) | Withhold the fix where the binary operator the compiler bound is user-defined, read from the bound operator method, not by modelling overload resolution (FC-044); stated as a clause of RH3004-012 | Rare input class; refuse by its cause | Withholding for a rare class keeps today's output (no fix) | pending |
+| 4 | Skeptic | RH3004-012 `Why:` claims non-cast/binary parents never regroup; false for null-forgiving `!` | Spec author corrects the sentence whatever the `!` answer is | Spec text is internal | Spec wording only | pending |
+| 5 | Skeptic | Tags of `ParenthesizedCastOperandAndCompoundAssignmentValueAreFixed`, `ConditionalBranchIsFixed` | Retag RH3004-012 alongside RH3004-003, no new tests for those cells | Coverage first | Tests only | pending |
+| 6 | Lead | Output batch asked before the skeptic-caused amendment is written | Ask now; one spec-author pass afterwards writes the amendment and the answers | The amendment changes no shown output; saves a second spec-author pass | Process order only | — |
 
 ## Follow-up candidates
 
-None from spec author (01).
+- From 02-skeptic: an anonymous method passed as an argument where the overloads include an `Expression<...>` parameter (`N(Func<int>)` + `N(Expression<Func<int>>)` → invalid result; `N(Delegate)` + `N(Expression<Func<int>>)` → silent overload change). Pre-existing on main, SHARED-FIX-003; constructor/indexer arguments likely too.
 
 ## Worklist / next step
 
-- Spec author done (01, aae74b2, change doc written, Draft). Lane check confirmed. Next: skeptic (02).
+- Spec author done (01, aae74b2). Skeptic done (02, 3e33a50, output question on `!`). Output batch 1 sent to maintainer (cast/binary pair; comment placement; `!`). Next: on answers, fresh spec author for amendment (decisions 3, 4, answers) + Status Accepted; then test implementer.
