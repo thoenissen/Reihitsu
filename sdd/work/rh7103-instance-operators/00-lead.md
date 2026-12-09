@@ -23,4 +23,5 @@
 
 ## Worklist / next step
 
-- Next: spawn spec author (01).
+- 01 spec author: verdict shape question (b448023). Output questions 1 (A/B) and 2 (B1/B2, only under B) asked to the maintainer as the run's first batch.
+- Next: wait for the answers; then continue the spec author (01) with them for the full draft.
