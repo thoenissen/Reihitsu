@@ -46,6 +46,7 @@
 | 15 | 06-implementer | Four CRLF arms whose input has no line break (RH5412 ×3, RH5413 ×1) expect `\r\n`; the line ending of a document without one falls back to Environment.NewLine (unchanged FMT-PIPE-007) | Test is wrong; route to test implementer to give those inputs a line ending so each arm states its ending | Unchanged requirement decides | Unchanged requirement | — |
 | 16 | 06-implementer | Scope growth: DocumentOrderFixAllProvider needs the analyzer — abstract `Analyzer` on two bases, ctor param on ExpressionBodyToBlock base, 1–2 line edits in 27 providers; also switches RH5501/5503/5523/5527/5530/RH3206–3208 | Accept | Reuses the existing provider, no new type, small per-file edits; per-base choice is simpler than per-rule | Fix All toward SHARED-FIX-002; single fixes unchanged | 207bf21 |
 | 17 | 13-implementer | Single-fix step of the new chained tests is flaky: `TryApplyCodeFixAsync` fixes the first diagnostic in unsorted (concurrent) analyzer order | Test helper is wrong; route to test implementer to make the single-fix sequence deterministic in document order (SHARED-FIX-002) | SHARED-FIX-002 states document order; expected values are right | Test infrastructure only | — |
+| 18 | 17-auditor | Change doc lists RH5110-006 as "reference only" although its *Why* changed (hint, not a finding) | Leave as is | Non-normative rationale text; requirement unchanged; another spawn costs more than the nit | Change-doc text is internal | — |
 | 2 | Spec author | #1961, #1957 need spec text? | No: SHARED-FIX-002 decides #1961; SHARED-FIX-006/008 decide #1957 (both column and line ending — the agent comment's narrowing is not taken) | Unchanged requirements decide them | Bug fixes back to unchanged requirements | — |
 
 ## Follow-up candidates
@@ -75,4 +76,5 @@
 - 14-test-implementer: single-fix order deterministic in document order (8c65a7e); filter 6/6 green, analyzer project 14526 passed twice.
 - 15-cleaner: clean (1a93889).
 - 16-spec-checker: consistent (f372dac).
-- Next: auditor repair-only (17), validator (18).
+- 17-auditor: pass (8fa2bea). **Audited SHA: 0624ac0** (base main 2e9d7af).
+- Next: validator (18), then issue manager (follow-ups), note, delete sdd/work, trigger commit, PR.
