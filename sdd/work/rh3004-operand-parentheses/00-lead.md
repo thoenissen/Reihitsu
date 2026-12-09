@@ -41,4 +41,4 @@ Batch 1 (before the test implementer), answered "as recommended":
 
 ## Worklist / next step
 
-- Spec author done (01, aae74b2). Skeptic done (02, 3e33a50, output question on `!`). Output batch 1 sent to maintainer (cast/binary pair; comment placement; `!`). Answers received (1A, 2A, 3A). Spec amendment done (03, 4dffea1, change doc Accepted). Test implementer done (04, 934da93, 31 RH3004 tests fail as expected). Spec author 05 done (07540a5). Next: fresh test implementer (06) for the new RH3004-012 example, then implementer (07).
+- Spec author done (01, aae74b2). Skeptic done (02, 3e33a50, output question on `!`). Output batch 1 sent to maintainer (cast/binary pair; comment placement; `!`). Answers received (1A, 2A, 3A). Spec amendment done (03, 4dffea1, change doc Accepted). Test implementer done (04, 934da93, 31 RH3004 tests fail as expected). Spec author 05 done (07540a5). Tests 06 done (b907510; operand class 27 fail as expected). Next: implementer (07).
