@@ -134,7 +134,8 @@ public sealed class TriviaFreeCommandMeasurementTests
 
     /// <summary>
     /// Verifies that comments are removed before both outputs are formatted, so a file that differs from its trivia-free form
-    /// only by comments passes
+    /// only by comments passes: a comment on its own line, at the end of a line, and between two tokens on one line, where its
+    /// removal leaves one space so the tokens stay apart
     /// </summary>
     /// <param name="source">The written file</param>
     /// <returns>A task representing the asynchronous test operation</returns>
@@ -143,6 +144,7 @@ public sealed class TriviaFreeCommandMeasurementTests
     [DataRow("using System; // Note\nusing System.IO;\n")]
     [DataRow("using System;\n/* Note */\nusing System.IO;\n")]
     [DataRow("using System;\n/// <summary>\n/// Note\n/// </summary>\nusing System.IO;\n")]
+    [DataRow("class C\n{\n    int/* c */x;\n}\n")]
     public async Task ExecuteAsyncRemovesCommentsBeforeFormatting(string source)
     {
         // Arrange
@@ -264,6 +266,63 @@ public sealed class TriviaFreeCommandMeasurementTests
             Assert.AreEqual(ExitCodes.Success, exitCode, error);
             Assert.Contains("files: 2", output);
             Assert.Contains("skipped as generated: 1", output);
+            Assert.Contains("measured: 1", output);
+            Assert.Contains("TRIVIA-FREE: 1 / 1 passed (100.0 %)", output);
+        }
+    }
+
+    /// <summary>
+    /// Verifies that a file the formatter skips for syntax errors is counted under that reason, not under another skip reason,
+    /// and is not measured
+    /// </summary>
+    /// <returns>A task representing the asynchronous test operation</returns>
+    [TestMethod]
+    public async Task ExecuteAsyncCountsAFileTheFormatterSkipsForSyntaxErrors()
+    {
+        // Arrange
+        using (var fixture = new TemporaryDirectoryFixture())
+        {
+            fixture.CreateFile("A.cs", PassingSource);
+            fixture.CreateFile("Broken.cs", "class C\n{\n    void M(\n}\n");
+
+            // Act
+            var (exitCode, output, error) = await RunAsync([fixture.Path]);
+
+            // Assert
+            Assert.AreEqual(ExitCodes.Success, exitCode, error);
+            Assert.Contains("files: 2", output);
+            Assert.Contains("skipped as generated: 0", output);
+            Assert.Contains("skipped for syntax errors: 1", output);
+            Assert.Contains("skipped for hidden code: 0", output);
+            Assert.Contains("measured: 1", output);
+            Assert.Contains("TRIVIA-FREE: 1 / 1 passed (100.0 %)", output);
+        }
+    }
+
+    /// <summary>
+    /// Verifies that a file the formatter skips because it holds code another build configuration hides is counted under that
+    /// reason, not under another skip reason, and is not measured
+    /// </summary>
+    /// <returns>A task representing the asynchronous test operation</returns>
+    [TestMethod]
+    public async Task ExecuteAsyncCountsAFileTheFormatterSkipsForHiddenCode()
+    {
+        // Arrange
+        using (var fixture = new TemporaryDirectoryFixture())
+        {
+            fixture.CreateFile("A.cs", PassingSource);
+            fixture.CreateFile("Hidden.cs", "class C\n{\n#if true\n    /*\n#endif\n    */\n#endif\n    void M( ) { }\n}\n");
+
+            // Act
+            var (exitCode, output, error) = await RunAsync([fixture.Path]);
+
+            // Assert
+            Assert.AreEqual(ExitCodes.Success, exitCode, error);
+            Assert.Contains("files: 2", output);
+            Assert.Contains("skipped as generated: 0", output);
+            Assert.Contains("skipped for syntax errors: 0", output);
+            Assert.Contains("skipped for hidden code: 1", output);
+            Assert.Contains("excluded for directives: 0", output);
             Assert.Contains("measured: 1", output);
             Assert.Contains("TRIVIA-FREE: 1 / 1 passed (100.0 %)", output);
         }

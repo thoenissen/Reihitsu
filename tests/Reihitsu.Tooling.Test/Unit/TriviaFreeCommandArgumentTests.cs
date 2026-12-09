@@ -117,8 +117,8 @@ public sealed class TriviaFreeCommandArgumentTests
     }
 
     /// <summary>
-    /// Verifies that a clone URL is cloned and measured like a directory; a <c>file://</c> URL of a local repository keeps the
-    /// test off the network
+    /// Verifies that a clone URL is cloned and measured like a directory, and that the corpus header names the URL and the
+    /// commit it measured; a <c>file://</c> URL of a local repository keeps the test off the network
     /// </summary>
     /// <returns>A task representing the asynchronous test operation</returns>
     [TestMethod]
@@ -140,6 +140,10 @@ public sealed class TriviaFreeCommandArgumentTests
             Assert.IsTrue(await TryRunGitAsync(fixture.Path, "add", "A.cs"));
             Assert.IsTrue(await TryRunGitAsync(fixture.Path, "-c", "user.name=Test", "-c", "user.email=test@example.invalid", "-c", "commit.gpgsign=false", "commit", "--quiet", "-m", "Add A"));
 
+            var (hasCommit, commit) = await RunGitAsync(fixture.Path, "rev-parse", "--short=12", "HEAD");
+
+            Assert.IsTrue(hasCommit);
+
             var url = new Uri(fixture.Path + Path.DirectorySeparatorChar).AbsoluteUri;
 
             // Act
@@ -147,6 +151,7 @@ public sealed class TriviaFreeCommandArgumentTests
 
             // Assert
             Assert.AreEqual(ExitCodes.Success, exitCode, error);
+            Assert.Contains($"== {url} ({commit.Trim()}) ==", output);
             Assert.Contains("TRIVIA-FREE: 1 / 1 passed (100.0 %)", output);
         }
     }
@@ -283,6 +288,19 @@ public sealed class TriviaFreeCommandArgumentTests
     /// <returns><see langword="true"/> when git ran and exited with 0</returns>
     private async Task<bool> TryRunGitAsync(string workingDirectory, params string[] arguments)
     {
+        var (succeeded, _) = await RunGitAsync(workingDirectory, arguments);
+
+        return succeeded;
+    }
+
+    /// <summary>
+    /// Runs git in a working directory and captures its standard output
+    /// </summary>
+    /// <param name="workingDirectory">Working directory git is started in</param>
+    /// <param name="arguments">Arguments passed to git</param>
+    /// <returns>Whether git ran and exited with 0, and its standard output</returns>
+    private async Task<(bool Succeeded, string Output)> RunGitAsync(string workingDirectory, params string[] arguments)
+    {
         var startInfo = new ProcessStartInfo("git")
                         {
                             WorkingDirectory = workingDirectory,
@@ -304,15 +322,17 @@ public sealed class TriviaFreeCommandArgumentTests
                 var errorTask = process.StandardError.ReadToEndAsync(TestContext.CancellationToken);
 
                 await process.WaitForExitAsync(TestContext.CancellationToken);
-                await outputTask;
+
+                var standardOutput = await outputTask;
+
                 await errorTask;
 
-                return process.ExitCode == 0;
+                return (process.ExitCode == 0, standardOutput);
             }
         }
         catch (System.ComponentModel.Win32Exception)
         {
-            return false;
+            return (false, string.Empty);
         }
     }
 
