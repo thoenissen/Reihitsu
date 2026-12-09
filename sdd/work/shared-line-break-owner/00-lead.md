@@ -42,11 +42,15 @@
 | 11 | 03-skeptic | #1775 stale goal "`/** c */` gap is offered under Parse and stays on one line" | Drop | Withheld on main already | Nothing visible | — |
 | 12 | 04-spec-author | RH3208 out of the list of shared-line fixes (provider never calls the helper; local functions are statements) | Accept | Code shows it | Nothing visible changes | a95104e |
 | 13 | 04-spec-author | Accept change doc | Accepted after skeptic and amendments | lead.md section 4 | Internal | a95104e |
+| 14 | 06-implementer | Two RH5417 tests (`FixKeepsACommentBetween…DoesNotSeparateThem`, lines ~1415/1441) still assert main's output | Test is wrong; route to test implementer to assert the change doc's RH5417 After | Change doc + answer 2A decide | Answer 2A decides it | — |
+| 15 | 06-implementer | Four CRLF arms whose input has no line break (RH5412 ×3, RH5413 ×1) expect `\r\n`; the line ending of a document without one falls back to Environment.NewLine (unchanged FMT-PIPE-007) | Test is wrong; route to test implementer to give those inputs a line ending so each arm states its ending | Unchanged requirement decides | Unchanged requirement | — |
+| 16 | 06-implementer | Scope growth: DocumentOrderFixAllProvider needs the analyzer — abstract `Analyzer` on two bases, ctor param on ExpressionBodyToBlock base, 1–2 line edits in 27 providers; also switches RH5501/5503/5523/5527/5530/RH3206–3208 | Accept | Reuses the existing provider, no new type, small per-file edits; per-base choice is simpler than per-rule | Fix All toward SHARED-FIX-002; single fixes unchanged | 207bf21 |
 | 2 | Spec author | #1961, #1957 need spec text? | No: SHARED-FIX-002 decides #1961; SHARED-FIX-006/008 decide #1957 (both column and line ending — the agent comment's narrowing is not taken) | Unchanged requirements decide them | Bug fixes back to unchanged requirements | — |
 
 ## Follow-up candidates
 
 - Multi-line comment in the gap on the fix side: extend thoenissen/Reihitsu#2074 (formatter side, same question) rather than file new — 02-spec-author.md (question form there).
+- Other code fixes may build nodes with `SyntaxFactory` carrying elastic trivia, so Roslyn's cleanup formatter re-lays the surrounding trivia (FC-030): candidates `ExpressionBodyCodeFixUtilities`, RH7104, `CasingAnonymousMemberUtilities`, RH3005; unverified — 06-implementer.md.
 - Structural: the fix-side helper predicts the formatter's member-line-start decision (FMT-BREAK-007) and RH7101's `FormatSplitFieldInContext` states the same comment rule — one rule in three places; consider one owner reading the phases' result (would change specified column for off-depth/tab lines) — 03-skeptic.md, Architecture findings.
 
 ## Worklist / next step
@@ -56,4 +60,5 @@
 - 03-skeptic: all three proceed (widened #1961, #1957). Batch 2 asked: Q3 = case (a) doc comment in the gap with attribute neighbour; Q4 = escalation 10 multi-line comment gap shape.
 - 04-spec-author: answers carried, change doc Accepted (a95104e). No open output questions.
 - 05-test-implementer: tests written (5f8e9fe); 165 new/rewritten tests fail as expected.
-- Next: implementer (06).
+- 06-implementer: production done (207bf21); 6 disputed tests.
+- Next: fresh test implementer (07) for decisions 14, 15; then implementer only if needed; then cleaner.
