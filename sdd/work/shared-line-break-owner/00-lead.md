@@ -23,6 +23,8 @@
 
 - Batch 1 (shape questions from 01-spec-author, #1775): the maintainer answered "as recommended" → **Q1 = B**: every line an attribute-placement fix starts (RH5505, RH5507, RH5509, RH5511, RH5513, RH5515, RH5517, RH5519, RH5521, RH5525) gets the declaration's nesting depth in spaces, in front of and behind the member, on every line (1b, 1d, 1f change; 1a, 1c, 1e stay). **Q2 = A**: a comment between the fixed member and a member on its line no longer keeps them on one line; they are separated and the comment stays behind the code in front of it (what formatting the document writes), for every shared-line caller including RH3209/RH3210 (fix now offered).
 
+- Batch 2: the maintainer answered "3a 4b" → **Q3 = A**: a documentation comment `/** */` in the gap (documentation comments parsed) goes onto the next line with the member it documents (owner-token rule; reading (i) of 02-spec-author case a), also for the attribute-placement fixes on both sides (RH5511 `int _x; /** c */ [A] C() { } /** d */ int _y;` → `int _x;` / `/** c */ [A]` / `C() { }` / `/** d */ int _y;`). **Q4 = B**: no declaration of "two members joined only across a multi-line comment" as unsupported; today's outputs stay for that shape and thoenissen/Reihitsu#2074 decides it.
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -50,4 +52,4 @@
 - 01-spec-author: shape questions Q1 (attribute fixes: where a separated member starts) and Q2 (comment in the gap) for #1775 — asked as the first batch. A change doc follows for any answer except Q1=C alone → lane widens to behavior-change once it is written.
 - 02-spec-author: full draft done (2e69764). Open output question for batch 2: case (a) doc comment in gap.
 - 03-skeptic: all three proceed (widened #1961, #1957). Batch 2 asked: Q3 = case (a) doc comment in the gap with attribute neighbour; Q4 = escalation 10 multi-line comment gap shape.
-- Next: wait for batch 2 answers → route to spec author (fresh) for (a) and any change; then test implementer.
+- Next: fresh spec author: record answers 3A/4B in change doc Decisions, attribute example for 3A if missing, Status: Accepted (04). Then test implementer (05).
