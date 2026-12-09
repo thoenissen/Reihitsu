@@ -61,4 +61,5 @@
 - 04-spec-author: answers carried, change doc Accepted (a95104e). No open output questions.
 - 05-test-implementer: tests written (5f8e9fe); 165 new/rewritten tests fail as expected.
 - 06-implementer: production done (207bf21); 6 disputed tests.
-- Next: fresh test implementer (07) for decisions 14, 15; then implementer only if needed; then cleaner.
+- 07-test-implementer: decisions 14/15 done (1461c3d, 00205c4); analyzer project 14499 passed, 0 failed.
+- Next: cleaner (08), then spec checker (09), then auditor.
