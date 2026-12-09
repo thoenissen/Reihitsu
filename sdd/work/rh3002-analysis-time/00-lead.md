@@ -42,13 +42,22 @@ _None yet._
 |---|---|---|---|---|---|---|
 | 1 | spec author | #2093: which RH3002-004 paragraph to narrow | Narrow the first (argument-join) paragraph to the pair holding the `<` and, behind it, only the declaration-identifier follower; the second paragraph decides `(`, `[`, `&`, `^` followers | Second paragraph is the general rule; first's remaining case is smaller | Spec wording only; examples checked with apply-fix and compile-fixture to give today's output | 41f4c77 |
 | 2 | spec author | Change `documentation/rules/RH3002.md`? | No | Nothing reported or fixed changes | Rule page unchanged | 41f4c77 |
+| 3 | skeptic | #2077 goals: stale mechanism-B probes and "linear in pairs" target | Replace the stale probes with the skeptic's `ltkept`, `ltafter`, `widelt`, `wideltmid`; target is the FC-046 cost criterion (never quadratic on any cell of the matrix), not "linear in pairs"; same diagnostics kept | Probes stale since #2084; target as stated misses single-pair cost growing with the member | Analysis time only; diagnostics unchanged | |
+| 4 | skeptic | Architecture finding: span and operator positions derived along two routes (`GetJoiningOperatorPositions` uncached, `GetOperatorPositionsOfSpan` cached) | Change the structure in this run: one owner of an operator span's operator positions, computed once per span and shared by the operand guard and the between-operators check. Within the run's components; escalation 9 if it exceeds ~100 production lines or needs a new type | The narrow fix would keep a second derivation of one decision; the uncached route is mechanism B | No output change; same decision, one place | |
+| 5 | skeptic | Scope of #2077 cause C (list-boundary neighbour tokens, field initializer case) and D (`WouldLeaveCast` ancestor walk on deep expressions) | Both are follow-up candidates, outside the run's matrix. If the run's change rewrites `WouldLeaveCast` anyway, D's cell may be taken in as an adjacent fix | C untraced, own cause; D a different guard; keeps the run to the issues' mechanisms | Analysis time only | |
+| 6 | skeptic | #2092 narrow fix (skip spans without both operators) leaves `nestops` quadratic | The run's result must be linear in nesting depth on every probe, `nestops` included; the mechanism is the implementer's, under escalation 9's size limit | FC-046 would fail the `nestops` cell at audit; one owner (row 4) covers the walk too | Analysis time only | |
+| 7 | skeptic | #2093 "duplicated cases gone from the code" | Delete code in `WouldJoinTypeArgumentListAcrossArguments` only where it deletes more production code than it adds; otherwise drop that "Done when" item and state RH3002-004 once in the spec alone | Opening-pair scan still needs the joining branch | No output change either way (skeptic shows the branches never decide a result) | |
+| 8 | skeptic | Spec wording "whatever follows the `>`" readable as including `-` | Spec author rewords (continued once) | Leaves no second reading | Spec wording only | |
+| 9 | skeptic | Stale cost claim in `RewriteParseUtilities.ParsesAsWritten` doc comment | Taken in: the parse-check change of #2077 corrects it | Component the run changes | Comment only | |
 
 ## Follow-up candidates
 
-_None yet._
+- #2077 cause C: RH3002 time super-linear when a pair begins or ends an element of a long list (field initializer `{ (i << 3) | 4, ... }`), own cause, untraced — 02-skeptic.md
+- #2077 cause D: many kept pairs along one very deep expression, `WouldLeaveCast` walks every ancestor per pair — 02-skeptic.md (drop if taken in as adjacent fix)
 
 ## Progress
 
 - Claimed; draft PR #2190; `scripts/prepare.sh` passed.
 - Spec author done (01-spec-author.md, 41f4c77): no spec change for #2077/#2092; RH3002-004 clarified for #2093.
-- Next: skeptic.
+- Skeptic done (02-skeptic.md, 2f12abf): all three proceed; no output questions; decisions 3–9.
+- Next: continue spec author for wording (row 8), then test implementer.
