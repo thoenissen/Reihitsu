@@ -47,7 +47,7 @@ _None yet._
 | 5 | skeptic | Scope of #2077 cause C (list-boundary neighbour tokens, field initializer case) and D (`WouldLeaveCast` ancestor walk on deep expressions) | Both are follow-up candidates, outside the run's matrix. If the run's change rewrites `WouldLeaveCast` anyway, D's cell may be taken in as an adjacent fix | C untraced, own cause; D a different guard; keeps the run to the issues' mechanisms | Analysis time only | |
 | 6 | skeptic | #2092 narrow fix (skip spans without both operators) leaves `nestops` quadratic | The run's result must be linear in nesting depth on every probe, `nestops` included; the mechanism is the implementer's, under escalation 9's size limit | FC-046 would fail the `nestops` cell at audit; one owner (row 4) covers the walk too | Analysis time only | |
 | 7 | skeptic | #2093 "duplicated cases gone from the code" | Delete code in `WouldJoinTypeArgumentListAcrossArguments` only where it deletes more production code than it adds; otherwise drop that "Done when" item and state RH3002-004 once in the spec alone | Opening-pair scan still needs the joining branch | No output change either way (skeptic shows the branches never decide a result) | |
-| 8 | skeptic | Spec wording "whatever follows the `>`" readable as including `-` | Spec author rewords (continued once) | Leaves no second reading | Spec wording only | |
+| 8 | skeptic | Spec wording "whatever follows the `>`" readable as including `-` | Spec author rewords (continued once) | Leaves no second reading | Spec wording only | 61d2990 |
 | 9 | skeptic | Stale cost claim in `RewriteParseUtilities.ParsesAsWritten` doc comment | Taken in: the parse-check change of #2077 corrects it | Component the run changes | Comment only | |
 
 ## Follow-up candidates
@@ -60,4 +60,5 @@ _None yet._
 - Claimed; draft PR #2190; `scripts/prepare.sh` passed.
 - Spec author done (01-spec-author.md, 41f4c77): no spec change for #2077/#2092; RH3002-004 clarified for #2093.
 - Skeptic done (02-skeptic.md, 2f12abf): all three proceed; no output questions; decisions 3–9.
-- Next: continue spec author for wording (row 8), then test implementer.
+- Spec author amendment done (61d2990). No output questions open, so no batch before the test implementer.
+- Next: test implementer.
