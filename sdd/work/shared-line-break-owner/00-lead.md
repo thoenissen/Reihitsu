@@ -73,4 +73,5 @@
 - Repair round 1: 11-spec-author A2 done (3309931); 12-test-implementer A1 tests written (5693332), class = exactly the five providers, 10 runs fail as expected.
 - 13-implementer: five providers switched to DocumentOrderFixAllProvider (0091ef2); disputes the test helper's diagnostic order (decision 17).
 - 14-test-implementer: single-fix order deterministic in document order (8c65a7e); filter 6/6 green, analyzer project 14526 passed twice.
-- Next: cleaner (15), spec checker (16), auditor repair-only (17), validator (18).
+- 15-cleaner: clean (1a93889).
+- Next: spec checker (16), auditor repair-only (17), validator (18).
