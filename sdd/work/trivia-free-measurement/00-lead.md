@@ -31,6 +31,7 @@
 | 5 | implementer | Scope: ~1,850 lines of new tooling C# (8 types, one public) | Accept | It is the port of the harness the issue names; no production assembly grows | Tooling only | a0ad8fad |
 | 6 | implementer | Gap classes: gap kind plus the syntax kind of the smallest enclosing node, instead of the harness's hand-written classes | Accept | Mechanical classes stay valid as the formatter changes; the totals reproduce the 2026-12-08 numbers exactly | Tooling only | a0ad8fad |
 | 7 | implementer | Default `src/` resolution (nearest parent with `Reihitsu.sln`) | Accept | Lets the script run from any directory in the repository | Tooling only | a0ad8fad |
+| 8 | audit 1 | Auditor hints (undecodable files measured; a text difference with equal gaps unlisted; no wrapper test for `--`/`--no-install`) | Not routed, not follow-ups | Non-UTF-8 sources and an unconstructible case are rare inputs of a measurement tool; the wrapper mirrors `compile-fixture.sh` | Tooling only | — |
 
 ## Follow-up candidates
 
@@ -43,4 +44,5 @@
 - Implementer done (a0ad8fad, handover f8bc4e4e): tests pass; reproduces `10 / 1851 (0.5 %)` on `69c6a114`. Release build fails on S4036 (`ProcessStartInfo("git")`) → cleaner.
 - Cleaner done (d2826c41): Release build 0 warnings; S4036 resolved by resolving `git` to an absolute path from PATH (no suppression).
 - Spec checker done (a536fdb6): consistent, no findings.
-- Next: auditor.
+- Audit 1 of 191c62b4 (handover 31757999): findings #1 (medium, missing assertions) and #2 (low, comments/README). Both PR-introduced → repair round 1: #1 test implementer, #2 implementer (fresh, sequential), then cleaner, spec checker, auditor on the repair.
+- Next: repair round 1 — test implementer.
