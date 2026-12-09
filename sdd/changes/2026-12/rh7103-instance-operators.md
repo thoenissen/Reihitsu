@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | RH7103-002, RH7103-006, RH7103-010 |
+| Affected requirements | RH7103-002, RH7103-006, RH7103-008, RH7103-010 |
 
 ## What
 
