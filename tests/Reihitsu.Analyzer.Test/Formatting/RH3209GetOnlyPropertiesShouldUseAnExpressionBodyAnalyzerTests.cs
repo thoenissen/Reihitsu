@@ -1974,16 +1974,18 @@ public class RH3209GetOnlyPropertiesShouldUseAnExpressionBodyAnalyzerTests : Bat
     }
 
     /// <summary>
-    /// Verifying that the fix is withheld when a delimited comment behind the closing brace of the accessor list separates
-    /// the member from a member behind it on the same line, under LF and CRLF
+    /// Verifying that a delimited comment behind the closing brace of the accessor list no longer withholds the fix: the
+    /// member is separated from the member behind it on the same line, and the comment stays behind the converted member,
+    /// under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DataRow("\n")]
     [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-007")]
     [Requirement("SHARED-GETONLY-008")]
-    public async Task CommentBetweenTheMemberAndAMemberBehindItOnTheSameLineWithholdsFix(string endOfLine)
+    public async Task CommentBetweenTheMemberAndAMemberBehindItOnTheSameLineStaysBehindTheConvertedMember(string endOfLine)
     {
         const string source = """
                               class C
@@ -1992,20 +1994,30 @@ public class RH3209GetOnlyPropertiesShouldUseAnExpressionBodyAnalyzerTests : Bat
                               }
                               """;
 
-        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       public int A => 1; /* c */
+                                       public int B => 2;
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
     }
 
     /// <summary>
-    /// Verifying that the fix is withheld when a delimited comment separates the member from a member in front of it on the
-    /// same line, under LF and CRLF
+    /// Verifying that a delimited comment between a member in front and the converted member on the same line no longer
+    /// withholds the fix: the comment stays behind the member in front, and the converted member starts the next line,
+    /// under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DataRow("\n")]
     [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-007")]
     [Requirement("SHARED-GETONLY-008")]
-    public async Task CommentBetweenTheMemberAndAMemberInFrontOfItOnTheSameLineWithholdsFix(string endOfLine)
+    public async Task CommentBetweenTheMemberAndAMemberInFrontOfItOnTheSameLineStaysBehindTheMemberInFront(string endOfLine)
     {
         const string source = """
                               class C
@@ -2014,7 +2026,15 @@ public class RH3209GetOnlyPropertiesShouldUseAnExpressionBodyAnalyzerTests : Bat
                               }
                               """;
 
-        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       public int B => 2; /* c */
+                                       public int A => 1;
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
     }
 
     /// <summary>
@@ -2112,16 +2132,18 @@ public class RH3209GetOnlyPropertiesShouldUseAnExpressionBodyAnalyzerTests : Bat
     }
 
     /// <summary>
-    /// Verifying that the fix is withheld when a delimited comment separates a member of a type written on one line from a
-    /// member behind it, although that line does not begin with a member, under LF and CRLF
+    /// Verifying that a delimited comment between a member of a type written on one line and a member behind it no longer
+    /// withholds the fix: the line does not begin with a member, so the members and the comment stay on the type's line,
+    /// under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DataRow("\n")]
     [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-007")]
     [Requirement("SHARED-GETONLY-008")]
-    public async Task CommentBetweenTheMemberAndAMemberBehindItInATypeWrittenOnOneLineWithholdsFix(string endOfLine)
+    public async Task CommentBetweenTheMemberAndAMemberBehindItInATypeWrittenOnOneLineKeepsThemOnTheLine(string endOfLine)
     {
         const string source = """
                               namespace N
@@ -2130,7 +2152,44 @@ public class RH3209GetOnlyPropertiesShouldUseAnExpressionBodyAnalyzerTests : Bat
                               }
                               """;
 
-        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
+        const string fixedSource = """
+                                   namespace N
+                                   {
+                                       class C { private int _value; public int A => _value; /* c */ private int _x; }
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifying the specification example: a member of a type written on one line, with a delimited comment between it and
+    /// the member in front of it, is converted and stays on the type's line behind the comment, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-007")]
+    [Requirement("SHARED-GETONLY-008")]
+    public async Task VerifySpecificationExampleOfAMemberOfATypeWrittenOnOneLineBehindAComment(string endOfLine)
+    {
+        const string source = """
+                              namespace N
+                              {
+                                  class C { private int _value; /* c */ public int A {|RH3209:{ get => _value; }|} }
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   namespace N
+                                   {
+                                       class C { private int _value; /* c */ public int A => _value; }
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
     }
 
     /// <summary>
@@ -2166,8 +2225,9 @@ public class RH3209GetOnlyPropertiesShouldUseAnExpressionBodyAnalyzerTests : Bat
     }
 
     /// <summary>
-    /// Verifying that the fix is withheld when a delimited documentation comment behind the closing brace of the accessor list
-    /// separates the member from a member behind it on the same line, in every documentation mode, under LF and CRLF
+    /// Verifying that a delimited documentation comment between the converted member and a member behind it on the same line
+    /// goes onto the next line with the member it documents, where the document is parsed with documentation comments, under
+    /// LF and CRLF
     /// </summary>
     /// <param name="documentationMode">Documentation mode of the syntax tree</param>
     /// <param name="endOfLine">Line break of the document</param>
@@ -2177,10 +2237,9 @@ public class RH3209GetOnlyPropertiesShouldUseAnExpressionBodyAnalyzerTests : Bat
     [DataRow(DocumentationMode.Parse, "\r\n")]
     [DataRow(DocumentationMode.Diagnose, "\n")]
     [DataRow(DocumentationMode.Diagnose, "\r\n")]
-    [DataRow(DocumentationMode.None, "\n")]
-    [DataRow(DocumentationMode.None, "\r\n")]
+    [Requirement("SHARED-FIX-007")]
     [Requirement("SHARED-GETONLY-008")]
-    public async Task DocumentationCommentBetweenTheMemberAndAMemberBehindItOnTheSameLineWithholdsFix(DocumentationMode documentationMode, string endOfLine)
+    public async Task DocumentationCommentBetweenTheMemberAndAMemberBehindItGoesOntoTheNextLineWithThatMember(DocumentationMode documentationMode, string endOfLine)
     {
         const string source = """
                               class C
@@ -2189,12 +2248,52 @@ public class RH3209GetOnlyPropertiesShouldUseAnExpressionBodyAnalyzerTests : Bat
                               }
                               """;
 
-        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine), documentationMode);
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       public int A => 1;
+                                       /** c */ public int B => 2;
+                                   }
+                                   """;
+
+        await Verify(ConvertEndOfLine(source, endOfLine), ConvertEndOfLine(fixedSource, endOfLine), test => test.SolutionTransforms.Add((solution, projectId) => ApplyDocumentationModeToTestProject(solution, projectId, documentationMode)));
     }
 
     /// <summary>
-    /// Verifying that the fix is withheld when a delimited documentation comment separates the member from a member in front
-    /// of it on the same line, in every documentation mode, under LF and CRLF
+    /// Verifying that a delimited documentation comment between the converted member and a member behind it on the same line
+    /// stays behind the converted member, where the document is parsed without documentation comments, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-007")]
+    [Requirement("SHARED-GETONLY-008")]
+    public async Task DocumentationCommentBetweenTheMemberAndAMemberBehindItStaysBehindTheMemberWithoutDocumentationParsing(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  public int A {|RH3209:{ get => 1; }|} /** c */ public int B => 2;
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       public int A => 1; /** c */
+                                       public int B => 2;
+                                   }
+                                   """;
+
+        await Verify(ConvertEndOfLine(source, endOfLine), ConvertEndOfLine(fixedSource, endOfLine), test => test.SolutionTransforms.Add(ApplyDocumentationModeNoneToTestProject));
+    }
+
+    /// <summary>
+    /// Verifying that a delimited documentation comment between a member in front and the converted member on the same line
+    /// goes onto the next line with the converted member, where the document is parsed with documentation comments, under LF
+    /// and CRLF
     /// </summary>
     /// <param name="documentationMode">Documentation mode of the syntax tree</param>
     /// <param name="endOfLine">Line break of the document</param>
@@ -2204,10 +2303,9 @@ public class RH3209GetOnlyPropertiesShouldUseAnExpressionBodyAnalyzerTests : Bat
     [DataRow(DocumentationMode.Parse, "\r\n")]
     [DataRow(DocumentationMode.Diagnose, "\n")]
     [DataRow(DocumentationMode.Diagnose, "\r\n")]
-    [DataRow(DocumentationMode.None, "\n")]
-    [DataRow(DocumentationMode.None, "\r\n")]
+    [Requirement("SHARED-FIX-007")]
     [Requirement("SHARED-GETONLY-008")]
-    public async Task DocumentationCommentBetweenTheMemberAndAMemberInFrontOfItOnTheSameLineWithholdsFix(DocumentationMode documentationMode, string endOfLine)
+    public async Task DocumentationCommentBetweenTheMemberAndAMemberInFrontOfItGoesOntoTheNextLineWithTheMember(DocumentationMode documentationMode, string endOfLine)
     {
         const string source = """
                               class C
@@ -2216,7 +2314,119 @@ public class RH3209GetOnlyPropertiesShouldUseAnExpressionBodyAnalyzerTests : Bat
                               }
                               """;
 
-        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine), documentationMode);
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       public int D => 3;
+                                       /** c */ public int E => 4;
+                                   }
+                                   """;
+
+        await Verify(ConvertEndOfLine(source, endOfLine), ConvertEndOfLine(fixedSource, endOfLine), test => test.SolutionTransforms.Add((solution, projectId) => ApplyDocumentationModeToTestProject(solution, projectId, documentationMode)));
+    }
+
+    /// <summary>
+    /// Verifying that a delimited documentation comment between a member in front and the converted member on the same line
+    /// stays behind the member in front, where the document is parsed without documentation comments, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-007")]
+    [Requirement("SHARED-GETONLY-008")]
+    public async Task DocumentationCommentBetweenTheMemberAndAMemberInFrontOfItStaysBehindThatMemberWithoutDocumentationParsing(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  public int D => 3; /** c */ public int E {|RH3209:{ get => 4; }|}
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       public int D => 3; /** c */
+                                       public int E => 4;
+                                   }
+                                   """;
+
+        await Verify(ConvertEndOfLine(source, endOfLine), ConvertEndOfLine(fixedSource, endOfLine), test => test.SolutionTransforms.Add(ApplyDocumentationModeNoneToTestProject));
+    }
+
+    /// <summary>
+    /// Verifying the specification example: a delimited comment in the gap to a sibling on the same line, behind the
+    /// converted member and in front of it, stays behind the code in front of it, one fix at a time and with Fix All, under
+    /// LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-007")]
+    [Requirement("SHARED-GETONLY-008")]
+    public async Task VerifySpecificationExampleOfACommentInTheGapToASibling(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  public int A {|RH3209:{ get => 1; }|} /* c */ public int B => 2;
+
+                                  public int D => 3; /* c */ public int E {|RH3209:{ get => 4; }|}
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       public int A => 1; /* c */
+                                       public int B => 2;
+
+                                       public int D => 3; /* c */
+                                       public int E => 4;
+                                   }
+                                   """;
+
+        await VerifyEachCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifying the specification example: a delimited documentation comment in the gap to a sibling on the same line goes
+    /// onto the next line with the member it documents, one fix at a time and with Fix All, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-007")]
+    [Requirement("SHARED-GETONLY-008")]
+    public async Task VerifySpecificationExampleOfADocumentationCommentInTheGapToASibling(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  public int A {|RH3209:{ get => 1; }|} /** c */ public int B => 2;
+
+                                  public int D => 3; /** c */ public int E {|RH3209:{ get => 4; }|}
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       public int A => 1;
+                                       /** c */ public int B => 2;
+
+                                       public int D => 3;
+                                       /** c */ public int E => 4;
+                                   }
+                                   """;
+
+        await VerifyEachCodeFixWithEndOfLine(source, fixedSource, endOfLine);
     }
 
     /// <summary>

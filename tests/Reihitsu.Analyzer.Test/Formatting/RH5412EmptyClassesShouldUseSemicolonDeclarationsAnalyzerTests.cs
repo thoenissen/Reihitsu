@@ -751,6 +751,154 @@ public class RH5412EmptyClassesShouldUseSemicolonDeclarationsAnalyzerTests : Bat
     }
 
     /// <summary>
+    /// Verifies that an empty class the fix gives a semicolon body, and which shares its line with a field behind it across a
+    /// comment, keeps its own line, the comment stays behind the semicolon, and the field starts the next line, under LF and
+    /// CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-007")]
+    public async Task VerifyFixSeparatesAClassFromAFieldBehindItAcrossAComment(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    public class {|RH5412:A|} { } /* c */ private int _x;
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     public class A; /* c */
+                                     private int _x;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a top-level empty class the fix gives a semicolon body, and which shares its line with a class behind it
+    /// across a comment, keeps its own line in column 0, the comment stays behind the semicolon, and the class behind it
+    /// starts the next line in column 0, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-007")]
+    public async Task VerifyFixSeparatesATopLevelClassFromAClassBehindItAcrossAComment(string endOfLine)
+    {
+        const string testData = "class {|RH5412:A|} { } /* c */ class B { int X; }";
+        const string fixedData = "class A; /* c */\nclass B { int X; }";
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that Fix All of two reported top-level classes on one line gives the result of the single fixes one after
+    /// another, in one iteration, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-002")]
+    [Requirement("SHARED-FIX-007")]
+    public async Task FixAllOfTwoTopLevelClassesOnOneLineEqualsTheSingleFixesInOneIteration(string endOfLine)
+    {
+        const string testData = "class {|RH5412:A|} { } class {|RH5412:B|} { }";
+        const string fixedData = "class A;\nclass B;";
+
+        await VerifyFixAllInOneIterationWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that Fix All of two reported top-level classes on one line, each followed by a semicolon, gives the result of
+    /// the single fixes one after another, in one iteration, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-002")]
+    [Requirement("SHARED-FIX-007")]
+    public async Task FixAllOfTwoTopLevelClassesWithSemicolonsOnOneLineEqualsTheSingleFixesInOneIteration(string endOfLine)
+    {
+        const string testData = "class {|RH5412:A|} { }; class {|RH5412:B|} { };";
+        const string fixedData = "class A;\nclass B;";
+
+        await VerifyFixAllInOneIterationWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that Fix All of two reported nested classes on one line gives the result of the single fixes one after
+    /// another, in one iteration, without a whitespace-only line between them, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-002")]
+    [Requirement("SHARED-FIX-007")]
+    public async Task FixAllOfTwoNestedClassesOnOneLineEqualsTheSingleFixesInOneIteration(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    class {|RH5412:A|} { } class {|RH5412:B|} { }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     class A;
+                                     class B;
+                                 }
+                                 """;
+
+        await VerifyFixAllInOneIterationWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that Fix All of two reported nested classes on one line with a comment in the gap between them gives the
+    /// result of the single fixes one after another, in one iteration, and the comment stays behind the first semicolon,
+    /// under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-002")]
+    [Requirement("SHARED-FIX-007")]
+    public async Task FixAllOfTwoNestedClassesOnOneLineAcrossACommentEqualsTheSingleFixesInOneIteration(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    class {|RH5412:A|} { } /* c */ class {|RH5412:B|} { }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     class A; /* c */
+                                     class B;
+                                 }
+                                 """;
+
+        await VerifyFixAllInOneIterationWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
     /// Verifies that the fix of an empty class whose base list is wrapped behind its colon gives the formatter's layout, with the
     /// first base type on the colon's line
     /// </summary>

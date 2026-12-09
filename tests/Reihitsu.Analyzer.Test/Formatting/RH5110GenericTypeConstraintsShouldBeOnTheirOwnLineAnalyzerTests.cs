@@ -1012,6 +1012,42 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzerTests : B
     }
 
     /// <summary>
+    /// Verifies the change doc's example: a nested class whose constraint clause the fix moves, and which shares its line
+    /// with a field in front of it and, across a comment, with a field behind it, gets lines of its own; the comment stays
+    /// behind the closing brace, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH5110-006")]
+    [Requirement("SHARED-FIX-007")]
+    public async Task VerifyFixSeparatesAClassFromAFieldBehindItAcrossAComment(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int _a; class D<T> {|RH5110:where|} T : class { int _x; } /* c */ int _b;
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     int _a;
+                                     class D<T>
+                                         where T : class
+                                     {
+                                         int _x;
+                                     } /* c */
+                                     int _b;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
     /// Verifies the union example of RH5110-001: a constraint clause of a bodiless union on the line of the case-type
     /// list is reported and moved onto its own line in front of the semicolon, and a union whose clause stands on its
     /// own line is not reported

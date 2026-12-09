@@ -314,6 +314,86 @@ public class RH5517FieldAttributesMustFollowPlacementRulesAnalyzerTests : BatchC
     }
 
     /// <summary>
+    /// Verifies the specification example: the comma between two enum members belongs to no member, so the members do not
+    /// share a line, and only the list is placed on its own line, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-ATTR-026")]
+    public async Task VerifySpecificationExampleOfEnumMembersSeparatedByACommaOnOneLine(string endOfLine)
+    {
+        const string testData = """
+                                enum E
+                                {
+                                    A, {|RH5517:[X]|} B, C
+                                }
+
+                                class XAttribute : System.Attribute
+                                {
+                                }
+                                """;
+        const string fixedData = """
+                                 enum E
+                                 {
+                                     A, [X]
+                                     B, C
+                                 }
+
+                                 class XAttribute : System.Attribute
+                                 {
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the field behind the declaration, on a line indented with a tab or with spaces off the depth, starts its
+    /// line with spaces at the depth of the class body, as the declaration does, under LF and CRLF
+    /// </summary>
+    /// <param name="indentation">Whitespace at the start of the line of the list</param>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\t", "\n")]
+    [DataRow("\t", "\r\n")]
+    [DataRow("        ", "\n")]
+    [DataRow("        ", "\r\n")]
+    [Requirement("SHARED-ATTR-026")]
+    public async Task VerifyFixIndentsTheFieldBehindTheDeclarationAtTheDepthOnALineIndentedOffTheDepth(string indentation, string endOfLine)
+    {
+        var testData = $"internal class Example\n{{\n{indentation}{{|RH5517:[First]|}} internal int value; int _b;\n}}\n\nsealed class FirstAttribute : System.Attribute\n{{\n}}";
+        var fixedData = $"internal class Example\n{{\n{indentation}[First]\n    internal int value;\n    int _b;\n}}\n\nsealed class FirstAttribute : System.Attribute\n{{\n}}";
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the list and the declaration behind a field, on a line indented with a tab or with spaces off the depth,
+    /// start their lines with spaces at the depth of the class body, and the field in front keeps its whitespace, under LF
+    /// and CRLF
+    /// </summary>
+    /// <param name="indentation">Whitespace at the start of the line of the field in front</param>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\t", "\n")]
+    [DataRow("\t", "\r\n")]
+    [DataRow("        ", "\n")]
+    [DataRow("        ", "\r\n")]
+    [Requirement("SHARED-ATTR-026")]
+    public async Task VerifyFixIndentsTheListBehindAFieldAtTheDepthOnALineIndentedOffTheDepth(string indentation, string endOfLine)
+    {
+        var testData = $"internal class Example\n{{\n{indentation}int _a; {{|RH5517:[First]|}} internal int value;\n}}\n\nsealed class FirstAttribute : System.Attribute\n{{\n}}";
+        var fixedData = $"internal class Example\n{{\n{indentation}int _a;\n    [First]\n    internal int value;\n}}\n\nsealed class FirstAttribute : System.Attribute\n{{\n}}";
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
     /// Verifies that the diagnostic is reported and no code fix is offered for an enum member when the enum that
     /// encloses it is missing its closing brace
     /// </summary>
@@ -339,6 +419,46 @@ public class RH5517FieldAttributesMustFollowPlacementRulesAnalyzerTests : BatchC
                                 """;
 
         await VerifyNoCodeFixIsOfferedWhileAnEnclosingBraceIsMissing<EnumDeclarationSyntax>(ConvertEndOfLine(testCode, endOfLine), scope => scope.CloseBraceToken);
+    }
+
+    /// <summary>
+    /// Verifies that Fix All of the lists of two fields on one line gives the result of the single fixes one after another, in
+    /// one iteration, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-ATTR-026")]
+    [Requirement("SHARED-FIX-002")]
+    public async Task FixAllOfTheListsOfTwoFieldsOnOneLineEqualsTheSingleFixesInOneIteration(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    {|RH5517:[A]|} int _a; {|RH5517:[A]|} int _b;
+                                }
+
+                                class AAttribute : System.Attribute
+                                {
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     [A]
+                                     int _a;
+                                     [A]
+                                     int _b;
+                                 }
+
+                                 class AAttribute : System.Attribute
+                                 {
+                                 }
+                                 """;
+
+        await VerifyFixAllInOneIterationWithEndOfLine(testData, fixedData, endOfLine);
     }
 
     #endregion // Tests

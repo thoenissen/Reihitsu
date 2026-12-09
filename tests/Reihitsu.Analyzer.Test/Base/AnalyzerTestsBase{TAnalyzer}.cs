@@ -157,6 +157,20 @@ public abstract class AnalyzerTestsBase<TAnalyzer>
     }
 
     /// <summary>
+    /// Applies the given documentation mode to the test project parse options
+    /// </summary>
+    /// <param name="solution">Solution</param>
+    /// <param name="projectId">Project ID</param>
+    /// <param name="documentationMode">Documentation mode</param>
+    /// <returns>Solution</returns>
+    protected static Solution ApplyDocumentationModeToTestProject(Solution solution, ProjectId projectId, DocumentationMode documentationMode)
+    {
+        return solution.GetProject(projectId)?.ParseOptions is CSharpParseOptions parseOptions
+                   ? solution.WithProjectParseOptions(projectId, parseOptions.WithDocumentationMode(documentationMode))
+                   : solution;
+    }
+
+    /// <summary>
     /// Applies <see cref="DocumentationMode.Parse"/> to the test project parse options
     /// </summary>
     /// <param name="solution">Solution</param>

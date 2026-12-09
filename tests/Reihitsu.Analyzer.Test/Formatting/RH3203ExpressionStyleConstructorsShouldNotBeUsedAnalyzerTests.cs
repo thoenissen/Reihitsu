@@ -701,6 +701,121 @@ public class RH3203ExpressionStyleConstructorsShouldNotBeUsedAnalyzerTests : Bat
     }
 
     /// <summary>
+    /// Verifies that a constructor whose expression body the fix converts, and which shares its line with a field in front
+    /// of it and, across a comment, with a field behind it, gets lines of its own, and the comment stays behind the new
+    /// closing brace, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-007")]
+    public async Task VerifyFixSeparatesAConstructorFromAFieldBehindItAcrossAComment(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int _a; public C(int v) {|RH3203:=> _a = v|}; /* c */ int _b;
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     int _a;
+                                     public C(int v)
+                                     {
+                                         _a = v;
+                                     } /* c */
+                                     int _b;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that Fix All of two reported constructors on one line gives the result of the single fixes one after another,
+    /// in one iteration, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-002")]
+    [Requirement("SHARED-FIX-007")]
+    public async Task FixAllOfTwoConstructorsOnOneLineEqualsTheSingleFixesInOneIteration(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    private int _x;
+
+                                    C() {|RH3203:=> _x = 1|}; C(int x) {|RH3203:=> _x = x|};
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     private int _x;
+
+                                     C()
+                                     {
+                                         _x = 1;
+                                     }
+                                     C(int x)
+                                     {
+                                         _x = x;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyFixAllInOneIterationWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that Fix All of two reported constructors on one line with a comment in the gap between them gives the
+    /// result of the single fixes one after another, in one iteration, and the comment stays behind the first closing brace,
+    /// under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-002")]
+    [Requirement("SHARED-FIX-007")]
+    public async Task FixAllOfTwoConstructorsOnOneLineAcrossACommentEqualsTheSingleFixesInOneIteration(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    private int _x;
+
+                                    C() {|RH3203:=> _x = 1|}; /* c */ C(int x) {|RH3203:=> _x = x|};
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     private int _x;
+
+                                     C()
+                                     {
+                                         _x = 1;
+                                     } /* c */
+                                     C(int x)
+                                     {
+                                         _x = x;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyFixAllInOneIterationWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
     /// Verifies the change example: a comment behind the constructor initializer in front of the arrow withholds the fix, because
     /// the formatter refuses the constructor it would format, while the diagnostic stays
     /// </summary>

@@ -141,13 +141,14 @@ public abstract class AnalyzerTestsBase<TAnalyzer, TCodeFix> : AnalyzerTestsBase
     /// <param name="source">The source text with markup for every expected diagnostic</param>
     /// <param name="fixedSource">The expected fixed source text, without markup</param>
     /// <param name="endOfLine">Line break of both texts</param>
+    /// <param name="onConfigure">Additional configuration of the markup-based verification, such as the number of Fix All iterations it expects</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    protected static async Task VerifyEachCodeFixWithEndOfLine(string source, string fixedSource, string endOfLine)
+    protected static async Task VerifyEachCodeFixWithEndOfLine(string source, string fixedSource, string endOfLine, Action<CSharpCodeFixVerifierTest<TAnalyzer, TCodeFix>> onConfigure = null)
     {
         var sourceWithEndOfLine = source.Replace("\r\n", "\n").Replace("\n", endOfLine);
         var fixedSourceWithEndOfLine = fixedSource.Replace("\r\n", "\n").Replace("\n", endOfLine);
 
-        await Verify(sourceWithEndOfLine, fixedSourceWithEndOfLine);
+        await Verify(sourceWithEndOfLine, fixedSourceWithEndOfLine, onConfigure);
 
         TestFileMarkupParser.GetSpans(sourceWithEndOfLine, out var currentSource, out ImmutableDictionary<string, ImmutableArray<TextSpan>> spans);
 
@@ -165,6 +166,21 @@ public abstract class AnalyzerTestsBase<TAnalyzer, TCodeFix> : AnalyzerTestsBase
         }
 
         Assert.AreEqual(fixedSourceWithEndOfLine, currentSource);
+    }
+
+    /// <summary>
+    /// Verifies that one Fix All application corrects every diagnostic marked in the source in a single iteration, in the
+    /// document, the project, and the solution, and that its result is the result of applying the single fixes one after
+    /// another (SHARED-FIX-002), with every line break of both texts written as <paramref name="endOfLine"/>. The single
+    /// fixes are also applied to the raw text, so the line ending of every intermediate result is checked
+    /// </summary>
+    /// <param name="source">The source text with markup for every expected diagnostic, of which there are several</param>
+    /// <param name="fixedSource">The expected fixed source text, without markup</param>
+    /// <param name="endOfLine">Line break of both texts</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    protected static async Task VerifyFixAllInOneIterationWithEndOfLine(string source, string fixedSource, string endOfLine)
+    {
+        await VerifyEachCodeFixWithEndOfLine(source, fixedSource, endOfLine, test => test.NumberOfFixAllIterations = 1);
     }
 
     /// <summary>

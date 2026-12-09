@@ -2968,6 +2968,194 @@ public class RH2001PrivateAutoPropertiesShouldNotBeUsedTriviaTests : BatchCodeFi
         await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, endOfLine));
     }
 
+    /// <summary>
+    /// Verifies that the lines behind the converted property, in the leading trivia of the member behind it, stay as written,
+    /// with the document's line ending: a non-conditional directive and a comment line keep their column, a misindented
+    /// comment line and a misindented member keep their whitespace, and a whitespace-only line keeps its whitespace, under
+    /// LF and CRLF
+    /// </summary>
+    /// <param name="linesBehind">Lines between the property and the field behind it, each ending in a line break</param>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("    #nullable enable\n", "\n", DisplayName = "Indented #nullable, LF")]
+    [DataRow("    #nullable enable\n", "\r\n", DisplayName = "Indented #nullable, CRLF")]
+    [DataRow("\n    #nullable enable\n", "\n", DisplayName = "Blank line and indented #nullable, LF")]
+    [DataRow("\n    #nullable enable\n", "\r\n", DisplayName = "Blank line and indented #nullable, CRLF")]
+    [DataRow("    #pragma warning disable CS0169\n", "\n", DisplayName = "Indented #pragma, LF")]
+    [DataRow("    #pragma warning disable CS0169\n", "\r\n", DisplayName = "Indented #pragma, CRLF")]
+    [DataRow("    // c\n    #nullable enable\n", "\n", DisplayName = "Comment line and indented #nullable, LF")]
+    [DataRow("    // c\n    #nullable enable\n", "\r\n", DisplayName = "Comment line and indented #nullable, CRLF")]
+    [DataRow("          // c\n", "\n", DisplayName = "Misindented comment line, LF")]
+    [DataRow("          // c\n", "\r\n", DisplayName = "Misindented comment line, CRLF")]
+    [DataRow("      ", "\n", DisplayName = "Misindented member, LF")]
+    [DataRow("      ", "\r\n", DisplayName = "Misindented member, CRLF")]
+    [DataRow("        \n\n", "\n", DisplayName = "Whitespace-only line and blank line, LF")]
+    [DataRow("        \n\n", "\r\n", DisplayName = "Whitespace-only line and blank line, CRLF")]
+    [DataRow("    #region R\n    #endregion\n", "\n", DisplayName = "Region at depth, LF")]
+    [DataRow("    #region R\n    #endregion\n", "\r\n", DisplayName = "Region at depth, CRLF")]
+    [DataRow("    // c\n", "\n", DisplayName = "Comment line at depth, LF")]
+    [DataRow("    // c\n", "\r\n", DisplayName = "Comment line at depth, CRLF")]
+    [DataRow("\n\n\n", "\n", DisplayName = "Three blank lines, LF")]
+    [DataRow("\n\n\n", "\r\n", DisplayName = "Three blank lines, CRLF")]
+    [Requirement("SHARED-FIX-006")]
+    [Requirement("SHARED-FIX-008")]
+    public async Task VerifyFixKeepsTheLinesBehindThePropertyAsWritten(string linesBehind, string endOfLine)
+    {
+        var testData = $"class C\n{{\n    private int {{|RH2001:A|}} {{ get; }}\n{linesBehind}    private int _b;\n\n    int Read() => A + _b;\n}}";
+        var fixedData = $"class C\n{{\n    private readonly int _a;\n{linesBehind}    private int _b;\n\n    int Read() => _a + _b;\n}}";
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that an indented directive behind a converted property with an initializer stays as written, with the
+    /// document's line ending, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-006")]
+    [Requirement("SHARED-FIX-008")]
+    public async Task VerifyFixKeepsAnIndentedDirectiveBehindAPropertyWithAnInitializer(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    private int {|RH2001:A|} { get; } = 1;
+                                    #nullable enable
+                                    private int _b;
+
+                                    int Read() => A + _b;
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     private readonly int _a = 1;
+                                     #nullable enable
+                                     private int _b;
+
+                                     int Read() => _a + _b;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that an indented directive behind a converted property with a setter stays as written, with the document's
+    /// line ending, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-006")]
+    [Requirement("SHARED-FIX-008")]
+    public async Task VerifyFixKeepsAnIndentedDirectiveBehindAPropertyWithASetter(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    private int {|RH2001:A|} { get; set; }
+                                    #nullable enable
+                                    private int _b;
+
+                                    void Write() => A = _b;
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     private int _a;
+                                     #nullable enable
+                                     private int _b;
+
+                                     void Write() => _a = _b;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that an indented directive in front of the closing brace of the type, behind the converted property, stays
+    /// as written, with the document's line ending, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-006")]
+    [Requirement("SHARED-FIX-008")]
+    public async Task VerifyFixKeepsAnIndentedDirectiveInFrontOfTheClosingBraceBehindTheProperty(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int Read() => A;
+
+                                    private int {|RH2001:A|} { get; }
+                                    #nullable enable
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     int Read() => _a;
+
+                                     private readonly int _a;
+                                     #nullable enable
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that an indented directive in front of the converted property and one behind it both stay as written, with
+    /// the document's line ending, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-006")]
+    [Requirement("SHARED-FIX-008")]
+    public async Task VerifyFixKeepsIndentedDirectivesInFrontOfAndBehindTheProperty(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    #nullable enable
+                                    private int {|RH2001:A|} { get; }
+                                    #nullable enable
+                                    private int _b;
+
+                                    int Read() => A + _b;
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     #nullable enable
+                                     private readonly int _a;
+                                     #nullable enable
+                                     private int _b;
+
+                                     int Read() => _a + _b;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
     #endregion // Tests
 
     #region Methods
