@@ -8,7 +8,7 @@
 
 ## What
 
-Where an anonymous method is directly the operand of a cast or an operand of a binary operator, `??` included, the RH3004 code fix is now offered and writes the lambda inside one pair of parentheses. Until now the fix was withheld there (RH3004-005) and the diagnostic stood without a fix. Where the anonymous method is the operand of the null-forgiving operator `!`, the fix was already offered and wrote the lambda without parentheses, which moved the `!` into an expression body; it now writes the same pair there. Where the binary operator is a user-defined operator, the fix stays withheld, as before. The trivia around the anonymous method stays outside the pair, and the lambda inside it is laid out as every other lambda the fix writes. In every other position, nothing changes: the fix adds no parentheses there.
+Where an anonymous method is directly the operand of a cast or an operand of a binary operator, `??` included, the RH3004 code fix is now offered and writes the lambda inside one pair of parentheses. Until now the fix was withheld there (RH3004-005) and the diagnostic stood without a fix. Where the anonymous method is the operand of the null-forgiving operator `!`, the fix was already offered and wrote the lambda without parentheses, which moved the `!` into an expression body; it now writes the same pair there. Where the binary operator is a user-defined operator, the fix stays withheld, as before, and it is now also withheld where the anonymous method reaches that operator through parentheses or the null-forgiving `!`, as in `d + (delegate () { return 1; })`. The trivia around the anonymous method stays outside the pair, and the lambda inside it is laid out as every other lambda the fix writes. In every other position, nothing changes: the fix adds no parentheses there.
 
 ## Why
 
@@ -16,13 +16,13 @@ The fix was withheld in these positions because a lambda without parentheses is 
 
 Behind the null-forgiving `!`, the lambda without parentheses compiles but regroups: `delegate () { return s; }!` became `() => s!`, so the `!` moved from the function onto `s` and silenced the compiler's nullability warning for `return s`, a warning the original code has. The pair keeps the `!` where the author wrote it. Every other parent where an anonymous method compiles — an argument, an assignment's value, a branch of a conditional expression, a parenthesized expression — keeps the grouping without a pair.
 
-A lambda converts to an expression tree and an anonymous method does not. Where a user-defined binary operator has a candidate that takes an expression tree, the lambda can bind another operator — a silent change at run time — or make operator resolution ambiguous (CS9342). That class is rare, and finding out whether such a candidate exists would model overload resolution, so the fix stays withheld wherever the operator the compiler bound is user-defined.
+A lambda converts to an expression tree and an anonymous method does not. Where a user-defined binary operator has a candidate that takes an expression tree, the lambda can bind another operator — a silent change at run time — or make operator resolution ambiguous (CS9342). That class is rare, and finding out whether such a candidate exists would model overload resolution, so the fix stays withheld wherever the operator the compiler bound is user-defined. Parentheses and the null-forgiving `!` pass their operand on as it is, so an anonymous method behind them still takes part in that operator resolution, and its lambda binds the expression-tree candidate as a direct operand would: `d + (delegate () { return 1; })` binds `operator +(D, Delegate)`, and `d + (() => 1)` binds `operator +(D, Expression<Func<int>>)`. The check therefore steps from the anonymous method through parentheses and `!` to the binary expression before it reads the operator. A cast gives its operand the cast's type, so the walk stops there.
 
 Parentheses around a lambda are never reported as unnecessary (RH3002-003), so the result is final: running RH3002 and RH3006 over the results below reports nothing.
 
 ## Visible output changes
 
-Each "before" is the output of `scripts/apply-fix.sh RH3004` on 22391d2, and for entry 5 on 333d0bf. Each "after" is what this change specifies; the change is not built yet. Each "after" is the output today's fix gives for the same anonymous method written inside parentheses, it compiles, and whole-document formatting leaves the lines shown unchanged.
+Each "before" is the output of `scripts/apply-fix.sh RH3004` on 22391d2, for entry 5 on 333d0bf, and for entry 6 on 2e9d7af. Each "after" is what this change specifies. In entries 1 to 5, each "after" is the output today's fix gives for the same anonymous method written inside parentheses, it compiles, and whole-document formatting leaves the lines shown unchanged.
 
 ### 1. The operand of a cast
 
@@ -188,11 +188,51 @@ After:
                     })!;
 ```
 
+### 6. An operand of a user-defined operator behind parentheses or `!`
+
+```csharp
+using System;
+using System.Linq.Expressions;
+
+class D
+{
+    public static D operator +(D d, Delegate f) => d;
+
+    public static D operator +(D d, Expression<Func<int>> f) => d;
+
+    public static D operator -(Delegate f, D d) => d;
+
+    public static D operator -(Expression<Func<int>> f, D d) => d;
+}
+
+class C
+{
+    void M(D d)
+    {
+        var b = d + (delegate () { return 1; });
+        var c = d + delegate () { return 1; }!;
+        var e = d + (delegate () { return 1; }!);
+        var f = delegate () { return 1; }! - d;
+    }
+}
+```
+
+Before: the fix is offered for each line and writes
+
+```csharp
+        var b = d + (() => 1);
+        var c = d + () => 1!;
+        var e = d + (() => 1!);
+        var f = () => 1! - d;
+```
+
+`b` and `e` compile and bind `operator +(D, Expression<Func<int>>)` instead of `operator +(D, Delegate)`, which changes the program at run time without a diagnostic; `c` does not parse, and `f` does not compile.
+
+After: no fix offered; the diagnostics stay.
+
 ### Unchanged
 
-An operand of a user-defined binary operator, such as `d + delegate () { return 1; }` where `D` declares `operator +`, is reported and gets no fix, as before.
-
-
+An operand of a user-defined binary operator, such as `d + delegate () { return 1; }` where `D` declares `operator +`, is reported and gets no fix, as before. A cast between the anonymous method and such an operator, `d + (Func<int>)delegate () { return 1; }`, fixes the operand's type, and the fix is offered as before: `d + (Func<int>)(() => 1)`.
 
 An anonymous method already inside parentheses, the value of an assignment or a compound assignment, a branch of a conditional expression, and an argument are rewritten as before, without an added pair. The rule page `documentation/rules/RH3004.md` does not change: what is reported and how to fix it stay the same in the normal case.
 
@@ -212,7 +252,7 @@ This case follows the maintainer's answers 1 and 2 (answered pattern); it was no
 
 ### A user-defined operator withholds the fix
 
-Where the anonymous method is an operand of a binary expression whose bound operator is user-defined, the fix is withheld, stated as a clause of RH3004-012. The check reads the operator the compiler bound; it does not model overload resolution to find out whether a candidate takes an expression tree. This withholds the fix also for a user-defined operator without such a candidate, which costs nothing visible: the fix was withheld there before. The built-in delegate `+` and `-`, and `??`, are not user-defined. A cast is not affected: it does no overload resolution, and a cast to an expression tree type does not compile with an anonymous method (CS1946).
+Where the anonymous method is an operand of a binary expression whose bound operator is user-defined, the fix is withheld, stated as a clause of RH3004-012. The anonymous method is such an operand also behind parentheses and the null-forgiving `!`, in any order and number: the check steps from it to its parent as long as the parent is a parenthesized expression or a postfix null-forgiving expression, and asks about the binary expression that is the parent of the node where it stops. A narrower check, on the direct parent alone, let the fix rewrite `d + (delegate () { return 1; })` and `d + delegate () { return 1; }!`, whose lambdas bind another operator (entry 6). Where the binary expression did not bind, such as an ambiguous user-defined operator, the check reads the candidate operators the compiler names, so code that does not compile gets no fix either. The check reads the operator the compiler bound; it does not model overload resolution to find out whether a candidate takes an expression tree. This withholds the fix also for a user-defined operator without such a candidate, which costs nothing visible: the fix was withheld there before. The built-in delegate `+` and `-`, and `??`, are not user-defined. A cast is not affected: it does no overload resolution, and a cast to an expression tree type does not compile with an anonymous method (CS1946).
 
 ### The pair encloses exactly the lambda
 
