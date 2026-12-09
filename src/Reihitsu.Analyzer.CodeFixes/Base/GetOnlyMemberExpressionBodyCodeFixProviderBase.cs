@@ -84,7 +84,8 @@ public abstract class GetOnlyMemberExpressionBodyCodeFixProviderBase : ReihitsuC
     /// for a comment, a directive, or disabled text (SHARED-GETONLY-003, SHARED-GETONLY-007); where the getter as written
     /// holds a shape the formatter refuses, which the conversion would delete with the gaps around the getter's arrow
     /// (SHARED-GETONLY-006, SHARED-FIX-003); where the converted member the formatter receives holds such a shape
-    /// (SHARED-FIX-010); and where a comment separates the member from a sibling member on one line (SHARED-GETONLY-008)
+    /// (SHARED-FIX-010); and where a multi-line comment joins the member to a sibling member, so that the gap between them
+    /// holds a line break only inside the comment's text (SHARED-GETONLY-008)
     /// </summary>
     /// <param name="member">The property or indexer declaration as written</param>
     /// <returns><see langword="true"/> if the fix can be registered; otherwise, <see langword="false"/></returns>
@@ -93,7 +94,7 @@ public abstract class GetOnlyMemberExpressionBodyCodeFixProviderBase : ReihitsuC
         return TryConvert(member, out var convertedMember)
                && ReihitsuFormatter.FindUnsupportedSyntax(member.AccessorList.Accessors[0]) == null
                && ReihitsuFormatter.FindUnsupportedSyntax(convertedMember) == null
-               && BlankLineCodeFixUtilities.SharesLineWithSiblingMemberAcrossComment(member) == false;
+               && BlankLineCodeFixUtilities.SharesLineWithSiblingMemberAcrossMultiLineComment(member) == false;
     }
 
     /// <summary>
