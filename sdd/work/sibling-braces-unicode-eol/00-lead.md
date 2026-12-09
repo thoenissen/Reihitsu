@@ -35,6 +35,10 @@ Run: spec author (spec text, rule page) → skeptic (spec against the code) → 
 |---|---|---|---|---|---|---|
 | 1 | Intake | Lane | tests | Both remaining goals already hold on `main` and lack spec text and tagged tests | No output changes; specs describe existing output | claim |
 | 2 | Intake | Issue items 1 and 2 (standalone block, lone `\r`) | Out of the run | Superseded by RH5025-005 / already on `main`, per the issue's own update | Nothing changes | — |
+| 3 | Spec author | Sibling braces as a new RH5025-008 instead of widening RH5025-001 | Accept | Its reason differs from "continues the code above" | Spec structure is internal; diagnostics unchanged | 80cd77e |
+| 4 | Spec author | RH5025-008 also names list-pattern and positional-pattern subpatterns that begin with a property pattern | Accept as the answered pattern of #1059 Q2 reading A (a blank line above a brace that starts a sibling stays reported) | The answer's reason gives one output for these siblings: reported, which is what `main` does | Matches today's output; no diagnostic changes | 80cd77e |
+| 5 | Spec author | FMT-PIPE-007 changed in place, no new requirement | Accept | Same requirement, the Unicode terminators are instances of "a line break of a single character" | Output unchanged | 80cd77e |
+| 6 | Spec author | Rule page RH5025 text widened to list elements that begin with a brace | Accept; no output question | The issue's maintainer decision (#1059 Q2 reading A) asks for the page to cover sibling braces; the page now describes what the rule already reports | Describes existing diagnostics; covered by that answer | 80cd77e |
 
 ## Follow-up candidates
 
@@ -42,4 +46,4 @@ Run: spec author (spec text, rule page) → skeptic (spec against the code) → 
 
 ## Next step
 
-Spawn spec author (01).
+Spec author done (01, 80cd77e; lane check confirmed tests). No output questions. Next: skeptic (02).
