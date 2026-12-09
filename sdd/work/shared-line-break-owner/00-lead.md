@@ -77,4 +77,5 @@
 - 15-cleaner: clean (1a93889).
 - 16-spec-checker: consistent (f372dac).
 - 17-auditor: pass (8fa2bea). **Audited SHA: 0624ac0** (base main 2e9d7af).
-- Next: validator (18), then issue manager (follow-ups), note, delete sdd/work, trigger commit, PR.
+- 19-issue-manager (ee8a12e): commented #2074; created #2192, #2193, #2194, #2195.
+- Next: validator (18) result, then note, delete sdd/work, trigger commit, PR.
