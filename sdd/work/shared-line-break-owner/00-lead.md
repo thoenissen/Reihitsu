@@ -21,7 +21,7 @@
 
 ## Maintainer answers
 
-(none yet)
+- Batch 1 (shape questions from 01-spec-author, #1775): the maintainer answered "as recommended" → **Q1 = B**: every line an attribute-placement fix starts (RH5505, RH5507, RH5509, RH5511, RH5513, RH5515, RH5517, RH5519, RH5521, RH5525) gets the declaration's nesting depth in spaces, in front of and behind the member, on every line (1b, 1d, 1f change; 1a, 1c, 1e stay). **Q2 = A**: a comment between the fixed member and a member on its line no longer keeps them on one line; they are separated and the comment stays behind the code in front of it (what formatting the document writes), for every shared-line caller including RH3209/RH3210 (fix now offered).
 
 ## Decisions taken
 
@@ -29,6 +29,7 @@
 |---|---|---|---|---|---|---|
 | 1 | Start | Split the batch (names many rules)? | Keep one run | All rules are callers of one helper; the issues share its mechanism and were placed together | Internal (scope) | — |
 
+| 3 | After batch 1 | Continue the spec author for the full draft? | Spawn fresh | Its context grew ~146k and its cache is cold (large by lead.md section 4) | Internal | — |
 | 2 | Spec author | #1961, #1957 need spec text? | No: SHARED-FIX-002 decides #1961; SHARED-FIX-006/008 decide #1957 (both column and line ending — the agent comment's narrowing is not taken) | Unchanged requirements decide them | Bug fixes back to unchanged requirements | — |
 
 ## Follow-up candidates
@@ -38,4 +39,4 @@
 ## Worklist / next step
 
 - 01-spec-author: shape questions Q1 (attribute fixes: where a separated member starts) and Q2 (comment in the gap) for #1775 — asked as the first batch. A change doc follows for any answer except Q1=C alone → lane widens to behavior-change once it is written.
-- Next: wait for answers; then continue the spec author for the full draft, then skeptic.
+- Next: fresh spec author for the full draft (change doc + spec diff) → widen to behavior-change → skeptic.
