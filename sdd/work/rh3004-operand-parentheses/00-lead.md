@@ -16,7 +16,11 @@
 
 ## Maintainer answers
 
-(none yet)
+Batch 1 (before the test implementer), answered "as recommended":
+
+1. Cast and binary operands (`+`, `??`, between two operators; expression and block bodies, `static` kept): **A** — the fix is offered and writes the lambda inside one pair of parentheses, as the change doc's entries 1–3 show. Positions already in parentheses, `=`/`+=` values, `?:` branches and arguments stay without a pair.
+2. Comment between the operand and the operator (`delegate () { } /* c */ + q`): **A** — the comment stays behind the closing parenthesis: `(() => { }) /* c */ + q`.
+3. Anonymous method followed by the null-forgiving `!`: **A** — the pair is added: `(() => s)!` and `(() => { })!` (today `() => s!`). The list of pair parents (cast, binary operator, null-forgiving `!`) was stated as complete.
 
 ## Decisions taken
 
@@ -35,4 +39,4 @@
 
 ## Worklist / next step
 
-- Spec author done (01, aae74b2). Skeptic done (02, 3e33a50, output question on `!`). Output batch 1 sent to maintainer (cast/binary pair; comment placement; `!`). Next: on answers, fresh spec author for amendment (decisions 3, 4, answers) + Status Accepted; then test implementer.
+- Spec author done (01, aae74b2). Skeptic done (02, 3e33a50, output question on `!`). Output batch 1 sent to maintainer (cast/binary pair; comment placement; `!`). Answers received (1A, 2A, 3A). Next: fresh spec author for amendment (decisions 3, 4, answers) + Status Accepted; then test implementer.
