@@ -293,5 +293,89 @@ public class RH5025OpeningBraceMustNotBePrecededByBlankLineFormatterTests : Form
                               Diagnostics(RH5025OpeningBraceMustNotBePrecededByBlankLineAnalyzer.DiagnosticId, MessageFormat));
     }
 
+    /// <summary>
+    /// Verifies that the formatter removes the blank lines above the opening braces of list elements, the first element and
+    /// later ones, so its output is not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5025-008")]
+    [Requirement("FMT-BLANK-008")]
+    public async Task VerifyFormatterRemovesBlankLinesAboveOpeningBracesOfListElements()
+    {
+        const string input = """
+                             class C
+                             {
+                                 void M(string s, string[] t, (string, string) p)
+                                 {
+                                     var d = new System.Collections.Generic.Dictionary<string, int>
+                                             {
+                             {|#0:
+                             |}                    { "a", 1 },
+                             {|#1:
+                             |}                    { "b", 2 }
+                                             };
+                                     int[,] k = {
+                                                    { 1 },
+                             {|#2:
+                             |}                       { 2 }
+                                                };
+                                     var e = s switch
+                                             {
+                                                 { Length: 0 } => 0,
+                             {|#3:
+                             |}                    { Length: 1 } => 1,
+                                                 _ => 2,
+                                             };
+                                     var b = t is [
+                                                      { Length: 0 },
+                             {|#4:
+                             |}                         { Length: 1 }
+                                                  ];
+                                     var c = p is (
+                                                      { Length: 0 },
+                             {|#5:
+                             |}                         { Length: 1 }
+                                                  );
+                                 }
+                             }
+                             """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void M(string s, string[] t, (string, string) p)
+                                     {
+                                         var d = new System.Collections.Generic.Dictionary<string, int>
+                                                 {
+                                                     { "a", 1 },
+                                                     { "b", 2 }
+                                                 };
+                                         int[,] k = {
+                                                        { 1 },
+                                                        { 2 }
+                                                    };
+                                         var e = s switch
+                                                 {
+                                                     { Length: 0 } => 0,
+                                                     { Length: 1 } => 1,
+                                                     _ => 2,
+                                                 };
+                                         var b = t is [
+                                                          { Length: 0 },
+                                                          { Length: 1 }
+                                                      ];
+                                         var c = p is (
+                                                          { Length: 0 },
+                                                          { Length: 1 }
+                                                      );
+                                     }
+                                 }
+                                 """;
+
+        await VerifyFormatter(input,
+                              fixedData,
+                              Diagnostics(RH5025OpeningBraceMustNotBePrecededByBlankLineAnalyzer.DiagnosticId, MessageFormat, 6));
+    }
+
     #endregion // Tests
 }
