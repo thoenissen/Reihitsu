@@ -337,7 +337,7 @@ internal static class KeptPartLayout
     /// <param name="partIndex">The index of the part</param>
     /// <param name="token">The token in front of which the trivia stands</param>
     /// <param name="delta">The number of columns the token's line moves by</param>
-    /// <param name="keepsColumn">Whether the token's line keeps its column, as a line that starts in a hole of an interpolated string other than a raw string does, and so does every line in front of the token</param>
+    /// <param name="keepsColumn">Whether the token's line keeps its column, as a line that starts in a hole of an interpolated string outside every raw string literal of the part does, and so does every line in front of the token</param>
     /// <param name="partEnd">The end of the part</param>
     /// <param name="recordsFailures">Whether a part that cannot keep its lines is recorded</param>
     private static void PlaceCommentLines(SyntaxNode root,
