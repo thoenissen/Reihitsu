@@ -74,4 +74,5 @@
 - 13-implementer: five providers switched to DocumentOrderFixAllProvider (0091ef2); disputes the test helper's diagnostic order (decision 17).
 - 14-test-implementer: single-fix order deterministic in document order (8c65a7e); filter 6/6 green, analyzer project 14526 passed twice.
 - 15-cleaner: clean (1a93889).
-- Next: spec checker (16), auditor repair-only (17), validator (18).
+- 16-spec-checker: consistent (f372dac).
+- Next: auditor repair-only (17), validator (18).
