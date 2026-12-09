@@ -14,35 +14,31 @@ Milestone numbers: Backlog = 20 (parked rare cases, unplanned), 1.8.0 = 16, 1.9.
 - 2026-12-07 · coordinator command changes: 1A — pull request #2154 opened with the five collected changes.
 ## Plan
 
-Open issues: 59 on milestone 16 (55 + #2156–#2159), planned as 41 runs (inventory `runs-1.8.0.md`, 2026-12-07).
+Open issues: 50 on milestone 16 (2026-12-09). Merged since 12-07: squad tooling #2156 (#2161), #2157 #2158 (#2162), #2159 (#2163); #1447 (#2165), #1789 (#2166), #2148 (#2167), #1555 (#2168), #1774 (#2169).
 
-Runs in progress: none.
+Runs in progress: none (no open PR).
 
-Start-now set (given 2026-12-07): `/squad #2156` only. The squad tooling chain runs first: #2156 → #2157 #2158 → #2159.
-
-After #2159 merges, start in this priority order (all conflict-free):
-- P1 unblockers: #1774 · #1447 · #1789 · #2148 · #1555 · #1777 · #1081 · #1435 · #2072 · #1436 · #2077 #2092 #2093
-- P2 user-visible leaves: #2141 · #1437 · #1554
-- P3 internal leaves: #1758 · #1582 · #1606 · #1032 · #1475 #1740 · #2082 · #2090 #2091 · #1772
+Start-now set (given 2026-12-09, by priority): #1775 #1961 #1957 · #1554 (line-breaks chain head) · #2175 (1.9.0 pilot, first) · #1081 · #1435 · #2072 · #1436 · #2077 #2092 #2093 · #2150 · #2141 · #1437 · #1582 · #1606 · #1032 · #1475 #1740 · #2082 · #2090 #2091 · #1772
 
 After-merge list:
 - #2077 #2092 #2093 → #2076
 - #1435, #2072 → #2027
 - #1436 → #1689
-- #2148 → #2150; #2148 → #2149 #2146
-- #2039 only when no other analyzer run is open (after the start-now analyzer runs merge)
-- #1774, #1447, #1789 → #1775 #1961 #1957 → #2066
-- #1774, `#1775 #1961 #1957`, #2066 → #1140
-- `#1775 #1961 #1957`, #1774, #1777 → #1773 #1443
-- #1774, #1081 → #1521 → #1474; #1774, #1521 → #1835
-- #1774, #1447, `#1775 #1961 #1957` → #1684
-- `line-breaks.md` chain, one at a time: #2122 → #2136 → #1552 #2059 (also after #1555) → #1549 → #1557 #1131 → #2063 → #2117 #2118
+- #1775 #1961 #1957 → #1777 and #1758 (both name `code-fixes.md`), → #2066
+- #1774 ✓, `#1775 #1961 #1957`, #2066 → #1140
+- `#1775 #1961 #1957`, #1777 → #1773 #1443
+- #1081 → #1521 → #1474; #1521 → #1835
+- `#1775 #1961 #1957` → #1684
+- #2039 only when no other analyzer run is open
+- `line-breaks.md` chain, one at a time: #1554 → #2149 #2146 → #2122 → #2136 → #1552 #2059 → #1549 → #1557 #1131 → #2063 → #2117 #2118
 - #1583 last
+- 1.9.0 pilot: #2175 → survey + one question round → 1.9.0 runs
 
 Watch: possibly done, the run verifies: #1436 (static part), #1081 item 2, #1131 Q1, #2082 (Analyzer.Test part), #2090 (coalescing), #1555, #1606 item 2. If #1774 stalls at its design escalation, `#1775 #1961 #1957` may go ahead of it.
 
 ## Status
 
+Status 2026-12-09 (a): batch answered — squad tooling chain and #1447 #1789 #2148 #1555 #1774 merged; 21 runs start now; #2149 #2146 joins the line-breaks chain behind #1554; #1777 #1758 wait for #1775 #1961 #1957 (`code-fixes.md`). Untriaged: #2181.
 Status 2026-12-08 (e): pilot "decide per area first" for 1.9.0 recorded.
 Status 2026-12-08 (d): recut applied (1B); #2175–#2180 filed on 1.9.0; harness saved under `inventory/trivia-free-harness/`. Milestones: 1.8.0 52, 1.9.0 25, 1.10.0 32, 1.11.0 30, 1.12.0 34, Backlog 22, vNext 2.
 Status 2026-12-08 (c): trivia-free measurement done (origin/main 69c6a114c; Reihitsu src 966 + Scruffy 885 files; strict pass 0.5 %; no defects in correctness; top gaps: blank lines between members/after usings/namespace, no width-based wrapping at all, enum one-per-line, 6 spacing cases, 2 layout defects); scripts in session scratchpad `trivia-free/`. Recut proposal ready (75 moves, new 1.12.0, Backlog 22). Asked 1 (recut: 1A as proposed with completeness = 1.10.0, 1B completeness = 1.9.0 right after 1.8.0, 1C change rows), 2 (width-based wrapping: 2A line-length limit + wrapping rules as part of completeness, 2B no width wrapping — trivia-free goal limited to blank lines/enums/spacing), 3 (file issue: policy text + metric script as tooling run: 3A file on the completeness milestone, 3B later); recommended 1B, 2A, 3A.
@@ -56,4 +52,4 @@ Status 2026-12-07 (f): finished 1.7.0, notes given (release check on 3cb9f17b6: 
 
 ## Next
 
-1.8.0 runs: `/squad #2156` → `#2157 #2158` → `#2159`, then the prioritized 22 (see Plan), plus `/squad #2175` once #2156 and #2159 have merged. When #2175 merges: survey 1.9.0 (delegate: case list from `scripts/trivia-free.sh`, specs, open 1.9.0 issues) and ask one question round; post the answers on the issues; then plan the 1.9.0 implementation runs. `/coordinator batch` on merges.
+On merges `/coordinator batch`; `/coordinator triage` for #2181. When #2175 merges: survey 1.9.0 and ask one question round.
