@@ -51,4 +51,4 @@ Run: spec author (spec text, rule page) → skeptic (spec against the code) → 
 
 ## Next step
 
-Test implementer done (04, tests 4fa5c84, handover fd796d4). Switch-section cell already pinned by an RH5025-005 test. Next: cleaner (05).
+Cleaner done (05, e601435, clean). Next: spec checker (06), then validator (07).
