@@ -21,12 +21,17 @@ None on the issue. The issue cites an earlier maintainer decision (round 7b of #
 
 ## Maintainer answers
 
-(none yet)
+Batch 1 (before test implementer), maintainer answered "as recommended" = 1A, 2A, 3A, 4A:
+1. A — the RH2004 fix writes `public` on every reported operator and conversion operator (static, checked, instance compound-assignment/increment/decrement, implicit/explicit conversion), in every container (class, struct, record, record struct, union, extension block).
+2. A — `public` also when the signature names a less accessible type: CS0558 is replaced by CS0056/CS0057; no withholding for that class (an explicit exception to SHARED-FIX-003's first condition, to be stated in RH2004-007).
+3. A — an operator outside any type (namespace or file level) also gets `public`, not `internal`.
+4. A — code-fix title stays "Add default access modifier".
 
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | spec author | Spec author follow-up: continue or fresh | Fresh | First spec-author agent ~84k tokens with a cold cache (> 50k cold threshold) | Internal | — |
 
 ## Follow-up candidates
 
@@ -36,5 +41,6 @@ None on the issue. The issue cites an earlier maintainer decision (round 7b of #
 
 - 01 spec author done (12333f9): change doc `sdd/changes/2026-12/rh2004-operator-public.md` (Draft), new RH2004-007, 3 visible output changes. Lane check after it: confirmed behavior-change.
 - 02 skeptic done (86d9679): verdict output question. Premise holds. Cited #1254 decision is agent text (agent footer) → not a maintainer answer. Finding: `public` adds CS0056/CS0057 when the signature names a less accessible type (conflicts with SHARED-FIX-003 first condition).
-- Output-question batch 1 posted (before test implementer): Q1 public on operators (change doc's 3 visible changes); Q2 less accessible type (A public anyway / B withhold on every operator / C withhold for that class only); Q3 operator outside a type (namespace/file level: public vs internal); Q4 code-fix title. Waiting for answers.
+- Output-question batch 1 posted (before test implementer): Q1 public on operators (change doc's 3 visible changes); Q2 less accessible type (A public anyway / B withhold on every operator / C withhold for that class only); Q3 operator outside a type (namespace/file level: public vs internal); Q4 code-fix title. Answered (see Maintainer answers).
+- Next: fresh spec author (03) to record the answers in the change doc Decisions + RH2004-007 and set Status Accepted; then test implementer.
 - After the answers: route to spec author (change doc Decisions, RH2004-007 wording incl. SHARED-FIX-003 exception if Q2=A, scope for Q3), set change doc Accepted, then test implementer. Test to update: `VerifyFixAddsPrivateToOperator`.
