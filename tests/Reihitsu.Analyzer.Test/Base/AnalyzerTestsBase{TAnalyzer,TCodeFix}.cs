@@ -266,9 +266,9 @@ public abstract class AnalyzerTestsBase<TAnalyzer, TCodeFix> : AnalyzerTestsBase
 
     /// <summary>
     /// Runs the analyzer over the provided source, applies the first code action offered for the first fixable
-    /// diagnostic and returns the resulting source text. Unlike the markup-based verifier, the raw text is returned
-    /// without line-ending normalization, so it can be used to assert that a fix preserves the document's
-    /// end-of-line style
+    /// diagnostic in document order and returns the resulting source text. Unlike the markup-based verifier, the raw
+    /// text is returned without line-ending normalization, so it can be used to assert that a fix preserves the
+    /// document's end-of-line style
     /// </summary>
     /// <param name="source">Source text</param>
     /// <param name="preprocessorSymbols">Preprocessor symbols to define for parsing</param>
@@ -281,8 +281,10 @@ public abstract class AnalyzerTestsBase<TAnalyzer, TCodeFix> : AnalyzerTestsBase
 
     /// <summary>
     /// Runs the analyzer over the provided source, applies the first code action offered for the first fixable
-    /// diagnostic and returns the resulting raw source text, or <see langword="null"/> when the code fix registers no
-    /// action for that diagnostic
+    /// diagnostic in document order and returns the resulting raw source text, or <see langword="null"/> when the code
+    /// fix registers no action for that diagnostic. The analyzer reports its diagnostics in no fixed order, so the
+    /// diagnostic is chosen by its position in the document, as the single fixes are applied one after another in
+    /// document order (SHARED-FIX-002)
     /// </summary>
     /// <param name="source">Source text</param>
     /// <param name="preprocessorSymbols">Preprocessor symbols to define for parsing</param>
@@ -298,7 +300,11 @@ public abstract class AnalyzerTestsBase<TAnalyzer, TCodeFix> : AnalyzerTestsBase
             var analyzers = ImmutableArray.Create<DiagnosticAnalyzer>(new TAnalyzer());
             var diagnostics = await compilation.WithAnalyzers(analyzers).GetAnalyzerDiagnosticsAsync(CancellationToken.None).ConfigureAwait(false);
             var codeFixProvider = new TCodeFix();
-            var diagnostic = diagnostics.FirstOrDefault(item => codeFixProvider.FixableDiagnosticIds.Contains(item.Id))
+            var diagnostic = diagnostics.Where(item => codeFixProvider.FixableDiagnosticIds.Contains(item.Id))
+                                        .OrderBy(item => item.Location.SourceSpan.Start)
+                                        .ThenBy(item => item.Location.SourceSpan.End)
+                                        .ThenBy(item => item.Id, StringComparer.Ordinal)
+                                        .FirstOrDefault()
                                  ?? throw new InvalidOperationException("The analyzer did not report a fixable diagnostic.");
             var actions = new List<CodeAction>();
             var context = new CodeFixContext(document,
