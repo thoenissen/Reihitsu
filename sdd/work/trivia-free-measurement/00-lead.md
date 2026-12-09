@@ -1,0 +1,35 @@
+# Lead — trivia-free-measurement
+
+- Issue: thoenissen/Reihitsu#2175 — `agent-filed` (goals are proposals), labels `maintenance`, milestone 1.9.0.
+- Slug: `trivia-free-measurement`
+- Branch: `claude/trusting-brahmagupta-mhqnbw` (designated by the session)
+- Draft PR: thoenissen/Reihitsu#2185
+- Lane: **tooling** — the issue adds a repository script (`scripts/**`), its tooling code and tests, and changes `sdd/policy.md` and `.claude/commands/coordinator.md`; the lane-check table classifies all of these as tooling (or tests/text). The issue's own `Lane: tooling` line agrees.
+- Roles run: test implementer (the tool gets tests — the issue asks for argument-handling tests), implementer, cleaner (C# expected), spec checker, auditor, validator. Skipped: spec author and skeptic (not in the tooling lane). Issue manager only if follow-up candidates arise.
+
+## Intake check
+
+`scripts/trivia-free.sh` does not exist on `main` (`09320fb7`); `sdd/policy.md` and `.claude/commands/coordinator.md` do not name the goal. The goal does not hold yet; the run goes on.
+
+## Context from the issue
+
+- The harness the script is built from lives on branch `coordinator` (`origin/coordinator`, `49e6bc43`) under `sdd/work/coordinator/inventory/trivia-free-harness/`; the 2026-12-08 result is `sdd/work/coordinator/inventory/trivia-free-status.md` on that branch. Read them with `git show origin/coordinator:<path>`.
+- Maintainer clarification (coordinator comment, agent footer — so a proposal, not a binding clarification): 1.9.0 is a pilot of deciding per area first; this issue runs first in 1.9.0, after #2156 and #2159 (both closed). Its measurement feeds a milestone survey later.
+
+## Maintainer answers
+
+(none yet)
+
+## Decisions taken
+
+| # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
+|---|---|---|---|---|---|---|
+
+## Follow-up candidates
+
+(none yet)
+
+## Worklist / next step
+
+- Claimed (empty commit `Claim issue #2175`), draft PR #2185, `scripts/prepare.sh` green.
+- Next: test implementer.
