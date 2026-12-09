@@ -2064,6 +2064,40 @@ public class RH5419ExpressionStyleGetOnlyIndexersShouldBeSingleLinedAnalyzerTest
                      });
     }
 
+    /// <summary>
+    /// Verifies that Fix All of two reported indexers, the second starting on the last line of the first and a third member
+    /// starting on the last line of the second, gives the result of the single fixes one after another, in one iteration, with
+    /// every member on a line of its own, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-002")]
+    [Requirement("SHARED-FIX-007")]
+    public async Task FixAllOfTwoIndexersChainedAcrossLinesBeforeAThirdMemberEqualsTheSingleFixesInOneIteration(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    {|RH5419:int this[int a]
+                                        => a;|} {|RH5419:int this[long a]
+                                        => 2;|} int this[short a] => 3;
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     int this[int a] => a;
+                                     int this[long a] => 2;
+                                     int this[short a] => 3;
+                                 }
+                                 """;
+
+        await VerifyFixAllInOneIterationWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase
