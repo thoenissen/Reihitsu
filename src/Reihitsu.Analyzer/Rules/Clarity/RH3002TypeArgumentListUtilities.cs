@@ -159,7 +159,8 @@ internal static class RH3002TypeArgumentListUtilities
         var argument = parenthesizedExpression.Parent;
         var index = IndexOf(arguments, argument);
 
-        if (ClosesPrecedingTypeArgumentList(arguments, index))
+        if (IsPrecededByOpeningArgument(arguments, index, out var precedingDeclarationEnd)
+            && CanCloseTypeArgumentList(argument, precedingDeclarationEnd))
         {
             return true;
         }
@@ -337,31 +338,6 @@ internal static class RH3002TypeArgumentListUtilities
                    AttributeArgumentSyntax attributeArgument => attributeArgument.NameColon == null && attributeArgument.NameEquals == null,
                    _ => false
                };
-    }
-
-    /// <summary>
-    /// Determine whether an argument can close a span that an opening argument in front of it starts, with only type
-    /// shaped arguments between them
-    /// </summary>
-    /// <param name="arguments">Arguments of the list</param>
-    /// <param name="index">Position of the argument</param>
-    /// <returns><see langword="true"/> if the argument can close such a span</returns>
-    private static bool ClosesPrecedingTypeArgumentList(IReadOnlyList<SyntaxNode> arguments, int index)
-    {
-        for (var previousIndex = index - 1; previousIndex >= 0; previousIndex--)
-        {
-            if (CanOpenTypeArgumentList(arguments[previousIndex], out var precedingDeclarationEnd))
-            {
-                return CanCloseTypeArgumentList(arguments[index], precedingDeclarationEnd);
-            }
-
-            if (CanContinueTypeArgumentList(arguments[previousIndex]) == false)
-            {
-                return false;
-            }
-        }
-
-        return false;
     }
 
     /// <summary>
