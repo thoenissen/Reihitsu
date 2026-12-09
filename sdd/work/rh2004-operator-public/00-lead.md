@@ -33,6 +33,7 @@ Batch 1 (before test implementer), maintainer answered "as recommended" = 1A, 2A
 |---|---|---|---|---|---|---|
 | 1 | spec author | Spec author follow-up: continue or fresh | Fresh | First spec-author agent ~84k tokens with a cold cache (> 50k cold threshold) | Internal | — |
 | 2 | spec author | Where to state the SHARED-FIX-003 exception for 2A | In RH2004-007 only, not in shared/code-fixes.md | Only rule that needs it; shared spec has no per-rule exception list | Spec wording only | 8f79375 |
+| 3 | test implementer | Test for a partial operator (no fix today, partial guard runs first) | No test | Behavior unchanged by this run; input is rare and does not compile (CS0267) | Output unchanged from main | 1e57cc1 |
 
 ## Follow-up candidates
 
@@ -44,5 +45,6 @@ Batch 1 (before test implementer), maintainer answered "as recommended" = 1A, 2A
 - 02 skeptic done (86d9679): verdict output question. Premise holds. Cited #1254 decision is agent text (agent footer) → not a maintainer answer. Finding: `public` adds CS0056/CS0057 when the signature names a less accessible type (conflicts with SHARED-FIX-003 first condition).
 - Output-question batch 1 posted (before test implementer): Q1 public on operators (change doc's 3 visible changes); Q2 less accessible type (A public anyway / B withhold on every operator / C withhold for that class only); Q3 operator outside a type (namespace/file level: public vs internal); Q4 code-fix title. Answered (see Maintainer answers).
 - 03 spec author done (8f79375): answers in RH2004-007 and change doc Decisions; change doc Accepted. Lane check confirmed.
-- Next: test implementer (04).
+- 04 test implementer done (1e57cc1): 22 new RH2004-007 cases fail on one keyword, 60 existing pass; architecture 282/282.
+- Next: implementer (05).
 - After the answers: route to spec author (change doc Decisions, RH2004-007 wording incl. SHARED-FIX-003 exception if Q2=A, scope for Q3), set change doc Accepted, then test implementer. Test to update: `VerifyFixAddsPrivateToOperator`.
