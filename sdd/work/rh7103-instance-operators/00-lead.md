@@ -40,5 +40,6 @@
 - 07 cleaner: clean (d7c757d).
 - 08 spec checker: consistent (d8efb00). main merged-up check: up to date; Release build green.
 - 09 auditor: pass, no findings (1deb292). Audited SHA: 1deb292.
-- Next: validator (10), then issue manager for the RH7110-005 follow-up candidate, then note + delete sdd/work, trigger commit, PR body.
+- 11 issue manager: created #2191 (RH7110-004 Why wording; lead file had named -005 wrongly) (35d1950).
+- Next: wait for validator (10); then note + delete sdd/work, trigger commit, PR body.
 - Previously: skeptic (02) running; then accept change doc (status-only follow-up to spec author if needed), test implementer.
