@@ -142,7 +142,7 @@ public class RH7103StaticElementsMustAppearBeforeInstanceElementsOperatorTests :
                               {
                                   void operator +=(int x);
 
-                                  static abstract T operator +(T a, int x);
+                                  static abstract T operator {|RH7103:+|}(T a, int x);
                               }
 
                               public class C : I<C>
@@ -203,7 +203,7 @@ public class RH7103StaticElementsMustAppearBeforeInstanceElementsOperatorTests :
                               {
                                   void operator ++();
 
-                                  static abstract T operator --(T a);
+                                  static abstract T operator {|RH7103:--|}(T a);
                               }
 
                               public class C : I<C>
