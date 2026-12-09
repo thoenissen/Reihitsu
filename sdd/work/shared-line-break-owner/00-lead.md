@@ -2,7 +2,7 @@
 
 - Issues (prompt order): thoenissen/Reihitsu#1775, thoenissen/Reihitsu#1961, thoenissen/Reihitsu#1957 — all three `agent-filed` (goals are proposals).
 - Branch: `claude/bold-euler-lxi185` (session-designated). Draft PR: thoenissen/Reihitsu#2182.
-- Lane: **bug-fix** (provisional; widens to behavior-change if a change doc is written).
+- Lane: **behavior-change** (claimed bug-fix; widened after 02-spec-author wrote change doc `sdd/changes/2026-12/shared-line-break-owner.md`; lane check confirmed).
   - #1775: observed-vs-expected difference (two owners of the shared-line break disagree; comment gap disagrees with SHARED-FIX-007) — bug fix. Carries an output question (tab indentation of the separated member, RH5511/RH5513/RH5517).
   - #1961: Fix All of two declarations on one line needs two iterations — bug fix.
   - #1957: RH2001 fix writes an LF into a CRLF document — bug fix.
@@ -30,13 +30,17 @@
 | 1 | Start | Split the batch (names many rules)? | Keep one run | All rules are callers of one helper; the issues share its mechanism and were placed together | Internal (scope) | — |
 
 | 3 | After batch 1 | Continue the spec author for the full draft? | Spawn fresh | Its context grew ~146k and its cache is cold (large by lead.md section 4) | Internal | — |
+| 4 | 02-spec-author | Widen lane? | bug-fix → behavior-change | Change doc written (answers 1B/2A) | Internal (lane) | 2e69764 |
+| 5 | 02-spec-author | Does answer 2A cover RH3209/RH3210 with a comment in the gap on a line that does not begin with a member (case b)? | Yes, answered pattern: fix offered, members stay on their line as without the comment | 2A's reason "no fix is given up" and the unchanged "line begins with a member" condition give exactly one output | Follows answered pattern 2A | 2e69764 |
+| 6 | 02-spec-author | Does 2A cover a `/** c */` documentation comment in the gap under Parse/Diagnose (case a)? | No — two readings (stays behind code in front per 2A's option text, or moves down with the member per "what formatting writes"); asked in batch 2 | — | In question | — |
 | 2 | Spec author | #1961, #1957 need spec text? | No: SHARED-FIX-002 decides #1961; SHARED-FIX-006/008 decide #1957 (both column and line ending — the agent comment's narrowing is not taken) | Unchanged requirements decide them | Bug fixes back to unchanged requirements | — |
 
 ## Follow-up candidates
 
-(none yet)
+- Multi-line comment in the gap on the fix side: extend thoenissen/Reihitsu#2074 (formatter side, same question) rather than file new — 02-spec-author.md (question form there).
 
 ## Worklist / next step
 
 - 01-spec-author: shape questions Q1 (attribute fixes: where a separated member starts) and Q2 (comment in the gap) for #1775 — asked as the first batch. A change doc follows for any answer except Q1=C alone → lane widens to behavior-change once it is written.
-- Next: fresh spec author for the full draft (change doc + spec diff) → widen to behavior-change → skeptic.
+- 02-spec-author: full draft done (2e69764). Open output question for batch 2: case (a) doc comment in gap.
+- Next: skeptic (03), then batch 2 output questions, then test implementer.
