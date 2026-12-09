@@ -29,7 +29,7 @@ Behavior change — the issue requests changed formatter output that no spec dec
 
 ## Maintainer answers
 
-(none yet)
+- Q1 (shape question, with escalation 4): maintainer chose A — no change; today's blank line stays. The issue leaves the run; draft PR closed, run ended.
 
 ## Decisions taken
 
@@ -48,4 +48,4 @@ Behavior change — the issue requests changed formatter output that no spec dec
 ## Open worklist / next step
 
 - Done: 01-spec-author (shape question).
-- Waiting: maintainer answer to question 1 (A close / B doc comments only / C every comment). On B or C: continue spec author for full draft, then skeptic.
+- Answer A received. Run ended: draft PR thoenissen/Reihitsu#2183 closed; branch kept. Issue #1554 left open for the maintainer to close.
