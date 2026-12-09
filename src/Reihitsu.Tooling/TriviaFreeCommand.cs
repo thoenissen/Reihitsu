@@ -500,6 +500,27 @@ public static class TriviaFreeCommand
     }
 
     /// <summary>
+    /// Resolves the absolute path of the git executable from the directories of the PATH variable
+    /// </summary>
+    /// <returns>The absolute path of git, or the plain command name when PATH holds no git executable</returns>
+    private static string ResolveGitExecutable()
+    {
+        var executableName = OperatingSystem.IsWindows() ? "git.exe" : "git";
+
+        foreach (var directory in (Environment.GetEnvironmentVariable("PATH") ?? string.Empty).Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries))
+        {
+            var candidate = Path.Combine(directory, executableName);
+
+            if (File.Exists(candidate))
+            {
+                return Path.GetFullPath(candidate);
+            }
+        }
+
+        return executableName;
+    }
+
+    /// <summary>
     /// Runs git
     /// </summary>
     /// <param name="workingDirectory">Working directory git is started in</param>
@@ -508,7 +529,7 @@ public static class TriviaFreeCommand
     /// <returns>The exit code, the trimmed standard output, and the last line of standard error or why git did not start</returns>
     private static async Task<(int ExitCode, string Output, string Error)> RunGitAsync(string workingDirectory, string[] arguments, CancellationToken cancellationToken)
     {
-        var startInfo = new ProcessStartInfo("git")
+        var startInfo = new ProcessStartInfo(ResolveGitExecutable())
                         {
                             WorkingDirectory = workingDirectory,
                             RedirectStandardOutput = true,
