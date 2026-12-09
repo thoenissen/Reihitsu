@@ -115,7 +115,8 @@ Ran `scripts/apply-fix.sh` on RH5101 and RH5403 fixtures (LF and CRLF). The goal
 - 31-spec-checker: consistent (d14ad0a5).
 - 32-auditor: findings (f795c1d0), audited SHA 9a52835f; #6, #7 closed; #8 high (decision 35, architecture finding A″, not a repair round), #9 low (decision 36).
 - 33-spec-author: spec written (e9c17fb2), precedence as numbered list in FMT-PIPE-035.
-- Next: test implementer (34, running); then implementer (35); cleaner (36, incl. #9); spec checker (37); auditor on the change (38); validator.
+- 34-test-implementer: 4 new tests fail as expected (8ebbcc5e); `!?.` test added, passes.
+- Next: then implementer (35); cleaner (36, incl. #9); spec checker (37); auditor on the change (38); validator.
 - Repair round 3 (last) worklist: decisions 30, 31, 32 → spec author (27, no build, done) → test implementer (28) → implementer (29) → cleaner (30) → spec checker (31) → auditor on the repair (32) → validator. A block after it is resolved by narrowing.
 - (done) spec checker (25), auditor on the repair (26), validator.
 - Repair round 2 (decisions 22–25): spec author (18, no build) ∥ test implementer (19); then implementer (20); cleaner (21); spec checker (22); auditor on the repair (23); validator.
