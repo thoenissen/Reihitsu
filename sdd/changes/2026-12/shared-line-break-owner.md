@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2026-12 |
 | Affected requirements | SHARED-FIX-007, SHARED-ATTR-026 (new), SHARED-GETONLY-008, RH3202-002 (clarified), RH5417-003 (clarified), RH5110-006 (reference only) |
 
@@ -165,7 +165,7 @@ namespace N
 
 ### A comment in the gap
 
-The same holds for every fix that separates the member it changes from a member on its line: RH2001, RH3202, RH3203, RH3205, RH3206, RH3207, RH3208 (for a member, not a local function), RH3209, RH3210, RH5110, RH5111, RH5113, RH5401, RH5404, RH5408, RH5412, RH5413, RH5414, RH5415, RH5416, RH5417, RH5418, RH5419, and the attribute-placement fixes.
+The same holds for every fix that separates the member it changes from a member on its line: RH2001, RH3202, RH3203, RH3205, RH3206, RH3207, RH3209, RH3210, RH5110, RH5111, RH5113, RH5401, RH5404, RH5408, RH5412, RH5413, RH5414, RH5415, RH5416, RH5417, RH5418, RH5419, and the attribute-placement fixes.
 
 RH3202:
 
@@ -427,6 +427,71 @@ class C
 }
 ```
 
+The same holds for the attribute-placement fixes, on both sides of the member. RH5511:
+
+```csharp
+class C
+{
+    int _x; /** c */ [A] C() { } /** d */ int _y;
+}
+```
+
+Before:
+
+```csharp
+class C
+{
+    int _x; /** c */ [A]
+    C() { } /** d */ int _y;
+}
+```
+
+After:
+
+```csharp
+class C
+{
+    int _x;
+    /** c */ [A]
+    C() { }
+    /** d */ int _y;
+}
+```
+
+An ordinary comment and a documentation comment in one gap are separated between them. RH3202:
+
+```csharp
+class C
+{
+    int M() => 1; /* c */ /** d */ int _b;
+}
+```
+
+Before:
+
+```csharp
+class C
+{
+    int M()
+    {
+        return 1;
+    } /* c */ /** d */ int _b;
+}
+```
+
+After:
+
+```csharp
+class C
+{
+    int M()
+    {
+        return 1;
+    } /* c */
+    /** d */ int _b;
+}
+```
+
 Where the document is parsed without documentation comments, `/** c */` is an ordinary comment and stays behind the code in front of it, as `/* c */` does above.
 
 ### RH3209 and RH3210 with a comment in the gap on a line that does not begin with a member
@@ -461,17 +526,17 @@ Asked which column a member gets that an attribute-placement fix separates from 
 
 Asked what a fix does with a comment between the member it changes and a member on its line, the maintainer chose the recommended option (2A): the members are separated, the comment stays behind the code in front of it, as formatting the document writes, for every fix that separates members, and the RH3209 and RH3210 fixes are offered. Rejected were withholding every such fix (2B) and keeping the members on one line (2C).
 
-### A documentation comment goes with the member it documents (follows from 2A)
+### A documentation comment goes with the member it documents (maintainer, this run)
 
-Answer 2A gives the output formatting the document writes. For a documentation comment in the gap, where the document is parsed with documentation comments, formatting the document puts the comment on the next line with the member behind it, which it documents; the fixes do the same. The rule is stated by its cause — the line break goes where the trivia of the token in front ends and the trivia of the token behind begins — so an ordinary comment and a documentation comment each stay with the token that owns them.
+Asked where a documentation comment `/** c */` in the gap goes, where the document is parsed with documentation comments, the maintainer chose the recommended option (3A): it goes onto the next line with the member it documents, as formatting the document puts it, for every fix that separates members, the attribute-placement fixes included, on both sides of the member (RH5511: `int _x; /** c */ [A] C() { } /** d */ int _y;` gives `int _x;` / `/** c */ [A]` / `C() { }` / `/** d */ int _y;`). Rejected was keeping the comment behind the code in front of it, as an ordinary comment stays (3B), which formatting the document then changes again. The rule is stated by its cause — the line break goes where the trivia of the token in front ends and the trivia of the token behind begins — so an ordinary comment and a documentation comment each stay with the token that owns them, also in one gap.
 
 ### A comment in the gap on a line that does not begin with a member (follows from 2A)
 
-Answer 2A treats a comment in the gap as a gap like whitespace. On a line that does not begin with a member, a whitespace gap keeps the members where they are, so a comment there does the same, and the RH3209 and RH3210 fixes are offered for it as for the whitespace gap.
+Answer 2A treats a comment in the gap as a gap like whitespace, and gives up no fix for it. On a line that does not begin with a member, a whitespace gap keeps the members where they are, so a comment there does the same, and the RH3209 and RH3210 fixes are offered for it as for the whitespace gap. Withholding the fix there was rejected: it is the only other output, and it gives up the fix that answer 2A keeps.
 
-### A multi-line comment in the gap is left as it is
+### A multi-line comment in the gap is left as it is (maintainer, this run)
 
-A gap whose only line break lies inside the text of a multi-line comment keeps the behavior of `main`: the RH3209 and RH3210 fixes stay withheld (SHARED-GETONLY-008), and SHARED-FIX-007 does not decide it for the other fixes. Whether the members across such a comment share a line is the subject of thoenissen/Reihitsu#2074, where the formatter's side of the same question is open.
+Asked whether two members joined only across a multi-line comment — the only line break in the gap lies inside the comment's text — are declared unsupported, the maintainer chose not to declare it (4B). Such a gap keeps the behavior of `main`: the RH3209 and RH3210 fixes stay withheld (SHARED-GETONLY-008), and SHARED-FIX-007 does not decide it for the other fixes. Whether the members across such a comment share a line is decided in thoenissen/Reihitsu#2074, where the formatter's side of the same question is open. Rejected was refusing the shape in the formatter and in every fix that formats it (4A).
 
 ### Where the requirements live
 
@@ -482,4 +547,6 @@ The conditions of a shared line are stated once, in SHARED-FIX-007; RH3202-002, 
 - **Repeat the line's whitespace in the attribute-placement fixes too (1A)** — rejected by the maintainer: the attribute or the separated member would stay four columns off its declaration in a line indented off its depth.
 - **Withhold every fix for a comment in the gap (2B)** — rejected by the maintainer: it gives up a fix whose result formatting the document already decides.
 - **Keep the members on one line across a comment (2C)** — rejected by the maintainer: it leaves the shape SHARED-FIX-007 forbids, which formatting the document then changes.
+- **Keep a documentation comment behind the code in front of it (3B)** — rejected by the maintainer: formatting the document moves it onto the line of the member it documents, so the fix's result would not be final.
+- **Declare two members joined only across a multi-line comment unsupported (4A)** — rejected by the maintainer: the shape stays as on `main`, and thoenissen/Reihitsu#2074 decides it.
 - **Keep the condition restated in each rule's spec** — rejected: four restatements of one rule drift apart, as the disagreement this change resolves shows.
