@@ -24,6 +24,9 @@
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | test implementer | Exit code when files differ | `Success` whenever the measurement ran; it is a measurement, not a check | The issue asks for a report of the pass rate, not a gate | Repository tooling only, no end-user surface | c6a09907 |
+| 2 | test implementer | Where cloning happens | In the C# command, not the Bash shim | Keeps the shim thin like the other script shims; testable offline via `file://` | Tooling only | c6a09907 |
+| 3 | test implementer | Report labels and `TRIVIA-FREE:` summary line | Taken as the handover states | Internal tooling output | Tooling only | c6a09907 |
 
 ## Follow-up candidates
 
@@ -32,4 +35,5 @@
 ## Worklist / next step
 
 - Claimed (empty commit `Claim issue #2175`), draft PR #2185, `scripts/prepare.sh` green.
-- Next: test implementer.
+- Test implementer done (c6a09907): 17 tests / 24 cases for `TriviaFreeCommand`, failing on the missing type.
+- Next: implementer.
