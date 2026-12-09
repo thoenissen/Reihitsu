@@ -31,5 +31,6 @@
 - 01 spec author: verdict shape question (b448023). Output questions 1 (A/B) and 2 (B1/B2, only under B) asked to the maintainer as the run's first batch.
 - Answers received (1B, 2B1). 01 spec author full draft: change doc written (0ad2a61), `sdd/changes/2026-12/rh7103-instance-operators.md` (Draft). Lane check confirmed behavior-change.
 - 02 skeptic: proceed (f2a0c46).
-- Next: fresh spec author (03) for change-doc header (RH7103-008) + Accepted; then test implementer (04).
+- 03 spec author: header + Accepted (d39566d). No output question open before tests.
+- Next: test implementer (04).
 - Previously: skeptic (02) running; then accept change doc (status-only follow-up to spec author if needed), test implementer.
