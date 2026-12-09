@@ -10,7 +10,7 @@
 
 ## Maintainer answers
 
-(none yet)
+- Batch 1 (shape questions from 01-spec-author.md): maintainer chose 1B and 2B1, as recommended — an operator or conversion operator counts as an instance member exactly when it has no `static` modifier, so a static operator after an instance operator of the same group is reported and moved by the existing fix, for every case listed under question 1; the CS0558 input of question 2 is reported too.
 
 ## Decisions taken
 
@@ -24,4 +24,4 @@
 ## Worklist / next step
 
 - 01 spec author: verdict shape question (b448023). Output questions 1 (A/B) and 2 (B1/B2, only under B) asked to the maintainer as the run's first batch.
-- Next: wait for the answers; then continue the spec author (01) with them for the full draft.
+- Answers received (1B, 2B1). Next: continue the spec author for the full draft (change doc, spec diff), then skeptic.
