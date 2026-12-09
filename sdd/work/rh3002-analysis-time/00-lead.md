@@ -49,6 +49,7 @@ _None yet._
 | 7 | skeptic | #2093 "duplicated cases gone from the code" | Delete code in `WouldJoinTypeArgumentListAcrossArguments` only where it deletes more production code than it adds; otherwise drop that "Done when" item and state RH3002-004 once in the spec alone | Opening-pair scan still needs the joining branch | No output change either way (skeptic shows the branches never decide a result) | |
 | 8 | skeptic | Spec wording "whatever follows the `>`" readable as including `-` | Spec author rewords (continued once) | Leaves no second reading | Spec wording only | 61d2990 |
 | 9 | skeptic | Stale cost claim in `RewriteParseUtilities.ParsesAsWritten` doc comment | Taken in: the parse-check change of #2077 corrects it | Component the run changes | Comment only | |
+| 10 | test implementer | Skeptic's `ltparsepair` cell (identifier `<` chain) as a cost test | Not a test: its growth is Roslyn's parse; the literal-operand variant covers the rule's cost and is a linear control | FC-046 excludes cells that fail in the parser | Test selection only | b2a08cd |
 
 ## Follow-up candidates
 
@@ -61,4 +62,5 @@ _None yet._
 - Spec author done (01-spec-author.md, 41f4c77): no spec change for #2077/#2092; RH3002-004 clarified for #2093.
 - Skeptic done (02-skeptic.md, 2f12abf): all three proceed; no output questions; decisions 3–9.
 - Spec author amendment done (61d2990). No output questions open, so no batch before the test implementer.
-- Next: test implementer.
+- Test implementer done (03-test-implementer.md, b2a08cd): 17 cost tests fail on main (9 for #2077, 8 for #2092); #2093 tests green.
+- Next: implementer.
