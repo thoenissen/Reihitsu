@@ -40,6 +40,8 @@ _None yet._
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | spec author | #2093: which RH3002-004 paragraph to narrow | Narrow the first (argument-join) paragraph to the pair holding the `<` and, behind it, only the declaration-identifier follower; the second paragraph decides `(`, `[`, `&`, `^` followers | Second paragraph is the general rule; first's remaining case is smaller | Spec wording only; examples checked with apply-fix and compile-fixture to give today's output | 41f4c77 |
+| 2 | spec author | Change `documentation/rules/RH3002.md`? | No | Nothing reported or fixed changes | Rule page unchanged | 41f4c77 |
 
 ## Follow-up candidates
 
@@ -48,4 +50,5 @@ _None yet._
 ## Progress
 
 - Claimed; draft PR #2190; `scripts/prepare.sh` passed.
-- Next: spawn the spec author.
+- Spec author done (01-spec-author.md, 41f4c77): no spec change for #2077/#2092; RH3002-004 clarified for #2093.
+- Next: skeptic.
