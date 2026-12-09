@@ -45,11 +45,13 @@
 | 14 | 06-implementer | Two RH5417 tests (`FixKeepsACommentBetween…DoesNotSeparateThem`, lines ~1415/1441) still assert main's output | Test is wrong; route to test implementer to assert the change doc's RH5417 After | Change doc + answer 2A decide | Answer 2A decides it | — |
 | 15 | 06-implementer | Four CRLF arms whose input has no line break (RH5412 ×3, RH5413 ×1) expect `\r\n`; the line ending of a document without one falls back to Environment.NewLine (unchanged FMT-PIPE-007) | Test is wrong; route to test implementer to give those inputs a line ending so each arm states its ending | Unchanged requirement decides | Unchanged requirement | — |
 | 16 | 06-implementer | Scope growth: DocumentOrderFixAllProvider needs the analyzer — abstract `Analyzer` on two bases, ctor param on ExpressionBodyToBlock base, 1–2 line edits in 27 providers; also switches RH5501/5503/5523/5527/5530/RH3206–3208 | Accept | Reuses the existing provider, no new type, small per-file edits; per-base choice is simpler than per-rule | Fix All toward SHARED-FIX-002; single fixes unchanged | 207bf21 |
+| 17 | 13-implementer | Single-fix step of the new chained tests is flaky: `TryApplyCodeFixAsync` fixes the first diagnostic in unsorted (concurrent) analyzer order | Test helper is wrong; route to test implementer to make the single-fix sequence deterministic in document order (SHARED-FIX-002) | SHARED-FIX-002 states document order; expected values are right | Test infrastructure only | — |
 | 2 | Spec author | #1961, #1957 need spec text? | No: SHARED-FIX-002 decides #1961; SHARED-FIX-006/008 decide #1957 (both column and line ending — the agent comment's narrowing is not taken) | Unchanged requirements decide them | Bug fixes back to unchanged requirements | — |
 
 ## Follow-up candidates
 
 - Multi-line comment in the gap on the fix side: extend thoenissen/Reihitsu#2074 (formatter side, same question) rather than file new — 02-spec-author.md (question form there).
+- Single fixes applied out of document order on chained members (fix Q before P in `int P⏎ => 1; int Q⏎ => 2; int R => 3;`) leave R on Q's line with no diagnostic left — result depends on the order a user applies single fixes; pre-existing on main (SHARED-FIX-007 condition read on the current document) — 13-implementer.md.
 - RH5110-006 could now report a declaration behind a comment owned by a sibling's last token on a line that begins with a member, since the fix would separate it (visible output; carry the question) — 10-auditor.md.
 - Other code fixes may build nodes with `SyntaxFactory` carrying elastic trivia, so Roslyn's cleanup formatter re-lays the surrounding trivia (FC-030): candidates `ExpressionBodyCodeFixUtilities`, RH7104, `CasingAnonymousMemberUtilities`, RH3005; unverified — 06-implementer.md.
 - Structural: the fix-side helper predicts the formatter's member-line-start decision (FMT-BREAK-007) and RH7101's `FormatSplitFieldInContext` states the same comment rule — one rule in three places; consider one owner reading the phases' result (would change specified column for off-depth/tab lines) — 03-skeptic.md, Architecture findings.
@@ -69,4 +71,5 @@
   - A1 (high, same requirement SHARED-FIX-002): RH5111, RH5113, RH5401, RH5408, RH5419 Fix All with three members chained across lines → test implementer (three-member Fix All tests), then implementer.
   - A2 (low, PR-introduced, text): RH5110.md RH5110-006 rationale "in every case" → spec author.
 - Repair round 1: 11-spec-author A2 done (3309931); 12-test-implementer A1 tests written (5693332), class = exactly the five providers, 10 runs fail as expected.
-- Next: implementer (13), cleaner (14), spec checker (15), auditor repair-only (16), validator (17).
+- 13-implementer: five providers switched to DocumentOrderFixAllProvider (0091ef2); disputes the test helper's diagnostic order (decision 17).
+- Next: test implementer (14) for decision 17, then cleaner, spec checker, auditor repair-only, validator.
