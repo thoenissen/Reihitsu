@@ -57,7 +57,7 @@ _None yet._
 
 ## Follow-up candidates
 
-- RH3002 parse check (mechanism A of #2077): each reported pair costs an incremental re-parse proportional to the width of the lists on its path, so many reported pairs in one block, type, file, argument list, or operator chain are quadratic. Carries the choice: bound the parse check by size, check the whole Fix All rewrite once, or accept — the first two change reported diagnostics. Also the stale cost claim in the doc comment of `RewriteParseUtilities.ParsesAsWritten`. Shapes and ratios: 04-implementer.md, *Blocked: mechanism A*; 03-test-implementer.md for the removed cells — 04-implementer.md
+- RH3002 parse check (mechanism A of #2077): each reported pair costs an incremental re-parse proportional to the width of the lists on its path, so many reported pairs in one block, type, file, argument list, or operator chain are quadratic. Carries the choice: bound the parse check by size, check the whole Fix All rewrite once, or accept — the first two change reported diagnostics. Also the stale cost claim in the doc comment of `RewriteParseUtilities.ParsesAsWritten`. Shapes and ratios: 04-implementer.md, *Blocked: mechanism A*; the seven removed cost tests (five A cells, two controls) are in commit b2a08cd, see 05-test-implementer.md — 04-implementer.md
 - (C and D were follow-up candidates; taken in by row 11 — dropped)
 
 ## Progress
@@ -68,4 +68,5 @@ _None yet._
 - Spec author amendment done (61d2990). No output questions open, so no batch before the test implementer.
 - Test implementer done (03-test-implementer.md, b2a08cd): 17 cost tests fail on main (9 for #2077, 8 for #2092); #2093 tests green.
 - Implementer done (04-implementer.md, 1f08f27/e9ec522): B, #2092, C, D fixed; A blocked → row 12.
-- Next: test implementer (fresh): remove the five A cost tests, add a C cell; then implementer (fresh): row 14 merge.
+- Test implementer done (05-test-implementer.md, 71d1695): five A tests and both A linear controls removed (restorable from b2a08cd for the A follow-up); two C cells added (fail on main, pass on head).
+- Next: implementer (fresh): row 14 merge.
