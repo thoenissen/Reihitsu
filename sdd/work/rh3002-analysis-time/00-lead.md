@@ -71,4 +71,5 @@ _None yet._
 - Test implementer done (05-test-implementer.md, 71d1695): five A tests and both A linear controls removed (restorable from b2a08cd for the A follow-up); two C cells added (fail on main, pass on head).
 - Implementer done (06-implementer.md, a4bcd7e): `ClosesPrecedingTypeArgumentList` removed; src diff vs main +157/−205; all 14381 analyzer tests green.
 - Cleaner done (07-cleaner.md, b4b9136): clean, Release 0 warnings.
-- Next: spec checker.
+- Spec checker done (08-spec-checker.md, 924b025): consistent, no findings.
+- Next: auditor.
