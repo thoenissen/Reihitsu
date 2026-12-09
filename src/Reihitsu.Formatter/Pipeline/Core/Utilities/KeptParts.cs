@@ -235,8 +235,9 @@ internal sealed class KeptParts
     /// rewriter and holds none behind it is joined, and keeps what the rewriter wrote from then on — unless the rewriter
     /// moved that line break across a single token: it wrote one into the gap on the other side of a token next to the
     /// gap, which held none, whatever the token's kind (FMT-BREAK-012, FMT-BREAK-017, FMT-BREAK-018). Then both gaps are
-    /// put back as written. A part in which the rewriter moved a line break across two or more tokens on one line, such as
-    /// the chain layout's move in front of <c>?.</c> (FMT-BREAK-019), is recorded as a part that cannot keep its code.
+    /// put back as written, whatever the rewriter wrote on the other side of the removed line break. A part in which the
+    /// rewriter moved a line break across two or more tokens on one line and across a single token on neither side, such
+    /// as the chain layout's move in front of <c>?.</c> (FMT-BREAK-019), is recorded as a part that cannot keep its code.
     /// Every other gap of the part is put back, so a line break the rewriter wrote into a part is not written
     /// </summary>
     /// <param name="before">The root the rewriter received</param>
@@ -651,10 +652,11 @@ internal sealed class KeptParts
     /// Records the gaps of one part from which a rewriter of the line-break phase removed a line break by a join, and records
     /// a part that cannot keep its code because the rewriter moved a line break across more than one token. The outcome is
     /// read from the rewriter's result, not from the kinds of the tokens: on each side of a removed line break, the nearest
-    /// gap that held or holds a line break is found, so that only tokens on one line separate the two gaps. Where that gap
-    /// gained a line break across a single token, the line break was moved and both gaps are put back as written; where it
-    /// gained one across two or more tokens, the line break was neither moved across one token nor joined, and the part is
-    /// laid out as if it were no part (FMT-PIPE-035); where neither side gained one, the line break was joined
+    /// gap that held or holds a line break is found, so that only tokens on one line separate the two gaps. The outcomes are
+    /// decided in a fixed order (FMT-PIPE-035). Where the gap on either side gained a line break across a single token, the
+    /// line break was moved and the gaps are put back as written, whatever the other side gained. Otherwise, where neither
+    /// side gained one, the line break was joined. Otherwise one side gained a line break across two or more tokens, the
+    /// line break was neither moved across one token nor joined, and the part is laid out as if it were no part
     /// </summary>
     /// <param name="partIndex">The index of the part</param>
     /// <param name="partTokensBefore">The tokens of the part in the root the rewriter received</param>
@@ -684,15 +686,20 @@ internal sealed class KeptParts
             var previousDistance = GetDistanceToAddedLineBreak(breaksBefore, breaksAfter, gapIndex, -1);
             var nextDistance = GetDistanceToAddedLineBreak(breaksBefore, breaksAfter, gapIndex, 1);
 
-            if (previousDistance > 1
-                || nextDistance > 1)
+            if (previousDistance == 1
+                || nextDistance == 1)
             {
-                MarkFailed(partIndex);
+                continue;
             }
-            else if (previousDistance == 0
-                     && nextDistance == 0)
+
+            if (previousDistance == 0
+                && nextDistance == 0)
             {
                 part.Joined[gapIndex] = true;
+            }
+            else
+            {
+                MarkFailed(partIndex);
             }
         }
     }
