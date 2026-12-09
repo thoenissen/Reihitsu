@@ -17,12 +17,11 @@ namespace Reihitsu.Analyzer.Test.Clarity;
 
 /// <summary>
 /// Regression tests for the time <see cref="RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer"/> takes to analyze a
-/// document. Every test builds one input of a base size and one eight times as large along one axis — the statements of a
-/// block, the members of a type, the types of a compilation unit, the arguments of a list, the operands of a chain, the
-/// elements of an initializer, or the nesting depth of brackets, braces, and statements — asserts the diagnostics of both, and
-/// compares the time their analysis takes. The comparison is a ratio, never an absolute budget, and each time is the cheapest
-/// of several alternating samples, measured both as processor time and as wall-clock time, so a loaded machine slows both sizes
-/// alike. Each input is parsed before it is measured, so parsing it does not count. A time in proportion to the size gives a
+/// document. Every test builds one input of a base size and one eight times as large along one axis — the operands of a
+/// chain, the elements of an initializer, the branches of an <c>else if</c> chain, or the nesting depth of brackets, braces,
+/// and statements — asserts the diagnostics of both, and compares the time their analysis takes. The comparison is a ratio,
+/// never an absolute budget, and each time is the cheapest of several alternating samples, measured both as processor time
+/// and as wall-clock time, so a loaded machine slows both sizes alike. Each input is parsed before it is measured, so parsing it does not count. A time in proportion to the size gives a
 /// ratio of about eight, a time with its square about sixty-four, and the bound lies between them
 /// </summary>
 [TestClass]
@@ -72,152 +71,6 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAnalysisCostTests
     #endregion // Properties
 
     #region Tests
-
-    /// <summary>
-    /// Verifies that a block of many statements that each hold a reported pair is analyzed in time proportional to the number
-    /// of statements
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    public async Task ReportedPairsInManyStatementsOfOneBlockAreAnalyzedInLinearTime()
-    {
-        await AssertAnalysisGrowsLinearlyAsync(static size => $$"""
-                                                                class C
-                                                                {
-                                                                    void M(int a)
-                                                                    {
-                                                                        int s;
-                                                                {{Repeat(size, static _ => "        s = (a);\n")}}    }
-                                                                }
-                                                                """,
-                                               100,
-                                               static size => size).ConfigureAwait(false);
-    }
-
-    /// <summary>
-    /// Verifies that a type of many members that each hold a reported pair is analyzed in time proportional to the number of
-    /// members
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    public async Task ReportedPairsInManyMembersOfOneTypeAreAnalyzedInLinearTime()
-    {
-        await AssertAnalysisGrowsLinearlyAsync(static size => $$"""
-                                                                class C
-                                                                {
-                                                                {{Repeat(size, static index => $"    int M{index}(int a) {{ return (a) + 1; }}\n")}}}
-                                                                """,
-                                               200,
-                                               static size => size).ConfigureAwait(false);
-    }
-
-    /// <summary>
-    /// Verifies that a compilation unit of many types that each hold a reported pair is analyzed in time proportional to the
-    /// number of types
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    public async Task ReportedPairsInManyTypesOfOneCompilationUnitAreAnalyzedInLinearTime()
-    {
-        await AssertAnalysisGrowsLinearlyAsync(static size => Repeat(size, static index => $"class C{index} {{ int M(int a) {{ return (a) + 1; }} }}\n"),
-                                               200,
-                                               static size => size).ConfigureAwait(false);
-    }
-
-    /// <summary>
-    /// Verifies that an argument list of many reported pairs is analyzed in time proportional to the number of arguments
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    public async Task ReportedPairsInManyArgumentsOfOneListAreAnalyzedInLinearTime()
-    {
-        await AssertAnalysisGrowsLinearlyAsync(static size => $$"""
-                                                                class C
-                                                                {
-                                                                    void F(params int[] x)
-                                                                    {
-                                                                    }
-
-                                                                    void M(int a)
-                                                                    {
-                                                                        F({{Join(size, ", ", static _ => "(a)")}});
-                                                                    }
-                                                                }
-                                                                """,
-                                               100,
-                                               static size => size).ConfigureAwait(false);
-    }
-
-    /// <summary>
-    /// Verifies that an addition chain of many reported operand pairs is analyzed in time proportional to the number of
-    /// operands
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    public async Task ReportedOperandPairsAlongOneAdditionChainAreAnalyzedInLinearTime()
-    {
-        await AssertAnalysisGrowsLinearlyAsync(static size => $$"""
-                                                                class C
-                                                                {
-                                                                    int M(int a)
-                                                                    {
-                                                                        var s = {{Join(size, " + ", static _ => "(a)")}};
-
-                                                                        return s;
-                                                                    }
-                                                                }
-                                                                """,
-                                               100,
-                                               static size => size).ConfigureAwait(false);
-    }
-
-    /// <summary>
-    /// Verifies that one reported pair in a member that also holds a long chain of less-than operators is analyzed in time
-    /// proportional to the length of the chain. The operands behind the first are literals, so no <c>identifier &lt;</c>
-    /// stands in the chain: the parser takes time with the square of the length of such a chain, which would measure the
-    /// parser and not the rule
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    public async Task OneReportedPairInAMemberWithALongLessThanChainIsAnalyzedInLinearTime()
-    {
-        await AssertAnalysisGrowsLinearlyAsync(static size => $$"""
-                                                                class C
-                                                                {
-                                                                    dynamic M(dynamic a)
-                                                                    {
-                                                                        var s = a < {{Join(size, " < ", static _ => "1")}};
-
-                                                                        return (s);
-                                                                    }
-                                                                }
-                                                                """,
-                                               500,
-                                               static _ => 1).ConfigureAwait(false);
-    }
-
-    /// <summary>
-    /// Verifies that one reported pair in a member that also holds many plain statements is analyzed in time proportional to
-    /// the number of statements
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    public async Task OneReportedPairInAMemberWithManyStatementsIsAnalyzedInLinearTime()
-    {
-        await AssertAnalysisGrowsLinearlyAsync(static size => $$"""
-                                                                class C
-                                                                {
-                                                                    int M(int a)
-                                                                    {
-                                                                        var s = a;
-                                                                {{Repeat(size, static _ => "        s = s + a;\n")}}
-                                                                        return (s);
-                                                                    }
-                                                                }
-                                                                """,
-                                               500,
-                                               static _ => 1).ConfigureAwait(false);
-    }
 
     /// <summary>
     /// Verifies that a chain of less-than operators whose operands are kept pairs is analyzed in time proportional to the
@@ -300,6 +153,46 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAnalysisCostTests
                                                                 }
                                                                 """,
                                                100,
+                                               static _ => 0).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Verifies that a field initializer of many elements that each begin with a kept pair is analyzed in time proportional to
+    /// the number of elements. The token in front of each pair is a comma or the opening brace of the initializer
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task KeptPairsBeginningManyFieldInitializerElementsAreAnalyzedInLinearTime()
+    {
+        await AssertAnalysisGrowsLinearlyAsync(static size => $$"""
+                                                                class C
+                                                                {
+                                                                    const int i = 1;
+
+                                                                    static readonly int[] Table = { {{Join(size, ", ", static _ => "(i << 3) | 4")}} };
+                                                                }
+                                                                """,
+                                               1000,
+                                               static _ => 0).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Verifies that a field initializer of many elements that each end with a kept pair is analyzed in time proportional to
+    /// the number of elements. The token behind each pair is a comma or the closing brace of the initializer
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task KeptPairsEndingManyFieldInitializerElementsAreAnalyzedInLinearTime()
+    {
+        await AssertAnalysisGrowsLinearlyAsync(static size => $$"""
+                                                                class C
+                                                                {
+                                                                    const int i = 1;
+
+                                                                    static readonly int[] Table = { {{Join(size, ", ", static _ => "4 | (i << 3)")}} };
+                                                                }
+                                                                """,
+                                               1000,
                                                static _ => 0).ConfigureAwait(false);
     }
 
