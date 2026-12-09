@@ -33,14 +33,21 @@
 | 4 | 02-spec-author | Widen lane? | bug-fix → behavior-change | Change doc written (answers 1B/2A) | Internal (lane) | 2e69764 |
 | 5 | 02-spec-author | Does answer 2A cover RH3209/RH3210 with a comment in the gap on a line that does not begin with a member (case b)? | Yes, answered pattern: fix offered, members stay on their line as without the comment | 2A's reason "no fix is given up" and the unchanged "line begins with a member" condition give exactly one output | Follows answered pattern 2A | 2e69764 |
 | 6 | 02-spec-author | Does 2A cover a `/** c */` documentation comment in the gap under Parse/Diagnose (case a)? | No — two readings (stays behind code in front per 2A's option text, or moves down with the member per "what formatting writes"); asked in batch 2 | — | In question | — |
+| 7 | 03-skeptic | #1957 does not share the helper's mechanism (RH2001-specific trivia re-layout behind the property) — keep it in the run? | Keep | An issue does not leave a batch once the run started (several-issues.md); same component area, lane admits it | Bug against unchanged SHARED-FIX-006/008 | — |
+| 8 | 03-skeptic | #1957 goal: widen from the `#nullable` line to the whole leading trivia of the token behind the property (directives, off-depth comment/member lines, whitespace-only lines, line endings)? | Widen | SHARED-FIX-006/008 demand it; same mechanism | Unchanged requirements decide | — |
+| 9 | 03-skeptic | #1961 goal: widen to every BatchFixer caller whose two reported members share a gap, assert Fix All = single fixes in sequence (incl. wrong-text cells RH5412 nested, RH3203, RH3205); drop the "spec states two iterations" alternative? | Widen; drop the alternative | SHARED-FIX-002 decides every cell | Output moves toward unchanged SHARED-FIX-002 | — |
+| 10 | 03-skeptic | Architecture finding: four owners of the shared-line break (formatter MemberLineStartRewriter, RH7101 FormatSplitFieldInContext, the helper, the attribute base's in-front branch) | Change structure in this run for the two fix-side writers (one owner of the break, as #1775's goal); do not switch to reading the phases' result (would change the column SHARED-FIX-007 specifies); file the remaining fix-side prediction of the formatter's break decision as a follow-up naming its structural cause | Narrow helper fix alone would keep the second writer; the formatter switch would change specified output | Outputs decided by answers 1B/2A and unchanged specs | — |
+| 11 | 03-skeptic | #1775 stale goal "`/** c */` gap is offered under Parse and stays on one line" | Drop | Withheld on main already | Nothing visible | — |
 | 2 | Spec author | #1961, #1957 need spec text? | No: SHARED-FIX-002 decides #1961; SHARED-FIX-006/008 decide #1957 (both column and line ending — the agent comment's narrowing is not taken) | Unchanged requirements decide them | Bug fixes back to unchanged requirements | — |
 
 ## Follow-up candidates
 
 - Multi-line comment in the gap on the fix side: extend thoenissen/Reihitsu#2074 (formatter side, same question) rather than file new — 02-spec-author.md (question form there).
+- Structural: the fix-side helper predicts the formatter's member-line-start decision (FMT-BREAK-007) and RH7101's `FormatSplitFieldInContext` states the same comment rule — one rule in three places; consider one owner reading the phases' result (would change specified column for off-depth/tab lines) — 03-skeptic.md, Architecture findings.
 
 ## Worklist / next step
 
 - 01-spec-author: shape questions Q1 (attribute fixes: where a separated member starts) and Q2 (comment in the gap) for #1775 — asked as the first batch. A change doc follows for any answer except Q1=C alone → lane widens to behavior-change once it is written.
 - 02-spec-author: full draft done (2e69764). Open output question for batch 2: case (a) doc comment in gap.
-- Next: skeptic (03), then batch 2 output questions, then test implementer.
+- 03-skeptic: all three proceed (widened #1961, #1957). Batch 2 asked: Q3 = case (a) doc comment in the gap with attribute neighbour; Q4 = escalation 10 multi-line comment gap shape.
+- Next: wait for batch 2 answers → route to spec author (fresh) for (a) and any change; then test implementer.
