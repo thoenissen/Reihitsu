@@ -42,4 +42,5 @@
 - Test implementer done (c6a09907): 17 tests / 24 cases for `TriviaFreeCommand`, failing on the missing type.
 - Implementer done (a0ad8fad, handover f8bc4e4e): tests pass; reproduces `10 / 1851 (0.5 %)` on `69c6a114`. Release build fails on S4036 (`ProcessStartInfo("git")`) → cleaner.
 - Cleaner done (d2826c41): Release build 0 warnings; S4036 resolved by resolving `git` to an absolute path from PATH (no suppression).
-- Next: spec checker.
+- Spec checker done (a536fdb6): consistent, no findings.
+- Next: auditor.
