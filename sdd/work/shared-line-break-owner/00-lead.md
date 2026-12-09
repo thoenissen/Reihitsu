@@ -62,4 +62,5 @@
 - 05-test-implementer: tests written (5f8e9fe); 165 new/rewritten tests fail as expected.
 - 06-implementer: production done (207bf21); 6 disputed tests.
 - 07-test-implementer: decisions 14/15 done (1461c3d, 00205c4); analyzer project 14499 passed, 0 failed.
-- Next: cleaner (08), then spec checker (09), then auditor.
+- 08-cleaner: clean, Release build 0 warnings (d5ae336).
+- Next: spec checker (09), then auditor (10).
