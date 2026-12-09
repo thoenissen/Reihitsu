@@ -1,5 +1,5 @@
 Role: test implementer
-Commit: <see git log: "Correct disputed RH5417 and RH5412/RH5413 tests">
+Commit: 1461c3d
 Verdict: tests written
 
 The prompt carried no intended fix, cause, or hoped-for verdict beyond decisions 14 and 15 of `00-lead.md`. Expected values come from the change doc's RH5417 *After* (RH5417-003, SHARED-FIX-007, answer 2A) and from the unchanged FMT-PIPE-007/SHARED-FIX-008 for the line ending; none from the code. Production code is untouched.
