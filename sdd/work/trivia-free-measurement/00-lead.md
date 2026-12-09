@@ -45,4 +45,5 @@
 - Cleaner done (d2826c41): Release build 0 warnings; S4036 resolved by resolving `git` to an absolute path from PATH (no suppression).
 - Spec checker done (a536fdb6): consistent, no findings.
 - Audit 1 of 191c62b4 (handover 31757999): findings #1 (medium, missing assertions) and #2 (low, comments/README). Both PR-introduced → repair round 1: #1 test implementer, #2 implementer (fresh, sequential), then cleaner, spec checker, auditor on the repair.
-- Next: repair round 1 — test implementer.
+- Repair 1 test implementer done (31298573): finding #1 a–c covered, 27 tests pass, each shown to fail on a seeded regression.
+- Next: repair round 1 — implementer (finding #2).
