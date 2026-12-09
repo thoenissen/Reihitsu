@@ -4,7 +4,7 @@
 |---|---|
 | Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | RH2004-007 (added; an exception to SHARED-FIX-003's first condition for this requirement only), RH2004-006 (coverage sentence points to RH2004-007; no behavior change) |
+| Affected requirements | RH2004-007 (added; an exception to SHARED-FIX-003's first condition for this requirement only), SHARED-FIX-003 (clarified: a *Compile errors* bullet points to the RH2004-007 exception; no behavior change), RH2004-006 (coverage sentence points to RH2004-007; no behavior change) |
 
 ## What
 
