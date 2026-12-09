@@ -48,4 +48,5 @@
 - Repair 1 test implementer done (31298573): finding #1 a–c covered, 27 tests pass, each shown to fail on a seeded regression.
 - Repair 1 implementer done (2a12f18f, handover d8dfb5c9): finding #2 fixed, text-only proof PASS.
 - Repair 1 cleaner done (7a4b4aa9): clean.
-- Next: repair round 1 — spec checker, then auditor (repair only).
+- Repair 1 spec checker done (2943e79c): consistent.
+- Next: auditor on repair round 1 (base of the repair: 191c62b4).
