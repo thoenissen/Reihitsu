@@ -14,7 +14,7 @@ No clarification needed: the issue is about analysis time of the between-operato
 
 ### Changed requirements
 
-- RH3002-004 — Parentheses the parser needs are not reported — clarified. The first paragraph now states which pairs the joining of arguments decides: the pair of the argument or element that holds the `<`, whatever follows the `>`, and the pairs of the arguments or elements behind it only when the token behind the `>` is an identifier the joined name would declare. When the token behind the `>` is `(`, `[`, `&`, or `^`, the second paragraph alone decides those pairs. The `Why:` gives the reason in one sentence. The example text that said `(c > (d + 1))` and the attribute argument `(B > (Y + 1))` "stay under the first paragraph" now says they stay under the second. A new example shows the declaration case and its other side. No requirement ID added, so the ledger, `Uses`, and code owners are unchanged.
+- RH3002-004 — Parentheses the parser needs are not reported — clarified. The first paragraph now states which pairs the joining of arguments decides: the pair of the argument or element that holds the `<`, for each token behind the `>` that lets them join (`(`, `[`, `&`, `^`, or a declared identifier), and the pairs of the arguments or elements behind it only when the token behind the `>` is an identifier the joined name would declare. When the token behind the `>` is `(`, `[`, `&`, or `^`, the second paragraph alone decides those pairs. The `Why:` gives the reason in one sentence. The example text that said `(c > (d + 1))` and the attribute argument `(B > (Y + 1))` "stay under the first paragraph" now says they stay under the second. A new example shows the declaration case and its other side. No requirement ID added, so the ledger, `Uses`, and code owners are unchanged.
 
 Why this matches today's behavior: the analyzer decides every pair between a `<` and a `>` followed by a joining token before `IsUnnecessary` runs (see the comment there), so `WouldJoinTypeArgumentListAcrossArguments` never sees the closing and continuing pairs of that case. For those pairs it only matters when `CanCloseTypeArgumentList` succeeds through `declarationEnd`, the identifier case. The opening pair is not an operand and its `(` is not between the operators, so only the first paragraph decides it, for every follower. Examples: `M((G < A), B > (7))` keeps `(G < A)`, and `M((G < A), (B) > (7))` keeps it as well, because pairs are decided as if gone.
 
@@ -41,6 +41,11 @@ _None._ No visible output changes. The clarification states today's results.
 ### Follow-up candidates
 
 _None._
+
+### Amendment (decisions 7 and 8 in 00-lead.md)
+
+- Decision 8: the opening-pair sentence said "whatever follows the `>`", which could be read as including followers such as `-`, for which nothing is kept (`OperandsOfLessThanAndGreaterThanFollowedByMinusAreReportedAndFixed`). It now names the followers that let the arguments join: `(`, `[`, `&`, `^`, or an identifier that the joined name would declare. The meaning is unchanged, and the examples and checks above still apply.
+- Decision 7 makes the code part of #2093 conditional. That does not affect this handover: the spec states the behavior the same way whether or not code is deleted.
 
 ## Whole run
 
