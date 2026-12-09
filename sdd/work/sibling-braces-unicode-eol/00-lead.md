@@ -51,4 +51,4 @@ Run: spec author (spec text, rule page) → skeptic (spec against the code) → 
 
 ## Next step
 
-Skeptic done (02, 1eb4c51). Output question 1 answered A. Next: spec author follow-up (decisions 7, 8, the answer, nothing else), then test implementer with cells from 02.
+Spec author amendment done (03, 2e7f6ee). Next: test implementer (04).
