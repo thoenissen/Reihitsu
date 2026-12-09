@@ -55,4 +55,5 @@
 - 02-spec-author: full draft done (2e69764). Open output question for batch 2: case (a) doc comment in gap.
 - 03-skeptic: all three proceed (widened #1961, #1957). Batch 2 asked: Q3 = case (a) doc comment in the gap with attribute neighbour; Q4 = escalation 10 multi-line comment gap shape.
 - 04-spec-author: answers carried, change doc Accepted (a95104e). No open output questions.
-- Next: test implementer (05).
+- 05-test-implementer: tests written (5f8e9fe); 165 new/rewritten tests fail as expected.
+- Next: implementer (06).
