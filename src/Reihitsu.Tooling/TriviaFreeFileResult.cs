@@ -50,7 +50,8 @@ internal sealed class TriviaFreeFileResult
     public IReadOnlyList<TriviaFreeGapDifference> Differences { get; }
 
     /// <summary>
-    /// Whether the file counts in the pass rate: it was formatted from both inputs, whatever the result
+    /// Whether the file counts in the pass rate: it reached the comparison of its two formatted outputs, or failed on the way
+    /// there in the formatter or the minifier, whatever the result
     /// </summary>
     public bool IsMeasured => Status is TriviaFreeFileStatus.Passed
                                      or TriviaFreeFileStatus.Differs

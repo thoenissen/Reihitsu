@@ -51,7 +51,7 @@ internal enum TriviaFreeFileStatus
     Unsupported,
 
     /// <summary>
-    /// The formatter threw on one of the two inputs
+    /// The formatter threw on one of the two inputs, or its skip check skipped one of them
     /// </summary>
     FormatterError,
 
