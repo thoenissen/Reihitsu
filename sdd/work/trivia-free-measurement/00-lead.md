@@ -46,4 +46,5 @@
 - Spec checker done (a536fdb6): consistent, no findings.
 - Audit 1 of 191c62b4 (handover 31757999): findings #1 (medium, missing assertions) and #2 (low, comments/README). Both PR-introduced → repair round 1: #1 test implementer, #2 implementer (fresh, sequential), then cleaner, spec checker, auditor on the repair.
 - Repair 1 test implementer done (31298573): finding #1 a–c covered, 27 tests pass, each shown to fail on a seeded regression.
-- Next: repair round 1 — implementer (finding #2).
+- Repair 1 implementer done (2a12f18f, handover d8dfb5c9): finding #2 fixed, text-only proof PASS.
+- Next: repair round 1 — cleaner, spec checker, auditor (repair only).
