@@ -35,5 +35,6 @@
 - 03 spec author: header + Accepted (d39566d). No output question open before tests.
 - 04 test implementer: tests written (f351702); 26+4 failing as expected.
 - 05 implementer: test disputed (44e9441); IsStatic change in OrderingDeclarationUtilities.
-- Next: fresh test implementer (06) for the two test markups; then implementer check / cleaner.
+- 06 test implementer: two markups fixed (886cb83); RH7103 filter 250/250.
+- Next: cleaner (07).
 - Previously: skeptic (02) running; then accept change doc (status-only follow-up to spec author if needed), test implementer.
