@@ -22,6 +22,7 @@
 | 4 | Skeptic | Core unit test of `IsStatic` for operators | Left to the test implementer's coverage judgment; analyzer tests carry the requirements | Optional | Tests are internal | — |
 | 6 | Implementer | Two operator tests (`StaticExplicitOperatorImplementationAfterAnInstanceOneIsReported`, `StaticExplicitDecrementImplementationAfterAnInstanceExplicitIncrementImplementationIsReported`) miss the expected diagnostic on the interface's static abstract operator | Test is wrong; fresh test implementer adds the missing markup | RH7103-002's interface example marks that operator as reported | Decided by the spec (RH7103-002) and answer 1B | (test fix) |
 | 7 | Auditor | Non-blocking hint: `IsStatic` summary gives only the C# 14 reason | Not acted on; the summary is correct | No finding; a comment-only polish costs a round | Comment text is internal | — |
+| 8 | Validator | `LongExpressionCostTests.ConditionalChainInFalseBranchOnOneLineGrowsLinearly` failed on a timing ratio (17.2 vs bound 16; LF 16.0) and stopped test.sh before Core/Cli/Architecture/Tooling/Playground | Not caused by the PR: no Formatter source references `OrderingDeclarationUtilities`, the only production change; a wall-clock ratio on a shared 4-core sandbox. Re-run a fresh validator for the full default set | The diff cannot reach the formatter | Test timing is internal | — |
 | 5 | Lead | Continue or fresh spec author for the header/status follow-up | Fresh: context growth 69k, cache cold | Table in lead.md section 4 | Internal | — |
 
 ## Follow-up candidates
@@ -41,5 +42,6 @@
 - 08 spec checker: consistent (d8efb00). main merged-up check: up to date; Release build green.
 - 09 auditor: pass, no findings (1deb292). Audited SHA: 1deb292.
 - 11 issue manager: created #2191 (RH7110-004 Why wording; lead file had named -005 wrongly) (35d1950).
-- Next: wait for validator (10); then note + delete sdd/work, trigger commit, PR body.
+- 10 validator: FAIL on formatter timing test only (e945f0f), decision 8.
+- Next: fresh validator (12) full run; then note + delete sdd/work, trigger commit, PR body.
 - Previously: skeptic (02) running; then accept change doc (status-only follow-up to spec author if needed), test implementer.
