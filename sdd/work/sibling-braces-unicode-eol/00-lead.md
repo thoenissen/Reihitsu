@@ -51,4 +51,4 @@ Run: spec author (spec text, rule page) → skeptic (spec against the code) → 
 
 ## Next step
 
-Cleaner done (05, e601435, clean). Next: spec checker (06), then validator (07).
+Spec checker done (06, 380e65a, consistent). Branch up to date with main. Next: validator (07).
