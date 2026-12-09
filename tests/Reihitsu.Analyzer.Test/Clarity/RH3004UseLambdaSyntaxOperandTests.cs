@@ -255,7 +255,9 @@ public class RH3004UseLambdaSyntaxOperandTests : BatchCodeFixTestsBase<RH3004Use
 
     /// <summary>
     /// Verifies the specification example: an anonymous method that is an operand of a binary expression whose bound
-    /// operator is user-defined, here with a candidate that takes an expression tree, is reported and no code fix is offered
+    /// operator is user-defined, here with a candidate that takes an expression tree, is reported and no code fix is offered,
+    /// directly and where it reaches the binary expression through parentheses and the null-forgiving <c>!</c>, on either side
+    /// of the operator
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -271,6 +273,10 @@ public class RH3004UseLambdaSyntaxOperandTests : BatchCodeFixTestsBase<RH3004Use
                                     public static D operator +(D d, Delegate f) => d;
 
                                     public static D operator +(D d, Expression<Func<int>> f) => d;
+
+                                    public static D operator -(Delegate f, D d) => d;
+
+                                    public static D operator -(Expression<Func<int>> f, D d) => d;
                                 }
 
                                 class C
@@ -278,6 +284,10 @@ public class RH3004UseLambdaSyntaxOperandTests : BatchCodeFixTestsBase<RH3004Use
                                     void M(D d)
                                     {
                                         var a = d + {|RH3004:delegate|} () { return 1; };
+                                        var b = d + ({|RH3004:delegate|} () { return 1; });
+                                        var c = d + {|RH3004:delegate|} () { return 1; }!;
+                                        var e = d + ({|RH3004:delegate|} () { return 1; }!);
+                                        var f = {|RH3004:delegate|} () { return 1; }! - d;
                                     }
                                 }
                                 """;
@@ -519,6 +529,169 @@ public class RH3004UseLambdaSyntaxOperandTests : BatchCodeFixTestsBase<RH3004Use
                                     void M(D d)
                                     {
                                         var a = {|RH3004:delegate|} () { return 1; } + d;
+                                    }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(testCode);
+    }
+
+    /// <summary>
+    /// Verifies the specification example of the other side: a cast between the anonymous method and the user-defined
+    /// operator stops the walk, because the operand of the operator is the cast, and the fix is offered
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3004-012")]
+    public async Task SpecExampleCastBetweenTheOperandAndAUserDefinedOperatorKeepsTheFix()
+    {
+        const string testCode = """
+                                using System;
+                                using System.Linq.Expressions;
+
+                                class D
+                                {
+                                    public static D operator +(D d, Delegate f) => d;
+
+                                    public static D operator +(D d, Expression<Func<int>> f) => d;
+                                }
+
+                                class C
+                                {
+                                    void M(D d)
+                                    {
+                                        var a = d + (Func<int>){|RH3004:delegate|} () { return 1; };
+                                    }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 using System;
+                                 using System.Linq.Expressions;
+
+                                 class D
+                                 {
+                                     public static D operator +(D d, Delegate f) => d;
+
+                                     public static D operator +(D d, Expression<Func<int>> f) => d;
+                                 }
+
+                                 class C
+                                 {
+                                     void M(D d)
+                                     {
+                                         var a = d + (Func<int>)(() => 1);
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies the walk from the anonymous method to the binary expression passes parentheses and the null-forgiving
+    /// <c>!</c> in any order and any number: a pair of parentheses followed by <c>!</c>, two pairs, and <c>!</c> between two
+    /// pairs all withhold the fix of an operand of a user-defined operator
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3004-012")]
+    public async Task OperandBehindParenthesesAndNullForgivingInAnyOrderAndNumberOfAUserDefinedOperatorIsReportedWithoutACodeFix()
+    {
+        const string testCode = """
+                                using System;
+                                using System.Linq.Expressions;
+
+                                class D
+                                {
+                                    public static D operator +(D d, Delegate f) => d;
+
+                                    public static D operator +(D d, Expression<Func<int>> f) => d;
+                                }
+
+                                class C
+                                {
+                                    void M(D d)
+                                    {
+                                        var a = d + ({|RH3004:delegate|} () { return 1; })!;
+                                        var b = d + (({|RH3004:delegate|} () { return 1; }));
+                                        var c = d + (({|RH3004:delegate|} () { return 1; })!);
+                                    }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(testCode);
+    }
+
+    /// <summary>
+    /// Verifies an anonymous method that reaches a binary expression binding the built-in delegate <c>+</c> through
+    /// parentheses or the null-forgiving <c>!</c> keeps the fix: the walk ends at a binary expression whose operator is not
+    /// user-defined, so the lambda is written as stated for a parenthesized or a null-forgiving operand
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3004-012")]
+    public async Task OperandBehindParenthesesOrNullForgivingOfTheBuiltInDelegateOperatorKeepsTheFix()
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    void M(Func<int> p)
+                                    {
+                                        var a = p + ({|RH3004:delegate|} () { return 1; });
+                                        var b = p + {|RH3004:delegate|} () { return 2; }!;
+                                        var c = {|RH3004:delegate|} () { return 3; }! + p;
+                                    }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     void M(Func<int> p)
+                                     {
+                                         var a = p + (() => 1);
+                                         var b = p + (() => 2)!;
+                                         var c = (() => 3)! + p;
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies an anonymous method that is an operand of a binary expression whose operator resolution is ambiguous between
+    /// two user-defined operators is reported without a code fix: the compiler bound no operator, and the check reads the
+    /// user-defined candidates it names
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3004-012")]
+    public async Task OperandOfAnAmbiguousUserDefinedOperatorIsReportedWithoutACodeFix()
+    {
+        // The operator resolution is ambiguous (CS9342), so the code does not compile and the binary expression binds no operator
+        const string testCode = """
+                                delegate int F1();
+
+                                delegate int F2();
+
+                                class D
+                                {
+                                    public static D operator +(D d, F1 f) => d;
+
+                                    public static D operator +(D d, F2 f) => d;
+                                }
+
+                                class C
+                                {
+                                    void M(D d)
+                                    {
+                                        var a = d {|CS9342:+|} {|RH3004:delegate|} () { return 1; };
                                     }
                                 }
                                 """;
