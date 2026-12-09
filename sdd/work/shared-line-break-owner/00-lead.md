@@ -29,10 +29,13 @@
 |---|---|---|---|---|---|---|
 | 1 | Start | Split the batch (names many rules)? | Keep one run | All rules are callers of one helper; the issues share its mechanism and were placed together | Internal (scope) | — |
 
+| 2 | Spec author | #1961, #1957 need spec text? | No: SHARED-FIX-002 decides #1961; SHARED-FIX-006/008 decide #1957 (both column and line ending — the agent comment's narrowing is not taken) | Unchanged requirements decide them | Bug fixes back to unchanged requirements | — |
+
 ## Follow-up candidates
 
 (none yet)
 
 ## Worklist / next step
 
-- Next: spec author (01).
+- 01-spec-author: shape questions Q1 (attribute fixes: where a separated member starts) and Q2 (comment in the gap) for #1775 — asked as the first batch. A change doc follows for any answer except Q1=C alone → lane widens to behavior-change once it is written.
+- Next: wait for answers; then continue the spec author for the full draft, then skeptic.
