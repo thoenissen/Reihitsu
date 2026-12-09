@@ -34,4 +34,5 @@ None on the issue. The issue cites an earlier maintainer decision (round 7b of #
 
 ## Worklist / next step
 
-- Next: spec author (01).
+- 01 spec author done (12333f9): change doc `sdd/changes/2026-12/rh2004-operator-public.md` (Draft), new RH2004-007, 3 visible output changes. Lane check after it: confirmed behavior-change.
+- Next: skeptic (02) running; then output-question batch (the change doc's 3 visible changes) before the test implementer.
