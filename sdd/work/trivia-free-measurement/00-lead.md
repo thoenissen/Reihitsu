@@ -27,13 +27,18 @@
 | 1 | test implementer | Exit code when files differ | `Success` whenever the measurement ran; it is a measurement, not a check | The issue asks for a report of the pass rate, not a gate | Repository tooling only, no end-user surface | c6a09907 |
 | 2 | test implementer | Where cloning happens | In the C# command, not the Bash shim | Keeps the shim thin like the other script shims; testable offline via `file://` | Tooling only | c6a09907 |
 | 3 | test implementer | Report labels and `TRIVIA-FREE:` summary line | Taken as the handover states | Internal tooling output | Tooling only | c6a09907 |
+| 4 | implementer | Architecture finding: the CLI's file-selection rule (skip `bin`/`obj`, `.Designer.cs`/`.g.cs`/`.g.i.cs`) is restated in `TriviaFreeCommand.SelectFiles` | Fix narrowly (keep the restatement, naming the CLI as owner) and file one shared owner as a follow-up | `Reihitsu.Cli` is not a component this run changes; sharing it needs production paths, which would take the run out of the tooling lane; the rule is already stated in two architecture-test helpers too | Tooling only; the CLI's behavior is unchanged | a0ad8fad |
+| 5 | implementer | Scope: ~1,850 lines of new tooling C# (8 types, one public) | Accept | It is the port of the harness the issue names; no production assembly grows | Tooling only | a0ad8fad |
+| 6 | implementer | Gap classes: gap kind plus the syntax kind of the smallest enclosing node, instead of the harness's hand-written classes | Accept | Mechanical classes stay valid as the formatter changes; the totals reproduce the 2026-12-08 numbers exactly | Tooling only | a0ad8fad |
+| 7 | implementer | Default `src/` resolution (nearest parent with `Reihitsu.sln`) | Accept | Lets the script run from any directory in the repository | Tooling only | a0ad8fad |
 
 ## Follow-up candidates
 
-(none yet)
+- Give the CLI's file-selection rule (skip `bin`/`obj` below the root, skip `.Designer.cs`/`.g.cs`/`.g.i.cs`) one shared owner: today `Reihitsu.Cli` (`FormatCommandHandler`), `Reihitsu.Tooling` (`TriviaFreeCommand.SelectFiles`), and two architecture-test helpers state it — `02-implementer.md`.
 
 ## Worklist / next step
 
 - Claimed (empty commit `Claim issue #2175`), draft PR #2185, `scripts/prepare.sh` green.
 - Test implementer done (c6a09907): 17 tests / 24 cases for `TriviaFreeCommand`, failing on the missing type.
-- Next: implementer.
+- Implementer done (a0ad8fad, handover f8bc4e4e): tests pass; reproduces `10 / 1851 (0.5 %)` on `69c6a114`. Release build fails on S4036 (`ProcessStartInfo("git")`) → cleaner.
+- Next: cleaner.
