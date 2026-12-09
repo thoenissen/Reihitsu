@@ -35,6 +35,7 @@ Behavior change — the issue requests changed formatter output that no spec dec
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | after 01-spec-author | Drop the agent-filed goal silently (FMT-BLANK-011 demands today's output) or ask? | Ask the maintainer: the shape question from 01 together with escalation 4 (goal contradicts the *What* of accepted `first-comment-behind-opening-token.md`), recommending A = close without a run | The issue itself frames the case as an open question for the maintainer, and option A ends the run with nothing to implement, so closing is the maintainer's call | — (question asked) | 086430e |
 
 ## Follow-up candidates
 
@@ -46,4 +47,5 @@ Behavior change — the issue requests changed formatter output that no spec dec
 
 ## Open worklist / next step
 
-- Next: spawn spec author (01).
+- Done: 01-spec-author (shape question).
+- Waiting: maintainer answer to question 1 (A close / B doc comments only / C every comment). On B or C: continue spec author for full draft, then skeptic.
