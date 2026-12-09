@@ -23,11 +23,12 @@
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 1 | Intake | Issue goal "keep `static`/`async`" already holds on main and tests pin it | Drop it from the run's work; PR states it already holds | `agent-filed` goal; the intake check shows it holds and is pinned | Output unchanged from main | — |
+| 2 | Spec author | Retire RH3004-005 and add RH3004-012, or rewrite RH3004-005 in place | Retire and add (as drafted) | The requirement's meaning reverses; a new ID keeps old test tags from silently claiming the opposite behavior | Requirement IDs are internal | aae74b2 |
 
 ## Follow-up candidates
 
-(none yet)
+None from spec author (01).
 
 ## Worklist / next step
 
-- Claimed; prepare.sh ok. Next: spawn spec author.
+- Spec author done (01, aae74b2, change doc written, Draft). Lane check confirmed. Next: skeptic (02).
