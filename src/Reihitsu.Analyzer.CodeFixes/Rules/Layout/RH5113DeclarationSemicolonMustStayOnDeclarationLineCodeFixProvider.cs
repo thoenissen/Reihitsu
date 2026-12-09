@@ -121,7 +121,7 @@ public class RH5113DeclarationSemicolonMustStayOnDeclarationLineCodeFixProvider 
     /// <inheritdoc/>
     public sealed override FixAllProvider GetFixAllProvider()
     {
-        return WellKnownFixAllProviders.BatchFixer;
+        return DocumentOrderFixAllProvider.Create(new RH5113DeclarationSemicolonMustStayOnDeclarationLineAnalyzer());
     }
 
     #endregion // CodeFixProvider
