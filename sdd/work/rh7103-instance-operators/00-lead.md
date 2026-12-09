@@ -20,6 +20,7 @@
 | 2 | Skeptic | Change doc header omits RH7103-008 | Spec author adds it, and sets `Status: Accepted` in the same follow-up | Header must list every changed requirement | Change-doc text is internal | (spec author) |
 | 3 | Skeptic | RH7110-005 `Why:` cites CS0558 where C# 14 instance operators get CS9308 | Follow-up candidate, not taken in: another rule's spec, text-only | Outside the components the run changes | Spec text is internal | — |
 | 4 | Skeptic | Core unit test of `IsStatic` for operators | Left to the test implementer's coverage judgment; analyzer tests carry the requirements | Optional | Tests are internal | — |
+| 6 | Implementer | Two operator tests (`StaticExplicitOperatorImplementationAfterAnInstanceOneIsReported`, `StaticExplicitDecrementImplementationAfterAnInstanceExplicitIncrementImplementationIsReported`) miss the expected diagnostic on the interface's static abstract operator | Test is wrong; fresh test implementer adds the missing markup | RH7103-002's interface example marks that operator as reported | Decided by the spec (RH7103-002) and answer 1B | (test fix) |
 | 5 | Lead | Continue or fresh spec author for the header/status follow-up | Fresh: context growth 69k, cache cold | Table in lead.md section 4 | Internal | — |
 
 ## Follow-up candidates
@@ -33,5 +34,6 @@
 - 02 skeptic: proceed (f2a0c46).
 - 03 spec author: header + Accepted (d39566d). No output question open before tests.
 - 04 test implementer: tests written (f351702); 26+4 failing as expected.
-- Next: implementer (05).
+- 05 implementer: test disputed (44e9441); IsStatic change in OrderingDeclarationUtilities.
+- Next: fresh test implementer (06) for the two test markups; then implementer check / cleaner.
 - Previously: skeptic (02) running; then accept change doc (status-only follow-up to spec author if needed), test implementer.
