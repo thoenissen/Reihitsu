@@ -1,5 +1,5 @@
 Role: test implementer
-Commit: 83f6e40 (tests written on this head; production code untouched)
+Commit: 5693332 (tests written on 83f6e40 plus the spec author's 3309931; production code untouched)
 Verdict: tests written
 
 Repair round 1, worklist item A1 (`10-auditor.md` finding #1, `00-lead.md` decision 9). The prompt carried a description of the change asked for (tests for finding #1, expected values = single fixes in sequence); it named no fix or cause beyond the auditor's finding, and the expected values come from SHARED-FIX-002 (Fix All = the single fixes in sequence) and SHARED-FIX-007 (*The line begins with a member*: each member ends on a line of its own), not from any code.
