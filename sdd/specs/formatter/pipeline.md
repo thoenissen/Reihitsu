@@ -259,9 +259,9 @@ class C
 
 ### FMT-PIPE-007 — The file's predominant line ending is used
 
-The formatter MUST detect the file's predominant line ending by counting end-of-line trivia and documentation-comment newlines, use `\r\n` when it occurs at least as often as `\n`, and fall back to `Environment.NewLine` when the input contains no line break at all. A line break of a single character, such as a lone `\r`, MUST count as `\n`, so a file whose line breaks are all a lone `\r` gets `\n`. Every line break the formatter writes MUST use the detected line ending, and FMT-EOL rewrites the existing line breaks between tokens and inside documentation comments to it. Line breaks inside literals, inside other comments, and inside disabled text keep their original line ending (FMT-PIPE-002).
+The formatter MUST detect the file's predominant line ending by counting end-of-line trivia and documentation-comment newlines, use `\r\n` when it occurs at least as often as `\n`, and fall back to `Environment.NewLine` when the input contains no line break at all. A line break of a single character MUST count as `\n`: a lone `\r`, and each of the Unicode terminators U+0085, U+2028, and U+2029, so a file whose line breaks are all one of these gets `\n`. Every line break the formatter writes MUST use the detected line ending, and FMT-EOL rewrites the existing line breaks between tokens and inside documentation comments to it. Line breaks inside literals, inside other comments, and inside disabled text keep their original line ending (FMT-PIPE-002).
 
-Why: Mixed line endings produce whole-file diffs in version control. The majority wins because it is what the file's author most likely uses; a tie goes to `\r\n` so the decision is deterministic. A lone `\r` is not a line ending the formatter writes, so a file that uses it gets the one-character line ending it does write.
+Why: Mixed line endings produce whole-file diffs in version control. The majority wins because it is what the file's author most likely uses; a tie goes to `\r\n` so the decision is deterministic. A lone `\r` and the Unicode terminators are not line endings the formatter writes, so a file that uses them gets the one-character line ending it does write.
 
 Example — the input has four `\r\n` line breaks and one `\n` (`␍` marks a `\r`); the missing final line break is FMT-CLEAN's doing:
 
@@ -300,6 +300,8 @@ class C
 ```
 
 Every line break of the result is `\n`. With a second `\r\n` behind the closing brace, the count is a tie and every line break of the result is `\r\n`. In a file whose line breaks are all a lone `\r`, every line break of the result is `\n`.
+
+Example — the Unicode terminators count like a lone `\r` (not shown as blocks because the characters are invisible; the input is written as a C# string): the input `"class C\u2028{\u2028void M(){}\u2028int x;\r\n}"` has three U+2028 line breaks and one `\r\n`, so `\n` outnumbers `\r\n`, and the result is the second block of the first example above, with every line break `\n`. The same holds with U+0085 or U+2029 in place of U+2028. With `\r\n` in place of the third U+2028, the count is a tie and every line break of the result is `\r\n`.
 
 ### FMT-PIPE-008 — Version-dependent rules follow the language version
 
