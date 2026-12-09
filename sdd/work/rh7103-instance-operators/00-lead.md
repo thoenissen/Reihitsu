@@ -21,6 +21,7 @@
 | 3 | Skeptic | RH7110-005 `Why:` cites CS0558 where C# 14 instance operators get CS9308 | Follow-up candidate, not taken in: another rule's spec, text-only | Outside the components the run changes | Spec text is internal | — |
 | 4 | Skeptic | Core unit test of `IsStatic` for operators | Left to the test implementer's coverage judgment; analyzer tests carry the requirements | Optional | Tests are internal | — |
 | 6 | Implementer | Two operator tests (`StaticExplicitOperatorImplementationAfterAnInstanceOneIsReported`, `StaticExplicitDecrementImplementationAfterAnInstanceExplicitIncrementImplementationIsReported`) miss the expected diagnostic on the interface's static abstract operator | Test is wrong; fresh test implementer adds the missing markup | RH7103-002's interface example marks that operator as reported | Decided by the spec (RH7103-002) and answer 1B | (test fix) |
+| 7 | Auditor | Non-blocking hint: `IsStatic` summary gives only the C# 14 reason | Not acted on; the summary is correct | No finding; a comment-only polish costs a round | Comment text is internal | — |
 | 5 | Lead | Continue or fresh spec author for the header/status follow-up | Fresh: context growth 69k, cache cold | Table in lead.md section 4 | Internal | — |
 
 ## Follow-up candidates
@@ -38,5 +39,6 @@
 - 06 test implementer: two markups fixed (886cb83); RH7103 filter 250/250.
 - 07 cleaner: clean (d7c757d).
 - 08 spec checker: consistent (d8efb00). main merged-up check: up to date; Release build green.
-- Next: auditor (09).
+- 09 auditor: pass, no findings (1deb292). Audited SHA: 1deb292.
+- Next: validator (10), then issue manager for the RH7110-005 follow-up candidate, then note + delete sdd/work, trigger commit, PR body.
 - Previously: skeptic (02) running; then accept change doc (status-only follow-up to spec author if needed), test implementer.
