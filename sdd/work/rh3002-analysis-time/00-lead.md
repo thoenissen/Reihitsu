@@ -50,11 +50,15 @@ _None yet._
 | 8 | skeptic | Spec wording "whatever follows the `>`" readable as including `-` | Spec author rewords (continued once) | Leaves no second reading | Spec wording only | 61d2990 |
 | 9 | skeptic | Stale cost claim in `RewriteParseUtilities.ParsesAsWritten` doc comment | Taken in: the parse-check change of #2077 corrects it | Component the run changes | Comment only | |
 | 10 | test implementer | Skeptic's `ltparsepair` cell (identifier `<` chain) as a cost test | Not a test: its growth is Roslyn's parse; the literal-operand variant covers the rule's cost and is a linear control | FC-046 excludes cells that fail in the parser | Test selection only | b2a08cd |
+| 11 | implementer | Causes C (neighbour-token lookups) and D (`WouldLeaveCast` walk) taken in against row 5 | Accept both as adjacent fixes; row 5 is superseded. C gets its own cost cell (`table` field-initializer shape) from the test implementer | The run's own B and #2092 cells (`KeptLessThanOperandPairsInManyInitializerElements…`, `KeptPairsInNestedInitializers…`) need them; C reuses the existing Core owner, D is a same-size pre-pass | Analysis time only; all RH3002 tests incl. code-fix tests green | 1f08f27 |
+| 12 | implementer | Mechanism A (parse check per reported pair) cannot be linear without changing diagnostics: Roslyn's incremental re-parse costs O(list width) per pair | Option 4: keep the parse check exact and its diagnostics unchanged; narrow #2077 to B, C, D; A becomes a follow-up that carries the open choice (size bound or whole-rewrite check, both of which change diagnostics, or accept). The five A cost tests are removed; #2077 is linked `Refs` | Options 1 and 3 change reported diagnostics, and option 1 can report a pair whose own removal misparses (an unsafe single-pair fix); option 2 predicts the parser's context, which policy refuses. Inputs are thousands of reported pairs in one member, list, or file — generated-code sizes | Nothing visible changes: diagnostics stay exact; analysis time only | |
+| 13 | implementer | Stale cost claim in `RewriteParseUtilities.ParsesAsWritten` (row 9) | Moves to the A follow-up; row 9 is superseded | The parse check is not changed in the run | Comment only | |
+| 14 | implementer | #2093: `WouldJoinTypeArgumentListAcrossArguments` narrowing deletes nothing; `ClosesPrecedingTypeArgumentList` repeats the backward scan of `IsPrecededByOpeningArgument` | Drop the "duplicated cases gone" item per row 7; take in the merge of the two backward scans (≈20 lines deleted, no output change) as #2093's code part | It removes a duplicated decision in the same file, which is #2093's purpose | Existing RH3002 tests pin the output | |
 
 ## Follow-up candidates
 
-- #2077 cause C: RH3002 time super-linear when a pair begins or ends an element of a long list (field initializer `{ (i << 3) | 4, ... }`), own cause, untraced — 02-skeptic.md
-- #2077 cause D: many kept pairs along one very deep expression, `WouldLeaveCast` walks every ancestor per pair — 02-skeptic.md (drop if taken in as adjacent fix)
+- RH3002 parse check (mechanism A of #2077): each reported pair costs an incremental re-parse proportional to the width of the lists on its path, so many reported pairs in one block, type, file, argument list, or operator chain are quadratic. Carries the choice: bound the parse check by size, check the whole Fix All rewrite once, or accept — the first two change reported diagnostics. Also the stale cost claim in the doc comment of `RewriteParseUtilities.ParsesAsWritten`. Shapes and ratios: 04-implementer.md, *Blocked: mechanism A*; 03-test-implementer.md for the removed cells — 04-implementer.md
+- (C and D were follow-up candidates; taken in by row 11 — dropped)
 
 ## Progress
 
@@ -63,4 +67,5 @@ _None yet._
 - Skeptic done (02-skeptic.md, 2f12abf): all three proceed; no output questions; decisions 3–9.
 - Spec author amendment done (61d2990). No output questions open, so no batch before the test implementer.
 - Test implementer done (03-test-implementer.md, b2a08cd): 17 cost tests fail on main (9 for #2077, 8 for #2092); #2093 tests green.
-- Next: implementer.
+- Implementer done (04-implementer.md, 1f08f27/e9ec522): B, #2092, C, D fixed; A blocked → row 12.
+- Next: test implementer (fresh): remove the five A cost tests, add a C cell; then implementer (fresh): row 14 merge.
