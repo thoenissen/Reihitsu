@@ -63,4 +63,5 @@
 - 06-implementer: production done (207bf21); 6 disputed tests.
 - 07-test-implementer: decisions 14/15 done (1461c3d, 00205c4); analyzer project 14499 passed, 0 failed.
 - 08-cleaner: clean, Release build 0 warnings (d5ae336).
-- Next: spec checker (09), then auditor (10).
+- 09-spec-checker: consistent (9ad415a). Merged origin/main 2e9d7af (01aeb6d, clean merge in requirement-ids.txt); Release build green.
+- Next: auditor (10).
