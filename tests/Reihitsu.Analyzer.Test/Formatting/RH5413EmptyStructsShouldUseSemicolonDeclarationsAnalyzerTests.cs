@@ -285,8 +285,9 @@ public class RH5413EmptyStructsShouldUseSemicolonDeclarationsAnalyzerTests : Bat
     [Requirement("SHARED-FIX-007")]
     public async Task FixAllOfTwoTopLevelStructsOnOneLineEqualsTheSingleFixesInOneIteration(string endOfLine)
     {
-        const string testData = "struct {|RH5413:A|} { } struct {|RH5413:B|} { }";
-        const string fixedData = "struct A;\nstruct B;";
+        // The final line break gives the document its line ending, so the arm decides the line ending the fix writes
+        const string testData = "struct {|RH5413:A|} { } struct {|RH5413:B|} { }\n";
+        const string fixedData = "struct A;\nstruct B;\n";
 
         await VerifyFixAllInOneIterationWithEndOfLine(testData, fixedData, endOfLine);
     }

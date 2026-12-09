@@ -793,8 +793,9 @@ public class RH5412EmptyClassesShouldUseSemicolonDeclarationsAnalyzerTests : Bat
     [Requirement("SHARED-FIX-007")]
     public async Task VerifyFixSeparatesATopLevelClassFromAClassBehindItAcrossAComment(string endOfLine)
     {
-        const string testData = "class {|RH5412:A|} { } /* c */ class B { int X; }";
-        const string fixedData = "class A; /* c */\nclass B { int X; }";
+        // The final line break gives the document its line ending, so the arm decides the line ending the fix writes
+        const string testData = "class {|RH5412:A|} { } /* c */ class B { int X; }\n";
+        const string fixedData = "class A; /* c */\nclass B { int X; }\n";
 
         await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
@@ -812,8 +813,9 @@ public class RH5412EmptyClassesShouldUseSemicolonDeclarationsAnalyzerTests : Bat
     [Requirement("SHARED-FIX-007")]
     public async Task FixAllOfTwoTopLevelClassesOnOneLineEqualsTheSingleFixesInOneIteration(string endOfLine)
     {
-        const string testData = "class {|RH5412:A|} { } class {|RH5412:B|} { }";
-        const string fixedData = "class A;\nclass B;";
+        // The final line break gives the document its line ending, so the arm decides the line ending the fix writes
+        const string testData = "class {|RH5412:A|} { } class {|RH5412:B|} { }\n";
+        const string fixedData = "class A;\nclass B;\n";
 
         await VerifyFixAllInOneIterationWithEndOfLine(testData, fixedData, endOfLine);
     }
@@ -831,8 +833,9 @@ public class RH5412EmptyClassesShouldUseSemicolonDeclarationsAnalyzerTests : Bat
     [Requirement("SHARED-FIX-007")]
     public async Task FixAllOfTwoTopLevelClassesWithSemicolonsOnOneLineEqualsTheSingleFixesInOneIteration(string endOfLine)
     {
-        const string testData = "class {|RH5412:A|} { }; class {|RH5412:B|} { };";
-        const string fixedData = "class A;\nclass B;";
+        // The final line break gives the document its line ending, so the arm decides the line ending the fix writes
+        const string testData = "class {|RH5412:A|} { }; class {|RH5412:B|} { };\n";
+        const string fixedData = "class A;\nclass B;\n";
 
         await VerifyFixAllInOneIterationWithEndOfLine(testData, fixedData, endOfLine);
     }

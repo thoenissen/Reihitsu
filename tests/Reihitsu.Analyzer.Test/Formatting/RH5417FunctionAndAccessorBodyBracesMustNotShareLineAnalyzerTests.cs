@@ -1407,12 +1407,14 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzerTests : 
     }
 
     /// <summary>
-    /// Verifies that a member behind the fixed member, separated from it by a comment on their line, stays behind the
-    /// comment on the line of the closing brace, under LF and CRLF
+    /// Verifies that a member behind the fixed member, separated from it by an ordinary comment on their line, starts
+    /// the next line, and the comment stays behind the closing brace, under LF and CRLF
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task FixKeepsACommentBetweenTheFixedMemberAndTheMemberBehindItAndDoesNotSeparateThem()
+    [Requirement("RH5417-003")]
+    [Requirement("SHARED-FIX-007")]
+    public async Task FixSeparatesTheMemberBehindTheFixedMemberAcrossACommentAndKeepsTheCommentBehindTheBrace()
     {
         const string testCode = """
                                 class C
@@ -1425,7 +1427,8 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzerTests : 
                                  {
                                      void M()
                                      {
-                                     } /* c */ int _x;
+                                     } /* c */
+                                     int _x;
                                  }
                                  """;
 
@@ -1433,12 +1436,15 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzerTests : 
     }
 
     /// <summary>
-    /// Verifies that the fixed member, separated from the member in front of it by a comment on their line, stays
-    /// behind the comment, and its body is laid out from its column, under LF and CRLF
+    /// Verifies that the fixed member, separated from the member in front of it by an ordinary comment on their line,
+    /// starts the next line with its body laid out from the member column, and the comment stays behind the member in
+    /// front, under LF and CRLF
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task FixKeepsACommentBetweenTheMemberInFrontAndTheFixedMemberAndDoesNotSeparateThem()
+    [Requirement("RH5417-003")]
+    [Requirement("SHARED-FIX-007")]
+    public async Task FixSeparatesTheFixedMemberFromTheMemberInFrontAcrossACommentAndKeepsTheCommentBehindIt()
     {
         const string testCode = """
                                 class C
@@ -1449,9 +1455,10 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzerTests : 
         const string fixedCode = """
                                  class C
                                  {
-                                     int _y; /* c */ void P()
-                                                     {
-                                                     }
+                                     int _y; /* c */
+                                     void P()
+                                     {
+                                     }
                                  }
                                  """;
 
