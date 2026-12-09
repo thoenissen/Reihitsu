@@ -27,7 +27,7 @@ Run: spec author (spec text, rule page) → skeptic (spec against the code) → 
 
 ## Maintainer answers
 
-(none yet)
+- Output question 1 (RH5025 rule page text: A new text covering list elements that begin with a brace / B page unchanged): **A** — the spec author's page text of 80cd77e stays.
 
 ## Decisions taken
 
@@ -51,4 +51,4 @@ Run: spec author (spec text, rule page) → skeptic (spec against the code) → 
 
 ## Next step
 
-Skeptic done (02, 1eb4c51). Output question 1 (rule page text, A new text / B unchanged) asked to the maintainer; waiting. After the answer: spec author follow-up (decisions 7, 8, the answer, nothing else), then test implementer with cells from 02.
+Skeptic done (02, 1eb4c51). Output question 1 answered A. Next: spec author follow-up (decisions 7, 8, the answer, nothing else), then test implementer with cells from 02.
