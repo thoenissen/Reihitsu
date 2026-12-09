@@ -50,6 +50,7 @@
 ## Follow-up candidates
 
 - Multi-line comment in the gap on the fix side: extend thoenissen/Reihitsu#2074 (formatter side, same question) rather than file new — 02-spec-author.md (question form there).
+- RH5110-006 could now report a declaration behind a comment owned by a sibling's last token on a line that begins with a member, since the fix would separate it (visible output; carry the question) — 10-auditor.md.
 - Other code fixes may build nodes with `SyntaxFactory` carrying elastic trivia, so Roslyn's cleanup formatter re-lays the surrounding trivia (FC-030): candidates `ExpressionBodyCodeFixUtilities`, RH7104, `CasingAnonymousMemberUtilities`, RH3005; unverified — 06-implementer.md.
 - Structural: the fix-side helper predicts the formatter's member-line-start decision (FMT-BREAK-007) and RH7101's `FormatSplitFieldInContext` states the same comment rule — one rule in three places; consider one owner reading the phases' result (would change specified column for off-depth/tab lines) — 03-skeptic.md, Architecture findings.
 
@@ -64,4 +65,7 @@
 - 07-test-implementer: decisions 14/15 done (1461c3d, 00205c4); analyzer project 14499 passed, 0 failed.
 - 08-cleaner: clean, Release build 0 warnings (d5ae336).
 - 09-spec-checker: consistent (9ad415a). Merged origin/main 2e9d7af (01aeb6d, clean merge in requirement-ids.txt); Release build green.
-- Next: auditor (10).
+- 10-auditor (1af60ee, audited 9f6adf6 vs main 2e9d7af): findings. Repair round 1 worklist:
+  - A1 (high, same requirement SHARED-FIX-002): RH5111, RH5113, RH5401, RH5408, RH5419 Fix All with three members chained across lines → test implementer (three-member Fix All tests), then implementer.
+  - A2 (low, PR-introduced, text): RH5110.md RH5110-006 rationale "in every case" → spec author.
+- Next: repair round 1 — spec author (11) and test implementer (12) in parallel, then implementer (13), cleaner, spec checker, auditor (repair only), validator.
