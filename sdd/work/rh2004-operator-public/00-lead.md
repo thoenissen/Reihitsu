@@ -48,5 +48,7 @@ Batch 1 (before test implementer), maintainer answered "as recommended" = 1A, 2A
 - 04 test implementer done (1e57cc1): 22 new RH2004-007 cases fail on one keyword, 60 existing pass; architecture 282/282.
 - 05 implementer done (218cc7f prod, a2b1ed2 handover): RH2004 82/82, analyzer 14365/14365, architecture 282/282. One file changed. Note for the run's note: implementer used `git stash` for its before-run (forbidden in shared tree; no concurrent role, no harm).
 - 06 cleaner done (75efe14): clean, Release 0 warnings.
-- Next: spec checker (07).
+- 07 spec checker done (d81a3ab): consistent, no findings.
+- Before auditor: origin/main merged in (already up to date), no open output questions, Release build green.
+- Next: auditor (08).
 - After the answers: route to spec author (change doc Decisions, RH2004-007 wording incl. SHARED-FIX-003 exception if Q2=A, scope for Q3), set change doc Accepted, then test implementer. Test to update: `VerifyFixAddsPrivateToOperator`.
