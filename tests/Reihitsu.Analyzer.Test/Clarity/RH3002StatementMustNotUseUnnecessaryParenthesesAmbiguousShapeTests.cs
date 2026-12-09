@@ -2209,6 +2209,7 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAmbiguousShapeTests 
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [Requirement("RH3002-004")]
     public async Task ParenthesesAroundClosingTupleElementAfterBareOpeningElementAreNotReported()
     {
         const string testCode = """
@@ -2239,6 +2240,7 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAmbiguousShapeTests 
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [Requirement("RH3002-004")]
     public async Task ParenthesesAroundOpeningTupleElementBeforeClosingElementEndingInIdentifierKeepTheClosingPair()
     {
         const string testCode = """
@@ -2351,6 +2353,7 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAmbiguousShapeTests 
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [Requirement("RH3002-004")]
     public async Task ParenthesesAroundClosingArgumentEndingInIdentifierAreReportedAndFixed()
     {
         const string testCode = """
