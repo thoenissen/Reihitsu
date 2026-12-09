@@ -743,7 +743,7 @@ public class UnsupportedRegionInsideMemberTests : FormatterTestsBase
     /// <summary>
     /// Verifies that a method below a region directive between members gets the same answer through every entry point: the
     /// document, the method passed to <see cref="ReihitsuFormatter.FormatNode"/>, and the method as the target of
-    /// <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync"/> are not refused
+    /// <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken)"/> are not refused
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
     [TestMethod]
@@ -780,7 +780,7 @@ public class UnsupportedRegionInsideMemberTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync"/> with a method that holds a region in its body as
+    /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken)"/> with a method that holds a region in its body as
     /// target returns the document unchanged and reports the directive in the document's syntax tree
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
@@ -824,7 +824,7 @@ public class UnsupportedRegionInsideMemberTests : FormatterTestsBase
     /// <summary>
     /// Verifies that a type declared in a file with top-level statements is decided by its own members: the file is refused, while
     /// the class as a node-level input is not, through <see cref="ReihitsuFormatter.FindUnsupportedSyntax"/>,
-    /// <see cref="ReihitsuFormatter.FormatNode"/>, and <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync"/>
+    /// <see cref="ReihitsuFormatter.FormatNode"/>, and <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken)"/>
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
     [TestMethod]

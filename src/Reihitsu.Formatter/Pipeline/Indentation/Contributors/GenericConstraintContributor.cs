@@ -32,16 +32,19 @@ internal sealed class GenericConstraintContributor : ILayoutContributor
 
         var colonToken = constraint.ColonToken;
 
-        LayoutComputer.SetIfFirstOnLine(colonToken, LayoutComputer.GetAdjustedColumn(constraint.WhereKeyword, model) + FormattingContext.IndentSize, "GenericConstraintColon", model);
+        LayoutComputer.SetIfFirstOnLine(colonToken, LayoutComputer.GetAdjustedColumn(constraint.WhereKeyword, model) + FormattingContext.IndentSize, "GenericConstraintColon", model, constraint.WhereKeyword);
 
         var firstConstraintToken = constraint.Constraints[0].GetFirstToken();
+        var constraintAnchor = LayoutComputer.IsFirstOnLine(firstConstraintToken)
+                                   ? colonToken
+                                   : firstConstraintToken;
         var constraintColumn = LayoutComputer.IsFirstOnLine(firstConstraintToken)
                                    ? LayoutComputer.GetAdjustedColumn(colonToken, model) + colonToken.Span.Length + 1
                                    : LayoutComputer.GetAdjustedColumn(firstConstraintToken, model);
 
         foreach (var typeParameterConstraint in constraint.Constraints)
         {
-            LayoutComputer.SetIfFirstOnLine(typeParameterConstraint.GetFirstToken(), constraintColumn, "GenericConstraintAlignment", model);
+            LayoutComputer.SetIfFirstOnLine(typeParameterConstraint.GetFirstToken(), constraintColumn, "GenericConstraintAlignment", model, constraintAnchor);
         }
     }
 
@@ -62,7 +65,7 @@ internal sealed class GenericConstraintContributor : ILayoutContributor
         if (parent != null
             && model.TryGetPlacedColumn(LayoutComputer.GetLine(parent.GetFirstToken()), out var parentColumn))
         {
-            LayoutComputer.SetIfFirstOnLine(constraint.WhereKeyword, parentColumn + FormattingContext.IndentSize, "GenericConstraint", model);
+            LayoutComputer.SetIfFirstOnLine(constraint.WhereKeyword, parentColumn + FormattingContext.IndentSize, "GenericConstraint", model, parent.GetFirstToken());
         }
 
         AlignConstraints(constraint, model);

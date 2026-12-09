@@ -33,7 +33,7 @@ internal sealed class ConditionalExpressionContributor : ILayoutContributor
         var operatorColumn = LayoutComputer.GetAdjustedColumn(conditional.Condition.GetFirstToken(), model)
                              + FormattingContext.IndentSize;
 
-        AlignConditionalChain(conditional, operatorColumn, model);
+        AlignConditionalChain(conditional, operatorColumn, model, conditional.Condition.GetFirstToken());
     }
 
     /// <summary>
@@ -43,21 +43,22 @@ internal sealed class ConditionalExpressionContributor : ILayoutContributor
     /// <param name="conditional">The conditional expression</param>
     /// <param name="operatorColumn">The column to align this conditional's operators to</param>
     /// <param name="model">The layout model</param>
-    private static void AlignConditionalChain(ConditionalExpressionSyntax conditional, int operatorColumn, LayoutModel model)
+    /// <param name="anchor">The first token of the outermost condition, which the operator columns are measured from</param>
+    private static void AlignConditionalChain(ConditionalExpressionSyntax conditional, int operatorColumn, LayoutModel model, SyntaxToken anchor)
     {
-        LayoutComputer.SetIfFirstOnLine(conditional.QuestionToken, operatorColumn, "ConditionalExpression", model);
-        LayoutComputer.SetIfFirstOnLine(conditional.ColonToken, operatorColumn, "ConditionalExpression", model);
+        LayoutComputer.SetIfFirstOnLine(conditional.QuestionToken, operatorColumn, "ConditionalExpression", model, anchor);
+        LayoutComputer.SetIfFirstOnLine(conditional.ColonToken, operatorColumn, "ConditionalExpression", model, anchor);
 
         var nestedColumn = operatorColumn + FormattingContext.IndentSize;
 
         if (conditional.WhenTrue is ConditionalExpressionSyntax nestedTrue)
         {
-            AlignConditionalChain(nestedTrue, nestedColumn, model);
+            AlignConditionalChain(nestedTrue, nestedColumn, model, anchor);
         }
 
         if (conditional.WhenFalse is ConditionalExpressionSyntax nestedFalse)
         {
-            AlignConditionalChain(nestedFalse, nestedColumn, model);
+            AlignConditionalChain(nestedFalse, nestedColumn, model, anchor);
         }
     }
 

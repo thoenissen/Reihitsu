@@ -39,7 +39,7 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
     }
 
     /// <summary>
-    /// Verifies that the issue is detected and fixed
+    /// Verifies that the issue is detected and fixed, and that the member keeps its code, its one-line body included
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -54,9 +54,7 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
         const string fixedData = """
                                  internal class TestClass
                                  {
-                                     public void Foo()
-                                     {
-                                     }
+                                     public void Foo() { }
                                  }
                                  """;
 
@@ -64,7 +62,8 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
     }
 
     /// <summary>
-    /// Verifies that fixing a single-line type with several members places every member on its own line
+    /// Verifies that fixing a single-line type with several members places every member on its own line, where each member
+    /// keeps its code, its one-line body included
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -79,12 +78,8 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
         const string fixedData = """
                                  internal class TestClass
                                  {
-                                     public void Foo()
-                                     {
-                                     }
-                                     public void Bar()
-                                     {
-                                     }
+                                     public void Foo() { }
+                                     public void Bar() { }
                                  }
                                  """;
 
@@ -114,18 +109,19 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
     }
 
     /// <summary>
-    /// Verifies that fixing a single-line class that holds an empty class followed by a semicolon gives the nested class the
-    /// semicolon declaration the formatter writes, with one semicolon, and that the fix writes the document's line break,
-    /// which the file-scoped namespace in front of the class carries. The nested class is reported as well, since a semicolon
-    /// behind its braces does not change the report
+    /// Verifies that fixing a single-line class that holds an empty class followed by a semicolon keeps the nested class as
+    /// written, with its semicolon, and writes the document's line break, which the file-scoped namespace in front of the class
+    /// carries. The nested class is reported as well, since a semicolon behind its braces does not change the report, and fixing
+    /// every diagnostic gives it the semicolon declaration the formatter writes, with one semicolon
     /// </summary>
-    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH5404-003")]
-    [Requirement("RH5404-006")]
     [DataRow("\n", DisplayName = "LF")]
     [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5404-003")]
+    [Requirement("RH5404-006")]
+    [Requirement("SHARED-FIX-013")]
     public async Task VerifyNestedEmptyTypeFollowedByASemicolonConvergesToSemicolonDeclaration(string endOfLine)
     {
         const string testData = """
@@ -133,6 +129,14 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
 
                                 class {|RH5404:H|} { class {|RH5404:I|} { }; }
                                 """;
+        const string fixedByOuterData = """
+                                        namespace N;
+
+                                        class H
+                                        {
+                                            class {|RH5404:I|} { };
+                                        }
+                                        """;
         const string fixedData = """
                                  namespace N;
 
@@ -142,7 +146,14 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
                                  }
                                  """;
 
-        await VerifyCodeFixOfTypeWithEndOfLine(testData, fixedData, endOfLine, "H");
+        var fixedByOuter = await TryApplyCodeFixAtAsync(RemoveMarkup(ConvertEndOfLine(testData, endOfLine)),
+                                                        RH5404ElementMustNotBeOnSingleLineAnalyzer.DiagnosticId,
+                                                        root => GetTypeNameLocation(root, "H"));
+
+        Assert.AreEqual(RemoveMarkup(ConvertEndOfLine(fixedByOuterData, endOfLine)), fixedByOuter);
+
+        await Verify(ConvertEndOfLine(fixedByOuterData, endOfLine));
+        await VerifyEachCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
     /// <summary>
@@ -632,17 +643,18 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
     }
 
     /// <summary>
-    /// Verifies that the fix of a type on one line that holds an extension block on one line, applied once, lays out the block
-    /// inside the type as well, and leaves nothing for the rule to report. The source ends with a line break, so the line ending
-    /// of the fix is the one FMT-PIPE-007 detects in the source rather than the platform's fallback
+    /// Verifies that the fix of a type on one line that holds an extension block on one line, applied once, keeps the block
+    /// inside the type as written, which stays reported. The source ends with a line break, so the line ending of the fix is
+    /// the one FMT-PIPE-007 detects in the source rather than the platform's fallback
     /// </summary>
-    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH5404-003")]
     [DataRow("\n", DisplayName = "LF")]
     [DataRow("\r\n", DisplayName = "CRLF")]
-    public async Task VerifyFixOfATypeLaysOutTheExtensionBlockInsideIt(string endOfLine)
+    [Requirement("RH5404-003")]
+    [Requirement("SHARED-FIX-013")]
+    public async Task VerifyFixOfATypeKeepsTheExtensionBlockInsideIt(string endOfLine)
     {
         const string source = """
                               static class X { extension(int value) { public int Doubled => value * 2; public int Tripled => value * 3; } }
@@ -650,11 +662,7 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
         const string fixedData = """
                                  static class X
                                  {
-                                     extension(int value)
-                                     {
-                                         public int Doubled => value * 2;
-                                         public int Tripled => value * 3;
-                                     }
+                                     {|RH5404:extension|}(int value) { public int Doubled => value * 2; public int Tripled => value * 3; }
                                  }
                                  """;
 
@@ -666,9 +674,9 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
                                                                    .Identifier
                                                                    .GetLocation());
 
-        Assert.AreEqual(ConvertEndOfLine(fixedData, endOfLine) + endOfLine, fixedSource);
+        Assert.AreEqual(RemoveMarkup(ConvertEndOfLine(fixedData, endOfLine)) + endOfLine, fixedSource);
 
-        await Verify(fixedSource);
+        await Verify(ConvertEndOfLine(fixedData, endOfLine) + endOfLine);
     }
 
     /// <summary>
@@ -1324,19 +1332,19 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
     }
 
     /// <summary>
-    /// Verifies the change doc's RH5404 example: fixing a one-line class that holds a class with members and a semicolon behind
-    /// its braces lays out both and removes the nested class's semicolon. The nested class is reported as well, and Fix All
-    /// leaves neither reported
+    /// Verifies that fixing a one-line class that holds a class with members and a semicolon behind its braces keeps the nested
+    /// class as written, with its semicolon. The nested class is reported as well, and fixing every diagnostic lays it out and
+    /// removes its semicolon
     /// </summary>
-    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH5404-003")]
-    [Requirement("RH5404-006")]
-    [Requirement("FMT-STRUCT-031")]
     [DataRow("\n", DisplayName = "LF")]
     [DataRow("\r\n", DisplayName = "CRLF")]
-    public async Task VerifyFixRemovesTheSemicolonBehindANestedClassWithMembers(string endOfLine)
+    [Requirement("RH5404-003")]
+    [Requirement("RH5404-006")]
+    [Requirement("SHARED-FIX-013")]
+    public async Task VerifyFixKeepsTheSemicolonBehindANestedClassWithMembers(string endOfLine)
     {
         const string testData = """
                                 namespace N
@@ -1344,6 +1352,15 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
                                     class {|RH5404:H|} { class {|RH5404:I|} { int _x; }; }
                                 }
                                 """;
+        const string fixedByOuterData = """
+                                        namespace N
+                                        {
+                                            class H
+                                            {
+                                                class {|RH5404:I|} { int _x; };
+                                            }
+                                        }
+                                        """;
         const string fixedData = """
                                  namespace N
                                  {
@@ -1357,7 +1374,14 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
                                  }
                                  """;
 
-        await VerifyCodeFixOfTypeWithEndOfLine(testData, fixedData, endOfLine, "H");
+        var fixedByOuter = await TryApplyCodeFixAtAsync(RemoveMarkup(ConvertEndOfLine(testData, endOfLine)),
+                                                        RH5404ElementMustNotBeOnSingleLineAnalyzer.DiagnosticId,
+                                                        root => GetTypeNameLocation(root, "H"));
+
+        Assert.AreEqual(RemoveMarkup(ConvertEndOfLine(fixedByOuterData, endOfLine)), fixedByOuter);
+
+        await Verify(ConvertEndOfLine(fixedByOuterData, endOfLine));
+        await VerifyEachCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
     /// <summary>
@@ -1543,17 +1567,17 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
 
     /// <summary>
     /// Verifies the specification example of the other side of the condition: a comment in front of the semicolon of a class
-    /// nested inside the reported class does not withhold the fix, which removes that semicolon and leaves the comment behind
-    /// the nested class's closing brace. The nested class is reported too, and its own fix is withheld
+    /// nested inside the reported class does not withhold the fix, which keeps the nested class as written, with the comment and
+    /// the semicolon. The nested class stays reported, and its own fix is withheld
     /// </summary>
-    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH5404-003")]
-    [Requirement("RH5404-004")]
-    [Requirement("FMT-STRUCT-031")]
     [DataRow("\n", DisplayName = "LF")]
     [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5404-003")]
+    [Requirement("RH5404-004")]
+    [Requirement("SHARED-FIX-013")]
     public async Task VerifySpecificationExampleOfCommentInFrontOfTheSemicolonOfANestedClassIsFixed(string endOfLine)
     {
         const string testData = """
@@ -1567,15 +1591,24 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
                                  {
                                      class H
                                      {
-                                         class I
-                                         {
-                                             int _x;
-                                         } /* c */
+                                         class {|RH5404:I|} { int _x; } /* c */;
                                      }
                                  }
                                  """;
 
-        await VerifyCodeFixOfTypeWithEndOfLine(testData, fixedData, endOfLine, "H");
+        await Verify(ConvertEndOfLine(testData, endOfLine),
+                     ConvertEndOfLine(fixedData, endOfLine),
+                     test =>
+                     {
+                         test.FixedState.MarkupHandling = Microsoft.CodeAnalysis.Testing.MarkupMode.Allow;
+                         test.BatchFixedState.MarkupHandling = Microsoft.CodeAnalysis.Testing.MarkupMode.Allow;
+                     });
+
+        var fixedByType = await TryApplyCodeFixAtAsync(RemoveMarkup(ConvertEndOfLine(testData, endOfLine)),
+                                                       RH5404ElementMustNotBeOnSingleLineAnalyzer.DiagnosticId,
+                                                       root => GetTypeNameLocation(root, "H"));
+
+        Assert.AreEqual(RemoveMarkup(ConvertEndOfLine(fixedData, endOfLine)), fixedByType);
 
         var nestedActions = await GetCodeFixActionsAsync(ConvertEndOfLine(RemoveMarkup(testData), endOfLine),
                                                          RH5404ElementMustNotBeOnSingleLineAnalyzer.DiagnosticId,
@@ -1739,17 +1772,19 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
     }
 
     /// <summary>
-    /// Verifies the specification example of a multi-line type whose last member shares the closing brace's line: the fix
-    /// formats the whole declaration, also the members that already stand on lines of their own
+    /// Verifies the specification example of a multi-line type whose last member shares the closing brace's line: only the
+    /// closing brace moves onto a line of its own, and the members keep their code and the blank lines between them
     /// </summary>
-    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH5404-003")]
-    [Requirement("RH5404-005")]
     [DataRow("\n", DisplayName = "LF")]
     [DataRow("\r\n", DisplayName = "CRLF")]
-    public async Task VerifySpecificationExampleOfAMultiLineTypeIsFormattedAsAWhole(string endOfLine)
+    [Requirement("RH5404-003")]
+    [Requirement("RH5404-005")]
+    [Requirement("SHARED-FIX-013")]
+    [Requirement("FMT-PIPE-035")]
+    public async Task VerifySpecificationExampleOfAMultiLineTypeKeepsTheCodeOfItsMembers(string endOfLine)
     {
         const string testData = """
                                 class {|RH5404:K|}
@@ -1766,14 +1801,11 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
         const string fixedData = """
                                  class K
                                  {
-                                     int _a;
+                                     int  _a;
 
-                                     [System.Obsolete]
-                                     [System.CLSCompliant(false)]
-                                     void M()
-                                     {
-                                         var x = 1;
-                                     }
+
+                                     [System.Obsolete, System.CLSCompliant(false)]
+                                     void M() { var x = 1; }
 
                                      int P => _a;
                                      int _y;
@@ -1854,21 +1886,29 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
 
     /// <summary>
     /// Verifies that a class whose opening brace shares its line with an extension block, while its closing brace stands on a
-    /// line of its own, is reported, and that its fix lays out the class and the block inside it
+    /// line of its own, is reported, that its fix gives the block a line of its own and keeps it as written, and that fixing
+    /// every diagnostic lays out the block as well
     /// </summary>
-    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH5404-003")]
-    [Requirement("RH5404-005")]
     [DataRow("\n", DisplayName = "LF")]
     [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5404-003")]
+    [Requirement("RH5404-005")]
+    [Requirement("SHARED-FIX-013")]
     public async Task VerifyClassWhoseOpeningBraceSharesItsLineWithAnExtensionBlockIsFixed(string endOfLine)
     {
         const string testData = """
                                 static class {|RH5404:X|} { {|RH5404:extension|}(int value) { public int D => value; }
                                 }
                                 """;
+        const string fixedByOuterData = """
+                                        static class X
+                                        {
+                                            {|RH5404:extension|}(int value) { public int D => value; }
+                                        }
+                                        """;
         const string fixedData = """
                                  static class X
                                  {
@@ -1879,7 +1919,14 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
                                  }
                                  """;
 
-        await VerifyCodeFixOfTypeWithEndOfLine(testData, fixedData, endOfLine, "X");
+        var fixedByOuter = await TryApplyCodeFixAtAsync(RemoveMarkup(ConvertEndOfLine(testData, endOfLine)),
+                                                        RH5404ElementMustNotBeOnSingleLineAnalyzer.DiagnosticId,
+                                                        root => GetTypeNameLocation(root, "X"));
+
+        Assert.AreEqual(RemoveMarkup(ConvertEndOfLine(fixedByOuterData, endOfLine)), fixedByOuter);
+
+        await Verify(ConvertEndOfLine(fixedByOuterData, endOfLine));
+        await VerifyEachCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
     /// <summary>
@@ -2272,15 +2319,16 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
 
     /// <summary>
     /// Verifies that an attribute list that starts the first member on the opening brace's line is reported, and that the fix
-    /// gives the attribute list and the member lines of their own
+    /// gives the member a line of its own and keeps the attribute list on the member's line
     /// </summary>
-    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH5404-003")]
-    [Requirement("RH5404-005")]
     [DataRow("\n", DisplayName = "LF")]
     [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5404-003")]
+    [Requirement("RH5404-005")]
+    [Requirement("SHARED-FIX-013")]
     public async Task VerifyAttributeListOnTheOpeningBraceLineIsReportedAndFixed(string endOfLine)
     {
         const string testData = """
@@ -2290,8 +2338,7 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
         const string fixedData = """
                                  class A
                                  {
-                                     [System.Obsolete]
-                                     int _a;
+                                     [System.Obsolete] int _a;
                                  }
                                  """;
 
@@ -2396,15 +2443,17 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
 
     /// <summary>
     /// Verifies that a class is reported when only the closing brace of a nested type shares the class's closing brace line,
-    /// while the nested type, empty with its braces on different lines, is not, and that the fix lays out both
+    /// while the nested type, empty with its braces on different lines, is not, and that the fix moves the class's closing
+    /// brace onto a line of its own and keeps the nested type as written
     /// </summary>
-    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH5404-003")]
-    [Requirement("RH5404-005")]
     [DataRow("\n", DisplayName = "LF")]
     [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5404-003")]
+    [Requirement("RH5404-005")]
+    [Requirement("SHARED-FIX-013")]
     public async Task VerifyNestedTypeClosingOnTheClosingBraceLineOfItsContainerIsReportedAndFixed(string endOfLine)
     {
         const string testData = """
@@ -2417,7 +2466,9 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
         const string fixedData = """
                                  class O
                                  {
-                                     class I;
+                                     class I
+                                     {
+                                     }
                                  }
                                  """;
 
@@ -2459,15 +2510,17 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
 
     /// <summary>
     /// Verifies that a nested type and its container that both share their closing brace line with the body's code are both
-    /// reported, that the container's fix lays out both, and that Fix All leaves neither reported
+    /// reported, that the container's fix keeps the nested type as written, which stays reported, and that fixing every
+    /// diagnostic leaves neither reported
     /// </summary>
-    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH5404-003")]
-    [Requirement("RH5404-005")]
     [DataRow("\n", DisplayName = "LF")]
     [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5404-003")]
+    [Requirement("RH5404-005")]
+    [Requirement("SHARED-FIX-013")]
     public async Task VerifyNestedTypeAndItsContainerOnOneClosingLineAreBothReportedAndFixed(string endOfLine)
     {
         const string testData = """
@@ -2477,6 +2530,14 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
                                     {
                                         int _a; } }
                                 """;
+        const string fixedByOuterData = """
+                                        class O
+                                        {
+                                            class {|RH5404:I|}
+                                            {
+                                                int _a; }
+                                        }
+                                        """;
         const string fixedData = """
                                  class O
                                  {
@@ -2487,7 +2548,14 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
                                  }
                                  """;
 
-        await VerifyCodeFixOfTypeWithEndOfLine(testData, fixedData, endOfLine, "O");
+        var fixedByOuter = await TryApplyCodeFixAtAsync(RemoveMarkup(ConvertEndOfLine(testData, endOfLine)),
+                                                        RH5404ElementMustNotBeOnSingleLineAnalyzer.DiagnosticId,
+                                                        root => GetTypeNameLocation(root, "O"));
+
+        Assert.AreEqual(RemoveMarkup(ConvertEndOfLine(fixedByOuterData, endOfLine)), fixedByOuter);
+
+        await Verify(ConvertEndOfLine(fixedByOuterData, endOfLine));
+        await VerifyEachCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
     /// <summary>
@@ -3016,6 +3084,323 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
         await VerifyNoCodeFixIsOffered(source);
     }
 
+    /// <summary>
+    /// Verifies the RH5404-003 example: members on the line of the braces each get a line of their own and keep their code, an
+    /// expression body and an attribute list on the member's line included. The document ends with a line break, so the line ending
+    /// the fix detects and writes is the one of the variant (FMT-PIPE-007)
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5404-003")]
+    [Requirement("SHARED-FIX-013")]
+    public async Task FixKeepsTheCodeOfMembersOnTheLineOfTheBraces(string endOfLine)
+    {
+        const string testData = """
+                                class {|RH5404:C|} { int  _x; int M() => _x; [System.Obsolete] void N() { } }
+
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     int  _x;
+                                     int M() => _x;
+                                     [System.Obsolete] void N() { }
+                                 }
+
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the RH5404-003 example: a member that spans lines moves as one piece with its first token, so its second line
+    /// moves by the same number of columns
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5404-003")]
+    [Requirement("FMT-PIPE-035")]
+    public async Task FixMovesAMemberThatSpansLinesAsOnePiece(string endOfLine)
+    {
+        const string testData = """
+                                class {|RH5404:D|} { int M(int a,
+                                            int  b) => a; }
+                                """;
+        const string fixedData = """
+                                 class D
+                                 {
+                                     int M(int a,
+                                       int  b) => a;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the RH5404-003 example of a nested type: one application of the fix to the outer type keeps the nested type as
+    /// written, which stays reported, and fixing every diagnostic lays out both while the member of the nested type keeps its
+    /// code. The document ends with a line break, so the line ending
+    /// the fix detects and writes is the one of the variant (FMT-PIPE-007)
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5404-003")]
+    [Requirement("SHARED-FIX-013")]
+    public async Task FixOfTheOuterTypeKeepsANestedReportedType(string endOfLine)
+    {
+        const string testData = """
+                                class {|RH5404:A|} { class {|RH5404:B|} { int  _x; } }
+
+                                """;
+        const string fixedByOuterData = """
+                                        class A
+                                        {
+                                            class {|RH5404:B|} { int  _x; }
+                                        }
+
+                                        """;
+        const string fixedData = """
+                                 class A
+                                 {
+                                     class B
+                                     {
+                                         int  _x;
+                                     }
+                                 }
+
+                                 """;
+
+        var fixedByOuter = await TryApplyCodeFixAtAsync(RemoveMarkup(ConvertEndOfLine(testData, endOfLine)),
+                                                        RH5404ElementMustNotBeOnSingleLineAnalyzer.DiagnosticId,
+                                                        root => GetTypeNameLocation(root, "A"));
+
+        Assert.AreEqual(RemoveMarkup(ConvertEndOfLine(fixedByOuterData, endOfLine)), fixedByOuter);
+
+        await Verify(ConvertEndOfLine(fixedByOuterData, endOfLine));
+        await VerifyEachCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the RH5404-003 example: a field with several declarators stays one declaration, and an expression body stays an
+    /// expression body. The document ends with a line break, so the line ending
+    /// the fix detects and writes is the one of the variant (FMT-PIPE-007)
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5404-003")]
+    [Requirement("SHARED-FIX-013")]
+    public async Task FixKeepsAFieldWithSeveralDeclaratorsAsOneDeclaration(string endOfLine)
+    {
+        const string testData = """
+                                class {|RH5404:C|} { int  a, b; int M() => a; }
+
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     int  a, b;
+                                     int M() => a;
+                                 }
+
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the RH5404-003 example: a member on the line of the opening brace whose later lines would start left of the line
+    /// the declaration starts on is laid out as the formatter lays it out
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5404-003")]
+    [Requirement("FMT-PIPE-035")]
+    public async Task FixLaysOutAMemberWhoseLaterLinesWouldStartLeftOfTheDeclarationsLine(string endOfLine)
+    {
+        const string testData = """
+                                class {|RH5404:E|} { void M()
+                                    {
+                                        M();
+                                    } }
+                                """;
+        const string fixedData = """
+                                 class E
+                                 {
+                                     void M()
+                                     {
+                                         M();
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a line break formatting would join inside a member is joined, and that the rest of the member keeps its code
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5404-003")]
+    [Requirement("FMT-PIPE-035")]
+    public async Task FixJoinsALineBreakInsideAMemberAndKeepsTheRestOfItsCode(string endOfLine)
+    {
+        const string testData = """
+                                class {|RH5404:C|} { int _x
+                                        = 1+2; }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     int _x = 1+2;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the members of an enum move between the braces and keep their code. The document ends with a line break, so the line ending
+    /// the fix detects and writes is the one of the variant (FMT-PIPE-007)
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5404-003")]
+    [Requirement("SHARED-FIX-013")]
+    public async Task FixKeepsTheCodeOfEnumMembers(string endOfLine)
+    {
+        const string testData = """
+                                enum {|RH5404:E|} { A=1, B }
+
+                                """;
+        const string fixedData = """
+                                 enum E
+                                 {
+                                     A=1, B
+                                 }
+
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a documentation comment in front of a member is laid out as the formatter lays it out and keeps documenting
+    /// that member, that no blank line is inserted between the two members, and that the member keeps its attribute list on its
+    /// line and its spacing
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("FMT-PIPE-035")]
+    [Requirement("RH5404-003")]
+    public async Task FixInsertsNoBlankLineInFrontOfADocumentationCommentBetweenTwoMembers(string endOfLine)
+    {
+        const string testData = """
+                                class {|RH5404:C|} { int _a;
+                                    /// <summary>e</summary>
+                                    [System.Obsolete] int  _y; }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     int _a;
+                                     /// <summary>
+                                     /// e
+                                     /// </summary>
+                                     [System.Obsolete] int  _y;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the RH5404-003 example of a join inside a member: the member moves six columns to the left, the join puts
+    /// <c>"a"</c> six columns to the right, behind <c>=</c>, and <c>+"b"</c>, written two columns right of <c>"a"</c>, moves
+    /// with <c>"a"</c>, stays two columns right of it, and keeps its spacing
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5404-003")]
+    [Requirement("FMT-PIPE-035")]
+    public async Task FixMovesAnOperatorLineWithTheJoinedTokenItHangsFromAndKeepsItsOffset(string endOfLine)
+    {
+        const string testData = """
+                                class {|RH5404:C|} { string _x
+                                        = "a"
+                                            +"b"; }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     string _x = "a"
+                                                   +"b";
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the line breaks behind the question mark and the colon of a conditional expression in a field initializer
+    /// are kept where they are written, although the line-break phase moves them in front of those tokens, and that the field
+    /// moves as one piece, its later lines by the twenty-one columns its first token moves to the left
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5404-003")]
+    [Requirement("FMT-PIPE-035")]
+    public async Task FixKeepsTheLineBreaksBehindTheOperatorsOfAConditionalInAFieldInitializer(string endOfLine)
+    {
+        const string testData = """
+                                class {|RH5404:C|} { static bool a; int _x = a ?
+                                                              1 :
+                                                              2; }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     static bool a;
+                                     int _x = a ?
+                                          1 :
+                                          2;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
     #endregion // Tests
 
     #region Methods
@@ -3033,31 +3418,6 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
                    .Single(declaration => declaration.Identifier.ValueText == name)
                    .Identifier
                    .GetLocation();
-    }
-
-    /// <summary>
-    /// Verifies the diagnostics marked in the source and the result of the code fix with every line break of both texts written
-    /// as <paramref name="endOfLine"/>, and asserts that the fix of the type with the given name, applied once to the source
-    /// without markup, returns exactly the expected text, line endings included. Used where the source marks a nested
-    /// declaration as well, so the first diagnostic does not name the declaration whose fix is checked
-    /// </summary>
-    /// <param name="source">The source text with markup for every expected diagnostic</param>
-    /// <param name="fixedSource">The expected fixed source text, without markup</param>
-    /// <param name="endOfLine">Line break of both texts</param>
-    /// <param name="typeName">Name of the type whose fix is applied</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    private static async Task VerifyCodeFixOfTypeWithEndOfLine(string source, string fixedSource, string endOfLine, string typeName)
-    {
-        var sourceWithEndOfLine = ConvertEndOfLine(source, endOfLine);
-        var fixedSourceWithEndOfLine = ConvertEndOfLine(fixedSource, endOfLine);
-
-        await Verify(sourceWithEndOfLine, fixedSourceWithEndOfLine);
-
-        var fixedByType = await TryApplyCodeFixAtAsync(RemoveMarkup(sourceWithEndOfLine),
-                                                       RH5404ElementMustNotBeOnSingleLineAnalyzer.DiagnosticId,
-                                                       root => GetTypeNameLocation(root, typeName));
-
-        Assert.AreEqual(fixedSourceWithEndOfLine, fixedByType);
     }
 
     #endregion // Methods
@@ -3078,9 +3438,9 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
                                  }
                                  """;
 
-        // The inner class declaration is entirely nested inside the outer class's single-line body, so the outer
-        // fix's reformatted node span fully contains the inner occurrence, exercising the batch fixer's
-        // overlap-discarding path rather than two independently applied changes
+        // The inner class declaration is a member of the outer class, so the outer fix keeps it as written and it stays
+        // reported; one Fix All application still has to give it the semicolon declaration, as applying the two fixes
+        // one after the other does
         return new FixAllScenario(testCode,
                                   fixedCode,
                                   Diagnostics(RH5404ElementMustNotBeOnSingleLineAnalyzer.DiagnosticId, MessageFormat, 2));

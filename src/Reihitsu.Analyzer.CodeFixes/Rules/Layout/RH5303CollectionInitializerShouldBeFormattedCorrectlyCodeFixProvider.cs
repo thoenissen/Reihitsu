@@ -1,5 +1,7 @@
-﻿using System.Collections.Immutable;
+﻿using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Composition;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -7,6 +9,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CodeActions;
 using Microsoft.CodeAnalysis.CodeFixes;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.CodeAnalysis.Text;
 
 using Reihitsu.Analyzer.CodeFixes.Base;
 using Reihitsu.Analyzer.CodeFixes.Core;
@@ -33,7 +36,7 @@ public class RH5303CollectionInitializerShouldBeFormattedCorrectlyCodeFixProvide
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     private static async Task<Document> ApplyCodeFixAsync(Document document, SyntaxNode formatTarget, CancellationToken cancellationToken)
     {
-        return (await ReihitsuFormatter.FormatNodeInDocumentAsync(document, formatTarget, cancellationToken).ConfigureAwait(false)).Output;
+        return await ConstructPartsCodeFixUtilities.FormatAroundPartsAsync(document, formatTarget, GetParts, cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -50,6 +53,29 @@ public class RH5303CollectionInitializerShouldBeFormattedCorrectlyCodeFixProvide
                    ?.AncestorsAndSelf()
                    .OfType<ExpressionSyntax>()
                    .FirstOrDefault(node => node is ObjectCreationExpressionSyntax or ImplicitObjectCreationExpressionSyntax);
+    }
+
+    /// <summary>
+    /// Gets the parts of the object creation: its head, from <c>new</c> through the token in front of the initializer's opening brace, and the parts of its initializer (RH5303-005, SHARED-FIX-013)
+    /// </summary>
+    /// <param name="objectCreation">The construct</param>
+    /// <returns>The spans of the parts</returns>
+    private static IEnumerable<TextSpan> GetParts(SyntaxNode objectCreation)
+    {
+        var initializer = objectCreation switch
+                          {
+                              ObjectCreationExpressionSyntax creation => creation.Initializer,
+                              ImplicitObjectCreationExpressionSyntax creation => creation.Initializer,
+                              _ => null
+                          };
+
+        if (initializer == null)
+        {
+            return [];
+        }
+
+        return ConstructPartsCodeFixUtilities.GetInitializerElementParts(initializer)
+                                             .Prepend(TextSpan.FromBounds(objectCreation.SpanStart, initializer.OpenBraceToken.GetPreviousToken().Span.End));
     }
 
     #endregion // Methods
@@ -78,6 +104,7 @@ public class RH5303CollectionInitializerShouldBeFormattedCorrectlyCodeFixProvide
     protected sealed override async Task RegisterCodeFixesCoreAsync(CodeFixContext context)
     {
         var root = await context.Document.GetSyntaxRootAsync(context.CancellationToken).ConfigureAwait(false);
+        var text = await context.Document.GetTextAsync(context.CancellationToken).ConfigureAwait(false);
 
         if (root != null)
         {
@@ -86,6 +113,7 @@ public class RH5303CollectionInitializerShouldBeFormattedCorrectlyCodeFixProvide
                 var formatTarget = TryGetFormatTarget(root, diagnostic);
 
                 if (formatTarget != null
+                    && ConstructPartsCodeFixUtilities.HoldsTabInFrontOfALineOfAPart(root, text, GetParts(formatTarget)) == false
                     && ReihitsuFormatter.FindUnsupportedSyntax(formatTarget) == null)
                 {
                     context.RegisterCodeFix(CodeAction.Create(CodeFixResources.RH5303Title,

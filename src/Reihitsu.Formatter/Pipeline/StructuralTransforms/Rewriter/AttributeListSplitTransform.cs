@@ -2,6 +2,8 @@
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
+using Reihitsu.Formatter.Pipeline.Core.Rewriter;
+using Reihitsu.Formatter.Pipeline.Core.Utilities;
 using Reihitsu.Formatter.Pipeline.StructuralTransforms.Utilities;
 
 namespace Reihitsu.Formatter.Pipeline.StructuralTransforms.Rewriter;
@@ -12,7 +14,7 @@ namespace Reihitsu.Formatter.Pipeline.StructuralTransforms.Rewriter;
 /// shape (<see cref="AttributeListShapeUtilities.UsesMergedListShape"/>) is never split: every list of a parameter or type
 /// parameter, and a <c>param:</c> or <c>typevar:</c> list on any owner
 /// </summary>
-internal sealed class AttributeListSplitTransform : CSharpSyntaxRewriter
+internal sealed class AttributeListSplitTransform : KeptPartSkippingRewriter
 {
     #region Fields
 
@@ -45,7 +47,10 @@ internal sealed class AttributeListSplitTransform : CSharpSyntaxRewriter
 
         var updated = base.Visit(node);
 
-        if (updated == null || updated is AccessorDeclarationSyntax)
+        // A part that keeps its code in the layout-only mode keeps its attribute lists as written (FMT-PIPE-035)
+        if (updated == null
+            || updated is AccessorDeclarationSyntax
+            || KeptParts.IsKeptNode(updated))
         {
             return updated;
         }

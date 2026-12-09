@@ -509,7 +509,8 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzerTests : 
 
     /// <summary>
     /// Verifies that the code fix for block accessors written on one line places the second accessor on its own
-    /// line instead of leaving it behind the first accessor's closing brace
+    /// line instead of leaving it behind the first accessor's closing brace, and inserts no blank line between the
+    /// statements of a body, which stay as written
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -535,7 +536,6 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzerTests : 
                                          get
                                          {
                                              var a = _x;
-
                                              return a;
                                          }
                                          set
@@ -982,14 +982,17 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzerTests : 
     }
 
     /// <summary>
-    /// Verifies that the fix of a one-line method body that holds a switch statement lays out every switch section and its
-    /// first statement on lines of their own, under LF and CRLF
+    /// Verifies that the fix of a one-line method body that holds a switch statement gives every statement of the body a line of
+    /// its own and keeps the switch statement as written, without a blank line in front of the statement behind it
     /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("FMT-BREAK-033")]
-    [Requirement("FMT-BREAK-035")]
-    public async Task VerifyFixOfABodyHoldingASwitchPutsEverySectionOnItsOwnLine()
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5417-003")]
+    [Requirement("SHARED-FIX-013")]
+    public async Task VerifyFixOfABodyHoldingASwitchKeepsTheSwitchStatementAsWritten(string endOfLine)
     {
         const string testData = """
                                 class C
@@ -1002,21 +1005,13 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzerTests : 
                                  {
                                      int M(int x)
                                      {
-                                         switch (x)
-                                         {
-                                             case 1:
-                                                 return 1;
-                                             case 2:
-                                                 return 2;
-                                         }
-
+                                         switch (x) { case 1: return 1; case 2: return 2; }
                                          return 0;
                                      }
                                  }
                                  """;
 
-        await Verify(testData, fixedData);
-        await Verify(NormalizeToCarriageReturnLineFeed(testData), NormalizeToCarriageReturnLineFeed(fixedData));
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
     /// <summary>
@@ -1908,6 +1903,143 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzerTests : 
                                  """;
 
         await Verify(testCode, fixedCode, Diagnostics(RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzer.DiagnosticId, MessageFormat, 2));
+    }
+
+    /// <summary>
+    /// Verifies the RH5417-003 example: the statements of the body each get a line of their own and keep their code, and no
+    /// blank line is inserted between them
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5417-003")]
+    [Requirement("SHARED-FIX-013")]
+    public async Task FixKeepsTheCodeOfTheStatementsOfTheBody(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int M(int a) {|RH5417:{|} int  y = a; return y; }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     int M(int a)
+                                     {
+                                         int  y = a;
+                                         return y;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the RH5417-003 example: a statement that spans lines in the body of the other accessor moves as one piece with
+    /// its first token, so its second line moves by the same number of columns
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5417-003")]
+    [Requirement("SHARED-FIX-013")]
+    [Requirement("FMT-PIPE-035")]
+    public async Task FixMovesAStatementThatSpansLinesInTheBodyOfTheOtherAccessorAsOnePiece(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int _x;
+
+                                    int P { get {|RH5417:{|} return _x; } set {
+                                                _x = N(1,
+                                                    2);
+                                            } }
+
+                                    int N(int a, int b)
+                                    {
+                                        return a;
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     int _x;
+
+                                     int P
+                                     {
+                                         get
+                                         {
+                                             return _x;
+                                         }
+                                         set
+                                         {
+                                             _x = N(1,
+                                                 2);
+                                         }
+                                     }
+
+                                     int N(int a, int b)
+                                     {
+                                         return a;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a line break formatting would join inside a statement of the other accessor is joined, and that the rest of
+    /// the statement keeps its code
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5417-003")]
+    [Requirement("FMT-PIPE-035")]
+    public async Task FixJoinsALineBreakInsideAStatementOfTheOtherAccessorAndKeepsTheRestOfItsCode(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int _x;
+
+                                    int P { get {|RH5417:{|} return _x; } set {
+                                                _x = _x
+                                                    .CompareTo(value)+1;
+                                            } }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     int _x;
+
+                                     int P
+                                     {
+                                         get
+                                         {
+                                             return _x;
+                                         }
+                                         set
+                                         {
+                                             _x = _x.CompareTo(value)+1;
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
     /// <summary>

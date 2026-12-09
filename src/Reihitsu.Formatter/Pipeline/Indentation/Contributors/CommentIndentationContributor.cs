@@ -92,7 +92,7 @@ internal sealed class CommentIndentationContributor : ILayoutContributor
             if (commentLine != tokenLine
                 && TokenGapAnalysis.StartsLineAtLeadingTriviaIndex(token, triviaIndex, previousToken.Exists, previousToken.TrailingTrivia))
             {
-                model.Set(commentLine, new TokenLayout(alignColumn, "CommentAlignment"));
+                model.Set(commentLine, new TokenLayout(alignColumn, "CommentAlignment", token));
             }
         }
     }

@@ -5,13 +5,15 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 using Reihitsu.Core;
+using Reihitsu.Formatter.Pipeline.Core.Rewriter;
+using Reihitsu.Formatter.Pipeline.Core.Utilities;
 
 namespace Reihitsu.Formatter.Pipeline.StructuralTransforms.Rewriter;
 
 /// <summary>
 /// Splits field declarations that declare multiple variables
 /// </summary>
-internal sealed class FieldDeclarationSplitTransform : CSharpSyntaxRewriter
+internal sealed class FieldDeclarationSplitTransform : KeptPartSkippingRewriter
 {
     #region Fields
 
@@ -51,7 +53,8 @@ internal sealed class FieldDeclarationSplitTransform : CSharpSyntaxRewriter
         return fieldDeclaration.Declaration.Variables.Count > 1
                && fieldDeclaration.Parent is ClassDeclarationSyntax or StructDeclarationSyntax or RecordDeclarationSyntax or InterfaceDeclarationSyntax or UnionDeclarationSyntax
                && HasDisabledTextInLeadingTrivia(fieldDeclaration) == false
-               && IsDocumented(fieldDeclaration) == false;
+               && IsDocumented(fieldDeclaration) == false
+               && KeptParts.IsKeptNode(fieldDeclaration) == false;
     }
 
     /// <summary>

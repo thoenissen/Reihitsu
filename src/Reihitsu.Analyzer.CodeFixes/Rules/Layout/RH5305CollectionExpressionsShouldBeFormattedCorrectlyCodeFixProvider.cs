@@ -1,5 +1,7 @@
-﻿using System.Collections.Immutable;
+﻿using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Composition;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -7,6 +9,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CodeActions;
 using Microsoft.CodeAnalysis.CodeFixes;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.CodeAnalysis.Text;
 
 using Reihitsu.Analyzer.CodeFixes.Base;
 using Reihitsu.Analyzer.CodeFixes.Core;
@@ -33,7 +36,7 @@ public class RH5305CollectionExpressionsShouldBeFormattedCorrectlyCodeFixProvide
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     private static async Task<Document> ApplyCodeFixAsync(Document document, SyntaxNode formatTarget, CancellationToken cancellationToken)
     {
-        return (await ReihitsuFormatter.FormatNodeInDocumentAsync(document, formatTarget, cancellationToken).ConfigureAwait(false)).Output;
+        return await ConstructPartsCodeFixUtilities.FormatAroundPartsAsync(document, formatTarget, GetParts, cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -50,6 +53,16 @@ public class RH5305CollectionExpressionsShouldBeFormattedCorrectlyCodeFixProvide
                    ?.AncestorsAndSelf()
                    .OfType<CollectionExpressionSyntax>()
                    .FirstOrDefault();
+    }
+
+    /// <summary>
+    /// Gets the parts of the collection expression, its elements (RH5305-004, SHARED-FIX-013)
+    /// </summary>
+    /// <param name="collectionExpression">The construct</param>
+    /// <returns>The spans of the parts</returns>
+    private static IEnumerable<TextSpan> GetParts(SyntaxNode collectionExpression)
+    {
+        return ((CollectionExpressionSyntax)collectionExpression).Elements.Select(static element => element.Span);
     }
 
     #endregion // Methods
@@ -78,6 +91,7 @@ public class RH5305CollectionExpressionsShouldBeFormattedCorrectlyCodeFixProvide
     protected sealed override async Task RegisterCodeFixesCoreAsync(CodeFixContext context)
     {
         var root = await context.Document.GetSyntaxRootAsync(context.CancellationToken).ConfigureAwait(false);
+        var text = await context.Document.GetTextAsync(context.CancellationToken).ConfigureAwait(false);
 
         if (root != null)
         {
@@ -86,6 +100,7 @@ public class RH5305CollectionExpressionsShouldBeFormattedCorrectlyCodeFixProvide
                 var formatTarget = TryGetFormatTarget(root, diagnostic);
 
                 if (formatTarget != null
+                    && ConstructPartsCodeFixUtilities.HoldsTabInFrontOfALineOfAPart(root, text, GetParts(formatTarget)) == false
                     && ReihitsuFormatter.FindUnsupportedSyntax(formatTarget) == null)
                 {
                     context.RegisterCodeFix(CodeAction.Create(CodeFixResources.RH5305Title,

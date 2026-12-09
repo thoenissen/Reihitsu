@@ -178,7 +178,40 @@ public static class ReihitsuFormatter
     /// The target's trailing trivia is kept, but the line break that ends it is written in the detected line ending and the
     /// whitespace in front of that line break is removed, as on every other line of the target (FMT-PIPE-010)
     /// </remarks>
-    public static async Task<FormattingResult<Document>> FormatNodeInDocumentAsync(Document document, SyntaxNode targetNode, CancellationToken cancellationToken = default)
+    public static Task<FormattingResult<Document>> FormatNodeInDocumentAsync(Document document, SyntaxNode targetNode, CancellationToken cancellationToken = default)
+    {
+        return FormatNodeInDocumentAsync(document, targetNode, [], cancellationToken);
+    }
+
+    /// <summary>
+    /// Formats a specific syntax node in its document as
+    /// <see cref="FormatNodeInDocumentAsync(Document, SyntaxNode, CancellationToken)"/> does, in the layout-only mode
+    /// (FMT-PIPE-035): the target's parts keep their own code, and the target's own tokens are laid out around the parts as
+    /// they are kept
+    /// </summary>
+    /// <param name="document">The Roslyn Document containing the target node</param>
+    /// <param name="targetNode">The syntax node to format. Must belong to the document's syntax tree</param>
+    /// <param name="parts">
+    /// The spans of the target's parts, none of which overlaps another: each part is the run of the target's tokens that lie
+    /// inside its span, from its first through its last token. An empty list formats the whole target
+    /// </param>
+    /// <param name="cancellationToken">Cancellation token</param>
+    /// <returns>
+    /// A result whose output is a new Document with only the targeted node formatted around its parts, or the document
+    /// unchanged when the formatter refuses the target as unsupported, which the result reports (FMT-UNSUP-001, FMT-UNSUP-002)
+    /// </returns>
+    /// <remarks>
+    /// A part keeps its code apart from the line breaks the line-break phase removes inside it by a join, and moves as one
+    /// piece with its first token, apart from a line that hangs from a token such a join moves, which follows that token.
+    /// Whether a construct of the target stays on one line, and the columns of the lines laid out from a token behind a part,
+    /// are decided on the parts as kept, and the blank lines between two parts stay as written. A part one of whose later
+    /// lines would start left of the line on which the target starts is laid out as if it were no part. The caller passes no
+    /// part that spans lines with a tab in front of one of its lines
+    /// </remarks>
+    public static async Task<FormattingResult<Document>> FormatNodeInDocumentAsync(Document document,
+                                                                                   SyntaxNode targetNode,
+                                                                                   IReadOnlyList<TextSpan> parts,
+                                                                                   CancellationToken cancellationToken = default)
     {
         var syntaxTree = await document.GetSyntaxTreeAsync(cancellationToken).ConfigureAwait(false);
 
@@ -220,15 +253,19 @@ public static class ReihitsuFormatter
                                             formatsRegionDirectives: false,
                                             rootLineStartColumn: rootLineStartColumn);
         var lastTokenAnnotation = new SyntaxAnnotation();
-        var detachedTarget = DetachWithAnnotatedLastToken(targetNode, targetNode == root ? null : lastTokenAnnotation, cancellationToken);
-        var result = FormattingPipeline.Execute(detachedTarget, context, cancellationToken);
+        var (detachedTarget, result) = await FormatAroundPartsAsync(syntaxTree,
+                                                                    targetNode,
+                                                                    targetNode == root ? [] : parts,
+                                                                    context,
+                                                                    targetNode == root ? null : lastTokenAnnotation,
+                                                                    cancellationToken).ConfigureAwait(false);
 
         if (result.Unsupported != null)
         {
             return new FormattingResult<Document>(document, MapToCallerTree(result.Unsupported, detachedTarget, targetNode));
         }
 
-        var formattedTarget = result.Output;
+        var formattedTarget = KeptParts.RemoveMarks(result.Output);
 
         if (targetNode == root)
         {
@@ -489,6 +526,51 @@ public static class ReihitsuFormatter
     public static UnsupportedSyntax FindUnsupportedSyntax(SyntaxNode node)
     {
         return PrecheckPhase.FindUnsupportedSyntax(node);
+    }
+
+    /// <summary>
+    /// Formats a target around its parts. A part one of whose later lines would start left of the target's line is laid out
+    /// as if it were no part, so the target is laid out again without it, until every part that is left keeps its code
+    /// (FMT-PIPE-035)
+    /// </summary>
+    /// <param name="syntaxTree">The syntax tree of the document</param>
+    /// <param name="targetNode">The target</param>
+    /// <param name="partSpans">The spans of the parts</param>
+    /// <param name="context">The formatting context</param>
+    /// <param name="lastTokenAnnotation">The annotation of the target's last token, or <see langword="null"/> for the root</param>
+    /// <param name="cancellationToken">Cancellation token</param>
+    /// <returns>The detached target of the last run and the result of that run</returns>
+    private static async Task<(SyntaxNode DetachedTarget, FormattingResult<SyntaxNode> Result)> FormatAroundPartsAsync(SyntaxTree syntaxTree,
+                                                                                                                       SyntaxNode targetNode,
+                                                                                                                       IReadOnlyList<TextSpan> partSpans,
+                                                                                                                       FormattingContext context,
+                                                                                                                       SyntaxAnnotation lastTokenAnnotation,
+                                                                                                                       CancellationToken cancellationToken)
+    {
+        while (true)
+        {
+            KeptParts keptParts = null;
+            var markedTarget = targetNode;
+
+            if (partSpans.Count > 0)
+            {
+                var markedTree = CSharpSyntaxTree.Create((CSharpSyntaxNode)KeptParts.Mark(targetNode, partSpans, out keptParts), syntaxTree.Options as CSharpParseOptions);
+
+                markedTarget = await markedTree.GetRootAsync(cancellationToken).ConfigureAwait(false);
+            }
+
+            var detachedTarget = DetachWithAnnotatedLastToken(markedTarget, lastTokenAnnotation, cancellationToken);
+            var result = FormattingPipeline.Execute(detachedTarget, context.WithKeptParts(keptParts), cancellationToken);
+
+            if (keptParts == null
+                || result.Unsupported != null
+                || keptParts.FailedParts.Count == 0)
+            {
+                return (detachedTarget, result);
+            }
+
+            partSpans = keptParts.GetSpans().Where((_, partIndex) => keptParts.FailedParts.Contains(partIndex) == false).ToList();
+        }
     }
 
     /// <summary>

@@ -2,6 +2,7 @@
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
+using Reihitsu.Formatter.Pipeline.Core.Rewriter;
 using Reihitsu.Formatter.Pipeline.StructuralTransforms.Enumerations;
 using Reihitsu.Formatter.Pipeline.StructuralTransforms.Utilities;
 
@@ -11,7 +12,7 @@ namespace Reihitsu.Formatter.Pipeline.StructuralTransforms.Rewriter;
 /// Converts expression-bodied conversion operators (<c>implicit operator</c> / <c>explicit operator</c>)
 /// to block body with a <see cref="ReturnStatementSyntax"/>
 /// </summary>
-internal sealed class ExpressionBodiedConversionTransform : CSharpSyntaxRewriter
+internal sealed class ExpressionBodiedConversionTransform : KeptPartSkippingRewriter
 {
     #region Fields
 

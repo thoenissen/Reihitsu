@@ -4,6 +4,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Text;
 
 using Reihitsu.Core;
+using Reihitsu.Formatter.Pipeline.Core.Rewriter;
 using Reihitsu.Formatter.Pipeline.StructuralTransforms.Utilities;
 
 namespace Reihitsu.Formatter.Pipeline.StructuralTransforms.Rewriter;
@@ -11,7 +12,7 @@ namespace Reihitsu.Formatter.Pipeline.StructuralTransforms.Rewriter;
 /// <summary>
 /// Removes trailing commas from final array and collection initializer items while preserving attached trivia
 /// </summary>
-internal sealed class InitializerTrailingCommaRemovalTransform : CSharpSyntaxRewriter
+internal sealed class InitializerTrailingCommaRemovalTransform : KeptPartSkippingRewriter
 {
     #region Fields
 

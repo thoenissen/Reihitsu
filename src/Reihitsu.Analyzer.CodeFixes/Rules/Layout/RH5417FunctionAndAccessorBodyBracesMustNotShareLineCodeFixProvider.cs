@@ -1,5 +1,7 @@
-﻿using System.Collections.Immutable;
+﻿using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Composition;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -44,7 +46,10 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineCodeFixProvider 
     /// <returns>The updated document</returns>
     private static Task<Document> ApplyCodeFixAsync(Document document, MemberDeclarationSyntax member, CancellationToken cancellationToken)
     {
-        return BlankLineCodeFixUtilities.FormatMemberOnLinesOfItsOwnAsync(document, member, cancellationToken);
+        return BlankLineCodeFixUtilities.FormatMemberOnLinesOfItsOwnAsync(document,
+                                                                          member,
+                                                                          static (separatedDocument, separatedMember, token) => ConstructPartsCodeFixUtilities.FormatAroundPartsAsync(separatedDocument, separatedMember, GetParts, token),
+                                                                          cancellationToken);
     }
 
     /// <summary>
@@ -63,6 +68,25 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineCodeFixProvider 
                    AccessorDeclarationSyntax accessor => accessor.FirstAncestorOrSelf<MemberDeclarationSyntax>(),
                    _ => null
                };
+    }
+
+    /// <summary>
+    /// Gets the parts of the member, the statements that stand directly in one of its own bodies: the body of a method, a constructor, a finalizer, an operator, or a conversion operator, and the bodies of the accessors of its accessor list (RH5417-003, SHARED-FIX-013)
+    /// </summary>
+    /// <param name="member">The construct</param>
+    /// <returns>The spans of the parts</returns>
+    private static IEnumerable<TextSpan> GetParts(SyntaxNode member)
+    {
+        IEnumerable<BlockSyntax> bodies = member switch
+                                          {
+                                              BaseMethodDeclarationSyntax { Body: { } body } => [body],
+                                              BasePropertyDeclarationSyntax { AccessorList: { } accessorList } => accessorList.Accessors
+                                                                                                                              .Select(static accessor => accessor.Body)
+                                                                                                                              .Where(static body => body != null),
+                                              _ => []
+                                          };
+
+        return ConstructPartsCodeFixUtilities.GetStatementParts(bodies);
     }
 
     #endregion // Methods
@@ -90,6 +114,7 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineCodeFixProvider 
     protected sealed override async Task RegisterCodeFixesCoreAsync(CodeFixContext context)
     {
         var root = await context.Document.GetSyntaxRootAsync(context.CancellationToken).ConfigureAwait(false);
+        var text = await context.Document.GetTextAsync(context.CancellationToken).ConfigureAwait(false);
 
         if (root == null)
         {
@@ -99,7 +124,8 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineCodeFixProvider 
         foreach (var diagnostic in context.Diagnostics)
         {
             if (GetFormattingMember(root, diagnostic.Location.SourceSpan) is not { } member
-                || ReihitsuFormatter.FindUnsupportedSyntax(member) != null)
+                || ReihitsuFormatter.FindUnsupportedSyntax(member) != null
+                || ConstructPartsCodeFixUtilities.HoldsTabInFrontOfALineOfAPart(root, text, GetParts(member)))
             {
                 continue;
             }

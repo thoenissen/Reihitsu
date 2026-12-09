@@ -497,12 +497,14 @@ public class RH5305CollectionExpressionsShouldBeFormattedCorrectlyAnalyzerTests 
 
     /// <summary>
     /// Verifies that the fix of a wrapped collection expression that starts with a <c>with (…)</c> element places the element on
-    /// the first line after the opening bracket and removes the space between <c>with</c> and its argument list
+    /// the first line after the opening bracket and keeps the element's code, the space between <c>with</c> and its argument
+    /// list included
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5305-004")]
-    public async Task VerifyFixRemovesTheSpaceInFrontOfTheArgumentListOfAWithElement()
+    [Requirement("SHARED-FIX-013")]
+    public async Task VerifyFixKeepsTheCodeOfAWithElement()
     {
         const string testData = """
                                 using System.Collections.Generic;
@@ -524,7 +526,7 @@ public class RH5305CollectionExpressionsShouldBeFormattedCorrectlyAnalyzerTests 
                                      private static void Method()
                                      {
                                          List<string> x = [
-                                                              with(4),
+                                                              with (4),
                                                               "a"
                                                           ];
                                      }
@@ -971,6 +973,83 @@ public class RH5305CollectionExpressionsShouldBeFormattedCorrectlyAnalyzerTests 
         await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies the RH5305-004 example: every element starts its own line and keeps its spacing
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5305-004")]
+    [Requirement("SHARED-FIX-013")]
+    public async Task FixKeepsTheCodeOfAnElement(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M()
+                                    {
+                                        int[] a = {|RH5305:[1+2,
+                                                   2]|};
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void M()
+                                     {
+                                         int[] a = [
+                                                       1+2,
+                                                       2
+                                                   ];
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the RH5305-004 example: a line break formatting would join inside an element is joined, and the rest of that
+    /// element and the other element keep their code
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5305-004")]
+    [Requirement("FMT-PIPE-035")]
+    public async Task FixJoinsALineBreakInsideAnElementAndKeepsTheRestOfItsCode(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M(string s)
+                                    {
+                                        int[] a = {|RH5305:[s
+                                            .Length, 1+2]|};
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void M(string s)
+                                     {
+                                         int[] a = [
+                                                       s.Length,
+                                                       1+2
+                                                   ];
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase
@@ -1005,7 +1084,7 @@ public class RH5305CollectionExpressionsShouldBeFormattedCorrectlyAnalyzerTests 
                                          int[][] values = [
                                                               [
                                                                   1,
-                                                                  2
+                                                                      2
                                                               ],
                                                               [
                                                                   3,
@@ -1016,12 +1095,9 @@ public class RH5305CollectionExpressionsShouldBeFormattedCorrectlyAnalyzerTests 
                                  }
                                  """;
 
-        // The first inner collection expression is already aligned and stays unreported. Both reported
-        // diagnostics - the outer collection expression and the second inner one - resolve to the identical fix
-        // target: the enclosing equals-value clause of the "values = ..." declaration, since neither has a
-        // closer statement, initializer, or arrow clause of its own. The batch fixer discards the second,
-        // overlapping action, and the surviving single fix already re-aligns the outer brackets together with
-        // every inner collection expression
+        // The first inner collection expression is not reported, so the fix of the outer one keeps its code and moves it as one
+        // piece, its misindented element included. The second inner one stays reported after the outer fix and is laid out by
+        // its own fix in the same application
         return new FixAllScenario(testCode,
                                   fixedCode,
                                   Diagnostics(RH5305CollectionExpressionsShouldBeFormattedCorrectlyAnalyzer.DiagnosticId, MessageFormat, 2));

@@ -361,7 +361,7 @@ public class ReihitsuFormatterHiddenCodeTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that the node-level entry points do not check for a hiding carrier: the method that holds one is formatted when it
-    /// is the target, by <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync"/> and by <see cref="ReihitsuFormatter.FormatNode"/>
+    /// is the target, by <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken)"/> and by <see cref="ReihitsuFormatter.FormatNode"/>
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
     [TestMethod]

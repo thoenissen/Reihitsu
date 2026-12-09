@@ -5,10 +5,12 @@ using Microsoft.CodeAnalysis;
 using Reihitsu.Formatter.Data;
 using Reihitsu.Formatter.Pipeline.BlankLines;
 using Reihitsu.Formatter.Pipeline.Cleanup;
+using Reihitsu.Formatter.Pipeline.Core.Utilities;
 using Reihitsu.Formatter.Pipeline.DocumentationComments;
 using Reihitsu.Formatter.Pipeline.HorizontalSpacing;
 using Reihitsu.Formatter.Pipeline.Indentation;
 using Reihitsu.Formatter.Pipeline.LineBreaks;
+using Reihitsu.Formatter.Pipeline.LineEndings;
 using Reihitsu.Formatter.Pipeline.Precheck;
 using Reihitsu.Formatter.Pipeline.Preparation;
 using Reihitsu.Formatter.Pipeline.RegionFormatting;
@@ -128,9 +130,56 @@ internal static class FormattingPipeline
             throw new InvalidOperationException($"Formatting phase '{phaseName}' failed.", exception);
         }
 
+        if (context.KeptParts != null)
+        {
+            output = KeepParts(phase, node, output, context.KeptParts);
+        }
+
         phaseObserver?.Invoke(phaseName, node, output);
 
         return output;
+    }
+
+    /// <summary>
+    /// Keeps the parts of the layout-only mode behind a phase (FMT-PIPE-035), so the next phase sees and decides on the parts
+    /// as kept. The tab replacement is undone inside a part, whose code keeps its tabs; the code the line-ending normalization
+    /// returns is what the parts keep from then on, so a line break a part keeps gets the detected line ending; the structural
+    /// transforms and the switch-case braces visit no part (<see cref="Core.Rewriter.KeptPartSkippingRewriter"/>); the
+    /// line-break phase keeps the parts behind each of its rewriters itself; the blank-line phase keeps the blank lines between two parts; and every other phase up to the indentation phase
+    /// changes no code inside a part. The indentation phase moves the later lines of a part itself, and the cleanup phase only
+    /// removes whitespace at the end of a line
+    /// </summary>
+    /// <param name="phase">The phase that ran</param>
+    /// <param name="input">The root the phase received</param>
+    /// <param name="output">The root the phase returned</param>
+    /// <param name="keptParts">The parts</param>
+    /// <returns>The root with the parts kept</returns>
+    private static SyntaxNode KeepParts(IFormattingPhase phase, SyntaxNode input, SyntaxNode output, KeptParts keptParts)
+    {
+        switch (phase)
+        {
+            case PrecheckPhase or IndentationPhase or CleanupPhase:
+                {
+                    return output;
+                }
+
+            case LineEndingNormalizationPhase:
+                {
+                    keptParts.Snapshot(output);
+
+                    return output;
+                }
+
+            case BlankLinePhase:
+                {
+                    return keptParts.KeepBlankLinesBetweenParts(input, output);
+                }
+
+            default:
+                {
+                    return keptParts.Restore(output);
+                }
+        }
     }
 
     /// <summary>

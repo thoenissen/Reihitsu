@@ -132,7 +132,7 @@ internal sealed class LambdaAlignmentContributor : ILayoutContributor
         var startLine = LayoutComputer.GetLine(block.OpenBraceToken);
         var endLine = LayoutComputer.GetLine(block.CloseBraceToken);
 
-        model.ShiftRange(startLine, endLine, delta, "LambdaBlockBody");
+        model.ShiftRange(startLine, endLine, delta, "LambdaBlockBody", anchorToken);
     }
 
     #endregion // ILayoutContributor

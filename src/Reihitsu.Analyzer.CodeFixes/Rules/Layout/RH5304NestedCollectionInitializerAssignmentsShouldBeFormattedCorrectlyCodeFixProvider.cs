@@ -1,5 +1,7 @@
-﻿using System.Collections.Immutable;
+﻿using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Composition;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -7,6 +9,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CodeActions;
 using Microsoft.CodeAnalysis.CodeFixes;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.CodeAnalysis.Text;
 
 using Reihitsu.Analyzer.CodeFixes.Base;
 using Reihitsu.Analyzer.CodeFixes.Core;
@@ -33,7 +36,7 @@ public class RH5304NestedCollectionInitializerAssignmentsShouldBeFormattedCorrec
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     private static async Task<Document> ApplyCodeFixAsync(Document document, SyntaxNode formatTarget, CancellationToken cancellationToken)
     {
-        return (await ReihitsuFormatter.FormatNodeInDocumentAsync(document, formatTarget, cancellationToken).ConfigureAwait(false)).Output;
+        return await ConstructPartsCodeFixUtilities.FormatAroundPartsAsync(document, formatTarget, GetParts, cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -51,6 +54,27 @@ public class RH5304NestedCollectionInitializerAssignmentsShouldBeFormattedCorrec
                    ?.AncestorsAndSelf()
                    .OfType<AssignmentExpressionSyntax>()
                    .FirstOrDefault(node => node.Parent is InitializerExpressionSyntax);
+    }
+
+    /// <summary>
+    /// Gets the parts of the assignment: its target and the parts of its collection initializer (RH5304-004, SHARED-FIX-013)
+    /// </summary>
+    /// <param name="assignment">The construct</param>
+    /// <returns>The spans of the parts</returns>
+    private static IEnumerable<TextSpan> GetParts(SyntaxNode assignment)
+    {
+        var assignmentExpression = (AssignmentExpressionSyntax)assignment;
+        var parts = new List<TextSpan>
+                    {
+                        assignmentExpression.Left.Span
+                    };
+
+        if (assignmentExpression.Right is InitializerExpressionSyntax initializer)
+        {
+            parts.AddRange(ConstructPartsCodeFixUtilities.GetInitializerElementParts(initializer));
+        }
+
+        return parts;
     }
 
     #endregion // Methods
@@ -79,6 +103,7 @@ public class RH5304NestedCollectionInitializerAssignmentsShouldBeFormattedCorrec
     protected sealed override async Task RegisterCodeFixesCoreAsync(CodeFixContext context)
     {
         var root = await context.Document.GetSyntaxRootAsync(context.CancellationToken).ConfigureAwait(false);
+        var text = await context.Document.GetTextAsync(context.CancellationToken).ConfigureAwait(false);
 
         if (root != null)
         {
@@ -87,6 +112,7 @@ public class RH5304NestedCollectionInitializerAssignmentsShouldBeFormattedCorrec
                 var formatTarget = TryGetFormatTarget(root, diagnostic);
 
                 if (formatTarget != null
+                    && ConstructPartsCodeFixUtilities.HoldsTabInFrontOfALineOfAPart(root, text, GetParts(formatTarget)) == false
                     && ReihitsuFormatter.FindUnsupportedSyntax(formatTarget) == null)
                 {
                     context.RegisterCodeFix(CodeAction.Create(CodeFixResources.RH5304Title,
