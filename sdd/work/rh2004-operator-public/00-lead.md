@@ -35,4 +35,6 @@ None on the issue. The issue cites an earlier maintainer decision (round 7b of #
 ## Worklist / next step
 
 - 01 spec author done (12333f9): change doc `sdd/changes/2026-12/rh2004-operator-public.md` (Draft), new RH2004-007, 3 visible output changes. Lane check after it: confirmed behavior-change.
-- Next: skeptic (02) running; then output-question batch (the change doc's 3 visible changes) before the test implementer.
+- 02 skeptic done (86d9679): verdict output question. Premise holds. Cited #1254 decision is agent text (agent footer) → not a maintainer answer. Finding: `public` adds CS0056/CS0057 when the signature names a less accessible type (conflicts with SHARED-FIX-003 first condition).
+- Output-question batch 1 posted (before test implementer): Q1 public on operators (change doc's 3 visible changes); Q2 less accessible type (A public anyway / B withhold on every operator / C withhold for that class only); Q3 operator outside a type (namespace/file level: public vs internal); Q4 code-fix title. Waiting for answers.
+- After the answers: route to spec author (change doc Decisions, RH2004-007 wording incl. SHARED-FIX-003 exception if Q2=A, scope for Q3), set change doc Accepted, then test implementer. Test to update: `VerifyFixAddsPrivateToOperator`.
