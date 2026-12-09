@@ -37,5 +37,6 @@
 - 05 implementer: test disputed (44e9441); IsStatic change in OrderingDeclarationUtilities.
 - 06 test implementer: two markups fixed (886cb83); RH7103 filter 250/250.
 - 07 cleaner: clean (d7c757d).
-- Next: spec checker (08).
+- 08 spec checker: consistent (d8efb00). main merged-up check: up to date; Release build green.
+- Next: auditor (09).
 - Previously: skeptic (02) running; then accept change doc (status-only follow-up to spec author if needed), test implementer.
