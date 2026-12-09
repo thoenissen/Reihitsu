@@ -1187,6 +1187,185 @@ public class RH3004UseLambdaSyntaxOperandTests : BatchCodeFixTestsBase<RH3004Use
         await VerifyNoCodeFixIsOffered(testCode);
     }
 
+    /// <summary>
+    /// Verifies the specification example: a comment behind the closing brace of an operand whose block only returns a
+    /// value stands behind the closing parenthesis and the block becomes an expression body, for a left binary operand and
+    /// a cast operand, while a comment in front of the closing brace stays in the block and keeps a block body
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3004-012")]
+    [Requirement("RH3004-003")]
+    public async Task SpecExampleCommentBehindTheClosingBraceOfAnOperandThatOnlyReturnsAValue()
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    void M(Func<int> p)
+                                    {
+                                        var a = {|RH3004:delegate|} () { return 1; } /* c */ + p;
+                                        var b = (Func<int>){|RH3004:delegate|} () { return 2; } /* d */;
+                                        var c = {|RH3004:delegate|} () { return 3; /* e */ } + p;
+                                    }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     void M(Func<int> p)
+                                     {
+                                         var a = (() => 1) /* c */ + p;
+                                         var b = (Func<int>)(() => 2) /* d */;
+                                         var c = (() =>
+                                                  {
+                                                      return 3; /* e */
+                                                  }) + p;
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testCode, fixedCode);
+
+        AssertFormattingChangesNothing(fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies the specification example of a comment behind or in front of the closing brace of an operand whose block
+    /// only returns a value in a document whose line breaks are CRLF, and that the fix keeps those line breaks
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3004-012")]
+    [Requirement("RH3004-003")]
+    public async Task SpecExampleCommentBehindTheClosingBraceOfAnOperandThatOnlyReturnsAValueWithCarriageReturnLineFeed()
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    void M(Func<int> p)
+                                    {
+                                        var a = {|RH3004:delegate|} () { return 1; } /* c */ + p;
+                                        var b = (Func<int>){|RH3004:delegate|} () { return 2; } /* d */;
+                                        var c = {|RH3004:delegate|} () { return 3; /* e */ } + p;
+                                    }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     void M(Func<int> p)
+                                     {
+                                         var a = (() => 1) /* c */ + p;
+                                         var b = (Func<int>)(() => 2) /* d */;
+                                         var c = (() =>
+                                                  {
+                                                      return 3; /* e */
+                                                  }) + p;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyEachCodeFixWithEndOfLine(testCode, fixedCode, "\r\n");
+    }
+
+    /// <summary>
+    /// Verifies a comment behind the closing brace of a right binary operand and of an operand of the null-forgiving
+    /// <c>!</c>, whose blocks only return a value, stands behind the closing parenthesis and the blocks become expression
+    /// bodies
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3004-012")]
+    [Requirement("RH3004-003")]
+    public async Task CommentBehindTheClosingBraceOfARightOperandAndANullForgivingOperandThatOnlyReturnAValue()
+    {
+        const string testCode = """
+                                #nullable enable
+                                using System;
+
+                                class C
+                                {
+                                    void M(Func<int> p, string? s)
+                                    {
+                                        var a = p + {|RH3004:delegate|} () { return 1; } /* c */;
+                                        Func<string> f = {|RH3004:delegate|} () { return {|CS8603:s|}; } /* d */!;
+                                    }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 #nullable enable
+                                 using System;
+
+                                 class C
+                                 {
+                                     void M(Func<int> p, string? s)
+                                     {
+                                         var a = p + (() => 1) /* c */;
+                                         Func<string> f = (() => {|CS8603:s|}) /* d */!;
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testCode,
+                     fixedCode,
+                     test =>
+                     {
+                         // The compiler's nullability warning on the returned value stays and is marked in the expected source
+                         test.FixedState.MarkupHandling = MarkupMode.Allow;
+                         test.BatchFixedState.MarkupHandling = MarkupMode.Allow;
+                     });
+    }
+
+    /// <summary>
+    /// Verifies an end-of-line comment behind the closing brace of a left operand whose block only returns a value, with
+    /// the operator on the next line, stands behind the closing parenthesis and the block becomes an expression body
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3004-012")]
+    [Requirement("RH3004-003")]
+    public async Task EndOfLineCommentBehindTheClosingBraceOfALeftOperandThatOnlyReturnsAValue()
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    void M(Func<int> p)
+                                    {
+                                        var a = {|RH3004:delegate|} () { return 1; } // c
+                                                + p;
+                                    }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     void M(Func<int> p)
+                                     {
+                                         var a = (() => 1) // c
+                                                 + p;
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testCode, fixedCode);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase
