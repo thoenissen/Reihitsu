@@ -34,7 +34,7 @@ Batch 1 (before test implementer), maintainer answered "as recommended" = 1A, 2A
 | 1 | spec author | Spec author follow-up: continue or fresh | Fresh | First spec-author agent ~84k tokens with a cold cache (> 50k cold threshold) | Internal | — |
 | 2 | spec author | Where to state the SHARED-FIX-003 exception for 2A | In RH2004-007 only, not in shared/code-fixes.md | Only rule that needs it; shared spec has no per-rule exception list | Spec wording only | 8f79375 |
 | 3 | test implementer | Test for a partial operator (no fix today, partial guard runs first) | No test | Behavior unchanged by this run; input is rare and does not compile (CS0267) | Output unchanged from main | 1e57cc1 |
-| 4 | auditor | Decision 2 revisited: SHARED-FIX-003 pointer | Add one sentence to SHARED-FIX-003 pointing to the RH2004-007 exception (reverses decision 2's placement-only choice) | SHARED-FIX-003 already names per-rule cases (RH7310); a reader of the shared spec alone would otherwise see RH2004 in violation | Spec wording only | (09) |
+| 4 | auditor | Decision 2 revisited: SHARED-FIX-003 pointer | Add one sentence to SHARED-FIX-003 pointing to the RH2004-007 exception (reverses decision 2's placement-only choice) | SHARED-FIX-003 already names per-rule cases (RH7310); a reader of the shared spec alone would otherwise see RH2004 in violation | Spec wording only | 74c08e9 |
 
 ## Follow-up candidates
 
@@ -52,5 +52,6 @@ Batch 1 (before test implementer), maintainer answered "as recommended" = 1A, 2A
 - 07 spec checker done (d81a3ab): consistent, no findings.
 - Before auditor: origin/main merged in (already up to date), no open output questions, Release build green.
 - 08 auditor done (87ab8fb): PASS, text cleanup. Audited SHA a6eee44c54ec9f4a04d0ac701d1e871b851b4ebb (base 09320fb). Findings (spec text only): (1) RH2004-007 lacks the `partial` qualifier; (2) RH2004.md intro + non-goal still say the fix states the default; (3) SHARED-FIX-003 has no pointer to the RH2004-007 exception. Hint: array/tuple element types not named in RH2004-007's signature-position list.
-- Next: fresh spec author (09) for the doc findings; prove with verify-text-only against a6eee44; then validator.
+- 09 spec author done (74c08e9): auditor text findings repaired (partial qualifier, RH2004.md intro/non-goal, SHARED-FIX-003 pointer naming the rule, array/tuple hint). TEXT-ONLY PROOF: PASS vs a6eee44 → no second audit. Post-proof reference SHA for the publish diff check: 74c08e9 (plus lead-only sdd/work commits).
+- Next: validator (10).
 - After the answers: route to spec author (change doc Decisions, RH2004-007 wording incl. SHARED-FIX-003 exception if Q2=A, scope for Q3), set change doc Accepted, then test implementer. Test to update: `VerifyFixAddsPrivateToOperator`.
