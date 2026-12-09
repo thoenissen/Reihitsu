@@ -38,7 +38,12 @@ Run: spec author (spec text, rule page) → skeptic (spec against the code) → 
 | 3 | Spec author | Sibling braces as a new RH5025-008 instead of widening RH5025-001 | Accept | Its reason differs from "continues the code above" | Spec structure is internal; diagnostics unchanged | 80cd77e |
 | 4 | Spec author | RH5025-008 also names list-pattern and positional-pattern subpatterns that begin with a property pattern | Accept as the answered pattern of #1059 Q2 reading A (a blank line above a brace that starts a sibling stays reported) | The answer's reason gives one output for these siblings: reported, which is what `main` does | Matches today's output; no diagnostic changes | 80cd77e |
 | 5 | Spec author | FMT-PIPE-007 changed in place, no new requirement | Accept | Same requirement, the Unicode terminators are instances of "a line break of a single character" | Output unchanged | 80cd77e |
-| 6 | Spec author | Rule page RH5025 text widened to list elements that begin with a brace | Accept; no output question | The issue's maintainer decision (#1059 Q2 reading A) asks for the page to cover sibling braces; the page now describes what the rule already reports | Describes existing diagnostics; covered by that answer | 80cd77e |
+| 6 | Spec author | Rule page RH5025 text widened | **Withdrawn after skeptic (02):** no maintainer answer covers the page, and `blank-line-sole-owner.md` kept the page as is → output question 1 | — | — | — |
+
+| 7 | Skeptic | RH5025-008 leaves the first list element undecided | Drop the "follows an earlier element" condition so the spec states today's output (first element reported too, RH5022 reports the same line) | Matches `main` and the double report RH5025-005 already accepts for the first block statement | Today's output, unchanged | pending |
+| 8 | Skeptic | RH5025-001's list reads as complete but eight more shapes are reported | Make the list open ("such as") | Spec wording; states today's output without enumerating | Diagnostics unchanged | pending |
+| 9 | Skeptic | SHARED-FIX-008 names only a lone `\r` | Leave it | Outside the run's goals; not wrong | Nothing changes | — |
+| 10 | Skeptic | Intake claimed no FMT-PIPE-007 test pins Unicode terminators | Corrected: the all-one-terminator sentence is pinned; only the mixed and tie cells need tests | Skeptic 02 named the two existing tests | — | — |
 
 ## Follow-up candidates
 
@@ -46,4 +51,4 @@ Run: spec author (spec text, rule page) → skeptic (spec against the code) → 
 
 ## Next step
 
-Spec author done (01, 80cd77e; lane check confirmed tests). No output questions. Next: skeptic (02).
+Skeptic done (02, 1eb4c51). Output question 1 (rule page text, A new text / B unchanged) asked to the maintainer; waiting. After the answer: spec author follow-up (decisions 7, 8, the answer, nothing else), then test implementer with cells from 02.
