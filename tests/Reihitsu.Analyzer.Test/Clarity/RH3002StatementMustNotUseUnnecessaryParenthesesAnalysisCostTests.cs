@@ -208,23 +208,24 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAnalysisCostTests
     }
 
     /// <summary>
-    /// Verifies that an addition chain whose operands are kept pairs is analyzed in time proportional to the number of
-    /// operands. The chain nests to the left, so each pair stands at a depth of expressions that grows with the chain
+    /// Verifies that addition chains whose operands are kept pairs, each chain the content of a kept pair that is the left
+    /// operand of the next chain, are analyzed in time proportional to the nesting depth. The chains nest to the left, so
+    /// each operand pair stands at a depth of binary and parenthesized expressions that grows with the nesting
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task KeptOperandPairsAlongOneAdditionChainAreAnalyzedInLinearTime()
+    public async Task KeptOperandPairsAlongAdditionChainsNestedInKeptPairsAreAnalyzedInLinearTime()
     {
         await AssertAnalysisGrowsLinearlyAsync(static size => $$"""
                                                                 class C
                                                                 {
                                                                     void M(int a)
                                                                     {
-                                                                        var s = a + {{Join(size, " + ", static _ => "(a * 2)")}};
+                                                                        var s = {{new string('(', size)}}a{{Repeat(size, static _ => " * 2 + (a * 2) + (a * 2) + (a * 2) + (a * 2))")}} * 2;
                                                                     }
                                                                 }
                                                                 """,
-                                               8000,
+                                               400,
                                                static _ => 0).ConfigureAwait(false);
     }
 
