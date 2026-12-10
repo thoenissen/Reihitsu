@@ -1,4 +1,4 @@
-using System.Linq;
+﻿using System.Linq;
 using System.Threading.Tasks;
 
 using Microsoft.CodeAnalysis;
@@ -122,6 +122,81 @@ public class ReihitsuFormatterLayoutOnlyModeTests : FormatterTestsBase
     }
 
     /// <summary>
+    /// Verifies the shape bullet of FMT-PIPE-035 for a parameter list as target and its parameters as parts, when the list is
+    /// wrapped only inside a parameter: the join inside the parameter is made, the parameter no longer spans lines, and the
+    /// list goes onto one line
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-035")]
+    public async Task ParameterListWrappedOnlyInsideAParameterGoesOntoOneLine()
+    {
+        const string input = """
+                             class K
+                             {
+                                 public const int V = 1;
+                             }
+
+                             class C
+                             {
+                                 void M(int a = K
+                                     .V, int b = 0, int c = 0)
+                                 {
+                                 }
+                             }
+                             """;
+        const string expected = """
+                                class K
+                                {
+                                    public const int V = 1;
+                                }
+
+                                class C
+                                {
+                                    void M(int a = K.V, int b = 0, int c = 0)
+                                    {
+                                    }
+                                }
+                                """;
+
+        await AssertFormatsParameterListOfMAroundItsParameters(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies the shape bullet of FMT-PIPE-035 for a parameter list as target and its parameters as parts, when a parameter
+    /// still spans lines once its joins are made: every parameter goes onto its own line, <c>1+2</c> keeps its spacing, the
+    /// line break behind <c>+</c> stays, and the line of <c>3</c> moves seven columns to the left with <c>int b</c>
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-035")]
+    public async Task ParameterListWithAParameterThatStillSpansLinesGetsOneParameterPerLine()
+    {
+        const string input = """
+                             class C
+                             {
+                                 void M(int a, int b = 1+2 +
+                                                       3, int c = 0)
+                                 {
+                                 }
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    void M(int a,
+                                           int b = 1+2 +
+                                                   3,
+                                           int c = 0)
+                                    {
+                                    }
+                                }
+                                """;
+
+        await AssertFormatsParameterListOfMAroundItsParameters(input, expected);
+    }
+
+    /// <summary>
     /// Formats the argument list of the invocation of <c>Outer</c> in the layout-only mode, with its arguments as parts, under
     /// LF and CRLF, and asserts the document's text after one pass, and that a second pass leaves it unchanged
     /// </summary>
@@ -167,6 +242,58 @@ public class ReihitsuFormatterLayoutOnlyModeTests : FormatterTestsBase
                              .Single(invocation => invocation.Expression is IdentifierNameSyntax { Identifier.ValueText: "Outer" })
                              .ArgumentList;
             var parts = target.Arguments.Select(argument => argument.Span).ToList();
+            var result = await ReihitsuFormatter.FormatNodeInDocumentAsync(document, target, parts, TestContext.CancellationToken);
+
+            return (await result.Output.GetTextAsync(TestContext.CancellationToken)).ToString();
+        }
+    }
+
+    /// <summary>
+    /// Formats the parameter list of the method <c>M</c> in the layout-only mode, with its parameters as parts, under LF and
+    /// CRLF, and asserts the document's text after one pass, and that a second pass leaves it unchanged
+    /// </summary>
+    /// <param name="inputWithLf">Input with LF line endings</param>
+    /// <param name="expectedWithLf">Expected output with LF line endings</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private async Task AssertFormatsParameterListOfMAroundItsParameters(string inputWithLf, string expectedWithLf)
+    {
+        foreach (var endOfLine in _lineEndings)
+        {
+            var expected = NormalizeLineEndings(expectedWithLf, endOfLine);
+            var firstPass = await FormatParameterListOfM(NormalizeLineEndings(inputWithLf, endOfLine));
+
+            Assert.AreEqual(expected, firstPass, $"Unexpected first pass under {DescribeLineEnding(endOfLine)} line endings.");
+
+            var secondPass = await FormatParameterListOfM(firstPass);
+
+            Assert.AreEqual(expected, secondPass, $"The second pass must not change the output under {DescribeLineEnding(endOfLine)} line endings.");
+        }
+    }
+
+    /// <summary>
+    /// Formats the parameter list of the method <c>M</c> in the given text in the layout-only mode, with its parameters as
+    /// parts
+    /// </summary>
+    /// <param name="text">Document text</param>
+    /// <returns>The document's text after formatting</returns>
+    private async Task<string> FormatParameterListOfM(string text)
+    {
+        using (var workspace = new AdhocWorkspace())
+        {
+            var project = workspace.AddProject("TestProject", LanguageNames.CSharp);
+            var document = project.AddDocument("Test.cs", SourceText.From(text));
+            var root = await document.GetSyntaxRootAsync(TestContext.CancellationToken);
+
+            if (root == null)
+            {
+                Assert.Fail("Expected a syntax root.");
+            }
+
+            var target = root.DescendantNodes()
+                             .OfType<MethodDeclarationSyntax>()
+                             .Single(method => method.Identifier.ValueText == "M")
+                             .ParameterList;
+            var parts = target.Parameters.Select(parameter => parameter.Span).ToList();
             var result = await ReihitsuFormatter.FormatNodeInDocumentAsync(document, target, parts, TestContext.CancellationToken);
 
             return (await result.Output.GetTextAsync(TestContext.CancellationToken)).ToString();

@@ -1,5 +1,7 @@
-﻿using System.Collections.Immutable;
+﻿using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Composition;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -10,9 +12,10 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Text;
 
 using Reihitsu.Analyzer.CodeFixes.Base;
+using Reihitsu.Analyzer.CodeFixes.Core;
 using Reihitsu.Analyzer.Rules.Layout;
 using Reihitsu.Core;
-using Reihitsu.Formatter.Utilities;
+using Reihitsu.Formatter;
 
 namespace Reihitsu.Analyzer.CodeFixes.Rules.Layout;
 
@@ -26,50 +29,26 @@ public class RH5109ParametersMustBeOnSameLineOrSeparateLinesCodeFixProvider : Re
     #region Methods
 
     /// <summary>
-    /// Applies the code fix
+    /// Applies the code fix by delegating the layout of the parameter list to the shared formatter, with its parameters as
+    /// the parts that keep their own code (RH5109-003, SHARED-FIX-013)
     /// </summary>
     /// <param name="document">Document</param>
-    /// <param name="diagnosticSpan">Diagnostic span</param>
+    /// <param name="parameterList">Parameter list with the diagnostic</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The updated document</returns>
-    private static async Task<Document> ApplyCodeFixAsync(Document document, TextSpan diagnosticSpan, CancellationToken cancellationToken)
+    private static async Task<Document> ApplyCodeFixAsync(Document document, ParameterListSyntax parameterList, CancellationToken cancellationToken)
     {
-        var root = await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
+        return await ConstructPartsCodeFixUtilities.FormatAroundPartsAsync(document, parameterList, GetParts, cancellationToken).ConfigureAwait(false);
+    }
 
-        if (root == null)
-        {
-            return document;
-        }
-
-        var parameterList = root.FindToken(diagnosticSpan.Start).Parent?.FirstAncestorOrSelf<ParameterListSyntax>();
-
-        if (parameterList == null)
-        {
-            return document;
-        }
-
-        var sourceText = await document.GetTextAsync(cancellationToken).ConfigureAwait(false);
-        var parameters = parameterList.Parameters.Select(parameter => sourceText.ToString(parameter.Span));
-        var openParenToken = parameterList.OpenParenToken;
-        var openParenLine = sourceText.Lines.GetLineFromPosition(openParenToken.SpanStart);
-        var openParenColumn = openParenToken.SpanStart - openParenLine.Start;
-
-        // The first parameter is placed immediately after the opening parenthesis, so continuation lines must align
-        // one column past it. Deriving the indentation from the parenthesis (rather than the first parameter's
-        // original column) keeps the alignment correct even when the first parameter started on a line below it.
-        var alignment = new string(' ', openParenColumn + 1);
-        var endOfLine = ReihitsuFormatterHelpers.DetectEndOfLine(root);
-        var replacement = $"({parameters.First()},{endOfLine}{alignment}{string.Join($",{endOfLine}{alignment}", parameters.Skip(1))})";
-
-        // The rebuilt text already places every parameter on its own line, aligned under the first parameter, so it
-        // is the final layout for the guarded scope: the registration rejects every parameter list whose own span
-        // carries a comment or a directive, including a documentation comment, because the parameter spans read
-        // above exclude the trivia around them and rebuilding from them would drop it. Trivia trailing the closing
-        // parenthesis lies outside that span, is reproduced untouched by the replacement below, and does not
-        // withhold the fix. Return the text directly instead of running the formatter over the owning member:
-        // that oversized scope reformatted the unrelated member body and inherited the body-scope formatter
-        // defects, while formatting the isolated parameter list mis-aligns its continuation lines.
-        return document.WithText(sourceText.Replace(parameterList.Span, replacement));
+    /// <summary>
+    /// Gets the parts of the parameter list, its parameters (RH5109-003, SHARED-FIX-013)
+    /// </summary>
+    /// <param name="parameterList">The construct</param>
+    /// <returns>The spans of the parts</returns>
+    private static IEnumerable<TextSpan> GetParts(SyntaxNode parameterList)
+    {
+        return ((ParameterListSyntax)parameterList).Parameters.Select(static parameter => parameter.Span);
     }
 
     #endregion // Methods
@@ -82,7 +61,7 @@ public class RH5109ParametersMustBeOnSameLineOrSeparateLinesCodeFixProvider : Re
     /// <inheritdoc/>
     public sealed override FixAllProvider GetFixAllProvider()
     {
-        return WellKnownFixAllProviders.BatchFixer;
+        return DocumentOrderFixAllProvider.Create(new RH5109ParametersMustBeOnSameLineOrSeparateLinesAnalyzer());
     }
 
     #endregion // CodeFixProvider
@@ -90,9 +69,13 @@ public class RH5109ParametersMustBeOnSameLineOrSeparateLinesCodeFixProvider : Re
     #region ReihitsuCodeFixProviderBase
 
     /// <inheritdoc/>
+    protected override bool FormatsThroughFormatter => true;
+
+    /// <inheritdoc/>
     protected sealed override async Task RegisterCodeFixesCoreAsync(CodeFixContext context)
     {
         var root = await context.Document.GetSyntaxRootAsync(context.CancellationToken).ConfigureAwait(false);
+        var text = await context.Document.GetTextAsync(context.CancellationToken).ConfigureAwait(false);
 
         if (root == null)
         {
@@ -103,18 +86,20 @@ public class RH5109ParametersMustBeOnSameLineOrSeparateLinesCodeFixProvider : Re
         {
             var parameterList = root.FindToken(diagnostic.Location.SourceSpan.Start).Parent?.FirstAncestorOrSelf<ParameterListSyntax>();
 
-            // The replacement below rebuilds exactly the parameter list's own span, so trivia trailing the closing
-            // parenthesis is never crossed and must not withhold the fix. The leading side is unreachable too, but
-            // it stays guarded so this predicate matches its RH5101 and RH5102 counterparts; the shape it gives up
-            // is recorded in the rule documentation.
+            // The trailing side is released because the shared formatter restores the last token's trailing trivia
+            // unconditionally, so a comment behind the closing parenthesis is never crossed. The leading side stays
+            // guarded because that same entry point restores the first token's leading trivia only when the token does
+            // not start a line (RH5109-004).
             if (parameterList == null
-                || SyntaxNodeUtilities.LeadingAndInteriorContainsCommentOrDirective(parameterList))
+                || SyntaxNodeUtilities.LeadingAndInteriorContainsCommentOrDirective(parameterList)
+                || ConstructPartsCodeFixUtilities.HoldsTabInFrontOfALineOfAPart(root, text, GetParts(parameterList))
+                || ReihitsuFormatter.FindUnsupportedSyntax(parameterList) != null)
             {
                 continue;
             }
 
             context.RegisterCodeFix(CodeAction.Create(CodeFixResources.RH5109Title,
-                                                      token => ApplyCodeFixAsync(context.Document, diagnostic.Location.SourceSpan, token),
+                                                      token => ApplyCodeFixAsync(context.Document, parameterList, token),
                                                       nameof(RH5109ParametersMustBeOnSameLineOrSeparateLinesCodeFixProvider)),
                                     diagnostic);
         }
