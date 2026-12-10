@@ -27,12 +27,17 @@ Roles: skeptic → test implementer → implementer → cleaner → spec checker
 |---|---|---|---|---|---|---|
 | 1 | Claim | Lane: issues propose tooling / tests | bug-fix | Diff deletes production code in `src/Reihitsu.Core`, no change doc | Core API is internal; no surface output changes | claim |
 | 2 | Claim | Change doc required? | No | No spec covers the members; no intended behavior changes | Same | claim |
+| 3 | Skeptic | #1740: delete or retarget `UsingHelpersReorderCompilationUnitAndNamespaceUsings` | Retarget to `ComputeCanonicalOrder` (skeptic's recommendation); delete the other two `OrderUsings` tests, whose assertions are pinned elsewhere (01-skeptic) | Only Core-level test of `GetUsings` on a namespace and `WithUsings` | Test-only, internal | test implementer |
+| 4 | Skeptic | Take in the six further uncalled Core public statics as adjacent fixes? | No — one follow-up candidate | Spans four more files, not a few lines, and the name-only scan may be incomplete; a class-level cleanup (possibly with an architecture test) is a run of its own | Internal API | — |
+| 5 | Skeptic | Bug-fix lane has no bug to reproduce | Test implementer runs for the test deletions/retarget only, before the implementer, so each commit builds | Keeps the lane's order | Internal | test implementer |
+| 6 | Skeptic | Issues name `src/Reihitsu.Core.Test/...` | Real path is `tests/Reihitsu.Core.Test/...`; no goal changes | Typo in agent-filed issue | Internal | — |
 
 ## Follow-up candidates
 
-(none)
+- Six further `Reihitsu.Core` public static methods without a production caller (01-skeptic): no references — `LineEndingUtilities.CountLineTerminators`, `SyntaxTriviaUtilities.GetLineIndentationTrivia`, `RegionDirectiveBlankLineUtilities.IsAdjacentToNonFormattableLine`, `SyntaxNodeUtilities.SpanContainsComment`; test-only — `SyntaxTriviaUtilities.HasCommentDirectlyAbove`, `TokenGapAnalysis.OfLeadingTrivia`. Name-only scan, may be incomplete; an architecture test guarding the class is an option.
 
 ## Progress
 
 - Claim pushed, draft PR #2212 open, `prepare.sh` green.
-- Next: skeptic.
+- Skeptic done (01-skeptic, proceed, no output questions).
+- Next: test implementer.
