@@ -350,7 +350,7 @@ class C
 }
 ```
 
-The code does not compile, and the compiler reports no conversion for any of the anonymous methods: the bodies of `a` and `b` call methods that are not declared (CS0103), `c` returns an `int` where `Func<string>` returns a `string` (CS0029, CS1662), `d` has a parameter `Func<int>` does not take (CS1593), and `object` gives `e` no delegate type (CS8917).
+The code does not compile, and in these variable initializers the compiler reports no conversion for any of the anonymous methods: the bodies of `a` and `b` call methods that are not declared (CS0103), `c` returns an `int` where `Func<string>` returns a `string` (CS0029, CS1662), `d` has a parameter `Func<int>` does not take (CS1593), and `e` returns `null`, so it has no natural type that would convert to `object` (CS8917). An anonymous method with a natural type, `object e = delegate (int value) { return value; };`, converts to `object` and gets the fix as before.
 
 Before: the fix is offered for each line and writes
 
@@ -382,7 +382,7 @@ class C
 }
 ```
 
-Without `using System;`, `Func<int, int>` does not bind (CS0246), and `int` is not a delegate type (CS1660).
+In these variable initializers, without `using System;`, `Func<int, int>` does not bind (CS0246), and `int` is not a delegate type (CS1660).
 
 Before: the fix is offered for each line and writes
 
@@ -395,7 +395,7 @@ with the same errors.
 
 After: no fix offered; the diagnostics stay. With `using System;`, `a` gets the fix as before.
 
-These lines are examples of the class, not its definition: the fix is withheld wherever the compiler reports no conversion for the lambda in the anonymous method's position, whatever error takes the conversion away (RH3004-013).
+These lines are examples of the class, not its definition: the fix is withheld wherever the compiler reports no conversion for the lambda in the anonymous method's position, whatever error takes the conversion away (RH3004-013). Whether an error takes the conversion away depends on the position: in an argument, a cast operand, or the value of `+=`, an anonymous method whose body calls a method that is not declared still converts to its delegate type, and the fix is offered with the same error. `N(delegate () { Foo(); })` with `void N(Action a)` and `a += delegate () { Foo(); };` are fixed as before; the cast operand `(Action)delegate () { Foo(); }` gets the fix with the pair of entry 1.
 
 ### Unchanged
 
@@ -419,7 +419,7 @@ This case follows the maintainer's answers 1 and 2 (answered pattern); it was no
 
 ### The fix is withheld where the lambda changes what the code binds to
 
-The fix is withheld wherever the code around the anonymous method would bind differently or gain a compile error with the lambda in its place, stated as RH3004-013. The run first withheld the fix where the operator of the anonymous method's binary parent was user-defined, then also behind parentheses and `!`; both checks named positions, and each missed positions where the lambda still takes part in the choice of a member (entry 6). The cause is the outcome of that choice, so the check reads it from the compiler: the code around the anonymous method is bound again with the lambda, inside the pair of RH3004-012 where it gets one, and every member it binds, and the absence of new errors, must stay as before — the shared check RH3106-002 already uses for the same cause. It does not model overload resolution. A user-defined operator without a candidate that takes an expression tree binds the lambda as before, so its operand now gets the fix (entry 7). Code whose operator resolution is already ambiguous with the anonymous method gets the fix too where the lambda keeps the same error (entry 7): the fix adds no error, and withholding there would need a check beside the cause. Where the compiler reports no conversion for the anonymous method — for an error in its body, a returned value or a parameter list that does not match the delegate type, a target type that gives no delegate type, or a target type that does not bind, among others — it reports none for the lambda either, and the shared check withholds the fix, whatever error takes the conversion away (entry 9); that is code that does not compile, a rare class left to correction by hand, stated by the compiler's result rather than by a list of its errors, and offering the fix there would need a relative conversion check in the shared owner, which would also change RH3106 on code that does not compile. The same cause covers arguments and compound assignments, which the fix rewrote on `main` into code that binds another overload or does not compile. A cast is not affected: it gives the operand its type, and a cast to an expression tree type does not compile with an anonymous method (CS1946).
+The fix is withheld wherever the code around the anonymous method would bind differently or gain a compile error with the lambda in its place, stated as RH3004-013. The run first withheld the fix where the operator of the anonymous method's binary parent was user-defined, then also behind parentheses and `!`; both checks named positions, and each missed positions where the lambda still takes part in the choice of a member (entry 6). The cause is the outcome of that choice, so the check reads it from the compiler: the code around the anonymous method is bound again with the lambda, inside the pair of RH3004-012 where it gets one, and every member it binds, and the absence of new errors, must stay as before — the shared check RH3106-002 already uses for the same cause. It does not model overload resolution. A user-defined operator without a candidate that takes an expression tree binds the lambda as before, so its operand now gets the fix (entry 7). Code whose operator resolution is already ambiguous with the anonymous method gets the fix too where the lambda keeps the same error (entry 7): the fix adds no error, and withholding there would need a check beside the cause. Where the compiler reports no conversion for the anonymous method in its position, it reports none for the lambda either, and the shared check withholds the fix, whatever error takes the conversion away (entry 9); which errors take it away depends on the position — an error in the body takes it away in a variable's initializer and leaves it in an argument, a cast operand, or the value of `+=`, where the fix is offered with the same error. The class is code that does not compile, a rare class left to correction by hand, stated by the compiler's result rather than by a list of its errors, and offering the fix there would need a relative conversion check in the shared owner, which would also change RH3106 on code that does not compile. The same cause covers arguments and compound assignments, which the fix rewrote on `main` into code that binds another overload or does not compile. A cast is not affected: it gives the operand its type, and a cast to an expression tree type does not compile with an anonymous method (CS1946).
 
 ### The pair encloses exactly the lambda
 
