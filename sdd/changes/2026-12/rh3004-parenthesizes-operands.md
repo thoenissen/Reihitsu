@@ -22,7 +22,7 @@ Parentheses around a lambda are never reported as unnecessary (RH3002-003), so t
 
 ## Visible output changes
 
-Each "before" is the output of `scripts/apply-fix.sh RH3004` on 22391d2, for entry 5 on 333d0bf, and for entries 6 to 8 on 2e9d7af. Each "after" is what this change specifies. In entries 1 to 5, each "after" is the output today's fix gives for the same anonymous method written inside parentheses, it compiles, and whole-document formatting leaves the lines shown unchanged.
+Each "before" is the output of `scripts/apply-fix.sh RH3004` on 22391d2, for entry 5 on 333d0bf, and for entries 6 to 9 on 2e9d7af. Each "after" is what this change specifies. In entries 1 to 5, each "after" is the output today's fix gives for the same anonymous method written inside parentheses, it compiles, and whole-document formatting leaves the lines shown unchanged.
 
 ### 1. The operand of a cast
 
@@ -332,11 +332,37 @@ After: Fix All writes
 
 and the second anonymous method stays reported without a fix: with only the first rewritten, the call binds `T(Func<int>, Func<int>)` as before.
 
+### 9. An anonymous method whose target type does not bind
+
+```csharp
+class C
+{
+    void M()
+    {
+        Func<int, int> a = delegate (int value) { return value + 1; };
+        int b = delegate (int value) { return value + 1; };
+    }
+}
+```
+
+The code does not compile: without `using System;`, `Func<int, int>` does not bind (CS0246), and `int` is not a delegate type (CS1660).
+
+Before: the fix is offered for each line and writes
+
+```csharp
+        Func<int, int> a = (int value) => value + 1;
+        int b = (int value) => value + 1;
+```
+
+with the same errors.
+
+After: no fix offered; the diagnostics stay. With `using System;`, `a` gets the fix as before.
+
 ### Unchanged
 
 An operand of a user-defined binary operator that has a candidate taking an expression tree, such as `d + delegate () { return 1; }` with `D` from entry 6, is reported and gets no fix, as before. A cast between the anonymous method and such an operator, `d + (Func<int>)delegate () { return 1; }`, gives the operand its type, and the fix writes `d + (Func<int>)(() => 1)`.
 
-An anonymous method already inside parentheses, the value of an assignment or a compound assignment, a branch of a conditional expression, and an argument are rewritten as before, without an added pair, where the lambda binds as the anonymous method did. The rule page `documentation/rules/RH3004.md` does not change: what is reported and how to fix it stay the same in the normal case.
+An anonymous method already inside parentheses, the value of an assignment or a compound assignment, a branch of a conditional expression, and an argument are rewritten as before, without an added pair, where the lambda binds as the anonymous method did. What the rule page `documentation/rules/RH3004.md` states does not change: what is reported and how to fix it stay the same in the normal case. Its example gains `using System;`, so that it compiles and gets the fix (entry 9).
 
 ## Decisions
 
@@ -354,7 +380,7 @@ This case follows the maintainer's answers 1 and 2 (answered pattern); it was no
 
 ### The fix is withheld where the lambda changes what the code binds to
 
-The fix is withheld wherever the code around the anonymous method would bind differently or gain a compile error with the lambda in its place, stated as RH3004-013. The run first withheld the fix where the operator of the anonymous method's binary parent was user-defined, then also behind parentheses and `!`; both checks named positions, and each missed positions where the lambda still takes part in the choice of a member (entry 6). The cause is the outcome of that choice, so the check reads it from the compiler: the code around the anonymous method is bound again with the lambda, inside the pair of RH3004-012 where it gets one, and every member it binds, and the absence of new errors, must stay as before — the shared check RH3106-002 already uses for the same cause. It does not model overload resolution. A user-defined operator without a candidate that takes an expression tree binds the lambda as before, so its operand now gets the fix (entry 7). Code whose operator resolution is already ambiguous with the anonymous method gets the fix too where the lambda keeps the same error (entry 7): the fix adds no error, and withholding there would need a check beside the cause. The same cause covers arguments and compound assignments, which the fix rewrote on `main` into code that binds another overload or does not compile. A cast is not affected: it gives the operand its type, and a cast to an expression tree type does not compile with an anonymous method (CS1946).
+The fix is withheld wherever the code around the anonymous method would bind differently or gain a compile error with the lambda in its place, stated as RH3004-013. The run first withheld the fix where the operator of the anonymous method's binary parent was user-defined, then also behind parentheses and `!`; both checks named positions, and each missed positions where the lambda still takes part in the choice of a member (entry 6). The cause is the outcome of that choice, so the check reads it from the compiler: the code around the anonymous method is bound again with the lambda, inside the pair of RH3004-012 where it gets one, and every member it binds, and the absence of new errors, must stay as before — the shared check RH3106-002 already uses for the same cause. It does not model overload resolution. A user-defined operator without a candidate that takes an expression tree binds the lambda as before, so its operand now gets the fix (entry 7). Code whose operator resolution is already ambiguous with the anonymous method gets the fix too where the lambda keeps the same error (entry 7): the fix adds no error, and withholding there would need a check beside the cause. Where the anonymous method converts to no type at all — its target type does not bind, or is not a delegate type — the lambda converts to none either, and the shared check withholds the fix (entry 9); that is code that does not compile, a rare class left to correction by hand, and offering the fix there would need a relative conversion check in the shared owner, which would also change RH3106 on code that does not compile. The same cause covers arguments and compound assignments, which the fix rewrote on `main` into code that binds another overload or does not compile. A cast is not affected: it gives the operand its type, and a cast to an expression tree type does not compile with an anonymous method (CS1946).
 
 ### The pair encloses exactly the lambda
 
