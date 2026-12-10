@@ -29,4 +29,5 @@ None yet.
 
 - Implementer done (tests pass, 7b76004). Lane check: confirmed tooling.
 - Cleaner: clean (6bab828), Release build 0 warnings.
-- Next: spec checker.
+- Spec checker: consistent, no findings (ed1d289). Build green on head.
+- Next: auditor.
