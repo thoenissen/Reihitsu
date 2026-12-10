@@ -49,4 +49,4 @@
 ## State
 
 - Audited head b5d1349: findings (10). Repair round 2 audited at e831446: #1-#3 closed, new #4 repeats #1 (17-auditor.md, bcce24c).
-- Repair rounds used: 2 of 3. Architecture refusal (decision 15, not a round): spec author (18, done 7b7f498) -> test implementer (19, done ed0fdfd, 12 rows failing as intended) -> implementer (20, done 17b8bca) -> cleaner (21, clean 2693516) -> spec checker (22) -> auditor on the refusal (23) -> validator.
+- Repair rounds used: 2 of 3. Architecture refusal (decision 15, not a round): spec author (18, done 7b7f498) -> test implementer (19, done ed0fdfd, 12 rows failing as intended) -> implementer (20, done 17b8bca) -> cleaner (21, clean 2693516) -> spec checker (22, consistent 2142ae6) -> auditor on the refusal (23) -> validator.
