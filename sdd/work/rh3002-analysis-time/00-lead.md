@@ -83,4 +83,5 @@ Comments on the issues carry the agent footer, so they are agent text, not maint
 - Test implementer sizing pass done (0c4c24f): finding-1 cell fails on head (77–109), finding-2 cells pass on head, fail on main.
 - Implementer (repair 1) done (11-implementer.md, 36cbc65): finding-1 cell passes (6.1–6.4); analyzer 14600/14600. Process note: it used `git stash` in the shared tree to compare (role rule breach, no damage).
 - Test implementer (row 17) done (12-test-implementer.md, 5266eb1): cost tests parse on a 64 MB-stack thread; 17/17 stable, nested-if fails on main by ratio.
-- Next: cleaner (finding 3 + format), spec checker, auditor (repair only), validator.
+- Cleaner (repair 1) done (13-cleaner.md, 9bf2d9d): finding 3 rewrapped, clean.
+- Next: spec checker, auditor (repair only), validator.
