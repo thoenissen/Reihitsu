@@ -17,7 +17,9 @@
 
 ## Maintainer answers
 
-(none yet)
+- Batch 1 (shape questions of 01-spec-author.md), answered `1a 2a`:
+  - Q1 = A: the RH7501 fix removes the blank lines in front of the moved `break` (all of them, also a blank line behind `{` when the `break` is the block's only statement); `break;` stands directly under `}`.
+  - Q2 = A: a comment moves with the `break` only when no blank line separates it from the `break`; a comment above a blank line stays in the block, and the blank lines between it and the `break` are removed. For `A();`, blank, `// first`, blank, `// second`, `break;`: `// first` stays in the block, `// second` and `break;` move directly under `}`.
 
 ## Decisions taken
 
@@ -30,5 +32,5 @@
 
 ## State
 
-- Last step: spec author handed over `shape question` (01-spec-author.md, ed37fd9); Q1 and Q2 asked to the maintainer as the first batch.
-- Next: record the answers, continue the spec author with them for the full draft.
+- Last step: maintainer answered 1A, 2A.
+- Next: spec author full draft (continued agent), then skeptic.
