@@ -92,4 +92,5 @@ Comments on the issues carry the agent footer, so they are agent text, not maint
 - Implementer (repair 2) done (16-implementer.md, 5e181f8): #6 removed, summary corrected; analyzer 14600/14600.
 - Test implementer (repair 2) done (17-test-implementer.md, 2c66b58): addition-chain cell reshaped; head 6–13, main ~57.
 - Cleaner (repair 2) done (18-cleaner.md, e456f29): clean.
-- Next: spec checker, auditor (repair 2 only), validator.
+- Spec checker (repair 2) done (19-spec-checker.md, 23b0dda): consistent.
+- Next: auditor (repair 2 only), validator.
