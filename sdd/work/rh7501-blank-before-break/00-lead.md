@@ -30,5 +30,5 @@
 
 ## State
 
-- Last step: claim and lane written.
-- Next: spawn the spec author.
+- Last step: spec author handed over `shape question` (01-spec-author.md, ed37fd9); Q1 and Q2 asked to the maintainer as the first batch.
+- Next: record the answers, continue the spec author with them for the full draft.
