@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Diagnostics;
 using System.Linq;
+using System.Runtime.ExceptionServices;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -21,7 +22,7 @@ namespace Reihitsu.Analyzer.Test.Clarity;
 /// chain, the elements of an initializer, the branches of an <c>else if</c> chain, or the nesting depth of brackets, braces,
 /// and statements — asserts the diagnostics of both, and compares the time their analysis takes. The comparison is a ratio,
 /// never an absolute budget, and each time is the cheapest of several alternating samples, measured both as processor time
-/// and as wall-clock time, so a loaded machine slows both sizes alike. Each input is parsed before it is measured, so parsing it does not count. A time in proportion to the size gives a
+/// and as wall-clock time, so a loaded machine slows both sizes alike. Each input is parsed before it is measured, so parsing it does not count, and on a thread of its own whose stack is large enough for the deepest input, so the parse does not depend on the stack left on the thread that runs the test. A time in proportion to the size gives a
 /// ratio of about eight, a time with its square about sixty-four, and the bound lies between them
 /// </summary>
 [TestClass]
@@ -49,6 +50,14 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAnalysisCostTests
     /// The largest number of rounds; after <see cref="MinimumRounds"/>, the rounds stop once the time is within the bound
     /// </summary>
     private const int MaximumRounds = 7;
+
+    /// <summary>
+    /// The stack size of the thread that parses an input. Roslyn's parser recurses once per nesting level and reports CS8078
+    /// when the stack runs short; how much stack a level takes depends on the JIT tier of the parser's code, and a thread
+    /// pool thread has too little for 1600 nested argument lists, so the parse runs on a thread with a stack far larger than
+    /// any input needs
+    /// </summary>
+    private const int ParserStackSize = 64 * 1024 * 1024;
 
     #endregion // Constants
 
@@ -470,16 +479,40 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAnalysisCostTests
     }
 
     /// <summary>
-    /// Parses the source of an input with the given line ending and asserts that it parses without a syntax error
+    /// Parses the source of an input with the given line ending, on a thread with a stack of <see cref="ParserStackSize"/>, and
+    /// asserts that it parses without a syntax error
     /// </summary>
     /// <param name="source">The source, with any line endings</param>
     /// <param name="endOfLine">Line ending</param>
     /// <returns>The compilation of the parsed source</returns>
     private static CSharpCompilation Parse(string source, string endOfLine)
     {
-        var tree = CSharpSyntaxTree.ParseText(source.Replace("\r\n", "\n", StringComparison.Ordinal).Replace("\n", endOfLine, StringComparison.Ordinal));
+        var text = source.Replace("\r\n", "\n", StringComparison.Ordinal).Replace("\n", endOfLine, StringComparison.Ordinal);
+        SyntaxTree tree = null;
+        ExceptionDispatchInfo parseException = null;
 
-        Assert.IsEmpty(tree.GetDiagnostics().Where(static diagnostic => diagnostic.Severity == DiagnosticSeverity.Error), "The input must parse without a syntax error.");
+        var parser = new Thread(() =>
+                                {
+                                    try
+                                    {
+                                        tree = CSharpSyntaxTree.ParseText(text);
+                                    }
+                                    catch (Exception exception)
+                                    {
+                                        parseException = ExceptionDispatchInfo.Capture(exception);
+                                    }
+                                },
+                                ParserStackSize);
+
+        parser.Start();
+        parser.Join();
+        parseException?.Throw();
+
+        var errors = tree.GetDiagnostics()
+                         .Where(static diagnostic => diagnostic.Severity == DiagnosticSeverity.Error)
+                         .ToList();
+
+        Assert.IsEmpty(errors, $"The input must parse without a syntax error: {string.Join("; ", errors.Take(3))}.");
 
         return CSharpCompilation.Create("Test", [tree]);
     }
