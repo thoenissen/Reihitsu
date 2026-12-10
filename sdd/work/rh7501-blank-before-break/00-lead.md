@@ -25,6 +25,7 @@
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | spec author | Re-ask the maintainer because the Q2-A result (comment directly under `}`) leaves an RH5020 diagnostic on input that RH5020 did not report? | No re-ask; spec follows the answer as given | The maintainer was shown exactly that output for Q2 `case 1`, identical under every option, so the answer covers it; SHARED-FIX-004 holds and no spec requires a fix to leave no other rule's diagnostic | The output was shown and answered | 8e0099b |
 
 ## Follow-up candidates
 
@@ -32,5 +33,5 @@
 
 ## State
 
-- Last step: maintainer answered 1A, 2A.
-- Next: spec author full draft (continued agent), then skeptic.
+- Last step: spec author wrote change doc `sdd/changes/2026-12/rh7501-blank-before-break.md` (Draft), RH7501 spec and rule page (8e0099b). Lane check confirmed behavior-change.
+- Next: skeptic (fresh) on the spec diff; then accept the change doc.
