@@ -41,4 +41,5 @@ Claimed docs, widened to behavior-change (decision 2). Original reason: the chan
 - Done: spec author (01, 083ff78), verdict: lane mismatch, text written.
 - Done: skeptic (02, f9dc6d9), verdict: proceed with findings.
 - Done: spec author (03, e1a1c1b): findings 1–4 carried out, two further "lead note" pointers in region-column-nested-rows.md removed; lane check confirmed, text-only proof PASS.
-- Next: spec checker (04).
+- Done: spec checker (04, c819f57): consistent, no findings. Lane check on head c819f57: confirmed behavior-change. origin/main unchanged (29cc728). Final checked SHA: c819f57.
+- Next: issue manager (05) for the two follow-up candidates, then note, delete sdd/work, trigger, publish.
