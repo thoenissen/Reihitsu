@@ -13,8 +13,9 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Text;
 
-using Reihitsu.Analyzer.Test.Base;
 using Reihitsu.Analyzer.Test.SelfHosting.Enumerations;
+
+using HostMetadataReferences = Reihitsu.Formatter.Test.Helpers.HostMetadataReferences;
 
 namespace Reihitsu.Analyzer.Test.SelfHosting.Utilities;
 

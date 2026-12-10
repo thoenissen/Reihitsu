@@ -18,6 +18,8 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Reihitsu.Analyzer.Test.Verifiers;
 using Reihitsu.Formatter;
 
+using HostMetadataReferences = Reihitsu.Formatter.Test.Helpers.HostMetadataReferences;
+
 namespace Reihitsu.Analyzer.Test.Base;
 
 /// <summary>

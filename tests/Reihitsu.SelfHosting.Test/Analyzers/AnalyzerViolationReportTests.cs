@@ -13,6 +13,7 @@ using Reihitsu.Analyzer.Base;
 using Reihitsu.Analyzer.Rules.Design;
 using Reihitsu.Analyzer.Rules.Documentation;
 using Reihitsu.Analyzer.Rules.Naming;
+using Reihitsu.Formatter.Test.Helpers;
 using Reihitsu.SelfHosting.Test.Utilities;
 
 namespace Reihitsu.SelfHosting.Test.Analyzers;
@@ -300,10 +301,8 @@ public sealed class AnalyzerViolationReportTests
     private static CSharpCompilation CreateCompilation(params (string RelativePath, string Source)[] files)
     {
         var syntaxTrees = files.Select(file => CSharpSyntaxTree.ParseText(file.Source, path: Path.Combine(_solutionRoot, file.RelativePath.Replace('/', Path.DirectorySeparatorChar))));
-        var references = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")).Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries)
-                                                                                    .Select(path => MetadataReference.CreateFromFile(path));
 
-        return CSharpCompilation.Create("SelfHostingReportSample", syntaxTrees, references, new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+        return CSharpCompilation.Create("SelfHostingReportSample", syntaxTrees, HostMetadataReferences.Create(), new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
     }
 
     #endregion // Methods
