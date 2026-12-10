@@ -45,4 +45,5 @@ Ran `scripts/apply-fix.sh RH5419` on the issue's input (fixture in `/tmp/intake2
 - Done: test implementer (04, 25bd1eb): 7 tests fail as expected (x2 EOL).
 - FC-031 note: XML summaries of ApplyCodeFixAsync, JoinParameterList, HoldsCommentDirectiveOrDisabledTextInWrappedParameterList, FormatsOnOneLineKeepingBlankLines and an inline comment in RegisterCodeFixesCoreAsync describe the old join/guard.
 - PR Review notes must carry: answered-pattern decision #8 as Before/After.
-- Next: implementer (05).
+- Done: implementer (05, 2225ac9 + 3b98cd7): fix formats through the formatter only; RH5419 141/141, analyzer 14600/14600.
+- Next: cleaner (06).
