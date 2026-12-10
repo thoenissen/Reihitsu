@@ -34,7 +34,7 @@ Comments on the issues carry the agent footer, so they are agent text, not maint
 
 ## Maintainer answers
 
-_None yet._
+- Restore blocker (row 15): the maintainer merged #2196 and asked to merge `main` and continue.
 
 ## Decisions taken
 
@@ -77,4 +77,5 @@ _None yet._
 - Auditor round 0 (09-auditor.md, 13a3e14, audited c13b2c6): #2092 and #2093 pass; #2077 findings 1 (high, PR-introduced/same requirement: cast pre-pass quadratic for nested pairs followed by `[`), 2 (medium: no wide-margin cost test for D), 3 (low: two long summary lines).
 - Repair round 1 worklist: findings 1+2 → test implementer (fresh: cost cell along expression depth, incl. the `[0]` shape, wide margin), then implementer (fresh: finding 1); finding 3 → cleaner; then spec checker, auditor (repair only), validator.
 - Test implementer (repair 1) wrote three cost tests (b7b89ec, 10-test-implementer.md) but could not run them: NU1903 at restore (row 15).
-- Blocked: waiting for thoenissen/Reihitsu#2196 to merge into `main`. Then: merge `main`, continue the test implementer (ab3cb0a38e3c2fa49, small) for its sizing pass, then implementer (fresh, finding 1), cleaner (finding 3 + format), spec checker, auditor (repair only), validator.
+- #2196 merged; `main` merged into the branch (no RH3002 file overlap); Release build green.
+- Next: merge `main`, continue the test implementer (ab3cb0a38e3c2fa49, small) for its sizing pass, then implementer (fresh, finding 1), cleaner (finding 3 + format), spec checker, auditor (repair only), validator.
