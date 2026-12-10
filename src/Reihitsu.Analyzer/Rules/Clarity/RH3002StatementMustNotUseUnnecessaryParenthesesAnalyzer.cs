@@ -789,8 +789,8 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer : Diagnosti
     /// the whole tree. The guards look at nested parentheses from several enclosing pairs, so sharing the decisions decides
     /// every pair once. The pairs that stand between a <c>&lt;</c> and a later joining <c>&gt;</c>, or that are operands
     /// such operators could join around, are decided first, as kept, with one scan of each span for all of them, and so are
-    /// the pairs whose removal could leave a cast, with one visit of each outermost pair's content. The pairs are visited innermost first, so that the re-parse of a
-    /// pair removes the reported pairs inside it as well.
+    /// the pairs whose removal could leave a cast, with one visit of each outermost pair's content. The pairs are visited
+    /// innermost first, so that the re-parse of a pair removes the reported pairs inside it as well.
     /// </summary>
     /// <param name="context">Context</param>
     private void OnSyntaxTree(SyntaxTreeAnalysisContext context)

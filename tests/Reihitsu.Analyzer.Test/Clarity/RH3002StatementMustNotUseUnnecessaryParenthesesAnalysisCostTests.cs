@@ -22,8 +22,10 @@ namespace Reihitsu.Analyzer.Test.Clarity;
 /// chain, the elements of an initializer, the branches of an <c>else if</c> chain, or the nesting depth of brackets, braces,
 /// and statements — asserts the diagnostics of both, and compares the time their analysis takes. The comparison is a ratio,
 /// never an absolute budget, and each time is the cheapest of several alternating samples, measured both as processor time
-/// and as wall-clock time, so a loaded machine slows both sizes alike. Each input is parsed before it is measured, so parsing it does not count, and on a thread of its own whose stack is large enough for the deepest input, so the parse does not depend on the stack left on the thread that runs the test. A time in proportion to the size gives a
-/// ratio of about eight, a time with its square about sixty-four, and the bound lies between them
+/// and as wall-clock time, so a loaded machine slows both sizes alike. Each input is parsed before it is measured, so
+/// parsing it does not count, and on a thread of its own whose stack is large enough for the deepest input, so the parse
+/// does not depend on the stack left on the thread that runs the test. A time in proportion to the size gives a ratio of
+/// about eight, a time with its square about sixty-four, and the bound lies between them
 /// </summary>
 [TestClass]
 [DoNotParallelize]
