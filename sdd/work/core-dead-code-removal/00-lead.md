@@ -41,4 +41,5 @@ Roles: skeptic → test implementer → implementer → cleaner → spec checker
 - Claim pushed, draft PR #2212 open, `prepare.sh` green.
 - Skeptic done (01-skeptic, proceed, no output questions).
 - Test implementer done (02-test-implementer, bd65974): test deletions and retarget; Core tests green.
-- Next: implementer.
+- Implementer done (03-implementer, 43c6dd2): both members and private `OrderSubset` removed; Debug build clean, Core tests green.
+- Next: cleaner.
