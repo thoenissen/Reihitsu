@@ -35,6 +35,9 @@
 | 8 | test implementer | Do two consecutive `///` lines withhold the fix also under `DocumentationMode.None` (plain comment trivia)? | Yes, the requirement reads the lines as text whatever the documentation mode | One behavior regardless of parse options (FC-040); rare input class | Withholding a fix for a rare input class | 0896ce1 |
 | 9 | implementer | Private `SplitIntoLines` repeats the loop of the formatter's `BlankLineCollapser`; move it to Core? | Keep it private in the RH7501 fix | Both read line ends through the shared Core rule (`SyntaxTriviaUtilities.EndsLine`); only an iteration loop repeats, no decision is stated twice, so it is no architecture finding | Internal structure | 43dc7ff |
 | 10 | implementer | Pre-existing: a `break` on the last line of a multi-line comment that starts behind the token in front of it (`A(); /* about` / `A */ break;`) gets `}` placed on the comment's line | Drop, no follow-up | Rare input class (`sdd/policy.md`, *Code-fix coverage*; lead.md *Follow-ups*): the result compiles, alters no user code, and the run does not change this output | Not changed by the run; rare class | |
+| 11 | auditor (round 1 audit) | Findings #1 and #3 of `10-auditor.md`: `///` comments around the moved `break` (behind the keyword, behind `;`, consecutive lines in mode None) escape the withholding or are split; the mode-None `///` grouping imitates the parser | Refuse the class by its cause: the fix is withheld whenever a `///` comment would move with the `break` or stands inside or behind the `break` statement, in every documentation mode. Replaces the single-`///` move of decision 2 and the consecutive-line rule of decisions 7/8; the three single-`///` fix tests become no-fix tests | Rare input class (RH8401 reports `///` without XML behind code); a cheap trivia-kind check instead of modelling the parser (FC-044); covers the pre-existing member (c) too | Withholding a fix for a rare input class | |
+| 12 | auditor (round 1 audit) | Architecture finding #2: private `SpansSeveralLines` copies the Core decision `SyntaxNodeUtilities.GetStringsAndCommentsSpanningLines` | Change the structure in this run: decide multi-line `/* */` and `/** */` through the Core helper | Removes a second statement of one rule; within the component the run changes; not a repair round | Internal structure; same outputs | |
+| 13 | auditor (round 1 audit) | Change doc says the maintainer answers were given on #1437 | Correct it: they were given in the session chat | Text accuracy | Internal text | |
 
 ## Follow-up candidates
 
@@ -42,5 +45,5 @@
 
 ## State
 
-- Last step: spec checker consistent (09-spec-checker.md, 7804ccc); merged origin/main (no conflict, unrelated RH5114 change); Release build green.
-- Next: auditor (fresh) on the head, base SHA in its prompt.
+- Audited head b5d1349 (origin/main 7257263): findings (10-auditor.md, 029c2b7).
+- Repair round 2 (decisions 11-13): spec author (11) -> test implementer (12) -> implementer (13) -> cleaner (14) -> spec checker (15) -> auditor on the repair (16) -> validator.
