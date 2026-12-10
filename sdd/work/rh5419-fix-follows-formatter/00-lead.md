@@ -51,4 +51,5 @@ Ran `scripts/apply-fix.sh RH5419` on the issue's input (fixture in `/tmp/intake2
 - Done: spec checker (07, 4b498b4): consistent, no findings.
 - Audited SHA: 06696bf8301775bb4d8d111bd0930544c11bd8e9 (base main 7257263). Auditor (08, 9d9538e): pass, text cleanup — FMT-BREAK-058 `Why:` wording (finding #1).
 - Done: spec author (09, b641981): finding #1 fixed; TEXT-ONLY PROOF PASS against 06696bf, no second audit.
-- Next: validator (10), then issue manager (1 candidate), note, publish.
+- Done: issue manager (11): extended thoenissen/Reihitsu#1148 with the candidate.
+- Next: validator (10, running), note, publish.
