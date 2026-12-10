@@ -248,9 +248,8 @@ public class RH7501BreakStatementsShouldNotBeInsideExplicitSwitchCaseBlocksBlank
     }
 
     /// <summary>
-    /// Verifies the specification example: a documentation comment in front of the break moves with it and the break lines
-    /// up with the closing brace, with or without a blank line in front of the comment, and a comment that spans several
-    /// lines above a blank line stays in the block whole and does not withhold the fix
+    /// Verifies the specification example: a documentation comment and a comment that spans several lines, each above a
+    /// blank line, stay in the block whole and do not withhold the fix, and the blank line is removed
     /// </summary>
     /// <param name="endOfLine">Line break of the source and the fixed source</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -258,7 +257,7 @@ public class RH7501BreakStatementsShouldNotBeInsideExplicitSwitchCaseBlocksBlank
     [DataRow("\n")]
     [DataRow("\r\n")]
     [Requirement("RH7501-004")]
-    public async Task VerifyCodeFixLinesUpBreakBehindDocumentationCommentAndKeepsMultiLineCommentThatStays(string endOfLine)
+    public async Task VerifyCodeFixKeepsDocumentationCommentAndMultiLineCommentThatStayInTheBlock(string endOfLine)
     {
         const string testCode = """
                                 class C
@@ -270,19 +269,12 @@ public class RH7501BreakStatementsShouldNotBeInsideExplicitSwitchCaseBlocksBlank
                                             case 1:
                                                 {
                                                     A();
+                                                    /// about A
 
-                                                    /// leave the section
                                                     {|RH7501:break|};
                                                 }
 
                                             case 2:
-                                                {
-                                                    A();
-                                                    /// leave the section
-                                                    {|RH7501:break|};
-                                                }
-
-                                            case 3:
                                                 {
                                                     A();
                                                     /* about
@@ -309,18 +301,11 @@ public class RH7501BreakStatementsShouldNotBeInsideExplicitSwitchCaseBlocksBlank
                                              case 1:
                                                  {
                                                      A();
+                                                     /// about A
                                                  }
-                                                 /// leave the section
                                                  break;
 
                                              case 2:
-                                                 {
-                                                     A();
-                                                 }
-                                                 /// leave the section
-                                                 break;
-
-                                             case 3:
                                                  {
                                                      A();
                                                      /* about
@@ -340,8 +325,8 @@ public class RH7501BreakStatementsShouldNotBeInsideExplicitSwitchCaseBlocksBlank
     }
 
     /// <summary>
-    /// Verifies the specification example: a comment that spans several lines and would move with the break, above it, as a
-    /// documentation comment of two lines, or behind it on its line, withholds the fix
+    /// Verifies the specification example: a comment that spans several lines and would move with the break, above it or
+    /// behind it on its line, withholds the fix
     /// </summary>
     /// <param name="endOfLine">Line break of the source and the fixed source</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -368,14 +353,6 @@ public class RH7501BreakStatementsShouldNotBeInsideExplicitSwitchCaseBlocksBlank
                                                 }
 
                                             case 2:
-                                                {
-                                                    A();
-                                                    /// leave
-                                                    /// the section
-                                                    {|RH7501:break|};
-                                                }
-
-                                            case 3:
                                                 {
                                                     A();
                                                     {|RH7501:break|}; /* leave
@@ -616,16 +593,19 @@ public class RH7501BreakStatementsShouldNotBeInsideExplicitSwitchCaseBlocksBlank
     }
 
     /// <summary>
-    /// Verifies that a documentation comment that a blank line separates from the break stays in the block and the blank
-    /// line is removed
+    /// Verifies that a documentation comment that a blank line separates from the break stays in the block, does not
+    /// withhold the fix in any documentation mode, and the blank line is removed
     /// </summary>
     /// <param name="endOfLine">Line break of the source and the fixed source</param>
+    /// <param name="documentationMode">Documentation mode of the parse</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [DataRow("\n")]
-    [DataRow("\r\n")]
+    [DataRow("\n", DocumentationMode.Parse)]
+    [DataRow("\r\n", DocumentationMode.Parse)]
+    [DataRow("\n", DocumentationMode.None)]
+    [DataRow("\r\n", DocumentationMode.None)]
     [Requirement("RH7501-004")]
-    public async Task VerifyCodeFixKeepsDocumentationCommentAboveABlankLineInTheBlock(string endOfLine)
+    public async Task VerifyCodeFixKeepsDocumentationCommentAboveABlankLineInTheBlock(string endOfLine, DocumentationMode documentationMode)
     {
         const string testCode = """
                                 class C
@@ -672,7 +652,7 @@ public class RH7501BreakStatementsShouldNotBeInsideExplicitSwitchCaseBlocksBlank
                                  }
                                  """;
 
-        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+        await VerifyCodeFixWithDocumentationMode(testCode, fixedCode, endOfLine, documentationMode);
     }
 
     /// <summary>
@@ -1267,16 +1247,19 @@ public class RH7501BreakStatementsShouldNotBeInsideExplicitSwitchCaseBlocksBlank
     }
 
     /// <summary>
-    /// Verifies that two documentation comment lines that would move with the break withhold the fix also when
-    /// documentation comments are not parsed
+    /// Verifies that two documentation comment lines that would move with the break withhold the fix in every
+    /// documentation mode
     /// </summary>
     /// <param name="endOfLine">Line break of the source and the fixed source</param>
+    /// <param name="documentationMode">Documentation mode of the parse</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [DataRow("\n")]
-    [DataRow("\r\n")]
+    [DataRow("\n", DocumentationMode.Parse)]
+    [DataRow("\r\n", DocumentationMode.Parse)]
+    [DataRow("\n", DocumentationMode.None)]
+    [DataRow("\r\n", DocumentationMode.None)]
     [Requirement("RH7501-004")]
-    public async Task NoCodeFixWhenTwoDocumentationCommentLinesWouldMoveWithTheBreakWithoutDocumentationParsing(string endOfLine)
+    public async Task NoCodeFixWhenTwoDocumentationCommentLinesWouldMoveWithTheBreak(string endOfLine, DocumentationMode documentationMode)
     {
         const string testCode = """
                                 class C
@@ -1301,71 +1284,7 @@ public class RH7501BreakStatementsShouldNotBeInsideExplicitSwitchCaseBlocksBlank
                                 }
                                 """;
 
-        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testCode, endOfLine), DocumentationMode.None);
-    }
-
-    /// <summary>
-    /// Verifies that a documentation comment line in front of the break moves with it, the blank line in front of it is
-    /// removed, and the break lines up with the closing brace also when documentation comments are not parsed
-    /// </summary>
-    /// <param name="endOfLine">Line break of the source and the fixed source</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [DataRow("\n")]
-    [DataRow("\r\n")]
-    [Requirement("RH7501-004")]
-    public async Task VerifyCodeFixMovesADocumentationCommentLineWithoutDocumentationParsing(string endOfLine)
-    {
-        const string testCode = """
-                                class C
-                                {
-                                    void M(int x)
-                                    {
-                                        switch (x)
-                                        {
-                                            case 1:
-                                                {
-                                                    A();
-
-                                                    /// leave the section
-                                                    {|RH7501:break|};
-                                                }
-                                        }
-                                    }
-
-                                    void A()
-                                    {
-                                    }
-                                }
-                                """;
-
-        const string fixedCode = """
-                                 class C
-                                 {
-                                     void M(int x)
-                                     {
-                                         switch (x)
-                                         {
-                                             case 1:
-                                                 {
-                                                     A();
-                                                 }
-                                                 /// leave the section
-                                                 break;
-                                         }
-                                     }
-
-                                     void A()
-                                     {
-                                     }
-                                 }
-                                 """;
-
-        await Verify(ConvertEndOfLine(testCode, endOfLine),
-                     ConvertEndOfLine(fixedCode, endOfLine),
-                     test => test.SolutionTransforms.Add((solution, projectId) => solution.GetProject(projectId)?.ParseOptions is CSharpParseOptions parseOptions
-                                                                                      ? solution.WithProjectParseOptions(projectId, parseOptions.WithDocumentationMode(DocumentationMode.None))
-                                                                                      : solution));
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testCode, endOfLine), documentationMode);
     }
 
     /// <summary>
@@ -1504,7 +1423,314 @@ public class RH7501BreakStatementsShouldNotBeInsideExplicitSwitchCaseBlocksBlank
         await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies the specification example: a documentation comment above the break, behind the statement in front of it,
+    /// inside the break statement, or behind it on its line withholds the fix in every documentation mode
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the fixed source</param>
+    /// <param name="documentationMode">Documentation mode of the parse</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DocumentationMode.Parse)]
+    [DataRow("\r\n", DocumentationMode.Parse)]
+    [DataRow("\n", DocumentationMode.None)]
+    [DataRow("\r\n", DocumentationMode.None)]
+    [Requirement("RH7501-004")]
+    public async Task NoCodeFixWhenADocumentationCommentStandsAtTheBreak(string endOfLine, DocumentationMode documentationMode)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(int x)
+                                    {
+                                        switch (x)
+                                        {
+                                            case 1:
+                                                {
+                                                    A();
+                                                    /// leave the section
+                                                    {|RH7501:break|};
+                                                }
+
+                                            case 2:
+                                                {
+                                                    A(); /// about A
+                                                    {|RH7501:break|};
+                                                }
+
+                                            case 3:
+                                                {
+                                                    A();
+                                                    {|RH7501:break|} /// leave the section
+                                                    ;
+                                                }
+
+                                            case 4:
+                                                {
+                                                    A();
+                                                    {|RH7501:break|}; /// done
+                                                }
+                                        }
+                                    }
+
+                                    void A()
+                                    {
+                                    }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testCode, endOfLine), documentationMode);
+    }
+
+    /// <summary>
+    /// Verifies that a documentation comment that would move with the break withholds the fix also when a blank line stands
+    /// in front of it
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the fixed source</param>
+    /// <param name="documentationMode">Documentation mode of the parse</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DocumentationMode.Parse)]
+    [DataRow("\r\n", DocumentationMode.Parse)]
+    [DataRow("\n", DocumentationMode.None)]
+    [DataRow("\r\n", DocumentationMode.None)]
+    [Requirement("RH7501-004")]
+    public async Task NoCodeFixWhenADocumentationCommentBelowABlankLineWouldMoveWithTheBreak(string endOfLine, DocumentationMode documentationMode)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(int x)
+                                    {
+                                        switch (x)
+                                        {
+                                            case 1:
+                                                {
+                                                    A();
+
+                                                    /// leave the section
+                                                    {|RH7501:break|};
+                                                }
+                                        }
+                                    }
+
+                                    void A()
+                                    {
+                                    }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testCode, endOfLine), documentationMode);
+    }
+
+    /// <summary>
+    /// Verifies that a documentation comment behind the opening brace of a block that holds only the break withholds the
+    /// fix
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the fixed source</param>
+    /// <param name="documentationMode">Documentation mode of the parse</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DocumentationMode.Parse)]
+    [DataRow("\r\n", DocumentationMode.Parse)]
+    [DataRow("\n", DocumentationMode.None)]
+    [DataRow("\r\n", DocumentationMode.None)]
+    [Requirement("RH7501-004")]
+    public async Task NoCodeFixWhenADocumentationCommentStandsBehindTheOpeningBraceOfABlockThatHoldsOnlyTheBreak(string endOfLine, DocumentationMode documentationMode)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(int x)
+                                    {
+                                        switch (x)
+                                        {
+                                            case 1:
+                                                { /// leave the section
+                                                    {|RH7501:break|};
+                                                }
+                                        }
+                                    }
+
+                                    void A()
+                                    {
+                                    }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testCode, endOfLine), documentationMode);
+    }
+
+    /// <summary>
+    /// Verifies that documentation comment lines behind the break keyword, of which the second stands in front of the
+    /// semicolon, withhold the fix
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the fixed source</param>
+    /// <param name="documentationMode">Documentation mode of the parse</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DocumentationMode.Parse)]
+    [DataRow("\r\n", DocumentationMode.Parse)]
+    [DataRow("\n", DocumentationMode.None)]
+    [DataRow("\r\n", DocumentationMode.None)]
+    [Requirement("RH7501-004")]
+    public async Task NoCodeFixWhenDocumentationCommentLinesStandInsideTheBreakStatement(string endOfLine, DocumentationMode documentationMode)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(int x)
+                                    {
+                                        switch (x)
+                                        {
+                                            case 1:
+                                                {
+                                                    A();
+                                                    {|RH7501:break|} /// leave
+                                                    /// the section
+                                                    ;
+                                                }
+                                        }
+                                    }
+
+                                    void A()
+                                    {
+                                    }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testCode, endOfLine), documentationMode);
+    }
+
+    /// <summary>
+    /// Verifies that documentation comment lines behind the break statement, of which the second stands in front of the
+    /// closing brace, withhold the fix
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the fixed source</param>
+    /// <param name="documentationMode">Documentation mode of the parse</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DocumentationMode.Parse)]
+    [DataRow("\r\n", DocumentationMode.Parse)]
+    [DataRow("\n", DocumentationMode.None)]
+    [DataRow("\r\n", DocumentationMode.None)]
+    [Requirement("RH7501-004")]
+    public async Task NoCodeFixWhenDocumentationCommentLinesFollowTheBreakStatement(string endOfLine, DocumentationMode documentationMode)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(int x)
+                                    {
+                                        switch (x)
+                                        {
+                                            case 1:
+                                                {
+                                                    A();
+                                                    {|RH7501:break|}; /// leave
+                                                    /// the section
+                                                }
+
+                                            case 2:
+                                                break;
+                                        }
+                                    }
+
+                                    void A()
+                                    {
+                                    }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testCode, endOfLine), documentationMode);
+    }
+
+    /// <summary>
+    /// Verifies that a comment of four slashes is no documentation comment: it moves with the break in every documentation
+    /// mode, and the blank line in front of it is removed
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the fixed source</param>
+    /// <param name="documentationMode">Documentation mode of the parse</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DocumentationMode.Parse)]
+    [DataRow("\r\n", DocumentationMode.Parse)]
+    [DataRow("\n", DocumentationMode.None)]
+    [DataRow("\r\n", DocumentationMode.None)]
+    [Requirement("RH7501-004")]
+    public async Task VerifyCodeFixMovesACommentOfFourSlashesWithTheBreak(string endOfLine, DocumentationMode documentationMode)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(int x)
+                                    {
+                                        switch (x)
+                                        {
+                                            case 1:
+                                                {
+                                                    A();
+
+                                                    //// leave the section
+                                                    {|RH7501:break|};
+                                                }
+                                        }
+                                    }
+
+                                    void A()
+                                    {
+                                    }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void M(int x)
+                                     {
+                                         switch (x)
+                                         {
+                                             case 1:
+                                                 {
+                                                     A();
+                                                 }
+                                                 //// leave the section
+                                                 break;
+                                         }
+                                     }
+
+                                     void A()
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithDocumentationMode(testCode, fixedCode, endOfLine, documentationMode);
+    }
+
     #endregion // Tests
+
+    #region Methods
+
+    /// <summary>
+    /// Verifies the diagnostics marked in the source and the result of the code fix, with every line break of both texts
+    /// written as <paramref name="endOfLine"/> and the syntax trees parsed in the given documentation mode
+    /// </summary>
+    /// <param name="source">The source text with markup for every expected diagnostic</param>
+    /// <param name="fixedSource">The expected fixed source text, without markup</param>
+    /// <param name="endOfLine">Line break of both texts</param>
+    /// <param name="documentationMode">Documentation mode of the parse</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifyCodeFixWithDocumentationMode(string source, string fixedSource, string endOfLine, DocumentationMode documentationMode)
+    {
+        await Verify(ConvertEndOfLine(source, endOfLine),
+                     ConvertEndOfLine(fixedSource, endOfLine),
+                     test => test.SolutionTransforms.Add((solution, projectId) => solution.GetProject(projectId)?.ParseOptions is CSharpParseOptions parseOptions
+                                                                                      ? solution.WithProjectParseOptions(projectId, parseOptions.WithDocumentationMode(documentationMode))
+                                                                                      : solution));
+    }
+
+    #endregion // Methods
 
     #region BatchCodeFixTestsBase
 
