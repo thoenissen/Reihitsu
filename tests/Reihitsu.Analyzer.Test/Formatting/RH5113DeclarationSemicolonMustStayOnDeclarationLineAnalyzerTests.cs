@@ -546,6 +546,36 @@ public class RH5113DeclarationSemicolonMustStayOnDeclarationLineAnalyzerTests : 
     }
 
     /// <summary>
+    /// Verifies that a declaration whose semicolon the fix moves, and which shares its line with a member in front of it
+    /// across a comment, starts on the next line, and the comment stays behind the member in front
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-007")]
+    public async Task VerifyFixSeparatesADeclarationFromAMemberInFrontAcrossAComment(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int _b; /* c */ int _a
+                                        {|RH5113:;|}
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     int _b; /* c */
+                                     int _a;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
     /// Verifies that no blank line is inserted above a comment that leads the declaration whose semicolon the fix moves
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
@@ -651,6 +681,40 @@ public class RH5113DeclarationSemicolonMustStayOnDeclarationLineAnalyzerTests : 
                                 """;
 
         await VerifyNoCodeFixIsOffered(testData);
+    }
+
+    /// <summary>
+    /// Verifies that Fix All of two reported fields, the second starting on the line of the first one's semicolon and a third
+    /// field starting on the line of the second one's semicolon, gives the result of the single fixes one after another, in
+    /// one iteration, with every field on a line of its own, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-002")]
+    [Requirement("SHARED-FIX-007")]
+    public async Task FixAllOfTwoFieldsChainedAcrossLinesBeforeAThirdFieldEqualsTheSingleFixesInOneIteration(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int _a
+                                        {|RH5113:;|} int _b
+                                        {|RH5113:;|} int _c;
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     int _a;
+                                     int _b;
+                                     int _c;
+                                 }
+                                 """;
+
+        await VerifyFixAllInOneIterationWithEndOfLine(testData, fixedData, endOfLine);
     }
 
     #endregion // Tests

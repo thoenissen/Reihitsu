@@ -3,6 +3,7 @@
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CodeFixes;
 using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.Diagnostics;
 
 using Reihitsu.Analyzer.CodeFixes.Base;
 using Reihitsu.Analyzer.Rules.Layout;
@@ -20,6 +21,9 @@ public class RH5412EmptyClassesShouldUseSemicolonDeclarationsCodeFixProvider : E
 
     /// <inheritdoc/>
     protected override string DiagnosticId => RH5412EmptyClassesShouldUseSemicolonDeclarationsAnalyzer.DiagnosticId;
+
+    /// <inheritdoc/>
+    protected override DiagnosticAnalyzer Analyzer => new RH5412EmptyClassesShouldUseSemicolonDeclarationsAnalyzer();
 
     /// <inheritdoc/>
     protected override string CodeFixTitle => CodeFixResources.RH5412Title;

@@ -7,6 +7,7 @@ using Microsoft.CodeAnalysis.CodeActions;
 using Microsoft.CodeAnalysis.CodeFixes;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.CodeAnalysis.Diagnostics;
 
 using Reihitsu.Analyzer.CodeFixes.Core;
 using Reihitsu.Core;
@@ -25,6 +26,11 @@ public abstract class EmptyTypeDeclarationShouldUseSemicolonCodeFixProviderBase 
     /// Diagnostic ID handled by this provider
     /// </summary>
     protected abstract string DiagnosticId { get; }
+
+    /// <summary>
+    /// Analyzer that reports the diagnostics the code fix corrects
+    /// </summary>
+    protected abstract DiagnosticAnalyzer Analyzer { get; }
 
     /// <summary>
     /// Title shown for the registered code action
@@ -86,7 +92,8 @@ public abstract class EmptyTypeDeclarationShouldUseSemicolonCodeFixProviderBase 
     /// <inheritdoc/>
     public sealed override FixAllProvider GetFixAllProvider()
     {
-        return WellKnownFixAllProviders.BatchFixer;
+        // Two members on one line are separated by the fixes of both, so the fixes run one after another (SHARED-FIX-002)
+        return DocumentOrderFixAllProvider.Create(Analyzer);
     }
 
     #endregion // CodeFixProvider

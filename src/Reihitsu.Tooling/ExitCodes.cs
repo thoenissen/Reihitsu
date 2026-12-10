@@ -9,7 +9,8 @@ public static class ExitCodes
 
     /// <summary>
     /// Exit code indicating that the command ran and its check passed: every fixture reached a supported end state,
-    /// every fixture compiled, or the claimed lane covers the diff
+    /// every fixture compiled, or the claimed lane covers the diff; for the trivia-free measurement, which checks
+    /// nothing, that the measurement ran, whatever its pass rate
     /// </summary>
     public const int Success = 0;
 

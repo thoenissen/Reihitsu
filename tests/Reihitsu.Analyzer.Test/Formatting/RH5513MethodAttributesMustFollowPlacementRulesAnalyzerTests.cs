@@ -920,12 +920,17 @@ public class RH5513MethodAttributesMustFollowPlacementRulesAnalyzerTests : Batch
     }
 
     /// <summary>
-    /// Verifies that an attribute list behind a field, separated from it by a comment on their line, stays behind the
-    /// comment, and only the method moves to the next line, under LF and CRLF
+    /// Verifies that an attribute list behind a field, separated from it by a comment on their line, starts the next line at
+    /// the depth of the class body, and the comment stays behind the field, under LF and CRLF
     /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task FixKeepsACommentBetweenAFieldAndTheAttributeListAndDoesNotSeparateThem()
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-ATTR-026")]
+    [Requirement("SHARED-FIX-007")]
+    public async Task FixSeparatesTheAttributeListFromAFieldInFrontAcrossACommentThatStaysBehindTheField(string endOfLine)
     {
         const string testCode = """
                                 using System;
@@ -942,15 +947,58 @@ public class RH5513MethodAttributesMustFollowPlacementRulesAnalyzerTests : Batch
 
                                  class C
                                  {
-                                     int _a; /* c */ [Obsolete]
+                                     int _a; /* c */
+                                     [Obsolete]
                                      void M()
                                      {
                                      }
                                  }
                                  """;
 
-        await Verify(testCode, fixedCode);
-        await Verify(NormalizeToCarriageReturnLineFeed(testCode), NormalizeToCarriageReturnLineFeed(fixedCode));
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the member behind the method, on a line indented with a tab or with spaces off the depth, starts its
+    /// line with spaces at the depth of the class body, as the method and its list do, under LF and CRLF
+    /// </summary>
+    /// <param name="indentation">Whitespace at the start of the line of the list</param>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\t", "\n")]
+    [DataRow("\t", "\r\n")]
+    [DataRow("        ", "\n")]
+    [DataRow("        ", "\r\n")]
+    [Requirement("SHARED-ATTR-026")]
+    public async Task FixIndentsTheMemberBehindTheMethodAtTheDepthOnALineIndentedOffTheDepth(string indentation, string endOfLine)
+    {
+        var testCode = $"using System;\n\nclass C\n{{\n{indentation}{{|RH5513:[Obsolete]|}} void M() {{ }} int _y;\n}}";
+        var fixedCode = $"using System;\n\nclass C\n{{\n{indentation}[Obsolete]\n    void M() {{ }}\n    int _y;\n}}";
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the attribute list and the method behind a field, on a line indented with a tab or with spaces off the
+    /// depth, start their lines with spaces at the depth of the class body, and the field keeps its whitespace, under LF and
+    /// CRLF
+    /// </summary>
+    /// <param name="indentation">Whitespace at the start of the line of the field</param>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\t", "\n")]
+    [DataRow("\t", "\r\n")]
+    [DataRow("        ", "\n")]
+    [DataRow("        ", "\r\n")]
+    [Requirement("SHARED-ATTR-026")]
+    public async Task FixIndentsTheListBehindAFieldAtTheDepthOnALineIndentedOffTheDepth(string indentation, string endOfLine)
+    {
+        var testCode = $"using System;\n\nclass C\n{{\n{indentation}int _x; {{|RH5513:[Obsolete]|}} void M() {{ }}\n}}";
+        var fixedCode = $"using System;\n\nclass C\n{{\n{indentation}int _x;\n    [Obsolete]\n    void M() {{ }}\n}}";
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }
 
     /// <summary>
@@ -1465,6 +1513,46 @@ public class RH5513MethodAttributesMustFollowPlacementRulesAnalyzerTests : Batch
                                  """;
 
         await Verify(ConvertEndOfLine(testCode, endOfLine), ConvertEndOfLine(fixedCode, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that Fix All of the lists of two methods on one line gives the result of the single fixes one after another, in
+    /// one iteration, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-ATTR-026")]
+    [Requirement("SHARED-FIX-002")]
+    public async Task FixAllOfTheListsOfTwoMethodsOnOneLineEqualsTheSingleFixesInOneIteration(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    {|RH5513:[A]|} void M() { } {|RH5513:[A]|} void N() { }
+                                }
+
+                                class AAttribute : System.Attribute
+                                {
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     [A]
+                                     void M() { }
+                                     [A]
+                                     void N() { }
+                                 }
+
+                                 class AAttribute : System.Attribute
+                                 {
+                                 }
+                                 """;
+
+        await VerifyFixAllInOneIterationWithEndOfLine(testData, fixedData, endOfLine);
     }
 
     #endregion // Tests

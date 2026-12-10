@@ -1,4 +1,4 @@
-# Code-fix coverage, supported inputs, and issue intake
+# Code-fix coverage, formatter completeness, supported inputs, and issue intake
 
 These rules hold for every agent and every contributor. [`AGENTS.md`](../AGENTS.md) names when to read them.
 
@@ -24,6 +24,14 @@ A code fix is never required to correct every case its diagnostic reports. Some 
 - Declaring a shape unsupported is an option wherever a shape costs a special case or a refusal — in a formatter phase, a code fix, or a spec — and the precheck could recognize it under the contract above; it is not limited to comments and directives. Whoever sees the option names it, and it is escalated to the maintainer, never decided or dropped on the way, as an output question ([*Output questions*](asking-the-maintainer.md#output-questions)) with the options to declare the shape or not.
 - Declaring is the recommended option when the shape forces guards into several phases or keeps coming back in findings; for a single construct, withholding the fix or leaving it as written is usually enough, and a shape the work's issue is not about is usually declared in a change of its own. Until the maintainer answers, the work refuses the class locally where this rule allows it — for a rare class — and otherwise keeps its cheap guard or asks under the next bullet.
 - A refusal that would withhold a fix, leave a construct unformatted, or refuse a file for code people commonly write is not covered by this rule; it is a question for the maintainer, not a license for machinery.
+
+## Formatter completeness
+
+The formatter's goal is to format C# written entirely without trivia — no line breaks, no indentation, no comments — completely: it decides every gap between two tokens by itself instead of keeping what the author wrote there. This section is the one statement of the goal; other documents point here.
+
+- **The measurement.** [`scripts/trivia-free.sh`](../scripts/README.md#the-trivia-free-measurement) measures the goal on a corpus. A file F passes when formatting F without its comments gives the same text as formatting F's tokens written again with only the separators the lexer needs. `#region` and `#endregion` are removed with the comments in a file that has no other directive; a file with any other directive is reported separately and not measured. The defaults are this repository's `src/` and `thoenissen/Scruffy`.
+- **A gap of ordinary syntax is core formatter work.** A gap where the two outputs differ in code without comments and directives is a gap the formatter leaves to the author; closing it belongs to the formatter's own milestones, sorted by how often the measurement finds it.
+- **Trivia in an unusual gap is a rare case.** A comment, directive, or disabled text in a gap where people seldom write one is a rare input in the sense of *Special cases do not grow the source* above; such work goes to the milestone `Backlog`.
 
 ## Supported inputs
 

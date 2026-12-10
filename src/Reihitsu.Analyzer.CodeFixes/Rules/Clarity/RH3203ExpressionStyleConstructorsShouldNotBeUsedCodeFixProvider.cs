@@ -51,7 +51,8 @@ public class RH3203ExpressionStyleConstructorsShouldNotBeUsedCodeFixProvider : R
     /// <inheritdoc/>
     public sealed override FixAllProvider GetFixAllProvider()
     {
-        return WellKnownFixAllProviders.BatchFixer;
+        // Two constructors on one line are separated by the fixes of both, so the fixes run one after another (SHARED-FIX-002)
+        return DocumentOrderFixAllProvider.Create(new RH3203ExpressionStyleConstructorsShouldNotBeUsedAnalyzer());
     }
 
     #endregion // CodeFixProvider

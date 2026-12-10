@@ -150,7 +150,7 @@ public class RH5111AssignmentsMustHaveProperLineBreaksCodeFixProvider : Reihitsu
     /// <inheritdoc/>
     public sealed override FixAllProvider GetFixAllProvider()
     {
-        return WellKnownFixAllProviders.BatchFixer;
+        return DocumentOrderFixAllProvider.Create(new RH5111AssignmentsMustHaveProperLineBreaksAnalyzer());
     }
 
     #endregion // CodeFixProvider

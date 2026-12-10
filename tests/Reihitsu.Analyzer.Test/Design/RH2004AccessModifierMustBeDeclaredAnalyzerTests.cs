@@ -890,23 +890,650 @@ public class RH2004AccessModifierMustBeDeclaredAnalyzerTests : BatchCodeFixTests
     }
 
     /// <summary>
-    /// Characterizes the fix on an operator, which must be <see langword="public"/>: it adds <see
-    /// langword="private"/>. This test pins today's behavior without stating it as intended
+    /// Verifies the specification example of an operator and two conversion operators in a struct: the fix adds <see
+    /// langword="public"/> to each of them
     /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task VerifyFixAddsPrivateToOperator()
+    [Requirement("RH2004-007")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyFixAddsPublicToOperatorAndConversionOperators(string endOfLine)
     {
         const string testData = """
                                 public struct S
                                 {
-                                    static S operator -(S a, S b) => a;
+                                    static S operator {|RH2004:-|}(S a) => a;
+
+                                    static implicit {|RH2004:operator|} int(S value) => 0;
+
+                                    static explicit {|RH2004:operator|} S(int value) => default;
                                 }
                                 """;
 
-        var fixedSource = await ApplyCodeFixAsync(testData);
+        const string resultData = """
+                                  public struct S
+                                  {
+                                      public static S operator -(S a) => a;
 
-        Assert.Contains("private static S operator -(S a, S b) => a;", fixedSource);
+                                      public static implicit operator int(S value) => 0;
+
+                                      public static explicit operator S(int value) => default;
+                                  }
+                                  """;
+
+        await VerifyOperatorFix(testData, resultData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the specification example of a <see langword="checked"/> operator, an instance compound assignment
+    /// operator, and an instance increment operator next to an operator that already states <see langword="public"/>:
+    /// the fix adds <see langword="public"/> to the three reported ones
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH2004-007")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyFixAddsPublicToCheckedAndInstanceOperators(string endOfLine)
+    {
+        const string testData = """
+                                public class C
+                                {
+                                    public static C operator -(C a) => a;
+
+                                    static C operator checked {|RH2004:-|}(C a) => a;
+
+                                    void operator {|RH2004:+=|}(C other)
+                                    {
+                                    }
+
+                                    void operator {|RH2004:++|}()
+                                    {
+                                    }
+                                }
+                                """;
+
+        const string resultData = """
+                                  public class C
+                                  {
+                                      public static C operator -(C a) => a;
+
+                                      public static C operator checked -(C a) => a;
+
+                                      public void operator +=(C other)
+                                      {
+                                      }
+
+                                      public void operator ++()
+                                      {
+                                      }
+                                  }
+                                  """;
+
+        await VerifyOperatorFix(testData, resultData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the specification example of an operator in an extension block with a documentation comment and an
+    /// attribute list: the fix adds <see langword="public"/> behind both
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH2004-007")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyFixAddsPublicToExtensionBlockOperatorBehindDocumentationAndAttributes(string endOfLine)
+    {
+        const string testData = """
+                                using System;
+
+                                public struct S
+                                {
+                                }
+
+                                public static class Extensions
+                                {
+                                    extension(S)
+                                    {
+                                        /// <summary>Adds.</summary>
+                                        [Obsolete]
+                                        static S operator {|RH2004:+|}(S a, S b) => a;
+                                    }
+                                }
+                                """;
+
+        const string resultData = """
+                                  using System;
+
+                                  public struct S
+                                  {
+                                  }
+
+                                  public static class Extensions
+                                  {
+                                      extension(S)
+                                      {
+                                          /// <summary>Adds.</summary>
+                                          [Obsolete]
+                                          public static S operator +(S a, S b) => a;
+                                      }
+                                  }
+                                  """;
+
+        await VerifyOperatorFix(testData, resultData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the specification example of an extension-block operator whose receiver type is less accessible than
+    /// the operator becomes: the fix is offered and adds <see langword="public"/>
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH2004-007")]
+    public async Task VerifyFixAddsPublicToExtensionOperatorWhoseReceiverIsLessAccessible()
+    {
+        const string testData = """
+                                internal struct S
+                                {
+                                }
+
+                                public static class Extensions
+                                {
+                                    extension(S)
+                                    {
+                                        static S operator {|RH2004:-|}(S a) => a;
+                                    }
+                                }
+                                """;
+
+        const string resultData = """
+                                  internal struct S
+                                  {
+                                  }
+
+                                  public static class Extensions
+                                  {
+                                      extension(S)
+                                      {
+                                          public static S operator -(S a) => a;
+                                      }
+                                  }
+                                  """;
+
+        await VerifyOperatorFix(testData, resultData);
+    }
+
+    /// <summary>
+    /// Verifies the boundary of the specification example of a less accessible receiver: in an <see
+    /// langword="internal"/> static class the receiver is not less accessible, and the fix adds <see
+    /// langword="public"/> as well
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH2004-007")]
+    public async Task VerifyFixAddsPublicToExtensionOperatorWhoseReceiverIsAsAccessibleAsItsClass()
+    {
+        const string testData = """
+                                internal struct S
+                                {
+                                }
+
+                                internal static class Extensions
+                                {
+                                    extension(S)
+                                    {
+                                        static S operator {|RH2004:-|}(S a) => a;
+                                    }
+                                }
+                                """;
+
+        const string resultData = """
+                                  internal struct S
+                                  {
+                                  }
+
+                                  internal static class Extensions
+                                  {
+                                      extension(S)
+                                      {
+                                          public static S operator -(S a) => a;
+                                      }
+                                  }
+                                  """;
+
+        await VerifyOperatorFix(testData, resultData);
+    }
+
+    /// <summary>
+    /// Verifies that the fix is offered and adds <see langword="public"/> to operators whose signatures name a less
+    /// accessible type as a parameter type, as the return type of a conversion operator, and as a type argument, both
+    /// for a <see langword="private"/> nested type and for an <see langword="internal"/> type
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH2004-007")]
+    public async Task VerifyFixAddsPublicToOperatorsWhoseSignaturesNameLessAccessibleTypes()
+    {
+        const string testData = """
+                                using System.Collections.Generic;
+
+                                internal class Other
+                                {
+                                }
+
+                                public class C
+                                {
+                                    private class P
+                                    {
+                                    }
+
+                                    static C operator {|RH2004:+|}(C a, P b) => a;
+
+                                    static C operator {|RH2004:-|}(C a, Other b) => a;
+
+                                    static explicit {|RH2004:operator|} Other(C value) => new Other();
+
+                                    static C operator {|RH2004:*|}(C a, List<P> b) => a;
+                                }
+                                """;
+
+        const string resultData = """
+                                  using System.Collections.Generic;
+
+                                  internal class Other
+                                  {
+                                  }
+
+                                  public class C
+                                  {
+                                      private class P
+                                      {
+                                      }
+
+                                      public static C operator +(C a, P b) => a;
+
+                                      public static C operator -(C a, Other b) => a;
+
+                                      public static explicit operator Other(C value) => new Other();
+
+                                      public static C operator *(C a, List<P> b) => a;
+                                  }
+                                  """;
+
+        await VerifyOperatorFix(testData, resultData);
+    }
+
+    /// <summary>
+    /// Verifies the specification example of an operator declared directly in a block-scoped namespace: the fix adds
+    /// <see langword="public"/>, not the <see langword="internal"/> of a type declared there
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH2004-007")]
+    public async Task VerifyFixAddsPublicToOperatorInNamespace()
+    {
+        const string testData = """
+                                namespace N
+                                {
+                                    static int operator {|RH2004:-|}(int a) => a;
+                                }
+                                """;
+
+        const string resultData = """
+                                  namespace N
+                                  {
+                                      public static int operator -(int a) => a;
+                                  }
+                                  """;
+
+        await VerifyOperatorFix(testData, resultData);
+    }
+
+    /// <summary>
+    /// Verifies that the fix adds <see langword="public"/> to an operator declared directly in a file-scoped namespace
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH2004-007")]
+    public async Task VerifyFixAddsPublicToOperatorInFileScopedNamespace()
+    {
+        const string testData = """
+                                namespace N;
+
+                                static int operator {|RH2004:-|}(int a) => a;
+                                """;
+
+        const string resultData = """
+                                  namespace N;
+
+                                  public static int operator -(int a) => a;
+                                  """;
+
+        await VerifyOperatorFix(testData, resultData);
+    }
+
+    /// <summary>
+    /// Verifies that the fix adds <see langword="public"/> to an operator declared at file level
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH2004-007")]
+    public async Task VerifyFixAddsPublicToOperatorAtFileLevel()
+    {
+        const string testData = """
+                                static int operator {|RH2004:-|}(int a) => a;
+                                """;
+
+        const string resultData = """
+                                  public static int operator -(int a) => a;
+                                  """;
+
+        await VerifyOperatorFix(testData, resultData);
+    }
+
+    /// <summary>
+    /// Verifies that the fix adds <see langword="public"/> to an operator and a conversion operator in a record and in
+    /// a record struct
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH2004-007")]
+    public async Task VerifyFixAddsPublicToOperatorsInRecordAndRecordStruct()
+    {
+        const string testData = """
+                                public record R
+                                {
+                                    static R operator {|RH2004:-|}(R a) => a;
+
+                                    static implicit {|RH2004:operator|} int(R value) => 0;
+                                }
+
+                                public record struct P
+                                {
+                                    static P operator {|RH2004:-|}(P a) => a;
+
+                                    static explicit {|RH2004:operator|} int(P value) => 0;
+                                }
+                                """;
+
+        const string resultData = """
+                                  public record R
+                                  {
+                                      public static R operator -(R a) => a;
+
+                                      public static implicit operator int(R value) => 0;
+                                  }
+
+                                  public record struct P
+                                  {
+                                      public static P operator -(P a) => a;
+
+                                      public static explicit operator int(P value) => 0;
+                                  }
+                                  """;
+
+        await VerifyOperatorFix(testData, resultData);
+    }
+
+    /// <summary>
+    /// Verifies that the fix adds <see langword="public"/> to an operator and a conversion operator in a union
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH2004-007")]
+    public async Task VerifyFixAddsPublicToOperatorsInUnion()
+    {
+        const string testData = """
+                                public union U(int, string)
+                                {
+                                    static U operator {|RH2004:-|}(U a) => a;
+
+                                    static explicit {|RH2004:operator|} long(U value) => 0;
+                                }
+                                """;
+
+        const string resultData = """
+                                  public union U(int, string)
+                                  {
+                                      public static U operator -(U a) => a;
+
+                                      public static explicit operator long(U value) => 0;
+                                  }
+                                  """;
+
+        await VerifyOperatorFix(testData, resultData);
+    }
+
+    /// <summary>
+    /// Verifies that the fix adds <see langword="public"/> to an operator of a class nested in an interface, where a
+    /// nested type itself would get <see langword="public"/> by default and a member of the class <see
+    /// langword="private"/>
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH2004-007")]
+    public async Task VerifyFixAddsPublicToOperatorOfClassNestedInInterface()
+    {
+        const string testData = """
+                                public interface I
+                                {
+                                    public class Nested
+                                    {
+                                        static Nested operator {|RH2004:-|}(Nested a) => a;
+
+                                        void {|RH2004:Run|}()
+                                        {
+                                        }
+                                    }
+                                }
+                                """;
+
+        const string resultData = """
+                                  public interface I
+                                  {
+                                      public class Nested
+                                      {
+                                          public static Nested operator -(Nested a) => a;
+
+                                          private void Run()
+                                          {
+                                          }
+                                      }
+                                  }
+                                  """;
+
+        await VerifyOperatorFix(testData, resultData);
+    }
+
+    /// <summary>
+    /// Verifies that the fix adds <see langword="public"/> to an operator declared in a static class
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH2004-007")]
+    public async Task VerifyFixAddsPublicToOperatorInStaticClass()
+    {
+        const string testData = """
+                                public struct S
+                                {
+                                }
+
+                                public static class C
+                                {
+                                    static S operator {|RH2004:-|}(S a) => a;
+                                }
+                                """;
+
+        const string resultData = """
+                                  public struct S
+                                  {
+                                  }
+
+                                  public static class C
+                                  {
+                                      public static S operator -(S a) => a;
+                                  }
+                                  """;
+
+        await VerifyOperatorFix(testData, resultData);
+    }
+
+    /// <summary>
+    /// Verifies that the fix adds <see langword="public"/> to an instance compound assignment operator in an extension
+    /// block with a <see langword="ref"/> receiver
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH2004-007")]
+    public async Task VerifyFixAddsPublicToInstanceOperatorInExtensionBlockWithRefReceiver()
+    {
+        const string testData = """
+                                public struct S
+                                {
+                                    public int Value;
+                                }
+
+                                public static class Extensions
+                                {
+                                    extension(ref S s)
+                                    {
+                                        void operator {|RH2004:+=|}(S other)
+                                        {
+                                            s.Value += other.Value;
+                                        }
+                                    }
+                                }
+                                """;
+
+        const string resultData = """
+                                  public struct S
+                                  {
+                                      public int Value;
+                                  }
+
+                                  public static class Extensions
+                                  {
+                                      extension(ref S s)
+                                      {
+                                          public void operator +=(S other)
+                                          {
+                                              s.Value += other.Value;
+                                          }
+                                      }
+                                  }
+                                  """;
+
+        await VerifyOperatorFix(testData, resultData);
+    }
+
+    /// <summary>
+    /// Verifies that the fix puts <see langword="public"/> in front of <see langword="readonly"/> on an instance
+    /// increment operator of a struct
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH2004-007")]
+    public async Task VerifyFixAddsPublicInFrontOfReadonlyOnInstanceIncrementOperator()
+    {
+        const string testData = """
+                                public struct S
+                                {
+                                    readonly void operator {|RH2004:++|}()
+                                    {
+                                    }
+                                }
+                                """;
+
+        const string resultData = """
+                                  public struct S
+                                  {
+                                      public readonly void operator ++()
+                                      {
+                                      }
+                                  }
+                                  """;
+
+        await VerifyOperatorFix(testData, resultData);
+    }
+
+    /// <summary>
+    /// Verifies that the fix adds <see langword="public"/> to an operator and a conversion operator without any
+    /// modifier, in front of the return type and of the <see langword="implicit"/> keyword
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH2004-007")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyFixAddsPublicToOperatorsWithoutAnyModifier(string endOfLine)
+    {
+        const string testData = """
+                                public struct S
+                                {
+                                    S operator {|RH2004:-|}(S a) => a;
+
+                                    implicit {|RH2004:operator|} int(S value) => 0;
+                                }
+                                """;
+
+        const string resultData = """
+                                  public struct S
+                                  {
+                                      public S operator -(S a) => a;
+
+                                      public implicit operator int(S value) => 0;
+                                  }
+                                  """;
+
+        await VerifyOperatorFix(testData, resultData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix decides by the declaration's syntax kind: an operator and a conversion operator get <see
+    /// langword="public"/>, while the methods next to them, one of them named like the metadata name of an operator,
+    /// get <see langword="private"/>, also when every diagnostic of the document is fixed at once
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH2004-006")]
+    [Requirement("RH2004-007")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyFixAddsPublicToOperatorsAndPrivateToMethodsBesideThem(string endOfLine)
+    {
+        const string testData = """
+                                public class C
+                                {
+                                    static C operator {|RH2004:+|}(C a, C b) => a;
+
+                                    static C {|RH2004:op_Subtraction|}(C a, C b) => a;
+
+                                    static implicit {|RH2004:operator|} int(C value) => 0;
+
+                                    int {|RH2004:ToInt|}() => 0;
+                                }
+                                """;
+
+        const string resultData = """
+                                  public class C
+                                  {
+                                      public static C operator +(C a, C b) => a;
+
+                                      private static C op_Subtraction(C a, C b) => a;
+
+                                      public static implicit operator int(C value) => 0;
+
+                                      private int ToInt() => 0;
+                                  }
+                                  """;
+
+        await VerifyOperatorFix(testData, resultData, endOfLine);
     }
 
     /// <summary>
@@ -1972,6 +2599,26 @@ public class RH2004AccessModifierMustBeDeclaredAnalyzerTests : BatchCodeFixTests
     }
 
     #endregion // Tests
+
+    #region Methods
+
+    /// <summary>
+    /// Verifies the diagnostics marked in the source and the result of the code fix, one pass and Fix All, with every
+    /// line break of both texts written as <paramref name="endOfLine"/>. Compiler diagnostics are not checked, because
+    /// a reported operator never compiles
+    /// </summary>
+    /// <param name="source">The source text with markup for every expected diagnostic</param>
+    /// <param name="fixedSource">The expected fixed source text</param>
+    /// <param name="endOfLine">Line break of both texts</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifyOperatorFix(string source, string fixedSource, string endOfLine = "\n")
+    {
+        await Verify(ConvertEndOfLine(source, endOfLine),
+                     ConvertEndOfLine(fixedSource, endOfLine),
+                     test => test.CompilerDiagnostics = CompilerDiagnostics.None);
+    }
+
+    #endregion // Methods
 
     #region BatchCodeFixTestsBase
 
