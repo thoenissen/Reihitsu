@@ -42,5 +42,5 @@
 
 ## State
 
-- Last step: spec checker findings (07-spec-checker.md, 9d24ccc): change doc Decisions lacks maintainer answers Q1=A, Q2=A and lead decisions 2, 4, 7. Repair round 1 (PR-introduced, same requirement) routed to the spec author.
-- Next: spec author repair (08), spec checker again (09), then section 6 and auditor. Cleaner skipped for this repair: only Markdown changes.
+- Last step: repair round 1: spec author fixed finding 1 (08-spec-author.md, fd12bb7).
+- Next: spec checker again (09, fresh), then section 6 and auditor.
