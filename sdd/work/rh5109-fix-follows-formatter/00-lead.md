@@ -29,4 +29,5 @@
 
 ## Progress
 
-- Claimed; intake done. Next: spec author.
+- Claimed; intake done.
+- Spec author 01: `shape question` (797483d). Output question 1 (boundary P/Q/N/O, options A/B/C) sent to the maintainer as the run's first batch. Next: continue the spec author with the answer for the full draft.
