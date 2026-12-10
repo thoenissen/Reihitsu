@@ -12,12 +12,13 @@ The RH7501 code fix moves the `break` that ends a section's block behind the blo
 
 With this change, the fix removes the blank lines in front of the `break`, so the `break` and the comments that move with it start directly below the closing brace. This includes two or more blank lines in a row, and a blank line behind the opening brace when the `break` is the block's only statement. A comment in front of the `break` moves with it only when no blank line separates the two. A comment above a blank line stays in the block, in front of the closing brace, and the blank lines between that comment and the `break` are removed.
 
-What RH7501 reports does not change. Two neighbouring cases of the same fix change with it, because the split has to read line ends and blank lines in the same trivia:
+What RH7501 reports does not change. Three neighbouring cases of the same fix change with it. The first two change because the split has to read line ends and blank lines in the same trivia, and the third because the fix has to know where the line it puts the `break` on starts:
 
 - The fix is no longer offered when a comment that spans several lines would move with the `break`. Until now the first line of such a comment moved to the brace's column and its other lines kept theirs.
 - The fix is no longer offered when a documentation comment of either form, `///` or `/** */`, would move with the `break`, or stands on the `break`'s line, inside the `break` statement, or behind the token in front of the `break` on its line. Until now a `break` behind a `///` comment kept its old column, a documentation comment of either form behind the `break` stayed in the block at the start of its line while the next token joined the `break`'s line, one behind the statement in front of the `break` moved away from that statement and put the closing brace on its line, and the result differed with the documentation mode of the parse. A `/** */` comment above the `break` or inside its statement moved correctly until now; the fix is withheld for it too, so that one check covers every place.
+- The fix is no longer offered when the block's closing brace does not end its line: a token follows the brace before the next line end, such as the next section's `case` label or the switch's closing brace, or a documentation comment of either form stands behind the brace on its line. Until now the fix put the `break` on the brace's line and moved the comment or token behind the brace to the start of the next line. This was so before this change as well. A comment behind the brace that is not a documentation comment does not withhold the fix, and its result does not change.
 
-The fix's result for a `break` with no blank line and none of these comments at it does not change.
+The fix's result for a `break` with no blank line and none of these comments at it, in a block whose closing brace ends its line, does not change.
 
 ## Why
 
@@ -350,6 +351,57 @@ Before:
 
 After: no code fix is offered; the diagnostic stays. The same holds for a `/** */` comment on the `break`'s line in front of it, inside the `break` statement, behind the statement in front of the `break` on its line, and behind the opening brace of a block that holds only the `break`, on one line or on several, in every documentation mode of the parse. The empty comment `/**/` is not a documentation comment and does not withhold the fix.
 
+A documentation comment behind the block's closing brace, and the next section's `case` label behind it:
+
+```csharp
+class C
+{
+    void M(int x)
+    {
+        switch (x)
+        {
+            case 1:
+                {
+                    A();
+                    break;
+                } /** after the block */
+
+            case 2:
+                {
+                    A();
+                    break;
+                } case 3:
+                {
+                    A();
+                }
+                break;
+        }
+    }
+
+    void A()
+    {
+    }
+}
+```
+
+Before:
+
+```csharp
+            case 1:
+                {
+                    A();
+                }                 break;
+/** after the block */
+
+            case 2:
+                {
+                    A();
+                }                 break;
+case 3:
+```
+
+After: no code fix is offered for either section; the diagnostics stay. The same holds for a `///` comment behind the brace, for a documentation comment behind it that spans several lines, for the switch's closing brace behind it, and for a token behind a comment that starts on the brace's line and spans several lines, with no line end between them, in every documentation mode of the parse. A comment behind the brace that is not a documentation comment, such as `} // after the block`, `} /* after the block */`, or the empty comment `/**/`, does not withhold the fix, also when it spans several lines: it stays behind the brace, and the `break` starts below its last line, as until now.
+
 A comment that spans several lines and would move with the `break`:
 
 ```csharp
@@ -431,6 +483,12 @@ Decided without asking the maintainer: withholding a fix for a rare input class 
 The fix is not offered when a documentation comment of either form, `///` or `/** */`, stands on a line that would move with the `break`, on the `break`'s own line, inside the `break` statement, or behind the token in front of the `break` on that token's line. A documentation comment there documents nothing (SHARED-COMMENT-001), so the class is rare. Where the syntax tree puts such a comment depends on the documentation mode of the parse: parsed, a documentation comment of either form behind code is the leading trivia of the next token, so one behind `break;` belongs to the closing brace and one behind the statement in front belongs to the `break`; not parsed, it is the trailing trivia of the token in front. Whether two `///` lines in a row form one comment that spans several lines depends on the mode too. The cause is the form of the comment, not the `///` text: an earlier draft withheld the fix only for `///` and let `/** */` comments behind code through to the same misplacement. The check reads a comment's text as SHARED-COMMENT-001 does for a parse that does not read documentation comments, so it is the same in every mode, and the fix does not model how the parser groups or places such comments. A documentation comment on a line that stays in the block, above a blank line, does not withhold the fix, and neither does the empty comment `/**/`.
 
 
+### A block whose closing brace does not end its line withholds the fix
+
+Decided without asking the maintainer: withholding a fix for a rare input class puts no output in question (`sdd/policy.md`, *Code-fix coverage*).
+
+The fix puts the `break` behind the block's closing brace and leaves the trivia behind the brace as they are, so it relies on the brace ending its line. It is not offered when a token follows the brace before the next line end, or when a documentation comment of either form stands behind the brace on its line. A line end is the end of a line outside a comment, so a token behind a comment that starts on the brace's line and spans several lines, with no line end between them, withholds the fix too. Parsed, a documentation comment behind the brace is the leading trivia of the token behind it, so the brace's own trivia end no line; not parsed, the comment and its line end belong to the brace. The fix reads documentation comments behind the brace as it reads them at the `break`, by their text, so it behaves the same in every documentation mode. Code on the closing brace's line, and a documentation comment behind code, are rare. This was the case before this change too; it is refused in this change because it is the same cause as the documentation comments at the `break`: the fix assumed where a line ends instead of checking it. A comment behind the brace that is not a documentation comment ends with the brace's line end in every mode, so it does not withhold the fix.
+
 ## Alternatives considered
 
 - **The blank line moves with the `break` (the old result)** — rejected by the maintainer: it leaves the section in a shape the rule does not ask for.
@@ -439,3 +497,5 @@ The fix is not offered when a documentation comment of either form, `///` or `/*
 - **Re-indent every line of a moving comment that spans several lines** — rejected: it changes the text of a `/* */` comment, and for `///` lines it needs a rewrite of the documentation comment's structured trivia, for a rare input.
 - **Move a single `///` line with the `break`, and withhold the fix only for two or more `///` lines in a row** — rejected: in the mode that does not parse documentation comments, it has to imitate from the text how the parser groups `///` lines, and it still missed `///` comments behind the `break` and inside its statement. Withholding the fix for every documentation comment at the `break` covers the whole class with one check of the comment's text.
 - **Withhold the fix only for `///` comments, or only where a documentation comment is misplaced today** — rejected: a `/** */` documentation comment behind code is placed by the parser exactly like a `///` comment, so a `///`-only check misses it, and a check of only the misplaced positions is a list of cells that a new position escapes. Withholding the fix for both forms in every place at the `break` refuses the class by its cause.
+- **Put the `break` on a line of its own and break the brace's line behind it** — rejected: it rearranges the line of the closing brace and moves the next section's label, the switch's closing brace, or a comment that belongs behind the brace, which RH7501-004 leaves as laid out, for a rare input.
+- **Withhold the fix only for documentation comments behind the brace, or only for a token on the brace's line** — rejected: both are places of one cause, that the brace does not end its line, and a check of one place lets the other through.
