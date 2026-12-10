@@ -198,11 +198,17 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer : Diagnosti
     /// <summary>
     /// Determine whether the token after a pair of parentheses around a type makes the parser read the pair as a cast: an
     /// opening parenthesis, a null-forgiving operator, a <see langword="with"/> expression, or an opening bracket after a
-    /// generic name or a tuple
+    /// generic name or a tuple. For the opening bracket, only the first and the last token that remain of the content once
+    /// every pair inside it is gone are read, through <paramref name="firstRemainingTokens"/> and
+    /// <paramref name="lastRemainingTokens"/>, so that nested pairs share the walk down their content.
     /// </summary>
     /// <param name="parenthesizedExpression">Parenthesized expression around a type shaped expression</param>
+    /// <param name="firstRemainingTokens">The first remaining token of the content of each pair already looked at</param>
+    /// <param name="lastRemainingTokens">The last remaining token of the content of each pair already looked at</param>
     /// <returns><see langword="true"/> if the parentheses would be read as a cast</returns>
-    private static bool IsFollowedByCastOperand(ParenthesizedExpressionSyntax parenthesizedExpression)
+    private static bool IsFollowedByCastOperand(ParenthesizedExpressionSyntax parenthesizedExpression,
+                                                Dictionary<ParenthesizedExpressionSyntax, SyntaxToken> firstRemainingTokens,
+                                                Dictionary<ParenthesizedExpressionSyntax, SyntaxToken> lastRemainingTokens)
     {
         switch (SyntaxTokenNavigationUtilities.GetNextToken(parenthesizedExpression.CloseParenToken).Kind())
         {
@@ -215,10 +221,8 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer : Diagnosti
 
             case SyntaxKind.OpenBracketToken:
                 {
-                    var tokens = GetTokensWithoutParentheses(parenthesizedExpression.Expression, null).ToList();
-
-                    return tokens.Count > 0
-                           && (tokens[0].IsKind(SyntaxKind.OpenParenToken) || tokens[tokens.Count - 1].IsKind(SyntaxKind.GreaterThanToken));
+                    return RH3002TypeArgumentListUtilities.GetRemainingToken(parenthesizedExpression, firstRemainingTokens, true).IsKind(SyntaxKind.OpenParenToken)
+                           || RH3002TypeArgumentListUtilities.GetRemainingToken(parenthesizedExpression, lastRemainingTokens, false).IsKind(SyntaxKind.GreaterThanToken);
                 }
 
             default:
@@ -235,16 +239,20 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer : Diagnosti
     /// inside it both stay, and deeper pairs can be removed because two pairs remain around the content. Otherwise, every
     /// pair inside the content that is reached through expressions and arguments only stays, so the content never becomes
     /// a type, while the outermost pair itself can be removed. Each outermost pair is looked at once and visits only its own
-    /// content, so the cost does not grow with the depth of the expression around a pair.
+    /// content, and the walks to the first and the last remaining token of a content are shared by the nested pairs on
+    /// them, so the cost does not grow with the depth of the expression around a pair.
     /// </summary>
     /// <param name="parenthesizedExpressions">Parenthesized expressions of one syntax tree</param>
     /// <returns>The parenthesized expressions that stay</returns>
     private static IEnumerable<ParenthesizedExpressionSyntax> GetPairsThatWouldLeaveCast(IEnumerable<ParenthesizedExpressionSyntax> parenthesizedExpressions)
     {
+        var firstRemainingTokens = new Dictionary<ParenthesizedExpressionSyntax, SyntaxToken>();
+        var lastRemainingTokens = new Dictionary<ParenthesizedExpressionSyntax, SyntaxToken>();
+
         foreach (var outermostExpression in parenthesizedExpressions)
         {
             if (outermostExpression.Parent is ParenthesizedExpressionSyntax
-                || IsFollowedByCastOperand(outermostExpression) == false
+                || IsFollowedByCastOperand(outermostExpression, firstRemainingTokens, lastRemainingTokens) == false
                 || RH3002TypeArgumentListUtilities.IsTypeShaped(outermostExpression.Expression) == false)
             {
                 continue;
