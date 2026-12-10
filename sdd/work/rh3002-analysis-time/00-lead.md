@@ -56,7 +56,7 @@ Comments on the issues carry the agent footer, so they are agent text, not maint
 | 14 | implementer | #2093: `WouldJoinTypeArgumentListAcrossArguments` narrowing deletes nothing; `ClosesPrecedingTypeArgumentList` repeats the backward scan of `IsPrecededByOpeningArgument` | Drop the "duplicated cases gone" item per row 7; take in the merge of the two backward scans (≈20 lines deleted, no output change) as #2093's code part | It removes a duplicated decision in the same file, which is #2093's purpose | Existing RH3002 tests pin the output | a4bcd7e |
 | 15 | test implementer (repair 1) | Restore fails with NU1903 (System.Text.Json 11.0.0 advisory GHSA-jhxf-6qff-p2jg); `main` is red on it too (build-and-test, selfhosting at 15b31df) | A failure on `main`, not an adjacent fix: the bump is a `*.csproj` (tooling) path, which next to production paths without a change doc makes the diff lane-less, and Dependabot PR #2196 already carries it. The run waits for #2196 to reach `main`, then merges `main` and continues. No follow-up (tracked by #2196). No workaround that switches the audit off | Stays out of the run's scope and lane | No output involved | |
 | 16 | implementer (repair 1) | `IsTypeShaped` still rescans for pairs followed by `(`, `!`, `with` — quadratic in principle | Dropped, not a follow-up | The auditor measured those shapes flat; no measured defect | Analysis time only | |
-| 17 | implementer (repair 1) | `KeptPairsInNestedIfStatementsAreAnalyzedInLinearTime` (#2092, b2a08cd) intermittently fails parsing its own input (2000 nested `if`s, likely parser stack) | PR-introduced test flake: routed to the test implementer in repair round 1 | A cost test that fails before analysis guards nothing and would flake CI | Test only | |
+| 17 | implementer (repair 1) | `KeptPairsInNestedIfStatementsAreAnalyzedInLinearTime` (#2092, b2a08cd) intermittently fails parsing its own input (2000 nested `if`s, likely parser stack) | PR-introduced test flake: routed to the test implementer in repair round 1 | A cost test that fails before analysis guards nothing and would flake CI | Test only | 5266eb1 |
 
 ## Follow-up candidates
 
@@ -82,4 +82,5 @@ Comments on the issues carry the agent footer, so they are agent text, not maint
 - #2196 merged; `main` merged into the branch (no RH3002 file overlap); Release build green.
 - Test implementer sizing pass done (0c4c24f): finding-1 cell fails on head (77–109), finding-2 cells pass on head, fail on main.
 - Implementer (repair 1) done (11-implementer.md, 36cbc65): finding-1 cell passes (6.1–6.4); analyzer 14600/14600. Process note: it used `git stash` in the shared tree to compare (role rule breach, no damage).
-- Next: test implementer (fresh, row 17), cleaner (finding 3 + format), spec checker, auditor (repair only), validator.
+- Test implementer (row 17) done (12-test-implementer.md, 5266eb1): cost tests parse on a 64 MB-stack thread; 17/17 stable, nested-if fails on main by ratio.
+- Next: cleaner (finding 3 + format), spec checker, auditor (repair only), validator.
