@@ -32,6 +32,7 @@
 | 5 | skeptic | RH5020 reports the comment the fix moves directly under `}` (input was RH5020-clean); `scripts/format.sh` puts the blank line back | Keep decision 1; one sentence under the PR's `Review notes` | The maintainer's answer shows that output | Answered output | |
 | 6 | skeptic | Spec wording: RH7501-004's blank-line definition should exclude lines inside a comment (as SHARED-FIX-007); RH7501-004 `Why:` and the change doc's *Why* wrongly cite SHARED-FIX-003 for a comment above a blank line | Route both to the spec author | Spec correctness | Spec wording is internal | |
 | 7 | spec author (amendment) | Consecutive `///` lines that would move count as one multi-line comment (fix withheld); a multi-line comment inside `break /* */;` withholds the fix; a multi-line comment behind the token in front of the `break` stays with that token and does not withhold | Accept all three | Rare input classes, refused by a cheap trivia check (`sdd/policy.md`, *Code-fix coverage*); the third keeps today's behavior | Withholding a fix for a rare input class, or unchanged output | e3948fd |
+| 8 | test implementer | Do two consecutive `///` lines withhold the fix also under `DocumentationMode.None` (plain comment trivia)? | Yes, the requirement reads the lines as text whatever the documentation mode | One behavior regardless of parse options (FC-040); rare input class | Withholding a fix for a rare input class | 0896ce1 |
 
 ## Follow-up candidates
 
@@ -39,5 +40,5 @@
 
 ## State
 
-- Last step: spec author amendment (03-spec-author.md, e3948fd); change doc Accepted; decision 7.
-- Next: test implementer (fresh). No output questions open before it: 1A/2A cover the blank-line outputs; the `///` alignment follows the unchanged RH7501-004; the withholdings are rare-class refusals.
+- Last step: test implementer wrote tests (04-test-implementer.md, 0896ce1); 47 RH7501 tests fail as intended; decision 8.
+- Next: implementer (fresh), then cleaner.
