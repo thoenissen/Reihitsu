@@ -31,4 +31,5 @@ None yet.
 - Cleaner: clean (6bab828), Release build 0 warnings.
 - Spec checker: consistent, no findings (ed1d289). Build green on head.
 - Auditor: pass, text cleanup — audited SHA 647e9ed (main 29cc728). Finding #1: FixtureRunner.cs comment calls Reihitsu.Tooling "shipped"; it is non-packable. Routed to cleaner; prove with verify-text-only --base 647e9ed.
-- Next: cleaner (comment fix), then validator.
+- Cleaner comment fix 80b4a77; TEXT-ONLY PROOF: PASS vs 647e9ed — no second audit.
+- Next: validator.
