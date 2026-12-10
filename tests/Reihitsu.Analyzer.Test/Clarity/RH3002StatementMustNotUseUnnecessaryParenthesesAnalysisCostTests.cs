@@ -213,7 +213,7 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAnalysisCostTests
                                                                     }
                                                                 }
                                                                 """,
-                                               2000,
+                                               8000,
                                                static _ => 0).ConfigureAwait(false);
     }
 
@@ -255,7 +255,7 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAnalysisCostTests
                                                                     }
                                                                 }
                                                                 """,
-                                               200,
+                                               400,
                                                static _ => 0).ConfigureAwait(false);
     }
 

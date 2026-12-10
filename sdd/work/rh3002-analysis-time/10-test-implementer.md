@@ -1,20 +1,12 @@
 Role: test implementer
-Commit: 09c2c81 (tests written on top of it; see the commit that adds this handover)
-Verdict: #2077: blocked (three cost cells written, not run); #2092: unchanged; #2093: unchanged
+Commit: c208497 (tests amended on top of it; see the commit that amends this handover)
+Verdict: #2077: tests written (finding-1 cell red on head, two D cells green on head and red on `origin/main`); #2092: unchanged, green; #2093: unchanged, green
 
 The prompt carried no intended fix, suspected cause, or hoped-for verdict. It named the expectation that the finding-1 cell fails on the current head until the implementer repairs it; that is the auditor's measurement, not a value I used, and I could not confirm it (see *Blocked*).
 
-## Blocked: the analyzer test project does not restore
+## Restore blocker (resolved)
 
-`scripts/test.sh --project analyzer …` fails at restore, before any build:
-
-```
-src/Reihitsu.Analyzer/Reihitsu.Analyzer.csproj : error NU1903: Warning As Error: Package 'System.Text.Json' 11.0.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-jhxf-6qff-p2jg
-```
-
-The reference (`src/Reihitsu.Analyzer/Reihitsu.Analyzer.csproj:19`, `System.Text.Json` 11.0.0) is the same on `origin/main`, so this is a newly published advisory, not something the run introduced. It blocks every analyzer build and test, for every role and presumably for CI. I tried to run the tests with the NuGet audit switched off through the environment; the permission system refused that, and I did not try other ways around the audit (such as building with `--no-restore`). Resolving it is the lead's call: a package bump is outside my role and outside the run's components, and switching off the audit needs the maintainer's consent.
-
-`scripts/format.sh` over the test file ran and changed nothing.
+The first pass of this handover stopped at a NU1903 restore error on `System.Text.Json` 11.0.0. The lead reports the bump (thoenissen/Reihitsu#2196) merged into `main` and `main` merged into the branch (579914f). This amended pass ran on that head; the restore works.
 
 ## thoenissen/Reihitsu#2077
 
@@ -23,21 +15,21 @@ All in `tests/Reihitsu.Analyzer.Test/Clarity/RH3002StatementMustNotUseUnnecessar
 
 | Test | Requirement / failure class | Helper | Expected now |
 |---|---|---|---|
-| `KeptPairsNestedInEachOtherAndFollowedByAnElementAccessAreAnalyzedInLinearTime` (finding 1: `var s = ` N x `(` `a` N x ` + 1)[0]`, `dynamic a`, 200 -> 1600, 0 diagnostics) | FC-046 (expression nesting depth), finding 1 | ratio cost helper | **not run**. Per the auditor's measurement it should fail on head (and on `origin/main`) until the implementer repairs the `[` case of `IsFollowedByCastOperand` |
-| `KeptPairsNestedInEachOtherAndFollowedByAMemberAccessAreAnalyzedInLinearTime` (same nesting with ` + 1).b`, 200 -> 1600, 0) | FC-046, FC-003 (other side of the `[` case in `IsFollowedByCastOperand`) | ratio cost helper | **not run**. Expected: pass on head (auditor: flat), fail on `origin/main` (D walk per pair) |
-| `KeptOperandPairsAlongOneAdditionChainAreAnalyzedInLinearTime` (skeptic `pluskept`: `var s = a + ` N x `(a * 2)` joined by ` + `, 2000 -> 16000, 0) | FC-046, finding 2 (D with a wide margin) | ratio cost helper | **not run**. Expected: pass on head, fail on `origin/main` |
+| `KeptPairsNestedInEachOtherAndFollowedByAnElementAccessAreAnalyzedInLinearTime` (finding 1: `var s = ` N x `(` `a` N x ` + 1)[0]`, `dynamic a`, 200 -> 1600, 0 diagnostics) | FC-046 (expression nesting depth), finding 1 | ratio cost helper | **fail on head** (LF ratio 77.1-109.3 over three runs) until the implementer repairs the `[` case of `IsFollowedByCastOperand`; on `origin/main` it did not finish within 590 s (worse than quadratic, as the auditor read it) |
+| `KeptPairsNestedInEachOtherAndFollowedByAMemberAccessAreAnalyzedInLinearTime` (same nesting with ` + 1).b`, 400 -> 3200, 0) | FC-046, FC-003 (the non-`[` side of `IsFollowedByCastOperand`), finding 2 (D along nesting depth) | ratio cost helper | pass on head (5.8-6.4); fail on `origin/main` (47.0 / 53.7 processor / wall clock) |
+| `KeptOperandPairsAlongOneAdditionChainAreAnalyzedInLinearTime` (skeptic `pluskept`: `var s = a + ` N x `(a * 2)` joined by ` + `, 8000 -> 64000, 0) | FC-046, finding 2 (D along a left-nested chain) | ratio cost helper | pass on head (11.3-13.2 over four runs); fail on `origin/main` (66.2 / 72.2) |
 
-**Sizing is not measured.** FC-046 and finding 2 ask for both ratios (main and head) with a wide margin, as 05- recorded for C. I chose the sizes from the auditor's and skeptic's `apply-fix` timings only:
-- Nested cells: auditor, head, net of start-up: `[0]` about 0.5 / 1.1 / 3.2 / 11 s at 200 / 800 / 1600 / 3200 (quadratic from 1600 on); `.b` flat to 3200. 200 -> 1600 may sit near the quadratic knee; if the head ratio of the `[0]` cell comes out below 20, move it to 400 -> 3200 (parses per the auditor's run, but untested against the test host's stack).
-- `pluskept`: skeptic, `main`, net: about 0.3 / 0.8 / 3.1 / 7.7 s at 4000 / 8000 / 16000 / 32000. 2000 -> 16000 may give a `main` ratio that clears 20 only narrowly; if so, raise the base to 4000 (32000 on head took 1.1 s net per the auditor).
-When the restore works again, the sizing pass is: run the three tests on head, and on `origin/main` with this file copied into a worktree, with the bound set to 0 in a scratch copy so the ratios print; adjust sizes; record both ratios.
+**Sizing (FC-046).** Measured with the bound set to 0 in the working copy so every ratio prints (LF; the helper stops at the first failing ending), on head and on `origin/main` with this test file copied into a worktree; the bound is back at 20 in the commit.
+- `pluskept`: 2000 -> 16000 gave 13.4 on head, too close to 20. 4000 -> 32000 gave 8.3-9.9 on head and 34.3 / 40.6 on main (regression only 1.7x above the bound). 8000 -> 64000 gives 11.3-13.2 on head and 66.2 / 72.2 on main: the regression exceeds the bound by 3.3x, head stays 1.5-1.8x below. Chosen: 8000. Head's ratio at that size is above 8 but stable over four runs; the extra growth is not D (the run removed D's walk) and stays far from quadratic.
+- `.b`: 200 -> 1600 measured only 0.4 ms per base analysis on head, too small against noise; raised to 400 -> 3200 (parses in the test host): head 5.8-6.4, main 47.0 / 53.7.
+- `[0]`: kept at 200 -> 1600; head fails clearly (77-109), so it discriminates the repair; 1600 parses in the test host.
 
 ### Scenarios (bug fix)
 | Scenario | Line ending | Surface | Result | Observed vs expected |
 |---|---|---|---|---|
-| Nested kept pairs followed by `[0]` | LF, CRLF | analyzer | not run (restore blocked) | auditor: 1600 -> 3200 grows 3.3x net on head; expected linear |
-| Nested kept pairs followed by `.b` | LF, CRLF | analyzer | not run | auditor: flat on head |
-| `pluskept` | LF, CRLF | analyzer | not run | skeptic: super-linear on `main`; auditor: 3.0 s at 4000, 4.1 s at 32000 on head |
+| Nested kept pairs followed by `[0]` (finding 1) | LF (CRLF once LF passes) | analyzer | reproduced on head and on `origin/main` | head ratio 77-109, main > 590 s; expected <= 20 |
+| Nested kept pairs followed by `.b` | LF, CRLF | analyzer | passes on head; reproduced on main | main 47.0, head 5.8-6.4 |
+| `pluskept` | LF, CRLF | analyzer | passes on head; reproduced on main | main 66.2, head 11.3-13.2 |
 
 ### Not covered, and why
 - Other followers of the nested pair (`(`, `!`, `with`): the auditor measured them flat on head, and they take the same non-`[` path of `IsFollowedByCastOperand` as `.b`; the `.b` cell is that side of the condition. A single pair followed by `[` does not grow with depth.
@@ -73,8 +65,8 @@ scripts/test.sh --project analyzer --filter "FullyQualifiedName~NestedInEachOthe
 scripts/test.sh --project analyzer --filter "FullyQualifiedName~RH3002"
 ```
 
-Neither ran: both stop at the NU1903 restore error above.
+`scripts/test.sh --project analyzer --filter "FullyQualifiedName~RH3002"` on c208497 plus this change: 472 tests, 471 passed, 1 failed — `KeptPairsNestedInEachOtherAndFollowedByAnElementAccessAreAnalyzedInLinearTime` (LF ratio 109.3 / 83.0), the expected finding-1 failure. `scripts/format.sh` changed nothing. No production code touched.
 
 ## Follow-up candidates
 
-- `System.Text.Json` 11.0.0 in `src/Reihitsu.Analyzer/Reihitsu.Analyzer.csproj` is flagged by GHSA-jhxf-6qff-p2jg (NU1903, warning as error), which breaks restore on `main` as well. Needs a package bump outside this run, or the lead's decision how the run proceeds.
+_None._ (The `System.Text.Json` advisory is resolved by #2196.)
