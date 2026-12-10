@@ -1099,6 +1099,102 @@ public class RH3005UseReadableConditionsAnalyzerTests : BatchCodeFixTestsBase<RH
     }
 
     /// <summary>
+    /// Verifies a constant-left comparison in an argument is fixed where the next argument compares with <c>&gt;=</c>,
+    /// so the <c>&lt;</c> the fix writes still reads as a comparison
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3005-008")]
+    public async Task ConstantLeftArgumentBeforeAGreaterThanOrEqualArgumentIsFixed()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    const int Max = 1;
+                                    int G;
+                                    int B;
+
+                                    void M(bool x, bool y)
+                                    {
+                                    }
+
+                                    void Run()
+                                    {
+                                        M(Max {|RH3005:>|} G, B >= (7));
+                                    }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     const int Max = 1;
+                                     int G;
+                                     int B;
+
+                                     void M(bool x, bool y)
+                                     {
+                                     }
+
+                                     void Run()
+                                     {
+                                         M(G < Max, B >= (7));
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies a constant-left comparison against an addition in an argument is fixed where the next argument compares
+    /// with <c>&gt;</c> against a parenthesized value, so the <c>&lt;</c> the fix writes still reads as a comparison
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3005-008")]
+    public async Task ConstantLeftArgumentWithAnAdditionBeforeAGreaterThanArgumentIsFixed()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    const int Max = 1;
+                                    int G;
+                                    int B;
+
+                                    void M(bool x, bool y)
+                                    {
+                                    }
+
+                                    void Run()
+                                    {
+                                        M(Max {|RH3005:>|} G + 1, B > (7));
+                                    }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     const int Max = 1;
+                                     int G;
+                                     int B;
+
+                                     void M(bool x, bool y)
+                                     {
+                                     }
+
+                                     void Run()
+                                     {
+                                         M(G + 1 < Max, B > (7));
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testCode, fixedCode);
+    }
+
+    /// <summary>
     /// Verifies Fix All leaves a comparison whose swap would read as a generic name as written and reported, and fixes
     /// the other comparisons of the document
     /// </summary>
