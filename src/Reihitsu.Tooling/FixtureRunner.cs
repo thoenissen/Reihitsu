@@ -589,7 +589,7 @@ public static class FixtureRunner
         var documentId = DocumentId.CreateNewId(projectId);
         var configId = DocumentId.CreateNewId(projectId);
 
-        // A private copy of the host reference set that the test helper HostMetadataReferences owns: this shipped tool must
+        // A private copy of the host reference set that the test helper HostMetadataReferences owns: this production tool under src/ must
         // not reference a test project, so it keeps its own copy with the same policy of skipping empty entries
         var trustedPlatformAssemblies = AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES") as string;
         var references = (trustedPlatformAssemblies?.Split(Path.PathSeparator) ?? []).Where(path => string.IsNullOrEmpty(path) == false)
