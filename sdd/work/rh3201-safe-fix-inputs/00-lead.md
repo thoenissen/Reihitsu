@@ -23,18 +23,20 @@ Done when: the requirements are in the specs, each has a covering test, and item
 
 ## Lane
 
-**tests** (provisional). The issue writes down existing behavior: spec clarifications and their covering tests. Item 2 is an output question. If the maintainer picks an output other than today's, production changes and the lane widens: to bug-fix when the new requirement only clarifies, to behavior-change with a change doc when intended behavior changes. That is decided after the answer.
+**behavior-change** (widened from tests after answer 1A, decision 1). Originally claimed as tests: The issue writes down existing behavior: spec clarifications and their covering tests. Item 2 is an output question. If the maintainer picks an output other than today's, production changes and the lane widens: to bug-fix when the new requirement only clarifies, to behavior-change with a change doc when intended behavior changes. That is decided after the answer.
 
 Roles: spec author → skeptic → test implementer → cleaner → spec checker → validator. Implementer and auditor are skipped in the tests lane; they are added if the lane widens.
 
 ## Maintainer answers
 
-(none yet)
+- Output question 1 (an empty comment with only indentation in front of it and code behind it, `/**/x++;`, `/* */ x++;`, and the multi-line `/*` … `*/x++;`): the maintainer answered **1A**. The code keeps the indentation of the line the comment started on, and a space between the comment and the code is removed with the comment. The neighbouring shapes shown in the question keep today's output: `/**/x++;` in column 0 stays in column 0, `return 1/**/+a;` becomes `return 1+a;`, and `return 1 /**/+a;` becomes `return 1 +a;`.
 
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | After answer 1A | Lane after 1A | Widen tests → behavior-change, with a change doc for the new RH3201 requirement. The implementer and auditor are added | No requirement demanded keeping the indentation, so a requirement with new behavior is added (sdd/README.md, *When a change doc is required*) | The visible output is decided by answer 1A; the lane is internal | — |
+| 2 | Spec author 01 | `return 1/**/+a;` → `return 1+a;` | Write it as a clarification of today's behavior | No other reading of RH3201-005 gives another output | Today's output is unchanged | — |
 
 ## Follow-up candidates
 
@@ -43,4 +45,5 @@ Roles: spec author → skeptic → test implementer → cleaner → spec checker
 ## Worklist / next step
 
 - Spec author (01, at 3185cfc): `shape question`. Output question 1 covers an empty comment with only indentation in front of it and code behind it (options A, B, and C). It was asked as the first batch.
-- Next: wait for the maintainer's answer, then continue the spec author (a51d6ce386e47dec1) with it for the full draft. After that, decide the lane: under A or C it widens to bug-fix or behavior-change.
+- Maintainer answered 1A. Lane widened to behavior-change (decision 1).
+- Next: continue the spec author with the answer for the full draft and the change doc.
