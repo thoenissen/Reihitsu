@@ -22,6 +22,9 @@ Ran `scripts/apply-fix.sh RH5419` on the issue's input (fixture in `/tmp/intake2
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | spec author | Change RH5419-003/004 in place or retire and re-ID | Change in place | Same requirements, narrowed fix boundary; no ID churn | Internal: requirement IDs | a4d691c |
+| 2 | spec author | Keep a separate comment/directive/disabled-text guard or fold it into "a list the formatter keeps (FMT-BREAK-058)" | Fold it in | One boundary, owned by the formatter; every input it covered keeps its outcome | Internal: spec wording; outputs for those inputs unchanged | a4d691c |
+| 3 | spec author | Re-offer the issue's option "move the formatter's boundary" | Not offered | The maintainer already decided the formatter boundary in sdd/changes/2026-12/indexer-parameter-list-join.md | Nothing changes for the formatter | a4d691c |
 
 ## Follow-up candidates
 
@@ -29,4 +32,5 @@ Ran `scripts/apply-fix.sh RH5419` on the issue's input (fixture in `/tmp/intake2
 
 ## Worklist / next step
 
-- Next: spawn spec author (01).
+- Done: spec author (01), change doc written, one output question (fix withheld for a parameter spanning lines). Lane check confirmed.
+- Next: skeptic (02), then the output-question batch before the test implementer.
