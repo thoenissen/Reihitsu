@@ -94,4 +94,5 @@ Comments on the issues carry the agent footer, so they are agent text, not maint
 - Cleaner (repair 2) done (18-cleaner.md, e456f29): clean.
 - Spec checker (repair 2) done (19-spec-checker.md, 23b0dda): consistent.
 - Auditor (repair 2) done (20-auditor.md, 8ce2333): pass, all three issues. Audited SHA: ecb5a3c1eb34cdba0f107b8c0eef2f038e3b3cc4.
-- Next: validator, then issue manager, note, publish.
+- Validator done (21-validator.md, ac16417): pass, full default set + line-count rows. LANE CHECK: confirmed — claimed bug-fix, diff needs bug-fix. No diff since audited SHA outside sdd/work.
+- Next: issue manager (two follow-ups: cast pre-pass; parse check A with the hidden costs), note, publish.
