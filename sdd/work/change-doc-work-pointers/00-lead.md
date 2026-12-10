@@ -15,7 +15,7 @@ Text goal, read on `main` (29cc728): not yet holding. `sdd/changes/2026-11/comma
 
 ## Lane
 
-Docs (text only): the change edits only change-doc text under `sdd/changes/`. Roles: spec author (writes the text), spec checker; validator only if a compiled file changes (none expected). Skipped: skeptic, test implementer, implementer, cleaner, auditor — not run in the docs lane. Output questions: none expected (change-doc text is internal).
+Claimed docs, widened to behavior-change (decision 2). Original reason: the change edits only change-doc text under `sdd/changes/`. Roles: spec author (writes the text), spec checker; validator only if a compiled file changes (none expected). Skipped: skeptic, test implementer, implementer, cleaner, auditor — not run in the docs lane. Output questions: none expected (change-doc text is internal).
 
 ## Maintainer answers
 
@@ -25,12 +25,15 @@ Docs (text only): the change edits only change-doc text under `sdd/changes/`. Ro
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
-| 1 | Intake | The issue's "Done when" requires the grep to find only descriptive text, but three more change docs carry pointers to deleted `sdd/work/` handovers, contrary to the issue's premise | Take the three pointers into the run as an adjacent fix: each change doc keeps the facts it points at instead of the path, so the issue's second "Done when" item holds | Same defect, same files kind, a few lines each, docs lane still admits it; the issue's own goal requires it | Change-doc text only; no formatter, diagnostic, code-fix, rule-page, or CLI output changes | — |
+| 1 | Intake | The issue's "Done when" requires the grep to find only descriptive text, but three more change docs carry pointers to deleted `sdd/work/` handovers, contrary to the issue's premise | Take the three pointers into the run as an adjacent fix: each change doc keeps the facts it points at instead of the path, so the issue's second "Done when" item holds | Same defect, same files kind, a few lines each, docs lane still admits it; the issue's own goal requires it | Change-doc text only; no formatter, diagnostic, code-fix, rule-page, or CLI output changes | 083ff78 |
+| 2 | After spec author | `scripts/lane-check.sh docs --head worktree` reports a mismatch: every path under `sdd/changes/**` is a change doc, and a change doc alone needs `behavior-change` | Widen the lane to behavior-change (the narrowest lane the check admits) | Lane-check rule; the text-only proof passes, so no compiled file changed | Change-doc text only | 083ff78 |
+| 3 | After spec author | Which roles the widened lane runs | Run the skeptic (fresh, to challenge the restored facts against their sources) and the spec checker. Skip the test implementer and implementer (no behavior changes, nothing to test or build; the text-only proof passes), the cleaner (no C# or build file changed, as in the tooling lane's rule), the auditor and the validator (no compiled file changed; the spec checker verifies the change-doc text against its sources) | The widening is a path-classification consequence, not a change of behavior | Change-doc text only | — |
 
 ## Follow-up candidates
 
-(none)
+- The lane check classifies every edit under `sdd/changes/**` as a change doc, so a text-only correction of an existing change doc (no behavior change) cannot pass the docs lane and must claim behavior-change. Named by `01-spec-author.md` (lane-check output); observed by the lead.
 
 ## Worklist / next step
 
-- Next: spec author (01).
+- Done: spec author (01, 083ff78), verdict: lane mismatch, text written.
+- Next: skeptic (02), then spec checker (03).
