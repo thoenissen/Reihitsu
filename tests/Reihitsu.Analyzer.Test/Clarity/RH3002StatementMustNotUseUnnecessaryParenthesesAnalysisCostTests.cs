@@ -197,6 +197,69 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAnalysisCostTests
     }
 
     /// <summary>
+    /// Verifies that an addition chain whose operands are kept pairs is analyzed in time proportional to the number of
+    /// operands. The chain nests to the left, so each pair stands at a depth of expressions that grows with the chain
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task KeptOperandPairsAlongOneAdditionChainAreAnalyzedInLinearTime()
+    {
+        await AssertAnalysisGrowsLinearlyAsync(static size => $$"""
+                                                                class C
+                                                                {
+                                                                    void M(int a)
+                                                                    {
+                                                                        var s = a + {{Join(size, " + ", static _ => "(a * 2)")}};
+                                                                    }
+                                                                }
+                                                                """,
+                                               2000,
+                                               static _ => 0).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Verifies that kept pairs nested in each other, each followed by an element access, are analyzed in time proportional
+    /// to the nesting depth
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task KeptPairsNestedInEachOtherAndFollowedByAnElementAccessAreAnalyzedInLinearTime()
+    {
+        await AssertAnalysisGrowsLinearlyAsync(static size => $$"""
+                                                                class C
+                                                                {
+                                                                    void M(dynamic a)
+                                                                    {
+                                                                        var s = {{new string('(', size)}}a{{Repeat(size, static _ => " + 1)[0]")}};
+                                                                    }
+                                                                }
+                                                                """,
+                                               200,
+                                               static _ => 0).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Verifies that kept pairs nested in each other, each followed by a member access, are analyzed in time proportional
+    /// to the nesting depth
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task KeptPairsNestedInEachOtherAndFollowedByAMemberAccessAreAnalyzedInLinearTime()
+    {
+        await AssertAnalysisGrowsLinearlyAsync(static size => $$"""
+                                                                class C
+                                                                {
+                                                                    void M(dynamic a)
+                                                                    {
+                                                                        var s = {{new string('(', size)}}a{{Repeat(size, static _ => " + 1).b")}};
+                                                                    }
+                                                                }
+                                                                """,
+                                               200,
+                                               static _ => 0).ConfigureAwait(false);
+    }
+
+    /// <summary>
     /// Verifies that an <c>else if</c> chain whose conditions each hold a kept pair is analyzed in time proportional to the
     /// number of branches
     /// </summary>
