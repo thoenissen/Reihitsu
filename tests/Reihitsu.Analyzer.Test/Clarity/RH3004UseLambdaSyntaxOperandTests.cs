@@ -1048,6 +1048,52 @@ public class RH3004UseLambdaSyntaxOperandTests : BatchCodeFixTestsBase<RH3004Use
     }
 
     /// <summary>
+    /// Verifies the specification example: an anonymous method whose target type does not bind, because
+    /// <c>Func&lt;int, int&gt;</c> is used without <c>using System;</c>, is reported without a code fix
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3004-013")]
+    public async Task SpecExampleAnonymousMethodWhoseTargetTypeDoesNotBindIsReportedWithoutACodeFix()
+    {
+        // Without using System; the target type does not bind (CS0246), so the anonymous method converts to no type
+        const string testCode = """
+                                class C
+                                {
+                                    void M()
+                                    {
+                                        {|CS0246:Func<int, int>|} a = {|RH3004:delegate|} (int value) { return value + 1; };
+                                    }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(testCode);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: an anonymous method whose target type is not a delegate type is reported
+    /// without a code fix
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3004-013")]
+    public async Task SpecExampleAnonymousMethodWhoseTargetTypeIsNotADelegateTypeIsReportedWithoutACodeFix()
+    {
+        // The target type int is not a delegate type (CS1660, reported on the delegate keyword), so the anonymous method converts to no type
+        const string testCode = """
+                                class C
+                                {
+                                    void M()
+                                    {
+                                        int b = {|CS1660:{|RH3004:delegate|}|} (int value) { return value + 1; };
+                                    }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(testCode);
+    }
+
+    /// <summary>
     /// Verifies the specification example under Fix All: two anonymous methods that each keep the call's binding when
     /// rewritten alone, but would make it ambiguous together, get the first rewritten, and the second stays reported
     /// </summary>
