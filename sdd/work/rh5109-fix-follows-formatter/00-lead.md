@@ -1,0 +1,32 @@
+# Lead — rh5109-fix-follows-formatter
+
+- Issue: thoenissen/Reihitsu#2150 — RH5109-003: the fix lays out a parameter list wrapped only inside a parameter, while the formatter joins it. Label `agent-filed` (goals are proposals). Milestone 1.8.0.
+- Branch: `claude/compassionate-darwin-r6vb2v` (session-designated). Draft PR: thoenissen/Reihitsu#2197.
+- Slug: `rh5109-fix-follows-formatter`.
+- Lane: **behavior-change**. Reason: the issue asks to change a code-fix result that an unchanged spec requirement (RH5109-003) records as today's behavior; that is a visible output change and needs a change doc.
+- Roles: spec author → skeptic → test implementer → implementer → cleaner → spec checker → auditor → validator; issue manager before publishing if follow-up candidates exist. None skipped.
+
+## Intake check
+
+`scripts/apply-fix.sh RH5109` on the issue's input (LF and CRLF): the fix keeps the wrap inside the first parameter and puts every parameter on its own line (`fixed (1 action(s), 2 iteration(s))`), exactly as the issue reports. The goal does not hold yet; the run goes on.
+
+## Clarifications
+
+- The only issue comment (triage, 2026-12-07) is under the maintainer's account but carries the agent footer, so by `sdd/policy.md`, *Issue intake*, it is agent text, not a maintainer clarification. It says the issue was given milestone 1.8.0 as a run of its own, with the note that the code-fix layout should follow the formatter. The issue's options A/B are therefore still an open output question for the maintainer.
+
+## Maintainer answers
+
+(none yet)
+
+## Decisions taken
+
+| # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
+|---|---|---|---|---|---|---|
+
+## Follow-up candidates
+
+(none yet)
+
+## Progress
+
+- Claimed; intake done. Next: spec author.
