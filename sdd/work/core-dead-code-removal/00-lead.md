@@ -42,4 +42,5 @@ Roles: skeptic → test implementer → implementer → cleaner → spec checker
 - Skeptic done (01-skeptic, proceed, no output questions).
 - Test implementer done (02-test-implementer, bd65974): test deletions and retarget; Core tests green.
 - Implementer done (03-implementer, 43c6dd2): both members and private `OrderSubset` removed; Debug build clean, Core tests green.
-- Next: cleaner.
+- Cleaner done (04-cleaner, d6c397b): no format changes, Release build 0 warnings.
+- Next: spec checker.
