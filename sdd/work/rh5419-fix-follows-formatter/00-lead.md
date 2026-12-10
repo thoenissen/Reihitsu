@@ -25,6 +25,9 @@ Ran `scripts/apply-fix.sh RH5419` on the issue's input (fixture in `/tmp/intake2
 | 1 | spec author | Change RH5419-003/004 in place or retire and re-ID | Change in place | Same requirements, narrowed fix boundary; no ID churn | Internal: requirement IDs | a4d691c |
 | 2 | spec author | Keep a separate comment/directive/disabled-text guard or fold it into "a list the formatter keeps (FMT-BREAK-058)" | Fold it in | One boundary, owned by the formatter; every input it covered keeps its outcome | Internal: spec wording; outputs for those inputs unchanged | a4d691c |
 | 3 | spec author | Re-offer the issue's option "move the formatter's boundary" | Not offered | The maintainer already decided the formatter boundary in sdd/changes/2026-12/indexer-parameter-list-join.md | Nothing changes for the formatter | a4d691c |
+| 4 | skeptic | Architecture finding: two owners of the indexer parameter-list join (fix and FMT-BREAK-058) | Change the structure in this run: the fix's own join goes, the formatter is the one owner. This is the issue itself; small, within the fix | Narrow fix would keep the second statement of the rule | Visible changes asked as output questions 1 and 2 | — |
+| 5 | skeptic | Escalation 10 (declare a shape unsupported) | Not asked | Spanning parameter is produced by the formatter itself (FMT-UNSUP-005 forbids); the comment class deletes nothing | — | — |
+| 6 | skeptic | Issue goal "move the formatter's boundary" and stale Motivation text | Dropped | Decided against in sdd/changes/2026-12/indexer-parameter-list-join.md | No output change | — |
 
 ## Follow-up candidates
 
@@ -33,4 +36,6 @@ Ran `scripts/apply-fix.sh RH5419` on the issue's input (fixture in `/tmp/intake2
 ## Worklist / next step
 
 - Done: spec author (01), change doc written, one output question (fix withheld for a parameter spanning lines). Lane check confirmed.
-- Next: skeptic (02), then the output-question batch before the test implementer.
+- Done: skeptic (02, c934f79): output question (shape) on the comment class c6,d1,d3,d5,d8,e1,e3,e4.
+- Waiting: output-question batch 1 (Q1 spanning parameter, Q2 comment class) asked to the maintainer.
+- Next after answer: route answers to spec author (change doc Decisions, RH5419-004 explanation, Status Accepted), then test implementer.
