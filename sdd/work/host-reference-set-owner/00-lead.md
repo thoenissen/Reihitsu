@@ -28,4 +28,5 @@ None yet.
 ## Worklist / next step
 
 - Implementer done (tests pass, 7b76004). Lane check: confirmed tooling.
-- Next: cleaner.
+- Cleaner: clean (6bab828), Release build 0 warnings.
+- Next: spec checker.
