@@ -38,5 +38,5 @@ None yet.
 
 ## Worklist
 
-- Last step finished: spec checker (05-spec-checker.md, consistent).
-- Next: auditor.
+- Last step finished: auditor (06-auditor.md, pass). Audited SHA: 0be3ada755167d5ead65c1876c2b04b391f7ada9.
+- Next: validator, then publish.
