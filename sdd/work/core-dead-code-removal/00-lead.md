@@ -46,4 +46,6 @@ Roles: skeptic → test implementer → implementer → cleaner → spec checker
 - Spec checker done (05-spec-checker, da5db2e): consistent, no findings.
 - Pre-audit: main 29cc728 merged (up to date), Release build green on da5db2e. No open output questions.
 - Auditor done (06-auditor, c3e5440): pass, no findings. Audited SHA 5c84b83617a5bb02b7bb54fe76bd2e93f6fed372.
-- Next: validator.
+- Validator done (07-validator, fcc6f6d): pass, full default set green.
+- LANE CHECK: confirmed — claimed bug-fix, diff needs bug-fix.
+- Next: issue manager (one follow-up candidate), then note + publish.
