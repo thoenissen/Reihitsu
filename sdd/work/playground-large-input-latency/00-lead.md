@@ -24,12 +24,17 @@
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Skeptic | Skeptic verdict "do not make the change" for both `agent-filed` issues | Take it: drop both changes. Both issues are linked with `Refs`, not `Closes`; the skeptic's measurement (01-skeptic.md) is the run's result and goes into the PR body | #2090: page-side size-dependent cost is ~5 ms/key at 1000 lines, below the 16.7 ms frame step, and the title goal is unattainable (the required text area grows with the text). #2091: the formatter holds 80-85% of Format's blocked time; page-side work caps the gain at 15-20% and cannot make the page responsive on the single-threaded interpreted runtime | No change is made; every page output stays as on `main` | (no code commit) |
+| 2 | Skeptic | Remaining bug-fix-lane roles (test implementer, implementer, cleaner, spec checker, auditor, validator) | Skip all; the diff holds only the run's note | Nothing to reproduce deterministically (latency), nothing to implement; no spec, test, or compiled file changes, so there is nothing for the spec checker to check or the validator to build. Analogous to *Not reachable* in lead.md section 4, where only the spec checker and validator remain, both without input here | No change | (no code commit) |
+| 3 | Skeptic | Lane of a diff holding only `squad/notes/` | Keep the bug-fix claim; a claim may be wider than the diff (lanes.md) | The lane check admits a wider claim | Internal | - |
 
 ## Follow-up candidates
 
-(none yet)
+1. Playground: AOT build to cut Format time (01-skeptic.md, #2091 Follow-up candidates). Effect unmeasured; needs the `wasm-tools` workload in `deploy-pages.yml`, enlarges download and publish time; maintainer decides.
+2. Process: `squad/maintainer.md` visible-surface list omits the Playground page although `sdd/specs/playground/playground.md` specifies its user-visible behavior (01-skeptic.md, #2091 Follow-up candidates).
 
 ## Worklist / next step
 
 - Claimed (empty commit pushed, draft PR #2213), `scripts/prepare.sh` green.
-- Next: spawn the skeptic for both issues.
+- Skeptic done (01-skeptic.md, c8ee09d): do not make the change for both. Decided (rows 1-2).
+- Next: issue manager with both follow-up candidates; then note, delete sdd/work, trigger commit, publish with `Refs #2090`, `Refs #2091`.
