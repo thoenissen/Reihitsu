@@ -78,4 +78,5 @@ Comments on the issues carry the agent footer, so they are agent text, not maint
 - Repair round 1 worklist: findings 1+2 → test implementer (fresh: cost cell along expression depth, incl. the `[0]` shape, wide margin), then implementer (fresh: finding 1); finding 3 → cleaner; then spec checker, auditor (repair only), validator.
 - Test implementer (repair 1) wrote three cost tests (b7b89ec, 10-test-implementer.md) but could not run them: NU1903 at restore (row 15).
 - #2196 merged; `main` merged into the branch (no RH3002 file overlap); Release build green.
-- Next: merge `main`, continue the test implementer (ab3cb0a38e3c2fa49, small) for its sizing pass, then implementer (fresh, finding 1), cleaner (finding 3 + format), spec checker, auditor (repair only), validator.
+- Test implementer sizing pass done (0c4c24f): finding-1 cell fails on head (77–109), finding-2 cells pass on head, fail on main.
+- Next: implementer (fresh, finding 1), cleaner (finding 3 + format), spec checker, auditor (repair only), validator.
