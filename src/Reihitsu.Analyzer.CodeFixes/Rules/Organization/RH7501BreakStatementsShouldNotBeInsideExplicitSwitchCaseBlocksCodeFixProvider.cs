@@ -81,8 +81,10 @@ public class RH7501BreakStatementsShouldNotBeInsideExplicitSwitchCaseBlocksCodeF
     /// opening brace precedes it there, the block's closing brace is the first token on its line, no directive and no code
     /// that <c>#if</c> excludes lies between the token in front of the <c>break</c> and the closing brace, no comment that
     /// moves with the <c>break</c> spans several lines (<see cref="SyntaxNodeUtilities.GetStringsAndCommentsSpanningLines"/>
-    /// over the trivia that move and the <c>break</c> statement), and no <c>///</c> comment stands on the line of the token
-    /// in front of the <c>break</c>, on a line that moves with it, inside the <c>break</c> statement, or behind it on its line
+    /// over the trivia that move and the <c>break</c> statement), and no documentation comment of either form, <c>///</c> or
+    /// <c>/** */</c>, in every documentation mode (<see cref="CommentPositionUtilities.IsDocumentationComment"/>), stands
+    /// behind the token in front of the <c>break</c> on its line, on a line that moves with it, inside the <c>break</c>
+    /// statement, or behind it on its line
     /// </summary>
     /// <param name="breakStatement">Break statement</param>
     /// <param name="block">Containing block</param>
@@ -129,13 +131,13 @@ public class RH7501BreakStatementsShouldNotBeInsideExplicitSwitchCaseBlocksCodeF
         return GetTriviaBehindTokenOnItsLine(previousToken).Concat(movingTrivia)
                                                            .Concat(breakStatementTrivia)
                                                            .Concat(GetTriviaBehindTokenOnItsLine(lastBreakToken))
-                                                           .Any(IsDocumentationCommentLine) == false;
+                                                           .Any(CommentPositionUtilities.IsDocumentationComment) == false;
     }
 
     /// <summary>
     /// Gets the trivia behind a token on its line: its trailing trivia and, when they end no line, the trivia of the next
-    /// token's leading trivia up to the first line end. A parsed <c>///</c> comment behind code on its line is the leading
-    /// trivia of the token behind it, so it is found there
+    /// token's leading trivia up to the first line end. A parsed documentation comment, <c>///</c> or <c>/** */</c>, behind
+    /// code on its line is the leading trivia of the token behind it, so it is found there
     /// </summary>
     /// <param name="token">Token</param>
     /// <returns>The trivia behind the token on its line</returns>
@@ -147,23 +149,6 @@ public class RH7501BreakStatementsShouldNotBeInsideExplicitSwitchCaseBlocksCodeF
         }
 
         return token.TrailingTrivia.Concat(SplitIntoLines(token.GetNextToken().LeadingTrivia)[0]);
-    }
-
-    /// <summary>
-    /// Determines whether a trivia is a <c>///</c> comment, whatever the documentation mode: a parsed single-line
-    /// documentation comment, or a single-line comment that starts with exactly three slashes
-    /// </summary>
-    /// <param name="trivia">Trivia</param>
-    /// <returns><see langword="true"/> if the trivia is a <c>///</c> comment</returns>
-    private static bool IsDocumentationCommentLine(SyntaxTrivia trivia)
-    {
-        if (trivia.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia))
-        {
-            return true;
-        }
-
-        return trivia.IsKind(SyntaxKind.SingleLineCommentTrivia)
-               && DocumentationAnalysisUtilities.IsDocumentationLine(trivia.ToString());
     }
 
     /// <summary>
