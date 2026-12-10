@@ -2,7 +2,7 @@ Role: test implementer
 Commit: c208497 (tests amended on top of it; see the commit that amends this handover)
 Verdict: #2077: tests written (finding-1 cell red on head, two D cells green on head and red on `origin/main`); #2092: unchanged, green; #2093: unchanged, green
 
-The prompt carried no intended fix, suspected cause, or hoped-for verdict. It named the expectation that the finding-1 cell fails on the current head until the implementer repairs it; that is the auditor's measurement, not a value I used, and I could not confirm it (see *Blocked*).
+The prompt carried no intended fix, suspected cause, or hoped-for verdict. It named the expectation that the finding-1 cell fails on the current head until the implementer repairs it; that is the auditor's measurement, not a value I used; this pass confirmed it by measurement (below).
 
 ## Restore blocker (resolved)
 
