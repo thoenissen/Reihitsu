@@ -26,6 +26,11 @@
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 1 | spec author | Re-ask the maintainer because the Q2-A result (comment directly under `}`) leaves an RH5020 diagnostic on input that RH5020 did not report? | No re-ask; spec follows the answer as given | The maintainer was shown exactly that output for Q2 `case 1`, identical under every option, so the answer covers it; SHARED-FIX-004 holds and no spec requires a fix to leave no other rule's diagnostic | The output was shown and answered | 8e0099b |
+| 2 | skeptic | Architecture finding: the RH7501 fix's `UpdateLeadingTriviaIndentation` counts only `EndOfLineTrivia` as a line end (a structured `///` comment keeps its line end inside its trivia), so after `A();`, `/// note`, `break;` the moved `break` does not line up with `}`; a new private scanner for the blank-line split would repeat the gap | Change the structure in this run, within the RH7501 code fix: read line ends and blank lines through the shared Core helpers (`SyntaxTriviaUtilities.EndsLine`, `TokenGapAnalysis.IsBlankLine`) in the existing indentation update and in the new split, instead of a private scan; the misaligned `break` is an adjacent fix with a test | The narrow fix would otherwise add a second private copy of the line-end rule (`findings.md`, *Architecture findings*); a few lines in the component the run changes | The aligned `break` is what the unchanged RH7501-004 already requires | |
+| 3 | skeptic | Rule page sentence "directly below it, with no blank line in between" is inexact when a comment moves with the `break` | Keep it | An acceptable simplification of the rule page; the spec states the exact behavior | Rule page text reviewed as a simplification of an answered output | 8e0099b |
+| 4 | skeptic | Pre-existing: a multi-line `/* */` comment that moves with the `break` has only its first line re-indented | Adjacent fix: the RH7501 fix is withheld when a comment that would move with the `break` spans several lines; RH7501-004 records the gap | Rare input class (a multi-line block comment directly in front of a `break`); refusal is a cheap trivia-kind check, SHARED-FIX-007 already withholds such moves for the fixes it lists; the run changes outputs that would keep the defect, so it is not deferred | Withholding a fix for a rare input class (`maintainer.md`) | |
+| 5 | skeptic | RH5020 reports the comment the fix moves directly under `}` (input was RH5020-clean); `scripts/format.sh` puts the blank line back | Keep decision 1; one sentence under the PR's `Review notes` | The maintainer's answer shows that output | Answered output | |
+| 6 | skeptic | Spec wording: RH7501-004's blank-line definition should exclude lines inside a comment (as SHARED-FIX-007); RH7501-004 `Why:` and the change doc's *Why* wrongly cite SHARED-FIX-003 for a comment above a blank line | Route both to the spec author | Spec correctness | Spec wording is internal | |
 
 ## Follow-up candidates
 
@@ -33,5 +38,5 @@
 
 ## State
 
-- Last step: spec author wrote change doc `sdd/changes/2026-12/rh7501-blank-before-break.md` (Draft), RH7501 spec and rule page (8e0099b). Lane check confirmed behavior-change.
-- Next: skeptic (fresh) on the spec diff; then accept the change doc.
+- Last step: skeptic `proceed` (02-skeptic.md, 1cbc69e); decisions 2-6.
+- Next: fresh spec author amendment (decisions 2, 4, 6 spec side; status Accepted), lane check, then test implementer. No output questions open (1A/2A cover the change doc's visible changes; decisions 2 and 4 put nothing in question).
