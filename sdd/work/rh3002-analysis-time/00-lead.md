@@ -90,4 +90,5 @@ Comments on the issues carry the agent footer, so they are agent text, not maint
 - Spec checker (repair 1) done (14-spec-checker.md, b1a57d6): consistent.
 - Auditor (repair 1) done (15-auditor.md, 810c9a2, audited b496088): #1–#3 closed; #4 architecture (row 18), #5/#6 repair round 2 (row 19).
 - Implementer (repair 2) done (16-implementer.md, 5e181f8): #6 removed, summary corrected; analyzer 14600/14600.
-- Next: test implementer (fresh: #5), cleaner, spec checker, auditor (repair 2 only), validator.
+- Test implementer (repair 2) done (17-test-implementer.md, 2c66b58): addition-chain cell reshaped; head 6–13, main ~57.
+- Next: cleaner, spec checker, auditor (repair 2 only), validator.
