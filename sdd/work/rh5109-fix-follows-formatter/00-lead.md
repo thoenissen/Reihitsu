@@ -16,7 +16,7 @@
 
 ## Maintainer answers
 
-(none yet)
+- Output question 1 (RH5109 fix result for a parameter that spans lines; inputs P, Q, N, O in `01-spec-author.md`): the maintainer chose **A** — the fix lays out the list the way the formatter does; each parameter keeps its own code apart from the formatter's joins, and a parameter that spans lines moves as one piece (as RH5102 does). P, Q, N go onto one line; in O the later line moves with the parameter.
 
 ## Decisions taken
 
@@ -30,4 +30,4 @@
 ## Progress
 
 - Claimed; intake done.
-- Spec author 01: `shape question` (797483d). Output question 1 (boundary P/Q/N/O, options A/B/C) sent to the maintainer as the run's first batch. Next: continue the spec author with the answer for the full draft.
+- Spec author 01: `shape question` (797483d). Output question 1 (boundary P/Q/N/O, options A/B/C) sent to the maintainer as the run's first batch. Answer: 1A. Next: continue the spec author with the answer for the full draft.
