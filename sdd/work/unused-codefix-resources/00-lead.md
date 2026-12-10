@@ -29,7 +29,7 @@ None yet.
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
-| 1 | skeptic | Add a test that every code-fix resource title belongs to a rule with a code-fix provider, or rely on coverage-first (no new test)? | Add the test, as the reproduction: it fails on `main` on exactly RH4116Title and RH4118Title | Without it nothing keeps the next dead title out; the analyzer side already has the matching guard | Tests and internal resources only; the removed strings are never shown, no provider registers them | (test commit) |
+| 1 | skeptic | Add a test that every code-fix resource title belongs to a rule with a code-fix provider, or rely on coverage-first (no new test)? | Add the test, as the reproduction: it fails on `main` on exactly RH4116Title and RH4118Title | Without it nothing keeps the next dead title out; the analyzer side already has the matching guard | Tests and internal resources only; the removed strings are never shown, no provider registers them | 6df308d |
 | 2 | skeptic | Lane | Keep `bug-fix` | Narrowest lane admitting a production `.cs` change without a change doc | No visible output changes | — |
 
 ## Follow-up candidates
@@ -38,5 +38,5 @@ None yet.
 
 ## Worklist
 
-- Last step finished: skeptic (01-skeptic.md, proceed).
-- Next: test implementer (reproduction).
+- Last step finished: test implementer (02-test-implementer.md, reproduced).
+- Next: implementer.
