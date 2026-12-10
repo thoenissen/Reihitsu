@@ -16,7 +16,7 @@
 - **A blank line behind the comma of a parameter is kept.** Before, the fix removed it.
 - **No fix in a document with a syntax error.** Because the fix now lays out through the formatter, SHARED-FIX-011, unchanged, applies to it: the fix is not offered, and Fix All leaves the document unchanged, when the document holds a syntax error anywhere. The diagnostic is still reported. Before, the fix was offered. The RH5102 fix behaves the same way.
 - **New withholding for a rare class.** The fix is withheld when a parameter that spans lines has a tab in the whitespace in front of one of its lines that moves (SHARED-FIX-013, *Withholding*). The diagnostic is still reported.
-- **The rule page `documentation/rules/RH5109.md`** says in *How to fix it* that the fix puts each parameter on its own line, or the list on one line when the parameters wrap only inside a single parameter. Before, it said that the fix applies the one-parameter-per-line form.
+- **The rule page `documentation/rules/RH5109.md`** says in *How to fix it* that the fix puts each parameter on its own line, or the list on one line when the only line breaks inside the parameters are ones that formatting removes, such as one between a parameter's type and its name. Before, it said that the fix applies the one-parameter-per-line form.
 - **FMT-PIPE-035** names a parameter list in its shape bullet next to an argument list. A parameter list is the second list kind whose one-line-or-one-per-line decision the layout-only mode makes on the parts as kept.
 
 What stays:
@@ -581,7 +581,7 @@ Before:
 
 After:
 
-> Either keep all parameters on one line or put each parameter on its own line. The code fix puts each parameter on its own line. When the parameters wrap only inside a single parameter, for example between its type and its name, the code fix removes that line break and keeps the list on one line instead.
+> Either keep all parameters on one line or put each parameter on its own line. The code fix puts each parameter on its own line. When the only line breaks inside the parameters are ones that formatting removes, for example between a parameter's type and its name, the code fix removes them and keeps the list on one line instead.
 
 The violation and correction examples of the page do not change.
 
@@ -618,6 +618,10 @@ The draft judged the list after "the joins inside a parameter that FMT-BREAK-012
 ### The rule page describes both results (lead, decision 6)
 
 The page said the fix applies the one-parameter-per-line form, which no longer describes what the fix does for a list wrapped only inside a parameter. The page now names both results, without listing the joins.
+
+### The rule page states the condition of the one-line result (maintainer, output question 2, A)
+
+The first text of the page said the fix gives one line "when the parameters wrap only inside a single parameter". That is not the condition of RH5109-003, which judges the list once the joins are made: a list wrapped inside one parameter at a break formatting keeps, such as `int b = 1 +⏎2`, still gets one parameter per line, and a list wrapped inside two parameters at breaks formatting removes, such as `int a = -⏎1` and `int c = -⏎1`, gets one line. The maintainer chose the sentence of visible change 11, which names the condition by the line breaks formatting removes. The alternative was to leave the page as it was on `main` in this run.
 
 ## Alternatives considered
 
