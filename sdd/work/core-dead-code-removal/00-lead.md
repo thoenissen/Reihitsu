@@ -45,4 +45,5 @@ Roles: skeptic → test implementer → implementer → cleaner → spec checker
 - Cleaner done (04-cleaner, d6c397b): no format changes, Release build 0 warnings.
 - Spec checker done (05-spec-checker, da5db2e): consistent, no findings.
 - Pre-audit: main 29cc728 merged (up to date), Release build green on da5db2e. No open output questions.
-- Next: auditor (main SHA 29cc7289901d2a032ab268ec7ecadc47e109711d).
+- Auditor done (06-auditor, c3e5440): pass, no findings. Audited SHA 5c84b83617a5bb02b7bb54fe76bd2e93f6fed372.
+- Next: validator.
