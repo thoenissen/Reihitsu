@@ -40,4 +40,5 @@ Ran `scripts/apply-fix.sh RH5419` on the issue's input (fixture in `/tmp/intake2
 - Done: spec author (01), change doc written, one output question (fix withheld for a parameter spanning lines). Lane check confirmed.
 - Done: skeptic (02, c934f79): output question (shape) on the comment class c6,d1,d3,d5,d8,e1,e3,e4.
 - Batch 1 answered: 1A, 2A.
-- Now: route answers to spec author (03) (change doc Decisions, RH5419-004 explanation, Status Accepted), then test implementer.
+- Done: spec author (03, 799ee9b): answers recorded, change doc Accepted.
+- Next: test implementer (04).
