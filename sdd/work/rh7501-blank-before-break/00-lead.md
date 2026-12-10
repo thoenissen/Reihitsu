@@ -52,4 +52,4 @@
 ## State
 
 - Audits: b5d1349 findings (10); e831446 #4 repeats #1 (17); 91e4b7e #4 closed, #5 repeats #4 (23-auditor.md, 856fdab).
-- Repair rounds used: 2 of 3. Second architecture refusal (decision 17, not a round): spec author (24, done f47a610) -> test implementer (25, done 314cd27, 24 rows failing as intended) -> implementer (26) -> cleaner (27) -> spec checker (28) -> auditor on the refusal (29) -> validator.
+- Repair rounds used: 2 of 3. Second architecture refusal (decision 17, not a round): spec author (24, done f47a610) -> test implementer (25, done 314cd27, 24 rows failing as intended) -> implementer (26, done 2fb764d) -> cleaner (27) -> spec checker (28) -> auditor on the refusal (29) -> validator.
