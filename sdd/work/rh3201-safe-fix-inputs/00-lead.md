@@ -46,6 +46,7 @@ Roles: spec author → skeptic → test implementer → cleaner → spec checker
 | 10 | Auditor 09, finding 2 | Dead condition in the `else` branch | Route to the implementer with finding 1 (repair round 1) | PR-introduced | Unreachable code; no output changes | — |
 | 11 | Auditor 09, finding 3 | RH3201-008 words the trailing side as "spaces and tabs", but the code and RH3201-005 decide it on whitespace (`/**/\f` removes the line) | The spec author words the trailing side as whitespace, matching today's code (repair round 1) | A clarification of what the code does; nothing user-written is lost | The output is unchanged; the spec follows the code | — |
 | 12 | Auditor 09, hint | Three private forward skips of spaces and tabs (RH3201, RH5104, RH5107) and no Core owner | Follow-up candidate | A structural cleanup across components outside the run | — | — |
+| 13 | Spec author 10 | A form feed between the comment and the code (`/**/\f x++;` → `\f x++;`) is not literally covered by "starts in the column the comment started in" | Leave it unstated, as decision 6 does for the indentation | A form feed in that gap is a rare input; nothing user-written is lost | Today's output is unchanged and not specified | 512c0ea |
 | 2 | Spec author 01 | `return 1/**/+a;` → `return 1+a;` | Write it as a clarification of today's behavior | No other reading of RH3201-005 gives another output | Today's output is unchanged | — |
 
 ## Follow-up candidates
@@ -69,4 +70,4 @@ Roles: spec author → skeptic → test implementer → cleaner → spec checker
 - `main` has not moved since the claim. Release build is green on the head.
 - Auditor (09, at c7a89bb; audited base 1cff47b, head 1d68826): findings 1–3 (decisions 9–11).
 - PR Review notes must list the decision-3 pattern followers: `// note`, `/* note */`, `///`, and `/** */` after `/**/` at an indented line start.
-- Repair round 1: spec author (finding 3), then implementer (findings 1 and 2), cleaner, spec checker, auditor on the repair only, validator.
+- Repair round 1: spec author (finding 3) done (10, at 512c0ea); next implementer (findings 1 and 2), cleaner, spec checker, auditor on the repair only, validator.
