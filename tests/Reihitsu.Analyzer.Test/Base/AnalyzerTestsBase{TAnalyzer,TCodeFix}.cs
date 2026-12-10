@@ -141,13 +141,14 @@ public abstract class AnalyzerTestsBase<TAnalyzer, TCodeFix> : AnalyzerTestsBase
     /// <param name="source">The source text with markup for every expected diagnostic</param>
     /// <param name="fixedSource">The expected fixed source text, without markup</param>
     /// <param name="endOfLine">Line break of both texts</param>
+    /// <param name="onConfigure">Additional configuration of the markup-based verification, such as the number of Fix All iterations it expects</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    protected static async Task VerifyEachCodeFixWithEndOfLine(string source, string fixedSource, string endOfLine)
+    protected static async Task VerifyEachCodeFixWithEndOfLine(string source, string fixedSource, string endOfLine, Action<CSharpCodeFixVerifierTest<TAnalyzer, TCodeFix>> onConfigure = null)
     {
         var sourceWithEndOfLine = source.Replace("\r\n", "\n").Replace("\n", endOfLine);
         var fixedSourceWithEndOfLine = fixedSource.Replace("\r\n", "\n").Replace("\n", endOfLine);
 
-        await Verify(sourceWithEndOfLine, fixedSourceWithEndOfLine);
+        await Verify(sourceWithEndOfLine, fixedSourceWithEndOfLine, onConfigure);
 
         TestFileMarkupParser.GetSpans(sourceWithEndOfLine, out var currentSource, out ImmutableDictionary<string, ImmutableArray<TextSpan>> spans);
 
@@ -165,6 +166,21 @@ public abstract class AnalyzerTestsBase<TAnalyzer, TCodeFix> : AnalyzerTestsBase
         }
 
         Assert.AreEqual(fixedSourceWithEndOfLine, currentSource);
+    }
+
+    /// <summary>
+    /// Verifies that one Fix All application corrects every diagnostic marked in the source in a single iteration, in the
+    /// document, the project, and the solution, and that its result is the result of applying the single fixes one after
+    /// another (SHARED-FIX-002), with every line break of both texts written as <paramref name="endOfLine"/>. The single
+    /// fixes are also applied to the raw text, so the line ending of every intermediate result is checked
+    /// </summary>
+    /// <param name="source">The source text with markup for every expected diagnostic, of which there are several</param>
+    /// <param name="fixedSource">The expected fixed source text, without markup</param>
+    /// <param name="endOfLine">Line break of both texts</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    protected static async Task VerifyFixAllInOneIterationWithEndOfLine(string source, string fixedSource, string endOfLine)
+    {
+        await VerifyEachCodeFixWithEndOfLine(source, fixedSource, endOfLine, test => test.NumberOfFixAllIterations = 1);
     }
 
     /// <summary>
@@ -250,9 +266,9 @@ public abstract class AnalyzerTestsBase<TAnalyzer, TCodeFix> : AnalyzerTestsBase
 
     /// <summary>
     /// Runs the analyzer over the provided source, applies the first code action offered for the first fixable
-    /// diagnostic and returns the resulting source text. Unlike the markup-based verifier, the raw text is returned
-    /// without line-ending normalization, so it can be used to assert that a fix preserves the document's
-    /// end-of-line style
+    /// diagnostic in document order and returns the resulting source text. Unlike the markup-based verifier, the raw
+    /// text is returned without line-ending normalization, so it can be used to assert that a fix preserves the
+    /// document's end-of-line style
     /// </summary>
     /// <param name="source">Source text</param>
     /// <param name="preprocessorSymbols">Preprocessor symbols to define for parsing</param>
@@ -265,8 +281,10 @@ public abstract class AnalyzerTestsBase<TAnalyzer, TCodeFix> : AnalyzerTestsBase
 
     /// <summary>
     /// Runs the analyzer over the provided source, applies the first code action offered for the first fixable
-    /// diagnostic and returns the resulting raw source text, or <see langword="null"/> when the code fix registers no
-    /// action for that diagnostic
+    /// diagnostic in document order and returns the resulting raw source text, or <see langword="null"/> when the code
+    /// fix registers no action for that diagnostic. The analyzer reports its diagnostics in no fixed order, so the
+    /// diagnostic is chosen by its position in the document, as the single fixes are applied one after another in
+    /// document order (SHARED-FIX-002)
     /// </summary>
     /// <param name="source">Source text</param>
     /// <param name="preprocessorSymbols">Preprocessor symbols to define for parsing</param>
@@ -282,7 +300,11 @@ public abstract class AnalyzerTestsBase<TAnalyzer, TCodeFix> : AnalyzerTestsBase
             var analyzers = ImmutableArray.Create<DiagnosticAnalyzer>(new TAnalyzer());
             var diagnostics = await compilation.WithAnalyzers(analyzers).GetAnalyzerDiagnosticsAsync(CancellationToken.None).ConfigureAwait(false);
             var codeFixProvider = new TCodeFix();
-            var diagnostic = diagnostics.FirstOrDefault(item => codeFixProvider.FixableDiagnosticIds.Contains(item.Id))
+            var diagnostic = diagnostics.Where(item => codeFixProvider.FixableDiagnosticIds.Contains(item.Id))
+                                        .OrderBy(item => item.Location.SourceSpan.Start)
+                                        .ThenBy(item => item.Location.SourceSpan.End)
+                                        .ThenBy(item => item.Id, StringComparer.Ordinal)
+                                        .FirstOrDefault()
                                  ?? throw new InvalidOperationException("The analyzer did not report a fixable diagnostic.");
             var actions = new List<CodeAction>();
             var context = new CodeFixContext(document,

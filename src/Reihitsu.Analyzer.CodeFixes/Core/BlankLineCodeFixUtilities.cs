@@ -11,6 +11,7 @@ using Microsoft.CodeAnalysis.Text;
 
 using Reihitsu.Core;
 using Reihitsu.Formatter;
+using Reihitsu.Formatter.Pipeline.Core.Utilities;
 using Reihitsu.Formatter.Utilities;
 
 namespace Reihitsu.Analyzer.CodeFixes.Core;
@@ -103,35 +104,22 @@ internal static class BlankLineCodeFixUtilities
     }
 
     /// <summary>
-    /// Determines whether a member shares a line with a sibling member: one of two adjacent tokens on the member's first or
-    /// last line belongs to another member of the same list, and the gap between them holds nothing but whitespace
+    /// Determines whether a member shares a line with a sibling member across a multi-line comment: the member's first token
+    /// and the token in front of it, or its last token and the token behind it, are separated by a gap to another member of
+    /// the same list whose only line breaks lie inside the text of a comment, so that no line break separates the two tokens
+    /// (<see cref="SyntaxTriviaUtilities.AreSeparatedByEndOfLine"/>, SHARED-GETONLY-008) and yet the gap does not stand on
+    /// one line of the text. Only a multi-line comment can stand in such a gap, because every other trivia that holds a
+    /// line break ends its line
     /// </summary>
     /// <param name="member">Member</param>
-    /// <param name="left">Token in front of the gap</param>
-    /// <param name="right">Token behind the gap</param>
-    /// <returns><see langword="true"/> if the gap separates the member from a sibling on one line</returns>
-    public static bool SharesLineWithSiblingMember(MemberDeclarationSyntax member, SyntaxToken left, SyntaxToken right)
-    {
-        return IsGapToSiblingMember(member, left, right)
-               && left.TrailingTrivia.Concat(right.LeadingTrivia).All(obj => obj.IsKind(SyntaxKind.WhitespaceTrivia));
-    }
-
-    /// <summary>
-    /// Determines whether a member shares a line with a sibling member across a comment: the member's first token and the
-    /// token in front of it, or its last token and the token behind it, are separated by a gap to another member of the same
-    /// list that holds trivia other than whitespace, and no line break separates the two tokens
-    /// (<see cref="SyntaxTriviaUtilities.AreSeparatedByEndOfLine"/>, SHARED-GETONLY-008). Only a delimited comment can stand
-    /// in such a gap, a multi-line one included, because every other trivia but whitespace ends its line
-    /// </summary>
-    /// <param name="member">Member</param>
-    /// <returns><see langword="true"/> if a comment separates the member from a sibling on one line</returns>
-    public static bool SharesLineWithSiblingMemberAcrossComment(MemberDeclarationSyntax member)
+    /// <returns><see langword="true"/> if a multi-line comment joins the member to a sibling</returns>
+    public static bool SharesLineWithSiblingMemberAcrossMultiLineComment(MemberDeclarationSyntax member)
     {
         var firstToken = member.GetFirstToken();
         var lastToken = member.GetLastToken();
 
-        return IsCommentGapToSiblingMember(member, firstToken.GetPreviousToken(), firstToken)
-               || IsCommentGapToSiblingMember(member, lastToken, lastToken.GetNextToken());
+        return IsMultiLineCommentGapToSiblingMember(member, firstToken.GetPreviousToken(), firstToken)
+               || IsMultiLineCommentGapToSiblingMember(member, lastToken, lastToken.GetNextToken());
     }
 
     /// <summary>
@@ -149,15 +137,15 @@ internal static class BlankLineCodeFixUtilities
     }
 
     /// <summary>
-    /// Gives a member lines of its own (SHARED-FIX-007, shared line) and then hands it to the caller to format: a whitespace
-    /// gap to a sibling member on the member's first or last line becomes a line break, and the code behind that line
-    /// break starts in the column of the line on which the member starts. That column is a member column only when the
-    /// line begins with a member of the same list, the member itself or one in front of it: the line's first token starts
-    /// the line behind nothing but whitespace and comments whose text starts on that line, and it is the first token of
-    /// such a member. On any other line, such as one that begins with the header of a type written on one line, the
-    /// continuation of a sibling's initializer, a statement of a sibling's body, the tail of a multi-line literal, or the
-    /// tail of a comment that starts on an earlier line, no gap is broken, and the separators around the member stay as
-    /// written (RH3202-002, RH5417-003)
+    /// Gives a member lines of its own (SHARED-FIX-007, shared line) and then hands it to the caller to format: a gap on one
+    /// line of the text to a sibling member on the member's first or last line gets a line break, and the code behind that
+    /// line break starts with the whitespace of the line on which the member starts. That whitespace is a member column
+    /// only when the line begins with a member of the same list, the member itself or one in front of it: the line's first
+    /// token starts the line behind nothing but whitespace and comments whose text starts on that line, and it is the first
+    /// token of such a member. On any other line, such as one that begins with the header of a type written on one line,
+    /// the continuation of a sibling's initializer, a statement of a sibling's body, the tail of a multi-line literal, or
+    /// the tail of a comment that starts on an earlier line, no gap is broken, and the separators around the member stay as
+    /// written. How a gap is broken is <see cref="BreakGaps"/>'s
     /// </summary>
     /// <param name="document">Document</param>
     /// <param name="member">Member</param>
@@ -177,43 +165,39 @@ internal static class BlankLineCodeFixUtilities
             return document;
         }
 
-        var endOfLine = SyntaxFactory.EndOfLine(ReihitsuFormatterHelpers.DetectEndOfLine(root));
         var memberLine = sourceText.Lines.GetLineFromPosition(member.SpanStart);
-        var indentation = SyntaxFactory.Whitespace(GetLineIndentation(sourceText, memberLine));
         var lineStartToken = GetLineStartToken(root, memberLine);
         var lineBeginsWithMember = StartsLineBehindComments(sourceText, lineStartToken)
                                    && lineStartToken.Parent?.AncestorsAndSelf()
                                                            .OfType<MemberDeclarationSyntax>()
                                                            .TakeWhile(obj => obj.GetFirstToken() == lineStartToken)
                                                            .Any(obj => obj.Parent == member.Parent) == true;
-        var firstToken = member.GetFirstToken();
-        var lastToken = member.GetLastToken();
-        var previousToken = firstToken.GetPreviousToken();
-        var nextToken = lastToken.GetNextToken();
-        var breaksBefore = lineBeginsWithMember && SharesLineWithSiblingMember(member, previousToken, firstToken);
-        var breaksAfter = lineBeginsWithMember && SharesLineWithSiblingMember(member, lastToken, nextToken);
-        var newMember = member.ReplaceTokens([firstToken, lastToken],
-                                             (original, rewritten) =>
-                                             {
-                                                 if (original == firstToken && breaksBefore)
-                                                 {
-                                                     rewritten = rewritten.WithLeadingTrivia(indentation);
-                                                 }
 
-                                                 return original == lastToken && breaksAfter ? rewritten.WithTrailingTrivia(endOfLine) : rewritten;
-                                             });
-        var annotation = new SyntaxAnnotation();
-        var newDocument = document.WithSyntaxRoot(root.ReplaceSyntax([member],
-                                                                     (_, _) => newMember.WithAdditionalAnnotations(annotation),
-                                                                     new[] { breaksBefore ? previousToken : default, breaksAfter ? nextToken : default }.Where(obj => obj.RawKind != 0),
-                                                                     (original, _) => original == previousToken ? original.WithTrailingTrivia(endOfLine) : original.WithLeadingTrivia(indentation),
-                                                                     [],
-                                                                     (_, rewritten) => rewritten));
-        var node = (await newDocument.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false))?.GetAnnotatedNodes(annotation).First();
+        var newDocument = BreakGaps(document, root, member, GetLineIndentation(sourceText, memberLine), lineBeginsWithMember, out var annotation);
+        var node = (await newDocument.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false))?.GetAnnotatedNodes(annotation).FirstOrDefault();
 
         return node == null
                    ? document
                    : await formatAsync(newDocument, node, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Gives a member lines of its own on any line, with the given indentation in front of the code behind each line break
+    /// (SHARED-ATTR-026), and formats nothing: a gap on one line of the text to a sibling member on the member's first or
+    /// last line gets a line break, as <see cref="BreakGaps"/> writes it
+    /// </summary>
+    /// <param name="document">Document</param>
+    /// <param name="member">Member</param>
+    /// <param name="indentation">Whitespace that starts each line the line breaks begin</param>
+    /// <param name="cancellationToken">Cancellation token</param>
+    /// <returns>The updated document</returns>
+    public static async Task<Document> SeparateMemberAsync(Document document, MemberDeclarationSyntax member, string indentation, CancellationToken cancellationToken)
+    {
+        var root = await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
+
+        return root == null
+                   ? document
+                   : BreakGaps(document, root, member, indentation, true, out _);
     }
 
     /// <summary>
@@ -228,6 +212,72 @@ internal static class BlankLineCodeFixUtilities
     public static async Task<Document> FormatNodeInDocumentAsync(Document document, SyntaxNode node, CancellationToken cancellationToken)
     {
         return (await ReihitsuFormatter.FormatNodeInDocumentAsync(document, node, cancellationToken).ConfigureAwait(false)).Output;
+    }
+
+    /// <summary>
+    /// Writes a line break into each gap on one line of the text between a member and a sibling member on its first or last
+    /// line (SHARED-FIX-007, shared line). The line break goes where the trivia that the token in front of the gap owns
+    /// ends and the trivia that the token behind the gap owns begins: every comment the token in front owns stays behind
+    /// it, with the whitespace in front of it as written, and the whitespace behind the last of them goes; the token
+    /// behind keeps every comment it owns, behind the given indentation, which replaces the whitespace in front of them.
+    /// Where the document is parsed with documentation comments, a documentation comment in the gap is the leading trivia
+    /// of the token behind it and so moves with that token
+    /// </summary>
+    /// <param name="document">Document</param>
+    /// <param name="root">Syntax root of <paramref name="document"/></param>
+    /// <param name="member">Member</param>
+    /// <param name="indentation">Whitespace that starts each line the line breaks begin</param>
+    /// <param name="separates">Whether gaps are broken at all; without, only the annotation is added</param>
+    /// <param name="annotation">Annotation the member carries in the result</param>
+    /// <returns>The updated document</returns>
+    private static Document BreakGaps(Document document, SyntaxNode root, MemberDeclarationSyntax member, string indentation, bool separates, out SyntaxAnnotation annotation)
+    {
+        var endOfLine = SyntaxFactory.EndOfLine(ReihitsuFormatterHelpers.DetectEndOfLine(root));
+        var firstToken = member.GetFirstToken();
+        var lastToken = member.GetLastToken();
+        var previousToken = firstToken.GetPreviousToken();
+        var nextToken = lastToken.GetNextToken();
+        var breaksBefore = separates && SharesLineWithSiblingMember(member, previousToken, firstToken);
+        var breaksAfter = separates && SharesLineWithSiblingMember(member, lastToken, nextToken);
+
+        var newMember = member.ReplaceTokens([firstToken, lastToken],
+                                             (original, rewritten) =>
+                                             {
+                                                 if (original == firstToken && breaksBefore)
+                                                 {
+                                                     rewritten = rewritten.WithLeadingTrivia(CreateLineStartLeadingTrivia(rewritten, indentation));
+                                                 }
+
+                                                 return original == lastToken && breaksAfter ? rewritten.WithTrailingTrivia(CreateLineEndTrailingTrivia(rewritten, endOfLine)) : rewritten;
+                                             });
+        var memberAnnotation = new SyntaxAnnotation();
+
+        annotation = memberAnnotation;
+
+        return document.WithSyntaxRoot(root.ReplaceSyntax([member],
+                                                          (_, _) => newMember.WithAdditionalAnnotations(memberAnnotation),
+                                                          new[] { breaksBefore ? previousToken : default, breaksAfter ? nextToken : default }.Where(obj => obj.RawKind != 0),
+                                                          (original, _) => original == previousToken
+                                                                               ? original.WithTrailingTrivia(CreateLineEndTrailingTrivia(original, endOfLine))
+                                                                               : original.WithLeadingTrivia(CreateLineStartLeadingTrivia(original, indentation)),
+                                                          [],
+                                                          (_, rewritten) => rewritten));
+    }
+
+    /// <summary>
+    /// Determines whether a member shares a line with a sibling member across a gap: one of two adjacent tokens on the
+    /// member's first or last line belongs to another member of the same list, and the gap between them, whatever
+    /// whitespace and comments it holds, stands on one line of the text: it holds no line break, also none inside the text
+    /// of a comment (<see cref="TokenGapUtilities.HasLineBreakBetween"/>)
+    /// </summary>
+    /// <param name="member">Member</param>
+    /// <param name="left">Token in front of the gap</param>
+    /// <param name="right">Token behind the gap</param>
+    /// <returns><see langword="true"/> if the gap separates the member from a sibling on one line</returns>
+    private static bool SharesLineWithSiblingMember(MemberDeclarationSyntax member, SyntaxToken left, SyntaxToken right)
+    {
+        return IsGapToSiblingMember(member, left, right)
+               && TokenGapUtilities.HasLineBreakBetween(left, right) == false;
     }
 
     /// <summary>
@@ -246,19 +296,47 @@ internal static class BlankLineCodeFixUtilities
     }
 
     /// <summary>
-    /// Determines whether the gap between a member and a sibling member holds trivia other than whitespace and no line break
-    /// separates its two tokens (<see cref="SyntaxTriviaUtilities.AreSeparatedByEndOfLine"/>); a line break inside the text
-    /// of a multi-line comment does not separate them
+    /// Determines whether the gap between a member and a sibling member holds a line break only inside the text of a
+    /// comment: no line break separates its two tokens (<see cref="SyntaxTriviaUtilities.AreSeparatedByEndOfLine"/>), and
+    /// the gap still does not stand on one line of the text (<see cref="TokenGapUtilities.HasLineBreakBetween"/>)
     /// </summary>
     /// <param name="member">Member</param>
     /// <param name="left">Token in front of the gap</param>
     /// <param name="right">Token behind the gap</param>
-    /// <returns><see langword="true"/> if the gap holds trivia other than whitespace and no line break</returns>
-    private static bool IsCommentGapToSiblingMember(MemberDeclarationSyntax member, SyntaxToken left, SyntaxToken right)
+    /// <returns><see langword="true"/> if the gap's only line breaks lie inside the text of a comment</returns>
+    private static bool IsMultiLineCommentGapToSiblingMember(MemberDeclarationSyntax member, SyntaxToken left, SyntaxToken right)
     {
         return IsGapToSiblingMember(member, left, right)
-               && left.TrailingTrivia.Concat(right.LeadingTrivia).Any(obj => obj.IsKind(SyntaxKind.WhitespaceTrivia) == false)
-               && SyntaxTriviaUtilities.AreSeparatedByEndOfLine(left, right) == false;
+               && SyntaxTriviaUtilities.AreSeparatedByEndOfLine(left, right) == false
+               && TokenGapUtilities.HasLineBreakBetween(left, right);
+    }
+
+    /// <summary>
+    /// Builds the trailing trivia of a token that ends its line at a line break the shared-line separation writes: the
+    /// token's own trailing trivia without the whitespace behind its last comment, and the line break
+    /// </summary>
+    /// <param name="token">Token</param>
+    /// <param name="endOfLine">Line break</param>
+    /// <returns>The rebuilt trailing trivia</returns>
+    private static SyntaxTriviaList CreateLineEndTrailingTrivia(SyntaxToken token, SyntaxTrivia endOfLine)
+    {
+        return TrimTrailingWhitespace(token.TrailingTrivia).Add(endOfLine);
+    }
+
+    /// <summary>
+    /// Builds the leading trivia of a token that starts a new line behind a line break the shared-line separation writes:
+    /// the given indentation, and then the token's own leading trivia behind the whitespace in front of it
+    /// </summary>
+    /// <param name="token">Token</param>
+    /// <param name="indentation">Whitespace that starts the line</param>
+    /// <returns>The rebuilt leading trivia</returns>
+    private static SyntaxTriviaList CreateLineStartLeadingTrivia(SyntaxToken token, string indentation)
+    {
+        var ownTrivia = token.LeadingTrivia.SkipWhile(obj => obj.IsKind(SyntaxKind.WhitespaceTrivia));
+
+        return indentation.Length > 0
+                   ? SyntaxFactory.TriviaList(ownTrivia.Prepend(SyntaxFactory.Whitespace(indentation)))
+                   : SyntaxFactory.TriviaList(ownTrivia);
     }
 
     /// <summary>

@@ -29,7 +29,7 @@ public class RH3208ExpressionStyleLocalFunctionsShouldNotBeUsedCodeFixProvider :
     /// Constructor
     /// </summary>
     public RH3208ExpressionStyleLocalFunctionsShouldNotBeUsedCodeFixProvider()
-        : base(RH3208ExpressionStyleLocalFunctionsShouldNotBeUsedAnalyzer.DiagnosticId, CodeFixResources.RH3208Title)
+        : base(RH3208ExpressionStyleLocalFunctionsShouldNotBeUsedAnalyzer.DiagnosticId, CodeFixResources.RH3208Title, new RH3208ExpressionStyleLocalFunctionsShouldNotBeUsedAnalyzer())
     {
     }
 

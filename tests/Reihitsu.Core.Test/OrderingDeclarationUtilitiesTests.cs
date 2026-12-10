@@ -578,5 +578,30 @@ public class OrderingDeclarationUtilitiesTests
         Assert.IsFalse(changesOrder);
     }
 
+    /// <summary>
+    /// Verifies that an operator or a conversion operator is static exactly when it carries the <c>static</c> modifier
+    /// </summary>
+    /// <param name="member">The operator or conversion operator declaration</param>
+    /// <param name="expected">Whether the declaration is expected to be static</param>
+    [TestMethod]
+    [DataRow("public void operator +=(int x) { }", false, DisplayName = "Instance compound assignment operator")]
+    [DataRow("public void operator ++() { }", false, DisplayName = "Instance increment operator")]
+    [DataRow("public Sample operator -(Sample a, Sample b) => a;", false, DisplayName = "Binary operator without static")]
+    [DataRow("public static Sample operator +(Sample a, int x) => a;", true, DisplayName = "Static binary operator")]
+    [DataRow("public implicit operator int(Sample a) => 0;", false, DisplayName = "Conversion operator without static")]
+    [DataRow("public static explicit operator long(Sample a) => 0;", true, DisplayName = "Static conversion operator")]
+    [Requirement("RH7103-002")]
+    public void IsStaticOfAnOperatorFollowsTheStaticModifier(string member, bool expected)
+    {
+        var memberDeclaration = CoreSyntaxTestHelper.GetSingleMember<BaseMethodDeclarationSyntax>($$"""
+                                                                                                    public class Sample
+                                                                                                    {
+                                                                                                        {{member}}
+                                                                                                    }
+                                                                                                    """);
+
+        Assert.AreEqual(expected, OrderingDeclarationUtilities.IsStatic(memberDeclaration));
+    }
+
     #endregion // Tests
 }

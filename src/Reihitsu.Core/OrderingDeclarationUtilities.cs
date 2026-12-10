@@ -168,18 +168,14 @@ public static class OrderingDeclarationUtilities
     }
 
     /// <summary>
-    /// Determines whether the declaration is static
+    /// Determines whether the declaration is static: whether it carries the <see langword="static"/> modifier. This
+    /// holds for every member kind, operators and conversion operators included, because C# 14 declares
+    /// compound-assignment, increment, and decrement operators without <see langword="static"/> as instance members
     /// </summary>
     /// <param name="memberDeclaration">Declaration</param>
     /// <returns><see langword="true"/> if the declaration is static</returns>
     public static bool IsStatic(MemberDeclarationSyntax memberDeclaration)
     {
-        if (memberDeclaration is OperatorDeclarationSyntax
-                              or ConversionOperatorDeclarationSyntax)
-        {
-            return true;
-        }
-
         return DeclarationModifierUtilities.GetModifiers(memberDeclaration).Any(SyntaxKind.StaticKeyword);
     }
 

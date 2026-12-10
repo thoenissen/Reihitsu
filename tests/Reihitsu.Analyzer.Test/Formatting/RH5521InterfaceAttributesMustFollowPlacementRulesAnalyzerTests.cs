@@ -177,6 +177,46 @@ public class RH5521InterfaceAttributesMustFollowPlacementRulesAnalyzerTests : Ba
         await VerifyCodeFixWhileABraceOfTheOwnDeclarationIsMissing(ConvertEndOfLine(testCode, endOfLine), ConvertEndOfLine(fixedCode, endOfLine));
     }
 
+    /// <summary>
+    /// Verifies that Fix All of the lists of two interfaces on one line gives the result of the single fixes one after another, in
+    /// one iteration, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-ATTR-026")]
+    [Requirement("SHARED-FIX-002")]
+    public async Task FixAllOfTheListsOfTwoInterfacesOnOneLineEqualsTheSingleFixesInOneIteration(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    {|RH5521:[A]|} interface I1 { } {|RH5521:[A]|} interface I2 { }
+                                }
+
+                                class AAttribute : System.Attribute
+                                {
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     [A]
+                                     interface I1 { }
+                                     [A]
+                                     interface I2 { }
+                                 }
+
+                                 class AAttribute : System.Attribute
+                                 {
+                                 }
+                                 """;
+
+        await VerifyFixAllInOneIterationWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

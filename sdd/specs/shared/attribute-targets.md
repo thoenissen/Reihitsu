@@ -5,7 +5,7 @@
 | ID prefix | SHARED-ATTR |
 | Status | Active |
 | Code owners | `AttributeTargetRuleAnalyzerBase`, `TargetAttributePlacementAnalyzerBase`, `TargetAttributePlacementCodeFixProviderBase`, `TargetAttributeListShapeAnalyzerBase`, `TargetAttributeListShapeCodeFixProviderBase`, `AttributeTargetUtilities`, `AttributeListMergeSeparators` |
-| Uses | FMT-BREAK-001, FMT-BREAK-024, FMT-BREAK-027, FMT-BREAK-032, FMT-INDENT-028, FMT-PIPE-005, FMT-STRUCT-028, FMT-STRUCT-029, SHARED-DIAG-008, SHARED-DIAG-011, SHARED-FIX-003, SHARED-FIX-006, SHARED-FIX-008, SHARED-FIX-011 |
+| Uses | FMT-BREAK-001, FMT-BREAK-024, FMT-BREAK-027, FMT-BREAK-032, FMT-INDENT-028, FMT-PIPE-005, FMT-STRUCT-028, FMT-STRUCT-029, SHARED-DIAG-008, SHARED-DIAG-011, SHARED-FIX-003, SHARED-FIX-006, SHARED-FIX-007, SHARED-FIX-008, SHARED-FIX-011 |
 
 This spec covers the rules that check attribute lists by the target the attributes apply to: how the target of an attribute list is resolved, how a placement rule decides whether a list is placed on its own line or on the line of what follows it, how a list-shape rule decides whether a list holds one attribute or the lists of one target are merged, where the diagnostic is, and what the placement and list-shape fixes produce. Each rule that uses this spec names its target, the declarations that carry it, its placement or its list shape, and any exception of its own. The formatter's counterparts are FMT-BREAK-027 for the placement, and FMT-STRUCT-028, FMT-STRUCT-029, and FMT-BREAK-032 for the list shape.
 
@@ -295,6 +295,203 @@ namespace N
         {
         }
     }
+}
+```
+
+### SHARED-ATTR-026 — The separate-line fix separates the member from a member on its line
+
+When the code fix of a rule that requires the list on its own line fixes a list of a member, and that member shares its line with another member of the same member list after the fix, as SHARED-FIX-007 (*Shared line*) defines it, the fix MUST separate them on each side where they share it: a line break in front of the member's first token where the other member's code stands in front of it on that line, and a line break behind the member's last token where the other member's code follows it on that line. A comment in the gap stays on the line SHARED-FIX-007 (*Shared line*) names for it. The line behind each line break the fix writes there MUST start with the indentation SHARED-ATTR-008 writes in front of the declaration — four spaces for each scope level that encloses the list — in front of what starts it: the first token behind the gap, or a comment that this token owns, which SHARED-FIX-007 (*Shared line*) puts there. This holds whatever whitespace stands at the start of the line on which the member starts — a tab, or spaces off the member's depth — and whatever that line begins with, also the header of a type written on one line: the fix neither copies that line's whitespace nor requires the line to begin with a member, as SHARED-FIX-007 (*Shared line*) does for a fix whose spec states nothing of its own. The line breaks MUST use the line ending SHARED-FIX-008 specifies. A line the fix does not start keeps its whitespace, such as the line of a member in front of the separated one, or the line of the list where no line break is written in front of it.
+
+Why: The fix gives the declaration below the list the indentation of its nesting depth and never copies a stray space or tab from the list's line (SHARED-ATTR-008). A member it separates from a sibling is code the fix moves onto a new line in the same way, so it gets the same indentation: the list, its declaration, and the member the fix separates line up, on whichever line the list stood. The nesting depth is known wherever the fix is offered (SHARED-ATTR-021), so the fix needs no member at the start of the line to take a column from, and a type written on one line, which RH5404 reports, is no exception.
+
+Example — RH5511, a member in front of the list and a member behind the declaration, on lines indented off the depth:
+
+```csharp
+class C
+{
+        int _x; {|RH5511:[A]|} C() { }
+}
+
+class D
+{
+        {|RH5511:[A]|} D() { } int _y;
+}
+
+class AAttribute : System.Attribute
+{
+}
+```
+
+```csharp
+class C
+{
+        int _x;
+    [A]
+    C() { }
+}
+
+class D
+{
+        [A]
+    D() { }
+    int _y;
+}
+
+class AAttribute : System.Attribute
+{
+}
+```
+
+`_x` and the list of `D` start lines the fix does not start, so they keep their eight spaces; the list of `C`, both declarations, and `_y` start lines the fix writes, at the depth of the class body.
+
+Example — RH5511, tab-indented: in the input below, `→` stands for a tab.
+
+```text
+class C
+{
+→int _x; {|RH5511:[A]|} C() { }
+}
+
+class D
+{
+→{|RH5511:[A]|} D() { } int _y;
+}
+
+class AAttribute : System.Attribute
+{
+}
+```
+
+```text
+class C
+{
+→int _x;
+    [A]
+    C() { }
+}
+
+class D
+{
+→[A]
+    D() { }
+    int _y;
+}
+
+class AAttribute : System.Attribute
+{
+}
+```
+
+Example — RH5511, a type written on one line; its line begins with the type's header, and the members are separated all the same:
+
+```csharp
+namespace N
+{
+    class C { int _x; {|RH5511:[A]|} C() { } }
+
+    class D { {|RH5511:[A]|} D() { } int _y; }
+
+    class AAttribute : System.Attribute
+    {
+    }
+}
+```
+
+```csharp
+namespace N
+{
+    class C { int _x;
+        [A]
+        C() { } }
+
+    class D { [A]
+        D() { }
+        int _y; }
+
+    class AAttribute : System.Attribute
+    {
+    }
+}
+```
+
+Example — RH5511, a comment in the gap on each side:
+
+```csharp
+class C
+{
+    int _x; /* c */ {|RH5511:[A]|} C() { } /* d */ int _y;
+}
+
+class AAttribute : System.Attribute
+{
+}
+```
+
+```csharp
+class C
+{
+    int _x; /* c */
+    [A]
+    C() { } /* d */
+    int _y;
+}
+
+class AAttribute : System.Attribute
+{
+}
+```
+
+Example — RH5511, a documentation comment in the gap on each side, where the document is parsed with documentation comments: each comment belongs to the token behind it — the list's `[` and `int` — and starts the next line with it, at the depth of the class body:
+
+```csharp
+class C
+{
+    int _x; /** c */ {|RH5511:[A]|} C() { } /** d */ int _y;
+}
+
+class AAttribute : System.Attribute
+{
+}
+```
+
+```csharp
+class C
+{
+    int _x;
+    /** c */ [A]
+    C() { }
+    /** d */ int _y;
+}
+
+class AAttribute : System.Attribute
+{
+}
+```
+
+Where the document is parsed without documentation comments, both comments stay behind the token in front of them, as `/* c */` and `/* d */` do in the example above.
+
+Example — RH5517, enum members: the comma between two members belongs to no member, so `A` and `B` do not share a line as SHARED-FIX-007 (*Shared line*) defines it, and only the list is placed on its own line:
+
+```csharp
+enum E
+{
+    A, {|RH5517:[X]|} B, C
+}
+
+class XAttribute : System.Attribute
+{
+}
+```
+
+```csharp
+enum E
+{
+    A, [X]
+    B, C
+}
+
+class XAttribute : System.Attribute
+{
 }
 ```
 

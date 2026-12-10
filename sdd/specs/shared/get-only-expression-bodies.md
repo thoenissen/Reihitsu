@@ -5,7 +5,7 @@
 | ID prefix | SHARED-GETONLY |
 | Status | Active |
 | Code owners | `GetOnlyMemberExpressionBodyRewriteUtilities`, `GetOnlyMemberExpressionBodyAnalyzerBase`, `GetOnlyMemberExpressionBodyCodeFixProviderBase` |
-| Uses | FMT-STRUCT-009, FMT-STRUCT-011, FMT-STRUCT-012, FMT-STRUCT-013, FMT-STRUCT-014, FMT-STRUCT-015, FMT-UNSUP-001, FMT-UNSUP-007, FMT-UNSUP-012, FMT-UNSUP-013, FMT-UNSUP-017, SHARED-BLANK-002, SHARED-BLANK-008, SHARED-BODY-001, SHARED-DIAG-011, SHARED-FIX-003, SHARED-FIX-006, SHARED-FIX-007, SHARED-FIX-010, RH3202-002, RH5417-003 |
+| Uses | FMT-STRUCT-009, FMT-STRUCT-011, FMT-STRUCT-012, FMT-STRUCT-013, FMT-STRUCT-014, FMT-STRUCT-015, FMT-UNSUP-001, FMT-UNSUP-007, FMT-UNSUP-012, FMT-UNSUP-013, FMT-UNSUP-017, SHARED-BLANK-002, SHARED-BLANK-008, SHARED-BODY-001, SHARED-DIAG-011, SHARED-FIX-003, SHARED-FIX-006, SHARED-FIX-007, SHARED-FIX-010 |
 
 This spec covers what the rules share that report a get-only member whose accessor list the formatter replaces with an expression body — RH3209 (properties) and RH3210 (indexers): which declarations are reported, where the diagnostic is, what the code fix produces, and when it is withheld. Each rule's spec states which kind of member it reports. "The member" below is the property or indexer declaration the rule checks; "the getter" is the only accessor of its accessor list. The formatter's counterparts are FMT-STRUCT-014 and FMT-STRUCT-015. The decision whether a get-only member is converted, and the conversion itself, have one owner, `GetOnlyMemberExpressionBodyRewriteUtilities` in `Reihitsu.Core`, which the formatter's get-only transform, the analyzers, and the code fixes of both rules use. The analyzers of both rules share `GetOnlyMemberExpressionBodyAnalyzerBase`, which reports the member and places the diagnostic; their code fixes share `GetOnlyMemberExpressionBodyCodeFixProviderBase`, which decides whether the fix is offered and writes its result. The code-fix base hands two steps to helpers it shares with other fixes, which stay code owners of their own specs because a type owns at most one: `ExpressionBodyCodeFixUtilities` (SHARED-BODY) keeps the member as written and takes only the formatter's body and the gap in front of it, in both directions of the conversion (SHARED-GETONLY-005), and `BlankLineCodeFixUtilities` (SHARED-STMT) decides whether the member shares its line with a sibling, also across a gap that holds a comment, and gives it a line of its own (SHARED-GETONLY-008, SHARED-FIX-007).
 
@@ -397,13 +397,13 @@ class C
 
 ### SHARED-GETONLY-008 — The fix and a member that shares its line
 
-When the member the fix converts shares its line with another member of the same member list, the fix MUST give the converted member its own line as SHARED-FIX-007 (*Shared line*) states, but only when the line on which the member starts begins with a member of that list, as RH3202-002 and RH5417-003 define it. When that line does not begin with a member — it begins with the header and opening brace of a type written on one line, the continuation of a sibling's wrapped initializer, a statement or closing brace inside a sibling's body, the closing line of a sibling's multi-line string literal, or the tail of a multi-line comment — the fix MUST NOT separate the member from the members on its lines: they stay where they are, and only the accessor list is replaced (SHARED-GETONLY-005).
+When the member the fix converts shares its line with another member of the same member list, the fix MUST give the converted member its own line as SHARED-FIX-007 (*Shared line*) states, under the conditions it sets: where the line on which the member starts begins with a member of that list, also across a comment in the gap; otherwise the members stay on the member's lines, and only the accessor list is replaced (SHARED-GETONLY-005).
 
-The code fix MUST NOT be offered when the member shares its line with another member of the same list across a gap that holds any trivia other than whitespace. The gap is the trivia between the member's first token and the token in front of it, or between its last token and the token behind it, where that other token belongs to another member of the list. The two members share their line across the gap when no line break separates its two tokens as SHARED-BLANK-008 defines one: an end-of-line trivia, or the line break that ends a single-line documentation comment (`///`), a directive, or disabled text; a line break inside the text of a multi-line comment does not separate them (SHARED-BLANK-002). Such a gap withholds the fix whatever the kind of its trivia; the condition is the gap's content and its missing line break, not a list of comment kinds. This holds whether or not the line begins with a member, and it takes precedence over SHARED-GETONLY-003 and SHARED-GETONLY-005, under which a comment behind only the closing brace or only the getter's semicolon follows the new semicolon. A gap that such a line break separates is not a shared line, whatever trivia it holds, and is not this paragraph's.
+The code fix MUST NOT be offered when the member and another member of the same list stand on two lines of the text across a gap that no line break separates. The gap is the trivia between the member's first token and the token in front of it, or between its last token and the token behind it, where that other token belongs to another member of the list. No line break separates the gap's two tokens when it holds none as SHARED-BLANK-008 defines one: an end-of-line trivia, or the line break that ends a single-line documentation comment (`///`), a directive, or disabled text; a line break inside the text of a multi-line comment does not separate them (SHARED-BLANK-002). Such a gap withholds the fix whatever the kind of the comment that holds the line break, and whether or not the line begins with a member; it takes precedence over SHARED-GETONLY-003 and SHARED-GETONLY-005, under which a comment behind only the closing brace or only the getter's semicolon follows the new semicolon. A gap on one line of the text does not withhold the fix, whatever comments it holds: SHARED-FIX-007 (*Shared line*) separates it, or keeps the members on their line where the line does not begin with a member. A gap that such a line break separates is not a shared line, whatever trivia it holds, and is not this paragraph's.
 
-As explanation only: a `//` or `///` comment, a directive, and disabled text end their line, so what can stand in a gap that no line break separates is a delimited comment — `/* c */`, a documentation comment `/** c */` (which Roslyn lexes as a documentation comment when documentation comments are parsed, and as an ordinary comment otherwise, with the same outcome either way), or a multi-line comment whose line break lies inside its text.
+As explanation only: a `//` or `///` comment, a directive, and disabled text end their line, so the gap that withholds the fix holds a multi-line comment whose line break lies inside its text — an ordinary one, or a documentation comment `/** */` where the document is parsed with documentation comments.
 
-Why: The fix changes one member; the spacing between members is the author's, and where the members have to be separated, the formatter separates them from the column of the member that begins the line (SHARED-FIX-007). On a line that does not begin with a member, that column is not a member column, and finding it would repeat the formatter's indentation in the fix, which is why the sibling rules RH3202 and RH5417 leave such lines as written; one owner of that decision keeps the families alike. A comment between two members on one line belongs to neither of them: separating them has to decide on which line it stays, which is the formatter's carry-over of trivia at a member boundary, and keeping them on one line leaves the shape SHARED-FIX-007 forbids. Two members on one line with a comment between them already break the one-member-per-line layout, so the class is rare, and the fix is withheld for it by a cheap check of the gap's trivia rather than by modelling where the comment goes (`sdd/policy.md`, *Code-fix coverage*); a reported diagnostic without a fix is a supported end state. The check is stated by its cause — trivia other than whitespace in a gap no line break separates — and reads the line break as the Core definition does (SHARED-BLANK-008), so it cannot miss a comment kind, cannot depend on the documentation mode a project parses with, and agrees with every other rule and formatter phase on which tokens share a line.
+Why: The fix changes one member; the spacing between members is the author's, and where the members have to be separated, the fix separates them as every member fix does (SHARED-FIX-007), which also decides on which line a comment in a gap on one line stays. Across a multi-line comment whose line break lies inside its text, the line break does not say which line the member behind the comment shares, and separating the members would have to decide where the comment's lines go. Two members with such a comment between them already break the one-member-per-line layout, so the class is rare, and the fix is withheld for it by a cheap check of the gap's trivia rather than by modelling where the comment goes (`sdd/policy.md`, *Code-fix coverage*); a reported diagnostic without a fix is a supported end state. The check reads the line break as the Core definition does (SHARED-BLANK-008), so it cannot depend on the kind of the comment or on the documentation mode a project parses with, and agrees with every other rule and formatter phase on which tokens share a line.
 
 Example — RH3209, the converted member and a sibling on one line:
 
@@ -443,7 +443,23 @@ namespace N
 }
 ```
 
-Example — RH3209, a comment in the gap to a sibling on the same line:
+The same holds with a comment in the gap:
+
+```csharp
+namespace N
+{
+    class C { private int _value; /* c */ public int A {|RH3209:{ get => _value; }|} }
+}
+```
+
+```csharp
+namespace N
+{
+    class C { private int _value; /* c */ public int A => _value; }
+}
+```
+
+Example — RH3209, a comment in the gap to a sibling on the same line; the comment stays behind the code in front of it (SHARED-FIX-007):
 
 ```csharp
 class C
@@ -454,7 +470,18 @@ class C
 }
 ```
 
-is reported, and no code fix is offered. The same holds for a documentation comment in the gap, whatever the documentation mode:
+```csharp
+class C
+{
+    public int A => 1; /* c */
+    public int B => 2;
+
+    public int D => 3; /* c */
+    public int E => 4;
+}
+```
+
+A documentation comment in the gap, where the document is parsed with documentation comments, goes to the next line with the member it documents (SHARED-FIX-007):
 
 ```csharp
 class C
@@ -465,7 +492,18 @@ class C
 }
 ```
 
-is reported, and no code fix is offered. And for a multi-line comment in the gap, whose line break lies inside its text and so does not separate the members:
+```csharp
+class C
+{
+    public int A => 1;
+    /** c */ public int B => 2;
+
+    public int D => 3;
+    /** c */ public int E => 4;
+}
+```
+
+Example — RH3209, a multi-line comment in the gap, whose line break lies inside its text and so does not separate the members:
 
 ```csharp
 class C
