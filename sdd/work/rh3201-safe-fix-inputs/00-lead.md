@@ -47,11 +47,12 @@ Roles: spec author → skeptic → test implementer → cleaner → spec checker
 | 11 | Auditor 09, finding 3 | RH3201-008 words the trailing side as "spaces and tabs", but the code and RH3201-005 decide it on whitespace (`/**/\f` removes the line) | The spec author words the trailing side as whitespace, matching today's code (repair round 1) | A clarification of what the code does; nothing user-written is lost | The output is unchanged; the spec follows the code | — |
 | 12 | Auditor 09, hint | Three private forward skips of spaces and tabs (RH3201, RH5104, RH5107) and no Core owner | Follow-up candidate | A structural cleanup across components outside the run | — | — |
 | 13 | Spec author 10 | A form feed between the comment and the code (`/**/\f x++;` → `\f x++;`) is not literally covered by "starts in the column the comment started in" | Leave it unstated, as decision 6 does for the indentation | A form feed in that gap is a rare input; nothing user-written is lost | Today's output is unchanged and not specified | 512c0ea |
+| 14 | Auditor 14, hint | The change doc's Why says "the whitespace" goes with the comment; the code removes spaces and tabs | Leave as written | The sentence summarizes answer 1A; the only difference is a form feed, which decision 13 leaves undecided | Today's output is unchanged | — |
 | 2 | Spec author 01 | `return 1/**/+a;` → `return 1+a;` | Write it as a clarification of today's behavior | No other reading of RH3201-005 gives another output | Today's output is unchanged | — |
 
 ## Follow-up candidates
 
-- From 09-auditor.md (hint): the forward skip of spaces and tabs has three private copies, in the RH3201, RH5104, and RH5107 code fixes, and no Core owner. Consolidate them into a shared helper in `Reihitsu.Core` next to `FormattingTextAnalysisUtilities.GetLeadingWhitespaceRunStart`.
+- From 09-auditor.md and 14-auditor.md (hints): the forward skip of spaces and tabs has three private copies, in the RH3201, RH5104, and RH5107 code fixes, and no Core owner. More private copies exist: `RH3004UseLambdaSyntaxCodeFixProvider.SkipIndentation` and Core's private `SyntaxIndentationUtilities.GetIndentationEnd`. The backward search already has a Core owner (`FormattingTextAnalysisUtilities.GetLeadingWhitespaceRunStart`), but older private copies remain in `RH5104CommentsMustBeOnTheirOwnLineCodeFixProvider.SkipLeadingHorizontalWhitespace` and in the loop in `SameLinePrecedingWhitespaceAnalysis.GetSpan`. Consolidate both directions in `Reihitsu.Core`.
 
 ## Worklist / next step
 
@@ -70,4 +71,4 @@ Roles: spec author → skeptic → test implementer → cleaner → spec checker
 - `main` has not moved since the claim. Release build is green on the head.
 - Auditor (09, at c7a89bb; audited base 1cff47b, head 1d68826): findings 1–3 (decisions 9–11).
 - PR Review notes must list the decision-3 pattern followers: `// note`, `/* note */`, `///`, and `/** */` after `/**/` at an indented line start.
-- Repair round 1: spec author (finding 3) done (10, at 512c0ea); implementer (findings 1 and 2) done (11, at 40ee50b: Core helper used, dead condition removed, +5/-40, all tests pass); cleaner (12, at 0406c90) clean; spec checker (13, at db0550d) consistent. `main` (7257263, an unrelated RH5114 change) is merged in, and the build is green. Next: auditor on the repair only, then validator.
+- Repair round 1: spec author (finding 3) done (10, at 512c0ea); implementer (findings 1 and 2) done (11, at 40ee50b: Core helper used, dead condition removed, +5/-40, all tests pass); cleaner (12, at 0406c90) clean; spec checker (13, at db0550d) consistent. `main` (7257263, an unrelated RH5114 change) is merged in, and the build is green. Auditor (14, at d5b3d76): pass, findings 1–3 closed. **Audited SHA: d5b3d76.** Next: validator, then publish.
