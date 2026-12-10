@@ -579,39 +579,31 @@ public class RH3004UseLambdaSyntaxCodeFixProvider : ReihitsuCodeFixProviderBase
     }
 
     /// <summary>
-    /// Determines whether the anonymous method is an operand of a binary expression whose operator is a user-defined
-    /// operator. The anonymous method is such an operand where its parent is the binary expression, and also where it
-    /// reaches the binary expression through parentheses and the null-forgiving operator, in any order and number
-    /// (<see cref="ValueTransparencyUtilities.GetOutermostTransparentWrapper"/>): both pass their operand on as it is, so
-    /// the anonymous method still takes part in the binary expression's operator resolution. A cast or any other parent
-    /// stops the walk. A lambda converts to an expression tree and an anonymous method does not, so the lambda can bind
-    /// another candidate of a user-defined operator; the check reads the operator the compiler bound for the binary
-    /// expression, and where it bound none, the candidate operators it names, and does not predict which operator the
-    /// lambda would bind. Without a semantic model, the binary expression's operator is unknown, and the anonymous method
-    /// counts as an operand of a user-defined operator
+    /// Determines whether the code around the anonymous method binds as before with the replacement the fix writes in its
+    /// place: the lambda, inside the parentheses where it gets them (<see cref="CreateReplacementExpression"/>). A lambda
+    /// converts to an expression tree type and an anonymous method does not, so wherever the anonymous method takes part
+    /// in choosing a method, constructor, indexer, user-defined operator, <c>Add</c> method, or inferred type argument,
+    /// the lambda can make the code choose another one, leave the choice ambiguous, or not compile. The answer is the
+    /// binder's on the replaced code (<see cref="RewriteBindingUtilities.BindsAsBeforeWithSameConvertedType"/>), not a
+    /// list of the positions where this can happen. Without a semantic model, the binding is unknown, and the code counts
+    /// as not binding as before
     /// </summary>
     /// <param name="document">Document</param>
-    /// <param name="anonymousMethodExpression">Anonymous method expression</param>
+    /// <param name="anonymousMethodExpression">Anonymous method expression with a parameter list</param>
     /// <param name="cancellationToken">Cancellation token</param>
-    /// <returns><see langword="true"/> if the anonymous method is an operand of a user-defined binary operator, or the semantic model is not available for an operand of a binary expression</returns>
-    private static async Task<bool> IsOperandOfUserDefinedOperatorAsync(Document document, AnonymousMethodExpressionSyntax anonymousMethodExpression, CancellationToken cancellationToken)
+    /// <returns><see langword="true"/> if the code binds as before with the replacement and its converted type stays the same; <see langword="false"/> otherwise, or when the semantic model is not available</returns>
+    private static async Task<bool> BindsAsBeforeWithLambdaAsync(Document document, AnonymousMethodExpressionSyntax anonymousMethodExpression, CancellationToken cancellationToken)
     {
-        if (ValueTransparencyUtilities.GetOutermostTransparentWrapper(anonymousMethodExpression).Parent is not BinaryExpressionSyntax binaryExpression)
-        {
-            return false;
-        }
-
         var semanticModel = await document.GetSemanticModelAsync(cancellationToken).ConfigureAwait(false);
 
         if (semanticModel == null)
         {
-            return true;
+            return false;
         }
 
-        var symbolInfo = semanticModel.GetSymbolInfo(binaryExpression, cancellationToken);
+        var replacementExpression = CreateReplacementExpression(anonymousMethodExpression, CreateLambdaExpression(anonymousMethodExpression, null));
 
-        return symbolInfo.Symbol is IMethodSymbol { MethodKind: MethodKind.UserDefinedOperator }
-               || symbolInfo.CandidateSymbols.Any(static symbol => symbol is IMethodSymbol { MethodKind: MethodKind.UserDefinedOperator });
+        return RewriteBindingUtilities.BindsAsBeforeWithSameConvertedType(semanticModel, anonymousMethodExpression, replacementExpression, cancellationToken);
     }
 
     #endregion // Methods
@@ -656,7 +648,7 @@ public class RH3004UseLambdaSyntaxCodeFixProvider : ReihitsuCodeFixProviderBase
                     && ContainsDirectiveOrDisabledText(anonymousMethodExpression) == false
                     && WithholdsFixForLines(root, text, anonymousMethodExpression) == false
                     && ReihitsuFormatter.FindUnsupportedSyntax(CreateLambdaExpression(anonymousMethodExpression, null)) == null
-                    && await IsOperandOfUserDefinedOperatorAsync(context.Document, anonymousMethodExpression, context.CancellationToken).ConfigureAwait(false) == false)
+                    && await BindsAsBeforeWithLambdaAsync(context.Document, anonymousMethodExpression, context.CancellationToken).ConfigureAwait(false))
                 {
                     context.RegisterCodeFix(CodeAction.Create(CodeFixResources.RH3004Title,
                                                               token => ApplyCodeFixAsync(context.Document, anonymousMethodExpression, token),
