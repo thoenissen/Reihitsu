@@ -15,7 +15,7 @@ With this change, the fix removes the blank lines in front of the `break`, so th
 What RH7501 reports does not change. Two neighbouring cases of the same fix change with it, because the split has to read line ends and blank lines in the same trivia:
 
 - The fix is no longer offered when a comment that spans several lines would move with the `break`. Until now the first line of such a comment moved to the brace's column and its other lines kept theirs.
-- The fix is no longer offered when a `///` comment would move with the `break`, or stands on the `break`'s line, inside the `break` statement, or behind the statement in front of the `break` on its line. Until now a `break` behind a `///` comment kept its old column, a `///` comment behind the `break` stayed in the block at the start of its line while the next token joined the `break`'s line, and the result differed with the documentation mode of the parse.
+- The fix is no longer offered when a documentation comment of either form, `///` or `/** */`, would move with the `break`, or stands on the `break`'s line, inside the `break` statement, or behind the token in front of the `break` on its line. Until now a `break` behind a `///` comment kept its old column, a documentation comment of either form behind the `break` stayed in the block at the start of its line while the next token joined the `break`'s line, one behind the statement in front of the `break` moved away from that statement and put the closing brace on its line, and the result differed with the documentation mode of the parse. A `/** */` comment above the `break` or inside its statement moved correctly until now; the fix is withheld for it too, so that one check covers every place.
 
 The fix's result for a `break` with no blank line and none of these comments at it does not change.
 
@@ -311,6 +311,45 @@ Before:
 
 After: no code fix is offered; the diagnostic stays. The same holds for a `///` comment behind the statement in front of the `break` on its line, for one inside the `break` statement, and in every documentation mode of the parse.
 
+A `/** */` comment behind the `break`, in the input above with `break; /** done */` in place of `break; /// done`, gives today the same *Before* as the `///` comment, with `/** done */` in its place, and the same *After*: no code fix is offered.
+
+A `/** */` comment above the `break`:
+
+```csharp
+class C
+{
+    void M(int x)
+    {
+        switch (x)
+        {
+            case 1:
+                {
+                    A();
+                    /** leave the section */
+                    break;
+                }
+        }
+    }
+
+    void A()
+    {
+    }
+}
+```
+
+Before:
+
+```csharp
+            case 1:
+                {
+                    A();
+                }
+                /** leave the section */
+                break;
+```
+
+After: no code fix is offered; the diagnostic stays. The same holds for a `/** */` comment on the `break`'s line in front of it, inside the `break` statement, behind the statement in front of the `break` on its line, and behind the opening brace of a block that holds only the `break`, on one line or on several, in every documentation mode of the parse. The empty comment `/**/` is not a documentation comment and does not withhold the fix.
+
 A comment that spans several lines and would move with the `break`:
 
 ```csharp
@@ -385,11 +424,11 @@ The lines of a comment that spans several lines cannot all move with the `break`
 - a comment that stays in the block, above a blank line;
 - a comment that starts on the line of the token in front of the `break`; it belongs to that token and stays with it, as it does today.
 
-### A `///` comment at the `break` withholds the fix
+### A documentation comment at the `break` withholds the fix
 
 Decided without asking the maintainer: withholding a fix for a rare input class puts no output in question (`sdd/policy.md`, *Code-fix coverage*).
 
-The fix is not offered when a `///` comment stands on a line that would move with the `break`, on the `break`'s own line, inside the `break` statement, or behind the token in front of the `break` on that token's line. A `///` comment there documents nothing, and RH8401 reports one that holds no XML, so the class is rare. Where the syntax tree puts such a comment depends on the documentation mode of the parse: parsed, a `///` comment behind code is the leading trivia of the next token, so one behind `break;` belongs to the closing brace; not parsed, it is the trailing trivia of the token in front. Whether two `///` lines in a row form one comment that spans several lines depends on the mode too. The check is by the comment's text, three slashes, so it is the same in every mode, and the fix does not model how the parser groups or places such comments. A `///` comment on a line that stays in the block, above a blank line, does not withhold the fix.
+The fix is not offered when a documentation comment of either form, `///` or `/** */`, stands on a line that would move with the `break`, on the `break`'s own line, inside the `break` statement, or behind the token in front of the `break` on that token's line. A documentation comment there documents nothing (SHARED-COMMENT-001), so the class is rare. Where the syntax tree puts such a comment depends on the documentation mode of the parse: parsed, a documentation comment of either form behind code is the leading trivia of the next token, so one behind `break;` belongs to the closing brace and one behind the statement in front belongs to the `break`; not parsed, it is the trailing trivia of the token in front. Whether two `///` lines in a row form one comment that spans several lines depends on the mode too. The cause is the form of the comment, not the `///` text: an earlier draft withheld the fix only for `///` and let `/** */` comments behind code through to the same misplacement. The check reads a comment's text as SHARED-COMMENT-001 does for a parse that does not read documentation comments, so it is the same in every mode, and the fix does not model how the parser groups or places such comments. A documentation comment on a line that stays in the block, above a blank line, does not withhold the fix, and neither does the empty comment `/**/`.
 
 
 ## Alternatives considered
@@ -398,4 +437,5 @@ The fix is not offered when a `///` comment stands on a line that would move wit
 - **Everything in front of the `break` moves, and only the blank lines directly behind the brace go** — rejected by the maintainer: it moves a comment about the code above to the `break` and keeps a blank line between that comment and the `break`.
 - **Everything in front of the `break` moves, and every blank line among it goes** — rejected by the maintainer: it joins a comment about the code above to the `break`.
 - **Re-indent every line of a moving comment that spans several lines** — rejected: it changes the text of a `/* */` comment, and for `///` lines it needs a rewrite of the documentation comment's structured trivia, for a rare input.
-- **Move a single `///` line with the `break`, and withhold the fix only for two or more `///` lines in a row** — rejected: in the mode that does not parse documentation comments, it has to imitate from the text how the parser groups `///` lines, and it still missed `///` comments behind the `break` and inside its statement. Withholding the fix for every `///` comment at the `break` covers the whole class with one check of the comment's text.
+- **Move a single `///` line with the `break`, and withhold the fix only for two or more `///` lines in a row** — rejected: in the mode that does not parse documentation comments, it has to imitate from the text how the parser groups `///` lines, and it still missed `///` comments behind the `break` and inside its statement. Withholding the fix for every documentation comment at the `break` covers the whole class with one check of the comment's text.
+- **Withhold the fix only for `///` comments, or only where a documentation comment is misplaced today** — rejected: a `/** */` documentation comment behind code is placed by the parser exactly like a `///` comment, so a `///`-only check misses it, and a check of only the misplaced positions is a list of cells that a new position escapes. Withholding the fix for both forms in every place at the `break` refuses the class by its cause.
