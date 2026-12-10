@@ -1524,6 +1524,54 @@ public class RH7501BreakStatementsShouldNotBeInsideExplicitSwitchCaseBlocksBlank
     }
 
     /// <summary>
+    /// Verifies that a documentation comment behind the statement in front of the break withholds the fix also when a blank
+    /// line separates that statement's line from the break, whether or not a comment moves with the break
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the fixed source</param>
+    /// <param name="documentationMode">Documentation mode of the parse</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DocumentationMode.Parse)]
+    [DataRow("\r\n", DocumentationMode.Parse)]
+    [DataRow("\n", DocumentationMode.None)]
+    [DataRow("\r\n", DocumentationMode.None)]
+    [Requirement("RH7501-004")]
+    public async Task NoCodeFixWhenADocumentationCommentStandsBehindTheStatementInFrontOfABlankLineAndTheBreak(string endOfLine, DocumentationMode documentationMode)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(int x)
+                                    {
+                                        switch (x)
+                                        {
+                                            case 1:
+                                                {
+                                                    A(); /// about A
+
+                                                    {|RH7501:break|};
+                                                }
+
+                                            case 2:
+                                                {
+                                                    A(); /// about A
+
+                                                    // leave the section
+                                                    {|RH7501:break|};
+                                                }
+                                        }
+                                    }
+
+                                    void A()
+                                    {
+                                    }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testCode, endOfLine), documentationMode);
+    }
+
+    /// <summary>
     /// Verifies that a documentation comment behind the opening brace of a block that holds only the break withholds the
     /// fix
     /// </summary>
