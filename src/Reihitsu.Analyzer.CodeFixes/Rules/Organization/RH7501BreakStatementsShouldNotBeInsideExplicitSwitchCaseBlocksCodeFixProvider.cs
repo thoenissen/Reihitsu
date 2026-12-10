@@ -78,13 +78,15 @@ public class RH7501BreakStatementsShouldNotBeInsideExplicitSwitchCaseBlocksCodeF
     /// <summary>
     /// Determines whether the <c>break</c> can move behind the block without rearranging a line, separating a directive,
     /// or changing the text of a comment: the <c>break</c> keyword is the first token on its line, so not even the block's
-    /// opening brace precedes it there, the block's closing brace is the first token on its line, no directive and no code
-    /// that <c>#if</c> excludes lies between the token in front of the <c>break</c> and the closing brace, no comment that
-    /// moves with the <c>break</c> spans several lines (<see cref="SyntaxNodeUtilities.GetStringsAndCommentsSpanningLines"/>
-    /// over the trivia that move and the <c>break</c> statement), and no documentation comment of either form, <c>///</c> or
-    /// <c>/** */</c>, in every documentation mode (<see cref="CommentPositionUtilities.IsDocumentationComment"/>), stands
-    /// behind the token in front of the <c>break</c> on its line, on a line that moves with it, inside the <c>break</c>
-    /// statement, or behind it on its line
+    /// opening brace precedes it there, the block's closing brace is the first token on its line and ends its line (its
+    /// trailing trivia hold a trivia that ends the line, <see cref="SyntaxTriviaUtilities.EndsLine"/>, so no token follows it
+    /// there, not even behind a comment that spans several lines), no directive and no code that <c>#if</c> excludes lies
+    /// between the token in front of the <c>break</c> and the closing brace, no comment that moves with the <c>break</c>
+    /// spans several lines (<see cref="SyntaxNodeUtilities.GetStringsAndCommentsSpanningLines"/> over the trivia that move
+    /// and the <c>break</c> statement), and no documentation comment of either form, <c>///</c> or <c>/** */</c>, in every
+    /// documentation mode (<see cref="CommentPositionUtilities.IsDocumentationComment"/>), stands behind the token in front
+    /// of the <c>break</c> on its line, on a line that moves with it, inside the <c>break</c> statement, behind it on its
+    /// line, or behind the closing brace on its line
     /// </summary>
     /// <param name="breakStatement">Break statement</param>
     /// <param name="block">Containing block</param>
@@ -97,7 +99,8 @@ public class RH7501BreakStatementsShouldNotBeInsideExplicitSwitchCaseBlocksCodeF
         var sourceText = breakStatement.SyntaxTree.GetText();
 
         if (sourceText.Lines.GetLineFromPosition(previousToken.Span.End).LineNumber == sourceText.Lines.GetLineFromPosition(breakStatement.SpanStart).LineNumber
-            || sourceText.Lines.GetLineFromPosition(lastBreakToken.Span.End).LineNumber == sourceText.Lines.GetLineFromPosition(closeBraceToken.SpanStart).LineNumber)
+            || sourceText.Lines.GetLineFromPosition(lastBreakToken.Span.End).LineNumber == sourceText.Lines.GetLineFromPosition(closeBraceToken.SpanStart).LineNumber
+            || closeBraceToken.TrailingTrivia.Any(SyntaxTriviaUtilities.EndsLine) == false)
         {
             return false;
         }
@@ -131,6 +134,7 @@ public class RH7501BreakStatementsShouldNotBeInsideExplicitSwitchCaseBlocksCodeF
         return GetTriviaBehindTokenOnItsLine(previousToken).Concat(movingTrivia)
                                                            .Concat(breakStatementTrivia)
                                                            .Concat(GetTriviaBehindTokenOnItsLine(lastBreakToken))
+                                                           .Concat(GetTriviaBehindTokenOnItsLine(closeBraceToken))
                                                            .Any(CommentPositionUtilities.IsDocumentationComment) == false;
     }
 
