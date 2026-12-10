@@ -38,5 +38,5 @@ None yet.
 
 ## Worklist
 
-- Last step finished: test implementer (02-test-implementer.md, reproduced).
-- Next: implementer.
+- Last step finished: implementer (03-implementer.md, tests pass, e7bdf2f).
+- Next: cleaner.
