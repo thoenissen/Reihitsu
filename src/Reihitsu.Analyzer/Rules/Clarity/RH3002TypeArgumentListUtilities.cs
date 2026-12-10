@@ -6,12 +6,15 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
+using Reihitsu.Core;
+
 namespace Reihitsu.Analyzer.Rules.Clarity;
 
 /// <summary>
 /// Guards of <see cref="RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer"/> that keep parentheses whose removal
 /// would make the parser read a type: a cast, or a type argument list that detaches from its name or joins across
-/// arguments or operands; and the scanner that reads whether a token sequence has the shape of a type
+/// arguments or operands; the scanner that reads whether a token sequence has the shape of a type; and the reader of
+/// the first and the last token that remain of a pair's content once the pairs inside it are gone
 /// </summary>
 internal static class RH3002TypeArgumentListUtilities
 {
@@ -104,6 +107,70 @@ internal static class RH3002TypeArgumentListUtilities
     }
 
     /// <summary>
+    /// Get the first or the last token of a pair's content that remains once the parentheses of every parenthesized
+    /// expression inside the content are gone, as the first or the last of
+    /// <see cref="RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.GetTokensWithoutParentheses"/> with no
+    /// decisions. The walk follows the first or the last child down the content; a nested pair on that path is passed
+    /// over to its own content, and its result is taken from <paramref name="remainingTokens"/> when it was looked at
+    /// before, so that every node on such a path is walked once for all the pairs above it. Every node of a parsed tree
+    /// holds a token, a missing token included, so the walk ends at a token; a node without children ends it at the
+    /// default token.
+    /// </summary>
+    /// <param name="parenthesizedExpression">Parenthesized expression</param>
+    /// <param name="remainingTokens">The token already found for each pair, in the same direction; extended by this call</param>
+    /// <param name="isFirst">Whether to get the first token; otherwise the last</param>
+    /// <returns>The remaining token, or the default token when the content holds none</returns>
+    internal static SyntaxToken GetRemainingToken(ParenthesizedExpressionSyntax parenthesizedExpression, Dictionary<ParenthesizedExpressionSyntax, SyntaxToken> remainingTokens, bool isFirst)
+    {
+        var walkedExpressions = new List<ParenthesizedExpressionSyntax>();
+        var remainingToken = default(SyntaxToken);
+        SyntaxNode node = parenthesizedExpression;
+
+        while (true)
+        {
+            if (node is ParenthesizedExpressionSyntax nestedExpression)
+            {
+                if (remainingTokens.TryGetValue(nestedExpression, out remainingToken))
+                {
+                    break;
+                }
+
+                walkedExpressions.Add(nestedExpression);
+                node = nestedExpression.Expression;
+
+                continue;
+            }
+
+            var children = node.ChildNodesAndTokens();
+
+            if (children.Count == 0)
+            {
+                break;
+            }
+
+            var child = isFirst
+                            ? children.First()
+                            : children.Last();
+
+            if (child.IsToken)
+            {
+                remainingToken = child.AsToken();
+
+                break;
+            }
+
+            node = child.AsNode();
+        }
+
+        foreach (var walkedExpression in walkedExpressions)
+        {
+            remainingTokens[walkedExpression] = remainingToken;
+        }
+
+        return remainingToken;
+    }
+
+    /// <summary>
     /// Determine whether removing the parentheses would separate a type argument list from the token that keeps it a
     /// type argument list. A type argument list is only read as one when the token after its <c>&gt;</c> is one the parser
     /// accepts there, as listed by <see cref="IsTypeArgumentListFollower"/>, or when one of its direct type arguments is
@@ -114,7 +181,7 @@ internal static class RH3002TypeArgumentListUtilities
     /// <returns><see langword="true"/> if the type argument list would lose its following token</returns>
     internal static bool WouldDetachTypeArgumentList(ParenthesizedExpressionSyntax parenthesizedExpression, Dictionary<ParenthesizedExpressionSyntax, bool> decisions)
     {
-        if (IsTypeArgumentListFollower(parenthesizedExpression.CloseParenToken.GetNextToken()))
+        if (IsTypeArgumentListFollower(SyntaxTokenNavigationUtilities.GetNextToken(parenthesizedExpression.CloseParenToken)))
         {
             return false;
         }
@@ -125,7 +192,7 @@ internal static class RH3002TypeArgumentListUtilities
                && lastToken == nestedExpression.CloseParenToken
                && RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.ShouldReport(nestedExpression, decisions))
         {
-            lastToken = lastToken.GetPreviousToken();
+            lastToken = SyntaxTokenNavigationUtilities.GetPreviousToken(lastToken);
         }
 
         return lastToken.IsKind(SyntaxKind.GreaterThanToken)
@@ -157,7 +224,8 @@ internal static class RH3002TypeArgumentListUtilities
         var argument = parenthesizedExpression.Parent;
         var index = IndexOf(arguments, argument);
 
-        if (ClosesPrecedingTypeArgumentList(arguments, index))
+        if (IsPrecededByOpeningArgument(arguments, index, out var precedingDeclarationEnd)
+            && CanCloseTypeArgumentList(argument, precedingDeclarationEnd))
         {
             return true;
         }
@@ -195,26 +263,23 @@ internal static class RH3002TypeArgumentListUtilities
     /// or <c>^</c>.
     /// </summary>
     /// <param name="parenthesizedExpression">Parenthesized expression</param>
+    /// <param name="getJoiningOperatorPositions">
+    /// Returns, for a <c>&lt;</c> or <c>&gt;</c> binary expression, the position of the latest <c>&gt;</c> of its operator's
+    /// span that is followed by a joining token, or -1, and the position of the earliest <c>&lt;</c> of that span, or
+    /// <see cref="int.MaxValue"/>; <see cref="RH3002OperatorSpanUtilities.GetPairsKeptByJoiningOperators"/> owns them
+    /// </param>
     /// <returns><see langword="true"/> if a <c>&lt;</c> and a later <c>&gt;</c> could join around the parentheses</returns>
-    internal static bool WouldJoinTypeArgumentListAcrossOperands(ParenthesizedExpressionSyntax parenthesizedExpression)
+    internal static bool WouldJoinTypeArgumentListAcrossOperands(ParenthesizedExpressionSyntax parenthesizedExpression, Func<BinaryExpressionSyntax, (int LatestJoiningGreaterThan, int EarliestLessThan)> getJoiningOperatorPositions)
     {
         var openParenToken = parenthesizedExpression.OpenParenToken;
-        var previousToken = openParenToken.GetPreviousToken();
-        (int LatestJoiningGreaterThan, int EarliestLessThan)? sharedPositions = null;
+        var previousToken = SyntaxTokenNavigationUtilities.GetPreviousToken(openParenToken);
 
         for (SyntaxNode node = parenthesizedExpression; node.Parent is ExpressionSyntax parent; node = parent)
         {
-            // Only an operand whose first token is the opening parenthesis is continued by the operators around it
-            var startsWithParentheses = RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.StartsWithToken(parent, openParenToken, previousToken);
-
             if (parent is BinaryExpressionSyntax binaryExpression
                 && CanBracketTypeArgumentList(binaryExpression, node))
             {
-                // Every operator whose expression starts with the parentheses has the same span holder and the same
-                // innermost bracket pair, so the operators of that span are collected once for all of them
-                var positions = startsWithParentheses
-                                    ? sharedPositions ??= RH3002OperatorSpanUtilities.GetJoiningOperatorPositions(binaryExpression.OperatorToken)
-                                    : RH3002OperatorSpanUtilities.GetJoiningOperatorPositions(binaryExpression.OperatorToken);
+                var positions = getJoiningOperatorPositions(binaryExpression);
                 var position = binaryExpression.OperatorToken.SpanStart;
 
                 if (binaryExpression.IsKind(SyntaxKind.LessThanExpression)
@@ -225,7 +290,8 @@ internal static class RH3002TypeArgumentListUtilities
                 }
             }
 
-            if (startsWithParentheses == false)
+            // Only an operand whose first token is the opening parenthesis is continued by the operators around it
+            if (RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.StartsWithToken(parent, openParenToken, previousToken) == false)
             {
                 break;
             }
@@ -337,31 +403,6 @@ internal static class RH3002TypeArgumentListUtilities
                    AttributeArgumentSyntax attributeArgument => attributeArgument.NameColon == null && attributeArgument.NameEquals == null,
                    _ => false
                };
-    }
-
-    /// <summary>
-    /// Determine whether an argument can close a span that an opening argument in front of it starts, with only type
-    /// shaped arguments between them
-    /// </summary>
-    /// <param name="arguments">Arguments of the list</param>
-    /// <param name="index">Position of the argument</param>
-    /// <returns><see langword="true"/> if the argument can close such a span</returns>
-    private static bool ClosesPrecedingTypeArgumentList(IReadOnlyList<SyntaxNode> arguments, int index)
-    {
-        for (var previousIndex = index - 1; previousIndex >= 0; previousIndex--)
-        {
-            if (CanOpenTypeArgumentList(arguments[previousIndex], out var precedingDeclarationEnd))
-            {
-                return CanCloseTypeArgumentList(arguments[index], precedingDeclarationEnd);
-            }
-
-            if (CanContinueTypeArgumentList(arguments[previousIndex]) == false)
-            {
-                return false;
-            }
-        }
-
-        return false;
     }
 
     /// <summary>
@@ -607,7 +648,7 @@ internal static class RH3002TypeArgumentListUtilities
 
         var firstNameToken = name.GetFirstToken();
 
-        if (firstNameToken.GetPreviousToken().Kind() is SyntaxKind.IsKeyword or SyntaxKind.OutKeyword or SyntaxKind.NotKeyword or SyntaxKind.AndKeyword or SyntaxKind.OrKeyword)
+        if (SyntaxTokenNavigationUtilities.GetPreviousToken(firstNameToken).Kind() is SyntaxKind.IsKeyword or SyntaxKind.OutKeyword or SyntaxKind.NotKeyword or SyntaxKind.AndKeyword or SyntaxKind.OrKeyword)
         {
             return static _ => true;
         }
@@ -670,12 +711,12 @@ internal static class RH3002TypeArgumentListUtilities
     /// <returns>The first following token that is not the closing parenthesis of a parenthesized expression</returns>
     private static SyntaxToken GetTokenAfterParentheses(SyntaxToken token)
     {
-        var nextToken = token.GetNextToken();
+        var nextToken = SyntaxTokenNavigationUtilities.GetNextToken(token);
 
         while (nextToken.IsKind(SyntaxKind.CloseParenToken)
                && nextToken.Parent is ParenthesizedExpressionSyntax)
         {
-            nextToken = nextToken.GetNextToken();
+            nextToken = SyntaxTokenNavigationUtilities.GetNextToken(nextToken);
         }
 
         return nextToken;
@@ -705,7 +746,7 @@ internal static class RH3002TypeArgumentListUtilities
                 && binaryExpression.IsKind(SyntaxKind.GreaterThanExpression)
                 && IsTypeShaped(binaryExpression.Left))
             {
-                var nextToken = binaryExpression.OperatorToken.GetNextToken();
+                var nextToken = SyntaxTokenNavigationUtilities.GetNextToken(binaryExpression.OperatorToken);
 
                 if (RH3002OperatorSpanUtilities.IsFollowedByJoiningToken(binaryExpression)
                     || (declarationEnd != null
