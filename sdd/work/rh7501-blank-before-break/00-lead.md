@@ -42,5 +42,5 @@
 
 ## State
 
-- Last step: implementer (05-implementer.md, 43dc7ff/1a4f63d), RH7501 + RuleDocumentation tests pass; decisions 9, 10.
-- Next: cleaner (fresh), then spec checker.
+- Last step: cleaner clean (06-cleaner.md, 8e5103b).
+- Next: spec checker (fresh), then section 6 and auditor.
