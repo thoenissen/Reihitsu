@@ -33,6 +33,8 @@
 | 6 | skeptic | Spec wording: RH7501-004's blank-line definition should exclude lines inside a comment (as SHARED-FIX-007); RH7501-004 `Why:` and the change doc's *Why* wrongly cite SHARED-FIX-003 for a comment above a blank line | Route both to the spec author | Spec correctness | Spec wording is internal | |
 | 7 | spec author (amendment) | Consecutive `///` lines that would move count as one multi-line comment (fix withheld); a multi-line comment inside `break /* */;` withholds the fix; a multi-line comment behind the token in front of the `break` stays with that token and does not withhold | Accept all three | Rare input classes, refused by a cheap trivia check (`sdd/policy.md`, *Code-fix coverage*); the third keeps today's behavior | Withholding a fix for a rare input class, or unchanged output | e3948fd |
 | 8 | test implementer | Do two consecutive `///` lines withhold the fix also under `DocumentationMode.None` (plain comment trivia)? | Yes, the requirement reads the lines as text whatever the documentation mode | One behavior regardless of parse options (FC-040); rare input class | Withholding a fix for a rare input class | 0896ce1 |
+| 9 | implementer | Private `SplitIntoLines` repeats the loop of the formatter's `BlankLineCollapser`; move it to Core? | Keep it private in the RH7501 fix | Both read line ends through the shared Core rule (`SyntaxTriviaUtilities.EndsLine`); only an iteration loop repeats, no decision is stated twice, so it is no architecture finding | Internal structure | 43dc7ff |
+| 10 | implementer | Pre-existing: a `break` on the last line of a multi-line comment that starts behind the token in front of it (`A(); /* about` / `A */ break;`) gets `}` placed on the comment's line | Drop, no follow-up | Rare input class (`sdd/policy.md`, *Code-fix coverage*; lead.md *Follow-ups*): the result compiles, alters no user code, and the run does not change this output | Not changed by the run; rare class | |
 
 ## Follow-up candidates
 
@@ -40,5 +42,5 @@
 
 ## State
 
-- Last step: test implementer wrote tests (04-test-implementer.md, 0896ce1); 47 RH7501 tests fail as intended; decision 8.
-- Next: implementer (fresh), then cleaner.
+- Last step: implementer (05-implementer.md, 43dc7ff/1a4f63d), RH7501 + RuleDocumentation tests pass; decisions 9, 10.
+- Next: cleaner (fresh), then spec checker.
