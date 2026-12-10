@@ -227,7 +227,7 @@ None besides the fixes named above. The moves are text moves of whole lines (SHA
 
 ## Decisions
 
-The maintainer answered the two output questions of this run, both from the spec author's draft, as recommended:
+The maintainer answered this change's two output questions, those of thoenissen/Reihitsu#1668, both from the spec author's draft, as recommended:
 
 - **1668-1 — RH7103, an `#if` block inside the code the move crosses: B.** Any conditional directive in the moved or the crossed span withholds the fixes of RH7102, RH7103, RH7109, and RH7309; the excluded-text parse is dropped for these fixes.
 - **1668-2 — RH7109, an `#if` block in front of the moved fields, asked because 1668-1 was B: A.** Any conditional directive in the class in front of the moved fields, or in front of the class declaration, withholds a fix that reorders the class's instance fields. The exception that keeps `main`'s result is an `#if` without `#else` that wraps the whole class.

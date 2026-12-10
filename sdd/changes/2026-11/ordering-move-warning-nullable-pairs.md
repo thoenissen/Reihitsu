@@ -211,7 +211,7 @@ None besides the fixes named above. The move is a text move of whole lines (SHAR
 
 ## Decisions
 
-The maintainer answered the four output questions of this run — 970-1 and 970-2 from the spec author's draft, 970-3 and 970-4 from the skeptic's check of it — as recommended:
+The maintainer answered this change's four output questions, those of thoenissen/Reihitsu#970 — 970-1 and 970-2 from the spec author's draft, 970-3 and 970-4 from the skeptic's check of it — as recommended:
 
 - **970-1 — RH7103, a pair in a crossed body, with a file-level `#pragma warning` for another warning: A.** Any `#pragma warning` directive in front of the spans that no pair closes there withholds the fix, whatever IDs it names. The fix compares no IDs across the spans' boundary.
 - **970-2 — RH7309, a `#pragma warning` pair inside a member of a block: A.** RH7309 is included: its fix keeps a pair that SHARED-ORDER-011 keeps, as the member and accessor moves do.
