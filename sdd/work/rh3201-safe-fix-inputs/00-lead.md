@@ -36,6 +36,7 @@ Roles: spec author → skeptic → test implementer → cleaner → spec checker
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 1 | After answer 1A | Lane after 1A | Widen tests → behavior-change, with a change doc for the new RH3201 requirement. The implementer and auditor are added | No requirement demanded keeping the indentation, so a requirement with new behavior is added (sdd/README.md, *When a change doc is required*) | The visible output is decided by answer 1A; the lane is internal | — |
+| 3 | Spec author 02 | Three shapes not shown in question 1: `/**/ // note`, `/**/ /**/x++;`, and `/**//**/x++;` at an indented line start (today they land in column 1 or column 0) | They follow the answered pattern of 1A: the code or comment keeps the line's indentation (`// note`, `x++;` at the original indentation) | The reason of 1A ("the comment is removed and nothing else on the line moves") gives exactly one output for each shape | Decided by the answered pattern of 1A; to be listed in the PR's Review notes | 226e3a0 |
 | 2 | Spec author 01 | `return 1/**/+a;` → `return 1+a;` | Write it as a clarification of today's behavior | No other reading of RH3201-005 gives another output | Today's output is unchanged | — |
 
 ## Follow-up candidates
@@ -46,4 +47,5 @@ Roles: spec author → skeptic → test implementer → cleaner → spec checker
 
 - Spec author (01, at 3185cfc): `shape question`. Output question 1 covers an empty comment with only indentation in front of it and code behind it (options A, B, and C). It was asked as the first batch.
 - Maintainer answered 1A. Lane widened to behavior-change (decision 1).
-- Next: continue the spec author with the answer for the full draft and the change doc.
+- Spec author (02, at 226e3a0): change doc written (`sdd/changes/2026-12/rh3201-comment-at-line-start-keeps-indentation.md`), plus new requirement RH3201-008 and clarifications of RH3201-005, RH3201-007, RH3001-007, RH3005-008, RH3101-005, and RH3105-005. No follow-up candidates.
+- Next: the skeptic (fresh). Then accept the change doc; the spec author sets Accepted in a later follow-up.
