@@ -70,4 +70,4 @@ Roles: spec author → skeptic → test implementer → cleaner → spec checker
 - `main` has not moved since the claim. Release build is green on the head.
 - Auditor (09, at c7a89bb; audited base 1cff47b, head 1d68826): findings 1–3 (decisions 9–11).
 - PR Review notes must list the decision-3 pattern followers: `// note`, `/* note */`, `///`, and `/** */` after `/**/` at an indented line start.
-- Repair round 1: spec author (finding 3) done (10, at 512c0ea); implementer (findings 1 and 2) done (11, at 40ee50b: Core helper used, dead condition removed, +5/-40, all tests pass); next cleaner, spec checker, auditor on the repair only, validator.
+- Repair round 1: spec author (finding 3) done (10, at 512c0ea); implementer (findings 1 and 2) done (11, at 40ee50b: Core helper used, dead condition removed, +5/-40, all tests pass); cleaner (12, at 0406c90) clean; spec checker (13, at db0550d) consistent. `main` (7257263, an unrelated RH5114 change) is merged in, and the build is green. Next: auditor on the repair only, then validator.
