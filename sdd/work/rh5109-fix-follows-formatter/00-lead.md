@@ -22,6 +22,7 @@
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | spec author 02 | The O block of option A shown in question 1 put the moved `2` in the wrong column; under the chosen rule (a multi-line parameter moves as one piece) it shifts with `int b` | Covered by the answered pattern 1A: the answer's reason gives exactly one column; spec examples use the corrected shift; tell the maintainer with the next batch and list in the PR | The rule the maintainer chose admits one output | Decided by answer 1A | 0662db9 |
 
 ## Follow-up candidates
 
@@ -30,4 +31,5 @@
 ## Progress
 
 - Claimed; intake done.
-- Spec author 01: `shape question` (797483d). Output question 1 (boundary P/Q/N/O, options A/B/C) sent to the maintainer as the run's first batch. Answer: 1A. Next: continue the spec author with the answer for the full draft.
+- Spec author 01: `shape question` (797483d). Output question 1 (boundary P/Q/N/O, options A/B/C) sent to the maintainer as the run's first batch. Answer: 1A.
+- Spec author 02: full draft, change doc Draft (0662db9). Lane check: confirmed behavior-change. Visible output changes 1-6 in the change doc; spec author treats all as covered by 1A — lead to check before the test implementer. Next: skeptic (03).
