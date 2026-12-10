@@ -47,4 +47,4 @@
 ## State
 
 - Audited head b5d1349 (origin/main 7257263): findings (10-auditor.md, 029c2b7).
-- Repair round 2 (decisions 11-14): spec author (11, done e017af0) -> test implementer (12) -> implementer (13) -> cleaner (14) -> spec checker (15) -> auditor on the repair (16) -> validator.
+- Repair round 2 (decisions 11-14): spec author (11, done e017af0) -> test implementer (12, done bdef5ed, 18 failing as intended) -> implementer (13) -> cleaner (14) -> spec checker (15) -> auditor on the repair (16) -> validator.
