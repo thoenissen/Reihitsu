@@ -23,13 +23,20 @@
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 1 | spec author 02 | The O block of option A shown in question 1 put the moved `2` in the wrong column; under the chosen rule (a multi-line parameter moves as one piece) it shifts with `int b` | Covered by the answered pattern 1A: the answer's reason gives exactly one column; spec examples use the corrected shift; tell the maintainer with the next batch and list in the PR | The rule the maintainer chose admits one output | Decided by answer 1A | 0662db9 |
+| 2 | skeptic 03 | Further joins inside a parameter (`ref⏎`, `int⏎[]`, `int⏎?`, `System⏎.Int32`, `global::⏎`, `nameof(⏎K)`, `-⏎1`, `(long)⏎1`, `[A]⏎[B]` → `[A] [B]`, union case-type list) | Covered by answered pattern 1A (the fix lays out as the formatter does; parts keep their code apart from the joins); change doc lists them, *What* bullet stated as examples, not a complete list | Answer 1A's reason gives one output each | Decided by answer 1A | |
+| 3 | skeptic 03 | A blank line behind a comma between parameters is kept (formatter keeps it; today's fix drops it) | Covered by answered pattern 1A; listed in the change doc | The formatter keeps it, the answer follows the formatter | Decided by answer 1A | |
+| 4 | skeptic 03 | Fix no longer offered when the document has a syntax error | Accept: SHARED-FIX-011, an unchanged requirement, demands it for every fix that formats through the formatter (RH5102 already does); list in change doc and PR Review notes | Unchanged requirement decides it | Unchanged requirement SHARED-FIX-011 | |
+| 5 | skeptic 03 | RH5109-003 wording names only FMT-BREAK-012 joins | Accept skeptic's rewording: every join inside a part (FMT-PIPE-035), with examples | Internal spec wording | Spec wording | |
+| 6 | skeptic 03 | RH5109 rule page says the fix applies the one-per-line form | Spec author updates the RH5109 page in this run (the normal-case description of what the fix does changes to "one line or one per line") | Page would misdescribe the fix | The new text follows answer 1A | |
+| 7 | skeptic 03 | Fix All provider (suspected SHARED-FIX-002 break with nested lambda parameter lists), unsupported-syntax check on the formatted node, layout-only-mode test for a parameter list | Test implementer writes a Fix All test on a nested list and a layout-only-mode test for a parameter list; a failing Fix All test is an adjacent fix in this run (same provider); the unsupported-syntax check is accepted as the skeptic recommends | Same component, small, gets a test | Unchanged requirements (SHARED-FIX-002, SHARED-FIX-010) decide | |
 
 ## Follow-up candidates
 
-(none yet)
+- The RH5102 rule page says the fix "applies the one-per-line form", which does not describe the one-line result (03-skeptic).
+- RH5102-003 uses the same narrowing join wording that RH5109-003 had (03-skeptic).
 
 ## Progress
 
 - Claimed; intake done.
 - Spec author 01: `shape question` (797483d). Output question 1 (boundary P/Q/N/O, options A/B/C) sent to the maintainer as the run's first batch. Answer: 1A.
-- Spec author 02: full draft, change doc Draft (0662db9). Lane check: confirmed behavior-change. Visible output changes 1-6 in the change doc; spec author treats all as covered by 1A — lead to check before the test implementer. Next: skeptic (03).
+- Spec author 02: full draft, change doc Draft (0662db9). Lane check: confirmed behavior-change. Visible output changes 1-6 in the change doc; spec author treats all as covered by 1A — lead to check before the test implementer. - Skeptic 03: proceed (56c21c8); decisions 2-7. No output question open: every visible change is covered by 1A or by SHARED-FIX-011. Next: fresh spec author (04) for the amendment + Status Accepted, then test implementer.
