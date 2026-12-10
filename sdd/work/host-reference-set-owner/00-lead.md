@@ -19,6 +19,7 @@ None.
 | 1 | Lane | Where does the one owner live, and is a new test-support project worth it? | The owner is one public helper in `tests/Reihitsu.Formatter.Test/Helpers/`. The existing `Reihitsu.Analyzer.Test/Base/HostMetadataReferences.cs` moves there (its Analyzer.Test callers call the moved helper), and the copies in `PipelineInvariantTests`, `AnalyzerViolationReportTests`, and `SelfHostingSolution` call it (the last one needs paths, not references, so the owner may also expose the path set). No new shared test-support project: `Reihitsu.Core.Test` and `src/Reihitsu.Tooling` keep their copies, each with a short comment at the copy stating why it stays separate (Core.Test references no test project; Tooling is a shipped tool under `src/` that must not reference a test project). | Formatter.Test is already referenced by Analyzer.Test and SelfHosting.Test, so three projects share one owner at no project cost; a new project for two remaining small copies costs a csproj, a solution entry, and build/package configuration for low value, as the issue itself weighs. | Test helpers and a tooling comment only; no analyzer, fix, formatter, rule page, or CLI output changes. | — |
 | 2 | Lane | Which empty-entry policy does the owner use? | The owner skips empty entries (as `AnalyzerViolationReportTests` and `FixtureRunner` already do) and returns an empty set when the host lists none, as the existing Analyzer.Test helper does. | One consistent policy; skipping empty entries cannot remove a real reference. | Test-only. | — |
 | 3 | Lane | Test implementer in the tooling lane? | Skipped. | No tool's behavior changes; the helper is exercised by every caller's existing tests (coverage-first). | — | — |
+| 4 | Implementer | The Core.Test copy also skips empty entries (beyond a comment) | Accepted. | It aligns the remaining copy with the owner's policy (decision 2), so the copies cannot drift on that point. | Test-only. | 7b76004 |
 
 ## Follow-up candidates
 
@@ -26,4 +27,5 @@ None yet.
 
 ## Worklist / next step
 
-- Next: implementer.
+- Implementer done (tests pass, 7b76004). Lane check: confirmed tooling.
+- Next: cleaner.
