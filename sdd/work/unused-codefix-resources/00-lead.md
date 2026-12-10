@@ -38,5 +38,5 @@ None yet.
 
 ## Worklist
 
-- Last step finished: implementer (03-implementer.md, tests pass, e7bdf2f).
-- Next: cleaner.
+- Last step finished: cleaner (04-cleaner.md, clean).
+- Next: spec checker.
