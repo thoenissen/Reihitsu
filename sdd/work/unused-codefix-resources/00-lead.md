@@ -38,5 +38,5 @@ None yet.
 
 ## Worklist
 
-- Last step finished: cleaner (04-cleaner.md, clean).
-- Next: spec checker.
+- Last step finished: spec checker (05-spec-checker.md, consistent).
+- Next: auditor.
