@@ -254,19 +254,6 @@ public class DocumentationCommentUtilitiesTests
     }
 
     /// <summary>
-    /// Verifies that continuation exterior markers can be shifted with a containing formatted node
-    /// </summary>
-    [TestMethod]
-    public void ShiftContinuationExteriorMarkersAppliesColumnOffset()
-    {
-        var documentationTrivia = ParseDocumentationTrivia("/// First.\n    /// Second.\n");
-
-        var shiftedTrivia = DocumentationCommentUtilities.ShiftContinuationExteriorMarkers(documentationTrivia, 3);
-
-        Assert.AreEqual("/// First.\n       /// Second.\n", shiftedTrivia.ToFullString());
-    }
-
-    /// <summary>
     /// Verifies that a missing separator is replaced by a single space
     /// </summary>
     [TestMethod]

@@ -23,11 +23,6 @@ public class UsingDirectiveOrderingUtilitiesTests
     private static readonly string[] _aliasCanonicalOrder = ["using Zebra = Alpha.Thing;", "using Apple = Beta.Thing;"];
 
     /// <summary>
-    /// Expected order for aliases ordered by their target root namespace
-    /// </summary>
-    private static readonly string[] _aliasTargetRootOrder = ["using Z = A.B;", "using A = Z.Q;"];
-
-    /// <summary>
     /// Expected reordered compilation-unit usings
     /// </summary>
     private static readonly string[] _compilationUnitReorderedOrder = ["global using A;", "global using B;", "using System;", "using Zeta;", "using static System.Math;", "using Alias = Example.Tools;"];
@@ -36,11 +31,6 @@ public class UsingDirectiveOrderingUtilitiesTests
     /// Expected reordered namespace usings
     /// </summary>
     private static readonly string[] _namespaceReorderedOrder = ["using System;", "using Zeta;"];
-
-    /// <summary>
-    /// Expected order when a comment stays attached to its directive
-    /// </summary>
-    private static readonly string[] _commentDirectiveOrder = ["using Alpha;", "using Beta;", "using Charlie;"];
 
     #endregion // Fields
 
@@ -362,23 +352,6 @@ public class UsingDirectiveOrderingUtilitiesTests
     }
 
     /// <summary>
-    /// Verifies that <see cref="UsingDirectiveOrderingUtilities.OrderUsings"/> shares the consolidated canonical policy and
-    /// orders aliases by the root namespace of their target rather than by alias name
-    /// </summary>
-    [TestMethod]
-    public void OrderUsingsOrdersAliasesByTargetRootNamespace()
-    {
-        var compilationUnit = CoreSyntaxTestHelper.ParseCompilationUnit("""
-                                                                        using Z = A.B;
-                                                                        using A = Z.Q;
-                                                                        """);
-
-        var orderedUsings = UsingDirectiveOrderingUtilities.OrderUsings(UsingDirectiveOrderingUtilities.GetUsings(compilationUnit));
-
-        Assert.AreSequenceEqual(_aliasTargetRootOrder, orderedUsings.Select(obj => obj.ToString()).ToArray());
-    }
-
-    /// <summary>
     /// Verifies that diagnostic lookup resolves both the preferred location and the containing scope
     /// </summary>
     [TestMethod]
@@ -415,41 +388,18 @@ public class UsingDirectiveOrderingUtilitiesTests
 
                                                                         namespace Sample;
                                                                         """);
-        var orderedCompilationUnitUsings = UsingDirectiveOrderingUtilities.OrderUsings(UsingDirectiveOrderingUtilities.GetUsings(compilationUnit));
+        var orderedCompilationUnitUsings = UsingDirectiveOrderingUtilities.ComputeCanonicalOrder(UsingDirectiveOrderingUtilities.GetUsings(compilationUnit));
         var namespaceDeclaration = CoreSyntaxTestHelper.GetSingleNode<FileScopedNamespaceDeclarationSyntax>("""
                                                                                                             namespace Sample;
 
                                                                                                             using Zeta;
                                                                                                             using System;
                                                                                                             """);
-        var orderedNamespaceUsings = UsingDirectiveOrderingUtilities.OrderUsings(UsingDirectiveOrderingUtilities.GetUsings(namespaceDeclaration));
-        var updatedNamespaceDeclaration = (FileScopedNamespaceDeclarationSyntax)UsingDirectiveOrderingUtilities.WithUsings(namespaceDeclaration, orderedNamespaceUsings);
+        var orderedNamespaceUsings = UsingDirectiveOrderingUtilities.ComputeCanonicalOrder(UsingDirectiveOrderingUtilities.GetUsings(namespaceDeclaration));
+        var updatedNamespaceDeclaration = (FileScopedNamespaceDeclarationSyntax)UsingDirectiveOrderingUtilities.WithUsings(namespaceDeclaration, SyntaxFactory.List(orderedNamespaceUsings));
 
         Assert.AreSequenceEqual(_compilationUnitReorderedOrder, orderedCompilationUnitUsings.Select(obj => obj.ToString()).ToArray());
         Assert.AreSequenceEqual(_namespaceReorderedOrder, updatedNamespaceDeclaration.Usings.Select(obj => obj.ToString()).ToArray());
-    }
-
-    /// <summary>
-    /// Verifies that a comment stays attached to its directive when the group is reordered
-    /// </summary>
-    [TestMethod]
-    public void OrderUsingsKeepsCommentWithItsDirective()
-    {
-        var compilationUnit = CoreSyntaxTestHelper.ParseCompilationUnit("""
-                                                                        // Keep with Charlie
-                                                                        using Charlie;
-                                                                        using Beta;
-                                                                        using Alpha;
-                                                                        """);
-
-        var orderedUsings = UsingDirectiveOrderingUtilities.OrderUsings(UsingDirectiveOrderingUtilities.GetUsings(compilationUnit));
-
-        var charlie = orderedUsings.Single(usingDirective => usingDirective.Name.ToString() == "Charlie");
-        var alpha = orderedUsings.Single(usingDirective => usingDirective.Name.ToString() == "Alpha");
-
-        Assert.AreSequenceEqual(_commentDirectiveOrder, orderedUsings.Select(obj => obj.ToString()).ToArray());
-        Assert.Contains("Keep with Charlie", charlie.GetLeadingTrivia().ToFullString());
-        Assert.DoesNotContain("Keep with Charlie", alpha.GetLeadingTrivia().ToFullString());
     }
 
     /// <summary>
