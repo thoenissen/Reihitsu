@@ -326,6 +326,18 @@ Code fixes that format the affected node: none. The RH7501 fix edits the switch 
 
 ## Decisions
 
+### The fix removes the blank lines in front of the moved `break`
+
+Maintainer answer (thoenissen/Reihitsu#1437, option A of the first output question): the fix removes every blank line in front of the moved `break`, so `break;` stands directly below `}`. This includes two or more blank lines in a row, and a blank line behind `{` when the `break` is the block's only statement. The first two *Before* and *After* pairs above show it.
+
+### A comment moves with the `break` only when no blank line separates them
+
+Maintainer answer (thoenissen/Reihitsu#1437, option A of the second output question): a comment in front of the `break` moves with it only when no blank line separates the two. A comment above a blank line stays in the block, and the blank lines between it and the `break` are removed. For `A();`, a blank line, `// first`, a blank line, `// second`, and `break;`, `// first` stays in the block, and `// second` and `break;` move directly below `}` (`case 3` of the third pair above).
+
+### A `break` behind a `///` comment lines up with the closing brace
+
+Decided without asking the maintainer: RH7501-004 already required the moved `break` to start in the column of `}`, so no output is in question. A `///` documentation comment keeps the line end that ends it inside its own trivia, and the fix did not count that line end, so the `break` behind it kept its old column. The split this change adds reads line ends and blank lines in the same trivia, so the fix now reads every line end, that of a `///` comment included, by the one rule the repository's code fixes share. The `///` pair above shows the result.
+
 ### The blank lines in front of the `break` are what the diagnostic is about
 
 SHARED-FIX-006 keeps the blank lines between a changed node and its neighbours, unless those blank lines are the code the diagnostic is about. The fix changes the `break`'s neighbour from the statement in front of it to the block's closing brace. A blank line that separated the `break` from that statement does not carry over to the brace. RH7501-004 states that these blank lines count as part of what the RH7501 diagnostic is about. SHARED-FIX-006 itself does not change.
@@ -342,7 +354,12 @@ The check reads only the `break`'s own leading trivia (a cheap syntactic check, 
 
 ### A comment that spans several lines withholds the fix only when it moves
 
-The lines of a comment that spans several lines cannot all move with the `break` without changing the comment's text (SHARED-FIX-007, *Moved code*). Such a comment directly at a `break` is rare, so the fix is withheld, which is a cheap check of the comments that move. Two or more `///` lines in a row form one documentation comment that spans several lines and are decided the same way. A comment that spans several lines and stays in the block, above a blank line, is not moved, so it does not withhold the fix.
+Decided without asking the maintainer: withholding a fix for a rare input class puts no output in question (`sdd/policy.md`, *Code-fix coverage*).
+
+The lines of a comment that spans several lines cannot all move with the `break` without changing the comment's text (SHARED-FIX-007, *Moved code*). Such a comment directly at a `break` is rare, so the fix is withheld, which is a cheap check of the comments that move. The comments that move are those on the lines that move with the `break`, on the `break`'s own line, and inside the `break` statement, such as `break /* … */;`. Two or more `///` lines in a row form one documentation comment that spans several lines and are decided the same way, whatever the documentation mode of the parse. Two kinds of comment that spans several lines do not move, so they do not withhold the fix:
+
+- a comment that stays in the block, above a blank line;
+- a comment that starts on the line of the token in front of the `break`; it belongs to that token and stays with it, as it does today.
 
 
 ## Alternatives considered
