@@ -79,8 +79,10 @@ public class RH7501BreakStatementsShouldNotBeInsideExplicitSwitchCaseBlocksCodeF
     /// Determines whether the <c>break</c> can move behind the block without rearranging a line, separating a directive,
     /// or changing the text of a comment: the <c>break</c> keyword is the first token on its line, so not even the block's
     /// opening brace precedes it there, the block's closing brace is the first token on its line, no directive and no code
-    /// that <c>#if</c> excludes lies between the token in front of the <c>break</c> and the closing brace, and no comment
-    /// that moves with the <c>break</c> spans several lines
+    /// that <c>#if</c> excludes lies between the token in front of the <c>break</c> and the closing brace, no comment that
+    /// moves with the <c>break</c> spans several lines (<see cref="SyntaxNodeUtilities.GetStringsAndCommentsSpanningLines"/>
+    /// over the trivia that move and the <c>break</c> statement), and no <c>///</c> comment stands on the line of the token
+    /// in front of the <c>break</c>, on a line that moves with it, inside the <c>break</c> statement, or behind it on its line
     /// </summary>
     /// <param name="breakStatement">Break statement</param>
     /// <param name="block">Containing block</param>
@@ -109,48 +111,50 @@ public class RH7501BreakStatementsShouldNotBeInsideExplicitSwitchCaseBlocksCodeF
 
         SplitLeadingTrivia(breakStatement.GetLeadingTrivia(), out _, out var movingTrivia);
 
+        var movingSpan = TextSpan.FromBounds(movingTrivia.Count > 0
+                                                 ? movingTrivia[0].FullSpan.Start
+                                                 : breakStatement.SpanStart,
+                                             breakStatement.FullSpan.End);
+
+        if (SyntaxNodeUtilities.GetStringsAndCommentsSpanningLines(breakStatement, movingSpan).Any())
+        {
+            return false;
+        }
+
         var breakStatementTrivia = breakStatement.DescendantTokens()
                                                  .SelectMany(token => token == breakStatement.GetFirstToken()
                                                                           ? token.TrailingTrivia
                                                                           : token.LeadingTrivia.Concat(token.TrailingTrivia));
 
-        return movingTrivia.Concat(breakStatementTrivia).Any(SpansSeveralLines) == false
-               && HoldsConsecutiveDocumentationCommentLines(movingTrivia) == false;
+        return GetTriviaBehindTokenOnItsLine(previousToken).Concat(movingTrivia)
+                                                           .Concat(breakStatementTrivia)
+                                                           .Concat(GetTriviaBehindTokenOnItsLine(lastBreakToken))
+                                                           .Any(IsDocumentationCommentLine) == false;
     }
 
     /// <summary>
-    /// Determines whether two lines in a row of a trivia list each hold a <c>///</c> documentation comment line read as
-    /// text, whatever the documentation mode: when documentation comments are not parsed, Roslyn reads each such line as a
-    /// single-line comment of its own, while the lines together form one documentation comment that spans several lines
+    /// Gets the trivia behind a token on its line: its trailing trivia and, when they end no line, the trivia of the next
+    /// token's leading trivia up to the first line end. A parsed <c>///</c> comment behind code on its line is the leading
+    /// trivia of the token behind it, so it is found there
     /// </summary>
-    /// <param name="trivia">Trivia whose lines are inspected</param>
-    /// <returns><see langword="true"/> if two consecutive lines each hold a <c>///</c> comment line</returns>
-    private static bool HoldsConsecutiveDocumentationCommentLines(IReadOnlyList<SyntaxTrivia> trivia)
+    /// <param name="token">Token</param>
+    /// <returns>The trivia behind the token on its line</returns>
+    private static IEnumerable<SyntaxTrivia> GetTriviaBehindTokenOnItsLine(SyntaxToken token)
     {
-        var previousLineIsDocumentationCommentLine = false;
-
-        foreach (var line in SplitIntoLines(trivia))
+        if (token.TrailingTrivia.Any(SyntaxTriviaUtilities.EndsLine))
         {
-            var isDocumentationCommentLine = line.Any(IsDocumentationCommentLine);
-
-            if (previousLineIsDocumentationCommentLine
-                && isDocumentationCommentLine)
-            {
-                return true;
-            }
-
-            previousLineIsDocumentationCommentLine = isDocumentationCommentLine;
+            return token.TrailingTrivia;
         }
 
-        return false;
+        return token.TrailingTrivia.Concat(SplitIntoLines(token.GetNextToken().LeadingTrivia)[0]);
     }
 
     /// <summary>
-    /// Determines whether a trivia is a <c>///</c> documentation comment line read as text: a parsed single-line
+    /// Determines whether a trivia is a <c>///</c> comment, whatever the documentation mode: a parsed single-line
     /// documentation comment, or a single-line comment that starts with exactly three slashes
     /// </summary>
     /// <param name="trivia">Trivia</param>
-    /// <returns><see langword="true"/> if the trivia is a <c>///</c> comment line</returns>
+    /// <returns><see langword="true"/> if the trivia is a <c>///</c> comment</returns>
     private static bool IsDocumentationCommentLine(SyntaxTrivia trivia)
     {
         if (trivia.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia))
@@ -233,38 +237,6 @@ public class RH7501BreakStatementsShouldNotBeInsideExplicitSwitchCaseBlocksCodeF
     }
 
     /// <summary>
-    /// Determines whether a comment spans several lines: a line break lies inside its text. The line break that ends a
-    /// single-line documentation comment is not inside it, so a <c>///</c> comment of one line does not span several lines,
-    /// while consecutive <c>///</c> lines parsed as one documentation comment do
-    /// </summary>
-    /// <param name="trivia">Trivia</param>
-    /// <returns><see langword="true"/> if the trivia is a comment that spans several lines</returns>
-    private static bool SpansSeveralLines(SyntaxTrivia trivia)
-    {
-        if (SyntaxTriviaUtilities.IsCommentTrivia(trivia) == false)
-        {
-            return false;
-        }
-
-        var text = trivia.ToFullString();
-
-        if (SyntaxTriviaUtilities.EndsWithLineBreak(trivia))
-        {
-            var length = text.Length;
-
-            while (length > 0
-                   && LineEndingUtilities.IsLineTerminator(text[length - 1]))
-            {
-                length--;
-            }
-
-            text = text.Substring(0, length);
-        }
-
-        return LineEndingUtilities.ContainsLineTerminator(text);
-    }
-
-    /// <summary>
     /// Tries to get the nodes required for a safe code fix
     /// </summary>
     /// <param name="breakStatement">Break statement</param>
@@ -296,8 +268,7 @@ public class RH7501BreakStatementsShouldNotBeInsideExplicitSwitchCaseBlocksCodeF
     /// <summary>
     /// Updates indentation in leading trivia to match the target indentation: every line starts with the target
     /// indentation, replacing the whitespace it started with. A line ends with a trivia that ends its line
-    /// (<see cref="SyntaxTriviaUtilities.EndsLine"/>), a <c>///</c> documentation comment that carries its own line break
-    /// included
+    /// (<see cref="SyntaxTriviaUtilities.EndsLine"/>)
     /// </summary>
     /// <param name="leadingTrivia">Leading trivia</param>
     /// <param name="indentationTrivia">Target indentation</param>
