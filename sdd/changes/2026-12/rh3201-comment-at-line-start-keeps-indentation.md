@@ -8,7 +8,7 @@
 
 ## What
 
-RH3201 gets a new requirement, RH3201-008. It covers a reported comment with only spaces and tabs in front of it on its line and something other than spaces and tabs behind it on the line where it ends, either code or another comment. The code fix removes the comment and the spaces and tabs between it and what follows. The spaces and tabs in front of the comment stay. What followed the comment then starts in the column where the comment started, on the line where the comment started. A comment in column 0 has no indentation in front of it, so what follows it stays in column 0, as it does today.
+RH3201 gets a new requirement, RH3201-008. It covers a reported comment with only spaces and tabs in front of it on its line and something other than whitespace behind it on the line where it ends, either code or another comment. The code fix removes the comment and the spaces and tabs between it and what follows. The spaces and tabs in front of the comment stay. What followed the comment then starts in the column where the comment started, on the line where the comment started. A comment in column 0 has no indentation in front of it, so what follows it stays in column 0, as it does today.
 
 Until now, the fix also removed the indentation in front of such a comment. The code behind it moved to column 0, or to column 1 when a space separated the comment from the code.
 
