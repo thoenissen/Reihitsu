@@ -48,4 +48,5 @@ Roles: skeptic → test implementer → implementer → cleaner → spec checker
 - Auditor done (06-auditor, c3e5440): pass, no findings. Audited SHA 5c84b83617a5bb02b7bb54fe76bd2e93f6fed372.
 - Validator done (07-validator, fcc6f6d): pass, full default set green.
 - LANE CHECK: confirmed — claimed bug-fix, diff needs bug-fix.
-- Next: issue manager (one follow-up candidate), then note + publish.
+- Issue manager done (08-issue-manager): created #2220.
+- Next: note + publish.
