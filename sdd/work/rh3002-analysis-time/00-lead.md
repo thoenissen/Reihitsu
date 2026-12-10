@@ -58,6 +58,7 @@ _None yet._
 ## Follow-up candidates
 
 - RH3002 parse check (mechanism A of #2077): each reported pair costs an incremental re-parse proportional to the width of the lists on its path, so many reported pairs in one block, type, file, argument list, or operator chain are quadratic. Carries the choice: bound the parse check by size, check the whole Fix All rewrite once, or accept — the first two change reported diagnostics. Also the stale cost claim in the doc comment of `RewriteParseUtilities.ParsesAsWritten`. Shapes and ratios: 04-implementer.md, *Blocked: mechanism A*; the seven removed cost tests (five A cells, two controls) are in commit b2a08cd, see 05-test-implementer.md — 04-implementer.md
+- Same follow-up (hidden behind A today, 09-auditor.md): `RH3002TypeArgumentListUtilities.IndexOf` scans the argument list once per argument pair (quadratic over long argument lists and tuples); nested reported receivers `e = "(" + e + ")[0]"` took 8.3 s at depth 200 and 556 s at depth 800.
 - (C and D were follow-up candidates; taken in by row 11 — dropped)
 
 ## Progress
@@ -72,4 +73,6 @@ _None yet._
 - Implementer done (06-implementer.md, a4bcd7e): `ClosesPrecedingTypeArgumentList` removed; src diff vs main +157/−205; all 14381 analyzer tests green.
 - Cleaner done (07-cleaner.md, b4b9136): clean, Release 0 warnings.
 - Spec checker done (08-spec-checker.md, 924b025): consistent, no findings.
-- Next: auditor.
+- Auditor round 0 (09-auditor.md, 13a3e14, audited c13b2c6): #2092 and #2093 pass; #2077 findings 1 (high, PR-introduced/same requirement: cast pre-pass quadratic for nested pairs followed by `[`), 2 (medium: no wide-margin cost test for D), 3 (low: two long summary lines).
+- Repair round 1 worklist: findings 1+2 → test implementer (fresh: cost cell along expression depth, incl. the `[0]` shape, wide margin), then implementer (fresh: finding 1); finding 3 → cleaner; then spec checker, auditor (repair only), validator.
+- Next: test implementer (repair round 1).
