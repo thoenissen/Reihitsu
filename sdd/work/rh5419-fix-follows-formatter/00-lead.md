@@ -16,7 +16,8 @@ Ran `scripts/apply-fix.sh RH5419` on the issue's input (fixture in `/tmp/intake2
 
 ## Maintainer answers
 
-(none yet)
+- Batch 1, Q2 (block comment inside a wrapped list the formatter puts on one line): **A** — the fix is offered and gives the formatter's output (c6, d1, d3, d5, d8, e1, e3, e4).
+- Batch 1, Q1 (parameter that spans lines): not an option pick. The maintainer asked whether the formatter should be aligned instead, since a single line fits. Asked back (rule confirmation) with options A (withhold the fix, formatter unchanged) and C (formatter joins the whole indexer list onto one line, inner wraps of a parameter included; reverses Q2 of sdd/changes/2026-12/indexer-parameter-list-join.md). Waiting.
 
 ## Decisions taken
 
