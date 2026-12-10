@@ -42,11 +42,15 @@ Roles: spec author → skeptic → test implementer → cleaner → spec checker
 | 6 | Skeptic 03 | Internal choices: name SHARED-FIX-006 in the change doc, in RH3201-008's Why, and in the spec's `Uses`; correct RH3201-008's last sentence (RH3201-005 covers only a single-line comment alone on its line); leave a form feed in the indentation undecided | Take all of them | They are correct and keep the spec consistent | Wording only; a form feed in the indentation is a rare input | — |
 | 7 | Skeptic 03 | The change doc's routing after the amendment | Accept the change doc. The fresh spec author sets `Status: Accepted` in the same pass as the amendment. No output question is open before the test implementer | Every visible output change is decided by answer 1A or its pattern (decision 3) | — | — |
 | 8 | Test implementer 05 | Cell 14, `        /**/ //`: one Fix All application leaves an empty line, while the single fixes one after another remove the line (already so on `main`) | Take it in as an adjacent fix: the test keeps the line-removed expectation from SHARED-FIX-002 and the implementer makes it pass | Same component, likely small, has a test, and the run changes this line's output, so the convergence defect cannot be shipped (safety rail). If the fix needs more than a cheap check, the implementer reports it and the lead decides again | SHARED-FIX-002, an unchanged requirement, decides the output | — |
+| 9 | Auditor 09, finding 1 (architecture) | The private `IsSpacesAndTabs` and the older walk-back loop copy the line-start decision that `FormattingTextAnalysisUtilities.GetLeadingWhitespaceRunStart` (Core) owns | Change the structure in this run: use the Core helper for both branches. This does not use up a repair round. It is routed to a fresh implementer together with finding 2 | The narrow fix would keep a second statement of the rule; the change stays inside the run's component | Same behavior; the tests pin the outputs | — |
+| 10 | Auditor 09, finding 2 | Dead condition in the `else` branch | Route to the implementer with finding 1 (repair round 1) | PR-introduced | Unreachable code; no output changes | — |
+| 11 | Auditor 09, finding 3 | RH3201-008 words the trailing side as "spaces and tabs", but the code and RH3201-005 decide it on whitespace (`/**/\f` removes the line) | The spec author words the trailing side as whitespace, matching today's code (repair round 1) | A clarification of what the code does; nothing user-written is lost | The output is unchanged; the spec follows the code | — |
+| 12 | Auditor 09, hint | Three private forward skips of spaces and tabs (RH3201, RH5104, RH5107) and no Core owner | Follow-up candidate | A structural cleanup across components outside the run | — | — |
 | 2 | Spec author 01 | `return 1/**/+a;` → `return 1+a;` | Write it as a clarification of today's behavior | No other reading of RH3201-005 gives another output | Today's output is unchanged | — |
 
 ## Follow-up candidates
 
-(none yet)
+- From 09-auditor.md (hint): the forward skip of spaces and tabs has three private copies, in the RH3201, RH5104, and RH5107 code fixes, and no Core owner. Consolidate them into a shared helper in `Reihitsu.Core` next to `FormattingTextAnalysisUtilities.GetLeadingWhitespaceRunStart`.
 
 ## Worklist / next step
 
@@ -63,4 +67,6 @@ Roles: spec author → skeptic → test implementer → cleaner → spec checker
 - Cleaner (07, at 0806a9a): clean. Formatting changed nothing; Release build has 0 warnings.
 - Spec checker (08, at 6e378db): consistent, no findings.
 - `main` has not moved since the claim. Release build is green on the head.
-- Next: the auditor.
+- Auditor (09, at c7a89bb; audited base 1cff47b, head 1d68826): findings 1–3 (decisions 9–11).
+- PR Review notes must list the decision-3 pattern followers: `// note`, `/* note */`, `///`, and `/** */` after `/**/` at an indented line start.
+- Repair round 1: spec author (finding 3), then implementer (findings 1 and 2), cleaner, spec checker, auditor on the repair only, validator.
