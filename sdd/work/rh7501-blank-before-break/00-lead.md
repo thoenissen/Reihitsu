@@ -47,4 +47,4 @@
 ## State
 
 - Audited head b5d1349 (origin/main 7257263): findings (10-auditor.md, 029c2b7).
-- Repair round 2 (decisions 11-14): spec author (11, done e017af0) -> test implementer (12, done bdef5ed, 18 failing as intended) -> implementer (13, done 00ed10b; reported test gap: `A(); /// note`, blank, `break;` in Parse mode) -> test implementer gap (14, done 20a23f5) -> cleaner (15, clean b224034) -> spec checker (16) -> auditor on the repair (17) -> validator.
+- Repair round 2 (decisions 11-14): spec author (11, done e017af0) -> test implementer (12, done bdef5ed, 18 failing as intended) -> implementer (13, done 00ed10b; reported test gap: `A(); /// note`, blank, `break;` in Parse mode) -> test implementer gap (14, done 20a23f5) -> cleaner (15, clean b224034) -> spec checker (16, consistent e3fabc2) -> auditor on the repair (17) -> validator.
