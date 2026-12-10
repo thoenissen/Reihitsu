@@ -14,10 +14,10 @@ With this change, the fix removes the blank lines in front of the `break`, so th
 
 What RH7501 reports does not change. Two neighbouring cases of the same fix change with it, because the split has to read line ends and blank lines in the same trivia:
 
-- A `break` behind a `///` documentation comment now lines up with the closing brace, as RH7501-004 already required. Until now it kept its old column.
 - The fix is no longer offered when a comment that spans several lines would move with the `break`. Until now the first line of such a comment moved to the brace's column and its other lines kept theirs.
+- The fix is no longer offered when a `///` comment would move with the `break`, or stands on the `break`'s line, inside the `break` statement, or behind the statement in front of the `break` on its line. Until now a `break` behind a `///` comment kept its old column, a `///` comment behind the `break` stayed in the block at the start of its line while the next token joined the `break`'s line, and the result differed with the documentation mode of the parse.
 
-The fix's result for a `break` with no blank line and no such comment in front of it does not change.
+The fix's result for a `break` with no blank line and none of these comments at it does not change.
 
 ## Why
 
@@ -25,7 +25,7 @@ RH5010 asks for a blank line in front of a `break` that follows another statemen
 
 SHARED-FIX-003 ties a comment to the code below it only when no blank line separates them. So the `break` does not take along a comment that a blank line separates from it, and that comment stays with the code above it, in the block.
 
-The maintainer chose both outputs (thoenissen/Reihitsu#1437).
+The maintainer chose both outputs. The answers were given in the chat of the session that implemented thoenissen/Reihitsu#1437, not on the issue.
 
 ## Visible output changes
 
@@ -272,16 +272,44 @@ Before:
                     break;
 ```
 
-After:
+After: no code fix is offered; the diagnostic stays.
+
+A `///` comment behind the `break`:
+
+```csharp
+class C
+{
+    void M(int x)
+    {
+        switch (x)
+        {
+            case 1:
+                {
+                    A();
+                    break; /// done
+                }
+        }
+    }
+
+    void A()
+    {
+    }
+}
+```
+
+Before:
 
 ```csharp
             case 1:
                 {
                     A();
+/// done
                 }
-                /// leave the section
-                break;
+                break;         }
+    }
 ```
+
+After: no code fix is offered; the diagnostic stays. The same holds for a `///` comment behind the statement in front of the `break` on its line, for one inside the `break` statement, and in every documentation mode of the parse.
 
 A comment that spans several lines and would move with the `break`:
 
@@ -320,7 +348,7 @@ Before:
                 break;
 ```
 
-After: no code fix is offered; the diagnostic stays. The same holds for two or more `///` lines in a row, and for a comment behind the `break` on its line that spans several lines.
+After: no code fix is offered; the diagnostic stays. The same holds for a comment behind the `break` on its line that spans several lines.
 
 Code fixes that format the affected node: none. The RH7501 fix edits the switch section without the formatter, and no formatter output changes.
 
@@ -328,15 +356,11 @@ Code fixes that format the affected node: none. The RH7501 fix edits the switch 
 
 ### The fix removes the blank lines in front of the moved `break`
 
-Maintainer answer (thoenissen/Reihitsu#1437, option A of the first output question): the fix removes every blank line in front of the moved `break`, so `break;` stands directly below `}`. This includes two or more blank lines in a row, and a blank line behind `{` when the `break` is the block's only statement. The first two *Before* and *After* pairs above show it.
+Maintainer answer (option A of the first output question, given in the session chat): the fix removes every blank line in front of the moved `break`, so `break;` stands directly below `}`. This includes two or more blank lines in a row, and a blank line behind `{` when the `break` is the block's only statement. The first two *Before* and *After* pairs above show it.
 
 ### A comment moves with the `break` only when no blank line separates them
 
-Maintainer answer (thoenissen/Reihitsu#1437, option A of the second output question): a comment in front of the `break` moves with it only when no blank line separates the two. A comment above a blank line stays in the block, and the blank lines between it and the `break` are removed. For `A();`, a blank line, `// first`, a blank line, `// second`, and `break;`, `// first` stays in the block, and `// second` and `break;` move directly below `}` (`case 3` of the third pair above).
-
-### A `break` behind a `///` comment lines up with the closing brace
-
-Decided without asking the maintainer: RH7501-004 already required the moved `break` to start in the column of `}`, so no output is in question. A `///` documentation comment keeps the line end that ends it inside its own trivia, and the fix did not count that line end, so the `break` behind it kept its old column. The split this change adds reads line ends and blank lines in the same trivia, so the fix now reads every line end, that of a `///` comment included, by the one rule the repository's code fixes share. The `///` pair above shows the result.
+Maintainer answer (option A of the second output question, given in the session chat): a comment in front of the `break` moves with it only when no blank line separates the two. A comment above a blank line stays in the block, and the blank lines between it and the `break` are removed. For `A();`, a blank line, `// first`, a blank line, `// second`, and `break;`, `// first` stays in the block, and `// second` and `break;` move directly below `}` (`case 3` of the third pair above).
 
 ### The blank lines in front of the `break` are what the diagnostic is about
 
@@ -356,10 +380,16 @@ The check reads only the `break`'s own leading trivia (a cheap syntactic check, 
 
 Decided without asking the maintainer: withholding a fix for a rare input class puts no output in question (`sdd/policy.md`, *Code-fix coverage*).
 
-The lines of a comment that spans several lines cannot all move with the `break` without changing the comment's text (SHARED-FIX-007, *Moved code*). Such a comment directly at a `break` is rare, so the fix is withheld, which is a cheap check of the comments that move. The comments that move are those on the lines that move with the `break`, on the `break`'s own line, and inside the `break` statement, such as `break /* … */;`. Two or more `///` lines in a row form one documentation comment that spans several lines and are decided the same way, whatever the documentation mode of the parse. Two kinds of comment that spans several lines do not move, so they do not withhold the fix:
+The lines of a comment that spans several lines cannot all move with the `break` without changing the comment's text (SHARED-FIX-007, *Moved code*). Such a comment directly at a `break` is rare, so the fix is withheld, which is a cheap check of the comments that move. The comments that move are those on the lines that move with the `break`, on the `break`'s own line, and inside the `break` statement, such as `break /* … */;`. Two kinds of comment that spans several lines do not move, so they do not withhold the fix:
 
 - a comment that stays in the block, above a blank line;
 - a comment that starts on the line of the token in front of the `break`; it belongs to that token and stays with it, as it does today.
+
+### A `///` comment at the `break` withholds the fix
+
+Decided without asking the maintainer: withholding a fix for a rare input class puts no output in question (`sdd/policy.md`, *Code-fix coverage*).
+
+The fix is not offered when a `///` comment stands on a line that would move with the `break`, on the `break`'s own line, inside the `break` statement, or behind the token in front of the `break` on that token's line. A `///` comment there documents nothing, and RH8401 reports one that holds no XML, so the class is rare. Where the syntax tree puts such a comment depends on the documentation mode of the parse: parsed, a `///` comment behind code is the leading trivia of the next token, so one behind `break;` belongs to the closing brace; not parsed, it is the trailing trivia of the token in front. Whether two `///` lines in a row form one comment that spans several lines depends on the mode too. The check is by the comment's text, three slashes, so it is the same in every mode, and the fix does not model how the parser groups or places such comments. A `///` comment on a line that stays in the block, above a blank line, does not withhold the fix.
 
 
 ## Alternatives considered
@@ -368,3 +398,4 @@ The lines of a comment that spans several lines cannot all move with the `break`
 - **Everything in front of the `break` moves, and only the blank lines directly behind the brace go** — rejected by the maintainer: it moves a comment about the code above to the `break` and keeps a blank line between that comment and the `break`.
 - **Everything in front of the `break` moves, and every blank line among it goes** — rejected by the maintainer: it joins a comment about the code above to the `break`.
 - **Re-indent every line of a moving comment that spans several lines** — rejected: it changes the text of a `/* */` comment, and for `///` lines it needs a rewrite of the documentation comment's structured trivia, for a rare input.
+- **Move a single `///` line with the `break`, and withhold the fix only for two or more `///` lines in a row** — rejected: in the mode that does not parse documentation comments, it has to imitate from the text how the parser groups `///` lines, and it still missed `///` comments behind the `break` and inside its statement. Withholding the fix for every `///` comment at the `break` covers the whole class with one check of the comment's text.
