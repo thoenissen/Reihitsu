@@ -10,7 +10,7 @@ using Reihitsu.Analyzer.Test.Base;
 namespace Reihitsu.Analyzer.Test.Clarity;
 
 /// <summary>
-/// Test methods for <see cref="RH3004UseLambdaSyntaxCodeFixProvider"/> on an anonymous method that is the operand of a cast, a binary operator, or the null-forgiving operator: the pair of parentheses the lambda is written in, the trivia around it, and the code around it that the lambda would bind differently, which withholds the fix
+/// Test methods for <see cref="RH3004UseLambdaSyntaxCodeFixProvider"/> on the pair of parentheses the lambda of an operand of a cast, a binary operator, or the null-forgiving operator is written in, and the trivia around it; and on the cases where the fix is withheld because the lambda would change what the code binds to — an operand, an argument, an indexer argument, or a collection-initializer element whose binding changes, an anonymous method the compiler reports no conversion for, and Fix All over several anonymous methods of one call
 /// </summary>
 [TestClass]
 public class RH3004UseLambdaSyntaxOperandTests : BatchCodeFixTestsBase<RH3004UseLambdaSyntaxAnalyzer, RH3004UseLambdaSyntaxCodeFixProvider>
@@ -1045,6 +1045,85 @@ public class RH3004UseLambdaSyntaxOperandTests : BatchCodeFixTestsBase<RH3004Use
                          test.FixedState.MarkupHandling = MarkupMode.Allow;
                          test.BatchFixedState.MarkupHandling = MarkupMode.Allow;
                      });
+    }
+
+    /// <summary>
+    /// Verifies the specification example: an anonymous method whose body calls methods that are not declared, so that
+    /// the compiler reports no conversion for it, is reported without a code fix, on the expression-body and the
+    /// block-body path
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3004-013")]
+    public async Task SpecExampleAnonymousMethodWhoseBodyHasAnErrorIsReportedWithoutACodeFix()
+    {
+        // Increment and Log are not declared (CS0103), so the anonymous methods convert to no type
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    void M()
+                                    {
+                                        Func<int, int> a = {|RH3004:delegate|} (int value) { return {|CS0103:Increment|}(value); };
+                                        Action<int> b = {|RH3004:delegate|} (int value) { {|CS0103:Log|}(value); };
+                                    }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(testCode);
+    }
+
+    /// <summary>
+    /// Verifies the other side of the specification example: with the methods the body calls declared, the anonymous
+    /// methods on the expression-body and the block-body path get the fix
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3004-013")]
+    public async Task AnonymousMethodWhoseBodyCallsDeclaredMethodsKeepsTheFix()
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    int Increment(int value) => value + 1;
+
+                                    void Log(int value)
+                                    {
+                                    }
+
+                                    void M()
+                                    {
+                                        Func<int, int> a = {|RH3004:delegate|} (int value) { return Increment(value); };
+                                        Action<int> b = {|RH3004:delegate|} (int value) { Log(value); };
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     int Increment(int value) => value + 1;
+
+                                     void Log(int value)
+                                     {
+                                     }
+
+                                     void M()
+                                     {
+                                         Func<int, int> a = (int value) => Increment(value);
+                                         Action<int> b = (int value) =>
+                                                         {
+                                                             Log(value);
+                                                         };
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testCode, fixedCode);
     }
 
     /// <summary>
