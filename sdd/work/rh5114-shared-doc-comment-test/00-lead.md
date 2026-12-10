@@ -30,11 +30,12 @@ None.
 ## Follow-up candidates
 
 - `src/Reihitsu.Core/SyntaxIndentationUtilities.cs:396-400` restates `SyntaxTriviaUtilities.IsCommentTrivia` inline (same class of private copy) — `01-skeptic.md`.
+- `src/Reihitsu.Tooling/TriviaFreeCommentRemover.cs:59-65` (`IsComment`) restates `SyntaxTriviaUtilities.IsCommentTrivia` — `05-auditor.md`; can share one issue with the item above.
 
 ## Audited SHA
 
-—
+b1b5275901db336cacd3c5a77288c6a116981c5b (auditor: pass, no findings; base 1cff47b)
 
 ## Worklist / next step
 
-Skeptic: proceed (4fc8aee). Next: implementer.
+Skeptic proceed; implementer c72b5a0 tests pass; cleaner clean; spec checker consistent; auditor pass. Next: validator, then issue manager, note, publish.
