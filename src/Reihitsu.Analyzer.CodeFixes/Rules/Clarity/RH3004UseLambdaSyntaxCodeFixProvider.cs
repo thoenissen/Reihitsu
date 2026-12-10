@@ -14,7 +14,6 @@ using Microsoft.CodeAnalysis.Text;
 
 using Reihitsu.Analyzer.CodeFixes.Base;
 using Reihitsu.Analyzer.CodeFixes.Core;
-using Reihitsu.Analyzer.Core;
 using Reihitsu.Analyzer.Rules.Clarity;
 using Reihitsu.Core;
 using Reihitsu.Formatter;
