@@ -40,6 +40,7 @@
 | 13 | auditor (round 1 audit) | Change doc says the maintainer answers were given on #1437 | Correct it: they were given in the session chat | Text accuracy | Internal text | |
 | 14 | spec author (round 2) | The `///` refusal also covers a `///` behind the token in front of the `break` (`A(); /// note` / `break;`) | Accept | Same cause as auditor finding #1 (a `///` behind code at the `break` is misplaced by the fix in Parse mode); refusing by cause; rare (RH8401) | Withholding a fix for a rare input class | e017af0 |
 | 15 | auditor (round 2 audit) | Finding #4 repeats the class of #1: `/** */` documentation comments behind code are attached by the parser to the next token like `///`, so the text-based `///` refusal lets them through (members a-e of `17-auditor.md`) | Architecture finding, not a repair round: refuse the whole class by its cause — the fix is withheld when a documentation comment of either kind (`///` or `/** */`, as the shared `CommentPositionUtilities.IsDocumentationComment` recognises in every mode) stands in any of the four places of RH7501-004's fourth condition; the RH7501-private narrower check is replaced by the shared one. No escalation 10: no role named declaring a shape, and declaring would delete nothing beyond this one guard | `findings.md`, *A repeated class is an architecture signal* / *Refuse by the cause*; rare input class | Withholding a fix for a rare input class | |
+| 16 | spec author (refusal) | Withholding by cause also drops fixes that are correct today (`/** */` above, in front of, or inside the `break`); `/*** */` counts as a documentation comment by the shared text rule (SHARED-COMMENT-001) | Accept both | Refuse by the cause, not by the cells (`findings.md`); one shared predicate keeps both documentation modes in agreement; rare input class | Withholding a fix for a rare input class | 7b7f498 |
 
 ## Follow-up candidates
 
@@ -48,4 +49,4 @@
 ## State
 
 - Audited head b5d1349: findings (10). Repair round 2 audited at e831446: #1-#3 closed, new #4 repeats #1 (17-auditor.md, bcce24c).
-- Repair rounds used: 2 of 3. Architecture refusal (decision 15, not a round): spec author (18) -> test implementer (19) -> implementer (20) -> cleaner (21) -> spec checker (22) -> auditor on the refusal (23) -> validator.
+- Repair rounds used: 2 of 3. Architecture refusal (decision 15, not a round): spec author (18, done 7b7f498) -> test implementer (19) -> implementer (20) -> cleaner (21) -> spec checker (22) -> auditor on the refusal (23) -> validator.
