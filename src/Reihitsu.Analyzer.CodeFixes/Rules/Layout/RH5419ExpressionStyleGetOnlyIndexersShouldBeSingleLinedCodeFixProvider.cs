@@ -154,7 +154,7 @@ public class RH5419ExpressionStyleGetOnlyIndexersShouldBeSingleLinedCodeFixProvi
     /// <inheritdoc/>
     public sealed override FixAllProvider GetFixAllProvider()
     {
-        return WellKnownFixAllProviders.BatchFixer;
+        return DocumentOrderFixAllProvider.Create(new RH5419ExpressionStyleGetOnlyIndexersShouldBeSingleLinedAnalyzer());
     }
 
     #endregion // CodeFixProvider

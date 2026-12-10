@@ -64,7 +64,7 @@ public class RH5401ExpressionStyleGetOnlyPropertiesShouldBeSingleLinedCodeFixPro
     /// <inheritdoc/>
     public sealed override FixAllProvider GetFixAllProvider()
     {
-        return WellKnownFixAllProviders.BatchFixer;
+        return DocumentOrderFixAllProvider.Create(new RH5401ExpressionStyleGetOnlyPropertiesShouldBeSingleLinedAnalyzer());
     }
 
     #endregion // CodeFixProvider

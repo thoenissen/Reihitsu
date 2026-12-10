@@ -273,6 +273,26 @@ public class RH5413EmptyStructsShouldUseSemicolonDeclarationsAnalyzerTests : Bat
     }
 
     /// <summary>
+    /// Verifies that Fix All of two reported top-level structs on one line gives the result of the single fixes one after
+    /// another, in one iteration, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-002")]
+    [Requirement("SHARED-FIX-007")]
+    public async Task FixAllOfTwoTopLevelStructsOnOneLineEqualsTheSingleFixesInOneIteration(string endOfLine)
+    {
+        // The final line break gives the document its line ending, so the arm decides the line ending the fix writes
+        const string testData = "struct {|RH5413:A|} { } struct {|RH5413:B|} { }\n";
+        const string fixedData = "struct A;\nstruct B;\n";
+
+        await VerifyFixAllInOneIterationWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
     /// Verifies that an empty union body is not reported as an empty struct, although the compiler emits a union as a
     /// struct
     /// </summary>

@@ -2878,6 +2878,40 @@ public class RH5111AssignmentsMustHaveProperLineBreaksAnalyzerTests : BatchCodeF
     }
 
     /// <summary>
+    /// Verifies that Fix All of two reported property initializers, the second property starting on the last line of the first
+    /// and a third member starting on the last line of the second, gives the result of the single fixes one after another,
+    /// in one iteration, with every member on a line of its own, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-002")]
+    [Requirement("SHARED-FIX-007")]
+    public async Task FixAllOfTwoPropertyInitializersChainedAcrossLinesBeforeAThirdMemberEqualsTheSingleFixesInOneIteration(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    {|RH5111:public int P { get; } =
+                                        1;|} {|RH5111:public int Q { get; } =
+                                        2;|} public int R { get; } = 3;
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     public int P { get; } = 1;
+                                     public int Q { get; } = 2;
+                                     public int R { get; } = 3;
+                                 }
+                                 """;
+
+        await VerifyFixAllInOneIterationWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
     /// Verifies the one diagnostic marked in the source and the fix result under LF and under CRLF
     /// </summary>
     /// <param name="testData">The source with LF line endings</param>
