@@ -47,4 +47,5 @@ Ran `scripts/apply-fix.sh RH5419` on the issue's input (fixture in `/tmp/intake2
 - PR Review notes must carry: answered-pattern decision #8 as Before/After.
 - Done: implementer (05, 2225ac9 + 3b98cd7): fix formats through the formatter only; RH5419 141/141, analyzer 14600/14600.
 - Done: cleaner (06, c74926a): clean, Release 0 warnings, RH5419 141/141.
-- Next: spec checker (07).
+- Done: spec checker (07, 4b498b4): consistent, no findings.
+- Next: auditor (08).
