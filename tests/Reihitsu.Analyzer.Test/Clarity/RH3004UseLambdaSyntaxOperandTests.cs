@@ -1057,7 +1057,7 @@ public class RH3004UseLambdaSyntaxOperandTests : BatchCodeFixTestsBase<RH3004Use
     [Requirement("RH3004-013")]
     public async Task SpecExampleAnonymousMethodWhoseBodyHasAnErrorIsReportedWithoutACodeFix()
     {
-        // Increment and Log are not declared (CS0103), so the anonymous methods convert to no type
+        // Increment and Log are not declared (CS0103), so the compiler reports no conversion for the anonymous methods in these variable initializers
         const string testCode = """
                                 using System;
 
@@ -1072,6 +1072,61 @@ public class RH3004UseLambdaSyntaxOperandTests : BatchCodeFixTestsBase<RH3004Use
                                 """;
 
         await VerifyNoCodeFixIsOffered(testCode);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: an anonymous method in an argument whose body calls a method that is not
+    /// declared keeps the conversion to the parameter's delegate type, so it keeps the fix and the error
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3004-013")]
+    public async Task SpecExampleAnonymousMethodArgumentWhoseBodyHasAnErrorKeepsTheFix()
+    {
+        // Foo is not declared (CS0103) before and after the fix, and the compiler reports the conversion to Action for both
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    void N(Action a)
+                                    {
+                                    }
+
+                                    void M()
+                                    {
+                                        N({|RH3004:delegate|} () { {|CS0103:Foo|}(); });
+                                    }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     void N(Action a)
+                                     {
+                                     }
+
+                                     void M()
+                                     {
+                                         N(() =>
+                                           {
+                                               {|CS0103:Foo|}();
+                                           });
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testCode,
+                     fixedCode,
+                     test =>
+                     {
+                         // The compiler's error in the body stays and is marked in the expected source
+                         test.FixedState.MarkupHandling = MarkupMode.Allow;
+                         test.BatchFixedState.MarkupHandling = MarkupMode.Allow;
+                     });
     }
 
     /// <summary>
@@ -1135,7 +1190,7 @@ public class RH3004UseLambdaSyntaxOperandTests : BatchCodeFixTestsBase<RH3004Use
     [Requirement("RH3004-013")]
     public async Task SpecExampleAnonymousMethodWhoseTargetTypeDoesNotBindIsReportedWithoutACodeFix()
     {
-        // Without using System; the target type does not bind (CS0246), so the anonymous method converts to no type
+        // Without using System; the target type does not bind (CS0246), so the compiler reports no conversion for the anonymous method
         const string testCode = """
                                 class C
                                 {
@@ -1158,7 +1213,7 @@ public class RH3004UseLambdaSyntaxOperandTests : BatchCodeFixTestsBase<RH3004Use
     [Requirement("RH3004-013")]
     public async Task SpecExampleAnonymousMethodWhoseTargetTypeIsNotADelegateTypeIsReportedWithoutACodeFix()
     {
-        // The target type int is not a delegate type (CS1660, reported on the delegate keyword), so the anonymous method converts to no type
+        // The target type int is not a delegate type (CS1660, reported on the delegate keyword), so the compiler reports no conversion for the anonymous method
         const string testCode = """
                                 class C
                                 {
