@@ -238,9 +238,11 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer : Diagnosti
     /// the pairs inside it are gone. If that content is itself parenthesized, the outermost pair and the pair directly
     /// inside it both stay, and deeper pairs can be removed because two pairs remain around the content. Otherwise, every
     /// pair inside the content that is reached through expressions and arguments only stays, so the content never becomes
-    /// a type, while the outermost pair itself can be removed. Each outermost pair is looked at once and visits only its own
-    /// content, and the walks to the first and the last remaining token of a content are shared by the nested pairs on
-    /// them, so the cost does not grow with the depth of the expression around a pair.
+    /// a type, while the outermost pair itself can be removed. Each outermost pair is looked at once, and the walks to the
+    /// first and the last remaining token of a content are shared by the nested pairs on them. The check whether a content
+    /// could become a type is not shared: for every outermost pair that is followed by a cast operand, it scans the content
+    /// again from its start, past the opening parentheses of the pairs inside it. Along left-nested pairs that are each
+    /// followed by a cast operand, the cost therefore grows with the square of the nesting depth.
     /// </summary>
     /// <param name="parenthesizedExpressions">Parenthesized expressions of one syntax tree</param>
     /// <returns>The parenthesized expressions that stay</returns>

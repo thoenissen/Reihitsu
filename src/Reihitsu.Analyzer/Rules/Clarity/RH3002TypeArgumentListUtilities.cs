@@ -112,7 +112,9 @@ internal static class RH3002TypeArgumentListUtilities
     /// <see cref="RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.GetTokensWithoutParentheses"/> with no
     /// decisions. The walk follows the first or the last child down the content; a nested pair on that path is passed
     /// over to its own content, and its result is taken from <paramref name="remainingTokens"/> when it was looked at
-    /// before, so that every node on such a path is walked once for all the pairs above it.
+    /// before, so that every node on such a path is walked once for all the pairs above it. Every node of a parsed tree
+    /// holds a token, a missing token included, so the walk ends at a token; a node without children ends it at the
+    /// default token.
     /// </summary>
     /// <param name="parenthesizedExpression">Parenthesized expression</param>
     /// <param name="remainingTokens">The token already found for each pair, in the same direction; extended by this call</param>
@@ -143,7 +145,7 @@ internal static class RH3002TypeArgumentListUtilities
 
             if (children.Count == 0)
             {
-                return GetRemainingTokensOneByOne(parenthesizedExpression, walkedExpressions, remainingTokens, isFirst);
+                break;
             }
 
             var child = isFirst
@@ -296,30 +298,6 @@ internal static class RH3002TypeArgumentListUtilities
         }
 
         return false;
-    }
-
-    /// <summary>
-    /// Get the remaining token of every walked pair from its own tokens, for a walk of
-    /// <see cref="GetRemainingToken"/> that reached a node without a child. A parsed expression holds no such node;
-    /// should one occur, the remaining token lies beyond the walked path, and each pair reads it from its own content.
-    /// </summary>
-    /// <param name="parenthesizedExpression">Parenthesized expression the walk started at</param>
-    /// <param name="walkedExpressions">The pairs the walk passed over, starting with <paramref name="parenthesizedExpression"/></param>
-    /// <param name="remainingTokens">The token already found for each pair, in the same direction; extended by this call</param>
-    /// <param name="isFirst">Whether to get the first token; otherwise the last</param>
-    /// <returns>The remaining token of <paramref name="parenthesizedExpression"/></returns>
-    private static SyntaxToken GetRemainingTokensOneByOne(ParenthesizedExpressionSyntax parenthesizedExpression, List<ParenthesizedExpressionSyntax> walkedExpressions, Dictionary<ParenthesizedExpressionSyntax, SyntaxToken> remainingTokens, bool isFirst)
-    {
-        foreach (var walkedExpression in walkedExpressions)
-        {
-            var tokens = RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.GetTokensWithoutParentheses(walkedExpression.Expression, null);
-
-            remainingTokens[walkedExpression] = isFirst
-                                                    ? tokens.FirstOrDefault()
-                                                    : tokens.LastOrDefault();
-        }
-
-        return remainingTokens[parenthesizedExpression];
     }
 
     /// <summary>
