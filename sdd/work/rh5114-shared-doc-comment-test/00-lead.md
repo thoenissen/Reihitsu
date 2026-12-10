@@ -22,10 +22,14 @@ None.
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Skeptic | Issue path names `Organization/`; file is under `Layout/` | Treat the goal as the `Layout/` provider; "Done when" `rg` check applies to that provider file only | Skeptic `01-skeptic.md`; `agent-filed` goal adjusted on evidence | Refactor of a guard to an identical predicate | — |
+| 2 | Skeptic | Take in `SyntaxIndentationUtilities.cs:396-400` (inline copy of `IsCommentTrivia`) as an adjacent fix? | No — follow-up candidate | `Reihitsu.Core` is not a component the run changes (`findings.md`, *Scope*) | Not changed in this run | — |
+| 3 | Skeptic | Run the test implementer? | Skip it, recorded here | No behavior changes, nothing to reproduce; coverage-first: both cells are pinned by existing RH5114 tests (`FixIsNotOfferedWhenDocumentationCommentLeadsTheMovedDirective`, `NoDiagnosticWhenSingleLineDocumentationCommentEndsThePreviousLine`), per `01-skeptic.md` | Tests stay unchanged | — |
+| 4 | Skeptic | Lambda or method group for the helper call | Left to the implementer; skeptic proposes a method group, as `FieldDeclarationSplitTransform.cs:70` | Internal style | Internal | — |
 
 ## Follow-up candidates
 
-None.
+- `src/Reihitsu.Core/SyntaxIndentationUtilities.cs:396-400` restates `SyntaxTriviaUtilities.IsCommentTrivia` inline (same class of private copy) — `01-skeptic.md`.
 
 ## Audited SHA
 
@@ -33,4 +37,4 @@ None.
 
 ## Worklist / next step
 
-Next: skeptic.
+Skeptic: proceed (4fc8aee). Next: implementer.
