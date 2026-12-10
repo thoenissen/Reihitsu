@@ -43,4 +43,6 @@ Roles: skeptic → test implementer → implementer → cleaner → spec checker
 - Test implementer done (02-test-implementer, bd65974): test deletions and retarget; Core tests green.
 - Implementer done (03-implementer, 43c6dd2): both members and private `OrderSubset` removed; Debug build clean, Core tests green.
 - Cleaner done (04-cleaner, d6c397b): no format changes, Release build 0 warnings.
-- Next: spec checker.
+- Spec checker done (05-spec-checker, da5db2e): consistent, no findings.
+- Pre-audit: main 29cc728 merged (up to date), Release build green on da5db2e. No open output questions.
+- Next: auditor (main SHA 29cc7289901d2a032ab268ec7ecadc47e109711d).
