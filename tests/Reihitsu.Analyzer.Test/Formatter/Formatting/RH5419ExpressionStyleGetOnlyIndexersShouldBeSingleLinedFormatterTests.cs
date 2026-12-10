@@ -196,5 +196,44 @@ public class RH5419ExpressionStyleGetOnlyIndexersShouldBeSingleLinedFormatterTes
         await VerifyFormatterKeepsReportedShape(input);
     }
 
+    /// <summary>
+    /// Verifies that the formatter puts a wrapped parameter list that holds a block comment on one line where every line
+    /// break of the list is one it removes, behind the <c>[</c>, in front of the <c>]</c>, or inside a parameter, with the
+    /// comment between the same two tokens, which clears the diagnostic
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5419-004")]
+    public async Task VerifyFormatterPutsAWrappedParameterListWithABlockCommentOnOneLineWhereItRemovesEveryLineBreak()
+    {
+        const string input = """
+                             internal class Example
+                             {
+                                 {|#0:int this[
+                                     int a, /* c */ int b] => a;|}
+
+                                 {|#1:int this[long a /* c */, long b
+                                     ] => 1;|}
+
+                                 {|#2:int this[short /* c */ a, uint
+                                              b] => a;|}
+                             }
+                             """;
+        const string fixedData = """
+                                 internal class Example
+                                 {
+                                     int this[int a, /* c */ int b] => a;
+
+                                     int this[long a /* c */, long b] => 1;
+
+                                     int this[short /* c */ a, uint b] => a;
+                                 }
+                                 """;
+
+        await VerifyFormatter(input,
+                              fixedData,
+                              Diagnostics(RH5419ExpressionStyleGetOnlyIndexersShouldBeSingleLinedAnalyzer.DiagnosticId, MessageFormat, 3));
+    }
+
     #endregion // Tests
 }
