@@ -41,4 +41,5 @@ None yet.
 
 - Last step finished: auditor (06-auditor.md, pass). Audited SHA: 0be3ada755167d5ead65c1876c2b04b391f7ada9.
 - Validator 1 (07-validator.md): FAIL on the unrelated formatter timing test; five projects not reached.
-- Next: validator (fresh), then publish.
+- Validator 2 (08-validator.md): pass, all seven projects green; the timing test passed.
+- Next: issue manager (one follow-up), note, publish.
