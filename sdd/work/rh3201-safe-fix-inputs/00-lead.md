@@ -56,4 +56,5 @@ Roles: spec author → skeptic → test implementer → cleaner → spec checker
   - Fix All on overlapping spans: `/**/ /**/ x++;`, `/**/ //`, and `/* ⏎ */ /**/ x++;` at the start of an indented line. SHARED-FIX-002 must hold, and the result may already differ on `main` for `/**/ //`.
   - Update `FixOfCommentInFrontOfCodeRemovesTheIndentation` to the 1A value and tag it RH3201-008.
   - Safe-side tests for RH3101-005 and RH3105-005 already exist (`FixAllRemovesQualifiersThatTogetherStillReadAsComparisons`).
-- Next: a fresh spec author for the amendment (decisions 4–7), then the test implementer.
+- Spec author (04, at 7e246de): spec written. Decisions 4–6 are carried out and the change doc is Accepted. The architecture test `EveryRequirementOfAnEnforcedSpecIsCovered` fails only for RH3201-008, as expected until it has a test.
+- Next: the test implementer (fresh), with handovers 02–04.
