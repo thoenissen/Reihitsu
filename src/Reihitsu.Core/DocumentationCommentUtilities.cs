@@ -344,25 +344,6 @@ public static class DocumentationCommentUtilities
     }
 
     /// <summary>
-    /// Shifts every continuation <c>///</c> marker by a containing node's column offset
-    /// </summary>
-    /// <param name="documentationTrivia">Single-line documentation comment trivia</param>
-    /// <param name="columnOffset">Column offset to apply</param>
-    /// <returns>The documentation trivia with shifted continuation markers</returns>
-    public static SyntaxTrivia ShiftContinuationExteriorMarkers(SyntaxTrivia documentationTrivia, int columnOffset)
-    {
-        return RewriteContinuationExteriorMarkers(documentationTrivia,
-                                                  exteriorTrivia =>
-                                                  {
-                                                      var text = exteriorTrivia.ToFullString();
-                                                      var marker = text.TrimStart(' ', '\t');
-                                                      var currentColumn = text.Length - marker.Length;
-
-                                                      return CreateExteriorTrivia(exteriorTrivia, Math.Max(0, currentColumn + columnOffset));
-                                                  });
-    }
-
-    /// <summary>
     /// Rewrites the exterior and its suffix on every documentation line of the given comment text
     /// </summary>
     /// <param name="commentText">Full text of a single-line documentation comment trivia</param>
