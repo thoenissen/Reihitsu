@@ -63,27 +63,39 @@ public class RH3004UseLambdaSyntaxCodeFixProvider : ReihitsuCodeFixProviderBase
     /// <summary>
     /// Gets the expression the lambda's expression body is written from: the expression of the block's only statement,
     /// a <see langword="return"/> statement, when the block holds no comment or directive. Otherwise, the block stays the
-    /// lambda's block body
+    /// lambda's block body. Where the lambda is written in parentheses, the trivia behind the block's closing brace is the
+    /// trivia behind the anonymous method, which stands behind the closing parenthesis, so it is not part of the block
     /// </summary>
     /// <param name="anonymousMethodExpression">Anonymous method expression</param>
     /// <returns>The expression, or <see langword="null"/> when the block stays a block body</returns>
     private static ExpressionSyntax GetExpressionBody(AnonymousMethodExpressionSyntax anonymousMethodExpression)
     {
-        return anonymousMethodExpression.Block is { Statements.Count: 1 } block
-               && block.Statements[0] is ReturnStatementSyntax { Expression: not null } returnStatement
-               && SyntaxNodeUtilities.ContainsCommentOrDirective(block) == false
+        if (anonymousMethodExpression.Block is not { Statements.Count: 1 } block
+            || block.Statements[0] is not ReturnStatementSyntax { Expression: not null } returnStatement)
+        {
+            return null;
+        }
+
+        var checkedBlock = IsWrittenInParentheses(anonymousMethodExpression)
+                               ? block.WithoutTrailingTrivia()
+                               : block;
+
+        return SyntaxNodeUtilities.ContainsCommentOrDirective(checkedBlock) == false
                    ? returnStatement.Expression
                    : null;
     }
 
     /// <summary>
-    /// Creates the lambda expression the fix replaces the anonymous method with, before the formatter lays it out. The
-    /// lambda keeps the anonymous method's modifiers, <see langword="static"/> and <see langword="async"/>, in the order
-    /// they were written, each followed by one space, so a line break between them or before the parameter list is joined
+    /// Creates the lambda the fix writes, before the formatter lays it out, as the node the formatter receives. The lambda
+    /// keeps the anonymous method's modifiers, <see langword="static"/> and <see langword="async"/>, in the order they were
+    /// written, each followed by one space, so a line break between them or before the parameter list is joined. Where the
+    /// lambda is written in parentheses, the anonymous method's leading and trailing trivia stand outside the pair, so the
+    /// lambda carries none; otherwise, it carries them
     /// </summary>
     /// <param name="anonymousMethodExpression">Anonymous method expression with a parameter list</param>
-    /// <returns>The lambda expression, with the anonymous method's leading and trailing trivia</returns>
-    private static ExpressionSyntax CreateLambdaExpression(AnonymousMethodExpressionSyntax anonymousMethodExpression)
+    /// <param name="lambdaAnnotation">Annotation added to the lambda, or <see langword="null"/></param>
+    /// <returns>The lambda</returns>
+    private static ExpressionSyntax CreateLambdaExpression(AnonymousMethodExpressionSyntax anonymousMethodExpression, SyntaxAnnotation lambdaAnnotation)
     {
         var modifierPrefix = new StringBuilder();
 
@@ -94,8 +106,41 @@ public class RH3004UseLambdaSyntaxCodeFixProvider : ReihitsuCodeFixProviderBase
         }
 
         var bodyText = GetExpressionBody(anonymousMethodExpression)?.ToString() ?? anonymousMethodExpression.Block.ToString();
+        var lambdaExpression = SyntaxFactory.ParseExpression($"{modifierPrefix}{anonymousMethodExpression.ParameterList} => {bodyText}");
 
-        return SyntaxFactory.ParseExpression($"{modifierPrefix}{anonymousMethodExpression.ParameterList} => {bodyText}")
+        if (IsWrittenInParentheses(anonymousMethodExpression) == false)
+        {
+            lambdaExpression = lambdaExpression.WithTriviaFrom(anonymousMethodExpression);
+        }
+
+        if (lambdaAnnotation != null)
+        {
+            lambdaExpression = lambdaExpression.WithAdditionalAnnotations(lambdaAnnotation);
+        }
+
+        return lambdaExpression;
+    }
+
+    /// <summary>
+    /// Creates the expression the fix replaces the anonymous method with: the lambda, inside one pair of parentheses where
+    /// the anonymous method is the operand of a cast, a binary operator, or the null-forgiving operator, with the anonymous
+    /// method's leading and trailing trivia outside the pair
+    /// </summary>
+    /// <param name="anonymousMethodExpression">Anonymous method expression with a parameter list</param>
+    /// <param name="lambdaExpression">Lambda created by <see cref="CreateLambdaExpression"/></param>
+    /// <returns>The replacement expression, with the anonymous method's leading and trailing trivia</returns>
+    private static ExpressionSyntax CreateReplacementExpression(AnonymousMethodExpressionSyntax anonymousMethodExpression, ExpressionSyntax lambdaExpression)
+    {
+        if (IsWrittenInParentheses(anonymousMethodExpression) == false)
+        {
+            return lambdaExpression;
+        }
+
+        // The parentheses carry no elastic trivia, so the code action's cleanup leaves the spacing in front of and behind
+        // the operand as written
+        return SyntaxFactory.ParenthesizedExpression(SyntaxFactory.Token(SyntaxTriviaList.Empty, SyntaxKind.OpenParenToken, SyntaxTriviaList.Empty),
+                                                     lambdaExpression,
+                                                     SyntaxFactory.Token(SyntaxTriviaList.Empty, SyntaxKind.CloseParenToken, SyntaxTriviaList.Empty))
                             .WithTriviaFrom(anonymousMethodExpression);
     }
 
@@ -118,7 +163,7 @@ public class RH3004UseLambdaSyntaxCodeFixProvider : ReihitsuCodeFixProviderBase
 
         var expressionBody = GetExpressionBody(anonymousMethodExpression);
         var formattingAnnotation = new SyntaxAnnotation();
-        var replacementExpression = CreateLambdaExpression(anonymousMethodExpression).WithAdditionalAnnotations(formattingAnnotation);
+        var replacementExpression = CreateReplacementExpression(anonymousMethodExpression, CreateLambdaExpression(anonymousMethodExpression, formattingAnnotation));
         var updatedDocument = document.WithSyntaxRoot(root.ReplaceNode(anonymousMethodExpression, replacementExpression));
         var updatedRoot = await updatedDocument.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
 
@@ -517,15 +562,47 @@ public class RH3004UseLambdaSyntaxCodeFixProvider : ReihitsuCodeFixProviderBase
     }
 
     /// <summary>
-    /// Determines whether the anonymous method is directly the operand of a cast or an operand of a binary operator.
-    /// A lambda is not a valid operand there without parentheses: in front of an operator, its body takes in the rest
-    /// of the expression, and behind a cast or an operator, it does not parse as the operand
+    /// Determines whether the lambda is written inside one pair of parentheses: the anonymous method is directly the
+    /// operand of a cast, an operand of a binary operator, or the operand of the null-forgiving operator. A lambda is not
+    /// a valid operand of a cast or a binary operator without parentheses: in front of an operator, its body takes in the
+    /// rest of the expression, and behind a cast or an operator, it does not parse as the operand. In front of the
+    /// null-forgiving operator, the operator would move into its expression body. The pair gives the lambda the grouping
+    /// the anonymous method had
     /// </summary>
     /// <param name="anonymousMethodExpression">Anonymous method expression</param>
-    /// <returns><see langword="true"/> if the anonymous method is the operand of a cast or a binary operator</returns>
-    private static bool IsOperandOfCastOrBinaryOperator(AnonymousMethodExpressionSyntax anonymousMethodExpression)
+    /// <returns><see langword="true"/> if the lambda is written inside parentheses</returns>
+    private static bool IsWrittenInParentheses(AnonymousMethodExpressionSyntax anonymousMethodExpression)
     {
-        return anonymousMethodExpression.Parent is CastExpressionSyntax or BinaryExpressionSyntax;
+        return anonymousMethodExpression.Parent is CastExpressionSyntax or BinaryExpressionSyntax
+               || anonymousMethodExpression.Parent.IsKind(SyntaxKind.SuppressNullableWarningExpression);
+    }
+
+    /// <summary>
+    /// Determines whether the code around the anonymous method binds as before with the replacement the fix writes in its
+    /// place: the lambda, inside the parentheses where it gets them (<see cref="CreateReplacementExpression"/>). A lambda
+    /// converts to an expression tree type and an anonymous method does not, so wherever the anonymous method takes part
+    /// in choosing a method, constructor, indexer, user-defined operator, <c>Add</c> method, or inferred type argument,
+    /// the lambda can make the code choose another one, leave the choice ambiguous, or not compile. The answer is the
+    /// binder's on the replaced code (<see cref="RewriteBindingUtilities.BindsAsBeforeWithSameConvertedType"/>), not a
+    /// list of the positions where this can happen. Without a semantic model, the binding is unknown, and the code counts
+    /// as not binding as before
+    /// </summary>
+    /// <param name="document">Document</param>
+    /// <param name="anonymousMethodExpression">Anonymous method expression with a parameter list</param>
+    /// <param name="cancellationToken">Cancellation token</param>
+    /// <returns><see langword="true"/> if the code binds as before with the replacement and its converted type stays the same; <see langword="false"/> otherwise, or when the semantic model is not available</returns>
+    private static async Task<bool> BindsAsBeforeWithLambdaAsync(Document document, AnonymousMethodExpressionSyntax anonymousMethodExpression, CancellationToken cancellationToken)
+    {
+        var semanticModel = await document.GetSemanticModelAsync(cancellationToken).ConfigureAwait(false);
+
+        if (semanticModel == null)
+        {
+            return false;
+        }
+
+        var replacementExpression = CreateReplacementExpression(anonymousMethodExpression, CreateLambdaExpression(anonymousMethodExpression, null));
+
+        return RewriteBindingUtilities.BindsAsBeforeWithSameConvertedType(semanticModel, anonymousMethodExpression, replacementExpression, cancellationToken);
     }
 
     #endregion // Methods
@@ -567,10 +644,10 @@ public class RH3004UseLambdaSyntaxCodeFixProvider : ReihitsuCodeFixProviderBase
 
                 if (anonymousMethodExpression?.ParameterList != null
                     && ContainsDiscardedTrivia(anonymousMethodExpression) == false
-                    && IsOperandOfCastOrBinaryOperator(anonymousMethodExpression) == false
                     && ContainsDirectiveOrDisabledText(anonymousMethodExpression) == false
                     && WithholdsFixForLines(root, text, anonymousMethodExpression) == false
-                    && ReihitsuFormatter.FindUnsupportedSyntax(CreateLambdaExpression(anonymousMethodExpression)) == null)
+                    && ReihitsuFormatter.FindUnsupportedSyntax(CreateLambdaExpression(anonymousMethodExpression, null)) == null
+                    && await BindsAsBeforeWithLambdaAsync(context.Document, anonymousMethodExpression, context.CancellationToken).ConfigureAwait(false))
                 {
                     context.RegisterCodeFix(CodeAction.Create(CodeFixResources.RH3004Title,
                                                               token => ApplyCodeFixAsync(context.Document, anonymousMethodExpression, token),
