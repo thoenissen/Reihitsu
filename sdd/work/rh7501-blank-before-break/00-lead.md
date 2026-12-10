@@ -31,6 +31,7 @@
 | 4 | skeptic | Pre-existing: a multi-line `/* */` comment that moves with the `break` has only its first line re-indented | Adjacent fix: the RH7501 fix is withheld when a comment that would move with the `break` spans several lines; RH7501-004 records the gap | Rare input class (a multi-line block comment directly in front of a `break`); refusal is a cheap trivia-kind check, SHARED-FIX-007 already withholds such moves for the fixes it lists; the run changes outputs that would keep the defect, so it is not deferred | Withholding a fix for a rare input class (`maintainer.md`) | |
 | 5 | skeptic | RH5020 reports the comment the fix moves directly under `}` (input was RH5020-clean); `scripts/format.sh` puts the blank line back | Keep decision 1; one sentence under the PR's `Review notes` | The maintainer's answer shows that output | Answered output | |
 | 6 | skeptic | Spec wording: RH7501-004's blank-line definition should exclude lines inside a comment (as SHARED-FIX-007); RH7501-004 `Why:` and the change doc's *Why* wrongly cite SHARED-FIX-003 for a comment above a blank line | Route both to the spec author | Spec correctness | Spec wording is internal | |
+| 7 | spec author (amendment) | Consecutive `///` lines that would move count as one multi-line comment (fix withheld); a multi-line comment inside `break /* */;` withholds the fix; a multi-line comment behind the token in front of the `break` stays with that token and does not withhold | Accept all three | Rare input classes, refused by a cheap trivia check (`sdd/policy.md`, *Code-fix coverage*); the third keeps today's behavior | Withholding a fix for a rare input class, or unchanged output | e3948fd |
 
 ## Follow-up candidates
 
@@ -38,5 +39,5 @@
 
 ## State
 
-- Last step: skeptic `proceed` (02-skeptic.md, 1cbc69e); decisions 2-6.
-- Next: fresh spec author amendment (decisions 2, 4, 6 spec side; status Accepted), lane check, then test implementer. No output questions open (1A/2A cover the change doc's visible changes; decisions 2 and 4 put nothing in question).
+- Last step: spec author amendment (03-spec-author.md, e3948fd); change doc Accepted; decision 7.
+- Next: test implementer (fresh). No output questions open before it: 1A/2A cover the blank-line outputs; the `///` alignment follows the unchanged RH7501-004; the withholdings are rare-class refusals.
