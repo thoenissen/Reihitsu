@@ -42,5 +42,5 @@
 
 ## State
 
-- Last step: repair round 1: spec author fixed finding 1 (08-spec-author.md, fd12bb7).
-- Next: spec checker again (09, fresh), then section 6 and auditor.
+- Last step: spec checker consistent (09-spec-checker.md, 7804ccc); merged origin/main (no conflict, unrelated RH5114 change); Release build green.
+- Next: auditor (fresh) on the head, base SHA in its prompt.
