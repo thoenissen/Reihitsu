@@ -51,5 +51,6 @@
 
 ## State
 
-- Audits: b5d1349 findings (10); e831446 #4 repeats #1 (17); 91e4b7e #4 closed, #5 repeats #4 (23-auditor.md, 856fdab).
-- Repair rounds used: 2 of 3. Second architecture refusal (decision 17, not a round): spec author (24, done f47a610) -> test implementer (25, done 314cd27, 24 rows failing as intended) -> implementer (26, done 2fb764d) -> cleaner (27, clean 662e20a; RH7501 164/164 per its report) -> spec checker (28, consistent e6a5f43) -> auditor on the refusal (29) -> validator.
+- Audit PASS at 80a0a37 (29-auditor.md, ad09944). Audited SHA: 80a0a37fa9d0275020b51f6a11c83ee4097dce2b.
+- Repair rounds used: 2 of 3; architecture refusals: 2 (decisions 15, 17).
+- Next: validator (30), then section 8 (lane check, usage, note, delete sdd/work, trigger, PR body, ready).
