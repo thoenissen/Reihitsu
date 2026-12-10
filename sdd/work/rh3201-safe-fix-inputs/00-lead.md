@@ -42,4 +42,5 @@ Roles: spec author → skeptic → test implementer → cleaner → spec checker
 
 ## Worklist / next step
 
-- Next: spawn the spec author. It may hand over a shape question for item 2, which goes to the maintainer as the first batch.
+- Spec author (01, at 3185cfc): `shape question`. Output question 1 covers an empty comment with only indentation in front of it and code behind it (options A, B, and C). It was asked as the first batch.
+- Next: wait for the maintainer's answer, then continue the spec author (a51d6ce386e47dec1) with it for the full draft. After that, decide the lane: under A or C it widens to bug-fix or behavior-change.
