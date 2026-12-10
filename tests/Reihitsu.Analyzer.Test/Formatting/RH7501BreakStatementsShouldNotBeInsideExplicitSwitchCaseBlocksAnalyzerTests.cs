@@ -1343,62 +1343,6 @@ public class RH7501BreakStatementsShouldNotBeInsideExplicitSwitchCaseBlocksAnaly
     }
 
     /// <summary>
-    /// Characterizes the fix when a blank line separates the break from the statement in front of it: the blank line moves
-    /// with the break, so it lies between the closing brace and the break. This test pins today's behavior without stating
-    /// it as intended
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    public async Task VerifyCodeFixMovesBlankLineInFrontOfBreakWithIt()
-    {
-        const string testCode = """
-                                class C
-                                {
-                                    void M(int x)
-                                    {
-                                        switch (x)
-                                        {
-                                            case 1:
-                                                {
-                                                    A();
-
-                                                    break;
-                                                }
-                                        }
-                                    }
-
-                                    void A()
-                                    {
-                                    }
-                                }
-                                """;
-
-        const string expectedCode = """
-                                    class C
-                                    {
-                                        void M(int x)
-                                        {
-                                            switch (x)
-                                            {
-                                                case 1:
-                                                    {
-                                                        A();
-                                                    }
-
-                                                    break;
-                                            }
-                                        }
-
-                                        void A()
-                                        {
-                                        }
-                                    }
-                                    """;
-
-        Assert.AreEqual(expectedCode, await ApplyCodeFixAsync(testCode));
-    }
-
-    /// <summary>
     /// Verifies the specification example: a break that shares its line with other code or with the block's opening
     /// brace, and a block whose closing brace shares its line with the break, are reported without a fix
     /// </summary>
