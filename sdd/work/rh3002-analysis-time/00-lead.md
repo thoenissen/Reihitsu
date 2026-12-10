@@ -84,4 +84,5 @@ Comments on the issues carry the agent footer, so they are agent text, not maint
 - Implementer (repair 1) done (11-implementer.md, 36cbc65): finding-1 cell passes (6.1–6.4); analyzer 14600/14600. Process note: it used `git stash` in the shared tree to compare (role rule breach, no damage).
 - Test implementer (row 17) done (12-test-implementer.md, 5266eb1): cost tests parse on a 64 MB-stack thread; 17/17 stable, nested-if fails on main by ratio.
 - Cleaner (repair 1) done (13-cleaner.md, 9bf2d9d): finding 3 rewrapped, clean.
-- Next: spec checker, auditor (repair only), validator.
+- Spec checker (repair 1) done (14-spec-checker.md, b1a57d6): consistent.
+- Next: auditor (repair only), validator.
