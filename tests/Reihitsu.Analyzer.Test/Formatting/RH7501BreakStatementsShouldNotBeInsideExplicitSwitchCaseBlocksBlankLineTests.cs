@@ -1993,6 +1993,411 @@ public class RH7501BreakStatementsShouldNotBeInsideExplicitSwitchCaseBlocksBlank
         await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testCode, endOfLine), documentationMode);
     }
 
+    /// <summary>
+    /// Verifies the specification example: a comment behind the block's closing brace that is not a documentation comment,
+    /// on one line or on several, does not withhold the fix; it stays behind the brace, and the break starts on the line
+    /// below the comment's last line
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the fixed source</param>
+    /// <param name="documentationMode">Documentation mode of the parse</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DocumentationMode.Parse)]
+    [DataRow("\r\n", DocumentationMode.Parse)]
+    [DataRow("\n", DocumentationMode.None)]
+    [DataRow("\r\n", DocumentationMode.None)]
+    [Requirement("RH7501-004")]
+    public async Task VerifyCodeFixKeepsANonDocumentationCommentBehindTheClosingBraceOfTheBlock(string endOfLine, DocumentationMode documentationMode)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(int x)
+                                    {
+                                        switch (x)
+                                        {
+                                            case 1:
+                                                {
+                                                    A();
+                                                    {|RH7501:break|};
+                                                } // after the block
+
+                                            case 2:
+                                                {
+                                                    A();
+                                                    {|RH7501:break|};
+                                                } /* after the block */
+
+                                            case 3:
+                                                {
+                                                    A();
+                                                    {|RH7501:break|};
+                                                } /**/
+
+                                            case 4:
+                                                {
+                                                    A();
+                                                    {|RH7501:break|};
+                                                } /* after
+                                                     the block */
+                                        }
+                                    }
+
+                                    void A()
+                                    {
+                                    }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void M(int x)
+                                     {
+                                         switch (x)
+                                         {
+                                             case 1:
+                                                 {
+                                                     A();
+                                                 } // after the block
+                                                 break;
+
+                                             case 2:
+                                                 {
+                                                     A();
+                                                 } /* after the block */
+                                                 break;
+
+                                             case 3:
+                                                 {
+                                                     A();
+                                                 } /**/
+                                                 break;
+
+                                             case 4:
+                                                 {
+                                                     A();
+                                                 } /* after
+                                                      the block */
+                                                 break;
+                                         }
+                                     }
+
+                                     void A()
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithDocumentationMode(testCode, fixedCode, endOfLine, documentationMode);
+    }
+
+    /// <summary>
+    /// Verifies that a comment of four slashes behind the block's closing brace is no documentation comment: it stays behind
+    /// the brace in every documentation mode, and the break starts on the next line
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the fixed source</param>
+    /// <param name="documentationMode">Documentation mode of the parse</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DocumentationMode.Parse)]
+    [DataRow("\r\n", DocumentationMode.Parse)]
+    [DataRow("\n", DocumentationMode.None)]
+    [DataRow("\r\n", DocumentationMode.None)]
+    [Requirement("RH7501-004")]
+    public async Task VerifyCodeFixKeepsACommentOfFourSlashesBehindTheClosingBraceOfTheBlock(string endOfLine, DocumentationMode documentationMode)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(int x)
+                                    {
+                                        switch (x)
+                                        {
+                                            case 1:
+                                                {
+                                                    A();
+                                                    {|RH7501:break|};
+                                                } //// after the block
+                                        }
+                                    }
+
+                                    void A()
+                                    {
+                                    }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void M(int x)
+                                     {
+                                         switch (x)
+                                         {
+                                             case 1:
+                                                 {
+                                                     A();
+                                                 } //// after the block
+                                                 break;
+                                         }
+                                     }
+
+                                     void A()
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithDocumentationMode(testCode, fixedCode, endOfLine, documentationMode);
+    }
+
+    /// <summary>
+    /// Verifies the specification example, case 1: a delimited documentation comment behind the block's closing brace on the
+    /// brace's line withholds the fix in every documentation mode
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source</param>
+    /// <param name="documentationMode">Documentation mode of the parse</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DocumentationMode.Parse)]
+    [DataRow("\r\n", DocumentationMode.Parse)]
+    [DataRow("\n", DocumentationMode.None)]
+    [DataRow("\r\n", DocumentationMode.None)]
+    [Requirement("RH7501-004")]
+    public async Task NoCodeFixWhenADelimitedDocumentationCommentStandsBehindTheClosingBraceOfTheBlock(string endOfLine, DocumentationMode documentationMode)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(int x)
+                                    {
+                                        switch (x)
+                                        {
+                                            case 1:
+                                                {
+                                                    A();
+                                                    {|RH7501:break|};
+                                                } /** after the block */
+
+                                            case 2:
+                                                break;
+                                        }
+                                    }
+
+                                    void A()
+                                    {
+                                    }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testCode, endOfLine), documentationMode);
+    }
+
+    /// <summary>
+    /// Verifies the specification example, case 2: a single-line documentation comment behind the block's closing brace on
+    /// the brace's line withholds the fix in every documentation mode
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source</param>
+    /// <param name="documentationMode">Documentation mode of the parse</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DocumentationMode.Parse)]
+    [DataRow("\r\n", DocumentationMode.Parse)]
+    [DataRow("\n", DocumentationMode.None)]
+    [DataRow("\r\n", DocumentationMode.None)]
+    [Requirement("RH7501-004")]
+    public async Task NoCodeFixWhenASingleLineDocumentationCommentStandsBehindTheClosingBraceOfTheBlock(string endOfLine, DocumentationMode documentationMode)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(int x)
+                                    {
+                                        switch (x)
+                                        {
+                                            case 1:
+                                                {
+                                                    A();
+                                                    {|RH7501:break|};
+                                                } /// after the block
+
+                                            case 2:
+                                                break;
+                                        }
+                                    }
+
+                                    void A()
+                                    {
+                                    }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testCode, endOfLine), documentationMode);
+    }
+
+    /// <summary>
+    /// Verifies the specification example, case 3: a delimited documentation comment that starts behind the block's closing
+    /// brace and spans several lines withholds the fix in every documentation mode
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source</param>
+    /// <param name="documentationMode">Documentation mode of the parse</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DocumentationMode.Parse)]
+    [DataRow("\r\n", DocumentationMode.Parse)]
+    [DataRow("\n", DocumentationMode.None)]
+    [DataRow("\r\n", DocumentationMode.None)]
+    [Requirement("RH7501-004")]
+    public async Task NoCodeFixWhenADelimitedDocumentationCommentThatSpansSeveralLinesStandsBehindTheClosingBraceOfTheBlock(string endOfLine, DocumentationMode documentationMode)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(int x)
+                                    {
+                                        switch (x)
+                                        {
+                                            case 1:
+                                                {
+                                                    A();
+                                                    {|RH7501:break|};
+                                                } /** after
+                                                      the block */
+
+                                            case 2:
+                                                break;
+                                        }
+                                    }
+
+                                    void A()
+                                    {
+                                    }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testCode, endOfLine), documentationMode);
+    }
+
+    /// <summary>
+    /// Verifies the specification example, case 4: the next section's case label behind the block's closing brace on the
+    /// brace's line withholds the fix
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source</param>
+    /// <param name="documentationMode">Documentation mode of the parse</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DocumentationMode.Parse)]
+    [DataRow("\r\n", DocumentationMode.Parse)]
+    [DataRow("\n", DocumentationMode.None)]
+    [DataRow("\r\n", DocumentationMode.None)]
+    [Requirement("RH7501-004")]
+    public async Task NoCodeFixWhenTheNextCaseLabelStandsBehindTheClosingBraceOfTheBlock(string endOfLine, DocumentationMode documentationMode)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(int x)
+                                    {
+                                        switch (x)
+                                        {
+                                            case 1:
+                                                {
+                                                    A();
+                                                    {|RH7501:break|};
+                                                } case 2:
+                                                break;
+                                        }
+                                    }
+
+                                    void A()
+                                    {
+                                    }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testCode, endOfLine), documentationMode);
+    }
+
+    /// <summary>
+    /// Verifies the specification example, case 5: a token behind a comment that starts on the block's closing brace's line
+    /// and spans several lines, with no line end between the comment and the token, withholds the fix
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source</param>
+    /// <param name="documentationMode">Documentation mode of the parse</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DocumentationMode.Parse)]
+    [DataRow("\r\n", DocumentationMode.Parse)]
+    [DataRow("\n", DocumentationMode.None)]
+    [DataRow("\r\n", DocumentationMode.None)]
+    [Requirement("RH7501-004")]
+    public async Task NoCodeFixWhenATokenFollowsAMultiLineCommentBehindTheClosingBraceOfTheBlock(string endOfLine, DocumentationMode documentationMode)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(int x)
+                                    {
+                                        switch (x)
+                                        {
+                                            case 1:
+                                                {
+                                                    A();
+                                                    {|RH7501:break|};
+                                                } /* after
+                                                     the block */ case 2:
+                                                break;
+                                        }
+                                    }
+
+                                    void A()
+                                    {
+                                    }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testCode, endOfLine), documentationMode);
+    }
+
+    /// <summary>
+    /// Verifies the specification example, case 6: the switch's closing brace behind the block's closing brace on the brace's
+    /// line withholds the fix
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source</param>
+    /// <param name="documentationMode">Documentation mode of the parse</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DocumentationMode.Parse)]
+    [DataRow("\r\n", DocumentationMode.Parse)]
+    [DataRow("\n", DocumentationMode.None)]
+    [DataRow("\r\n", DocumentationMode.None)]
+    [Requirement("RH7501-004")]
+    public async Task NoCodeFixWhenTheClosingBraceOfTheSwitchStandsBehindTheClosingBraceOfTheBlock(string endOfLine, DocumentationMode documentationMode)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(int x)
+                                    {
+                                        switch (x)
+                                        {
+                                            case 1:
+                                                {
+                                                    A();
+                                                    {|RH7501:break|};
+                                                } }
+                                    }
+
+                                    void A()
+                                    {
+                                    }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testCode, endOfLine), documentationMode);
+    }
+
     #endregion // Tests
 
     #region Methods
