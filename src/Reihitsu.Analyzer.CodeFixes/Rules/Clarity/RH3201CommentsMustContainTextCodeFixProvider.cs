@@ -40,6 +40,7 @@ public class RH3201CommentsMustContainTextCodeFixProvider : ReihitsuCodeFixProvi
         var text = await document.GetTextAsync(cancellationToken).ConfigureAwait(false);
         var line = text.Lines.GetLineFromPosition(commentTrivia.FullSpan.Start);
         var lastLine = text.Lines.GetLineFromPosition(commentTrivia.FullSpan.End);
+        var whitespaceRunStart = FormattingTextAnalysisUtilities.GetLeadingWhitespaceRunStart(text, commentTrivia.FullSpan.Start, line.Start);
         TextSpan removalSpan;
 
         if (string.IsNullOrWhiteSpace(text.ToString(TextSpan.FromBounds(line.Start, commentTrivia.FullSpan.Start)))
@@ -47,59 +48,23 @@ public class RH3201CommentsMustContainTextCodeFixProvider : ReihitsuCodeFixProvi
         {
             removalSpan = TextSpan.FromBounds(line.Start, lastLine.EndIncludingLineBreak);
         }
-        else if (IsSpacesAndTabs(text, line.Start, commentTrivia.FullSpan.Start))
+        else if (whitespaceRunStart == line.Start)
         {
             // Only the comment and the spaces and tabs behind it go, so what follows it starts where the comment started
             removalSpan = TextSpan.FromBounds(commentTrivia.FullSpan.Start, SkipSpacesAndTabs(text, commentTrivia.FullSpan.End, lastLine.End));
         }
         else
         {
-            var removalStart = commentTrivia.FullSpan.Start;
-
-            while (removalStart > line.Start)
-            {
-                var previousCharacter = text[removalStart - 1];
-
-                if (previousCharacter is not (' ' or '\t'))
-                {
-                    break;
-                }
-
-                removalStart--;
-            }
-
             // Where code precedes the comment and the next token follows it directly, the whitespace in front of the
             // comment is what keeps the two tokens apart once the comment is gone, so the comment is removed alone
-            if (removalStart > line.Start
-                && IsFollowedDirectlyByCode(text, commentTrivia.FullSpan.End))
-            {
-                removalStart = commentTrivia.FullSpan.Start;
-            }
+            var removalStart = IsFollowedDirectlyByCode(text, commentTrivia.FullSpan.End)
+                                   ? commentTrivia.FullSpan.Start
+                                   : whitespaceRunStart;
 
             removalSpan = TextSpan.FromBounds(removalStart, commentTrivia.FullSpan.End);
         }
 
         return document.WithText(text.Replace(removalSpan, string.Empty));
-    }
-
-    /// <summary>
-    /// Determines whether only spaces and tabs stand between two positions
-    /// </summary>
-    /// <param name="text">Text</param>
-    /// <param name="start">Start of the range</param>
-    /// <param name="end">End of the range</param>
-    /// <returns><see langword="true"/> if every character in the range is a space or a tab, also for an empty range</returns>
-    private static bool IsSpacesAndTabs(SourceText text, int start, int end)
-    {
-        for (var position = start; position < end; position++)
-        {
-            if (text[position] is not (' ' or '\t'))
-            {
-                return false;
-            }
-        }
-
-        return true;
     }
 
     /// <summary>
