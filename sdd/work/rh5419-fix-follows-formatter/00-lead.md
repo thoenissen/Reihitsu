@@ -31,10 +31,11 @@ Ran `scripts/apply-fix.sh RH5419` on the issue's input (fixture in `/tmp/intake2
 | 6 | skeptic | Issue goal "move the formatter's boundary" and stale Motivation text | Dropped | Decided against in sdd/changes/2026-12/indexer-parameter-list-join.md | No output change | — |
 | 7 | answers | Continue the spec author or spawn fresh for routing the answers | Fresh | Original agent's cache is cold and its context large (>50k growth) | Internal | — |
 | 8 | test implementer | `/** c */` inside a wrapped list where the formatter keeps the comment in place and puts the list on one line (`int this[long a /** c */, long b⏎] => 1;` → `int this[long a /** c */, long b] => 1;`) — the batch-1 neighbour list said `/** */` stays withheld, which holds only where the formatter relocates the comment | Offered, as answered pattern of Q2 (A) | Q2's reason (comment stays between the same tokens, fix result equals formatter output) gives exactly one output; the relocated `/** */` case stays withheld | Covered by answered pattern Q2 A; listed in PR Review notes as Before/After so the maintainer can overrule | 25bd1eb |
+| 9 | auditor | Pre-existing possibly unused `using Microsoft.CodeAnalysis.CSharp;` in the RH5419 provider | Leave | Pre-existing, not a defect, would void the text-only proof after audit | Internal | — |
 
 ## Follow-up candidates
 
-(none yet)
+- `reihitsu-format` inserts a blank line in front of a `/** */` comment written on its own line inside an indexer parameter list (`int this[int a⏎/** c */] => a;`); unchecked whether FMT-DOC-001 specifies it — 08-auditor.md.
 
 ## Worklist / next step
 
@@ -48,4 +49,5 @@ Ran `scripts/apply-fix.sh RH5419` on the issue's input (fixture in `/tmp/intake2
 - Done: implementer (05, 2225ac9 + 3b98cd7): fix formats through the formatter only; RH5419 141/141, analyzer 14600/14600.
 - Done: cleaner (06, c74926a): clean, Release 0 warnings, RH5419 141/141.
 - Done: spec checker (07, 4b498b4): consistent, no findings.
-- Next: auditor (08).
+- Audited SHA: 06696bf8301775bb4d8d111bd0930544c11bd8e9 (base main 7257263). Auditor (08, 9d9538e): pass, text cleanup — FMT-BREAK-058 `Why:` wording (finding #1).
+- Now: spec author (09) fixes finding #1; prove with verify-text-only --base 06696bf; then validator (10), issue manager, publish.
