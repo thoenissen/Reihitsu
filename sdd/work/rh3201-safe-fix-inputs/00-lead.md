@@ -60,4 +60,5 @@ Roles: spec author → skeptic → test implementer → cleaner → spec checker
 - Spec author (04, at 7e246de): spec written. Decisions 4–6 are carried out and the change doc is Accepted. The architecture test `EveryRequirementOfAnEnforcedSpecIsCovered` fails only for RH3201-008, as expected until it has a test.
 - Test implementer (05, at 94b3fb9): tests written. 19 RH3201-008 tests fail: 13 single-fix tests and 6 Fix All tests. Cell 14 is decision 8. The clarification tests and the 10 generic-name safe-side tests pass.
 - Implementer (06, at e654aa8): tests pass (RH3201 63/63, analyzer 14610/14610, architecture 282/282, Release build clean). RH3201-008 is a new case in `ApplyCodeFixAsync`. For decision 8, the Fix All provider changed from BatchFixer to `DocumentOrderFixAllProvider`, the existing shared provider. One production file, +48/-2.
-- Next: the cleaner, then the spec checker.
+- Cleaner (07, at 0806a9a): clean. Formatting changed nothing; Release build has 0 warnings.
+- Next: the spec checker.
