@@ -125,4 +125,4 @@ Sweep that backs the "every join" principle (formatted, idempotent on a second p
 ### Checks
 
 - `scripts/test.sh --project architecture`: 281 passed, 1 failed — `RequirementCoverageTests.EveryRequirementOfAnEnforcedSpecIsCovered`: "FMT-BREAK-063: no test covers it". Expected until the test implementer tags a test with FMT-BREAK-063; ledger, ID format, and `Uses` checks pass.
-- Lane check: see below.
+- `scripts/lane-check.sh bug-fix --head worktree`: `LANE CHECK: confirmed — claimed bug-fix, diff needs only docs`.
