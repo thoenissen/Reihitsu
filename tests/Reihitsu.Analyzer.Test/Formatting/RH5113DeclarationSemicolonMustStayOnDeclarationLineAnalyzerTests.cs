@@ -686,6 +686,64 @@ public class RH5113DeclarationSemicolonMustStayOnDeclarationLineAnalyzerTests : 
     }
 
     /// <summary>
+    /// Verifies that a syntax error at the start of the declaration, far from the gap in front of the semicolon, is a syntax
+    /// error of the declaration, so the fix is withheld while the diagnostic is still reported: the checked span reaches from
+    /// the declaration's first token, not only from the token in front of the gap
+    /// </summary>
+    /// <param name="declarationStart">Broken start of the declaration, in front of its identifier</param>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("[A int", "\n")]
+    [DataRow("[A int", "\r\n")]
+    [DataRow("(int)", "\n")]
+    [DataRow("(int)", "\r\n")]
+    [Requirement("RH5113-006")]
+    public async Task NoFixIsOfferedForADeclarationWithASyntaxErrorAtItsFirstTokens(string declarationStart, string endOfLine)
+    {
+        var testData = """
+                       class C
+                       {
+                           DECLARATION_START _a
+                               {|RH5113:;|}
+                       }
+                       """.Replace("DECLARATION_START", declarationStart);
+
+        await AssertEverySyntaxErrorLiesInFrontOfTheIdentifier(testData, "_a", endOfLine);
+        await VerifyNoCodeFixIsOfferedForADeclarationWithASyntaxError(testData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a token the parser skipped behind the semicolon, kept as the semicolon's trailing trivia, is not part of
+    /// the declaration's checked span, so the fix is offered and leaves the skipped token as written
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH5113-006")]
+    public async Task FixIsOfferedForADeclarationWhoseSemicolonIsFollowedByASkippedTokenInItsTrailingTrivia(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int _a
+                                        {|RH5113:;|} )
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     int _a; )
+                                 }
+                                 """;
+
+        await AssertTheSemicolonOfTheFieldHoldsASkippedTokenInItsTrailingTrivia(testData, endOfLine);
+        await VerifyCodeFixInAFileWithASyntaxError(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
     /// Verifies that the fix is offered for an event field, a property, and a delegate in a file whose syntax error lies
     /// outside them, as for a field
     /// </summary>
@@ -1258,6 +1316,40 @@ public class RH5113DeclarationSemicolonMustStayOnDeclarationLineAnalyzerTests : 
         }
 
         Assert.AreEqual(fixedSourceWithEndOfLine, currentSource);
+    }
+
+    /// <summary>
+    /// Asserts, with every line break written as <paramref name="endOfLine"/>, that the source holds a syntax error and that
+    /// every syntax error of it ends in front of the identifier, so none lies at or next to the gap behind the identifier
+    /// </summary>
+    /// <param name="source">The source text with markup</param>
+    /// <param name="identifierText">Text of the identifier, which occurs once in the source</param>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task AssertEverySyntaxErrorLiesInFrontOfTheIdentifier(string source, string identifierText, string endOfLine)
+    {
+        var tree = CSharpSyntaxTree.ParseText(RemoveMarkup(ConvertEndOfLine(source, endOfLine)));
+        var root = await tree.GetRootAsync();
+        var identifier = root.DescendantTokens().Single(token => token.ValueText == identifierText);
+        var errors = tree.GetDiagnostics().Where(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error).ToList();
+
+        Assert.IsNotEmpty(errors, "The source must hold a syntax error.");
+        Assert.IsTrue(errors.All(diagnostic => diagnostic.Location.SourceSpan.End <= identifier.SpanStart), "Every syntax error must lie in front of the identifier.");
+    }
+
+    /// <summary>
+    /// Asserts, with every line break written as <paramref name="endOfLine"/>, that the semicolon of the one field of the
+    /// source holds a skipped token in its trailing trivia
+    /// </summary>
+    /// <param name="source">The source text with markup</param>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task AssertTheSemicolonOfTheFieldHoldsASkippedTokenInItsTrailingTrivia(string source, string endOfLine)
+    {
+        var root = await CSharpSyntaxTree.ParseText(RemoveMarkup(ConvertEndOfLine(source, endOfLine))).GetRootAsync();
+        var semicolon = root.DescendantNodes().OfType<FieldDeclarationSyntax>().Single().SemicolonToken;
+
+        Assert.Contains(trivia => trivia.IsKind(SyntaxKind.SkippedTokensTrivia), semicolon.TrailingTrivia, "The skipped token must be trailing trivia of the semicolon.");
     }
 
     /// <summary>
