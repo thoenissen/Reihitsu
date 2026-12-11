@@ -38,6 +38,7 @@ Watch: possibly done, the run verifies: #1436 (static part), #1081 item 2, #1131
 
 ## Status
 
+Status 2026-12-11 (a): triage asked (question 1, placements of 22 issues; inventory/triage-2026-12-11.md). Proposed 1.8.0: #2181 #2191 #2192 #2194 #2195 #2204+#2205 #2208 #2217 #2218 #2219 #2221; Backlog: #2187 #2193 #2202 #2203 #2206 #2207 #2209 #2210 #2216 #2220; labels: `tests` on #2206 #2221. Options 1A apply as proposed / 1B change rows. Recommendation 1A. Open note for batch: #2077's remaining causes split into #2209 #2210 — propose close as split at next batch.
 Status 2026-12-09 (a): batch answered — squad tooling chain and #1447 #1789 #2148 #1555 #1774 merged; 21 runs start now; #2149 #2146 joins the line-breaks chain behind #1554; #1777 #1758 wait for #1775 #1961 #1957 (`code-fixes.md`). Untriaged: #2181.
 Status 2026-12-08 (e): pilot "decide per area first" for 1.9.0 recorded.
 Status 2026-12-08 (d): recut applied (1B); #2175–#2180 filed on 1.9.0; harness saved under `inventory/trivia-free-harness/`. Milestones: 1.8.0 52, 1.9.0 25, 1.10.0 32, 1.11.0 30, 1.12.0 34, Backlog 22, vNext 2.
@@ -52,4 +53,4 @@ Status 2026-12-07 (f): finished 1.7.0, notes given (release check on 3cb9f17b6: 
 
 ## Next
 
-On merges `/coordinator batch`; `/coordinator triage` for #2181. When #2175 merges: survey 1.9.0 and ask one question round.
+Apply the answer to triage question 1 (Status 2026-12-11 (a)): milestones, labels, one comment per issue, Decisions, Plan. Then on merges `/coordinator batch` (propose closing #2077 as split). When #2175 merges: survey 1.9.0 and ask one question round.
