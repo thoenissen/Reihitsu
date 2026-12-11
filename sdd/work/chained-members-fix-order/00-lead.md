@@ -1,0 +1,28 @@
+# Lead — chained-members-fix-order
+
+- Issue: thoenissen/Reihitsu#2192 — SHARED-FIX-007: single fixes of chained members give the same result in any order. Labels `bug`, `analyzer`, `agent-filed` (goals are proposals). Milestone 1.8.0.
+- Branch: `claude/kind-keller-jieiil` (session-designated). Draft PR: #2245.
+- Slug: `chained-members-fix-order`.
+- Lane: **behavior-change**.
+  - Reason: the issue's required output is an open question whose readings (B, C) change what a single fix writes for chained members; the condition *The line begins with a member* is specified today as read on the document the fix is applied to (SHARED-FIX-007), so today's order-dependent result follows the spec as written. Changing it is a changed requirement with a visible output, so it needs a change doc.
+  - Roles run: spec author → skeptic → (output questions) → test implementer → implementer → cleaner → spec checker → auditor → validator; issue manager before publishing if follow-up candidates exist. None skipped.
+- Intake check: none. The case needs the single fixes applied in a non-document order; `scripts/apply-fix.sh` applies them in its own order and cannot select one, so no repository script runs the issue's input. The skeptic keeps the premise check, and the test implementer's reproduction confirms it.
+- Maintainer clarifications on the issue: none. The one comment is an agent triage note (milestone 1.8.0; issues #1773 and #1443 touch the same owner and run after this one).
+
+## Maintainer answers
+
+(none yet)
+
+## Decisions taken
+
+| # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
+|---|---|---|---|---|---|---|
+
+## Follow-up candidates
+
+(none yet)
+
+## State
+
+- Last step finished: claim, lane claimed.
+- Next step: spawn spec author.
