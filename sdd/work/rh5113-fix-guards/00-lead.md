@@ -65,4 +65,5 @@ The goal does not hold yet; the run goes on.
 - Validator (15-validator.md, 38d6edd): FAIL — one timing test in the formatter project, unrelated (decision 11); default run incomplete.
 - Validator (16-validator.md, 37b1328) on 7ded562: FAIL — another timing-ratio case of `LongExpressionCostTests` (`...OnOneLineGrowsLinearly`, 16.6 > 16); Core, Cli, Architecture, Tooling, Playground still not run. The formatter project alone passes 9152/9152 on HEAD and on main.
 - Full default run on main: all projects passed. Decision 12.
-- Next: fresh validator (17) on a quiet machine, then publish.
+- Validator (17-validator.md, e75544c) on 458ef55: pass, every project.
+- Next: publish — lane check, issue manager (18), note, delete sdd/work, trigger, PR body, ready, watch CI.
