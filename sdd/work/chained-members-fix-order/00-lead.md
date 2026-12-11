@@ -24,5 +24,5 @@
 
 ## State
 
-- Last step finished: claim, lane claimed.
-- Next step: spawn spec author.
+- Last step finished: spec author handed over `shape question` (01-spec-author.md, question 1, options A–D, recommends B).
+- Next step: waiting for the maintainer's answer to question 1 (asked as the run's first batch); then continue the spec author with the answer for the full draft. Option C would be escalation 5 (new rule).
