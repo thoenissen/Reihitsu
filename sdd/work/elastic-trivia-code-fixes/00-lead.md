@@ -38,5 +38,5 @@
 
 ## State
 
-- Last step finished: auditor (`08-auditor.md`, 8311f5b): findings.
+- Last step finished: repair 1 spec author (`09-spec-author.md`, 5fd906e): RH3103-005 restated by cause.
 - Next step: repair round 1 — spec author `09-spec-author.md` → test implementer `10-test-implementer.md` → implementer `11-implementer.md` → cleaner → spec checker → auditor (repair only) → validator.
