@@ -23,4 +23,5 @@
 
 ## Worklist / next step
 
-- Next: spec author (01).
+- 01-spec-author: verdict `shape question` (commit fb6daff). Output question 1 (RH5403 fix, statement that does not start its line; options A/B/C) asked as the run's first batch.
+- Next: wait for the maintainer's answer, then continue the spec author for the full draft; then skeptic (reachability of the issue's member-body example is open).
