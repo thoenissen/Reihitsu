@@ -44,18 +44,23 @@
 | 14 | implementer 06 | Escalation 9 / architecture: +246 net production lines, no new type; "innermost raw literal decides" walked in `KeptPartLayout` (token-based) and `MovesWithWrappedCode` (line-based) | No escalation 9: the code is the issue's own fix, no new type, ~half documentation. The duplicated walk is filed as a follow-up candidate (fix narrowly): merging would restructure a formatter phase the run does not change in behavior, and both agree on every tested case | lead.md / maintainer.md escalation 9: an issue's own fix is not a structural change; findings.md: otherwise fix narrowly and file | Internal | — |
 | 15 | spec author 12 | The clause for a tab in a whitespace-only raw content line now lives in RH7004-007 and RH3004-006; the RH7004 test is tagged only RH7004-008, and no RH3004 test covers the clause | A small test-implementer pass (14): add the RH7004-007 tag to that test and one RH3004 block-body test (left and right shift) seeded from the spec author's fixtures | Every changed requirement clause gets a covering test (sdd/README.md) | Outputs follow decision 9 and the spec | c7e85de |
 | 16 | repair round 1 | Cleaner after test implementer 14? | Skipped: only two test files changed, `scripts/format.sh` changed nothing, both classes under RH2111; `scripts/build.sh` (Release) runs before the auditor | Nothing to format or warn on | Internal | — |
+| 17 | auditor 16 | Finding 1 (PR-introduced; also an architecture finding: `MovesWithWrappedCode` walks enclosing strings past the moved code, unlike `KeptPartLayout`): RH7004/RH3004 moved code that lies inside an interpolation hole of an interpolated string | Refuse the class by its cause (findings.md, Architecture findings; rare class): both fixes are withheld when the code they move lies inside an interpolation of an interpolated string, any `$` form. The spec states it; tests cover the failing shapes of 16-auditor.md and the held RH3004 own-line shape; the walk-boundary difference is added to the decision-14 follow-up. Escalation 10 for the shape asked before publishing | A block body inside an interpolation hole is a rare input; refusing by the cause ends the class instead of modelling where the walk stops | Withholding a fix for a rare class puts nothing in question; on `main` the fix was not offered or made no progress for these inputs | (round 2) |
+| 18 | auditor 16 | Finding 2 (PR-introduced, same requirement): the first content line of an interpolated raw string, holding only whitespace, is written empty and the value changes | Repair round 2: tests (RH7004 + RH3004) then implementer; the line is content of the literal and moves with it as SHARED-FIX-007 states | Safety rail (literal value) repaired within scope | Restores the accepted requirement's output | (round 2) |
+| 19 | auditor 16 | Hint: a directive line inside a hole of a moving raw literal moves with the literal; no spec text decides it | The spec author states that outcome (a directive's indentation carries no meaning, and the line belongs to the literal per answer 1B), with a test | Answer 1B: every line of the raw string moves as its opening line | Answered pattern 1B gives one output | (round 2) |
+| 20 | auditor 16 | Hints: classification cost grows with nesting depth of raw literals in holes; ragged summary wraps in the RH7004 provider | Cost: no action (nesting raw literals in holes is rare, and the cost tests bound list length). Summary wraps: the cleaner, in round 2 | Not a defect; cosmetic | Internal | (round 2) |
 
 ## Follow-up candidates
 
 - Ordering fixes RH7102, RH7103, RH7107, RH7108, RH7109: offer the fix for a moved member that holds a string or comment spanning lines, by the line rule this run answers for RH7004 (question 3 of `01-spec-author.md`, with its RH7109 example). Source: 01-spec-author.md.
 - SHARED-FIX-013 layout fixes (e.g. RH5102) withhold for a tab in front of a later line of a verbatim string or delimited comment inside a part, although that line keeps its column; output question in 03-skeptic.md, Follow-up candidates. Source: 03-skeptic.md.
 - RH3004 withholds on both paths for any string/comment spanning lines with a `#` line (RH3004-008 condition 1), while RH7004 now relies on SHARED-FIX-012 alone; question in 03-skeptic.md. Source: 03-skeptic.md.
-- The "innermost raw literal decides" sub-rule is walked twice: `KeptPartLayout` (formatter, token-based) and `SyntaxIndentationUtilities.MovesWithWrappedCode` (code fixes, line-based); unify into one owner. Source: 06-implementer.md, scope item 5.
+- The "innermost raw literal decides" sub-rule is walked twice: `KeptPartLayout` (formatter, token-based) and `SyntaxIndentationUtilities.MovesWithWrappedCode` (code fixes, line-based); unify into one owner. The two also differ in where the walk stops: `KeptPartLayout.GetEnclosingInterpolatedString` limits it to the part span, `MovesWithWrappedCode` walks to the member (refused by cause in this run, decision 17). Source: 06-implementer.md, scope item 5; 16-auditor.md finding 1.
 - Per-line `SyntaxNode.FindTrivia` callers are quadratic and could use the new `SyntaxTriviaUtilities.FindTrivia`: `RawStringLineShifts`, `ContinuationLineContributor`, `UsingDirectiveOrderingUtilities`, `SyntaxTriviaUtilities.IsInsideCommentOrDisabledText`, the RH5104 fix. Source: 06-implementer.md.
 
 ## Open for the pre-auditor batch
 
 - (answered: B)
+- Escalation 10 (decision 17): declare unsupported "a block (statements) inside an interpolation hole of an interpolated string"? Ask before publishing.
 
 ## Worklist / next step
 
@@ -66,7 +71,8 @@
 - 05 test implementer: tests written (d601a5b); 158 of 526 RH7004/RH3004 cases fail on the missing fix; architecture tests pass.
 - 05b test implementer: RH5102 guard test added (1354097), passes.
 - 06 implementer: test disputed (86826ca). All 05/05b tests pass; 5 older RH3004 cases disputed. RH2009 warning on `TryAppendShiftedLine` for the cleaner.
-- 15 spec checker: consistent (57f3690); repair round 1 closed. main has not moved. Escalation 10 answered B. Next: Release build, then auditor 16.
+- 15 spec checker: consistent (57f3690); repair round 1 closed. main has not moved. Escalation 10 answered B. Release build green. Auditor 16 (c8ebc7a) audited 03a99186 against base 962b6850: findings (2 high).
+- Repair round 2 (decisions 17–20): spec author 17 → test implementer 18 → implementer 19 → cleaner 20 → spec checker 21 → auditor 22 (repair only) → validator.
 - 11 spec checker: findings (1): RH7004-007 does not state that a tab in a whitespace-only raw content line of a moving literal does not withhold (test of decision 9 item 1). Repair round 1: spec author 12 done (d7e501a) → test implementer 14 done (c7e85de) → spec checker 15.
 - 10 cleaner: clean (dca2861); RH2009 split, RH2111 test class split.
 - 09 implementer: tests pass (9cb6c6c). Next:, then spec checker (11), then pre-auditor batch (escalation 10), auditor, validator.
