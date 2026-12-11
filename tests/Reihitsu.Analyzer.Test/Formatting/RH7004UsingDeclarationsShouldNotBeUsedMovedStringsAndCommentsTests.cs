@@ -1525,6 +1525,389 @@ public class RH7004UsingDeclarationsShouldNotBeUsedMovedStringsAndCommentsTests 
         await VerifyFixAllInOneIterationWithEndOfLine(source, scenario.FixedSource, endOfLine);
     }
 
+    /// <summary>
+    /// Verifying the specification example of a using declaration in the block of a lambda in a hole of an interpolated
+    /// string, with statements behind it: every moved line starts inside the hole, so no code fix is offered
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7004-007")]
+    public async Task SpecExampleUsingDeclarationInAnInterpolationWithStatementsBehindItOffersNoFix()
+    {
+        const string source = """
+                              using System;
+                              using System.IO;
+
+                              class C
+                              {
+                                  static string Run(Func<string> f) => f();
+
+                                  string M()
+                                  {
+                                      return $"x{Run(() =>
+                                      {
+                                          {|RH7004:using|} var s = new MemoryStream();
+                                          s.Flush();
+                                          return "y";
+                                      })}z";
+                                  }
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(source);
+        await VerifyNoCodeFixIsOffered(NormalizeToCarriageReturnLineFeed(source));
+    }
+
+    /// <summary>
+    /// Verifying that no code fix is offered for a using declaration with statements behind it in the block of a lambda in
+    /// a hole of a verbatim interpolated string written with <c>$@"</c>
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7004-007")]
+    public async Task UsingDeclarationInAnInterpolationOfADollarAtStringWithStatementsBehindItOffersNoFix()
+    {
+        const string source = """
+                              using System;
+                              using System.IO;
+
+                              class C
+                              {
+                                  static string Run(Func<string> f) => f();
+
+                                  string M()
+                                  {
+                                      return $@"x{Run(() =>
+                                      {
+                                          {|RH7004:using|} var s = new MemoryStream();
+                                          s.Flush();
+                                          return "y";
+                                      })}z";
+                                  }
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(source);
+        await VerifyNoCodeFixIsOffered(NormalizeToCarriageReturnLineFeed(source));
+    }
+
+    /// <summary>
+    /// Verifying that no code fix is offered for a using declaration with statements behind it in the block of a lambda in
+    /// a hole of a verbatim interpolated string written with <c>@$"</c>
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7004-007")]
+    public async Task UsingDeclarationInAnInterpolationOfAnAtDollarStringWithStatementsBehindItOffersNoFix()
+    {
+        const string source = """
+                              using System;
+                              using System.IO;
+
+                              class C
+                              {
+                                  static string Run(Func<string> f) => f();
+
+                                  string M()
+                                  {
+                                      return @$"x{Run(() =>
+                                      {
+                                          {|RH7004:using|} var s = new MemoryStream();
+                                          s.Flush();
+                                          return "y";
+                                      })}z";
+                                  }
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(source);
+        await VerifyNoCodeFixIsOffered(NormalizeToCarriageReturnLineFeed(source));
+    }
+
+    /// <summary>
+    /// Verifying that no code fix is offered for a using declaration with statements behind it in the block of a lambda in
+    /// a hole of an interpolated raw string literal whose opening quotes stand on a line of their own
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7004-007")]
+    public async Task UsingDeclarationInAnInterpolationOfARawStringWithStatementsBehindItOffersNoFix()
+    {
+        const string source = """"
+                              using System;
+                              using System.IO;
+
+                              class C
+                              {
+                                  static string Run(Func<string> f) => f();
+
+                                  string M()
+                                  {
+                                      return $"""
+                                          x{Run(() =>
+                                          {
+                                              {|RH7004:using|} var s = new MemoryStream();
+                                              s.Flush();
+                                              return "y";
+                                          })}z
+                                          """;
+                                  }
+                              }
+                              """";
+
+        await VerifyNoCodeFixIsOffered(source);
+        await VerifyNoCodeFixIsOffered(NormalizeToCarriageReturnLineFeed(source));
+    }
+
+    /// <summary>
+    /// Verifying that no code fix is offered for a using declaration with statements behind it in the block of a lambda in
+    /// a hole of an interpolated raw string literal whose opening quotes stand on the later line of a verbatim string,
+    /// a line that keeps its column
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7004-007")]
+    public async Task UsingDeclarationInAnInterpolationOfARawStringOpenedOnAKeptLineWithStatementsBehindItOffersNoFix()
+    {
+        const string source = """"
+                              using System;
+                              using System.IO;
+
+                              class C
+                              {
+                                  static string Run(Func<string> f) => f();
+
+                                  string M()
+                                  {
+                                      string q = @"a
+                              ", r = $"""
+                                  {Run(() =>
+                                  {
+                                      {|RH7004:using|} var s = new MemoryStream();
+                                      s.Flush();
+                                      return "y";
+                                  })}
+                                  """;
+                                      return q + r;
+                                  }
+                              }
+                              """";
+
+        await VerifyNoCodeFixIsOffered(source);
+        await VerifyNoCodeFixIsOffered(NormalizeToCarriageReturnLineFeed(source));
+    }
+
+    /// <summary>
+    /// Verifying that no code fix is offered for a using declaration with statements behind it in a nested block of a
+    /// lambda in a hole of an interpolated string: the interpolation holds the declaration at a deeper level
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7004-007")]
+    public async Task UsingDeclarationInANestedBlockInAnInterpolationWithStatementsBehindItOffersNoFix()
+    {
+        const string source = """
+                              using System;
+                              using System.IO;
+
+                              class C
+                              {
+                                  static string Run(Func<string> f) => f();
+
+                                  string M(bool b)
+                                  {
+                                      return $"x{Run(() =>
+                                      {
+                                          if (b)
+                                          {
+                                              {|RH7004:using|} var s = new MemoryStream();
+                                              s.Flush();
+                                          }
+
+                                          return "y";
+                                      })}z";
+                                  }
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(source);
+        await VerifyNoCodeFixIsOffered(NormalizeToCarriageReturnLineFeed(source));
+    }
+
+    /// <summary>
+    /// Verifying the specification example of a using declaration that is the last statement of a block in a hole of an
+    /// interpolated string: nothing moves, so the fix is offered and writes the empty block
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH7004-007")]
+    public async Task SpecExampleUsingDeclarationInAnInterpolationThatMovesNothingIsFixed(string endOfLine)
+    {
+        const string source = """
+                              using System;
+                              using System.IO;
+
+                              class C
+                              {
+                                  static string Run(Action f)
+                                  {
+                                      f();
+
+                                      return "";
+                                  }
+
+                                  string M()
+                                  {
+                                      return $"x{Run(() =>
+                                      {
+                                          {|RH7004:using|} var s = new MemoryStream();
+                                      })}z";
+                                  }
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   using System;
+                                   using System.IO;
+
+                                   class C
+                                   {
+                                       static string Run(Action f)
+                                       {
+                                           f();
+
+                                           return "";
+                                       }
+
+                                       string M()
+                                       {
+                                           return $"x{Run(() =>
+                                           {
+                                               using (var s = new MemoryStream())
+                                               {
+                                               }
+                                           })}z";
+                                       }
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifying the specification example of an interpolated raw string literal whose first content line holds only
+    /// whitespace, more than the closing quotes' indentation: the line moves the four columns with the literal, as every
+    /// other content line does, so the literal keeps its value
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH7004-008")]
+    [Requirement("SHARED-FIX-007")]
+    public async Task SpecExampleWhitespaceOnlyFirstContentLineOfAnInterpolatedRawStringMovesWithIt(string endOfLine)
+    {
+        var source = ExpandWhitespaceMarkers(""""
+                                             using System.IO;
+
+                                             class C
+                                             {
+                                                 string M()
+                                                 {
+                                                     {|RH7004:using|} var s = new MemoryStream();
+                                                     var t = $"""
+                                             ······················
+                                                              {s.Length}
+                                             ····················
+                                                              """;
+
+                                                     return t;
+                                                 }
+                                             }
+                                             """");
+
+        var fixedSource = ExpandWhitespaceMarkers(""""
+                                                  using System.IO;
+
+                                                  class C
+                                                  {
+                                                      string M()
+                                                      {
+                                                          using (var s = new MemoryStream())
+                                                          {
+                                                              var t = $"""
+                                                  ··························
+                                                                       {s.Length}
+                                                  ························
+                                                                       """;
+
+                                                              return t;
+                                                          }
+                                                      }
+                                                  }
+                                                  """");
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifying that the first content line of an interpolated raw string literal that holds less whitespace than the
+    /// closing quotes' indentation moves the four columns with the literal and keeps its whitespace
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH7004-008")]
+    [Requirement("SHARED-FIX-007")]
+    public async Task ShortWhitespaceOnlyFirstContentLineOfAnInterpolatedRawStringMovesWithIt(string endOfLine)
+    {
+        var source = ExpandWhitespaceMarkers(""""
+                                             using System.IO;
+
+                                             class C
+                                             {
+                                                 string M()
+                                                 {
+                                                     {|RH7004:using|} var s = new MemoryStream();
+                                                     var t = $"""
+                                             ··········
+                                                              {s.Length}
+                                                              """;
+
+                                                     return t;
+                                                 }
+                                             }
+                                             """");
+
+        var fixedSource = ExpandWhitespaceMarkers(""""
+                                                  using System.IO;
+
+                                                  class C
+                                                  {
+                                                      string M()
+                                                      {
+                                                          using (var s = new MemoryStream())
+                                                          {
+                                                              var t = $"""
+                                                  ··············
+                                                                       {s.Length}
+                                                                       """;
+
+                                                              return t;
+                                                          }
+                                                      }
+                                                  }
+                                                  """");
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

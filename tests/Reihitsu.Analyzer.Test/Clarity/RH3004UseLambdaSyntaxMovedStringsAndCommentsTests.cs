@@ -1057,6 +1057,325 @@ public class RH3004UseLambdaSyntaxMovedStringsAndCommentsTests : BatchCodeFixTes
         await VerifyFixAllInOneIterationWithEndOfLine(testCode, scenario.FixedSource, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies the specification example of an anonymous method whose block spans lines in a hole of a verbatim
+    /// interpolated string, with the first statement behind the opening brace: the fix would keep the block, so it is
+    /// withheld
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3004-008")]
+    public async Task SpecExampleBlockOverSeveralLinesInAHoleOfAVerbatimInterpolatedStringWithholdsTheFix()
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    static string Run(Func<string> f) => f();
+
+                                    string M()
+                                    {
+                                        return $@"x{Run({|RH3004:delegate|} () { var t = "y";
+                                                return t; })}z";
+                                    }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(testCode);
+        await VerifyNoCodeFixIsOffered(NormalizeToCarriageReturnLineFeed(testCode));
+    }
+
+    /// <summary>
+    /// Verifies the specification example of an anonymous method whose block spans lines, with statements on lines of their
+    /// own, in a hole of an interpolated raw string literal: the fix would keep the block, so it is withheld
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3004-008")]
+    public async Task SpecExampleBlockOverSeveralLinesInAHoleOfAnInterpolatedRawStringWithholdsTheFix()
+    {
+        const string testCode = """"
+                                using System;
+
+                                class C
+                                {
+                                    static string Run(Func<string> f) => f();
+
+                                    string M()
+                                    {
+                                        return $"""
+                                            x{Run({|RH3004:delegate|} ()
+                                            {
+                                                var t = "y";
+                                                return t;
+                                            })}z
+                                            """;
+                                    }
+                                }
+                                """";
+
+        await VerifyNoCodeFixIsOffered(testCode);
+        await VerifyNoCodeFixIsOffered(NormalizeToCarriageReturnLineFeed(testCode));
+    }
+
+    /// <summary>
+    /// Verifies that the fix is withheld for an anonymous method whose block spans lines, with statements on lines of their
+    /// own, in a hole of an interpolated string written with <c>$"</c>
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3004-008")]
+    public async Task BlockOverSeveralLinesInAHoleOfAnInterpolatedStringWithholdsTheFix()
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    static string Run(Func<string> f) => f();
+
+                                    string M()
+                                    {
+                                        return $"x{Run({|RH3004:delegate|} ()
+                                        {
+                                            var t = "y";
+                                            return t;
+                                        })}z";
+                                    }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(testCode);
+        await VerifyNoCodeFixIsOffered(NormalizeToCarriageReturnLineFeed(testCode));
+    }
+
+    /// <summary>
+    /// Verifies that the fix is withheld for an anonymous method whose block spans lines, with statements on lines of their
+    /// own, in a hole of a verbatim interpolated string written with <c>$@"</c>
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3004-008")]
+    public async Task BlockOverSeveralLinesInAHoleOfADollarAtStringWithholdsTheFix()
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    static string Run(Func<string> f) => f();
+
+                                    string M()
+                                    {
+                                        return $@"x{Run({|RH3004:delegate|} ()
+                                        {
+                                            var t = "y";
+                                            return t;
+                                        })}z";
+                                    }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(testCode);
+        await VerifyNoCodeFixIsOffered(NormalizeToCarriageReturnLineFeed(testCode));
+    }
+
+    /// <summary>
+    /// Verifies that the fix is withheld for an anonymous method whose block spans lines, with statements on lines of their
+    /// own, in a hole of a verbatim interpolated string written with <c>@$"</c>
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3004-008")]
+    public async Task BlockOverSeveralLinesInAHoleOfAnAtDollarStringWithholdsTheFix()
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    static string Run(Func<string> f) => f();
+
+                                    string M()
+                                    {
+                                        return @$"x{Run({|RH3004:delegate|} ()
+                                        {
+                                            var t = "y";
+                                            return t;
+                                        })}z";
+                                    }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(testCode);
+        await VerifyNoCodeFixIsOffered(NormalizeToCarriageReturnLineFeed(testCode));
+    }
+
+    /// <summary>
+    /// Verifies that the fix is withheld, also when the code is compiled with C# 10, for an anonymous method whose block
+    /// spans lines in a hole of a verbatim interpolated string, where RH3004-010 alone would offer it
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3004-008")]
+    [Requirement("RH3004-010")]
+    public async Task BlockOverSeveralLinesInAHoleOfAVerbatimInterpolatedStringWithholdsTheFixBeforeCSharp11()
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    static string Run(Func<string> f) => f();
+
+                                    string M()
+                                    {
+                                        return $@"x{Run({|RH3004:delegate|} ()
+                                        {
+                                            var t = "y";
+                                            return t;
+                                        })}z";
+                                    }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(testCode, LanguageVersion.CSharp10);
+        await VerifyNoCodeFixIsOffered(NormalizeToCarriageReturnLineFeed(testCode), LanguageVersion.CSharp10);
+    }
+
+    /// <summary>
+    /// Verifies that the fix is withheld for an anonymous method whose block spans lines, passed to a call in the body of a
+    /// lambda in a hole of an interpolated string: the interpolation holds the anonymous method at a deeper level
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3004-008")]
+    public async Task BlockOverSeveralLinesDeeperInAHoleOfAnInterpolatedStringWithholdsTheFix()
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    static string Run(Func<string> f) => f();
+
+                                    string M()
+                                    {
+                                        return $"x{Run(() => Run({|RH3004:delegate|} ()
+                                        {
+                                            var t = "y";
+                                            return t;
+                                        }))}z";
+                                    }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(testCode);
+        await VerifyNoCodeFixIsOffered(NormalizeToCarriageReturnLineFeed(testCode));
+    }
+
+    /// <summary>
+    /// Verifies the specification example of an anonymous method whose block spans lines in a hole of an interpolated
+    /// string and only returns a value: the fix writes an expression body, which moves no line, so it is offered
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH3004-008")]
+    public async Task SpecExampleReturnOnlyBlockOverSeveralLinesInAHoleOfAnInterpolatedStringIsFixedAsAnExpressionBody(string endOfLine)
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    static string Run(Func<string> f) => f();
+
+                                    string M()
+                                    {
+                                        return $"x{Run({|RH3004:delegate|} ()
+                                        {
+                                            return "y";
+                                        })}z";
+                                    }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     static string Run(Func<string> f) => f();
+
+                                     string M()
+                                     {
+                                         return $"x{Run(() => "y")}z";
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the first content line of an interpolated raw string literal in a block the fix keeps, holding only
+    /// whitespace, more than the closing quotes' indentation, moves with the literal by the block's shift, so the literal
+    /// keeps its value
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH3004-006")]
+    [Requirement("SHARED-FIX-007")]
+    public async Task FixMovesAWhitespaceOnlyFirstContentLineOfAnInterpolatedRawStringLiteralWithTheLiteral(string endOfLine)
+    {
+        var testCode = ExpandWhitespaceMarkers(""""
+                                               using System;
+
+                                               class C
+                                               {
+                                                   void M()
+                                                   {
+                                                       Func<int, string> f = {|RH3004:delegate|} (int n)
+                                                       {
+                                                           var t = $"""
+                                               ··························
+                                                                   {n}
+                                                                   """;
+                                                           return t;
+                                                       };
+                                                   }
+                                               }
+                                               """");
+
+        var fixedCode = ExpandWhitespaceMarkers(""""
+                                                using System;
+
+                                                class C
+                                                {
+                                                    void M()
+                                                    {
+                                                        Func<int, string> f = (int n) =>
+                                                                              {
+                                                                                  var t = $"""
+                                                ················································
+                                                                                          {n}
+                                                                                          """;
+                                                                                  return t;
+                                                                              };
+                                                    }
+                                                }
+                                                """");
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase
