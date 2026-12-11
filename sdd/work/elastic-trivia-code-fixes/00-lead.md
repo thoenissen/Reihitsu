@@ -32,5 +32,5 @@
 
 ## State
 
-- Last step finished: implementer (`05-implementer.md`, 58b9935): 101 of 101 RH3103 tests pass, analyzer 15382 pass.
-- Next step: cleaner → `06-cleaner.md`; then spec checker, auditor, validator.
+- Last step finished: cleaner (`06-cleaner.md`, 689dc52): clean.
+- Next step: spec checker → `07-spec-checker.md`; then auditor, validator.
