@@ -18,31 +18,27 @@ Milestone numbers: Backlog = 20 (parked rare cases, unplanned), 1.8.0 = 16, 1.9.
 - 2026-12-07 · coordinator command changes: 1A — pull request #2154 opened with the five collected changes.
 ## Plan
 
-Open issues: 40 on milestone 16 (2026-12-11, origin/main 962b68507). Merged since 12-09: #1081 (#2184), #1775 #1961 #1957 (#2182), #2175 (#2185), #1435 (#2186), #2072 (#2188), #1436 (#2189), #2092 #2093 (#2190, refs #2077), #2150 (#2197), #2141 (#2198), #1606 (#2199), #1582 (#2200), #1437 (#2201), #1772 (#2215), #2082 (#2214), #2090 #2091 (#2213), #1475 #1740 (#2212), #1032 (#2211). #1554 closed not planned (maintainer, 12-09). #2077 open: proposed to close as split into #2209 #2210 (Backlog); not decided.
+Open issues: 36 on milestone 16 (2026-12-11 evening, origin/main 268afcfff). Merged since the morning batch: #1777 (#2222), #1689 (#2223), #1521 (#2224), #2066 (#2225), #2149 #2146 (#2226).
 
-Runs in progress: none (no open PR).
+Runs in progress: none with an open PR. Handed out and not yet merged (may be running without a PR): 1.8.0 #2076 · #1758 · #2027 · #2191 · #2204 #2205 · #2217 · #2218 · #2219 · #2221 · #2239; 1.9.0 `#2177 #2065` · `#1440 #2179 #2153` · #2227 · #2231.
 
-Start-now set (given 2026-12-11, by priority; file sets in inventory/batch-2026-12-11.md): #1777 · #1521 · #1689 · #2066 · `#2149 #2146` (line-breaks chain head) · #2076 (runs alone if RH3002 starts reporting this repository's own code) · #1758 · #2027 · #2191 · #2204 #2205 · #2217 · #2218 · #2219 · #2221
-(#1521 → `#2149 #2146` only if #1521's change doc rewords FMT-BREAK-002; not a concrete shared file today, so no edge.)
+Start-now set (given 2026-12-11 evening, new only): #2192 · #2180 (line-breaks chain, after #2149 #2146) · #2194 · #1474
 
 After-merge list:
-- #1777, #1689, #2066 → #2192 (RH5113 test, `code-fixes.md`, RH5412/RH5413 tests)
-- #1521, #1689, #2192 → #2181 (`pipeline.md`, `code-fixes.md`); #2066 and #2204 #2205 too if #2181 edits `RH5404.md` / `RH5102.md`
-- #2181, #2066 → #1140
-- #1777, #2192, #2181 → #1773 #1443
-- #1689 → #2194 → #2208 (RH3004 fix and spec); #2039 barrier holds for #2194
-- #1689 → #1684 (`SyntaxIndentationUtilities`); #1684 also after #2192 (`BlankLineCodeFixUtilities`)
-- #1521 → #1474; #1521 → #1835 (and #1835 never alongside another `code-fixes.md` run: #1689, #2192, #2181, #1773 #1443)
-- #2192, `#1773 #1443`, #1684, #1521, #1835 → #2195 → #1583 (last)
-- New 2026-12-11: #2239 free once no open run shares `cleanup.md` / `DeclarationClosingBraceSemicolonRemovalTransform`
+- #2192 → #1684; #2192 → #1835 (`code-fixes.md`, never alongside #2181, `#1773 #1443`)
+- #2192 → #2181 → #1140; #2181 also after `#2204 #2205` if it edits `RH5102.md`
+- #2192, #2181 → #1773 #1443
+- #2194 → #2208
+- #2192, `#1773 #1443`, #1684, #1835 → #2195 → #1583 (last)
 - #2039 only when no other analyzer run is open
-- `line-breaks.md` chain, one at a time: #2149 #2146 → #2122 → #2136 → #1552 #2059 → `#1549 #2237` → #2234 → #1557 #1131 → #2063 → #2117 #2118
-- 1.9.0 runs (roadmap 1.9.0 section): free now `#2177 #2065` · `#1440 #2179 #2153` · `#2227` · `#2231`; `#2180` after `#2149 #2146` (`line-breaks.md`), the rest of the 1.9.0 line-breaks runs after the 1.8.0 chain
+- `line-breaks.md` chain, one at a time: #2180 → #2122 → #2136 → #1552 #2059 → `#1549 #2237` → #2234 → #1557 #1131 → #2063 → #2117 #2118 → (1.9.0) #2178 … (roadmap)
+- 1.9.0 non-chain runs: roadmap 1.9.0 section
 
 Watch: possibly done, the run verifies: #1436 (static part), #1081 item 2, #1131 Q1, #2082 (Analyzer.Test part), #2090 (coalescing), #1555, #1606 item 2. If #1774 stalls at its design escalation, `#1775 #1961 #1957` may go ahead of it.
 
 ## Status
 
+Status 2026-12-11 (j): batch answered — #1777 #1689 #1521 #2066 #2149 #2146 merged; new start-now #2192 #2180 #2194 #1474; earlier handed-out runs stand.
 Status 2026-12-11 (i): triage applied (1A) — 13 issues placed, 13 comments.
 Status 2026-12-11 (h): triage asked (question 1, 13 issues; inventory/triage-2026-12-11b.md). Proposed 1.8.0: #2239 (own run, free now), #2237 joins #1549 as `#1549 #2237` in the line-breaks chain, #2234 right after it; 1.9.0: #2232 (line-breaks chain after the 1.8.0 chain, before #1157), #2236 (after `#1549 #2237`, #2234); 1.12.0: #2233 (after #2232); Backlog: #2235 (pairs with #2174), #2238 #2240 #2241 #2242 #2243 #2244. Options 1A apply / 1B change rows. Recommendation 1A.
 Status 2026-12-11 (g): 1.9.0 decisions posted on 18 issues; #2227–#2231 filed on 1.9.0; Q8 brace indent already correct on main (no issue); run plan in roadmap; four 1.9.0 runs handed out.
