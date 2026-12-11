@@ -25,14 +25,19 @@ behavior-change — the issue requests new behavior of an analyzer and its code 
 |---|---|---|---|---|---|---|
 | 1 | Spec author 02 | `select (from b in ys select b) into g select g`: is the pair in front of `into` kept although 1A reports query-clause pairs around any content? | Kept (RH3002-014); decided as a case covered by the answered pattern of batch 1 | The reason behind keeping `[(..a)]` under 1A — a pair whose removal makes the code mean something else is not redundant — gives exactly one output here; removing it would also change executable meaning (safety rail) | Output equals `main` (not reported there); covered by the answer's pattern; listed in PR Review notes as Before/After | a174e51 |
 | 2 | Spec author 02 | Rule page unchanged, two new requirements (013, 014) rather than extending RH3002-004 | Accepted | Spec structure is internal; rule page wording already covers the positions | Spec wording only | a174e51 |
+| 3 | Skeptic 03 | Class 2: pair whose removal makes a collection element start with `with (` | Extend RH3002-013 by its cause (element would start with `..` or `with (`); decided as answered-pattern case of batch 1 (pair whose removal changes meaning is not redundant) | One output by the pattern's reason; closes the pre-existing spec/code gap in RH3002-002 the skeptic found | Output equals `main` (parse check already keeps these) | pending (spec author 04) |
+| 4 | Skeptic 03 | Class 3: RH3002-014 wording contradicts its example q3 | Reword the follow to include conditional false branch, assignment right side, lambda expression body | Wording; example and Why already give this output | Output equals `main` | pending (spec author 04) |
+| 5 | Skeptic 03 | Class 4: receiver-chain cases `((_t)._v) with {…}`, `((_t)._s)!.Length` | List in change doc *Visible output changes* with two-pass result | Follows from answers 5A/6B and unchanged RH3002-004, so resolved, not asked | Decided by answers 5A/6B + RH3002-004 | pending (spec author 04) |
+| 6 | Skeptic 03 | Issue goals "same parse-safety check per position" and "fix inside directive condition out of scope" | Dropped (agent-filed) | Parse check already runs for every pair; no new position occurs in a directive condition | Neither changes output | — |
+| 7 | Skeptic 03 | FC-046 analysis-time growth with many reported pairs in one statement | Follow-up, not adjacent fix | Pre-existing on `main`, not a few-line fix | Performance only | — |
 
 ## Follow-up candidates
 
-(none yet)
+- FC-046 on `main`: RH3002 analysis time grows superlinearly with the number of reported pairs in one statement (`M((a), (a), …)`: 1 001 pairs 10.4 s, 8 001 pairs 471.8 s, diag LF+CRLF); the run's new positions make the same shape reachable in collection expressions, anonymous objects, and queries. Source: 03-skeptic.md.
 
 ## State
 
 - Audited SHA: —
 - Repair rounds: 0
-- Last step finished: spec author 02 (spec written, a174e51). Change doc `sdd/changes/2026-12/rh3002-remaining-positions.md`, accept after skeptic.
-- Next step: skeptic (03).
+- Last step finished: skeptic 03 (7d44621): output question (shape) 1 — range variable alone in `select`/`group`, asked as batch 2 before the test implementer.
+- Next step: on the answer, fresh spec author 04 with the answer + decisions 3–5 (amendments), status Accepted; then test implementer.
