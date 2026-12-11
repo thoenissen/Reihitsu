@@ -336,6 +336,8 @@ Maintainer, batch 2, answers B to both shapes the skeptic named under `sdd/polic
 
 Lead, decision 6. The classification is shared with the formatter's layout-only mode rather than written a third time, and the new behavior reaches only the RH7004 fix and the RH3004 block body: the ordering fixes (SHARED-ORDER-010), the layout fixes of SHARED-FIX-013, and the formatter keep their output, including the layout fixes' refusal for a tab in front of a later line of a verbatim string inside a part. A line inside an interpolation hole of a raw string literal that moves, outside every string and comment nested in the hole, that holds only whitespace is a blank line of the code there and is written empty.
 
+Lead, decision 8. A comment line in column 0 that starts in a hole of a raw string literal follows the literal, as every other line of it does, since answer 1B gives every line of the literal one outcome; a line inside a non-raw string or a comment that spans lines nested in a hole keeps its column.
+
 ### The ordering fixes are not changed
 
 Lead, decision 1. The member and accessor moves of RH7102, RH7103, RH7107, RH7108, and RH7109 are outside the issue; SHARED-ORDER-010 stays as it is, and the question whether they follow the same rule is filed as a follow-up.

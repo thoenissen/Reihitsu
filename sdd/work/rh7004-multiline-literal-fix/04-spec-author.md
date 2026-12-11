@@ -72,3 +72,12 @@ _None._ Every output in this pass follows answer 1B, 2B, or 3B, or lead decision
 ## Follow-up candidates
 
 _None new._ I tried to check whether the layout-only mode (FMT-PIPE-035) has the same RH5202 class for a SHARED-FIX-013 part. I probed one RH5102 input. It fell back to the full layout, so it did not reach the class, and I am not filing anything unverified.
+
+## Amendment (lead decision 8)
+
+The first internal choice above is reversed by lead decision 8. Now a comment line in column 0 that starts in a hole of a raw string literal follows the literal, as every other line of it does: it moves exactly as the line of the literal's opening quotes moves. Lines inside a non-raw string or inside a comment that spans lines, nested in a hole, still keep their column. Edits:
+- SHARED-FIX-007 *Moved code*: the column-0 exception inside a raw literal is replaced by the sentence above.
+- RH3004-006 "stays" bullet: a column-0 comment line stays "unless it starts in a hole of a raw string literal".
+- The change doc: one paragraph under *Only the RH7004 fix and the RH3004 block body change*.
+
+RH7004-007 and RH7004-008 did not repeat the exception, so they are unchanged. No requirement ID references changed. The other two internal choices were accepted by decision 8.
