@@ -24,13 +24,19 @@
 | 6 | test implementer | Block comment behind the reported type is duplicated on `main` (`private Nullable<int> /* c */ _n;` → `private int /* c */? /* c */ _n;`, also with the name on the next line); safety rail (SHARED-FIX-003) in the method the run changes | Take in as an adjacent fix: the fix is withheld when the reported type's trailing trivia holds a comment (the reading of RH3103-005 "a comment outside the angle brackets" that refuses). Spec author clarifies RH3103-005 to name the trivia behind the type; test implementer adds the tests (single fix, name on same line and next line); implementer carries it out | Same method, a few lines, gets a test; a comment between a type and its name is a rare class, refused (`sdd/policy.md`, Code-fix coverage) | Withholding a fix for a rare class puts nothing in question (`maintainer.md`) | — |
 | 7 | test implementer | Follow-up candidate: RH3103 withholds for `//` or own-line comments around the type outside the name span | Dropped, not a follow-up | Comments between modifiers/type and name are a rare input class; the candidate only serves it (lead.md, Follow-ups) | Nothing changes | — |
 | 8 | implementer | One elastic marker stays behind the `?` when the next token is on the same line | Accept | That gap can hold only whitespace (a comment withholds the fix, a line break ends the line), so the cleanup touches only that one gap; writing it explicitly would predict the workspace formatter's spacing per following token, which `sdd/policy.md` rules out | Same-line outputs stay as pinned (`int? _n`, `int? ?? 0`) | 58b9935 |
+| 9 | auditor | Audit 1 findings (`08-auditor.md`) | Repair round 1: #1 (PR-introduced, documentation comment behind the type in `Parse` mode is leading trivia of the next token, guards miss it) routed to spec author (restate RH3103-005 by the cause), test implementer (cells a–d, LF/CRLF, one `None`-mode row; plus #2), implementer. Not an architecture finding of a repeated class (first audit). #2 (low, unused `behindType` parameter) to test implementer. Hint (trailing whitespace behind a type that ends its line kept as written, input carries RH5602) goes to Review notes | Same requirement / PR-introduced | Withholding for a rare class (comment between a type and its name) puts nothing in question | — |
 
 ## Follow-up candidates
 
 - State "a code fix's output carries no elastic trivia" once as a SHARED-FIX requirement and check it by its cause across code-fix tests (FMT-PIPE-034 / `PhaseTreeRoundTrip.FindElasticTrivia` analogue); includes making the attribute-list merge (RH5502–RH5531) write its comma space explicitly and RH3005's latent marker. Source: `01-skeptic.md`, architecture finding.
 - RH3005 swap moves a multi-line operand's first line but leaves its later lines in their old columns (`1 < Get(x,` / `_a)` → `_a)` stays at column 30; RH5203 reports it). Source: `01-skeptic.md`.
 
+## Audit
+
+- Audit 1: base 268afcf, head 91bddc0, verdict findings (#1 high, #2 low). Repair round 1 of 3.
+- Review notes for the PR: trailing whitespace behind a type that ends its line (`Nullable<int>···` + name on next line) is now kept as written (base removed it with CRLF drift); input carries RH5602, rare class.
+
 ## State
 
-- Last step finished: spec checker (`07-spec-checker.md`, 29023f3): consistent, no findings. main merged-up (up to date); no open output questions.
-- Next step: auditor → `08-auditor.md`; then validator.
+- Last step finished: auditor (`08-auditor.md`, 8311f5b): findings.
+- Next step: repair round 1 — spec author `09-spec-author.md` → test implementer `10-test-implementer.md` → implementer `11-implementer.md` → cleaner → spec checker → auditor (repair only) → validator.
