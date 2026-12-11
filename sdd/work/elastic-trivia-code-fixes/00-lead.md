@@ -31,5 +31,5 @@
 
 ## State
 
-- Last step finished: test implementer (`02-test-implementer.md`, reproduced: 29 of 44 fail). Commits 600d376, 121f98c.
-- Next step: spec author clarifies RH3103-005 (decision 6) → `03-spec-author.md`; then test implementer continued for decision 6 tests → `04-test-implementer.md`; then implementer.
+- Last step finished: spec author (`03-spec-author.md`, a17210f, RH3103-005 clarified).
+- Next step: fresh test implementer for decision 6 tests → `04-test-implementer.md`; then implementer → `05-implementer.md`.
