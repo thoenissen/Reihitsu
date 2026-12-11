@@ -38,5 +38,5 @@
 
 ## State
 
-- Last step finished: repair 1 cleaner (`12-cleaner.md`, c5fbff0): clean.
-- Next step: repair round 1 — spec author `09-spec-author.md` → test implementer `10-test-implementer.md` → implementer `11-implementer.md` → cleaner → spec checker → auditor (repair only) → validator.
+- Last step finished: repair 1 spec checker (`13-spec-checker.md`, 9bf0195): consistent.
+- Next step: auditor on repair 1 only → `14-auditor.md` (audited base of repair: 91bddc0); then validator.
