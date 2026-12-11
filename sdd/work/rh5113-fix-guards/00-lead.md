@@ -51,4 +51,6 @@ The goal does not hold yet; the run goes on.
 - Implementer (06-implementer.md, 6f5c7a8/0481aca): 78/78 RH5113 tests pass; shared `InteriorContainsSyntaxError` in Core replaces the attribute fix's private copy.
 - Test implementer (07-test-implementer.md, 48e13c4): RH5514 parser-warning test (CS8848, not CS0078) and 7 Core tests; all pass.
 - Cleaner (08-cleaner.md, f3b94a7): clean; MSTEST0037 rewrites in Core tests; Release build 0 warnings.
-- Next: spec checker (09-spec-checker.md).
+- Spec checker (09-spec-checker.md, c4de8e0): consistent, no findings.
+- main merged: up to date. No open output questions. Release build checked before the audit.
+- Next: auditor (10-auditor.md).
