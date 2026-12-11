@@ -37,6 +37,7 @@
 | 8 | skeptic | Keep the new *Else column* fact after answer 2B? | Spec author decides on re-derivation; skeptic recommends using the existing *Line-start column* fact | Answer 2B makes the line-start column the value | Internal | (spec amendment) |
 | 9 | spec author (04) | Keep an input fact after 2B? | Yes/no fact *Else-if line* instead of *Else column*; value from the existing line-start column | A detached `else if (y)` and `a++; if (y)` look the same to the phases but answer 1A lays them out differently; passing the line-start as first-token column would move anchored condition lines | Internal mechanism | e141ba4 |
 | 10 | lead | `while (b) if (x) { } else if (y) { … }` fix output (batch 3) | FMT-PIPE-036 as written: line-start column 8, no extra fact for the loop-header shape | Maintainer: no special handling, the output is what the general mechanism gives; column 12 would need one more fact | Decided by the maintainer's batch-3 reply | e141ba4 |
+| 11 | lead | Publish diff check after text-only post-audit fixes | Compare against 7de5f58 (audited SHA plus the text-only fixes proven by verify-text-only) | lead.md §7: a passing text-only proof needs no second audit | Text only | 7de5f58 |
 | 6 | spec author | Context entry point (FMT-PIPE-018) for the `else if` target | Left undecided by FMT-PIPE-036's coverage sentence | No caller reaches it | No caller reaches it | 37ded60 |
 
 ## Follow-up candidates
@@ -64,4 +65,5 @@
 - 07-cleaner: clean (639c9a3), Release build 0 warnings.
 - 08-spec-checker: consistent, no findings (ba173ab). Branch up to date with origin/main.
 - Build green. 09-auditor: pass with comment/documentation findings only (bd323b2). **Audited SHA: 5b7ca0f57c5dedba55b08bbfc1abcd9fb0e3886d**. Findings: (1) stale XML remarks on `FormatNodeInDocumentAsync` (ReihitsuFormatter.cs 171–177) → cleaner; (2) FMT-PIPE-018 second paragraph lacks the FMT-PIPE-036 exception → spec author; (3) change doc lacks the batch-3 decision (column 8 from the general mechanism, column 12 rejected) → spec author. Hint for the 2A follow-up: SHARED-BRACE-002 (`StatementBracesCodeFixProviderBase.FindLineAnchor`), whole-document indentation, and FMT-PIPE-036 all state the `else if` brace column.
-- Next: cleaner (10) + spec author (11) text fixes, then `scripts/verify-text-only.sh --base 5b7ca0f --head worktree`; then validator.
+- 10-cleaner (4bd84b1) and 11-spec-author (7de5f58): text fixes done. `verify-text-only.sh --base 5b7ca0f --head worktree`: PASS (7 files, 1 C# documentation-only). No second audit. Post-audit reference for the publish diff check: 7de5f58dde786cef6ff71d237eaf0563edef1477 (audited SHA + proven text-only fixes).
+- Next: validator (12) and issue manager (13) in parallel; then publish.
