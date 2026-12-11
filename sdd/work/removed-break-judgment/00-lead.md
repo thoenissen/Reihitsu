@@ -70,4 +70,5 @@
 - Auditor 11 (e07e4ed), audited SHA 234aa2df35dd9c20f3dd67e26abd949b16f3a59a against main 962b685: #2149 findings 1 (high, undecided output) and 2 (medium, test gap); #2146 pass.
 - Batch 2 answered: 3A. No production change needed (head already gives A).
 - Repair round 2: spec author 12 done (db0f43c, 06a61f5; lane confirmed) → test implementer 13 done (5e807ed, 2f42cab; 9 tests, all pass on head) → cleaner 14 clean (aa45997; focused 18/18) → spec checker 15 consistent (209f36a) → auditor 16 pass (47ad591). **Audited SHA 53ef3f99e4e872b1c028f41c963db11f389d0db9.**
-- Next: validator 17, then lane check, issue manager, note, publish.
+- Validator 17 pass (095d6f2): all projects green, line-count rows ok. LANE CHECK: confirmed — claimed behavior-change, diff needs behavior-change.
+- Next: issue manager 18 with the four follow-up candidates (the first entry, marked "Moved into the run", is not one), then note, publish.
