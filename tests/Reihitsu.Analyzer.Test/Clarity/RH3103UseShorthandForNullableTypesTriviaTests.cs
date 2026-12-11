@@ -1,0 +1,569 @@
+﻿using System.Threading.Tasks;
+
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+
+using Reihitsu.Analyzer.CodeFixes.Rules.Clarity;
+using Reihitsu.Analyzer.Rules.Clarity;
+using Reihitsu.Analyzer.Test.Base;
+
+namespace Reihitsu.Analyzer.Test.Clarity;
+
+/// <summary>
+/// Test methods for <see cref="RH3103UseShorthandForNullableTypesCodeFixProvider"/> on the code around the replaced type:
+/// the lines behind a type that ends its line, the line in front of a type that starts its line, and the gap behind a
+/// type that shares its line with the next token, under LF and CRLF
+/// </summary>
+[TestClass]
+public class RH3103UseShorthandForNullableTypesTriviaTests : BatchCodeFixTestsBase<RH3103UseShorthandForNullableTypesAnalyzer, RH3103UseShorthandForNullableTypesCodeFixProvider>
+{
+    #region Tests
+
+    /// <summary>
+    /// Verifies that the fix of a field type that ends its line keeps the text behind the type on its line and the lines
+    /// between the type and the field name as written, with the document's line ending: a directive and a comment line
+    /// keep their column, a whitespace-only line keeps its whitespace, and the misindented name keeps its whitespace
+    /// </summary>
+    /// <param name="behindType">Text behind the type on its line, in front of the line break</param>
+    /// <param name="linesBehind">Lines between the type and the field name, each ending in a line break</param>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("", "", "\n", DisplayName = "Name on the next line, LF")]
+    [DataRow("", "", "\r\n", DisplayName = "Name on the next line, CRLF")]
+    [DataRow("", "    #pragma warning disable CS0169\n", "\n", DisplayName = "Indented #pragma, LF")]
+    [DataRow("", "    #pragma warning disable CS0169\n", "\r\n", DisplayName = "Indented #pragma, CRLF")]
+    [DataRow("", "    #if false\n    disabled text\n    #endif\n", "\n", DisplayName = "Indented #if false with disabled text, LF")]
+    [DataRow("", "    #if false\n    disabled text\n    #endif\n", "\r\n", DisplayName = "Indented #if false with disabled text, CRLF")]
+    [DataRow("", "          // off depth\n", "\n", DisplayName = "Off-depth comment line, LF")]
+    [DataRow("", "          // off depth\n", "\r\n", DisplayName = "Off-depth comment line, CRLF")]
+    [DataRow("", "      /* off depth */\n", "\n", DisplayName = "Off-depth block comment line, LF")]
+    [DataRow("", "      /* off depth */\n", "\r\n", DisplayName = "Off-depth block comment line, CRLF")]
+    [DataRow("", "      /** off depth */\n", "\n", DisplayName = "Off-depth documentation comment line, LF")]
+    [DataRow("", "      /** off depth */\n", "\r\n", DisplayName = "Off-depth documentation comment line, CRLF")]
+    [DataRow("", "        \n", "\n", DisplayName = "Whitespace-only line, LF")]
+    [DataRow("", "        \n", "\r\n", DisplayName = "Whitespace-only line, CRLF")]
+    [Requirement("SHARED-FIX-006")]
+    [Requirement("SHARED-FIX-008")]
+    public async Task FixKeepsTheLinesBehindAFieldTypeThatEndsItsLineAsWritten(string behindType, string linesBehind, string endOfLine)
+    {
+        var testData = $$"""
+                         using System;
+
+                         class C
+                         {
+                             private {|RH3103:Nullable<int>|}{{behindType}}
+                         {{linesBehind}}              _n;
+
+                             int? Read() => _n;
+                         }
+                         """;
+        var fixedData = $$"""
+                          using System;
+
+                          class C
+                          {
+                              private int?{{behindType}}
+                          {{linesBehind}}              _n;
+
+                              int? Read() => _n;
+                          }
+                          """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix of a return type that ends its line keeps an indented directive and an off-depth comment
+    /// line between the type and the method name as written, with the document's line ending
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-006")]
+    [Requirement("SHARED-FIX-008")]
+    public async Task FixKeepsTheLinesBehindAReturnTypeThatEndsItsLineAsWritten(string endOfLine)
+    {
+        const string testData = """
+                                using System;
+
+                                namespace N
+                                {
+                                    public class C
+                                    {
+                                        public {|RH3103:Nullable<int>|}
+                                    #pragma warning disable CS0169
+                                              // off depth
+                                            Get()
+                                        {
+                                            return null;
+                                        }
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 using System;
+
+                                 namespace N
+                                 {
+                                     public class C
+                                     {
+                                         public int?
+                                     #pragma warning disable CS0169
+                                               // off depth
+                                             Get()
+                                         {
+                                             return null;
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix of a parameter type that ends its line keeps an off-depth comment line between the type and
+    /// the parameter name as written, with the document's line ending
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-006")]
+    [Requirement("SHARED-FIX-008")]
+    public async Task FixKeepsTheLinesBehindAParameterTypeThatEndsItsLineAsWritten(string endOfLine)
+    {
+        const string testData = """
+                                using System;
+
+                                public class C
+                                {
+                                    public void Set({|RH3103:Nullable<int>|}
+                                  // off depth
+                                                    value)
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 using System;
+
+                                 public class C
+                                 {
+                                     public void Set(int?
+                                   // off depth
+                                                     value)
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix of a local variable type that ends its line keeps an indented <c>#if</c>, <c>#else</c>, and
+    /// <c>#endif</c> with their disabled text between the type and the variable name as written, with the document's line
+    /// ending
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-006")]
+    [Requirement("SHARED-FIX-008")]
+    public async Task FixKeepsAConditionalDirectiveBehindALocalTypeThatEndsItsLineAsWritten(string endOfLine)
+    {
+        const string testData = """
+                                using System;
+
+                                public class C
+                                {
+                                    public int? M()
+                                    {
+                                        {|RH3103:Nullable<int>|}
+                                    #if DEBUG
+                                          x = 1;
+                                    #else
+                                          x = 2;
+                                    #endif
+                                        x = 3;
+
+                                        return x;
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 using System;
+
+                                 public class C
+                                 {
+                                     public int? M()
+                                     {
+                                         int?
+                                     #if DEBUG
+                                           x = 1;
+                                     #else
+                                           x = 2;
+                                     #endif
+                                         x = 3;
+
+                                         return x;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix of a property type that ends its line keeps an off-depth comment line and the misindented
+    /// property name behind it as written, with the document's line ending
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-006")]
+    [Requirement("SHARED-FIX-008")]
+    public async Task FixKeepsTheLinesBehindAPropertyTypeThatEndsItsLineAsWritten(string endOfLine)
+    {
+        const string testData = """
+                                using System;
+
+                                public class C
+                                {
+                                    public {|RH3103:Nullable<int>|}
+                                          // off depth
+                                      Value { get; set; }
+                                }
+                                """;
+        const string fixedData = """
+                                 using System;
+
+                                 public class C
+                                 {
+                                     public int?
+                                           // off depth
+                                       Value { get; set; }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix of the type of an <c>as</c> whose <c>??</c> is wrapped onto a later line keeps the lines
+    /// between the type and the <c>??</c> and the column of the <c>??</c> as written, with the document's line ending
+    /// </summary>
+    /// <param name="linesBehind">Lines between the type and the <c>??</c>, each ending in a line break</param>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("", "\n", DisplayName = "Nothing between, LF")]
+    [DataRow("", "\r\n", DisplayName = "Nothing between, CRLF")]
+    [DataRow("              // off depth\n", "\n", DisplayName = "Off-depth comment line, LF")]
+    [DataRow("              // off depth\n", "\r\n", DisplayName = "Off-depth comment line, CRLF")]
+    [DataRow("    #pragma warning disable CS0168\n", "\n", DisplayName = "Indented #pragma, LF")]
+    [DataRow("    #pragma warning disable CS0168\n", "\r\n", DisplayName = "Indented #pragma, CRLF")]
+    [Requirement("SHARED-FIX-006")]
+    [Requirement("SHARED-FIX-008")]
+    public async Task FixKeepsTheLinesBehindTheTypeOfAnAsWithAWrappedCoalesceAsWritten(string linesBehind, string endOfLine)
+    {
+        var testData = $$"""
+                         using System;
+
+                         public class C
+                         {
+                             public int M(object o)
+                             {
+                                 var b = o as {|RH3103:Nullable<int>|}
+                         {{linesBehind}}                    ?? 1;
+
+                                 return b;
+                             }
+                         }
+                         """;
+        var fixedData = $$"""
+                          using System;
+
+                          public class C
+                          {
+                              public int M(object o)
+                              {
+                                  var b = o as int?
+                          {{linesBehind}}                    ?? 1;
+
+                                  return b;
+                              }
+                          }
+                          """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix of a type inside <c>typeof</c> that ends its line keeps an off-depth comment line and the
+    /// closing parenthesis behind it as written, with the document's line ending
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-006")]
+    [Requirement("SHARED-FIX-008")]
+    public async Task FixKeepsTheLinesBehindATypeInTypeofThatEndsItsLineAsWritten(string endOfLine)
+    {
+        const string testData = """
+                                using System;
+
+                                public class C
+                                {
+                                    public Type M()
+                                    {
+                                        return typeof({|RH3103:Nullable<int>|}
+                                                // off depth
+                                                    );
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 using System;
+
+                                 public class C
+                                 {
+                                     public Type M()
+                                     {
+                                         return typeof(int?
+                                                 // off depth
+                                                     );
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix of a field type that starts its line keeps the modifier line in front of the type and the
+    /// misindented type line as written, with the document's line ending
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-006")]
+    [Requirement("SHARED-FIX-008")]
+    public async Task FixKeepsTheLinesInFrontOfAFieldTypeThatStartsItsLineAsWritten(string endOfLine)
+    {
+        const string testData = """
+                                using System;
+
+                                class C
+                                {
+                                    private
+                                              {|RH3103:Nullable<int>|} _n;
+
+                                    int? Read() => _n;
+                                }
+                                """;
+        const string fixedData = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     private
+                                               int? _n;
+
+                                     int? Read() => _n;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that Fix All over two field types that end their lines keeps the lines behind each type as written, with
+    /// the document's line ending, in one iteration
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-002")]
+    [Requirement("SHARED-FIX-006")]
+    [Requirement("SHARED-FIX-008")]
+    public async Task FixAllKeepsTheLinesBehindSeveralTypesThatEndTheirLinesAsWritten(string endOfLine)
+    {
+        const string testData = """
+                                using System;
+
+                                class C
+                                {
+                                    private {|RH3103:Nullable<int>|}
+                                #pragma warning disable CS0169
+                                              _a;
+                                    private {|RH3103:Nullable<long>|}
+                                          // off depth
+
+                                              _b;
+                                    private {|RH3103:Nullable<byte>|}
+                                    #pragma warning restore CS0169
+                                              _c;
+
+                                    long? Read() => _a + _b + _c;
+                                }
+                                """;
+        const string fixedData = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     private int?
+                                 #pragma warning disable CS0169
+                                               _a;
+                                     private long?
+                                           // off depth
+
+                                               _b;
+                                     private byte?
+                                     #pragma warning restore CS0169
+                                               _c;
+
+                                     long? Read() => _a + _b + _c;
+                                 }
+                                 """;
+
+        await VerifyFixAllInOneIterationWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix of a type followed by the name on its line writes one space between the shorthand and the
+    /// name, whatever gap stood there, with the document's line ending
+    /// </summary>
+    /// <param name="gap">Whitespace between the type and the name</param>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("", "\n", DisplayName = "No gap, LF")]
+    [DataRow("", "\r\n", DisplayName = "No gap, CRLF")]
+    [DataRow(" ", "\n", DisplayName = "One space, LF")]
+    [DataRow(" ", "\r\n", DisplayName = "One space, CRLF")]
+    [DataRow("  ", "\n", DisplayName = "Two spaces, LF")]
+    [DataRow("  ", "\r\n", DisplayName = "Two spaces, CRLF")]
+    [Requirement("SHARED-FIX-007")]
+    [Requirement("SHARED-FIX-008")]
+    public async Task FixWritesOneSpaceBetweenTheShorthandAndTheNameOnItsLine(string gap, string endOfLine)
+    {
+        var testData = $$"""
+                         using System;
+
+                         class C
+                         {
+                             private {|RH3103:Nullable<int>|}{{gap}}_n;
+
+                             int? Read() => _n;
+                         }
+                         """;
+        const string fixedData = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     private int? _n;
+
+                                     int? Read() => _n;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix of the type of an <c>as</c> that touches a <c>??</c> keeps the shorthand's <c>?</c> apart
+    /// from the <c>??</c>, so the result compiles, with the document's line ending
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-003")]
+    [Requirement("SHARED-FIX-008")]
+    public async Task FixKeepsTheShorthandApartFromATouchingCoalesce(string endOfLine)
+    {
+        const string testData = """
+                                using System;
+
+                                class C
+                                {
+                                    int M(object o) => o as {|RH3103:Nullable<int>|}?? 0;
+                                }
+                                """;
+        const string fixedData = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     int M(object o) => o as int? ?? 0;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    #endregion // Tests
+
+    #region BatchCodeFixTestsBase
+
+    /// <inheritdoc/>
+    protected override FixAllScenario GetFixAllScenario()
+    {
+        const string testData = """
+                                using System;
+
+                                class C
+                                {
+                                    private {|#0:Nullable<int>|}
+                                          // off depth
+                                        _a;
+                                    private {|#1:Nullable<long>|}
+                                    #pragma warning disable CS0169
+                                        _b;
+
+                                    long? Read() => _a + _b;
+                                }
+                                """;
+        const string resultData = """
+                                  using System;
+
+                                  class C
+                                  {
+                                      private int?
+                                            // off depth
+                                          _a;
+                                      private long?
+                                      #pragma warning disable CS0169
+                                          _b;
+
+                                      long? Read() => _a + _b;
+                                  }
+                                  """;
+
+        // Verifying Fix All replaces both types in one iteration and keeps the lines behind each type as written
+        return new FixAllScenario(testData,
+                                  resultData,
+                                  Diagnostics(RH3103UseShorthandForNullableTypesAnalyzer.DiagnosticId, MessageFormat, 2),
+                                  static config => config.NumberOfFixAllIterations = 1);
+    }
+
+    #endregion // BatchCodeFixTestsBase
+}
