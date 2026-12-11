@@ -7,7 +7,7 @@
 | Branch | `claude/hopeful-mayer-z9a2rh` (session-designated) |
 | Draft PR | #2246 |
 | Lane | behavior change (widened from bug fix, decision 4) |
-| Status | skeptic done (`01-skeptic.md`, verdict proceed narrower); spec author done (`02-spec-author.md`, change doc written, 162f76c); change doc Accepted (adfd586); implementer done (ef48b68, all tests pass); next: cleaner (+ `LineBreakPhase` class summary), then spec author (formatter-architecture.md row), spec checker |
+| Status | skeptic done (`01-skeptic.md`, verdict proceed narrower); spec author done (`02-spec-author.md`, change doc written, 162f76c); change doc Accepted (adfd586); implementer done (ef48b68, all tests pass); cleaner clean (9366273, 31afd85); next: spec author (formatter-architecture.md row), then spec checker |
 
 ## Intake check
 
