@@ -136,6 +136,36 @@ public static class EmptyTypeDeclarationSemicolonAnalysisUtilities
     }
 
     /// <summary>
+    /// Determines whether a declaration owns a semicolon behind its closing brace (<see cref="IsSemicolonBehindClosingBrace"/>),
+    /// the token behind that semicolon on its line is a closing brace — the one of the type or namespace that contains the
+    /// declaration —, and removing the semicolon's text puts that brace at the start of a line, behind a comment or directive
+    /// of the gap that ends its line (<see cref="SplitTriviaAroundRemovedSemicolon(SyntaxToken, SyntaxToken, string)"/>).
+    /// The empty-type fixes are withheld for it (SHARED-EMPTY-009)
+    /// </summary>
+    /// <param name="declaration">Type declaration</param>
+    /// <returns><see langword="true"/> if the removal puts the containing declaration's closing brace at the start of a line; otherwise, <see langword="false"/></returns>
+    public static bool PutsContainingClosingBraceAtLineStart(BaseTypeDeclarationSyntax declaration)
+    {
+        var semicolon = declaration.SemicolonToken;
+
+        if (IsSemicolonBehindClosingBrace(semicolon) == false
+            || semicolon.GetNextToken().IsKind(SyntaxKind.CloseBraceToken) == false
+            || semicolon.TrailingTrivia.Any(static trivia => trivia.IsKind(SyntaxKind.WhitespaceTrivia) == false))
+        {
+            return false;
+        }
+
+        var inFront = new List<SyntaxTrivia>(declaration.CloseBraceToken.TrailingTrivia);
+
+        inFront.AddRange(semicolon.LeadingTrivia);
+
+        var lastContentIndex = inFront.FindLastIndex(static trivia => IsWhitespaceOrLineBreak(trivia) == false);
+
+        return lastContentIndex >= 0
+               && EndsAtLineBreak(inFront, lastContentIndex, out _);
+    }
+
+    /// <summary>
     /// Determines whether a declaration owns a semicolon behind its closing brace (<see cref="IsSemicolonBehindClosingBrace"/>)
     /// and a comment, a directive, or disabled text lies between that brace and that semicolon, in the brace's trailing trivia or the semicolon's leading trivia.
     /// The fixes that format a type declaration or an enum are withheld for it (RH5110-005, RH5404-004)
@@ -233,23 +263,16 @@ public static class EmptyTypeDeclarationSemicolonAnalysisUtilities
         var lastContentIndex = inFront.FindLastIndex(static trivia => IsWhitespaceOrLineBreak(trivia) == false);
         var result = inFront.GetRange(0, lastContentIndex + 1);
         var behind = new List<SyntaxTrivia>(semicolon.TrailingTrivia);
-        var endsAtLineBreak = false;
 
         if (lastContentIndex >= 0)
         {
-            endsAtLineBreak = SyntaxTriviaUtilities.EndsWithLineBreak(inFront[lastContentIndex]);
+            var endsAtLineBreak = EndsAtLineBreak(inFront, lastContentIndex, out var lineBreakIndex);
 
-            if (endsAtLineBreak == false)
+            if (lineBreakIndex >= 0)
             {
                 // A comment that ends its line before the semicolon's line keeps the line break behind it as its own trivia,
                 // so nothing joins the comment's line
-                var lineBreakIndex = inFront.FindIndex(lastContentIndex + 1, static trivia => trivia.IsKind(SyntaxKind.EndOfLineTrivia));
-
-                if (lineBreakIndex >= 0)
-                {
-                    result.Add(inFront[lineBreakIndex]);
-                    endsAtLineBreak = true;
-                }
+                result.Add(inFront[lineBreakIndex]);
             }
 
             var firstBehindIndex = behind.FindIndex(static trivia => trivia.IsKind(SyntaxKind.WhitespaceTrivia) == false);
@@ -270,6 +293,28 @@ public static class EmptyTypeDeclarationSemicolonAnalysisUtilities
         result.AddRange(behind);
 
         return result;
+    }
+
+    /// <summary>
+    /// Determines whether the comment, directive, or disabled text nearest in front of a removed semicolon ends its line once
+    /// the semicolon is gone: a directive always does, a comment does when a line break lies between it and the semicolon
+    /// </summary>
+    /// <param name="inFront">The trivia between the closing brace and the semicolon, in text order</param>
+    /// <param name="lastContentIndex">The index of the last trivia in <paramref name="inFront"/> that is neither whitespace nor a line break</param>
+    /// <param name="lineBreakIndex">The index of the line break that stays behind a comment, or -1 when none is needed or found</param>
+    /// <returns><see langword="true"/> if what stood behind the semicolon on its line comes to start a line; otherwise, <see langword="false"/></returns>
+    private static bool EndsAtLineBreak(List<SyntaxTrivia> inFront, int lastContentIndex, out int lineBreakIndex)
+    {
+        lineBreakIndex = -1;
+
+        if (SyntaxTriviaUtilities.EndsWithLineBreak(inFront[lastContentIndex]))
+        {
+            return true;
+        }
+
+        lineBreakIndex = inFront.FindIndex(lastContentIndex + 1, static trivia => trivia.IsKind(SyntaxKind.EndOfLineTrivia));
+
+        return lineBreakIndex >= 0;
     }
 
     /// <summary>

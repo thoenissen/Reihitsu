@@ -188,6 +188,7 @@ public abstract class EmptyTypeDeclarationShouldUseSemicolonCodeFixProviderBase 
                 && EmptyTypeDeclarationSemicolonAnalysisUtilities.CanConvertSafely(typeDeclaration, DeclarationKind, MinimumLanguageVersion)
                 && EmptyTypeDeclarationSemicolonAnalysisUtilities.HasConditionalBoundaryInFrontOfSemicolon(typeDeclaration) == false
                 && HasDocumentationCommentInFrontOfSemicolon(typeDeclaration) == false
+                && EmptyTypeDeclarationSemicolonAnalysisUtilities.PutsContainingClosingBraceAtLineStart(typeDeclaration) == false
                 && ReihitsuFormatter.FindUnsupportedSyntax(typeDeclaration) == null)
             {
                 context.RegisterCodeFix(CodeAction.Create(CodeFixTitle,
