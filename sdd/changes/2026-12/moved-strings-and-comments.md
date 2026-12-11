@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2026-12 |
 | Affected requirements | SHARED-FIX-007, RH7004-007, RH7004-008 (new), RH3004-006, RH3004-007, RH3004-008 |
 | Depends on | [Moved code keeps its lines](../2026-11/moved-code-keeps-its-lines.md) |
@@ -11,10 +11,12 @@
 
 The RH7004 fix, which wraps the statements after a using declaration into the block of a `using` statement, and the block-body path of the RH3004 fix, which keeps an anonymous method's block as the lambda's block body, are offered where the code they move holds a string literal or a delimited comment that spans lines. Until now both were withheld for every such string or comment.
 
-Each line of such a string or comment is classified by the string or comment it starts inside, as the formatter's layout-only mode classifies the lines of the code it keeps (FMT-PIPE-035):
+Each line of such a string or comment is classified by the string or comment it starts inside, as the formatter's layout-only mode classifies the lines of the code it keeps (FMT-PIPE-035), apart from the column a line of a raw string literal moves by:
 
-- every line of a raw string literal — also an interpolated or a UTF-8 one — moves with the code around it, by the same number of columns, so the literal keeps its value;
-- every later line of a verbatim string, of an interpolated string that is not raw, and of a delimited comment keeps its column and the whitespace in front of it, whatever stands behind it on that line.
+- every line of a raw string literal — also an interpolated or a UTF-8 one — moves exactly as the line of its opening quotes moves: with the code around it, by the same number of columns, where that line moves, and not at all where that line keeps its column, as a later line of a verbatim string or a comment does; the literal keeps its value and stays aligned under its opening quotes;
+- every later line of a verbatim string, of an interpolated string that is not raw, and of a delimited comment keeps its column and the whitespace in front of it, whatever stands behind it on that line, unless it starts inside a raw string literal nested in one of its holes, which the first item decides.
+
+The layout-only mode itself, and the layout fixes that use it (SHARED-FIX-013), are not changed: they keep moving every line of a raw string literal by the shift of its part.
 
 The rule is stated once in SHARED-FIX-007 (*Moved code*) for both fixes. What stays withheld:
 
@@ -228,6 +230,88 @@ class C
 }
 ```
 
+RH7004, a raw string literal opened behind the end of a comment that spans lines. Its opening quotes stand on the comment's later line, which keeps its column, so every line of the literal keeps its column too:
+
+```csharp
+using System.IO;
+
+class C
+{
+    void M()
+    {
+        {|RH7004:using|} var s = new MemoryStream();
+        /* one
+           two */ var t = """
+                          x
+                          """;
+        s.Flush();
+    }
+}
+```
+
+Before: reported, and no code fix is offered. After:
+
+```csharp
+using System.IO;
+
+class C
+{
+    void M()
+    {
+        using (var s = new MemoryStream())
+        {
+            /* one
+           two */ var t = """
+                          x
+                          """;
+            s.Flush();
+        }
+    }
+}
+```
+
+RH7004, a raw string literal in a hole of a verbatim interpolated string. Its opening quotes stand on a line that moves, so every line of the literal moves with it:
+
+```csharp
+using System.IO;
+
+class C
+{
+    string M()
+    {
+        {|RH7004:using|} var s = new MemoryStream();
+        var t = $@"a{"""
+                     x
+                     """}b";
+
+        return t;
+    }
+}
+```
+
+Before: reported, and no code fix is offered. After:
+
+```csharp
+using System.IO;
+
+class C
+{
+    string M()
+    {
+        using (var s = new MemoryStream())
+        {
+            var t = $@"a{"""
+                         x
+                         """}b";
+
+            return t;
+        }
+    }
+}
+```
+
+The RH3004 block body does the same: a raw string literal opened behind the end of a verbatim string's later line keeps its lines as written (RH3004-007).
+
 No rule page changes: what is reported and how to fix it stay the same for the user; only the inputs for which the code fix is offered grow.
 
 ## Decisions
@@ -239,6 +323,18 @@ Maintainer, batch 1, question 1, answer B, the recommended reading. For RH7004, 
 ### The RH3004 block body follows the same rule
 
 Maintainer, batch 1, question 2, answer A, the recommended reading. The block-body path of RH3004 classifies the lines of a string or a comment that spans lines as RH7004 does. Rejected: B, raw strings only on that path; C, no change.
+
+### A raw string literal moves as the line of its opening quotes
+
+Maintainer, batch 2, question 1, answer B, the recommended reading. Every line of a raw string literal moves exactly as the line of its opening quotes moves: where that line keeps its column — a later line of a verbatim or non-raw interpolated string, or of a comment that spans lines, behind whose end the literal is opened — the literal stays as written; where that line moves — also inside a hole of a non-raw interpolated string — the literal moves with it. This holds for the RH7004 fix and the RH3004 block body alike. Rejected: A, the literal's own lines move by the shift while its opening line keeps its column, which leaves a literal RH5202 reports in code that was laid out correctly, and keeps the literal in place inside a non-raw hole; C, no fix offered for a raw string literal opened on a line that keeps its column or nested in a non-raw hole.
+
+### No shape is declared unsupported
+
+Maintainer, batch 2, answers B to both shapes the skeptic named under `sdd/policy.md`, *Special cases do not grow the source*. Code behind the `*/` of a comment that spans lines is not declared unsupported; RH7004 keeps that code in its column with the comment's later line, and the RH3004 block body keeps withholding its fix where its first statement starts there. A string or a comment that spans lines in a parameter list is not declared unsupported; the RH3004 block body keeps withholding its fix for it, and the expression-body path keeps laying out such a comment (RH3004-011). Rejected: A for each, declaring the shape unsupported, which would refuse every file that holds it and delete these local refusals; the formatter already handles both shapes, so refusing the whole file would buy CLI users nothing.
+
+### Only the RH7004 fix and the RH3004 block body change
+
+Lead, decision 6. The classification is shared with the formatter's layout-only mode rather than written a third time, and the new behavior reaches only the RH7004 fix and the RH3004 block body: the ordering fixes (SHARED-ORDER-010), the layout fixes of SHARED-FIX-013, and the formatter keep their output, including the layout fixes' refusal for a tab in front of a later line of a verbatim string inside a part. A line inside an interpolation hole of a raw string literal that moves, outside every string and comment nested in the hole, that holds only whitespace is a blank line of the code there and is written empty.
 
 ### The ordering fixes are not changed
 
