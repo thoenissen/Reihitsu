@@ -42,6 +42,7 @@
 ## Follow-up candidates
 
 - Analyzer gap (maintainer's batch-3 reply): no rule reports, in `while (b) if (x) { } else if (y) { M(b, y, x); }`, (1) the embedded `if (x)` on the `while (b)` line, (2) the block `{ }` on the `if (x)` line, (3) the `else if` on the line of the preceding `if`'s block; the maintainer expects these to be reported so a Fix All breaks everything, giving `while (b)` ⏎ `if (x)` (col 12) ⏎ `{` ⏎ `}` ⏎ `else if (y)` ⏎ `{` … (the layout the maintainer showed). Checked rules on `main`: RH5103, RH5402, RH5405, RH5406, RH5407, RH5204 no-diagnostic; RH5403 reports only the last block. Source: 00-lead (Maintainer answers, batch 3).
+- (auditor hint for the 2A candidate) Three places state the brace column of an `else if` body and agree today: SHARED-BRACE-002 (`StatementBracesCodeFixProviderBase.FindLineAnchor`, RH5405/6/7 brace fixes), whole-document indentation, FMT-PIPE-036; the 2A follow-up must check all three.
 - The 2A whole-document candidate, amended by the maintainer's batch-3 layout: for `while (b) if (a) …`, whole-document formatting should put the embedded `if` on its own line one level deeper under the `while` (maintainer's layout), rather than keep it on the `while` line with braces under the `if`; the `L: if (a)` part of 2A stands.
 - (04-spec-author addition to the 2A/RH5204 candidate) `else while (y) { … }` and `else /* a⏎ b */ if (y) { … }`: this run keeps their braces under their keyword, and RH5204 reports those lines.
 - (03-skeptic addition to the 2A candidate) RH5204 reports braces placed under an `if` that does not start its line (`while (b) if (a)`, `L: if (a)`, the fix's kept output for `a++; if`); the 2A follow-up must decide RH5204 for the same shape (SHARED-DIAG-010 / FC-013).
@@ -62,4 +63,5 @@
 - 06-implementer: tests pass (0778e2a); 4 production files, +58/-4, no new type. Flaky wall-clock `LongExpressionCostTests.ParenthesizedConditionalChainGrowsLinearly` failed once in a full run, passed on rerun (path unaffected).
 - 07-cleaner: clean (639c9a3), Release build 0 warnings.
 - 08-spec-checker: consistent, no findings (ba173ab). Branch up to date with origin/main.
-- Next: build, then auditor (09).
+- Build green. 09-auditor: pass with comment/documentation findings only (bd323b2). **Audited SHA: 5b7ca0f57c5dedba55b08bbfc1abcd9fb0e3886d**. Findings: (1) stale XML remarks on `FormatNodeInDocumentAsync` (ReihitsuFormatter.cs 171–177) → cleaner; (2) FMT-PIPE-018 second paragraph lacks the FMT-PIPE-036 exception → spec author; (3) change doc lacks the batch-3 decision (column 8 from the general mechanism, column 12 rejected) → spec author. Hint for the 2A follow-up: SHARED-BRACE-002 (`StatementBracesCodeFixProviderBase.FindLineAnchor`), whole-document indentation, and FMT-PIPE-036 all state the `else if` brace column.
+- Next: cleaner (10) + spec author (11) text fixes, then `scripts/verify-text-only.sh --base 5b7ca0f --head worktree`; then validator.
