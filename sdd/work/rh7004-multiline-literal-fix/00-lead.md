@@ -74,7 +74,7 @@
 - 05b test implementer: RH5102 guard test added (1354097), passes.
 - 06 implementer: test disputed (86826ca). All 05/05b tests pass; 5 older RH3004 cases disputed. RH2009 warning on `TryAppendShiftedLine` for the cleaner.
 - 15 spec checker: consistent (57f3690); repair round 1 closed. main has not moved. Escalation 10 answered B. Release build green. Auditor 16 (c8ebc7a) audited 03a99186 against base 962b6850: findings (2 high).
-- Repair round 2 (decisions 17–22): spec author 17 done (aa6a9ac) → test implementer 18 done (16f922a; 14 runs fail as expected) → implementer 19 → cleaner 20 → spec checker 21 → auditor 22 (repair only) → validator.
+- Repair round 2 (decisions 17–22): spec author 17 done (aa6a9ac) → test implementer 18 done (16f922a; 14 runs fail as expected) → implementer 19 done (0629c71; all pass; used `git stash` for its baseline — process note) → cleaner 20 → spec checker 21 → auditor 22 (repair only) → validator.
 - 11 spec checker: findings (1): RH7004-007 does not state that a tab in a whitespace-only raw content line of a moving literal does not withhold (test of decision 9 item 1). Repair round 1: spec author 12 done (d7e501a) → test implementer 14 done (c7e85de) → spec checker 15.
 - 10 cleaner: clean (dca2861); RH2009 split, RH2111 test class split.
 - 09 implementer: tests pass (9cb6c6c). Next:, then spec checker (11), then pre-auditor batch (escalation 10), auditor, validator.
