@@ -647,6 +647,33 @@ public static class SyntaxIndentationUtilities
     }
 
     /// <summary>
+    /// Determines whether a line of moved code keeps its column, as <see cref="TryAppendShiftedLine"/> needs
+    /// </summary>
+    /// <param name="root">Root of the document</param>
+    /// <param name="text">Text of the document</param>
+    /// <param name="span">Span that starts at the start of a line</param>
+    /// <param name="line">Line</param>
+    /// <param name="spanningContent">Spans of the strings and comments that span lines; <see langword="null"/> when such lines are classified (<see cref="MovesWithWrappedCode"/>)</param>
+    /// <param name="isBlank">Whether the line is blank</param>
+    /// <returns><see langword="true"/> if the line keeps its column, <see langword="false"/> if it moves, <see langword="null"/> if it cannot move</returns>
+    private static bool? GetKeepsColumn(SyntaxNode root, SourceText text, TextSpan span, TextLine line, List<TextSpan> spanningContent, bool isBlank)
+    {
+        if (line.Start < span.Start)
+        {
+            return isBlank == false && KeepsItsColumn(root, text, line, span.End);
+        }
+
+        if (spanningContent == null)
+        {
+            return MovesWithWrappedCode(root, text, line, span.End) is { } moves ? moves == false : null;
+        }
+
+        return StartsInsideContent(root, spanningContent, line.Start)
+                   ? null
+                   : isBlank == false && KeepsItsColumn(root, text, line, span.End);
+    }
+
+    /// <summary>
     /// Writes one line of moved code moved by a number of columns, as <see cref="TryShiftMovedLines"/> and
     /// <see cref="TryShiftWrappedLines"/> state. A blank line is written empty, except a content line of a raw string
     /// literal that holds only whitespace, which is text of the literal and loses at most the whitespace it has on a shift
@@ -666,22 +693,7 @@ public static class SyntaxIndentationUtilities
         var indentationEnd = GetIndentationEnd(text, line.Start, line.End);
         var isBlank = line.End <= span.End
                       && indentationEnd == line.End;
-        bool? keepsColumn;
-
-        if (line.Start < span.Start)
-        {
-            keepsColumn = isBlank == false && KeepsItsColumn(root, text, line, span.End);
-        }
-        else if (spanningContent == null)
-        {
-            keepsColumn = MovesWithWrappedCode(root, text, line, span.End) is { } moves ? moves == false : null;
-        }
-        else
-        {
-            keepsColumn = StartsInsideContent(root, spanningContent, line.Start)
-                              ? null
-                              : isBlank == false && KeepsItsColumn(root, text, line, span.End);
-        }
+        var keepsColumn = GetKeepsColumn(root, text, span, line, spanningContent, isBlank);
 
         if (keepsColumn == null
             && shift != 0)
