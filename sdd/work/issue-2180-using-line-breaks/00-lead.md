@@ -7,7 +7,7 @@
 | Branch | `claude/hopeful-mayer-z9a2rh` (session-designated) |
 | Draft PR | #2246 |
 | Lane | behavior change (widened from bug fix, decision 4) |
-| Status | skeptic done (`01-skeptic.md`, verdict proceed narrower); spec author done (`02-spec-author.md`, change doc written, 162f76c); change doc Accepted (adfd586); tests written (ff82640, 23 failing); next: implementer |
+| Status | skeptic done (`01-skeptic.md`, verdict proceed narrower); spec author done (`02-spec-author.md`, change doc written, 162f76c); change doc Accepted (adfd586); implementer done (ef48b68, all tests pass); next: cleaner (+ `LineBreakPhase` class summary), then spec author (formatter-architecture.md row), spec checker |
 
 ## Intake check
 
@@ -48,6 +48,7 @@ No maintainer clarifications on the issue (no comments).
 | 4 | spec author | Spec author wrote a change doc (`sdd/changes/2026-12/header-element-line-starts.md`): clarification or behavior change? | Accept the change doc; widen the lane bug fix → behavior change (lane check confirmed) | The new FMT-BREAK-064 adds behavior today's formatter does not have; `sdd/README.md` requires a change doc | Every visible output change the doc lists is covered by maintainer answer 1 and its shown neighbours | 162f76c |
 | 5 | spec author | Behavior-change lane adds the skeptic on the spec diff; run it again? | No second skeptic pass | The skeptic already ran the premise check and enumerated the full class matrix the spec now states; the spec diff writes down maintainer answer 1 verbatim; spec checker and auditor still check it | No output decided by this | — |
 | 6 | spec author | Output-question batch before the test implementer | None open | Answer 1 decides every cell the change doc lists | — | — |
+| 7 | implementer | `LineBreakPhase` row in `sdd/formatter-architecture.md` and the `LineBreakPhase` class summary describe only one member per line | Route the class summary to the cleaner, the architecture-doc row to the spec author | Doc gap the change creates; owners per role split | Internal documentation | — |
 
 ## Follow-up candidates
 
