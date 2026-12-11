@@ -4,7 +4,7 @@
 |---|---|
 | Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | SHARED-EMPTY-005 (changed), SHARED-EMPTY-006 (new), SHARED-EMPTY-007 (new), SHARED-EMPTY-008 (new), SHARED-EMPTY-009 (new), FMT-STRUCT-018 and FMT-STRUCT-031 (restated; the formatter does not change), RH5110-005 and RH5404-004 (restated; their fixes do not change) |
+| Affected requirements | SHARED-EMPTY-005 (changed), SHARED-EMPTY-006 (new), SHARED-EMPTY-007 (new), SHARED-EMPTY-008 (new), SHARED-EMPTY-009 (new), SHARED-EMPTY-010 (new), SHARED-EMPTY-011 (new), FMT-STRUCT-018 and FMT-STRUCT-031 (restated; the formatter does not change), RH5110-005 and RH5404-004 (restated; their fixes do not change) |
 | Depends on | [A semicolon behind a declaration's closing brace is removed](type-semicolon-removal.md) |
 
 ## What
@@ -18,7 +18,7 @@ Now the fixes are offered for that gap. The declaration is converted as without 
 - what stood behind the semicolon and now starts a line of its own starts in the converted declaration's column, as formatting the document starts it;
 - every other comment, directive, and disabled text of the gap keeps its order, line, and column, with the blank lines in front of it; the fix writes no blank line and moves no comment to another line, where formatting the document writes a blank line above a comment on its own line (FMT-BLANK-011).
 
-The fixes stay withheld when the gap holds disabled text or a conditional directive of a group that does not open and close in the gap (SHARED-EMPTY-007), when it holds a documentation comment (SHARED-EMPTY-008), when removing the semicolon would put the containing type's or namespace's closing brace at the start of a line (SHARED-EMPTY-009), and wherever they were withheld before for other reasons (SHARED-EMPTY-004, SHARED-FIX-010). The diagnostic stays reported in each case.
+The fixes stay withheld when the gap holds disabled text or a conditional directive of a group that does not open and close in the gap (SHARED-EMPTY-007), when it holds a documentation comment (SHARED-EMPTY-008), when removing the semicolon would put the containing type's or namespace's closing brace at the start of a line (SHARED-EMPTY-009), when the gap holds a region directive (SHARED-EMPTY-010), when removing the semicolon would put code or a comment at the start of a line and the declaration's line does not begin with a member (SHARED-EMPTY-011), and wherever they were withheld before for other reasons (SHARED-EMPTY-004, SHARED-FIX-010). The diagnostic stays reported in each case.
 
 The RH5110 and RH5404 fixes, which are withheld for the same gap (RH5110-005, RH5404-004), do not change, and neither does the formatter. The shape is not declared unsupported.
 
@@ -220,7 +220,7 @@ namespace N
 }
 ```
 
-A documentation comment, disabled text, a conditional directive of a group that reaches beyond the gap, and a containing declaration's closing brace that the removal would put at the start of a line stay without a fix, parsed without a symbol `X`:
+A documentation comment, disabled text, a conditional directive of a group that reaches beyond the gap, a containing declaration's closing brace that the removal would put at the start of a line, a region directive in the gap, and code behind the semicolon that the removal would put at the start of a line where the declaration's line does not begin with a member stay without a fix, parsed without a symbol `X`:
 
 ```csharp
 class M
@@ -249,6 +249,19 @@ namespace N
     {
     } // note
     ; }
+
+class U
+{
+}
+#region R
+#endregion
+;
+
+namespace V { class W
+{
+} // note
+; class Z;
+}
 ```
 
 Before and after: no fix offered.
@@ -281,7 +294,15 @@ This is not a maintainer answer: it withholds a fix for a rare input class (`sdd
 
 ### No fix where the removal puts the containing declaration's closing brace at the start of a line
 
-This is not a maintainer answer: it withholds a fix for a rare input class (`sdd/policy.md`, *Code-fix coverage*). When the closing brace of the containing type or namespace stands behind the semicolon on its line, and the removal puts it at the start of a line behind a comment or directive of the gap, the column rule of the previous decision would indent that brace to the converted declaration's column, where formatting the document puts it one level out. Writing it there would make the fix lay out the containing declaration, outside the declaration it converts, so the fix is withheld for that input instead (SHARED-EMPTY-009): `    } // note⏎    ; }` stays reported without a fix. The previous decision's reason — the next member or comment starts where formatting starts it — does not reach a closing brace. A closing brace that already starts its own line behind the semicolon's line keeps the fix.
+This is not a maintainer answer: it withholds a fix for a rare input class (`sdd/policy.md`, *Code-fix coverage*). When the closing brace of the containing type or namespace stands behind the semicolon on its line, and the removal puts it at the start of a line behind a comment or directive of the gap, the column rule of the previous decision would indent that brace to the converted declaration's column, where formatting the document puts it one level out. Writing it there would make the fix lay out the containing declaration, outside the declaration it converts, so the fix is withheld for that input instead (SHARED-EMPTY-009): `    } // note⏎    ; }` stays reported without a fix. The previous decision's reason — the next member or comment starts where formatting starts it — does not reach a closing brace. A closing brace that already starts its own line behind the semicolon's line keeps the fix, and so does a comment between the semicolon and the closing brace on its line, which the removal puts at the start of the line in front of the brace. The fix decides this from the text between the semicolon and the next token, the same in every documentation mode, since a documentation comment there is the semicolon's trailing trivia in one mode and the closing brace's leading trivia in the others.
+
+### No fix for a region directive in the gap
+
+This is not a maintainer answer: it withholds a fix for a rare input class (`sdd/policy.md`, *Code-fix coverage*). A `#region` or `#endregion` directive between the closing brace and the semicolon is leading trivia of the semicolon, a token of the declaration, so it stands inside a member, and formatting the document refuses the file (FMT-UNSUP-023). The fix is withheld for it, wherever the directive that pairs with it stands (SHARED-EMPTY-010), so it does not convert a declaration that formatting the document leaves unchanged; the output equals the one before this change. A region around the declaration and its semicolon keeps the fix.
+
+### No fix where the declaration's line does not begin with a member
+
+This is not a maintainer answer: it withholds a fix for a rare input class (`sdd/policy.md`, *Code-fix coverage*). The column that code behind the semicolon gets at a new line start (batch 2, question 3) is the whitespace in front of the first token of the declaration's line. When that line begins with other code, as in `namespace N { class A⏎{⏎} // note⏎; class E;`, that whitespace is not a member's column, and the column formatting the document gives (`    class E;`) only the containing declaration's layout decides; the answer's reason gives no single output there. The fix is withheld when the removal puts code or a comment at the start of a line and the declaration's line does not begin with a member, as SHARED-FIX-007 decides it for the members it separates (SHARED-EMPTY-011). With nothing behind the semicolon on its line, or on a line that begins with the declaration's attribute list, the fix is offered.
 
 ### The node-level formatter result stays undecided for the gap
 
@@ -296,5 +317,7 @@ FMT-STRUCT-031 does not decide the node-level result for a declaration that ends
 - **Declare the gap unsupported**, as a whole or only for a conditional directive or disabled text in it — rejected by the maintainer (batch 2, question 2, options B and C).
 - **Withhold the fix where the removal puts code behind the semicolon at the start of a line** — rejected by the maintainer (batch 2, question 3, option B).
 - **Indent the containing declaration's closing brace one level out** where the removal puts it at the start of a line — rejected: the fix would compute the containing scope's indentation for a rare input (`sdd/policy.md`, *Code-fix coverage*).
+- **Ask the unsupported-syntax precheck about the declaration the fix formats**, after the gap has moved behind it, for a region directive in the gap — rejected: it would offer a fix that converts a declaration in a file formatting the document refuses, a visible change no answer covers.
+- **Take the column of code behind the semicolon from the formatter's indentation** where the declaration's line begins with other code — rejected: the fix would compute the containing declaration's indentation for a rare input (`sdd/policy.md`, *Code-fix coverage*).
 - **Withhold the fix only for a semicolon inside a conditional group that the gap opens** — rejected: a declaration in disabled text, or a branch that opens in front of the declaration and closes in the gap, breaks another build in the same way.
 - **Withhold the fix for every conditional directive in the gap** — rejected: it would also withhold the fix for a group that opens and closes in the gap without disabled text, whose output the maintainer was shown and accepted.
