@@ -40,5 +40,5 @@
 
 ## State
 
-- Last step finished: auditor on repair 1: pass.
+- Last step finished: auditor on repair 1: pass. Issue manager (`16-issue-manager.md`, d25a7c4): filed #2254 (elastic-trivia rule stated once) and #2253 (RH3005 multi-line operand).
 - Next step: validator → `15-validator.md`; then publish (issue manager with 2 follow-ups, note, delete sdd/work, trigger commit, PR body).
