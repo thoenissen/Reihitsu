@@ -677,7 +677,8 @@ public static class SyntaxIndentationUtilities
     /// Writes one line of moved code moved by a number of columns, as <see cref="TryShiftMovedLines"/> and
     /// <see cref="TryShiftWrappedLines"/> state. A blank line is written empty, except a content line of a raw string
     /// literal that holds only whitespace, which is text of the literal and loses at most the whitespace it has on a shift
-    /// to the left
+    /// to the left. Such a line starts inside a token — the literal, or a text token of an interpolated one, which for the
+    /// first content line starts at the line's start — while a blank line of code starts in trivia
     /// </summary>
     /// <param name="root">Root of the document</param>
     /// <param name="text">Text of the document</param>
@@ -710,7 +711,7 @@ public static class SyntaxIndentationUtilities
                  && (spanningContent != null
                      || line.Start < span.Start
                      || line.Start == line.End
-                     || root.FindToken(line.Start).SpanStart >= line.Start))
+                     || root.FindToken(line.Start).Span.Contains(line.Start) == false))
         {
             builder.Append(lineText, line.End - line.Start, lineText.Length - (line.End - line.Start));
         }
