@@ -2535,6 +2535,1051 @@ public class RH5403StatementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTes
         await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies the FMT-PIPE-036 and RH5403-003 example: the fix of the block of an <c>else if</c> puts the braces and the body of
+    /// the <c>if</c> under the <c>else</c> that starts its line, and formatting the result changes nothing
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("FMT-PIPE-036")]
+    [Requirement("RH5403-003")]
+    [Requirement("SHARED-FIX-007")]
+    public async Task FixOfTheBlockOfAnElseIfPutsTheBracesUnderTheElse(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M(bool x, bool y)
+                                    {
+                                        if (x)
+                                        {
+                                            M(x, y);
+                                        }
+                                        else if (y) {|RH5403:{|} M(y, x); }
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void M(bool x, bool y)
+                                     {
+                                         if (x)
+                                         {
+                                             M(x, y);
+                                         }
+                                         else if (y)
+                                         {
+                                             M(y, x);
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+
+        AssertFormattingChangesNothing(ConvertEndOfLine(fixedData, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the FMT-PIPE-036 example of an <c>else if</c> with an <c>else</c> of its own: the trailing <c>else</c> and its
+    /// block stand under the first <c>else</c> too, and one fix clears both reported blocks
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("FMT-PIPE-036")]
+    [Requirement("SHARED-FIX-007")]
+    public async Task FixOfAnElseIfWithItsOwnElsePutsTheTrailingElseUnderTheFirstElse(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M(bool x, int a)
+                                    {
+                                        if (x)
+                                        {
+                                            a++;
+                                        }
+                                        else if (a > 0) {|RH5403:{|} a--; } else {|RH5403:{|} a++; }
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void M(bool x, int a)
+                                     {
+                                         if (x)
+                                         {
+                                             a++;
+                                         }
+                                         else if (a > 0)
+                                         {
+                                             a--;
+                                         }
+                                         else
+                                         {
+                                             a++;
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+
+        AssertFormattingChangesNothing(ConvertEndOfLine(fixedData, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the FMT-PIPE-036 example of a reported trailing <c>else</c> block: the fix formats the <c>if</c> of the
+    /// <c>else if</c> in front of it, which keeps its braces, already laid out, under the <c>else</c>
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("FMT-PIPE-036")]
+    [Requirement("SHARED-FIX-007")]
+    public async Task FixOfTheTrailingElseBlockKeepsTheLaidOutElseIfUnderTheElse(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M(bool x, int a)
+                                    {
+                                        if (x)
+                                        {
+                                            a++;
+                                        }
+                                        else if (a > 0)
+                                        {
+                                            a--;
+                                        }
+                                        else {|RH5403:{|} a++; }
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void M(bool x, int a)
+                                     {
+                                         if (x)
+                                         {
+                                             a++;
+                                         }
+                                         else if (a > 0)
+                                         {
+                                             a--;
+                                         }
+                                         else
+                                         {
+                                             a++;
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+
+        AssertFormattingChangesNothing(ConvertEndOfLine(fixedData, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that the fix of the first of two one-line <c>else if</c>s, each on its own line, lays out the rest of the chain
+    /// and keeps the second <c>else if</c> in the column of the first <c>else</c>
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("FMT-PIPE-036")]
+    [Requirement("SHARED-FIX-007")]
+    public async Task FixOfAChainOfOneLineElseIfsKeepsTheNextElseIfInTheColumnOfTheElse(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M(bool x, bool y, bool z)
+                                    {
+                                        if (x)
+                                        {
+                                            M(x, y, z);
+                                        }
+                                        else if (y) {|RH5403:{|} M(y, x, z); }
+                                        else if (z) {|RH5403:{|} M(z, x, y); }
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void M(bool x, bool y, bool z)
+                                     {
+                                         if (x)
+                                         {
+                                             M(x, y, z);
+                                         }
+                                         else if (y)
+                                         {
+                                             M(y, x, z);
+                                         }
+                                         else if (z)
+                                         {
+                                             M(z, x, y);
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+
+        AssertFormattingChangesNothing(ConvertEndOfLine(fixedData, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that the fix of the block of the third link of an <c>else if</c> chain, whose earlier links are laid out, puts
+    /// its braces under its <c>else</c>
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("FMT-PIPE-036")]
+    public async Task FixOfTheBlockOfTheThirdLinkOfAnElseIfChainPutsTheBracesUnderItsElse(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M(bool x, bool y, bool z)
+                                    {
+                                        if (x)
+                                        {
+                                            M(x, y, z);
+                                        }
+                                        else if (y)
+                                        {
+                                            M(y, x, z);
+                                        }
+                                        else if (z) {|RH5403:{|} M(z, x, y); }
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void M(bool x, bool y, bool z)
+                                     {
+                                         if (x)
+                                         {
+                                             M(x, y, z);
+                                         }
+                                         else if (y)
+                                         {
+                                             M(y, x, z);
+                                         }
+                                         else if (z)
+                                         {
+                                             M(z, x, y);
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the FMT-PIPE-036 example of an <c>else</c> behind the closing brace of the <c>if</c> that owns it: the braces and
+    /// the body stand under that brace, which starts the line, not under the <c>else</c>
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("FMT-PIPE-036")]
+    [Requirement("RH5403-003")]
+    public async Task FixOfAnElseIfBehindAClosingBracePutsTheBracesWhereTheLineStarts(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M(bool x, bool y)
+                                    {
+                                        if (x)
+                                        {
+                                            M(x, y);
+                                        } else if (y) {|RH5403:{|} M(y, x); }
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void M(bool x, bool y)
+                                     {
+                                         if (x)
+                                         {
+                                             M(x, y);
+                                         } else if (y)
+                                         {
+                                             M(y, x);
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the FMT-PIPE-036 example of an <c>else</c> behind the whole <c>if</c> that owns it, on one line: the braces and
+    /// the body stand under that <c>if</c>, which starts the line, not under the <c>else</c>
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("FMT-PIPE-036")]
+    [Requirement("RH5403-003")]
+    public async Task FixOfAnElseIfBehindAWholeIfOnOneLinePutsTheBracesWhereTheLineStarts(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M(bool x, bool y)
+                                    {
+                                        if (x) { } else if (y) {|RH5403:{|} M(y, x); }
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void M(bool x, bool y)
+                                     {
+                                         if (x) { } else if (y)
+                                         {
+                                             M(y, x);
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the shape the maintainer decided with no special handling: an <c>if</c>/<c>else if</c> chain on the line of a loop
+    /// header gets the braces of the <c>else if</c> where that line starts
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("FMT-PIPE-036")]
+    public async Task FixOfAnElseIfBehindALoopHeaderOnOneLinePutsTheBracesWhereTheLineStarts(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M(bool b, bool x, bool y)
+                                    {
+                                        while (b) if (x) { } else if (y) {|RH5403:{|} M(b, y, x); }
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void M(bool b, bool x, bool y)
+                                     {
+                                         while (b) if (x) { } else if (y)
+                                         {
+                                             M(b, y, x);
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix of the block of an <c>else if</c> behind a one-line <c>if</c> whose own block is reported too lays out
+    /// only the <c>else if</c>, from the start of the line, and that fixing every diagnostic lays out the whole chain
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("FMT-PIPE-036")]
+    public async Task FixOfAnElseIfBehindAReportedIfOnOneLineLaysOutTheElseIfFromTheLineStart(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M(bool x, bool y)
+                                    {
+                                        if (x) {|RH5403:{|} M(x, y); } else if (y) {|RH5403:{|} M(y, x); }
+                                    }
+                                }
+                                """;
+        const string fixedByElseIfData = """
+                                         class C
+                                         {
+                                             void M(bool x, bool y)
+                                             {
+                                                 if (x) {|RH5403:{|} M(x, y); } else if (y)
+                                                 {
+                                                     M(y, x);
+                                                 }
+                                             }
+                                         }
+                                         """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void M(bool x, bool y)
+                                     {
+                                         if (x)
+                                         {
+                                             M(x, y);
+                                         }
+                                         else if (y)
+                                         {
+                                             M(y, x);
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        var fixedByElseIf = await TryApplyCodeFixAtAsync(RemoveMarkup(ConvertEndOfLine(testData, endOfLine)),
+                                                         RH5403StatementMustNotBeOnSingleLineAnalyzer.DiagnosticId,
+                                                         root => root.DescendantNodes().OfType<BlockSyntax>().Single(block => block.Parent is IfStatementSyntax { Parent: ElseClauseSyntax }).OpenBraceToken.GetLocation());
+
+        Assert.AreEqual(RemoveMarkup(ConvertEndOfLine(fixedByElseIfData, endOfLine)), fixedByElseIf);
+
+        await Verify(ConvertEndOfLine(fixedByElseIfData, endOfLine));
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the FMT-PIPE-036 example of a comment between <c>else</c> and <c>if</c>: they stay on one line, and the braces
+    /// stand under the <c>else</c>
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("FMT-PIPE-036")]
+    public async Task FixOfAnElseIfWithACommentBetweenElseAndIfPutsTheBracesUnderTheElse(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M(bool x, bool y)
+                                    {
+                                        if (x)
+                                        {
+                                            M(x, y);
+                                        }
+                                        else /* c */ if (y) {|RH5403:{|} M(y, x); }
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void M(bool x, bool y)
+                                     {
+                                         if (x)
+                                         {
+                                             M(x, y);
+                                         }
+                                         else /* c */ if (y)
+                                         {
+                                             M(y, x);
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the FMT-PIPE-036 example of a wrapped condition: the line aligned to an anchor on the condition's line follows the
+    /// anchor, and only the braces and the body are laid out from the <c>else</c>
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("FMT-PIPE-036")]
+    public async Task FixOfAnElseIfWithAWrappedConditionKeepsTheAnchoredLineAndPutsTheBracesUnderTheElse(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M(bool x, int a)
+                                    {
+                                        if (x)
+                                        {
+                                            a++;
+                                        }
+                                        else if (N(1,
+                                                2)) {|RH5403:{|} a--; }
+                                    }
+
+                                    bool N(int x, int y)
+                                    {
+                                        return x > y;
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void M(bool x, int a)
+                                     {
+                                         if (x)
+                                         {
+                                             a++;
+                                         }
+                                         else if (N(1,
+                                                    2))
+                                         {
+                                             a--;
+                                         }
+                                     }
+
+                                     bool N(int x, int y)
+                                     {
+                                         return x > y;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the line-start column of an <c>else if</c> counts each tab in front of the <c>else</c> as one column: two
+    /// tabs put the braces behind two spaces and the body behind six
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("FMT-PIPE-036")]
+    public async Task FixOfAnElseIfIndentedWithTabsCountsEachTabInFrontOfTheElseAsOneColumn(string endOfLine)
+    {
+        const string testData = "class C\n{\n\tvoid M(bool x, bool y)\n\t{\n\t\tif (x)\n\t\t{\n\t\t\tM(x, y);\n\t\t}\n\t\telse if (y) {|RH5403:{|} M(y, x); }\n\t}\n}";
+        const string fixedData = "class C\n{\n\tvoid M(bool x, bool y)\n\t{\n\t\tif (x)\n\t\t{\n\t\t\tM(x, y);\n\t\t}\n\t\telse if (y)\n  {\n      M(y, x);\n  }\n\t}\n}";
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix of the block of an <c>else if</c> in a lambda body puts the braces under the <c>else</c>, which
+    /// stands where the lambda's block places its statements
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("FMT-PIPE-036")]
+    public async Task FixOfAnElseIfInALambdaBodyPutsTheBracesUnderTheElse(string endOfLine)
+    {
+        const string testData = """
+                                using System;
+
+                                class C
+                                {
+                                    void M(bool x, bool y)
+                                    {
+                                        Run(() =>
+                                            {
+                                                if (x)
+                                                {
+                                                    M(x, y);
+                                                }
+                                                else if (y) {|RH5403:{|} M(y, x); }
+                                            });
+                                    }
+
+                                    void Run(Action a)
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     void M(bool x, bool y)
+                                     {
+                                         Run(() =>
+                                             {
+                                                 if (x)
+                                                 {
+                                                     M(x, y);
+                                                 }
+                                                 else if (y)
+                                                 {
+                                                     M(y, x);
+                                                 }
+                                             });
+                                     }
+
+                                     void Run(Action a)
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix of the block of an <c>else if</c> whose chain is the embedded statement of a loop puts the braces under
+    /// the <c>else</c>, which starts its line
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("FMT-PIPE-036")]
+    public async Task FixOfAnElseIfInTheEmbeddedStatementOfALoopPutsTheBracesUnderTheElse(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M(bool x, bool y)
+                                    {
+                                        while (x)
+                                            if (y)
+                                            {
+                                                M(x, y);
+                                            }
+                                            else if (x) {|RH5403:{|} M(y, x); }
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void M(bool x, bool y)
+                                     {
+                                         while (x)
+                                             if (y)
+                                             {
+                                                 M(x, y);
+                                             }
+                                             else if (x)
+                                             {
+                                                 M(y, x);
+                                             }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix of the block of an <c>else if</c> that holds a reported <c>if</c> puts the outer braces under the
+    /// <c>else</c> and keeps the nested <c>if</c> as written one level deeper, and that fixing every diagnostic lays out both
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("FMT-PIPE-036")]
+    public async Task FixOfAnElseIfHoldingAReportedIfPutsTheOuterBracesUnderTheElse(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M(bool x, bool y)
+                                    {
+                                        if (x)
+                                        {
+                                            M(x, y);
+                                        }
+                                        else if (y) {|RH5403:{|} if (x) {|RH5403:{|} M(y, x); } }
+                                    }
+                                }
+                                """;
+        const string fixedByOuterData = """
+                                        class C
+                                        {
+                                            void M(bool x, bool y)
+                                            {
+                                                if (x)
+                                                {
+                                                    M(x, y);
+                                                }
+                                                else if (y)
+                                                {
+                                                    if (x) {|RH5403:{|} M(y, x); }
+                                                }
+                                            }
+                                        }
+                                        """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void M(bool x, bool y)
+                                     {
+                                         if (x)
+                                         {
+                                             M(x, y);
+                                         }
+                                         else if (y)
+                                         {
+                                             if (x)
+                                             {
+                                                 M(y, x);
+                                             }
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        var fixedByOuter = await TryApplyCodeFixAtAsync(RemoveMarkup(ConvertEndOfLine(testData, endOfLine)),
+                                                        RH5403StatementMustNotBeOnSingleLineAnalyzer.DiagnosticId,
+                                                        root => root.DescendantNodes().OfType<BlockSyntax>().Single(block => block.Parent is IfStatementSyntax { Parent: ElseClauseSyntax }).OpenBraceToken.GetLocation());
+
+        Assert.AreEqual(RemoveMarkup(ConvertEndOfLine(fixedByOuterData, endOfLine)), fixedByOuter);
+
+        await Verify(ConvertEndOfLine(fixedByOuterData, endOfLine));
+        await VerifyEachCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the FMT-PIPE-036 example of the other side: an <c>if</c> behind another statement is no <c>if</c> of an
+    /// <c>else</c> clause, and its braces stand under its <c>if</c> keyword
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("FMT-PIPE-036")]
+    [Requirement("RH5403-003")]
+    public async Task FixOfAnIfBehindAnotherStatementPutsTheBracesUnderTheIf(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M(int a)
+                                    {
+                                        a++; if (a > 0) {|RH5403:{|} a--; }
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void M(int a)
+                                     {
+                                         a++; if (a > 0)
+                                              {
+                                                  a--;
+                                              }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the RH5403-003 case of an <c>if</c> that is the embedded statement of a loop on the loop's line: its braces stand
+    /// under its <c>if</c> keyword
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("FMT-PIPE-036")]
+    [Requirement("RH5403-003")]
+    public async Task FixOfAnIfOnTheLineOfALoopHeaderPutsTheBracesUnderTheIf(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M(bool b, int a)
+                                    {
+                                        while (b) if (a > 0) {|RH5403:{|} a--; }
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void M(bool b, int a)
+                                     {
+                                         while (b) if (a > 0)
+                                                   {
+                                                       a--;
+                                                   }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the RH5403-003 case of an <c>if</c> behind a label: its braces stand under its <c>if</c> keyword
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("FMT-PIPE-036")]
+    [Requirement("RH5403-003")]
+    public async Task FixOfAnIfBehindALabelPutsTheBracesUnderTheIf(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M(int a)
+                                    {
+                                        L: if (a > 0) {|RH5403:{|} a--; goto L; }
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void M(int a)
+                                     {
+                                         L: if (a > 0)
+                                            {
+                                                a--;
+                                                goto L;
+                                            }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the FMT-PIPE-036 boundary of another statement on the line of an <c>else</c>: the braces of <c>else while</c> stand
+    /// under the <c>while</c> keyword
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("FMT-PIPE-036")]
+    public async Task FixOfAWhileOnTheLineOfAnElsePutsTheBracesUnderTheWhile(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M(bool x, bool y)
+                                    {
+                                        if (x)
+                                        {
+                                            M(x, y);
+                                        }
+                                        else while (y) {|RH5403:{|} M(y, x); }
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void M(bool x, bool y)
+                                     {
+                                         if (x)
+                                         {
+                                             M(x, y);
+                                         }
+                                         else while (y)
+                                              {
+                                                  M(y, x);
+                                              }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the FMT-PIPE-036 example of the other side: an <c>if</c> on a line of its own below <c>else // c</c> keeps its
+    /// column, and its braces stand under it
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("FMT-PIPE-036")]
+    public async Task FixOfAnIfOnALineOfItsOwnBelowItsElsePutsTheBracesUnderTheIf(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M(bool x, bool y)
+                                    {
+                                        if (x)
+                                        {
+                                            M(x, y);
+                                        }
+                                        else // c
+                                            if (y) {|RH5403:{|} M(y, x); }
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void M(bool x, bool y)
+                                     {
+                                         if (x)
+                                         {
+                                             M(x, y);
+                                         }
+                                         else // c
+                                             if (y)
+                                             {
+                                                 M(y, x);
+                                             }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that an <c>if</c> on a line of its own below its <c>else</c> and a directive keeps its column, and its braces stand
+    /// under it, as below a comment
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("FMT-PIPE-036")]
+    public async Task FixOfAnIfBelowItsElseAndADirectivePutsTheBracesUnderTheIf(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M(bool x, bool y)
+                                    {
+                                        if (x)
+                                        {
+                                            M(x, y);
+                                        }
+                                        else
+                                #pragma warning disable CS0162
+                                            if (y) {|RH5403:{|} M(y, x); }
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void M(bool x, bool y)
+                                     {
+                                         if (x)
+                                         {
+                                             M(x, y);
+                                         }
+                                         else
+                                 #pragma warning disable CS0162
+                                             if (y)
+                                             {
+                                                 M(y, x);
+                                             }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the FMT-PIPE-036 boundary of an <c>if</c> behind the last line of a multi-line comment that began behind its
+    /// <c>else</c>: the <c>if</c> does not stand on the <c>else</c>'s line, and its braces stand under its <c>if</c> keyword
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("FMT-PIPE-036")]
+    public async Task FixOfAnIfBehindAMultiLineCommentThatBeganBehindItsElsePutsTheBracesUnderTheIf(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M(bool x, bool y)
+                                    {
+                                        if (x)
+                                        {
+                                            M(x, y);
+                                        }
+                                        else /* a
+                                                b */ if (y) {|RH5403:{|} M(y, x); }
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void M(bool x, bool y)
+                                     {
+                                         if (x)
+                                         {
+                                             M(x, y);
+                                         }
+                                         else /* a
+                                                 b */ if (y)
+                                                      {
+                                                          M(y, x);
+                                                      }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase
