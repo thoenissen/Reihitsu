@@ -7,7 +7,7 @@
 | Branch | `claude/hopeful-mayer-z9a2rh` (session-designated) |
 | Draft PR | #2246 |
 | Lane | bug fix |
-| Status | skeptic done (`01-skeptic.md`, verdict proceed narrower); waiting on output question 1 (shape, first batch) |
+| Status | skeptic done (`01-skeptic.md`, verdict proceed narrower); question 1 answered A; next: spec author (clarification) |
 
 ## Intake check
 
@@ -36,7 +36,7 @@ No maintainer clarifications on the issue (no comments).
 
 ## Maintainer answers
 
-1. (asked, shape question, first batch) Header elements — extern alias, using directive, file attribute list — sharing a line with the directive in front: A each starts its own line (comment behind a directive stays on its line) / B unchanged. Recommended A. Answer: _pending_
+1. (asked, shape question, first batch) Header elements — extern alias, using directive, file attribute list — sharing a line with the directive in front: A each starts its own line (comment behind a directive stays on its line) / B unchanged. Recommended A. Answer: **A** ("as recommended"), with the shown neighbours: a comment behind a directive stays on that directive's line; file-scoped namespace head `namespace N;` followed by a using starts the using's line; block-namespace extern alias + using split; an element already starting a line is unchanged; no blank lines added; RH7201–RH7207 fix output unchanged.
 
 ## Decisions taken
 
