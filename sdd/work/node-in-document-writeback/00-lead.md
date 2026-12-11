@@ -15,6 +15,11 @@
   - 2A: whole-document formatting should also put the braces under `if` for `while (b) if (a) { … }` (today column 12) and `L: if (a) { … }` (today column 8); this is a follow-up issue, not this run. This run changes only `else if`.
   - Consequence: options A/B/C of the original question 1 are all superseded; the issue's member-body example (`void M() { … }` as target) and the "line break in front of the target" (option B) are not requested.
 
+- Batch 2 (asked after the skeptic), answered **1a 2b**:
+  - Q1 (`else // c` ⏎ `if (y) { M(y, x); }`, the `if` on its own line below its `else`): **A** — unchanged from `main`; braces under the `if`.
+  - Q2 (`} else if (y) { M(y, x); }`, and the neighbour `if (x) { } else if (y) { M(y, x); }` on one line): **B** — braces and body at the column where the `else`'s line starts (column 8 in both examples), as whole-document formatting places them; not under the `else` keyword (A), not `main` (C).
+  - Together with 1A: for the `if` of an `else if` that shares its line with its `else`, the braces go to the start column of that line (the `else` column when the `else` starts its line).
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -24,6 +29,8 @@
 | 3 | spec author | How the `else` column reaches the phases | New input fact *Else column* in FMT-PIPE-024 for `FormatNodeInDocumentAsync`; reusing the first-token column rejected (it would break lines aligned to an anchor on the condition line) | Smallest statement that gives exactly answer 1A | Internal mechanism | 37ded60 |
 | 4 | spec author | Change FMT-BREAK-002? | Leave unchanged | Its conflict with FMT-PIPE-018 concerns only a member-body target that no caller passes (`sdd/policy.md`, *Supported inputs*) | No caller reaches it | 37ded60 |
 | 5 | spec author | Answered-pattern cases of answer 1A (braces under the `else`) | (a) `else if … else` chain: the trailing `else` and its block go under the first `else`; (b) WITHDRAWN — contested by the skeptic (03): answer 1A's two reasons disagree for an `else` behind other code; now output question 2 of batch 2; (c) `else /* c */ if (y) { … }`: braces under the `else`; (d) a condition line aligned to an anchor keeps its alignment | Each follows from "braces under the `else`" with exactly one output | Covered by answer 1A as an answered pattern (`maintainer.md`) | 37ded60 |
+| 7 | skeptic | Path 2 (trailing `else { … }` of an `else if` chain) and path 3 (chain of one-line `else if`s) | Follow answer 1A (column 8); list both in the change doc, path 2 also as a spec example | Answer 1A's reason gives exactly one output for each (an `else` starting its line) | Answered pattern of 1A; shown to the maintainer in batch 2's message | (spec amendment) |
+| 8 | skeptic | Keep the new *Else column* fact after answer 2B? | Spec author decides on re-derivation; skeptic recommends using the existing *Line-start column* fact | Answer 2B makes the line-start column the value | Internal | (spec amendment) |
 | 6 | spec author | Context entry point (FMT-PIPE-018) for the `else if` target | Left undecided by FMT-PIPE-036's coverage sentence | No caller reaches it | No caller reaches it | 37ded60 |
 
 ## Follow-up candidates
@@ -38,4 +45,5 @@
 - Open output question for the batch before the test implementer: `else // c` + `if (y) { … }` on its own line below the `else` (A: unchanged, braces under `if`, recommended; B: braces under `else`). Wording in 02-spec-author.md (Output questions).
 - 03-skeptic: verdict output question (c522d23). Premise real and reached via RH5403 only; member-body example unreachable; no `else if` input fact exists. Two more reached paths under 1A: trailing `else { … }` of an `else if` chain, and a chain of one-line `else if`s (both moved from column 8 to 13 on `main`) — answered pattern of 1A; change doc must list them. Internal recommendations: if Q2 answer is B, drop the *Else column* fact (Line-start column suffices); add `else while` as other-side input; fix the spec author's `else /* a⏎ b */ if` note.
 - Batch 2 asked: Q1 `else // c` ⏎ `if (y) {…}` (rec. A unchanged); Q2 `} else if (y) { … }` / `if (x) { } else if (y) { … }` (A under `else` col 10/19; B line start col 8, rec.; C main).
-- Next: on answers, fresh spec author amendment (skeptic recommendations + answers + Status Accepted), then test implementer.
+- Batch 2 answered (1A, 2B). Lead accepts the change doc once amended.
+- Next: fresh spec author (04) — amend for batch-2 answers and the skeptic's recommendations, set Status: Accepted; then test implementer.
