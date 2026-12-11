@@ -452,7 +452,7 @@ public static class SyntaxIndentationUtilities
                 continue;
             }
 
-            if (IsRawStringLiteral(node))
+            if (RawStringLiteralUtilities.IsRawStringLiteralThatCanSpanLines(node))
             {
                 return MovesWithWrappedCode(root, text, text.Lines.GetLineFromPosition(node.SpanStart), end);
             }
@@ -753,19 +753,6 @@ public static class SyntaxIndentationUtilities
         }
 
         return false;
-    }
-
-    /// <summary>
-    /// Determines whether a node is a raw string literal whose lines can span lines: a multi-line plain or UTF-8 one, or
-    /// an interpolated one of either form, whose holes can span lines also where its text stands on one line
-    /// </summary>
-    /// <param name="node">Node</param>
-    /// <returns><see langword="true"/> if the node is such a raw string literal</returns>
-    private static bool IsRawStringLiteral(SyntaxNode node)
-    {
-        return RawStringLiteralUtilities.IsMultiLineRawStringLiteral(node)
-               || (node is InterpolatedStringExpressionSyntax interpolated
-                   && interpolated.StringStartToken.IsKind(SyntaxKind.InterpolatedSingleLineRawStringStartToken));
     }
 
     /// <summary>

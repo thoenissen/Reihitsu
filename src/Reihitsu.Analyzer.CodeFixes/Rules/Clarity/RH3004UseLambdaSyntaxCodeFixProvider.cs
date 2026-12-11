@@ -431,7 +431,9 @@ public class RH3004UseLambdaSyntaxCodeFixProvider : ReihitsuCodeFixProviderBase
     /// column by the lines they start (<see cref="SyntaxIndentationUtilities.MovesWithWrappedCode"/>); such a string or
     /// comment in the parameter list, which the fix lays out rather than moves, withholds it, and so does a first statement
     /// that starts on a line that keeps its column, behind the end of a comment that spans lines, because that line sets the
-    /// shift of the moving lines (RH3004-008). A tab in front of a moving line (RH3004-006) and a line break in the block
+    /// shift of the moving lines (RH3004-008), and so does a raw string literal that spans lines and is opened on the line of
+    /// the block's opening brace, whose later lines would move by another shift than its opening quotes (RH3004-006,
+    /// RH3004-008). A tab in front of a moving line (RH3004-006) and a line break in the block
     /// other than the document's line ending, which the moved lines would keep (SHARED-FIX-008), withhold it as well
     /// </summary>
     /// <param name="root">Syntax root</param>
@@ -466,6 +468,11 @@ public class RH3004UseLambdaSyntaxCodeFixProvider : ReihitsuCodeFixProviderBase
             return true;
         }
 
+        if (OpensRawStringLiteralSpanningLinesOnOpeningBraceLine(text, block))
+        {
+            return true;
+        }
+
         if (block.Statements.Count > 0
             && text.Lines.GetLineFromPosition(block.Statements[0].SpanStart) is var statementLine
             && statementLine.Start > block.OpenBraceToken.SpanStart
@@ -479,6 +486,39 @@ public class RH3004UseLambdaSyntaxCodeFixProvider : ReihitsuCodeFixProviderBase
         return LineEndingUtilities.HoldsOtherLineBreak(text, block.Span, LineEndingUtilities.DetectEndOfLine(root))
                || (firstMovingLineNumber <= text.Lines.GetLineFromPosition(block.CloseBraceToken.SpanStart).LineNumber
                    && SyntaxIndentationUtilities.HoldsTabInFrontOfWrappedMovingLine(root, text, TextSpan.FromBounds(text.Lines[firstMovingLineNumber].Start, block.CloseBraceToken.SpanStart)));
+    }
+
+    /// <summary>
+    /// Determines whether a raw string literal in the block — a plain or UTF-8 one, or an interpolated one opened by raw
+    /// quotes, also one nested in a hole of another interpolated string — starts on the line of the block's opening brace,
+    /// behind the brace, and ends on a later line. On the block-body path, a statement behind the brace moves onto its own
+    /// line by its own shift, while the lines after the brace's line move by the shift of their leftmost line
+    /// (RH3004-006), so the literal's later lines would not move as its opening quotes (SHARED-FIX-007, RH3004-008)
+    /// </summary>
+    /// <param name="text">Text of the document</param>
+    /// <param name="block">Block of the anonymous method</param>
+    /// <returns><see langword="true"/> if such a raw string literal is opened on the opening brace's line</returns>
+    private static bool OpensRawStringLiteralSpanningLinesOnOpeningBraceLine(SourceText text, BlockSyntax block)
+    {
+        var braceLine = text.Lines.GetLineFromPosition(block.OpenBraceToken.SpanStart);
+
+        if (braceLine.End <= block.OpenBraceToken.Span.End)
+        {
+            return false;
+        }
+
+        foreach (var node in block.DescendantNodes(TextSpan.FromBounds(block.OpenBraceToken.Span.End, braceLine.End)))
+        {
+            if (node.SpanStart >= block.OpenBraceToken.Span.End
+                && node.SpanStart < braceLine.End
+                && node.Span.End > braceLine.EndIncludingLineBreak
+                && RawStringLiteralUtilities.IsRawStringLiteralThatCanSpanLines(node))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>

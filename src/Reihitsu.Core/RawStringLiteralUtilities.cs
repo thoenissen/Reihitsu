@@ -130,6 +130,19 @@ public static class RawStringLiteralUtilities
     }
 
     /// <summary>
+    /// Determines whether a node is a raw string literal whose lines can span lines: a multi-line plain or UTF-8 one, or
+    /// an interpolated one of either form, whose holes can span lines also where its text stands on one line
+    /// </summary>
+    /// <param name="node">The node to inspect</param>
+    /// <returns><see langword="true"/> if the node is such a raw string literal</returns>
+    public static bool IsRawStringLiteralThatCanSpanLines(SyntaxNode node)
+    {
+        return IsMultiLineRawStringLiteral(node)
+               || (node is InterpolatedStringExpressionSyntax interpolated
+                   && interpolated.StringStartToken.IsKind(SyntaxKind.InterpolatedSingleLineRawStringStartToken));
+    }
+
+    /// <summary>
     /// Determines whether a line that starts at the given position starts inside the text of a literal other than a
     /// raw string, or inside a <c>/* */</c> or <c>/** */</c> comment, that began on an earlier line. Moving the start
     /// of such a line would change the literal's value or the comment's text, so it keeps its column wherever the code
