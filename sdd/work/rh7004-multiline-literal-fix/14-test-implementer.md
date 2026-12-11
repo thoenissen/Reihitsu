@@ -1,5 +1,5 @@
 Role: test implementer
-Commit: <set in the commit that adds this file; see `git log -1 -- sdd/work/rh7004-multiline-literal-fix/14-test-implementer.md`>
+Commit: c7e85de (tests; this line amended in the follow-up commit)
 Verdict: tests written
 
 Repair round 1, lead decision 15, for the clause `12-spec-author.md` added to RH7004-007 and RH3004-006 (d7e501a): a tab on a content line of a raw string literal that holds only whitespace withholds neither fix. My prompt named the worklist only. It held no intended fix, suspected cause, or hoped-for verdict to ignore. Expected values are derived from RH3004-006 as amended, not from the code's output. The shift is computed per RH3004-006: braces in the column of the lambda's `(`, the first statement one level inside, every moving line by the same shift. The inputs are the spec author's fixtures `/tmp/sa12/r3in/right.cs` and `left.cs`. A script confirmed that each test's input, with markers expanded and markup stripped, is byte-identical to its fixture. The expected tab lines (42 spaces + tab on the right shift, 29 spaces + tab on the left shift) agree with the outputs the spec author reported from `scripts/apply-fix.sh`.
