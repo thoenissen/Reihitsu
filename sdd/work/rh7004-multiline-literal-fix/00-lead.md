@@ -22,6 +22,8 @@
 - Batch 1 (questions 1 and 2 of `01-spec-author.md`; question 3 not asked, see decision 1): maintainer answered "as recommended" = **1B, 2A**. RH7004: raw strings (also `$"""`, `u8`) move every line with the statements; the later lines of verbatim and interpolated strings and of `/* */` comments keep their columns. RH3004 block body: the same rule.
 - Batch 2 (output question 1 of `03-skeptic.md` and the two escalation-10 shapes of its *Refuse option*): maintainer answered "as recommended" = **1B, 2B, 3B**. 1B: every line of a raw string moves exactly as the line of its opening quotes moves (kept line → literal stays as written; moved line → literal moves with it). 2B: code behind the `*/` of a multi-line comment is not declared unsupported. 3B: a spanning string/comment in a parameter list is not declared unsupported.
 
+- Escalation 10 (pre-auditor batch, decision 13 shape: raw string over several lines opened on the line of a block's opening brace): maintainer answered "b" = **B**, not declared unsupported; the RH3004 local refusal stays.
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -53,7 +55,7 @@
 
 ## Open for the pre-auditor batch
 
-- Escalation 10: declare unsupported "a raw string literal spanning lines that starts on the line of a block's opening brace" (decision 13)? Lead recommends no.
+- (answered: B)
 
 ## Worklist / next step
 
@@ -64,7 +66,7 @@
 - 05 test implementer: tests written (d601a5b); 158 of 526 RH7004/RH3004 cases fail on the missing fix; architecture tests pass.
 - 05b test implementer: RH5102 guard test added (1354097), passes.
 - 06 implementer: test disputed (86826ca). All 05/05b tests pass; 5 older RH3004 cases disputed. RH2009 warning on `TryAppendShiftedLine` for the cleaner.
-- 15 spec checker: consistent (57f3690); repair round 1 closed. main has not moved. Escalation 10 (decision 13 shape) asked; waiting.
+- 15 spec checker: consistent (57f3690); repair round 1 closed. main has not moved. Escalation 10 answered B. Next: Release build, then auditor 16.
 - 11 spec checker: findings (1): RH7004-007 does not state that a tab in a whitespace-only raw content line of a moving literal does not withhold (test of decision 9 item 1). Repair round 1: spec author 12 done (d7e501a) → test implementer 14 done (c7e85de) → spec checker 15.
 - 10 cleaner: clean (dca2861); RH2009 split, RH2111 test class split.
 - 09 implementer: tests pass (9cb6c6c). Next:, then spec checker (11), then pre-auditor batch (escalation 10), auditor, validator.
