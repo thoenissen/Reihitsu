@@ -36,10 +36,11 @@ The goal does not hold yet; the run goes on.
 | 8 | Implementer | New public `SyntaxNodeUtilities.InteriorContainsSyntaxError` in Reihitsu.Core without a direct test | The test implementer adds a focused Core unit test | Core tests cover the shared utility assembly directly (AGENTS.md) | Internal | — |
 | 9 | Auditor | Repair round 1: missing RH5113-006 tests on the checked span's far edge and trailing-trivia edge | Route to a fresh test implementer: withheld for `[A int _a` / `;`; offered for `int _a` / `; )` giving `int _a; )`, LF and CRLF | Finding #1, same requirement | Both outputs follow answer 2A's pattern (error inside the declaration withholds; error outside it does not) and match HEAD | — |
 | 10 | Auditor | Hint: RH5113-006 `Why:` says the edit never reaches the leading trivia, though the shared-line separation rewrites whitespace around it | Leave as is | Non-blocking; no behavior affected, and the trivia itself is never touched | Spec wording only | — |
+| 11 | Validator | `LongExpressionCostTests.ConditionalChainInFalseBranchOneBranchPerLineGrowsLinearly` failed a timing-ratio bound (18.1 > 16) in the default run | Not caused by the run: the diff changes no formatter code (only two code-fix providers and `SyntaxNodeUtilities`); the test passed 3 of 3 runs alone on the same head. File a follow-up for the timing test's sensitivity to machine load; re-run a fresh validator for the full default set | The default run stopped before Core, Cli, Architecture, Tooling, and Playground | Test infrastructure only | — |
 
 ## Follow-up candidates
 
-(none yet)
+- `Reihitsu.Formatter.Test.Regression.FullPipeline.LongExpressionCostTests.ConditionalChainInFalseBranchOneBranchPerLineGrowsLinearly` fails its timing-ratio bound under machine load (CRLF case: processor ratio 25.9, wall-clock 18.1 against a bound of 16) while it passes alone; a wall-clock/processor-time ratio assertion is sensitive to contention. Named in `15-validator.md` (its logs). Decision 11.
 
 ## State
 
@@ -60,4 +61,5 @@ The goal does not hold yet; the run goes on.
 - Cleaner (12-cleaner.md, 0af810c): clean.
 - Spec checker (13-spec-checker.md, 46128d1): consistent.
 - Auditor (14-auditor.md, 58e6933): pass. Audited SHA: 56b7a22f7144278367486db0b17256164de9bbae.
-- Next: validator (15), then publish.
+- Validator (15-validator.md, 38d6edd): FAIL — one timing test in the formatter project, unrelated (decision 11); default run incomplete.
+- Next: fresh validator (16) for the full default set, then publish.
