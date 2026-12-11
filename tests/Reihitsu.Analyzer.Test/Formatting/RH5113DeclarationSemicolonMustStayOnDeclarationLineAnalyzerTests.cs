@@ -1,5 +1,13 @@
-﻿using System.Threading.Tasks;
+﻿using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CodeActions;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.CodeAnalysis.Testing;
+using Microsoft.CodeAnalysis.Text;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using Reihitsu.Analyzer.CodeFixes.Rules.Layout;
@@ -459,28 +467,452 @@ public class RH5113DeclarationSemicolonMustStayOnDeclarationLineAnalyzerTests : 
     }
 
     /// <summary>
-    /// Verifies that the fix, which moves only the semicolon, is still not offered in a file with a syntax error, while
-    /// the diagnostic is still reported, and that it is offered once the syntax error is gone
+    /// Verifies the spec example: in a file whose syntax error lies outside the declaration, the fix is offered and moves
+    /// the semicolon behind the declaration, and the broken code stays as written
     /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH5113-004")]
-    public async Task NoFixIsOfferedInAFileWithASyntaxError()
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH5113-006")]
+    public async Task SpecExampleFixIsOfferedInAFileWithASyntaxErrorOutsideTheDeclaration(string endOfLine)
     {
-        const string source = """
-                              namespace TestNamespace
-                              {
-                                  internal class TestClass
-                                  {
-                                      private int _first
-                                          ;
-                                      private int _second
-                                          ;
-                                  }
-                              }
-                              """;
+        const string testData = """
+                                class C
+                                {
+                                    private int _a
+                                        {|RH5113:;|}
 
-        await VerifyNoCodeFixIsOfferedOnceASyntaxErrorIsAdded(source);
+                                    void M(
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     private int _a;
+
+                                     void M(
+                                 }
+                                 """;
+
+        await VerifyCodeFixInAFileWithASyntaxError(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the spec example: a merge-conflict marker in front of the declaration's first token is no syntax error of
+    /// the declaration, so the fix is offered, and the markers stay as written
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH5113-006")]
+    public async Task SpecExampleFixIsOfferedForADeclarationBelowAMergeConflictMarker(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                <<<<<<< HEAD
+                                    int _a
+                                        {|RH5113:;|}
+                                =======
+                                    int _b;
+                                >>>>>>> other
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                 <<<<<<< HEAD
+                                     int _a;
+                                 =======
+                                     int _b;
+                                 >>>>>>> other
+                                 }
+                                 """;
+
+        await VerifyCodeFixInAFileWithASyntaxError(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the spec example: an unterminated string literal in front of the gap is a syntax error of the declaration,
+    /// so the fix is withheld while the diagnostic is still reported; the other unterminated literal kinds, whose token also
+    /// ends at the line break, are withheld alike
+    /// </summary>
+    /// <param name="initializer">Unterminated literal that ends the declaration's initializer</param>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\"abc", "\n")]
+    [DataRow("\"abc", "\r\n")]
+    [DataRow("'a", "\n")]
+    [DataRow("'a", "\r\n")]
+    [DataRow("$\"abc", "\n")]
+    [DataRow("$\"abc", "\r\n")]
+    [DataRow("\"\"\"abc", "\n")]
+    [DataRow("\"\"\"abc", "\r\n")]
+    [DataRow("$\"\"\"abc", "\n")]
+    [DataRow("$\"\"\"abc", "\r\n")]
+    [Requirement("RH5113-006")]
+    public async Task SpecExampleNoFixIsOfferedForADeclarationEndingInAnUnterminatedLiteral(string initializer, string endOfLine)
+    {
+        var testData = """
+                       class C
+                       {
+                           object _a = INITIALIZER
+                               {|RH5113:;|}
+                       }
+                       """.Replace("INITIALIZER", initializer);
+
+        await VerifyNoCodeFixIsOfferedForADeclarationWithASyntaxError(testData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that an unterminated string literal that ends the initializer of a property is a syntax error of the
+    /// declaration, so the fix is withheld for a property as for a field
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH5113-006")]
+    public async Task NoFixIsOfferedForAPropertyWhoseInitializerEndsInAnUnterminatedLiteral(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    string P { get; } = "abc
+                                        {|RH5113:;|}
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOfferedForADeclarationWithASyntaxError(testData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the spec example: the parser keeps the <c>]</c> in the gap as trivia of the <c>)</c> it inserted as missing,
+    /// so the fix, which would delete it, is withheld while the diagnostic is still reported
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH5113-006")]
+    public async Task SpecExampleNoFixIsOfferedForADeclarationWhoseGapHoldsTriviaOfAMissingToken(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int _a = M(1
+                                        ] {|RH5113:;|}
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOfferedForADeclarationWithASyntaxError(testData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the spec example: the parser skipped the <c>)</c> in the gap, so the fix, which would delete it, is withheld
+    /// while the diagnostic is still reported
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH5113-006")]
+    public async Task SpecExampleNoFixIsOfferedForADeclarationWhoseGapHoldsASkippedToken(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int _a
+                                        ) {|RH5113:;|}
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOfferedForADeclarationWithASyntaxError(testData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the spec example: an initializer without a value holds a missing expression in front of the gap, a syntax
+    /// error of the declaration, so the fix is withheld although the gap holds only whitespace
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH5113-006")]
+    public async Task SpecExampleNoFixIsOfferedForADeclarationWhoseInitializerHasNoValue(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int _a =
+                                        {|RH5113:;|}
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOfferedForADeclarationWithASyntaxError(testData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a merge-conflict marker in the gap in front of the semicolon is a syntax error of the declaration, so
+    /// the fix, which would delete it, is withheld while the diagnostic is still reported
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH5113-006")]
+    public async Task NoFixIsOfferedForADeclarationWhoseGapHoldsAMergeConflictMarker(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int _a
+                                <<<<<<< HEAD
+                                        {|RH5113:;|}
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOfferedForADeclarationWithASyntaxError(testData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix is offered for an event field, a property, and a delegate in a file whose syntax error lies
+    /// outside them, as for a field
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH5113-006")]
+    public async Task FixIsOfferedForEveryDeclarationKindInAFileWithASyntaxErrorOutsideIt(string endOfLine)
+    {
+        const string testData = """
+                                using System;
+
+                                delegate void D()
+                                    {|RH5113:;|}
+
+                                class C
+                                {
+                                    event Action E
+                                        {|RH5113:;|}
+                                    int P { get; } = 5
+                                        {|RH5113:;|}
+
+                                    void M(
+                                }
+                                """;
+        const string fixedData = """
+                                 using System;
+
+                                 delegate void D();
+
+                                 class C
+                                 {
+                                     event Action E;
+                                     int P { get; } = 5;
+
+                                     void M(
+                                 }
+                                 """;
+
+        await VerifyCodeFixInAFileWithASyntaxError(testData, fixedData, endOfLine, 3);
+    }
+
+    /// <summary>
+    /// Verifies that the fix is offered for a declaration whose semicolon shares its line with a broken member behind it,
+    /// and gives that member a line of its own, with the broken code kept as written
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH5113-006")]
+    [Requirement("SHARED-FIX-007")]
+    public async Task FixIsOfferedForADeclarationWhoseSemicolonSharesItsLineWithABrokenMember(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int _a
+                                        {|RH5113:;|} void M(
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     int _a;
+                                     void M(
+                                 }
+                                 """;
+
+        await VerifyCodeFixInAFileWithASyntaxError(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that Fix All, in a document that holds a declaration without a syntax error and one that holds an
+    /// unterminated string literal, moves only the semicolon of the first one, in one iteration, and that the second one
+    /// stays reported without a fix
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH5113-006")]
+    [Requirement("SHARED-FIX-002")]
+    public async Task FixAllInAFileWithASyntaxErrorFixesOnlyTheDeclarationsWithoutOne(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int _a
+                                        {|RH5113:;|}
+
+                                    string _b = "abc
+                                        {|RH5113:;|}
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     int _a;
+
+                                     string _b = "abc
+                                         {|RH5113:;|}
+                                 }
+                                 """;
+        var source = ConvertEndOfLine(testData, endOfLine);
+        var fixedSource = ConvertEndOfLine(fixedData, endOfLine);
+
+        await Verify(source,
+                     fixedSource,
+                     test =>
+                     {
+                         test.CompilerDiagnostics = CompilerDiagnostics.None;
+                         test.FixedState.MarkupHandling = MarkupMode.Allow;
+                         test.NumberOfIncrementalIterations = 1;
+                         test.NumberOfFixAllIterations = 1;
+                     });
+
+        var singleFixed = await ApplyCodeFixAsync(RemoveMarkup(source));
+
+        Assert.AreEqual(RemoveMarkup(fixedSource), singleFixed);
+        Assert.IsNull(await TryApplyCodeFixAsync(singleFixed), "No code fix may be offered for the declaration that holds the unterminated literal.");
+    }
+
+    /// <summary>
+    /// Verifies that a malformed documentation comment in front of the declaration's first token, which the parser reports
+    /// as a warning, does not withhold the fix in a file whose syntax error lies outside the declaration
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH5113-006")]
+    public async Task FixIsOfferedBelowAMalformedDocumentationCommentInAFileWithASyntaxError(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    /// <summary>A</summar>
+                                    int _a
+                                        {|RH5113:;|}
+
+                                    void M(
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     /// <summary>A</summar>
+                                     int _a;
+
+                                     void M(
+                                 }
+                                 """;
+
+        await VerifyCodeFixInDocumentationMode(testData, fixedData, endOfLine, DocumentationMode.Diagnose, CompilerDiagnostics.None, false);
+    }
+
+    /// <summary>
+    /// Verifies that a malformed documentation comment between the declaration's modifier and its type, a warning inside
+    /// the declaration, does not withhold the fix in a file whose syntax error lies outside the declaration, because only
+    /// an error counts
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH5113-006")]
+    public async Task FixIsOfferedForADeclarationThatHoldsAWarningInAFileWithASyntaxError(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    private /// <summary>A</summar>
+                                    int _a
+                                        {|RH5113:;|}
+
+                                    void M(
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     private /// <summary>A</summar>
+                                     int _a;
+
+                                     void M(
+                                 }
+                                 """;
+
+        await VerifyCodeFixInDocumentationMode(testData, fixedData, endOfLine, DocumentationMode.Diagnose, CompilerDiagnostics.None, true);
+    }
+
+    /// <summary>
+    /// Verifies that the fix stays offered in a file without a syntax error below a malformed documentation comment, which the
+    /// parser reports as a warning
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH5113-003")]
+    public async Task FixIsOfferedBelowAMalformedDocumentationCommentInAFileWithoutASyntaxError(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    /// <summary>A</summar>
+                                    int _a
+                                        {|RH5113:;|}
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     /// <summary>A</summar>
+                                     int _a;
+                                 }
+                                 """;
+
+        await VerifyCodeFixInDocumentationMode(testData, fixedData, endOfLine, DocumentationMode.Diagnose, CompilerDiagnostics.Errors, false);
     }
 
     /// <summary>
@@ -608,16 +1040,16 @@ public class RH5113DeclarationSemicolonMustStayOnDeclarationLineAnalyzerTests : 
     }
 
     /// <summary>
-    /// Verifies the spec example: a declaration whose variable declaration holds a comment, a shape the formatter refuses,
-    /// is reported, and no fix is offered, although the gap in front of the semicolon holds no comment
+    /// Verifies the spec example: the fix is offered for a declaration whose variable declaration holds a comment, a shape
+    /// the formatter refuses, and moves only the semicolon, with the comment kept as written
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    [Requirement("RH5113-004")]
-    public async Task SpecExampleNoFixIsOfferedForADeclarationWithACommentInsideItsVariableDeclaration(string endOfLine)
+    [Requirement("RH5113-005")]
+    public async Task SpecExampleFixIsOfferedForADeclarationWithACommentInsideItsVariableDeclaration(string endOfLine)
     {
         const string testData = """
                                 class C
@@ -626,21 +1058,60 @@ public class RH5113DeclarationSemicolonMustStayOnDeclarationLineAnalyzerTests : 
                                         {|RH5113:;|}
                                 }
                                 """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     int /* c */ _a;
+                                 }
+                                 """;
 
-        await VerifyNoCodeFixIsOffered(testData.Replace("\r\n", "\n").Replace("\n", endOfLine));
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
     /// <summary>
-    /// Verifies the spec example: the same declaration without the comment is offered the fix, which moves the semicolon
-    /// behind the declaration
+    /// Verifies that the fix is offered for a declaration whose variable declaration holds a <c>/** */</c> comment, whether the
+    /// parser reads it as documentation or not, and moves only the semicolon, with the comment kept as written
+    /// </summary>
+    /// <param name="documentationMode">Documentation mode of the document</param>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow(DocumentationMode.Parse, "\n")]
+    [DataRow(DocumentationMode.Parse, "\r\n")]
+    [DataRow(DocumentationMode.Diagnose, "\n")]
+    [DataRow(DocumentationMode.Diagnose, "\r\n")]
+    [DataRow(DocumentationMode.None, "\n")]
+    [DataRow(DocumentationMode.None, "\r\n")]
+    [Requirement("RH5113-005")]
+    public async Task FixIsOfferedForADeclarationWithADocumentationStyleCommentInsideItsVariableDeclaration(DocumentationMode documentationMode, string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int /** c */ _a
+                                        {|RH5113:;|}
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     int /** c */ _a;
+                                 }
+                                 """;
+
+        await VerifyCodeFixInDocumentationMode(testData, fixedData, endOfLine, documentationMode, CompilerDiagnostics.Errors, null);
+    }
+
+    /// <summary>
+    /// Verifies the fix is offered for the declaration without the comment, and moves the semicolon behind the declaration
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    [Requirement("RH5113-004")]
-    public async Task SpecExampleFixIsOfferedForTheDeclarationWithoutTheComment(string endOfLine)
+    [Requirement("RH5113-003")]
+    public async Task FixIsOfferedForTheDeclarationWithoutTheComment(string endOfLine)
     {
         const string testData = """
                                 class C
@@ -660,14 +1131,16 @@ public class RH5113DeclarationSemicolonMustStayOnDeclarationLineAnalyzerTests : 
     }
 
     /// <summary>
-    /// Verifies that the fix is withheld for a field declaration with several declarators and a directive between them, a shape
-    /// the formatter refuses, although the gap in front of the semicolon holds no directive
+    /// Verifies the spec example: the fix is offered for a field declaration with several declarators and a directive between
+    /// them, a shape the formatter refuses, and moves only the semicolon, with the directives kept as written
     /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("SHARED-FIX-010")]
-    [Requirement("FMT-UNSUP-010")]
-    public async Task NoFixIsOfferedForACombinedFieldWithADirectiveBetweenItsDeclarators()
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH5113-005")]
+    public async Task SpecExampleFixIsOfferedForACombinedFieldWithADirectiveBetweenItsDeclarators(string endOfLine)
     {
         const string testData = """
                                 class C
@@ -679,8 +1152,46 @@ public class RH5113DeclarationSemicolonMustStayOnDeclarationLineAnalyzerTests : 
                                 #pragma warning restore CS0169
                                 }
                                 """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     private int _a,
+                                 #pragma warning disable CS0169
+                                         _b;
+                                 #pragma warning restore CS0169
+                                 }
+                                 """;
 
-        await VerifyNoCodeFixIsOffered(testData);
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the spec example: the fix is offered for a property whose initializer holds a comment behind its <c>=</c>,
+    /// a shape the formatter refuses, and moves only the semicolon, with the comment kept as written
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH5113-005")]
+    public async Task SpecExampleFixIsOfferedForAPropertyWithACommentBehindTheEqualsOfItsInitializer(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int P { get; } = /* five */ 5
+                                        {|RH5113:;|}
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     int P { get; } = /* five */ 5;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
     /// <summary>
@@ -718,6 +1229,115 @@ public class RH5113DeclarationSemicolonMustStayOnDeclarationLineAnalyzerTests : 
     }
 
     #endregion // Tests
+
+    #region Methods
+
+    /// <summary>
+    /// Verifies, in a document that holds a syntax error, the diagnostics marked in the source and the result of the code
+    /// fix with every line break of both texts written as <paramref name="endOfLine"/>, and asserts that applying the fix
+    /// once per marked diagnostic to the source without markup returns exactly the expected text, line endings included
+    /// </summary>
+    /// <param name="source">The source text with markup for every expected diagnostic</param>
+    /// <param name="fixedSource">The expected fixed source text, without markup</param>
+    /// <param name="endOfLine">Line break of both texts</param>
+    /// <param name="fixCount">Number of marked diagnostics, each of which the fix corrects</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifyCodeFixInAFileWithASyntaxError(string source, string fixedSource, string endOfLine, int fixCount = 1)
+    {
+        var sourceWithEndOfLine = ConvertEndOfLine(source, endOfLine);
+        var fixedSourceWithEndOfLine = ConvertEndOfLine(fixedSource, endOfLine);
+        var currentSource = RemoveMarkup(sourceWithEndOfLine);
+
+        Assert.Contains(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error, CSharpSyntaxTree.ParseText(currentSource).GetDiagnostics(), "The source must hold a syntax error.");
+
+        await Verify(sourceWithEndOfLine, fixedSourceWithEndOfLine, test => test.CompilerDiagnostics = CompilerDiagnostics.None);
+
+        for (var fixIndex = 0; fixIndex < fixCount; fixIndex++)
+        {
+            currentSource = await ApplyCodeFixAsync(currentSource);
+        }
+
+        Assert.AreEqual(fixedSourceWithEndOfLine, currentSource);
+    }
+
+    /// <summary>
+    /// Verifies, with every line break written as <paramref name="endOfLine"/>, that the source holds a syntax error inside
+    /// the declaration that owns the reported semicolon, that the analyzer reports exactly the diagnostics marked in it, and
+    /// that the code fix registers no action for any of them
+    /// </summary>
+    /// <param name="source">The source text with markup for every expected diagnostic</param>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifyNoCodeFixIsOfferedForADeclarationWithASyntaxError(string source, string endOfLine)
+    {
+        var sourceWithEndOfLine = ConvertEndOfLine(source, endOfLine);
+        var tree = CSharpSyntaxTree.ParseText(RemoveMarkup(sourceWithEndOfLine));
+        var root = await tree.GetRootAsync();
+        var declaration = root.DescendantNodes().OfType<MemberDeclarationSyntax>().Last(node => node is BaseFieldDeclarationSyntax or BasePropertyDeclarationSyntax or DelegateDeclarationSyntax);
+        var declarationSpan = TextSpan.FromBounds(declaration.SpanStart, declaration.GetLastToken().Span.End);
+
+        Assert.Contains(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error && declarationSpan.IntersectsWith(diagnostic.Location.SourceSpan), tree.GetDiagnostics(), "The declaration must hold a syntax error.");
+
+        await VerifyNoCodeFixIsOffered(sourceWithEndOfLine, test => test.CompilerDiagnostics = CompilerDiagnostics.None);
+    }
+
+    /// <summary>
+    /// Verifies, in the given documentation mode and with every line break written as <paramref name="endOfLine"/>, the
+    /// diagnostic marked in the source and the result of the code fix, and asserts that the fix applied to the source without
+    /// markup returns exactly the expected text, line endings included
+    /// </summary>
+    /// <param name="source">The source text with markup for the one expected diagnostic, on the last semicolon of the text that is not missing</param>
+    /// <param name="fixedSource">The expected fixed source text, without markup</param>
+    /// <param name="endOfLine">Line break of both texts</param>
+    /// <param name="documentationMode">Documentation mode of the document</param>
+    /// <param name="compilerDiagnostics">Compiler diagnostics the verification compares</param>
+    /// <param name="warningInsideDeclaration">
+    /// <see langword="null"/> when the source need not hold a parser warning; otherwise, whether the warning the source must
+    /// hold lies inside the reported declaration, from its first token through its semicolon, or in front of it. The
+    /// declaration holds no syntax error in either case
+    /// </param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifyCodeFixInDocumentationMode(string source, string fixedSource, string endOfLine, DocumentationMode documentationMode, CompilerDiagnostics compilerDiagnostics, bool? warningInsideDeclaration)
+    {
+        var sourceWithEndOfLine = ConvertEndOfLine(source, endOfLine);
+        var fixedSourceWithEndOfLine = ConvertEndOfLine(fixedSource, endOfLine);
+        var plainSource = RemoveMarkup(sourceWithEndOfLine);
+
+        if (warningInsideDeclaration != null)
+        {
+            var tree = CSharpSyntaxTree.ParseText(plainSource, new CSharpParseOptions(documentationMode: documentationMode));
+            var root = await tree.GetRootAsync();
+            var declaration = root.DescendantNodes().OfType<FieldDeclarationSyntax>().Single();
+            var declarationSpan = TextSpan.FromBounds(declaration.SpanStart, declaration.SemicolonToken.Span.End);
+            var diagnostics = tree.GetDiagnostics().ToList();
+
+            Assert.Contains(diagnostic => diagnostic.Severity == DiagnosticSeverity.Warning && declarationSpan.Contains(diagnostic.Location.SourceSpan) == warningInsideDeclaration.Value, diagnostics, "The source must hold the parser warning where the test expects it.");
+            Assert.DoesNotContain(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error && declarationSpan.IntersectsWith(diagnostic.Location.SourceSpan), diagnostics, "The declaration must hold no syntax error.");
+        }
+
+        await Verify(sourceWithEndOfLine,
+                     fixedSourceWithEndOfLine,
+                     test =>
+                     {
+                         test.CompilerDiagnostics = compilerDiagnostics;
+                         test.SolutionTransforms.Add((solution, projectId) => ApplyDocumentationModeToTestProject(solution, projectId, documentationMode));
+                     });
+
+        var actions = await GetCodeFixActionsAsync(plainSource,
+                                                   RH5113DeclarationSemicolonMustStayOnDeclarationLineAnalyzer.DiagnosticId,
+                                                   root => root.DescendantTokens().Last(token => token.IsKind(SyntaxKind.SemicolonToken) && token.IsMissing == false).GetLocation(),
+                                                   documentationMode);
+
+        Assert.IsNotEmpty(actions, "The code fix must be offered.");
+
+        var operations = await actions[0].GetOperationsAsync(CancellationToken.None);
+        var changedDocument = operations.OfType<ApplyChangesOperation>().Single().ChangedSolution.Projects.Single().Documents.Single();
+        var text = await changedDocument.GetTextAsync(CancellationToken.None);
+
+        Assert.AreEqual(fixedSourceWithEndOfLine, text.ToString());
+    }
+
+    #endregion // Methods
 
     #region BatchCodeFixTestsBase
 
