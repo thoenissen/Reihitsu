@@ -27,6 +27,8 @@
 | 6 | Skeptic | D1: angle-bracket lists (type parameters) not idempotent, e.g. `class C<[A(int⏎.MaxValue)] T,⏎U>` | Fix in the run | FMT-BREAK-014 + FMT-PIPE-004 decide the joined first-pass output | Unchanged requirements demand it | — |
 | 7 | Skeptic | Adjust #2149 goals (agent-filed) | "Every list kind counts the same line breaks, with at most the difference the answer leaves"; "output unchanged except where an unchanged requirement or an answered output question demands otherwise" | Issue text predates #2147/#2167; D1 must change | Goal wording only; D1 decided by requirements, D2 by the answer | — |
 | 8 | Skeptic | Spec author's follow-up candidate (lambda-attribute break in index vs argument list) | Pulled into the run as shape output question 1 | It is #2149's remaining difference between list kinds; D2 is the same decision | Asked to the maintainer | — |
+| 9 | Spec author 03 | Index holding a collection expression with an attributed lambda (`m[(Func<int, int>[])[null, [A] (int x) => x],⏎1]`) — ask or decide? | Decided, reading (a): the collection's line breaks count (FMT-BREAK-022), the index stays wrapped | Answer 1A names the splits of a nested call; FMT-BREAK-022 and FMT-BREAK-014 as written decide the collection; no second reading gives another output | Unchanged requirements decide it | 23ff653 |
+| 10 | Spec author 03 | Collection expression whose later element is an attributed lambda is not idempotent on `main` (`Func<int, int>[] g = [null, [A] (int x) => x];`, also in an argument list and in an index) — safety rail | Tentative adjacent fix: test implementer reproduces the cells (expected output decided by FMT-BREAK-022 + FMT-PIPE-004: one element per line on the first pass); implementer fixes it when it lies in a component the run changes and stays small; otherwise it becomes a `bug` follow-up named first under Review notes. The index cell (decision 9) must not ship non-idempotent if the run changes its output | Safety rail must not be kept in an output the run changes; pre-existing outside the run's component otherwise | Output decided by unchanged requirements | — |
 
 ## Follow-up candidates
 
@@ -38,4 +40,5 @@
 
 - Last step: skeptic (02) — #2149 output question (shape), D1 decided, architecture finding decided; #2146 proceed.
 - Batch 1 answered: 1A + D later, 2A. 'Before' outputs verified with scripts/format.sh (idempotent).
-- Next: fresh spec author (03) carries out answer 1A in the spec, then lane check, then test implementer.
+- Last step: spec author 03 — answer 1A and D1 written into FMT-BREAK-014 (23ff653); lane check confirmed.
+- Next: test implementer (04).
