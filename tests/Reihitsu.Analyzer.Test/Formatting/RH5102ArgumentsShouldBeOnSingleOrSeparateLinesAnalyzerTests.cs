@@ -2664,6 +2664,37 @@ public class RH5102ArgumentsShouldBeOnSingleOrSeparateLinesAnalyzerTests : Batch
     }
 
     /// <summary>
+    /// Verifies that the fix is withheld when a verbatim string argument has a tab in front of its later line, and that the
+    /// diagnostic is still reported
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("SHARED-FIX-013")]
+    public async Task FixIsWithheldForATabInFrontOfALaterLineOfAVerbatimStringArgument(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M(int a, string b, int c)
+                                    {
+                                    }
+
+                                    void N()
+                                    {
+                                        M{|RH5102:(1, @"x
+                                →y",
+                                            3)|};
+                                    }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(ExpandWhitespaceMarkers(testData), endOfLine));
+    }
+
+    /// <summary>
     /// Verifies that a tab between two tokens of an argument on one line is the argument's code: the fix is offered and keeps
     /// it
     /// </summary>
