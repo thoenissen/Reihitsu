@@ -7,7 +7,7 @@
 | Branch | `claude/hopeful-mayer-z9a2rh` (session-designated) |
 | Draft PR | #2246 |
 | Lane | bug fix |
-| Status | claimed; next: skeptic |
+| Status | skeptic done (`01-skeptic.md`, verdict proceed narrower); waiting on output question 1 (shape, first batch) |
 
 ## Intake check
 
@@ -36,18 +36,24 @@ No maintainer clarifications on the issue (no comments).
 
 ## Maintainer answers
 
-_None yet._
+1. (asked, shape question, first batch) Header elements — extern alias, using directive, file attribute list — sharing a line with the directive in front: A each starts its own line (comment behind a directive stays on its line) / B unchanged. Recommended A. Answer: _pending_
 
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | skeptic | Keep goal B (stacked `using` statements on separate aligned lines, space behind `)`, block at owner level)? | Drop B from the run; follow-up candidate 1 | Today's output follows the line-breaks non-goal, FMT-SPACE-002, and FMT-INDENT-004; the aligned layout contradicts FMT-INDENT-004 and the repository's own sources; the issue is `agent-filed` | Dropping keeps `main`'s output for B unchanged | — |
+| 2 | skeptic | Which component owns the header-element line start, if the maintainer picks A? | The whole-document line-break decision, not the using phase: RH7201–RH7207 fix output stays unchanged (FMT-USING-007, FMT-PIPE-030) | The using-phase reading would change code-fix output, which nobody asked for | Code-fix output unchanged; formatter output is decided by question 1 | — |
+| 3 | skeptic | PR link | `Closes #2180` when A is implemented: B's remainder is carried by a follow-up issue; the PR summary states the departure | Issue's purpose (trivia-free header line starts) met; B contradicts a spec | Link only | — |
 
 ## Follow-up candidates
 
-_None yet._
+1. Unbraced embedded statements in trivia-free input (B of #2180) — line start, stacked-using alignment, space behind `)`; output questions (a)–(c) in `01-skeptic.md`; check extending #2232. (`01-skeptic.md`)
+2. RH5501/RH5503 (P11 own gap): a file attribute list sharing a line with the directive in front of it is not reported. (`01-skeptic.md`)
+3. RH5114 (P11): silent on a using behind an extern alias or a file-scoped namespace head; extern alias line starts a new-rule candidate. (`01-skeptic.md`)
 
 ## Worklist
 
 - [x] Claim, draft PR, prepare.sh
-- [ ] Skeptic
+- [x] Skeptic
+- [ ] Output question 1 answered → spec author clarification → test implementer
