@@ -14,7 +14,6 @@ using Reihitsu.Analyzer.CodeFixes.Base;
 using Reihitsu.Analyzer.CodeFixes.Core;
 using Reihitsu.Analyzer.Rules.Layout;
 using Reihitsu.Core;
-using Reihitsu.Formatter;
 
 namespace Reihitsu.Analyzer.CodeFixes.Rules.Layout;
 
@@ -88,15 +87,22 @@ public class RH5113DeclarationSemicolonMustStayOnDeclarationLineCodeFixProvider 
     }
 
     /// <summary>
-    /// Determines whether the stray semicolon can be moved behind the token in front of it. The fix is not offered when a
-    /// comment sits between the previous token and the semicolon, because removing the gap would absorb the semicolon into
-    /// a line comment or delete a delimited comment (SHARED-FIX-003)
+    /// Determines whether the stray semicolon can be moved behind the token in front of it. The fix is not offered when the
+    /// declaration holds a syntax error from its first token through its semicolon (RH5113-006), because the parser's error
+    /// recovery can end the token in front of the gap at the line break or keep code in the gap, so that removing the gap
+    /// moves the semicolon into a literal or deletes that code; an error elsewhere in the document, a shape the formatter
+    /// refuses (RH5113-005), and a warning do not withhold it. Nor is it offered when a comment sits between the previous
+    /// token and the semicolon, because removing the gap would absorb the semicolon into a line comment or delete a
+    /// delimited comment (SHARED-FIX-003)
     /// </summary>
+    /// <param name="declarationNode">Declaration node that owns the semicolon</param>
     /// <param name="semicolonToken">Semicolon token</param>
     /// <returns><see langword="true"/> if the code fix can be applied safely; otherwise, <see langword="false"/></returns>
-    private static bool CanApplyCodeFix(SyntaxToken semicolonToken)
+    private static bool CanApplyCodeFix(SyntaxNode declarationNode, SyntaxToken semicolonToken)
     {
-        if (semicolonToken.IsKind(SyntaxKind.None) || semicolonToken.IsMissing)
+        if (semicolonToken.IsKind(SyntaxKind.None)
+            || semicolonToken.IsMissing
+            || SyntaxNodeUtilities.InteriorContainsSyntaxError(declarationNode))
         {
             return false;
         }
@@ -129,13 +135,6 @@ public class RH5113DeclarationSemicolonMustStayOnDeclarationLineCodeFixProvider 
     #region ReihitsuCodeFixProviderBase
 
     /// <inheritdoc/>
-    /// <remarks>
-    /// The fix moves only the semicolon and lays out nothing through the formatter (RH5113-003), but it is still withheld in a
-    /// document with a syntax error, as a decision of its own (RH5113-004)
-    /// </remarks>
-    protected override bool FormatsThroughFormatter => true;
-
-    /// <inheritdoc/>
     protected sealed override async Task RegisterCodeFixesCoreAsync(CodeFixContext context)
     {
         var root = await context.Document.GetSyntaxRootAsync(context.CancellationToken).ConfigureAwait(false);
@@ -157,9 +156,7 @@ public class RH5113DeclarationSemicolonMustStayOnDeclarationLineCodeFixProvider 
 
             var semicolonToken = GetSemicolonToken(declarationNode);
 
-            // A declaration that holds a shape the formatter refuses is not fixed either, although no formatter lays it out (RH5113-004)
-            if (CanApplyCodeFix(semicolonToken) == false
-                || ReihitsuFormatter.FindUnsupportedSyntax(declarationNode) != null)
+            if (CanApplyCodeFix(declarationNode, semicolonToken) == false)
             {
                 continue;
             }

@@ -2669,6 +2669,61 @@ public class RH5514MethodAttributeListsMustFollowShapeRulesAnalyzerTests : Batch
         await VerifySplitFixInDocumentationMode(testData, fixedData, DocumentationMode.Diagnose, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies that a parser warning inside the reported list, which is no syntax error, keeps the split fix on offer: a
+    /// <see langword="switch"/> expression behind an <see langword="is"/> pattern in an attribute's argument list, which the
+    /// parser reports as warning CS8848 on a node between the list's <c>[</c> and <c>]</c>, in the first attribute of a list
+    /// and in the last attribute of a list with a target specifier, under LF and CRLF line endings. The argument is no
+    /// constant, so the compiler's own errors are not checked
+    /// </summary>
+    /// <param name="list">The reported list with markup</param>
+    /// <param name="fixedLists">The lists the fix writes, with LF line endings</param>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ATTR-025")]
+    [DataRow("{|RH5514:[A(1 is int switch { _ => 0 }), B]|}", "[A(1 is int switch { _ => 0 })]\n    [B]", "\n", DisplayName = "WarningInTheFirstAttribute LF")]
+    [DataRow("{|RH5514:[A(1 is int switch { _ => 0 }), B]|}", "[A(1 is int switch { _ => 0 })]\n    [B]", "\r\n", DisplayName = "WarningInTheFirstAttribute CRLF")]
+    [DataRow("{|RH5514:[method: A, B(1 is int switch { _ => 0 })]|}", "[method: A]\n    [method: B(1 is int switch { _ => 0 })]", "\n", DisplayName = "WarningInTheLastAttributeOfASpecifiedList LF")]
+    [DataRow("{|RH5514:[method: A, B(1 is int switch { _ => 0 })]|}", "[method: A]\n    [method: B(1 is int switch { _ => 0 })]", "\r\n", DisplayName = "WarningInTheLastAttributeOfASpecifiedList CRLF")]
+    public async Task SplitFixIsOfferedForAListThatHoldsAParserWarningButNoSyntaxError(string list, string fixedLists, string endOfLine)
+    {
+        var testData = $$"""
+                         class C
+                         {
+                             {{list}}
+                             void M()
+                             {
+                             }
+                         }
+                         """;
+        var fixedData = $$"""
+                          class C
+                          {
+                              {{fixedLists}}
+                              void M()
+                              {
+                              }
+                          }
+                          """;
+
+        var source = ConvertEndOfLine(testData + OptionalArgumentAttributeDeclarations, endOfLine);
+        var fixedSource = ConvertEndOfLine(fixedData + OptionalArgumentAttributeDeclarations, endOfLine);
+        var reportedListDiagnostics = SyntaxFactory.ParseCompilationUnit(RemoveMarkup(source))
+                                                   .DescendantNodes()
+                                                   .OfType<AttributeListSyntax>()
+                                                   .First()
+                                                   .GetDiagnostics()
+                                                   .ToList();
+
+        Assert.Contains(diagnostic => diagnostic.Id == "CS8848" && diagnostic.Severity == DiagnosticSeverity.Warning, reportedListDiagnostics, "The reported list must hold the parser warning.");
+        Assert.DoesNotContain(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error, reportedListDiagnostics, "The reported list must hold no syntax error.");
+
+        await Verify(source, fixedSource, test => test.CompilerDiagnostics = CompilerDiagnostics.None);
+
+        Assert.AreEqual(fixedSource, await ApplyCodeFixAsync(RemoveMarkup(source)));
+    }
+
     #endregion // Tests
 
     #region Methods
