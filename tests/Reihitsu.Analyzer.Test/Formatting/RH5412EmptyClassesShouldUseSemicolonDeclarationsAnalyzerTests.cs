@@ -1120,125 +1120,1637 @@ public class RH5412EmptyClassesShouldUseSemicolonDeclarationsAnalyzerTests : Bat
     }
 
     /// <summary>
-    /// Verifies the specification example of a comment between the closing brace and the semicolon: a block comment on the
-    /// line of the closing brace and a line comment behind it, with the semicolon on the next line, are reported, and no
-    /// code fix is offered
+    /// Verifies the specification example of a comment between the closing brace and the semicolon: a line comment behind
+    /// the closing brace, a line comment on a line of its own, and a block comment in front of the semicolon on the brace's
+    /// line stay behind the new semicolon as written, under LF and CRLF
     /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("SHARED-EMPTY-001")]
-    [Requirement("SHARED-EMPTY-004")]
-    [Requirement("SHARED-EMPTY-005")]
-    public async Task VerifySpecificationExampleOfCommentBetweenClosingBraceAndSemicolonIsReportedWithoutCodeFix()
+    [Requirement("SHARED-EMPTY-006")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifySpecificationExampleOfCommentBetweenClosingBraceAndSemicolonIsFixed(string endOfLine)
     {
         const string testData = """
-                                class {|#0:A|}
-                                {
-                                } /* note */;
-
-                                class {|#1:B|}
+                                class {|RH5412:A|}
                                 {
                                 } // note
                                 ;
-                                """;
 
-        await VerifyNoCodeFixIsOffered(testData,
-                                       test => test.ExpectedDiagnostics.AddRange(Diagnostics(RH5412EmptyClassesShouldUseSemicolonDeclarationsAnalyzer.DiagnosticId, MessageFormat, 2)));
+                                class {|RH5412:B|}
+                                {
+                                }
+                                // c
+                                ;
+
+                                class {|RH5412:C|}
+                                {
+                                } /* note */;
+
+                                class E;
+                                """;
+        const string fixedData = """
+                                 class A; // note
+
+                                 class B;
+                                 // c
+
+                                 class C; /* note */
+
+                                 class E;
+                                 """;
+
+        await VerifyEachCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
     /// <summary>
-    /// Verifies that a comment on a line of its own between the closing brace and the semicolon is reported, and that no
-    /// code fix is offered
+    /// Verifies the specification example of a comment behind the semicolon: behind a line comment of the gap, it follows on
+    /// the next line, under LF and CRLF
     /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("SHARED-EMPTY-005")]
-    public async Task VerifyCommentOnItsOwnLineBetweenClosingBraceAndSemicolonIsReportedWithoutCodeFix()
+    [Requirement("SHARED-EMPTY-006")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifySpecificationExampleOfCommentBehindTheSemicolonFollowsOnTheNextLine(string endOfLine)
     {
         const string testData = """
-                                class {|#0:A|}
+                                class {|RH5412:I|}
+                                {
+                                } // note
+                                ; // tail
+                                """;
+        const string fixedData = """
+                                 class I; // note
+                                 // tail
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the specification example of directives between the closing brace and the semicolon, parsed without a symbol
+    /// <c>X</c>: a conditional group that opens and closes in the gap and holds no disabled text, and a <c>#pragma</c>, keep
+    /// the fix and stay behind the new semicolon, each with the line break that ends it, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-EMPTY-006")]
+    [Requirement("SHARED-EMPTY-007")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifySpecificationExampleOfDirectivesBetweenClosingBraceAndSemicolonIsFixed(string endOfLine)
+    {
+        const string testData = """
+                                class {|RH5412:P|}
                                 {
                                 }
-                                // note
+                                #if X
+                                #endif
+                                ;
+
+                                class {|RH5412:S|}
+                                {
+                                }
+                                #pragma warning disable CS0168
                                 ;
                                 """;
 
-        await VerifyNoCodeFixIsOffered(testData,
-                                       test => test.ExpectedDiagnostics.AddRange(Diagnostics(RH5412EmptyClassesShouldUseSemicolonDeclarationsAnalyzer.DiagnosticId, MessageFormat)));
+        // The directive's own line break ends the file; the semicolon's line goes with the semicolon
+        const string fixedData = """
+                                 class P;
+                                 #if X
+                                 #endif
+
+                                 class S;
+                                 #pragma warning disable CS0168
+
+                                 """;
+
+        await VerifyEachCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
     /// <summary>
-    /// Verifies that a <c>#region</c>/<c>#endregion</c> pair and an empty <c>#if</c> block between the closing brace and the
-    /// semicolon are reported, and that no code fix is offered
+    /// Verifies that a conditional group with an <c>#else</c> that opens and closes in the gap and holds no disabled text,
+    /// parsed without a symbol <c>X</c>, keeps the fix and stays behind the new semicolon, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-EMPTY-007")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyConditionalGroupWithAnElseThatOpensAndClosesInTheGapKeepsTheFix(string endOfLine)
+    {
+        const string testData = """
+                                class {|RH5412:B|}
+                                {
+                                }
+                                #if X
+                                #else
+                                #endif
+                                ;
+
+                                class E;
+                                """;
+        const string fixedData = """
+                                 class B;
+                                 #if X
+                                 #else
+                                 #endif
+
+                                 class E;
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the specification example of blank lines in the gap: the blank line in front of a comment of the gap stays,
+    /// and the blank line in front of the semicolon goes with it, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-EMPTY-006")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifySpecificationExampleOfBlankLinesBetweenClosingBraceAndSemicolonIsFixed(string endOfLine)
+    {
+        const string testData = """
+                                class {|RH5412:B|}
+                                {
+                                }
+
+                                // c
+
+                                ;
+
+                                class E;
+                                """;
+        const string fixedData = """
+                                 class B;
+
+                                 // c
+
+                                 class E;
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that several blank lines in front of a comment of the gap stay as written, although formatting the document
+    /// collapses them, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-EMPTY-006")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifySeveralBlankLinesInFrontOfACommentOfTheGapStayAsWritten(string endOfLine)
+    {
+        const string testData = """
+                                class {|RH5412:B|}
+                                {
+                                }
+
+
+
+                                // c
+                                ;
+
+                                class E;
+                                """;
+        const string fixedData = """
+                                 class B;
+
+
+
+                                 // c
+
+                                 class E;
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the specification example of a comment of the gap in a namespace: it keeps its column, and the semicolon's
+    /// line goes with the semicolon, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-EMPTY-006")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifySpecificationExampleOfCommentOfTheGapKeepsItsColumn(string endOfLine)
+    {
+        const string testData = """
+                                namespace N
+                                {
+                                    class {|RH5412:B|}
+                                    {
+                                    }
+                                    // c
+                                    ;
+                                }
+                                """;
+        const string fixedData = """
+                                 namespace N
+                                 {
+                                     class B;
+                                     // c
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that comments of the gap in column 0 and in a column deeper than the declaration keep their columns, although
+    /// formatting the document indents both, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-EMPTY-006")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyCommentsOfTheGapInOtherColumnsKeepTheirColumns(string endOfLine)
+    {
+        const string testData = """
+                                namespace N
+                                {
+                                    class {|RH5412:B|}
+                                    {
+                                    }
+                                // c0
+                                        // c8
+                                    ;
+                                }
+                                """;
+        const string fixedData = """
+                                 namespace N
+                                 {
+                                     class B;
+                                 // c0
+                                         // c8
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a tab in front of a comment of the gap stays a tab, although formatting the document writes spaces,
+    /// under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-EMPTY-006")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyTabInFrontOfACommentOfTheGapStays(string endOfLine)
+    {
+        const string testData = "namespace N\n{\n\tclass {|RH5412:B|}\n\t{\n\t}\n\t// c\n\t;\n}";
+        const string fixedData = "namespace N\n{\n\tclass B;\n\t// c\n}";
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the specification example of a declaration behind the semicolon on its line: behind a block comment that ends
+    /// on the semicolon's line, it is separated onto a line of its own, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-EMPTY-006")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifySpecificationExampleOfDeclarationBehindTheSemicolonOnItsLineIsSeparated(string endOfLine)
+    {
+        const string testData = """
+                                class {|RH5412:C|}
+                                {
+                                } /* note */; class E;
+                                """;
+        const string fixedData = """
+                                 class C; /* note */
+                                 class E;
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the specification example of code behind the semicolon that the removal puts at the start of a line: behind a
+    /// line comment, a block comment that ends its line, and a directive of the gap, the next declaration and a comment
+    /// behind the semicolon start in the converted declaration's column, without a blank line, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-EMPTY-006")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifySpecificationExampleOfCodeBehindTheSemicolonStartsInTheDeclarationsColumn(string endOfLine)
+    {
+        const string testData = """
+                                namespace N
+                                {
+                                    class {|RH5412:B|}
+                                    {
+                                    } // note
+                                    ; class E;
+
+                                    class {|RH5412:C|}
+                                    {
+                                    } /* note */
+                                    ; class F;
+
+                                    class {|RH5412:D|}
+                                    {
+                                    }
+                                #if X
+                                #endif
+                                    ; class G;
+
+                                    class {|RH5412:H|}
+                                    {
+                                    } // note
+                                    ; // tail
+                                }
+                                """;
+        const string fixedData = """
+                                 namespace N
+                                 {
+                                     class B; // note
+                                     class E;
+
+                                     class C; /* note */
+                                     class F;
+
+                                     class D;
+                                 #if X
+                                 #endif
+                                     class G;
+
+                                     class H; // note
+                                     // tail
+                                 }
+                                 """;
+
+        await VerifyEachCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a block comment on a line of its own with the semicolon behind it on its line keeps its line, and that
+    /// the next declaration follows on the next line, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-EMPTY-006")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyBlockCommentOnItsOwnLineInFrontOfTheSemicolonKeepsItsLine(string endOfLine)
+    {
+        const string testData = """
+                                class {|RH5412:B|}
+                                {
+                                }
+                                /* c */ ;
+                                class E;
+                                """;
+        const string fixedData = """
+                                 class B;
+                                 /* c */
+                                 class E;
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a declaration behind the semicolon stays on its line behind a block comment of the gap that ends on the
+    /// semicolon's line and stands on a line of its own, since it does not share its line with the converted declaration,
+    /// under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-EMPTY-006")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyDeclarationBehindTheSemicolonStaysBehindABlockCommentOnItsOwnLine(string endOfLine)
+    {
+        const string testData = """
+                                class {|RH5412:B|}
+                                {
+                                }
+                                /* c */ ; class E;
+                                """;
+        const string fixedData = """
+                                 class B;
+                                 /* c */ class E;
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a block comment on a line of its own that ends its line in front of the semicolon keeps its line, and
+    /// that the semicolon's line goes with the semicolon, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-EMPTY-006")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyBlockCommentThatEndsItsLineInFrontOfTheSemicolonKeepsItsLine(string endOfLine)
+    {
+        const string testData = """
+                                class {|RH5412:B|}
+                                {
+                                }
+                                /* c */
+                                ;
+
+                                class E;
+                                """;
+        const string fixedData = """
+                                 class B;
+                                 /* c */
+
+                                 class E;
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that whitespace at the end of the line of a block comment behind the closing brace goes with the semicolon
+    /// on the next line, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-EMPTY-006")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyWhitespaceBehindABlockCommentOnTheBraceLineGoesWithTheSemicolon(string endOfLine)
+    {
+        const string testData = "class {|RH5412:B|}\n{\n} /* c */   \n;\n\nclass E;";
+        const string fixedData = "class B; /* c */\n\nclass E;";
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a block comment that starts behind the closing brace and ends on the semicolon's line stays behind the
+    /// new semicolon with its lines, and the next declaration follows on the next line, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-EMPTY-006")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyMultiLineBlockCommentEndingOnTheSemicolonLineFollowsTheNewSemicolon(string endOfLine)
+    {
+        const string testData = """
+                                class {|RH5412:B|}
+                                {
+                                } /* a
+                                   b */;
+                                class E;
+                                """;
+        const string fixedData = """
+                                 class B; /* a
+                                    b */
+                                 class E;
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a comment in front of the declaration behind the semicolon stays in front of it, behind a line comment
+    /// of the gap, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-EMPTY-006")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyCommentInFrontOfTheNextDeclarationStaysInFrontOfIt(string endOfLine)
+    {
+        const string testData = """
+                                class {|RH5412:A|}
+                                {
+                                } // note
+                                ;
+                                // lead
+                                class E;
+                                """;
+        const string fixedData = """
+                                 class A; // note
+                                 // lead
+                                 class E;
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix of a one-line empty body with a line comment between the closing brace and the semicolon keeps the
+    /// comment behind the new semicolon, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-EMPTY-006")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyOneLineEmptyBodyWithCommentBetweenClosingBraceAndSemicolonIsFixed(string endOfLine)
+    {
+        const string testData = """
+                                class {|RH5412:A|} { } // note
+                                ;
+
+                                class E;
+                                """;
+        const string fixedData = """
+                                 class A; // note
+
+                                 class E;
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix of a class in a file-scoped namespace with a comment on a line of its own between the closing
+    /// brace and the semicolon keeps the comment behind the new semicolon, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-EMPTY-006")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyClassInFileScopedNamespaceWithCommentBetweenClosingBraceAndSemicolonIsFixed(string endOfLine)
+    {
+        const string testData = """
+                                namespace N;
+
+                                class {|RH5412:A|}
+                                {
+                                }
+                                // c
+                                ;
+
+                                class E;
+                                """;
+        const string fixedData = """
+                                 namespace N;
+
+                                 class A;
+                                 // c
+
+                                 class E;
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix of a class nested in a class with a line comment between the closing brace and the semicolon
+    /// keeps the comment behind the new semicolon and the outer class's closing brace on its line, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-EMPTY-006")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyNestedClassWithCommentBetweenClosingBraceAndSemicolonIsFixed(string endOfLine)
+    {
+        const string testData = """
+                                class O
+                                {
+                                    class {|RH5412:A|}
+                                    {
+                                    } // note
+                                    ;
+                                }
+                                """;
+        const string fixedData = """
+                                 class O
+                                 {
+                                     class A; // note
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that Fix All of two classes, each with a line comment between its closing brace and its semicolon, gives the
+    /// result of the single fixes one after another, in one iteration, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-002")]
+    [Requirement("SHARED-EMPTY-006")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task FixAllOfTwoClassesWithCommentsBetweenClosingBraceAndSemicolonEqualsTheSingleFixesInOneIteration(string endOfLine)
+    {
+        const string testData = """
+                                class {|RH5412:A|}
+                                {
+                                } // a
+                                ;
+                                class {|RH5412:B|}
+                                {
+                                } // b
+                                ;
+                                class E;
+                                """;
+        const string fixedData = """
+                                 class A; // a
+                                 class B; // b
+                                 class E;
+                                 """;
+
+        await VerifyFixAllInOneIterationWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the specification example of region directives between the closing brace and the semicolon: a region that
+    /// opens and closes in the gap, a <c>#region</c> in the gap whose <c>#endregion</c> stands behind the semicolon, and an
+    /// <c>#endregion</c> in the gap whose <c>#region</c> stands in front of the declaration are reported, and no code fix is
+    /// offered
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("SHARED-EMPTY-005")]
-    public async Task VerifyDirectiveBetweenClosingBraceAndSemicolonIsReportedWithoutCodeFix()
+    [Requirement("SHARED-EMPTY-010")]
+    public async Task VerifyRegionDirectivesBetweenClosingBraceAndSemicolonAreReportedWithoutCodeFix()
     {
         const string testData = """
-                                class {|#0:A|}
+                                class {|RH5412:A|}
                                 {
                                 }
                                 #region R
                                 #endregion
                                 ;
 
-                                class {|#1:B|}
+                                class {|RH5412:B|}
                                 {
                                 }
-                                #if X
-                                #endif
+                                #region R
+                                ;
+                                #endregion
+
+                                #region R
+                                class {|RH5412:C|}
+                                {
+                                }
+                                #endregion
                                 ;
                                 """;
 
-        await VerifyNoCodeFixIsOffered(testData,
-                                       test => test.ExpectedDiagnostics.AddRange(Diagnostics(RH5412EmptyClassesShouldUseSemicolonDeclarationsAnalyzer.DiagnosticId, MessageFormat, 2)));
+        await VerifyNoCodeFixIsOffered(testData);
     }
 
     /// <summary>
-    /// Verifies that code a conditional directive excludes between the closing brace and the semicolon is reported, and
-    /// that no code fix is offered
+    /// Verifies the specification example of a region around the declaration and its semicolon: a region directive outside
+    /// the gap keeps the fix, and the line comment of the gap follows the new semicolon, under LF and CRLF
     /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("SHARED-EMPTY-005")]
-    public async Task VerifyDisabledTextBetweenClosingBraceAndSemicolonIsReportedWithoutCodeFix()
+    [Requirement("SHARED-EMPTY-010")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifySpecificationExampleOfRegionAroundTheDeclarationAndItsSemicolonKeepsTheFix(string endOfLine)
     {
         const string testData = """
-                                class {|#0:A|}
+                                #region R
+                                class {|RH5412:D|}
                                 {
-                                }
-                                #if X
-                                class B;
-                                #endif
+                                } // note
                                 ;
+                                #endregion
                                 """;
+        const string fixedData = """
+                                 #region R
+                                 class D; // note
+                                 #endregion
+                                 """;
 
-        await VerifyNoCodeFixIsOffered(testData,
-                                       test => test.ExpectedDiagnostics.AddRange(Diagnostics(RH5412EmptyClassesShouldUseSemicolonDeclarationsAnalyzer.DiagnosticId, MessageFormat)));
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
     /// <summary>
-    /// Verifies that a delimited documentation comment between the closing brace and the semicolon is reported, and that no
-    /// code fix is offered, whether the documentation mode parses it as documentation or as a comment
+    /// Verifies the specification example of a gap another build reads differently, parsed without a symbol <c>X</c>: the
+    /// semicolon inside a group that the gap opens, disabled text in a group that opens and closes in the gap, and an
+    /// <c>#endif</c> in the gap whose <c>#if</c> stands in front of the declaration are reported, and no code fix is offered
     /// </summary>
-    /// <param name="documentationMode">Documentation mode of the syntax tree</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("SHARED-EMPTY-005")]
-    [DataRow(DocumentationMode.None)]
-    [DataRow(DocumentationMode.Parse)]
-    [DataRow(DocumentationMode.Diagnose)]
-    public async Task VerifyDocumentationCommentBetweenClosingBraceAndSemicolonIsReportedWithoutCodeFix(DocumentationMode documentationMode)
+    [Requirement("SHARED-EMPTY-007")]
+    public async Task VerifySpecificationExampleOfGapAnotherBuildReadsDifferentlyIsReportedWithoutCodeFix()
     {
         const string testData = """
                                 class {|RH5412:A|}
                                 {
-                                } /** note */;
+                                }
+                                #if !X
+                                ;
+                                #endif
+
+                                class {|RH5412:B|}
+                                {
+                                }
+                                #if X
+                                #else
+                                ;
+                                #endif
+
+                                class {|RH5412:Q|}
+                                {
+                                }
+                                #if X
+                                class R;
+                                #endif
+                                ;
+
+                                #if X
+                                class D
+                                #else
+                                class {|RH5412:H|}
+                                {
+                                }
+                                #endif
+                                ;
+                                """;
+
+        await VerifyNoCodeFixIsOffered(testData);
+    }
+
+    /// <summary>
+    /// Verifies that, parsed without symbols <c>X</c> and <c>Y</c>, disabled text without a semicolon in a group that opens and
+    /// closes in the gap, an <c>#else</c> with disabled text and an <c>#endif</c> in the gap whose <c>#if</c> stands in front
+    /// of the declaration, and an <c>#elif</c> and an <c>#endif</c> in the gap whose <c>#if</c> stands in front of the
+    /// declaration withhold the fix, and the declarations stay reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-EMPTY-007")]
+    public async Task VerifyDisabledTextOrConditionalDirectiveReachingBeyondTheGapWithholdsTheFix()
+    {
+        const string testData = """
+                                class {|RH5412:B|}
+                                {
+                                }
+                                #if X
+                                class D
+                                #endif
+                                ;
+
+                                #if !X
+                                class {|RH5412:C|}
+                                {
+                                }
+                                #else
+                                class F
+                                #endif
+                                ;
+
+                                #if !X
+                                class {|RH5412:G|}
+                                {
+                                }
+                                #elif Y
+                                #endif
+                                ;
+                                """;
+
+        await VerifyNoCodeFixIsOffered(testData);
+    }
+
+    /// <summary>
+    /// Verifies that a nested class whose <c>#if</c> stands in front of it in its containing class, with the <c>#endif</c> in
+    /// the gap between its closing brace and its semicolon, is reported, and that no code fix is offered, parsed without a
+    /// symbol <c>X</c>
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-EMPTY-007")]
+    public async Task VerifyEndifInTheGapOfANestedClassWhoseIfStandsInFrontOfItWithholdsTheFix()
+    {
+        const string testData = """
+                                class C
+                                {
+                                #if X
+                                    int _x = 1
+                                #else
+                                    class {|RH5412:B|}
+                                    {
+                                    }
+                                #endif
+                                    ;
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(testData);
+    }
+
+    /// <summary>
+    /// Verifies the specification example of a documentation comment between the closing brace and the semicolon: a
+    /// delimited documentation comment behind the closing brace in front of the semicolon, a single-line documentation
+    /// comment behind the closing brace, and one on a line of its own with a documented declaration behind the semicolon are
+    /// reported, and no code fix is offered, in every documentation mode
+    /// </summary>
+    /// <param name="documentationMode">Documentation mode of the syntax tree</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-EMPTY-008")]
+    [DataRow(DocumentationMode.None)]
+    [DataRow(DocumentationMode.Parse)]
+    [DataRow(DocumentationMode.Diagnose)]
+    public async Task VerifySpecificationExampleOfDocumentationCommentBetweenClosingBraceAndSemicolonIsReportedWithoutCodeFix(DocumentationMode documentationMode)
+    {
+        const string testData = """
+                                class {|RH5412:M|}
+                                {
+                                } /** d */;
+                                class O;
+
+                                class {|RH5412:K|}
+                                {
+                                } /// d
+                                ;
+
+                                class {|RH5412:L|}
+                                {
+                                }
+                                /// d
+                                ;
+                                /// <summary>P</summary>
+                                class P;
                                 """;
 
         await VerifyNoCodeFixIsOffered(testData, documentationMode);
+    }
+
+    /// <summary>
+    /// Verifies the specification example of comments that are not documentation comments: a line comment with four slashes
+    /// and the empty block comment <c>/**/</c> between the closing brace and the semicolon keep the fix, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-EMPTY-008")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifySpecificationExampleOfCommentsThatAreNotDocumentationCommentsIsFixed(string endOfLine)
+    {
+        const string testData = """
+                                class {|RH5412:K|}
+                                {
+                                } //// note
+                                ;
+
+                                class {|RH5412:L|}
+                                {
+                                } /**/;
+                                """;
+        const string fixedData = """
+                                 class K; //// note
+
+                                 class L; /**/
+                                 """;
+
+        await VerifyEachCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the specification example of the containing namespace's closing brace on the semicolon's line, behind a line
+    /// comment of the gap: the removal would put that brace at the start of a line, so the class is reported and no code fix
+    /// is offered, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-EMPTY-009")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyContainingNamespaceClosingBraceBehindALineCommentOfTheGapWithholdsTheFix(string endOfLine)
+    {
+        const string testData = """
+                                namespace N
+                                {
+                                    class {|RH5412:A|}
+                                    {
+                                    } // note
+                                    ; }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(testData.ReplaceLineEndings(endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the specification example of the containing class's closing brace on the semicolon's line, behind a block
+    /// comment of the gap that ends its line: the removal would put that brace at the start of a line, so the class is
+    /// reported and no code fix is offered, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-EMPTY-009")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyContainingClassClosingBraceBehindABlockCommentOfTheGapWithholdsTheFix(string endOfLine)
+    {
+        const string testData = """
+                                class O
+                                {
+                                    class {|RH5412:B|}
+                                    {
+                                    } /* note */
+                                    ; }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(testData.ReplaceLineEndings(endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the specification example of the containing class's closing brace on the semicolon's line, behind a directive
+    /// of the gap, parsed without a symbol <c>X</c>: the removal would put that brace at the start of a line, so the class is
+    /// reported and no code fix is offered, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-EMPTY-009")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyContainingClassClosingBraceBehindADirectiveOfTheGapWithholdsTheFix(string endOfLine)
+    {
+        const string testData = """
+                                class T
+                                {
+                                    class {|RH5412:C|}
+                                    {
+                                    }
+                                #if X
+                                #endif
+                                    ; }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(testData.ReplaceLineEndings(endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the specification example of the containing namespace's closing brace on a line of its own behind the
+    /// semicolon's line: the removal does not move it, so the fix is offered and the line comment of the gap follows the new
+    /// semicolon, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-EMPTY-009")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifySpecificationExampleOfContainingClosingBraceOnALineOfItsOwnKeepsTheFix(string endOfLine)
+    {
+        const string testData = """
+                                namespace N
+                                {
+                                    class {|RH5412:A|}
+                                    {
+                                    } // note
+                                    ;
+                                }
+                                """;
+        const string fixedData = """
+                                 namespace N
+                                 {
+                                     class A; // note
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the containing namespace's closing brace behind the semicolon on the closing brace's line, behind a block
+    /// comment that does not end its line, keeps the fix: the removal does not put the brace at the start of a line, so it
+    /// stays behind the comment that follows the new semicolon, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-EMPTY-009")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyContainingClosingBraceThatStaysBehindABlockCommentOnItsLineKeepsTheFix(string endOfLine)
+    {
+        const string testData = """
+                                namespace N
+                                {
+                                    class {|RH5412:A|}
+                                    {
+                                    } /* note */; }
+                                """;
+        const string fixedData = """
+                                 namespace N
+                                 {
+                                     class A; /* note */ }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the specification example of a block comment between the semicolon and the containing namespace's closing
+    /// brace on the semicolon's line: the removal puts the comment, not the brace, at the start of a line, so the fix is
+    /// offered and the comment starts in the converted declaration's column with the brace behind it, in every
+    /// documentation mode, under LF and CRLF
+    /// </summary>
+    /// <param name="documentationMode">Documentation mode of the syntax tree</param>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-EMPTY-006")]
+    [Requirement("SHARED-EMPTY-009")]
+    [Requirement("SHARED-EMPTY-012")]
+    [DataRow(DocumentationMode.None, "\n", DisplayName = "None LF")]
+    [DataRow(DocumentationMode.None, "\r\n", DisplayName = "None CRLF")]
+    [DataRow(DocumentationMode.Parse, "\n", DisplayName = "Parse LF")]
+    [DataRow(DocumentationMode.Parse, "\r\n", DisplayName = "Parse CRLF")]
+    [DataRow(DocumentationMode.Diagnose, "\n", DisplayName = "Diagnose LF")]
+    [DataRow(DocumentationMode.Diagnose, "\r\n", DisplayName = "Diagnose CRLF")]
+    public async Task VerifyBlockCommentBetweenTheSemicolonAndTheContainingClosingBraceKeepsTheFixInEveryDocumentationMode(DocumentationMode documentationMode, string endOfLine)
+    {
+        const string testData = """
+                                namespace N
+                                {
+                                    class {|RH5412:A|}
+                                    {
+                                    } // note
+                                    ; /* x */ }
+                                """;
+        const string fixedData = """
+                                 namespace N
+                                 {
+                                     class A; // note
+                                     /* x */ }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLineAndDocumentationMode(testData, fixedData, endOfLine, documentationMode);
+    }
+
+    /// <summary>
+    /// Verifies the specification example of a delimited documentation comment between the semicolon and the containing
+    /// namespace's closing brace on the semicolon's line, behind a line comment of the gap: the class is reported and no
+    /// code fix is offered, in every documentation mode, under LF and CRLF
+    /// </summary>
+    /// <param name="documentationMode">Documentation mode of the syntax tree</param>
+    /// <param name="endOfLine">Line break of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-EMPTY-012")]
+    [DataRow(DocumentationMode.None, "\n", DisplayName = "None LF")]
+    [DataRow(DocumentationMode.None, "\r\n", DisplayName = "None CRLF")]
+    [DataRow(DocumentationMode.Parse, "\n", DisplayName = "Parse LF")]
+    [DataRow(DocumentationMode.Parse, "\r\n", DisplayName = "Parse CRLF")]
+    [DataRow(DocumentationMode.Diagnose, "\n", DisplayName = "Diagnose LF")]
+    [DataRow(DocumentationMode.Diagnose, "\r\n", DisplayName = "Diagnose CRLF")]
+    public async Task VerifyDelimitedDocumentationCommentBetweenTheSemicolonAndTheContainingClosingBraceWithholdsTheFixInEveryDocumentationMode(DocumentationMode documentationMode, string endOfLine)
+    {
+        const string testData = """
+                                namespace O
+                                {
+                                    class {|RH5412:B|}
+                                    {
+                                    } // note
+                                    ; /** x */ }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, endOfLine), documentationMode);
+    }
+
+    /// <summary>
+    /// Verifies the specification example of a single-line documentation comment behind the semicolon with the containing
+    /// namespace's closing brace on the next line, behind a line comment of the gap: the class is reported and no code fix
+    /// is offered, in every documentation mode, under LF and CRLF
+    /// </summary>
+    /// <param name="documentationMode">Documentation mode of the syntax tree</param>
+    /// <param name="endOfLine">Line break of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-EMPTY-012")]
+    [DataRow(DocumentationMode.None, "\n", DisplayName = "None LF")]
+    [DataRow(DocumentationMode.None, "\r\n", DisplayName = "None CRLF")]
+    [DataRow(DocumentationMode.Parse, "\n", DisplayName = "Parse LF")]
+    [DataRow(DocumentationMode.Parse, "\r\n", DisplayName = "Parse CRLF")]
+    [DataRow(DocumentationMode.Diagnose, "\n", DisplayName = "Diagnose LF")]
+    [DataRow(DocumentationMode.Diagnose, "\r\n", DisplayName = "Diagnose CRLF")]
+    public async Task VerifySingleLineDocumentationCommentBehindTheSemicolonWithTheContainingClosingBraceOnTheNextLineWithholdsTheFixInEveryDocumentationMode(DocumentationMode documentationMode, string endOfLine)
+    {
+        const string testData = """
+                                namespace P
+                                {
+                                    class {|RH5412:C|}
+                                    {
+                                    } // note
+                                    ; /// x
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, endOfLine), documentationMode);
+    }
+
+    /// <summary>
+    /// Verifies the specification example of a delimited documentation comment between the semicolon and a member on the
+    /// semicolon's line, behind a line comment of the gap: the class is reported and no code fix is offered, in every
+    /// documentation mode, under LF and CRLF
+    /// </summary>
+    /// <param name="documentationMode">Documentation mode of the syntax tree</param>
+    /// <param name="endOfLine">Line break of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-EMPTY-012")]
+    [DataRow(DocumentationMode.None, "\n", DisplayName = "None LF")]
+    [DataRow(DocumentationMode.None, "\r\n", DisplayName = "None CRLF")]
+    [DataRow(DocumentationMode.Parse, "\n", DisplayName = "Parse LF")]
+    [DataRow(DocumentationMode.Parse, "\r\n", DisplayName = "Parse CRLF")]
+    [DataRow(DocumentationMode.Diagnose, "\n", DisplayName = "Diagnose LF")]
+    [DataRow(DocumentationMode.Diagnose, "\r\n", DisplayName = "Diagnose CRLF")]
+    public async Task VerifyDelimitedDocumentationCommentBetweenTheSemicolonAndAMemberWithholdsTheFixInEveryDocumentationMode(DocumentationMode documentationMode, string endOfLine)
+    {
+        const string testData = """
+                                namespace R
+                                {
+                                    class {|RH5412:G|}
+                                    {
+                                    } // note
+                                    ; /** x */ class E;
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, endOfLine), documentationMode);
+    }
+
+    /// <summary>
+    /// Verifies the specification example of a single-line documentation comment behind the semicolon, behind a delimited
+    /// comment of the gap that ends on the semicolon's line, where the removal keeps the comment on the converted
+    /// declaration's line: the class is reported and no code fix is offered, in every documentation mode, under LF and CRLF
+    /// </summary>
+    /// <param name="documentationMode">Documentation mode of the syntax tree</param>
+    /// <param name="endOfLine">Line break of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-EMPTY-012")]
+    [DataRow(DocumentationMode.None, "\n", DisplayName = "None LF")]
+    [DataRow(DocumentationMode.None, "\r\n", DisplayName = "None CRLF")]
+    [DataRow(DocumentationMode.Parse, "\n", DisplayName = "Parse LF")]
+    [DataRow(DocumentationMode.Parse, "\r\n", DisplayName = "Parse CRLF")]
+    [DataRow(DocumentationMode.Diagnose, "\n", DisplayName = "Diagnose LF")]
+    [DataRow(DocumentationMode.Diagnose, "\r\n", DisplayName = "Diagnose CRLF")]
+    public async Task VerifySingleLineDocumentationCommentBehindTheSemicolonThatStaysOnTheDeclarationsLineWithholdsTheFixInEveryDocumentationMode(DocumentationMode documentationMode, string endOfLine)
+    {
+        const string testData = """
+                                namespace S
+                                {
+                                    class {|RH5412:K|}
+                                    {
+                                    } /* note */; /// x
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, endOfLine), documentationMode);
+    }
+
+    /// <summary>
+    /// Verifies the specification example of a delimited documentation comment between the semicolon and a member, behind
+    /// a delimited comment of the gap that ends on the semicolon's line, where the removal keeps the comment and the member
+    /// on the converted declaration's line: the class is reported and no code fix is offered, in every documentation mode,
+    /// under LF and CRLF
+    /// </summary>
+    /// <param name="documentationMode">Documentation mode of the syntax tree</param>
+    /// <param name="endOfLine">Line break of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-EMPTY-012")]
+    [DataRow(DocumentationMode.None, "\n", DisplayName = "None LF")]
+    [DataRow(DocumentationMode.None, "\r\n", DisplayName = "None CRLF")]
+    [DataRow(DocumentationMode.Parse, "\n", DisplayName = "Parse LF")]
+    [DataRow(DocumentationMode.Parse, "\r\n", DisplayName = "Parse CRLF")]
+    [DataRow(DocumentationMode.Diagnose, "\n", DisplayName = "Diagnose LF")]
+    [DataRow(DocumentationMode.Diagnose, "\r\n", DisplayName = "Diagnose CRLF")]
+    public async Task VerifyDelimitedDocumentationCommentBetweenTheSemicolonAndAMemberThatStaysOnTheDeclarationsLineWithholdsTheFixInEveryDocumentationMode(DocumentationMode documentationMode, string endOfLine)
+    {
+        const string testData = """
+                                namespace S
+                                {
+                                    class {|RH5412:L|}
+                                    {
+                                    } /* note */; /** x */ class E;
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, endOfLine), documentationMode);
+    }
+
+    /// <summary>
+    /// Verifies the specification example of a single-line documentation comment behind the semicolon at the end of the
+    /// file, behind a line comment of the gap: the class is reported and no code fix is offered, in every documentation
+    /// mode, under LF and CRLF
+    /// </summary>
+    /// <param name="documentationMode">Documentation mode of the syntax tree</param>
+    /// <param name="endOfLine">Line break of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-EMPTY-012")]
+    [DataRow(DocumentationMode.None, "\n", DisplayName = "None LF")]
+    [DataRow(DocumentationMode.None, "\r\n", DisplayName = "None CRLF")]
+    [DataRow(DocumentationMode.Parse, "\n", DisplayName = "Parse LF")]
+    [DataRow(DocumentationMode.Parse, "\r\n", DisplayName = "Parse CRLF")]
+    [DataRow(DocumentationMode.Diagnose, "\n", DisplayName = "Diagnose LF")]
+    [DataRow(DocumentationMode.Diagnose, "\r\n", DisplayName = "Diagnose CRLF")]
+    public async Task VerifySingleLineDocumentationCommentBehindTheSemicolonAtTheEndOfTheFileWithholdsTheFixInEveryDocumentationMode(DocumentationMode documentationMode, string endOfLine)
+    {
+        const string testData = """
+                                    class {|RH5412:D|}
+                                    {
+                                    } // note
+                                    ; /// x
+                                """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, endOfLine), documentationMode);
+    }
+
+    /// <summary>
+    /// Verifies the specification example of a delimited documentation comment behind the semicolon at the end of the
+    /// file, behind a line comment of the gap: the class is reported and no code fix is offered, in every documentation
+    /// mode, under LF and CRLF
+    /// </summary>
+    /// <param name="documentationMode">Documentation mode of the syntax tree</param>
+    /// <param name="endOfLine">Line break of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-EMPTY-012")]
+    [DataRow(DocumentationMode.None, "\n", DisplayName = "None LF")]
+    [DataRow(DocumentationMode.None, "\r\n", DisplayName = "None CRLF")]
+    [DataRow(DocumentationMode.Parse, "\n", DisplayName = "Parse LF")]
+    [DataRow(DocumentationMode.Parse, "\r\n", DisplayName = "Parse CRLF")]
+    [DataRow(DocumentationMode.Diagnose, "\n", DisplayName = "Diagnose LF")]
+    [DataRow(DocumentationMode.Diagnose, "\r\n", DisplayName = "Diagnose CRLF")]
+    public async Task VerifyDelimitedDocumentationCommentBehindTheSemicolonAtTheEndOfTheFileWithholdsTheFixInEveryDocumentationMode(DocumentationMode documentationMode, string endOfLine)
+    {
+        const string testData = """
+                                    class {|RH5412:F|}
+                                    {
+                                    } // note
+                                    ; /** x */
+                                """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, endOfLine), documentationMode);
+    }
+
+    /// <summary>
+    /// Verifies the specification example of a line comment behind the semicolon with the containing namespace's closing
+    /// brace on the next line, behind a line comment of the gap: the fix is offered and the comment starts in the converted
+    /// declaration's column, in every documentation mode, under LF and CRLF
+    /// </summary>
+    /// <param name="documentationMode">Documentation mode of the syntax tree</param>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-EMPTY-012")]
+    [DataRow(DocumentationMode.None, "\n", DisplayName = "None LF")]
+    [DataRow(DocumentationMode.None, "\r\n", DisplayName = "None CRLF")]
+    [DataRow(DocumentationMode.Parse, "\n", DisplayName = "Parse LF")]
+    [DataRow(DocumentationMode.Parse, "\r\n", DisplayName = "Parse CRLF")]
+    [DataRow(DocumentationMode.Diagnose, "\n", DisplayName = "Diagnose LF")]
+    [DataRow(DocumentationMode.Diagnose, "\r\n", DisplayName = "Diagnose CRLF")]
+    public async Task VerifyLineCommentBehindTheSemicolonWithTheContainingClosingBraceOnTheNextLineKeepsTheFixInEveryDocumentationMode(DocumentationMode documentationMode, string endOfLine)
+    {
+        const string testData = """
+                                namespace T
+                                {
+                                    class {|RH5412:H|}
+                                    {
+                                    } // note
+                                    ; // tail
+                                }
+                                """;
+        const string fixedData = """
+                                 namespace T
+                                 {
+                                     class H; // note
+                                     // tail
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLineAndDocumentationMode(testData, fixedData, endOfLine, documentationMode);
+    }
+
+    /// <summary>
+    /// Verifies the specification example of a line comment behind the semicolon at the end of the file, behind a line
+    /// comment of the gap: the fix is offered and the comment starts in the converted declaration's column, in every
+    /// documentation mode, under LF and CRLF
+    /// </summary>
+    /// <param name="documentationMode">Documentation mode of the syntax tree</param>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-EMPTY-012")]
+    [DataRow(DocumentationMode.None, "\n", DisplayName = "None LF")]
+    [DataRow(DocumentationMode.None, "\r\n", DisplayName = "None CRLF")]
+    [DataRow(DocumentationMode.Parse, "\n", DisplayName = "Parse LF")]
+    [DataRow(DocumentationMode.Parse, "\r\n", DisplayName = "Parse CRLF")]
+    [DataRow(DocumentationMode.Diagnose, "\n", DisplayName = "Diagnose LF")]
+    [DataRow(DocumentationMode.Diagnose, "\r\n", DisplayName = "Diagnose CRLF")]
+    public async Task VerifyLineCommentBehindTheSemicolonAtTheEndOfTheFileKeepsTheFixInEveryDocumentationMode(DocumentationMode documentationMode, string endOfLine)
+    {
+        const string testData = """
+                                    class {|RH5412:D|}
+                                    {
+                                    } // note
+                                    ; // x
+                                """;
+        const string fixedData = """
+                                     class D; // note
+                                     // x
+                                 """;
+
+        await VerifyCodeFixWithEndOfLineAndDocumentationMode(testData, fixedData, endOfLine, documentationMode);
+    }
+
+    /// <summary>
+    /// Verifies that a line comment with four slashes behind the semicolon is no documentation comment: behind a line
+    /// comment of the gap, with the containing namespace's closing brace on the next line, the fix is offered and the
+    /// comment starts in the converted declaration's column, in every documentation mode, under LF and CRLF
+    /// </summary>
+    /// <param name="documentationMode">Documentation mode of the syntax tree</param>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-EMPTY-012")]
+    [DataRow(DocumentationMode.None, "\n", DisplayName = "None LF")]
+    [DataRow(DocumentationMode.None, "\r\n", DisplayName = "None CRLF")]
+    [DataRow(DocumentationMode.Parse, "\n", DisplayName = "Parse LF")]
+    [DataRow(DocumentationMode.Parse, "\r\n", DisplayName = "Parse CRLF")]
+    [DataRow(DocumentationMode.Diagnose, "\n", DisplayName = "Diagnose LF")]
+    [DataRow(DocumentationMode.Diagnose, "\r\n", DisplayName = "Diagnose CRLF")]
+    public async Task VerifyLineCommentWithFourSlashesBehindTheSemicolonKeepsTheFixInEveryDocumentationMode(DocumentationMode documentationMode, string endOfLine)
+    {
+        const string testData = """
+                                namespace U
+                                {
+                                    class {|RH5412:C|}
+                                    {
+                                    } // note
+                                    ; //// x
+                                }
+                                """;
+        const string fixedData = """
+                                 namespace U
+                                 {
+                                     class C; // note
+                                     //// x
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLineAndDocumentationMode(testData, fixedData, endOfLine, documentationMode);
+    }
+
+    /// <summary>
+    /// Verifies that the empty block comment <c>/**/</c> behind the semicolon is no documentation comment: behind a line
+    /// comment of the gap, in front of a member on the semicolon's line, the fix is offered and the comment starts in the
+    /// converted declaration's column with the member behind it, in every documentation mode, under LF and CRLF
+    /// </summary>
+    /// <param name="documentationMode">Documentation mode of the syntax tree</param>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-EMPTY-012")]
+    [DataRow(DocumentationMode.None, "\n", DisplayName = "None LF")]
+    [DataRow(DocumentationMode.None, "\r\n", DisplayName = "None CRLF")]
+    [DataRow(DocumentationMode.Parse, "\n", DisplayName = "Parse LF")]
+    [DataRow(DocumentationMode.Parse, "\r\n", DisplayName = "Parse CRLF")]
+    [DataRow(DocumentationMode.Diagnose, "\n", DisplayName = "Diagnose LF")]
+    [DataRow(DocumentationMode.Diagnose, "\r\n", DisplayName = "Diagnose CRLF")]
+    public async Task VerifyEmptyBlockCommentBetweenTheSemicolonAndAMemberKeepsTheFixInEveryDocumentationMode(DocumentationMode documentationMode, string endOfLine)
+    {
+        const string testData = """
+                                namespace V
+                                {
+                                    class {|RH5412:G|}
+                                    {
+                                    } // note
+                                    ; /**/ class E;
+                                }
+                                """;
+        const string fixedData = """
+                                 namespace V
+                                 {
+                                     class G; // note
+                                     /**/ class E;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLineAndDocumentationMode(testData, fixedData, endOfLine, documentationMode);
+    }
+
+    /// <summary>
+    /// Verifies that a documentation comment behind the semicolon of a declaration with nothing but whitespace and line
+    /// breaks between its closing brace and its semicolon keeps the fix: the comment follows the new semicolon on its line,
+    /// in every documentation mode, under LF and CRLF
+    /// </summary>
+    /// <param name="documentationMode">Documentation mode of the syntax tree</param>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-EMPTY-012")]
+    [DataRow(DocumentationMode.None, "\n", DisplayName = "None LF")]
+    [DataRow(DocumentationMode.None, "\r\n", DisplayName = "None CRLF")]
+    [DataRow(DocumentationMode.Parse, "\n", DisplayName = "Parse LF")]
+    [DataRow(DocumentationMode.Parse, "\r\n", DisplayName = "Parse CRLF")]
+    [DataRow(DocumentationMode.Diagnose, "\n", DisplayName = "Diagnose LF")]
+    [DataRow(DocumentationMode.Diagnose, "\r\n", DisplayName = "Diagnose CRLF")]
+    public async Task VerifyDocumentationCommentBehindTheSemicolonWithAWhitespaceOnlyGapKeepsTheFixInEveryDocumentationMode(DocumentationMode documentationMode, string endOfLine)
+    {
+        const string testData = """
+                                namespace W
+                                {
+                                    class {|RH5412:A|}
+                                    {
+                                    }; /** x */
+                                    class E;
+                                }
+                                """;
+        const string fixedData = """
+                                 namespace W
+                                 {
+                                     class A; /** x */
+                                     class E;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLineAndDocumentationMode(testData, fixedData, endOfLine, documentationMode);
+    }
+
+    /// <summary>
+    /// Verifies the specification example of a declaration behind a namespace's opening brace on its line, with a member and
+    /// a comment behind the semicolon: the line does not begin with a member, so the classes are reported and no code fix is
+    /// offered, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-EMPTY-011")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifySpecificationExampleOfDeclarationBehindANamespacesOpeningBraceOnItsLineWithholdsTheFix(string endOfLine)
+    {
+        const string testData = """
+                                namespace N { class {|RH5412:A|}
+                                {
+                                } // note
+                                ; class E;
+                                }
+
+                                namespace O { class {|RH5412:B|}
+                                {
+                                } // note
+                                ; // tail
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(testData.ReplaceLineEndings(endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that a nested class written behind its containing class's opening brace on its line, with a member behind
+    /// the semicolon, is reported, and that no code fix is offered, because its line does not begin with a member, under LF
+    /// and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-EMPTY-011")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyNestedClassBehindItsContainingClassesOpeningBraceOnItsLineWithholdsTheFix(string endOfLine)
+    {
+        const string testData = """
+                                class O { class {|RH5412:A|}
+                                {
+                                } // note
+                                ; class E;
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(testData.ReplaceLineEndings(endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the specification example of nothing behind the semicolon on its line, where the declaration's line does not
+    /// begin with a member, and of a line that begins with the declaration's attribute list: both keep the fix, under LF and
+    /// CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-EMPTY-011")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifySpecificationExampleOfDeclarationWhoseRemovalPutsNothingAtALineStartOrWhoseLineBeginsWithAnAttributeKeepsTheFix(string endOfLine)
+    {
+        const string testData = """
+                                using System;
+
+                                namespace N { class {|RH5412:A|}
+                                {
+                                } // note
+                                ;
+                                }
+
+                                namespace O
+                                {
+                                    [Serializable] class {|RH5412:B|}
+                                    {
+                                    } // note
+                                    ; class E;
+                                }
+                                """;
+        const string fixedData = """
+                                 using System;
+
+                                 namespace N { class A; // note
+                                 }
+
+                                 namespace O
+                                 {
+                                     [Serializable]
+                                     class B; // note
+                                     class E;
+                                 }
+                                 """;
+
+        await VerifyEachCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a declaration whose line begins with a member in front of it in the same member list keeps the fix: the
+    /// line begins with a member, so the member behind the semicolon starts in the converted declaration's column and the
+    /// member in front is separated onto a line of its own, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-EMPTY-011")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyDeclarationWhoseLineBeginsWithAMemberInFrontOfItKeepsTheFix(string endOfLine)
+    {
+        const string testData = """
+                                namespace N
+                                {
+                                    class X; class {|RH5412:A|}
+                                    {
+                                    } // note
+                                    ; class E;
+                                }
+                                """;
+        const string fixedData = """
+                                 namespace N
+                                 {
+                                     class X;
+                                     class A; // note
+                                     class E;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
     /// <summary>
@@ -1301,6 +2813,30 @@ public class RH5412EmptyClassesShouldUseSemicolonDeclarationsAnalyzerTests : Bat
         }
 
         return solution;
+    }
+
+    /// <summary>
+    /// Verifies the diagnostics marked in the source and the result of the code fix with the syntax tree parsed in the given
+    /// documentation mode and every line break of both texts written as <paramref name="endOfLine"/>. In
+    /// <see cref="DocumentationMode.Parse"/>, the mode of the raw application, it also asserts that the fix applied to the
+    /// source without markup returns exactly the expected text, line endings included
+    /// </summary>
+    /// <param name="source">The source text with markup for the expected diagnostic</param>
+    /// <param name="fixedSource">The expected fixed source text, without markup</param>
+    /// <param name="endOfLine">Line break of both texts</param>
+    /// <param name="documentationMode">Documentation mode of the syntax tree</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifyCodeFixWithEndOfLineAndDocumentationMode(string source, string fixedSource, string endOfLine, DocumentationMode documentationMode)
+    {
+        var sourceWithEndOfLine = ConvertEndOfLine(source, endOfLine);
+        var fixedSourceWithEndOfLine = ConvertEndOfLine(fixedSource, endOfLine);
+
+        await Verify(sourceWithEndOfLine, fixedSourceWithEndOfLine, test => test.SolutionTransforms.Add((solution, projectId) => ApplyDocumentationModeToTestProject(solution, projectId, documentationMode)));
+
+        if (documentationMode == DocumentationMode.Parse)
+        {
+            Assert.AreEqual(fixedSourceWithEndOfLine, await ApplyCodeFixAsync(RemoveMarkup(sourceWithEndOfLine)).ConfigureAwait(false));
+        }
     }
 
     #endregion // Methods

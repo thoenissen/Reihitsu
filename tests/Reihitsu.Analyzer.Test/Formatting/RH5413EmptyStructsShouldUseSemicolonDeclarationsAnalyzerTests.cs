@@ -341,6 +341,35 @@ public class RH5413EmptyStructsShouldUseSemicolonDeclarationsAnalyzerTests : Bat
                      Diagnostics(RH5413EmptyStructsShouldUseSemicolonDeclarationsAnalyzer.DiagnosticId, MessageFormat, 2));
     }
 
+    /// <summary>
+    /// Verifies that an empty struct with a line comment between its closing brace and the semicolon behind it is fixed, and
+    /// that the comment stays behind the new semicolon, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-EMPTY-006")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyEmptyStructWithCommentBetweenClosingBraceAndSemicolonIsFixed(string endOfLine)
+    {
+        const string testData = """
+                                struct {|RH5413:S|}
+                                {
+                                } // note
+                                ;
+
+                                struct E;
+                                """;
+        const string fixedData = """
+                                 struct S; // note
+
+                                 struct E;
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
     #endregion // Tests
 
     #region Methods

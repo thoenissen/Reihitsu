@@ -141,7 +141,7 @@ public class RH5412EmptyClassesShouldUseSemicolonDeclarationsFormatterTests : Fo
 
     /// <summary>
     /// Verifies that the formatter converts an empty class with a comment between its closing brace and the semicolon behind
-    /// it, which the code fix leaves to the author, so formatting clears the diagnostic
+    /// it, so formatting clears the diagnostic
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]

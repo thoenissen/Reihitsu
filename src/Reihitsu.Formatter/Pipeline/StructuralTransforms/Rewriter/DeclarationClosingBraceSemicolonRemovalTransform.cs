@@ -1,6 +1,4 @@
-﻿using System.Collections.Generic;
-
-using Microsoft.CodeAnalysis;
+﻿using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
@@ -52,116 +50,21 @@ internal sealed class DeclarationClosingBraceSemicolonRemovalTransform : KeptPar
     #region Methods
 
     /// <summary>
-    /// Builds the trivia that stands between the closing brace and the token behind the semicolon once the semicolon is gone.
-    /// The whitespace and line breaks directly in front of the semicolon go with it, back to the brace or to the comment,
-    /// directive, or disabled text nearest in front of it, and what stood behind the semicolon on its line then follows. When
-    /// the comment or directive nearest in front of the semicolon ends its line — a directive always does, a comment does when
-    /// a line break lies between it and the semicolon —, exactly one line break stays behind it: what stood behind the
-    /// semicolon follows on the next line, and with nothing but whitespace and a line break behind the semicolon on its line,
-    /// that whitespace and line break go too. A comment that ends on the semicolon's line keeps what stood behind the
-    /// semicolon on its line. Whether the file ends with a line break is left to the cleanup phase
-    /// </summary>
-    /// <param name="closeBrace">The closing brace</param>
-    /// <param name="semicolon">The semicolon behind it</param>
-    /// <returns>The trivia between the brace and the next token, in text order</returns>
-    private static List<SyntaxTrivia> BuildRemainingTrivia(SyntaxToken closeBrace, SyntaxToken semicolon)
-    {
-        var inFront = new List<SyntaxTrivia>(closeBrace.TrailingTrivia);
-
-        inFront.AddRange(semicolon.LeadingTrivia);
-
-        var lastContentIndex = inFront.FindLastIndex(static trivia => IsWhitespaceOrLineBreak(trivia) == false);
-        var result = inFront.GetRange(0, lastContentIndex + 1);
-        var behind = new List<SyntaxTrivia>(semicolon.TrailingTrivia);
-
-        if (lastContentIndex >= 0)
-        {
-            var lastContent = inFront[lastContentIndex];
-            var endsAtLineBreak = SyntaxTriviaUtilities.EndsWithLineBreak(lastContent);
-
-            if (endsAtLineBreak == false)
-            {
-                // A comment that ends its line before the semicolon's line keeps the line break behind it as its own trivia,
-                // so nothing joins the comment's line
-                var lineBreakIndex = inFront.FindIndex(lastContentIndex + 1, static trivia => trivia.IsKind(SyntaxKind.EndOfLineTrivia));
-
-                if (lineBreakIndex >= 0)
-                {
-                    result.Add(inFront[lineBreakIndex]);
-                    endsAtLineBreak = true;
-                }
-            }
-
-            var firstBehindIndex = behind.FindIndex(static trivia => trivia.IsKind(SyntaxKind.WhitespaceTrivia) == false);
-
-            if (endsAtLineBreak
-                && firstBehindIndex >= 0
-                && behind[firstBehindIndex].IsKind(SyntaxKind.EndOfLineTrivia))
-            {
-                behind.RemoveRange(0, firstBehindIndex + 1);
-            }
-        }
-
-        result.AddRange(behind);
-
-        return result;
-    }
-
-    /// <summary>
-    /// Gets the number of trivia at the start of the list that a parse gives the token in front of them as trailing trivia:
-    /// whitespace and ordinary comments up to and including the first line break. A documentation comment, a directive, and
-    /// disabled text never trail a token
-    /// </summary>
-    /// <param name="trivia">The trivia between two tokens, in text order</param>
-    /// <returns>The number of trivia that trail the token in front</returns>
-    private static int CountTrailingTrivia(List<SyntaxTrivia> trivia)
-    {
-        for (var triviaIndex = 0; triviaIndex < trivia.Count; triviaIndex++)
-        {
-            var current = trivia[triviaIndex];
-
-            if (current.IsKind(SyntaxKind.EndOfLineTrivia))
-            {
-                return triviaIndex + 1;
-            }
-
-            if (current.IsKind(SyntaxKind.WhitespaceTrivia) == false
-                && current.IsKind(SyntaxKind.SingleLineCommentTrivia) == false
-                && current.IsKind(SyntaxKind.MultiLineCommentTrivia) == false)
-            {
-                return triviaIndex;
-            }
-        }
-
-        return trivia.Count;
-    }
-
-    /// <summary>
-    /// Determines whether a trivia is whitespace or a line break
-    /// </summary>
-    /// <param name="trivia">The trivia to check</param>
-    /// <returns><see langword="true"/> if the trivia is whitespace or a line break; otherwise, <see langword="false"/></returns>
-    private static bool IsWhitespaceOrLineBreak(SyntaxTrivia trivia)
-    {
-        return trivia.IsKind(SyntaxKind.WhitespaceTrivia)
-               || trivia.IsKind(SyntaxKind.EndOfLineTrivia);
-    }
-
-    /// <summary>
     /// Gives the closing brace in front of a removed semicolon the trivia a parse of the text without the semicolon gives it,
-    /// and keeps the rest for the token behind the semicolon
+    /// and keeps the rest for the token behind the semicolon; the semicolon's text is removed as
+    /// <see cref="EmptyTypeDeclarationSemicolonAnalysisUtilities.SplitTriviaAroundRemovedSemicolon(SyntaxToken, SyntaxToken)"/>
+    /// states, which leaves whether the file ends with a line break to the cleanup phase
     /// </summary>
     /// <param name="closeBrace">The closing brace as visited</param>
     /// <param name="semicolon">The semicolon behind the brace</param>
     /// <returns>The closing brace with its new trailing trivia</returns>
     private SyntaxToken RemoveSemicolonBehind(SyntaxToken closeBrace, SyntaxToken semicolon)
     {
-        var remainingTrivia = BuildRemainingTrivia(closeBrace, semicolon);
-        var trailingCount = CountTrailingTrivia(remainingTrivia);
+        var (closeBraceTrailingTrivia, nextTokenLeadingTrivia) = EmptyTypeDeclarationSemicolonAnalysisUtilities.SplitTriviaAroundRemovedSemicolon(closeBrace, semicolon);
 
-        _pendingLeadingTrivia = SyntaxFactory.TriviaList(remainingTrivia.GetRange(trailingCount, remainingTrivia.Count - trailingCount));
+        _pendingLeadingTrivia = nextTokenLeadingTrivia;
 
-        return closeBrace.WithTrailingTrivia(remainingTrivia.GetRange(0, trailingCount));
+        return closeBrace.WithTrailingTrivia(closeBraceTrailingTrivia);
     }
 
     #endregion // Methods

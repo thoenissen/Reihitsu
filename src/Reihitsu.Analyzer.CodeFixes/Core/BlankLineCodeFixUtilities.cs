@@ -166,19 +166,33 @@ internal static class BlankLineCodeFixUtilities
         }
 
         var memberLine = sourceText.Lines.GetLineFromPosition(member.SpanStart);
-        var lineStartToken = GetLineStartToken(root, memberLine);
-        var lineBeginsWithMember = StartsLineBehindComments(sourceText, lineStartToken)
-                                   && lineStartToken.Parent?.AncestorsAndSelf()
-                                                           .OfType<MemberDeclarationSyntax>()
-                                                           .TakeWhile(obj => obj.GetFirstToken() == lineStartToken)
-                                                           .Any(obj => obj.Parent == member.Parent) == true;
-
-        var newDocument = BreakGaps(document, root, member, GetLineIndentation(sourceText, memberLine), lineBeginsWithMember, out var annotation);
+        var newDocument = BreakGaps(document, root, member, GetLineIndentation(sourceText, memberLine), LineBeginsWithMember(sourceText, root, member), out var annotation);
         var node = (await newDocument.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false))?.GetAnnotatedNodes(annotation).FirstOrDefault();
 
         return node == null
                    ? document
                    : await formatAsync(newDocument, node, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Determines whether the line on which a member starts begins with a member of the same list, the member itself or one
+    /// in front of it (SHARED-FIX-007, <i>The line begins with a member</i>): the line's first token starts the line behind
+    /// nothing but whitespace and comments whose text starts on that line, and it is the first token of such a member. Only
+    /// then is the whitespace in front of that token a member column
+    /// </summary>
+    /// <param name="sourceText">Text of the document that contains <paramref name="member"/></param>
+    /// <param name="root">Syntax root that contains <paramref name="member"/></param>
+    /// <param name="member">Member</param>
+    /// <returns><see langword="true"/> if the member's line begins with a member of the same list; otherwise, <see langword="false"/></returns>
+    public static bool LineBeginsWithMember(SourceText sourceText, SyntaxNode root, MemberDeclarationSyntax member)
+    {
+        var lineStartToken = GetLineStartToken(root, sourceText.Lines.GetLineFromPosition(member.SpanStart));
+
+        return StartsLineBehindComments(sourceText, lineStartToken)
+               && lineStartToken.Parent?.AncestorsAndSelf()
+                                       .OfType<MemberDeclarationSyntax>()
+                                       .TakeWhile(obj => obj.GetFirstToken() == lineStartToken)
+                                       .Any(obj => obj.Parent == member.Parent) == true;
     }
 
     /// <summary>
