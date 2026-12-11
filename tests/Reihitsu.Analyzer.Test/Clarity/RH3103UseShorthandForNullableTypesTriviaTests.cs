@@ -1,5 +1,6 @@
 ﻿using System.Threading.Tasks;
 
+using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Testing;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
@@ -20,39 +21,42 @@ public class RH3103UseShorthandForNullableTypesTriviaTests : BatchCodeFixTestsBa
     #region Tests
 
     /// <summary>
-    /// Verifies that the fix of a field type that ends its line keeps the text behind the type on its line and the lines
-    /// between the type and the field name as written, with the document's line ending: a directive and a comment line
-    /// keep their column, a whitespace-only line keeps its whitespace, and the misindented name keeps its whitespace
+    /// Verifies that the fix of a field type that ends its line keeps the lines between the type and the field name as
+    /// written, with the document's line ending: a directive and a comment line keep their column, a comment that starts
+    /// on a later line than the type does not withhold the fix, a whitespace-only line keeps its whitespace, and the
+    /// misindented name keeps its whitespace
     /// </summary>
-    /// <param name="behindType">Text behind the type on its line, in front of the line break</param>
     /// <param name="linesBehind">Lines between the type and the field name, each ending in a line break</param>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [DataRow("", "", "\n", DisplayName = "Name on the next line, LF")]
-    [DataRow("", "", "\r\n", DisplayName = "Name on the next line, CRLF")]
-    [DataRow("", "    #pragma warning disable CS0169\n", "\n", DisplayName = "Indented #pragma, LF")]
-    [DataRow("", "    #pragma warning disable CS0169\n", "\r\n", DisplayName = "Indented #pragma, CRLF")]
-    [DataRow("", "    #if false\n    disabled text\n    #endif\n", "\n", DisplayName = "Indented #if false with disabled text, LF")]
-    [DataRow("", "    #if false\n    disabled text\n    #endif\n", "\r\n", DisplayName = "Indented #if false with disabled text, CRLF")]
-    [DataRow("", "          // off depth\n", "\n", DisplayName = "Off-depth comment line, LF")]
-    [DataRow("", "          // off depth\n", "\r\n", DisplayName = "Off-depth comment line, CRLF")]
-    [DataRow("", "      /* off depth */\n", "\n", DisplayName = "Off-depth block comment line, LF")]
-    [DataRow("", "      /* off depth */\n", "\r\n", DisplayName = "Off-depth block comment line, CRLF")]
-    [DataRow("", "      /** off depth */\n", "\n", DisplayName = "Off-depth documentation comment line, LF")]
-    [DataRow("", "      /** off depth */\n", "\r\n", DisplayName = "Off-depth documentation comment line, CRLF")]
-    [DataRow("", "        \n", "\n", DisplayName = "Whitespace-only line, LF")]
-    [DataRow("", "        \n", "\r\n", DisplayName = "Whitespace-only line, CRLF")]
+    [DataRow("", "\n", DisplayName = "Name on the next line, LF")]
+    [DataRow("", "\r\n", DisplayName = "Name on the next line, CRLF")]
+    [DataRow("    #pragma warning disable CS0169\n", "\n", DisplayName = "Indented #pragma, LF")]
+    [DataRow("    #pragma warning disable CS0169\n", "\r\n", DisplayName = "Indented #pragma, CRLF")]
+    [DataRow("    #if false\n    disabled text\n    #endif\n", "\n", DisplayName = "Indented #if false with disabled text, LF")]
+    [DataRow("    #if false\n    disabled text\n    #endif\n", "\r\n", DisplayName = "Indented #if false with disabled text, CRLF")]
+    [DataRow("          // off depth\n", "\n", DisplayName = "Off-depth comment line, LF")]
+    [DataRow("          // off depth\n", "\r\n", DisplayName = "Off-depth comment line, CRLF")]
+    [DataRow("      /* off depth */\n", "\n", DisplayName = "Off-depth block comment line, LF")]
+    [DataRow("      /* off depth */\n", "\r\n", DisplayName = "Off-depth block comment line, CRLF")]
+    [DataRow("      /** off depth */\n", "\n", DisplayName = "Off-depth documentation comment line, LF")]
+    [DataRow("      /** off depth */\n", "\r\n", DisplayName = "Off-depth documentation comment line, CRLF")]
+    [DataRow("      /// off depth\n", "\n", DisplayName = "Off-depth single-line documentation comment line, LF")]
+    [DataRow("      /// off depth\n", "\r\n", DisplayName = "Off-depth single-line documentation comment line, CRLF")]
+    [DataRow("        \n", "\n", DisplayName = "Whitespace-only line, LF")]
+    [DataRow("        \n", "\r\n", DisplayName = "Whitespace-only line, CRLF")]
+    [Requirement("RH3103-005")]
     [Requirement("SHARED-FIX-006")]
     [Requirement("SHARED-FIX-008")]
-    public async Task FixKeepsTheLinesBehindAFieldTypeThatEndsItsLineAsWritten(string behindType, string linesBehind, string endOfLine)
+    public async Task FixKeepsTheLinesBehindAFieldTypeThatEndsItsLineAsWritten(string linesBehind, string endOfLine)
     {
         var testData = $$"""
                          using System;
 
                          class C
                          {
-                             private {|RH3103:Nullable<int>|}{{behindType}}
+                             private {|RH3103:Nullable<int>|}
                          {{linesBehind}}              _n;
 
                              int? Read() => _n;
@@ -63,7 +67,7 @@ public class RH3103UseShorthandForNullableTypesTriviaTests : BatchCodeFixTestsBa
 
                           class C
                           {
-                              private int?{{behindType}}
+                              private int?
                           {{linesBehind}}              _n;
 
                               int? Read() => _n;
@@ -522,9 +526,10 @@ public class RH3103UseShorthandForNullableTypesTriviaTests : BatchCodeFixTestsBa
     }
 
     /// <summary>
-    /// Verifies that a block comment behind the reported type, in the trailing trivia of its closing <c>&gt;</c>, keeps
-    /// the diagnostic and withholds the fix, with the name on the line of the type and with the name on the next line,
-    /// with the document's line ending
+    /// Verifies that a comment that starts behind the reported type on its line keeps the diagnostic and withholds the
+    /// fix: an ordinary comment in the trailing trivia of the closing <c>&gt;</c> and a documentation comment in the
+    /// leading trivia of the name, with the name on the line of the type and with the name on the next line, with the
+    /// document's line ending
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -543,6 +548,14 @@ public class RH3103UseShorthandForNullableTypesTriviaTests : BatchCodeFixTestsBa
 
                                     private {|RH3103:Nullable<int>|} /* c */
                                         _b;
+
+                                    private {|RH3103:Nullable<int>|} /** c */ _c;
+
+                                    private {|RH3103:Nullable<int>|} /** c */
+                                        _d;
+
+                                    private {|RH3103:Nullable<int>|} /// c
+                                        _e;
                                 }
                                 """;
 
@@ -565,6 +578,16 @@ public class RH3103UseShorthandForNullableTypesTriviaTests : BatchCodeFixTestsBa
     [DataRow(" /* c */\n        ", "\r\n", DisplayName = "Block comment, name on the next line, CRLF")]
     [DataRow(" // c\n        ", "\n", DisplayName = "Single-line comment, name on the next line, LF")]
     [DataRow(" // c\n        ", "\r\n", DisplayName = "Single-line comment, name on the next line, CRLF")]
+    [DataRow(" /** c */ ", "\n", DisplayName = "Documentation block comment, name on the same line, LF")]
+    [DataRow(" /** c */ ", "\r\n", DisplayName = "Documentation block comment, name on the same line, CRLF")]
+    [DataRow("/** c */", "\n", DisplayName = "Touching documentation block comment, name on the same line, LF")]
+    [DataRow("/** c */", "\r\n", DisplayName = "Touching documentation block comment, name on the same line, CRLF")]
+    [DataRow(" /** c */\n        ", "\n", DisplayName = "Documentation block comment, name on the next line, LF")]
+    [DataRow(" /** c */\n        ", "\r\n", DisplayName = "Documentation block comment, name on the next line, CRLF")]
+    [DataRow(" /// c\n        ", "\n", DisplayName = "Single-line documentation comment, name on the next line, LF")]
+    [DataRow(" /// c\n        ", "\r\n", DisplayName = "Single-line documentation comment, name on the next line, CRLF")]
+    [DataRow(" /** c */\n    #pragma warning disable CS0169\n          // off depth\n        ", "\n", DisplayName = "Documentation block comment, then a directive and a comment line in front of the name, LF")]
+    [DataRow(" /** c */\n    #pragma warning disable CS0169\n          // off depth\n        ", "\r\n", DisplayName = "Documentation block comment, then a directive and a comment line in front of the name, CRLF")]
     [Requirement("RH3103-005")]
     public async Task EachCommentBehindTheTypeIsReportedWithoutACodeFix(string behindType, string endOfLine)
     {
@@ -580,6 +603,44 @@ public class RH3103UseShorthandForNullableTypesTriviaTests : BatchCodeFixTestsBa
                          """;
 
         await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that a documentation comment that starts behind the reported type on its line withholds the fix whatever
+    /// the documentation mode the code is parsed with: without documentation comments it is an ordinary comment in the
+    /// trailing trivia of the closing <c>&gt;</c>, with them it is leading trivia of the name, with the document's line
+    /// ending
+    /// </summary>
+    /// <param name="behindType">Text behind the type, up to the name</param>
+    /// <param name="documentationMode">Documentation mode of the syntax tree</param>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow(" /** c */ ", DocumentationMode.None, "\n", DisplayName = "Documentation block comment, name on the same line, mode None, LF")]
+    [DataRow(" /** c */ ", DocumentationMode.None, "\r\n", DisplayName = "Documentation block comment, name on the same line, mode None, CRLF")]
+    [DataRow(" /** c */\n        ", DocumentationMode.None, "\n", DisplayName = "Documentation block comment, name on the next line, mode None, LF")]
+    [DataRow(" /** c */\n        ", DocumentationMode.None, "\r\n", DisplayName = "Documentation block comment, name on the next line, mode None, CRLF")]
+    [DataRow(" /// c\n        ", DocumentationMode.None, "\n", DisplayName = "Single-line documentation comment, name on the next line, mode None, LF")]
+    [DataRow(" /// c\n        ", DocumentationMode.None, "\r\n", DisplayName = "Single-line documentation comment, name on the next line, mode None, CRLF")]
+    [DataRow(" /** c */ ", DocumentationMode.Diagnose, "\n", DisplayName = "Documentation block comment, name on the same line, mode Diagnose, LF")]
+    [DataRow(" /** c */ ", DocumentationMode.Diagnose, "\r\n", DisplayName = "Documentation block comment, name on the same line, mode Diagnose, CRLF")]
+    [DataRow(" /// c\n        ", DocumentationMode.Diagnose, "\n", DisplayName = "Single-line documentation comment, name on the next line, mode Diagnose, LF")]
+    [DataRow(" /// c\n        ", DocumentationMode.Diagnose, "\r\n", DisplayName = "Single-line documentation comment, name on the next line, mode Diagnose, CRLF")]
+    [Requirement("RH3103-005")]
+    public async Task DocumentationCommentBehindTheTypeWithholdsTheFixInEveryDocumentationMode(string behindType, DocumentationMode documentationMode, string endOfLine)
+    {
+        var testData = $$"""
+                         using System;
+
+                         class C
+                         {
+                             private {|RH3103:Nullable<int>|}{{behindType}}_n;
+
+                             int? Read() => _n;
+                         }
+                         """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, endOfLine), documentationMode);
     }
 
     /// <summary>
