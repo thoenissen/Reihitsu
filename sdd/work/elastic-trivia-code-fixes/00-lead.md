@@ -32,5 +32,5 @@
 
 ## State
 
-- Last step finished: cleaner (`06-cleaner.md`, 689dc52): clean.
-- Next step: spec checker → `07-spec-checker.md`; then auditor, validator.
+- Last step finished: spec checker (`07-spec-checker.md`, 29023f3): consistent, no findings. main merged-up (up to date); no open output questions.
+- Next step: auditor → `08-auditor.md`; then validator.
