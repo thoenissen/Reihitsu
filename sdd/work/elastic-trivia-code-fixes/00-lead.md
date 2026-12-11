@@ -21,6 +21,8 @@
 | 3 | skeptic | Attribute-merge commas written explicitly | Leave; part of follow-up for option c | Changes no output; a different mechanism | No output changes | — |
 | 4 | skeptic | Issue goals (`agent-filed`) | Drop "elastic-trivia removal has one owner" as a prescribed mechanism (decision 1 keeps one owner if a removal is used); narrow "each candidate shown unaffected by a test" to RH3103 regression tests under LF and CRLF (single fix and Fix All), plus coverage-first pins for candidates that carry elastic trivia; candidates that create none get no test | The skeptic showed only RH3103 is affected; coverage-first | Goals changed are internal (tests, structure); PR uses Closes #2194 since the purpose is met | — |
 | 5 | skeptic | Architecture finding (FC-015): the rule "a fix's output carries no elastic trivia" is stated only in comments of six fixes | Fix narrowly (decision 1); file the structural change (state it once as a SHARED-FIX requirement and check it by its cause for code fixes) as a follow-up | Refusing is not applicable; a structural change touches every code fix, beyond the components the run changes | Nothing visible | — |
+| 6 | test implementer | Block comment behind the reported type is duplicated on `main` (`private Nullable<int> /* c */ _n;` → `private int /* c */? /* c */ _n;`, also with the name on the next line); safety rail (SHARED-FIX-003) in the method the run changes | Take in as an adjacent fix: the fix is withheld when the reported type's trailing trivia holds a comment (the reading of RH3103-005 "a comment outside the angle brackets" that refuses). Spec author clarifies RH3103-005 to name the trivia behind the type; test implementer adds the tests (single fix, name on same line and next line); implementer carries it out | Same method, a few lines, gets a test; a comment between a type and its name is a rare class, refused (`sdd/policy.md`, Code-fix coverage) | Withholding a fix for a rare class puts nothing in question (`maintainer.md`) | — |
+| 7 | test implementer | Follow-up candidate: RH3103 withholds for `//` or own-line comments around the type outside the name span | Dropped, not a follow-up | Comments between modifiers/type and name are a rare input class; the candidate only serves it (lead.md, Follow-ups) | Nothing changes | — |
 
 ## Follow-up candidates
 
@@ -29,5 +31,5 @@
 
 ## State
 
-- Last step finished: skeptic (`01-skeptic.md`, proceed narrower: only RH3103 affected). No output questions open.
-- Next step: test implementer → `02-test-implementer.md`.
+- Last step finished: test implementer (`02-test-implementer.md`, reproduced: 29 of 44 fail). Commits 600d376, 121f98c.
+- Next step: spec author clarifies RH3103-005 (decision 6) → `03-spec-author.md`; then test implementer continued for decision 6 tests → `04-test-implementer.md`; then implementer.
