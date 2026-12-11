@@ -11,12 +11,13 @@
 
 ## Maintainer answers
 
-(none yet)
+- Q1 (shape question, 01-spec-author.md): a member that starts behind the end of the member in front of it — answer **B** ("as recommended"): the fix on a chained member already gives it its own lines in the column of the line where the chain's first member starts and moves the next member to the next line; the line where the chain starts decides (a chain starting on a one-line type header stays as today). Every order of single fixes then gives the Fix All result. The RH5412–RH5418 withholding at the same boundary is to be shown concretely in the next batch.
 
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | spec author | Continue the spec author with the answer, or spawn fresh? | Fresh agent | Context growth 77.8k with a cold cache, above the 50k mark (lead.md section 4) | Process only | — |
 
 ## Follow-up candidates
 
@@ -25,4 +26,5 @@
 ## State
 
 - Last step finished: spec author handed over `shape question` (01-spec-author.md, question 1, options A–D, recommends B).
-- Next step: waiting for the maintainer's answer to question 1 (asked as the run's first batch); then continue the spec author with the answer for the full draft. Option C would be escalation 5 (new rule).
+- Maintainer answered Q1: B.
+- Next step: fresh spec author writes the full draft (change doc, spec diff) for B; then skeptic; then batch 2 (visible output changes incl. RH5412–RH5418 concrete cases).
