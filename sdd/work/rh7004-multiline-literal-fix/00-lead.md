@@ -24,6 +24,8 @@
 
 - Escalation 10 (pre-auditor batch, decision 13 shape: raw string over several lines opened on the line of a block's opening brace): maintainer answered "b" = **B**, not declared unsupported; the RH3004 local refusal stays.
 
+- Escalation 10 (pre-publish, decision 17 shape: statements over several lines inside an interpolation hole): maintainer answered "b" = **B**, not declared unsupported; the local refusals stay.
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -79,7 +81,7 @@
 - Repair round 2 (decisions 17–22): spec author 17 done (aa6a9ac) → test implementer 18 done (16f922a; 14 runs fail as expected) → implementer 19 done (0629c71; all pass; used `git stash` for its baseline — process note) → cleaner 20 done (834dfb0) → spec checker 21 consistent (c74991d) → auditor 22 (27baa0b) audited 2bea75ba: findings 1, 2 closed; new findings 3 (medium), 4 (low).
 - Repair round 3 (last; decisions 23, 24): spec author 23 done (ab8b466) → test implementer 24 done (86e69e2) → cleaner 25 done (49486ba) → spec checker 26 consistent (14a7dc1) → auditor 27 (046b4f5): pass, text cleanup; audited SHA f8e0736c819a5a26d92f1051f4e74d0668d88dcf; finding 4 still open (comment wrap) → cleaner 28 done (4706c80), TEXT-ONLY PROOF: PASS against the audited SHA (no second audit).
 - Validator 29: pass on 02bfeb23 (all suites green, line-count rows 18/18).
-- Escalation 10 (decision 17) asked before publishing; waiting. Then issue manager, note, publish. → validator 28. Then escalation 10 (decision 17), issue manager, publish. → auditor 22 (repair only) → validator.
+- Escalation 10 (decision 17) answered B. Next: issue manager 30 with the follow-up candidates, note, publish. → validator 28. Then escalation 10 (decision 17), issue manager, publish. → auditor 22 (repair only) → validator.
 - 11 spec checker: findings (1): RH7004-007 does not state that a tab in a whitespace-only raw content line of a moving literal does not withhold (test of decision 9 item 1). Repair round 1: spec author 12 done (d7e501a) → test implementer 14 done (c7e85de) → spec checker 15.
 - 10 cleaner: clean (dca2861); RH2009 split, RH2111 test class split.
 - 09 implementer: tests pass (9cb6c6c). Next:, then spec checker (11), then pre-auditor batch (escalation 10), auditor, validator.
