@@ -25,6 +25,7 @@
 | 7 | test implementer | Follow-up candidate: RH3103 withholds for `//` or own-line comments around the type outside the name span | Dropped, not a follow-up | Comments between modifiers/type and name are a rare input class; the candidate only serves it (lead.md, Follow-ups) | Nothing changes | — |
 | 8 | implementer | One elastic marker stays behind the `?` when the next token is on the same line | Accept | That gap can hold only whitespace (a comment withholds the fix, a line break ends the line), so the cleanup touches only that one gap; writing it explicitly would predict the workspace formatter's spacing per following token, which `sdd/policy.md` rules out | Same-line outputs stay as pinned (`int? _n`, `int? ?? 0`) | 58b9935 |
 | 9 | auditor | Audit 1 findings (`08-auditor.md`) | Repair round 1: #1 (PR-introduced, documentation comment behind the type in `Parse` mode is leading trivia of the next token, guards miss it) routed to spec author (restate RH3103-005 by the cause), test implementer (cells a–d, LF/CRLF, one `None`-mode row; plus #2), implementer. Not an architecture finding of a repeated class (first audit). #2 (low, unused `behindType` parameter) to test implementer. Hint (trailing whitespace behind a type that ends its line kept as written, input carries RH5602) goes to Review notes | Same requirement / PR-introduced | Withholding for a rare class (comment between a type and its name) puts nothing in question | — |
+| 10 | auditor (repair 1) | Hints: zero-width missing next token in code with a syntax error; doc comment in front of the type differs by documentation mode (on `main`, nothing moves); summary wording | Not acted on, no follow-up | Code with a syntax error and comments between modifiers and type are rare input classes (`sdd/policy.md`); the front-of-type case moves no comment; wording passed audit 1 | Nothing changes | — |
 
 ## Follow-up candidates
 
@@ -34,9 +35,10 @@
 ## Audit
 
 - Audit 1: base 268afcf, head 91bddc0, verdict findings (#1 high, #2 low). Repair round 1 of 3.
+- Audit 2 (repair 1 only): head f7477b8, verdict pass (`14-auditor.md`, efe6870). **Audited SHA: f7477b8.**
 - Review notes for the PR: trailing whitespace behind a type that ends its line (`Nullable<int>···` + name on next line) is now kept as written (base removed it with CRLF drift); input carries RH5602, rare class.
 
 ## State
 
-- Last step finished: repair 1 spec checker (`13-spec-checker.md`, 9bf0195): consistent.
-- Next step: auditor on repair 1 only → `14-auditor.md` (audited base of repair: 91bddc0); then validator.
+- Last step finished: auditor on repair 1: pass.
+- Next step: validator → `15-validator.md`; then publish (issue manager with 2 follow-ups, note, delete sdd/work, trigger commit, PR body).
