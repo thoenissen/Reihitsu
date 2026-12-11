@@ -12,7 +12,8 @@ Pilot "decide per area first": survey `inventory/survey-1.9.0.md`, decisions of 
 
 Runs (predecessors):
 - start now: `#2177 #2065` (R2, first among behavior changes) · `#1440 #2179 #2153` (R3) · `#2227` (R6) · `#2231` (R14)
-- `line-breaks.md` is one serial chain shared with 1.8.0: `#2149 #2146` → `#2180` (R1) → rest of the 1.8.0 chain → `#2178` (R5) → `#2103 #2104 #2108` (R8) → `#2097 #2105 #2106` (R9) → `#2098 #2172 #1550` (R10, also after R4) → `#2228` (R7a, also after R6) → `#2229` (R7b) → `#2230` (R7c)
+- `line-breaks.md` is one serial chain shared with 1.8.0: `#2149 #2146` → `#2180` (R1) → rest of the 1.8.0 chain → `#2178` (R5) → `#2103 #2104 #2108` (R8) → `#2097 #2105 #2106` (R9) → `#2098 #2172 #1550` (R10, also after R4) → `#2228` (R7a, also after R6) → `#2229` (R7b) → `#2230` (R7c); `#2232` in the same chain after the 1.8.0 runs, before #1157
+- after `#1549 #2237` and #2234 (1.8.0) → `#2236`
 - R3 → `#1559 #1550` (R4)
 - R2 → `#1518 #950` (R11) → `#1659 #1538` (R12); R2 → `#1095` (R13)
 

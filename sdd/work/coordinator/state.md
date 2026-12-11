@@ -7,6 +7,7 @@ Milestone numbers: Backlog = 20 (parked rare cases, unplanned), 1.8.0 = 16, 1.9.
 
 ## Decisions
 
+- 2026-12-11 · triage: 1A — 1.8.0: #2239 (own run, free), #2237 (run `#1549 #2237`), #2234 (after it); 1.9.0: #2232 #2236; 1.12.0: #2233; Backlog: #2235 (with #2174) #2238 #2240 #2241 #2242 #2243 #2244. Comments on all 13.
 - 2026-12-11 · #2077 closed (completed; rest split into #2209 #2210), #1928 closed (completed by #2152), with comments.
 - 2026-12-11 · 1.9.0 question round: 1A but no blank line between two fields — two consecutive fields are written together; an authored blank line between two undocumented fields is removed (follow-up answer); 2A reihitsu.json `formatting.maximumLineLength` 150 + CLI `--max-line-length`; 3A outermost first; 4A keep authored wraps that fit; 5A enum one member per line; 6A all spacing rows; 7A join all rows; 8B keep the braces for a return/throw-only section, but the section braces are indented one level under the label (as the other braced sections in question 1). Not yet applied to the issues.
 - 2026-12-11 · triage: 1A — 1.8.0: #2181 #2191 #2192 #2194 #2195 #2204 #2205 #2208 #2217 #2218 #2219 #2221; Backlog: #2187 #2193 #2202 #2203 #2206 #2207 #2209 #2210 #2216 #2220; label `tests` on #2206 #2221. Comments on all 22.
@@ -33,14 +34,16 @@ After-merge list:
 - #1689 → #1684 (`SyntaxIndentationUtilities`); #1684 also after #2192 (`BlankLineCodeFixUtilities`)
 - #1521 → #1474; #1521 → #1835 (and #1835 never alongside another `code-fixes.md` run: #1689, #2192, #2181, #1773 #1443)
 - #2192, `#1773 #1443`, #1684, #1521, #1835 → #2195 → #1583 (last)
+- New 2026-12-11: #2239 free once no open run shares `cleanup.md` / `DeclarationClosingBraceSemicolonRemovalTransform`
 - #2039 only when no other analyzer run is open
-- `line-breaks.md` chain, one at a time: #2149 #2146 → #2122 → #2136 → #1552 #2059 → #1549 → #1557 #1131 → #2063 → #2117 #2118
+- `line-breaks.md` chain, one at a time: #2149 #2146 → #2122 → #2136 → #1552 #2059 → `#1549 #2237` → #2234 → #1557 #1131 → #2063 → #2117 #2118
 - 1.9.0 runs (roadmap 1.9.0 section): free now `#2177 #2065` · `#1440 #2179 #2153` · `#2227` · `#2231`; `#2180` after `#2149 #2146` (`line-breaks.md`), the rest of the 1.9.0 line-breaks runs after the 1.8.0 chain
 
 Watch: possibly done, the run verifies: #1436 (static part), #1081 item 2, #1131 Q1, #2082 (Analyzer.Test part), #2090 (coalescing), #1555, #1606 item 2. If #1774 stalls at its design escalation, `#1775 #1961 #1957` may go ahead of it.
 
 ## Status
 
+Status 2026-12-11 (i): triage applied (1A) — 13 issues placed, 13 comments.
 Status 2026-12-11 (h): triage asked (question 1, 13 issues; inventory/triage-2026-12-11b.md). Proposed 1.8.0: #2239 (own run, free now), #2237 joins #1549 as `#1549 #2237` in the line-breaks chain, #2234 right after it; 1.9.0: #2232 (line-breaks chain after the 1.8.0 chain, before #1157), #2236 (after `#1549 #2237`, #2234); 1.12.0: #2233 (after #2232); Backlog: #2235 (pairs with #2174), #2238 #2240 #2241 #2242 #2243 #2244. Options 1A apply / 1B change rows. Recommendation 1A.
 Status 2026-12-11 (g): 1.9.0 decisions posted on 18 issues; #2227–#2231 filed on 1.9.0; Q8 brace indent already correct on main (no issue); run plan in roadmap; four 1.9.0 runs handed out.
 Status 2026-12-11 (f): follow-up answered; #2077 #1928 closed; agent applying the 1.9.0 decisions as issue comments, filing the split-out issues, and writing inventory/runs-1.9.0.md.
@@ -63,4 +66,4 @@ Status 2026-12-07 (f): finished 1.7.0, notes given (release check on 3cb9f17b6: 
 
 ## Next
 
-Apply the answer to triage question 1 (Status 2026-12-11 (h)): milestones, one comment per issue, Decisions, Plan. On merges `/coordinator batch`. Close umbrella #2176 when #2230 merges.
+On merges `/coordinator batch` (1.8.0 plan plus the 1.9.0 runs of the roadmap, which may start when they share no file with the open runs). Close umbrella #2176 when #2230 merges.
