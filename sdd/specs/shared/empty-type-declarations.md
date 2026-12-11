@@ -147,7 +147,7 @@ is reported, and no code fix is offered.
 
 ### SHARED-EMPTY-005 — A semicolon behind the braces becomes the one semicolon
 
-When a semicolon follows the closing brace of a declaration that SHARED-EMPTY-001 reports, the code fix MUST remove the braces and that semicolon and write one semicolon directly after the declaration's header, as FMT-STRUCT-017 does; whitespace and line breaks between the closing brace and the semicolon go with them. A comment that followed that semicolon on its line MUST follow the new semicolon. When a comment, a directive, or disabled text lies between the closing brace and the semicolon, SHARED-EMPTY-006 states what becomes of it, and SHARED-EMPTY-007 and SHARED-EMPTY-008 when the fix is withheld for it.
+When a semicolon follows the closing brace of a declaration that SHARED-EMPTY-001 reports, the code fix MUST remove the braces and that semicolon and write one semicolon directly after the declaration's header, as FMT-STRUCT-017 does; whitespace and line breaks between the closing brace and the semicolon go with them. A comment that followed that semicolon on its line MUST follow the new semicolon. When a comment, a directive, or disabled text lies between the closing brace and the semicolon, SHARED-EMPTY-006 states what becomes of it, and SHARED-EMPTY-007, SHARED-EMPTY-008, and SHARED-EMPTY-009 when the fix is withheld for it.
 
 Why: The semicolon behind the braces declares nothing, and behind a semicolon declaration a second one would not compile, so the declaration keeps exactly one semicolon. A comment behind it describes the whole declaration and stays at its end, as a comment behind the closing brace does (SHARED-EMPTY-003).
 
@@ -182,11 +182,11 @@ class D; // note
 
 ### SHARED-EMPTY-006 — What lies between the closing brace and the semicolon stays behind the declaration
 
-When a comment, a directive, or disabled text lies between the closing brace and the semicolon that SHARED-EMPTY-005 removes — in the closing brace's trailing trivia or in the semicolon's leading trivia —, the code fix MUST convert the declaration as SHARED-EMPTY-005 states, unless SHARED-EMPTY-004, SHARED-EMPTY-007, or SHARED-EMPTY-008 withholds it, and MUST keep that trivia behind the new semicolon, as written:
+When a comment, a directive, or disabled text lies between the closing brace and the semicolon that SHARED-EMPTY-005 removes — in the closing brace's trailing trivia or in the semicolon's leading trivia —, the code fix MUST convert the declaration as SHARED-EMPTY-005 states, unless SHARED-EMPTY-004, SHARED-EMPTY-007, SHARED-EMPTY-008, or SHARED-EMPTY-009 withholds it, and MUST keep that trivia behind the new semicolon, as written:
 
 - **On the brace's line.** What followed the closing brace on its line — a comment, and the whitespace in front of it — MUST follow the new semicolon on its line, as SHARED-EMPTY-003 states for a comment behind the closing brace without a semicolon.
 - **The semicolon's text.** The semicolon's text MUST be removed as FMT-STRUCT-031 removes it: the whitespace and line breaks directly in front of the semicolon go with it, back to the comment, directive, or disabled text nearest in front of it; exactly one line break stays behind a comment or directive that ends before the semicolon's line; and what stood behind the semicolon on its line follows behind that line break, or, behind a delimited comment that ends on the semicolon's line, on that line.
-- **Behind the semicolon.** What stood behind the semicolon on its line — the next member, or a comment — is not part of the gap. When the semicolon's text removal puts it at the start of a line, behind a comment or directive of the gap that ends its line, it MUST start with the indentation of the line on which the converted declaration starts — the whitespace in front of that line's first token —, so that it starts in the converted declaration's column, as formatting the document starts it. Otherwise it stays behind what precedes it on its line, and a next member that then shares its line with the converted declaration is separated as SHARED-FIX-007 states.
+- **Behind the semicolon.** What stood behind the semicolon on its line — the next member, or a comment — is not part of the gap. When the semicolon's text removal puts it at the start of a line, behind a comment or directive of the gap that ends its line, it MUST start with the indentation of the line on which the converted declaration starts — the whitespace in front of that line's first token —, so that it starts in the converted declaration's column, as formatting the document starts it. Otherwise it stays behind what precedes it on its line, and a next member that then shares its line with the converted declaration is separated as SHARED-FIX-007 states. When what the removal would put at the start of a line is the closing brace of the type or namespace that contains the declaration, SHARED-EMPTY-009 withholds the fix.
 - **Every other line of the gap.** Every comment, directive, and disabled text of the gap MUST keep its order, its line, and its column, and the blank lines in front of each of them MUST stay. The fix MUST NOT write a blank line in front of a comment of the gap, also where formatting the document writes one (FMT-BLANK-011), and MUST NOT move a comment of the gap onto another line.
 
 Why: The maintainer decided that the fix is offered for such a gap and that it changes only the declaration. Once the semicolon is gone, what stood between the brace and the semicolon stands behind the semicolon declaration, where formatting the document leaves it as well (FMT-STRUCT-031); the fix leaves it as the author wrote it, as it leaves the blank lines around the declaration (SHARED-FIX-006), instead of also writing the layout that formatting the document gives the code behind the declaration. The semicolon's text goes as FMT-STRUCT-031 removes it, so a `//` comment or a directive keeps the line break that ends it, and no code is joined onto its line. What stood behind the semicolon then starts a line of its own; the maintainer decided that it starts there in the column of the converted declaration, as formatting the document starts it, since the fix put it at the start of that line and the column it had behind the semicolon says nothing about its new line.
@@ -458,4 +458,58 @@ class {|RH5412:L|}
 class K; //// note
 
 class L; /**/
+```
+
+### SHARED-EMPTY-009 — No fix where the removal puts the containing declaration's closing brace at the start of a line
+
+The code fix MUST NOT be offered when the token behind the semicolon on the semicolon's line is the closing brace of the type or namespace that contains the declaration, and the semicolon's text removal (SHARED-EMPTY-006, *The semicolon's text*) puts that closing brace at the start of a line — behind a comment or directive of the gap that ends its line. The declaration stays reported. A closing brace that already starts a line of its own behind the semicolon's line does not withhold the fix, because the removal does not move it; neither does a member or a comment that the removal puts at the start of a line. SHARED-EMPTY-006 states the fix for both.
+
+Why: SHARED-EMPTY-006 starts what the removal puts at the start of a line in the converted declaration's column, the column in which formatting the document starts the next member or comment. A closing brace of the containing declaration belongs one level out, in the column of the declaration it closes; to write it there, the fix would have to lay out the containing declaration, which lies outside the declaration it converts. The input is rare — a closing brace written on the line of a semicolon that a comment or directive separates from the type's own braces — and a reported diagnostic without a fix is a supported end state (SHARED-FIX-003). Formatting the document still converts the declaration and puts the closing brace in its own column (FMT-STRUCT-031).
+
+Example — RH5412, parsed without a symbol `X`: the containing declaration's closing brace on the semicolon's line, behind a `//` comment, a delimited comment that ends its line, and a directive of the gap:
+
+```csharp
+namespace N
+{
+    class {|RH5412:A|}
+    {
+    } // note
+    ; }
+
+class O
+{
+    class {|RH5412:B|}
+    {
+    } /* note */
+    ; }
+
+class T
+{
+    class {|RH5412:C|}
+    {
+    }
+#if X
+#endif
+    ; }
+```
+
+is reported, and no code fix is offered.
+
+Example — RH5412, the containing declaration's closing brace already on a line of its own:
+
+```csharp
+namespace N
+{
+    class {|RH5412:A|}
+    {
+    } // note
+    ;
+}
+```
+
+```csharp
+namespace N
+{
+    class A; // note
+}
 ```
