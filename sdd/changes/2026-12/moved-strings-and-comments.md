@@ -312,7 +312,7 @@ class C
 
 The RH3004 block body does the same: a raw string literal opened behind the end of a verbatim string's later line keeps its lines as written (RH3004-007). A raw string literal that spans lines and is opened on the line of the block's opening brace keeps the RH3004 block-body fix withheld, as before (RH3004-008).
 
-Moved code inside an interpolation of an interpolated string withholds both fixes (RH7004-007, RH3004-008, third condition). For RH7004 the fix was withheld there before as well. For the RH3004 block body, an anonymous method whose block spans lines in such a hole was offered a fix that changed nothing; now no fix is offered:
+Moved code inside an interpolation of an interpolated string withholds both fixes (RH7004-007, RH3004-008, third condition). For RH7004 the fix was withheld there before as well. For the RH3004 block body, an anonymous method whose block spans lines in such a hole was offered a fix that changed nothing where the block's lines had to move; now no fix is offered:
 
 ```csharp
 using System;
@@ -332,7 +332,49 @@ class C
 }
 ```
 
-Before: reported, and a code fix is offered whose result is the input. After: reported, and no code fix is offered. A block on one line in such a hole, and a block that only returns a value, keep the fix as before.
+Before: reported, and a code fix is offered whose result is the input. After: reported, and no code fix is offered.
+
+Where the block's braces already stand in the column in which the lambda starts, the column the block-body fix writes them in, no line of the block has to move, and the fix was offered and correct: it replaced `delegate ()` with `() =>` and left every other line as written. The run withholds that case too, in every `$` form, as part of the same rare class (RH3004-008, third condition), rather than adding an exception for a block whose lines do not move:
+
+```csharp
+using System;
+
+class C
+{
+    static string Run(Func<string> f) => f();
+
+    string M()
+    {
+        return $"x{Run({|RH3004:delegate|} ()
+                       {
+                           var t = "y";
+                           return t;
+                       })}z";
+    }
+}
+```
+
+Before: reported, and the code fix gives:
+
+```csharp
+using System;
+
+class C
+{
+    static string Run(Func<string> f) => f();
+
+    string M()
+    {
+        return $"x{Run(() =>
+                       {
+                           var t = "y";
+                           return t;
+                       })}z";
+    }
+}
+```
+
+After: reported, and no code fix is offered; such an anonymous method is rewritten by hand. A block on one line in such a hole, and a block that only returns a value, keep the fix as before.
 
 No rule page changes: what is reported and how to fix it stay the same for the user; only the inputs for which the code fix is offered grow.
 
@@ -383,6 +425,8 @@ Spec author. It moves with the literal, loses at most the whitespace it has on a
 ### Moved code inside an interpolation withholds both fixes
 
 Lead, decision 17, on audit finding 1. The fixes classified a moved line by every string around it up to the member, so an interpolated string that holds the moved code — the using declaration, or the anonymous method — decided its lines as if the moved code held it, and every moved line kept its column. Both fixes are withheld for that class by its cause, with a cheap check of the ancestors of the using declaration or the anonymous method: RH7004 where statements move after a declaration inside an interpolation, the RH3004 block body where the block spans lines inside one, in every `$` form. The class is rare, so it is refused locally (`sdd/policy.md`, *Code-fix coverage*); whether to declare it unsupported instead is asked before publishing (escalation 10). SHARED-FIX-007 now names the strings that classify a moved line: those that start inside the moved code. A declaration that is the last statement of its block, a block on one line, and the expression-body path keep the fix, as before: no line of them starts inside the interpolation. Rejected: bounding the classification to the moved code, as the formatter's layout-only mode bounds it to its part, which would give the moved lines a rule for where the classification stops for a rare class.
+
+Lead, decision 23, on audit finding 3. The RH3004 refusal also covers a block over several lines in a hole whose braces already stand in the lambda's column, where no line moves and `main`'s fix was correct; the run withdraws that fix as part of the same rare class. Rejected: narrowing the refusal to a block whose lines move by a nonzero number of columns, which would keep `main`'s output for that shape but add an exception that depends on the shift to a refusal stated by its cause.
 
 ### The first content line of an interpolated raw string literal, and a `#` line in a hole
 
