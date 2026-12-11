@@ -59,6 +59,40 @@ public class IndexListLambdaAttributeLineBreakTests : FormatterTestsBase
                                   """;
 
     /// <summary>
+    /// The declarations the fixtures with two call lists between the index list and the lambda use: an attribute, the indexers
+    /// the index lists call, and the methods <c>N</c> and <c>P</c>
+    /// </summary>
+    private const string NestedCallsPrefix = """
+                                             using System;
+
+                                             class A : Attribute;
+
+                                             class C
+                                             {
+                                                 int this[int k, int i]
+                                                 {
+                                                     get => i;
+                                                     set
+                                                     {
+                                                     }
+                                                 }
+
+                                                 int N(Func<int, int> f, int i)
+                                                 {
+                                                     return i;
+                                                 }
+
+                                                 int P(int a, int b)
+                                                 {
+                                                     return b;
+                                                 }
+
+                                                 void M(C m)
+                                                 {
+
+                                             """;
+
+    /// <summary>
     /// The end of every fixture
     /// </summary>
     private const string Suffix = """
@@ -430,6 +464,134 @@ public class IndexListLambdaAttributeLineBreakTests : FormatterTestsBase
                                   #pragma warning disable CS0168
                                                              x),
                                                 1];
+                                  """
+                                + Suffix;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that an attributed lambda that splits the inner of two nested argument lists leaves the index list joined: the
+    /// splits it causes count at no depth, while both argument lists get one argument per line
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-014")]
+    public void AttributedLambdaSplittingTwoNestedCallsLeavesTheIndexListJoined()
+    {
+        // Arrange
+        const string input = NestedCallsPrefix
+                             + """
+                                       _ = m[P(N(
+                                           [A] (int x) => x, 1), 2),
+                                           3];
+                               """
+                             + Suffix;
+        const string expected = NestedCallsPrefix
+                                + """
+                                          _ = m[P(N([A]
+                                                    (int x) => x,
+                                                    1),
+                                                  2), 3];
+                                  """
+                                + Suffix;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that an attributed lambda that splits the inner of two nested argument lists leaves the list of a conditional
+    /// element access and of an implicit element access joined
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-014")]
+    public void AttributedLambdaSplittingTwoNestedCallsLeavesConditionalAndImplicitIndexListsJoined()
+    {
+        // Arrange
+        const string input = NestedCallsPrefix
+                             + """
+                                       _ = m?[P(N(
+                                           [A] (int x) => x, 1), 2),
+                                           3];
+                                       _ = new C { [P(N(
+                                           [A] (int x) => x, 1), 2),
+                                           3] = 2 };
+                               """
+                             + Suffix;
+        const string expected = NestedCallsPrefix
+                                + """
+                                          _ = m?[P(N([A]
+                                                     (int x) => x,
+                                                     1),
+                                                   2), 3];
+                                          _ = new C
+                                              {
+                                                  [P(N([A]
+                                                       (int x) => x,
+                                                       1),
+                                                     2), 3] = 2
+                                              };
+                                  """
+                                + Suffix;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that a line break the author wrote between the arguments of the outer of two nested argument lists around an
+    /// attributed lambda counts and keeps the index list wrapped
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-014")]
+    public void AuthorWrittenLineBreakInTheOuterOfTwoNestedCallsKeepsTheIndexListWrapped()
+    {
+        // Arrange
+        const string input = NestedCallsPrefix
+                             + """
+                                       _ = m[P(N([A] (int x) => x, 1),
+                                           2),
+                                           3];
+                               """
+                             + Suffix;
+        const string expected = NestedCallsPrefix
+                                + """
+                                          _ = m[P(N([A]
+                                                    (int x) => x,
+                                                    1),
+                                                  2),
+                                                3];
+                                  """
+                                + Suffix;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that a line break the author wrote between the arguments of the inner of two nested argument lists around an
+    /// attributed lambda counts and keeps the index list wrapped
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-014")]
+    public void AuthorWrittenLineBreakInTheInnerOfTwoNestedCallsKeepsTheIndexListWrapped()
+    {
+        // Arrange
+        const string input = NestedCallsPrefix
+                             + """
+                                       _ = m[P(N([A] (int x) => x,
+                                           1), 2),
+                                           3];
+                               """
+                             + Suffix;
+        const string expected = NestedCallsPrefix
+                                + """
+                                          _ = m[P(N([A]
+                                                    (int x) => x,
+                                                    1),
+                                                  2),
+                                                3];
                                   """
                                 + Suffix;
 
