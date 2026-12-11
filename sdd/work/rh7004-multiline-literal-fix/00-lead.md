@@ -62,6 +62,7 @@
 - 05 test implementer: tests written (d601a5b); 158 of 526 RH7004/RH3004 cases fail on the missing fix; architecture tests pass.
 - 05b test implementer: RH5102 guard test added (1354097), passes.
 - 06 implementer: test disputed (86826ca). All 05/05b tests pass; 5 older RH3004 cases disputed. RH2009 warning on `TryAppendShiftedLine` for the cleaner.
+- 11 spec checker: findings (1): RH7004-007 does not state that a tab in a whitespace-only raw content line of a moving literal does not withhold (test of decision 9 item 1). Repair round 1: spec author 12 → spec checker 13.
 - 10 cleaner: clean (dca2861); RH2009 split, RH2111 test class split.
 - 09 implementer: tests pass (9cb6c6c). Next:, then spec checker (11), then pre-auditor batch (escalation 10), auditor, validator.
 - 08 test implementer: tests written (e234937); 8 withholding cases fail as expected.
