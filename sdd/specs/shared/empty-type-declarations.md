@@ -644,7 +644,7 @@ namespace O
 
 ### SHARED-EMPTY-012 — No fix for a documentation comment behind the semicolon
 
-When a comment, a directive, or disabled text lies between the closing brace and the semicolon (SHARED-EMPTY-006), the code fix MUST NOT be offered when a documentation comment stands between the semicolon and the next token on the semicolon's line — in the semicolon's trailing trivia or in the next token's leading trivia, whichever the documentation mode makes it. A documentation comment is recognized by its text, as SHARED-EMPTY-008 recognizes it: a single-line comment that starts with exactly three slashes (`///`), or a delimited comment that starts with `/**` and is not the empty comment `/**/`. This holds in every documentation mode, wherever the semicolon's text removal puts the comment — at the start of a line or on the converted declaration's line —, and whatever the next token is: a member, the closing brace of the type or namespace that contains the declaration, or the end of the file. The declaration stays reported. An ordinary comment behind the semicolon — `//`, `////`, `/* */`, `/**/` — does not withhold the fix; SHARED-EMPTY-006 states the fix for it. A documentation comment behind the semicolon of a declaration with nothing but whitespace and line breaks between its closing brace and its semicolon is SHARED-EMPTY-005's, not this requirement's.
+When a comment, a directive, or disabled text lies between the closing brace and the semicolon (SHARED-EMPTY-006), the code fix MUST NOT be offered when a documentation comment stands between the semicolon and the next token on the semicolon's line — in the semicolon's trailing trivia or in the next token's leading trivia, whichever the documentation mode makes it. The semicolon's line ends at the first line break that stands between two trivia, outside a comment: a line break inside a delimited comment does not end it, so a documentation comment that follows a delimited comment spanning lines behind the semicolon, on the line where that comment ends, still stands on the semicolon's line and withholds the fix. A documentation comment behind a line break that ends the semicolon's line — on a line of its own, or in front of a member on its line — does not withhold the fix; SHARED-EMPTY-006 states the fix for it. A documentation comment is recognized by its text, as SHARED-EMPTY-008 recognizes it: a single-line comment that starts with exactly three slashes (`///`), or a delimited comment that starts with `/**` and is not the empty comment `/**/`. This holds in every documentation mode, wherever the semicolon's text removal puts the comment — at the start of a line or on the converted declaration's line —, and whatever the next token is: a member, the closing brace of the type or namespace that contains the declaration, or the end of the file. The declaration stays reported. An ordinary comment behind the semicolon — `//`, `////`, `/* */`, `/**/` — does not withhold the fix; SHARED-EMPTY-006 states the fix for it. A documentation comment behind the semicolon of a declaration with nothing but whitespace and line breaks between its closing brace and its semicolon is SHARED-EMPTY-005's, not this requirement's.
 
 Why: Where a documentation comment behind a semicolon stands in the syntax tree depends on the documentation mode the project parses with: without documentation parsing it is the semicolon's trailing trivia, with it the leading trivia of the next token, which at the end of the file is the end-of-file token. Keeping such a comment in its place behind the converted declaration (SHARED-EMPTY-006) therefore asks the fix to read one comment from different places in different modes, and a fix that reads it from one of them gives a result that depends on the mode. The fix decides by the comment's text instead, the same text that withholds it for a documentation comment of the gap (SHARED-EMPTY-008), so whether it is offered depends neither on the mode, nor on where the removal puts the comment, nor on what follows. The input is rare — a documentation comment written behind the semicolon of an empty type whose gap holds a comment or directive — and a reported diagnostic without a fix is a supported end state (SHARED-FIX-003). Formatting the document still converts the declaration (FMT-STRUCT-031).
 
@@ -687,6 +687,46 @@ namespace S
 ```
 
 is reported, and no code fix is offered.
+
+Example — RH5412, in every documentation mode: a documentation comment behind a delimited comment that spans lines behind the semicolon, on the line where that comment ends; the line break inside the comment does not end the semicolon's line:
+
+```csharp
+namespace U
+{
+    class {|RH5412:B|}
+    {
+    } // note
+    ; /* a
+    b */ /// x
+    class E;
+}
+```
+
+is reported, and no code fix is offered.
+
+Example — RH5412, in every documentation mode: a documentation comment on the line after the semicolon's line, which a line break outside a comment ends, does not withhold the fix:
+
+```csharp
+namespace V
+{
+    class {|RH5412:C|}
+    {
+    } // note
+    ; /* a */
+    /// <summary>x</summary>
+    class E;
+}
+```
+
+```csharp
+namespace V
+{
+    class C; // note
+    /* a */
+    /// <summary>x</summary>
+    class E;
+}
+```
 
 Example — RH5412, in every documentation mode: a documentation comment behind the semicolon at the end of the file, written as `///` and as `/** */`; each of the two files is reported, and no code fix is offered:
 
