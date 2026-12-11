@@ -18,7 +18,9 @@ The goal does not hold yet; the run goes on.
 
 ## Maintainer answers
 
-(none yet)
+- Batch 1, question 1 (refused comment/directive inside the declaration): **A** — offer the fix, which joins only the `;`.
+- Batch 1, question 2 (file with a syntax error): **A** — offer the fix unless the declaration itself (first token through `;`) holds the syntax error; the four boundary inputs shown stay without a fix.
+- The maintainer answered "as recommended", which selects A for both.
 
 ## Decisions taken
 
@@ -41,5 +43,5 @@ The goal does not hold yet; the run goes on.
 - Skeptic (02-skeptic.md, e3c4a19): proceed narrower; question 1 fine, question 2 / RH5113-006 must be redrawn (declaration-scoped syntax-error check).
 - Spec author amendment (03-spec-author.md, 54747ad): RH5113-006 redrawn (declaration-scoped check); both output questions in final form there. Lane check confirmed.
 - Change doc accepted by the lead (skeptic ran, amendment written); the spec author sets `Status: Accepted` with its next follow-up after the answers.
-- Waiting: output-question batch 1 (questions 1 and 2 of 03-spec-author.md) posted to the maintainer.
-- Next: route the answers to a spec author, then the test implementer.
+- Batch 1 answered: 1A, 2A.
+- Next: spec author records the answers in the change doc's Decisions and sets Status: Accepted (04-spec-author.md); then the test implementer.
