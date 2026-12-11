@@ -35,6 +35,8 @@
 | 14 | Spec checker 08 | Answer 1A changes FMT-BREAK-014 (index lists joined that `main` kept wrapped); decision 2 predates it | Revisit decision 2: write a change doc (Visible output changes = the 1A index cells; Decisions = answer 1A, and D later; Status Accepted since the maintainer answered). Lane widens bug-fix → behavior-change; it adds no role the run has not run (spec author already ran) | sdd/README.md: a changed requirement needs a change doc | Visible changes are the maintainer's answered 1A | — |
 | 15 | Repair round 1 | Cleaner after a Markdown-only repair | Skipped | The repair changes no C# or build file; nothing to format or build (as lanes.md skips it in tooling) | — | — |
 | 16 | Spec author 09 | RH3202 and RH5111 results change in the index lists 1A joins (they format through the formatter) | Covered by answer 1A's pattern: the answer's reason (the index is judged as if the lambda were on one line) gives one output wherever the formatter lays out such an index; list each in the PR's Review notes as input and Before/After (change doc, Visible output changes, code-fix section) | maintainer.md, answered pattern | Answered pattern of 1A | 3547bac |
+| 17 | Auditor 11 | Finding 1: attributed lambda inside a conditional or array initializer inside a wrapped index — head joins (`: null, 1]`, `}, 1]`), `main` kept wrapped when the lambda's body held a removed line break; FMT-BREAK-014 states the 1A rule twice (exempt list vs "lambda on one line") | Undecided visible output: output question batch 2 asked at once. Architecture finding (rule stated twice): after the answer, FMT-BREAK-014 states the 1A rule once, by its cause; routed with repair round 2 | auditor table: undecided visible output → output question; answer 1A's reason (layout must not depend on a removed line break) is met by both options, so not an answered pattern | Asked | — |
+| 18 | Auditor 11 | Finding 2: no test for two nested call lists between index and lambda | Repair round 2: test implementer adds the two tests the auditor names (expected outputs decided by FMT-BREAK-014 + answer 1A) | same requirement | Answered 1A | — |
 
 ## Follow-up candidates
 
@@ -58,4 +60,6 @@
 - Last step: spec checker 08 (3207efd) — 1 finding (change doc missing for answer 1A).
 - Repair round 1: spec author 09 wrote `sdd/changes/2026-12/index-list-lambda-attribute-line-break.md` (Accepted, 3547bac); lane check confirmed behavior-change.
 - Spec checker 10 (7b320a4): consistent, no findings. origin/main unchanged (962b685); build green.
-- Next: auditor (11), then validator.
+- Auditor 11 (e07e4ed), audited SHA 234aa2df35dd9c20f3dd67e26abd949b16f3a59a against main 962b685: #2149 findings 1 (high, undecided output) and 2 (medium, test gap); #2146 pass.
+- Waiting: maintainer answer to batch 2, Q3 (attributed lambda inside a conditional / array initializer inside a wrapped index: A joined (head) / B wrapped).
+- Next after answer: repair round 2 — spec author (FMT-BREAK-014 rule once by cause + change doc), test implementer (finding 2 + Q3 cells), implementer if B; then cleaner, spec checker, auditor (repair only), validator.
