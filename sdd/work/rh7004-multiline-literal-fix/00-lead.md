@@ -25,11 +25,13 @@
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | spec author 01 | The handover's question 3: extend the shared line rule to the member and accessor ordering fixes (RH7102, RH7103, RH7107, RH7108, RH7109)? | Not in this run. Scope is RH7004 and RH3004 (the issue and its comment); the ordering fixes keep withholding. The spec author states the rule so SHARED-ORDER-010 is unchanged. The question goes to a follow-up issue that carries it | Those rules are outside the run's issues; under maintainer.md a case outside the run's issues is not asked but filed as a follow-up carrying the question, and as an adjacent fix it would put a visible output in question (findings.md, Scope) | Ordering fixes keep today's output | (spec author 02) |
 
 ## Follow-up candidates
 
-(none yet)
+- Ordering fixes RH7102, RH7103, RH7107, RH7108, RH7109: offer the fix for a moved member that holds a string or comment spanning lines, by the line rule this run answers for RH7004 (question 3 of `01-spec-author.md`, with its RH7109 example). Source: 01-spec-author.md.
 
 ## Worklist / next step
 
-- Next: spawn spec author (01).
+- 01 spec author: shape question. Batch 1 (questions 1 and 2) asked to the maintainer; waiting.
+- Next: continue spec author with the answers for the full draft, then skeptic.
