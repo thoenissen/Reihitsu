@@ -21,7 +21,7 @@ The layout-only mode itself, and the layout fixes that use it (SHARED-FIX-013), 
 The rule is stated once in SHARED-FIX-007 (*Moved code*) for both fixes. What stays withheld:
 
 - RH7004: disabled text in the moved statements, and the shapes RH7004-007 already named; a tab in front of a line of a raw string literal that moves now withholds the fix as a tab in front of any moving line does.
-- RH3004, block-body path: a string or a comment that spans lines and has a `#` line (unchanged, on both paths), a string or a comment that spans lines in the parameter list, and a block whose first statement starts behind the `*/` of a comment that spans lines.
+- RH3004, block-body path: a string or a comment that spans lines and has a `#` line (unchanged, on both paths), a string or a comment that spans lines in the parameter list, a block whose first statement starts behind the `*/` of a comment that spans lines, and a block in which a raw string literal that spans lines is opened on the line of the opening brace.
 - The member and accessor moves of the ordering rules keep withholding a shifted declaration that holds such a string or comment (SHARED-ORDER-010, unchanged).
 
 ## Why
@@ -310,7 +310,7 @@ class C
 }
 ```
 
-The RH3004 block body does the same: a raw string literal opened behind the end of a verbatim string's later line keeps its lines as written (RH3004-007).
+The RH3004 block body does the same: a raw string literal opened behind the end of a verbatim string's later line keeps its lines as written (RH3004-007). A raw string literal that spans lines and is opened on the line of the block's opening brace keeps the RH3004 block-body fix withheld, as before (RH3004-008).
 
 No rule page changes: what is reported and how to fix it stay the same for the user; only the inputs for which the code fix is offered grow.
 
@@ -349,6 +349,10 @@ Spec author. Both fixes move lines by the moved-code rule, so the classification
 ### Refusals kept on the RH3004 block-body path
 
 Spec author, local rare-class refusals. A string or a comment that spans lines in the parameter list: the parameter list is code the fix lays out, not code it moves, and such a carrier there is rare. A first statement behind the `*/` of a comment that spans lines: its line would set the shift while keeping its column. The `#` line condition of RH3004-008 stays for both paths.
+
+### A raw string literal opened on the opening brace's line withholds the RH3004 block body
+
+Lead, decision 13, on a disagreement the implementer found between SHARED-FIX-007 and RH3004-006. Where the block's first statement stands behind the opening brace and opens a raw string literal that spans lines, RH3004-006 moved the first statement by its own shift and the lines after it by the shift of their leftmost line, so the literal's later lines moved by another number of columns than its opening quotes, which SHARED-FIX-007 forbids; the literal kept its value but was left misaligned, a result RH5202 reports. The block-body fix is withheld for that class (RH3004-008, second condition), with a cheap syntactic check: a raw string literal in the block, a raw string token or an interpolated string opened by raw quotes, that starts on the opening brace's line and ends on a later one. It is a rare class — a statement behind the block's `{` in a block over several lines — so it is refused locally (`sdd/policy.md`, *Code-fix coverage*). Before this change the fix was withheld there as for every string that spans lines, so no output changes. A raw string literal opened on a later line, also where the first statement stands behind the brace, keeps the fix. Rejected: moving the literal's later lines by the first statement's shift and leaving them out of the leftmost line, which needs a second shift for the lines after the brace's line and a rule for where that shift crosses column 0; withholding only where a line after the brace's line starts left of the first statement, where the two shifts differ, which would measure lines for a class that is rare either way.
 
 ### A whitespace-only content line of a raw string literal
 
