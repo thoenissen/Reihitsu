@@ -10,7 +10,7 @@
 
 ## Maintainer answers
 
-(none yet)
+- Q1 (RH5403 fix, statement not starting its line): the maintainer picked no option and stated a rule instead: braces belong under the `if`, and for `else if` under the `else`; so `main` is wrong only for `else if`. Asked whether a formatter change makes sense. Not yet confirmed: asked back with concrete outputs (confirmation of the rule, and whether whole-document formatting of `while (b) if (a)` / `L: if (a)` should follow it).
 
 ## Decisions taken
 
