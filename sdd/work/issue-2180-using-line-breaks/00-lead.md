@@ -7,7 +7,7 @@
 | Branch | `claude/hopeful-mayer-z9a2rh` (session-designated) |
 | Draft PR | #2246 |
 | Lane | behavior change (widened from bug fix, decision 4) |
-| Status | skeptic done (`01-skeptic.md`, verdict proceed narrower); spec author done (`02-spec-author.md`, change doc written, 162f76c); change doc Accepted (adfd586); implementer done (ef48b68, all tests pass); cleaner clean (9366273, 31afd85); spec author docs (db967cd); spec checker consistent (66f47bb); next: auditor |
+| Status | skeptic done (`01-skeptic.md`, verdict proceed narrower); spec author done (`02-spec-author.md`, change doc written, 162f76c); change doc Accepted (adfd586); implementer done (ef48b68, all tests pass); cleaner clean (9366273, 31afd85); spec author docs (db967cd); spec checker consistent (66f47bb); audit 1 at 2e322a1 vs main 268afcf: findings (#1 medium weak `/** */` test, #2 low spec citation); next: repair round 1 (test implementer #1, spec author #2), then cleaner, spec checker, auditor on repair, validator |
 
 ## Intake check
 
@@ -61,3 +61,10 @@ No maintainer clarifications on the issue (no comments).
 - [x] Claim, draft PR, prepare.sh
 - [x] Skeptic
 - [ ] Output question 1 answered → spec author clarification → test implementer
+
+## Repair round 1 (audit `09-auditor.md`)
+
+| Finding | Class | Owner |
+|---|---|---|
+| #1 `/** */` test does not assert the comment survives | PR-introduced | test implementer |
+| #2 FMT-USING-003 / FMT-BREAK-064 cite only FMT-USING-007 for the block's leading edge | same requirement | spec author |
