@@ -1291,6 +1291,7 @@ public class RH7004UsingDeclarationsShouldNotBeUsedMovedStringsAndCommentsTests 
     [TestMethod]
     [DataRow("\n")]
     [DataRow("\r\n")]
+    [Requirement("RH7004-007")]
     [Requirement("RH7004-008")]
     public async Task WhitespaceOnlyContentLineOfAMovingRawStringWithATabMovesWithIt(string endOfLine)
     {

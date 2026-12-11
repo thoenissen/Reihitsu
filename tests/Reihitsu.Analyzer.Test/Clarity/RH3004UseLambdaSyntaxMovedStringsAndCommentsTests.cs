@@ -605,6 +605,114 @@ public class RH3004UseLambdaSyntaxMovedStringsAndCommentsTests : BatchCodeFixTes
     }
 
     /// <summary>
+    /// Verifies that a tab on a content line of a moving raw string literal that holds only whitespace does not withhold
+    /// the fix, and that a shift to the right goes in front of the line's whitespace and keeps the tab
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH3004-006")]
+    public async Task FixMovesAWhitespaceOnlyContentLineWithATabOfARawStringLiteralRightInFrontOfItsWhitespace(string endOfLine)
+    {
+        var testCode = ExpandWhitespaceMarkers(""""
+                                               using System;
+
+                                               class C
+                                               {
+                                                   Func<int, string> F()
+                                                   {
+                                                       Func<int, string> f = {|RH3004:delegate|} (int x)
+                                                       {
+                                                       var t = """
+                                                               a
+                                               ················→
+                                                               """;
+                                                       return t;
+                                                       };
+                                                       return f;
+                                                   }
+                                               }
+                                               """");
+
+        var fixedCode = ExpandWhitespaceMarkers(""""
+                                                using System;
+
+                                                class C
+                                                {
+                                                    Func<int, string> F()
+                                                    {
+                                                        Func<int, string> f = (int x) =>
+                                                                              {
+                                                                                  var t = """
+                                                                                          a
+                                                ··········································→
+                                                                                          """;
+                                                                                  return t;
+                                                                              };
+                                                        return f;
+                                                    }
+                                                }
+                                                """");
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a tab on a content line of a moving raw string literal that holds only whitespace does not withhold
+    /// the fix, and that a shift to the left takes only whitespace in front of the tab and keeps the tab
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH3004-006")]
+    public async Task FixMovesAWhitespaceOnlyContentLineWithATabOfARawStringLiteralLeftByTheWhitespaceInFrontOfTheTab(string endOfLine)
+    {
+        var testCode = ExpandWhitespaceMarkers(""""
+                                               using System;
+
+                                               class C
+                                               {
+                                                   Func<int, string> F()
+                                                   {
+                                                       return {|RH3004:delegate|} (int x)
+                                                                  {
+                                                                      var t = """
+                                                                              a
+                                               ·································→
+                                                                              """;
+                                                                      return t;
+                                                                  };
+                                                   }
+                                               }
+                                               """");
+
+        var fixedCode = ExpandWhitespaceMarkers(""""
+                                                using System;
+
+                                                class C
+                                                {
+                                                    Func<int, string> F()
+                                                    {
+                                                        return (int x) =>
+                                                               {
+                                                                   var t = """
+                                                                           a
+                                                ·····························→
+                                                                           """;
+                                                                   return t;
+                                                               };
+                                                    }
+                                                }
+                                                """");
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
     /// Verifies that a comment line in column 0 that starts in a hole of a raw string literal follows the literal and moves
     /// with the block, unlike a comment line in column 0 outside a raw string literal
     /// </summary>
