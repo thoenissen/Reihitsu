@@ -17,7 +17,7 @@ behavior-change — the issue requests new behavior of an analyzer and its code 
 
 ## Maintainer answers
 
-(none yet)
+- Batch 1 (shape questions 1-6 of 01-spec-author.md): the maintainer answered "as recommended", i.e. 1A (delimited positions incl. siblings spread operand, stackalloc size, multi-dim sizes, goto case: report around any content; `[(..a)]` and initializer elements `{ (a) }` stay unreported; list complete), 2A (`?:` condition: primary content only), 3A (prefix `&`, `*`, `^`: primary content), 4A (range operands: primary content), 5A (in front of `switch`/`with`: primary content), 6B (postfix `++`, `--`, `!` operand: primary content — departs from the issue's proposal).
 
 ## Decisions taken
 
@@ -32,5 +32,5 @@ behavior-change — the issue requests new behavior of an analyzer and its code 
 
 - Audited SHA: —
 - Repair rounds: 0
-- Last step finished: spec author 01 (shape question, 6b8844c); six output questions asked as the first batch.
-- Next step: wait for the maintainer's answers to questions 1-6 of 01-spec-author.md; then continue the spec author (agent a34fc8c8e8a252097, or fresh if cold/large) with the answers quoted for the full draft.
+- Last step finished: maintainer answered batch 1 (as recommended).
+- Next step: spec author full draft (02), then skeptic.
