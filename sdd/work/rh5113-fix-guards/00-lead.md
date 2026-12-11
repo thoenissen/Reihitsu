@@ -62,4 +62,6 @@ The goal does not hold yet; the run goes on.
 - Spec checker (13-spec-checker.md, 46128d1): consistent.
 - Auditor (14-auditor.md, 58e6933): pass. Audited SHA: 56b7a22f7144278367486db0b17256164de9bbae.
 - Validator (15-validator.md, 38d6edd): FAIL — one timing test in the formatter project, unrelated (decision 11); default run incomplete.
-- Next: fresh validator (16) for the full default set, then publish.
+- Validator (16-validator.md, 37b1328) on 7ded562: FAIL — another timing-ratio case of `LongExpressionCostTests` (`...OnOneLineGrowsLinearly`, 16.6 > 16); Core, Cli, Architecture, Tooling, Playground still not run. The formatter project alone passes 9152/9152 on HEAD and on main.
+- Running: the full default test run on main (worktree /tmp/main-wt) to classify the failure.
+- Next: decide the timing failure, then the remaining projects, then publish.
