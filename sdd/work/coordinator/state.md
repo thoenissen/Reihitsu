@@ -39,6 +39,7 @@ Watch: possibly done, the run verifies: #1436 (static part), #1081 item 2, #1131
 
 ## Status
 
+Status 2026-12-11 (d): 1.9.0 pilot question round asked (inventory/survey-1.9.0.md, section Questions, verbatim): 1 blank lines (A every member pair / B only next to multi-line members / C as B and remove between single-line); 2 line-length setting (A reihitsu.json formatting.maximumLineLength 150 + CLI override / B same, 120 / C .editorconfig max_line_length / D no default); 3 break order (A outermost first / B fixed order by kind); 4 authored wrap that fits (A keep / B join); 5 enums (A one per line always / B only when too long / C as authored); 6 spacing rows a–g (A all / B except named / C none); 7 lone-token joins rows a–i (A all / B except named / C none); 8 return/throw-only section with multi-line label #1659 (A bare / B keep today's braces). Recommended: 1A 2A 3A 4A 5A 6A 7A 8B. Measurement 10/1,864 (0.5 %). Also proposed: close #1928 as done by #2152.
 Status 2026-12-11 (c): batch answered — 18 PRs merged, #1554 closed; 15 runs start now; #2077 close as split proposed; 1.9.0 survey started.
 Status 2026-12-11 (b): triage applied (1A) — 12 issues to 1.8.0, 10 to Backlog, `tests` labels, 22 comments.
 Status 2026-12-11 (a): triage asked (question 1, placements of 22 issues; inventory/triage-2026-12-11.md). Proposed 1.8.0: #2181 #2191 #2192 #2194 #2195 #2204+#2205 #2208 #2217 #2218 #2219 #2221; Backlog: #2187 #2193 #2202 #2203 #2206 #2207 #2209 #2210 #2216 #2220; labels: `tests` on #2206 #2221. Options 1A apply as proposed / 1B change rows. Recommendation 1A. Open note for batch: #2077's remaining causes split into #2209 #2210 — propose close as split at next batch.
@@ -56,4 +57,4 @@ Status 2026-12-07 (f): finished 1.7.0, notes given (release check on 3cb9f17b6: 
 
 ## Next
 
-When the 1.9.0 survey (inventory/survey-1.9.0.md) is in: record the question round in Status, post it to the maintainer, then apply the answers as comments on the 1.9.0 issues and plan the 1.9.0 runs. On merges `/coordinator batch`. #2077: close as split only when the maintainer says so.
+Apply the answers to the 1.9.0 question round (Status 2026-12-11 (d)): post each decision as a comment on its issues (#2177 #2065 #2176 #2178 #2179 #2153 #1440 #1550 #1559 #2097 #2098 #2103–#2106 #2108 #2172 #1659), file the split-out width issues and the cases without an issue (inventory/survey-1.9.0.md), plan the 1.9.0 runs into roadmap.md. On merges `/coordinator batch`. #2077 and #1928: close only when the maintainer says so.
