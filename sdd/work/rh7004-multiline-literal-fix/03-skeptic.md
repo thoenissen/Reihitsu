@@ -283,3 +283,110 @@ _None._ The duplication risk of the line classification has not caused a defect 
   This applies to every SHARED-FIX-013 rule.
 - **RH3004 withholds on both paths for any string or comment spanning lines with a line starting with `#`** (RH3004-008 condition 1). Under this run, RH7004 offers its fix for the same carrier and relies on SHARED-FIX-012 alone. Question for the follow-up: should RH3004 also rely on SHARED-FIX-012, so a verbatim string holding a `#nullable enable` line, outside any conditional group, gets the fix? Today: no fix offered. A: offered (recommended, matching RH7004). B: unchanged.
 - Already recorded in `00-lead.md`: the ordering fixes and the same line rule.
+
+## Fixtures quoted
+
+The fixtures under `/tmp/sk/` are deleted. These are the ones whose results are stated above and not already quoted in full (`out_comment.cs` is output question 1, option A, inside the class body of `in_comment.cs`).
+
+`rh5202/in.cs`:
+
+```csharp
+using System.IO;
+
+class C
+{
+    void Run(string a, string b)
+    {
+    }
+
+    void M()
+    {
+        using var s = new MemoryStream();
+        Run(@"a
+", """
+   x
+   """);
+    }
+}
+```
+
+`rh5202/out.cs`:
+
+```csharp
+using System.IO;
+
+class C
+{
+    void Run(string a, string b)
+    {
+    }
+
+    void M()
+    {
+        using (var s = new MemoryStream())
+        {
+            Run(@"a
+", """
+       x
+       """);
+        }
+    }
+}
+```
+
+`rh5202b/in_3004.cs`:
+
+```csharp
+using System;
+
+class C
+{
+    void Run(string a, string b)
+    {
+    }
+
+    void M()
+    {
+        Action f = delegate ()
+        {
+            Run(@"a
+", """
+   x
+   """);
+        };
+    }
+}
+```
+
+`rh5202b/out_3004.cs`:
+
+```csharp
+using System;
+
+class C
+{
+    void Run(string a, string b)
+    {
+    }
+
+    void M()
+    {
+        Action f = () =>
+                   {
+                       Run(@"a
+", """
+              x
+              """);
+                   };
+    }
+}
+```
+
+Value check (`/tmp/sk/prog/values.cs`, `dotnet run`; prints `rawInHole A same: True; B same: True` and `tabExcess same after +4: True; value=[a\n  \t]`): the second input of output question 1 under both readings, and this literal with the tab written byte-exact (`→` here) against the same literal shifted four columns:
+
+```csharp
+        var v0 = """
+                a
+                  →
+                """;
+```
