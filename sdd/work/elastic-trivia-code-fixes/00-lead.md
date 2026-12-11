@@ -31,5 +31,5 @@
 
 ## State
 
-- Last step finished: spec author (`03-spec-author.md`, a17210f, RH3103-005 clarified).
-- Next step: fresh test implementer for decision 6 tests → `04-test-implementer.md`; then implementer → `05-implementer.md`.
+- Last step finished: test implementer follow-up (`04-test-implementer.md`, 29f33df, 060ff03): 39 of 101 RH3103 tests fail as reproductions.
+- Next step: implementer → `05-implementer.md`.
