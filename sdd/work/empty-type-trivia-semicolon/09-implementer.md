@@ -1,5 +1,5 @@
 Role: implementer
-Commit: <see git log: "Implementer: withhold empty-type fix where the removal puts the containing closing brace at a line start">
+Commit: f4d6d1d74d3d4a0df283126b5c01b7913afcb64e
 Verdict: tests pass
 
 Repair round for `00-lead.md`, *Decisions taken* 12 (SHARED-EMPTY-009). My prompt carried no intended fix, suspected cause, or hoped-for verdict. The three withholding tests were red before the change, as 08-test-implementer.md reports.
