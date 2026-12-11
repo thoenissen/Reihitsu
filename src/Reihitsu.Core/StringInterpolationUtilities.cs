@@ -36,6 +36,18 @@ public static class StringInterpolationUtilities
     }
 
     /// <summary>
+    /// Determines whether the node stands at any depth inside an interpolation of an interpolated string of any form,
+    /// <c>$"</c>, <c>$@"</c>, <c>@$"</c>, and raw ones with any number of <c>$</c>. Every line of such a node after the
+    /// interpolation's first starts inside the interpolated string around it
+    /// </summary>
+    /// <param name="node">Node to inspect</param>
+    /// <returns><see langword="true"/> when the node stands inside an interpolation; otherwise, <see langword="false"/></returns>
+    public static bool IsInsideInterpolation(SyntaxNode node)
+    {
+        return node.Ancestors().OfType<InterpolationSyntax>().Any();
+    }
+
+    /// <summary>
     /// Determines whether the node is, or stands at any depth inside, an interpolation of an interpolated string that is
     /// not verbatim (one that starts with <c>$"</c>) while the code is compiled with C# 10 or earlier. Such an
     /// interpolation cannot contain a line break before C# 11 (CS8967), so nothing inside it may be broken onto another line

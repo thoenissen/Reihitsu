@@ -246,6 +246,32 @@ public static class SyntaxTriviaUtilities
     }
 
     /// <summary>
+    /// Finds the trivia at a position, as <see cref="SyntaxNode.FindTrivia(int, bool)"/> finds it without looking inside
+    /// structured trivia, through the token whose leading or trailing trivia holds the position. Roslyn's search walks
+    /// the children of every node on its way one after another, so a caller that looks at every line of a block with many
+    /// statements would take time that grows with the square of their number; finding the token first does not
+    /// </summary>
+    /// <param name="root">Syntax root</param>
+    /// <param name="position">Position to inspect</param>
+    /// <returns>The trivia that holds the position, or <see langword="default"/> when a token holds it</returns>
+    public static SyntaxTrivia FindTrivia(SyntaxNode root, int position)
+    {
+        if (root.FullSpan.Contains(position) == false)
+        {
+            return root.FindTrivia(position);
+        }
+
+        var token = root.FindToken(position);
+        var triviaList = position < token.SpanStart
+                             ? token.LeadingTrivia
+                             : token.TrailingTrivia;
+
+        return token.Span.Contains(position)
+                   ? default
+                   : triviaList.FirstOrDefault(trivia => trivia.FullSpan.Contains(position));
+    }
+
+    /// <summary>
     /// Determines whether the specified position falls inside a comment or preprocessor-disabled text
     /// interior. The formatter never rewrites that content, and it may be semantically meaningful (for
     /// example, aligned example output or deliberately preserved inactive code), so violations there are

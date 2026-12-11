@@ -187,8 +187,9 @@ public class RH3004UseLambdaSyntaxCodeFixProvider : ReihitsuCodeFixProviderBase
     /// <summary>
     /// Writes the content of the anonymous method's block into the formatted lambda's block as moved code: the text from
     /// its first to its last statement, with their comments and the blank lines between them, keeps its own layout. Every
-    /// line either moves or stays (<see cref="SyntaxIndentationUtilities.KeepsItsColumn"/>), and every moving line moves
-    /// by the same column delta (<see cref="SyntaxIndentationUtilities.TryShiftMovedLines"/>), measured on the block's
+    /// line either moves or stays (<see cref="SyntaxIndentationUtilities.MovesWithWrappedCode"/>), also a line inside a
+    /// string or a comment that spans lines, and every moving line moves by the same column delta
+    /// (<see cref="SyntaxIndentationUtilities.TryShiftWrappedLines"/>), measured on the block's
     /// first statement line, which always moves, so that this line stands one level inside the braces the formatter laid
     /// out. When the first statement shares the opening brace's line, the moving lines after it
     /// move by their own delta that puts the leftmost of them in the statement column, where one of them starts left of
@@ -254,7 +255,7 @@ public class RH3004UseLambdaSyntaxCodeFixProvider : ReihitsuCodeFixProviderBase
         // layout no requirement asks for
         if (laterLineNumber < originalText.Lines.Count
             && originalText.Lines[laterLineNumber].Start < contentEnd
-            && SyntaxIndentationUtilities.TryShiftMovedLines(originalRoot, originalText, TextSpan.FromBounds(originalText.Lines[laterLineNumber].Start, contentEnd), laterColumnDelta, out laterLinesText) == false)
+            && SyntaxIndentationUtilities.TryShiftWrappedLines(originalRoot, originalText, TextSpan.FromBounds(originalText.Lines[laterLineNumber].Start, contentEnd), laterColumnDelta, out laterLinesText) == false)
         {
             return originalDocument;
         }
@@ -337,7 +338,7 @@ public class RH3004UseLambdaSyntaxCodeFixProvider : ReihitsuCodeFixProviderBase
             var position = SkipIndentation(text, Math.Max(line.Start, contentStart), line.End);
 
             if (position < Math.Min(line.End, contentEnd)
-                && SyntaxIndentationUtilities.KeepsItsColumn(root, text, line, contentEnd) == false)
+                && SyntaxIndentationUtilities.MovesWithWrappedCode(root, text, line, contentEnd) == true)
             {
                 return position;
             }
@@ -347,7 +348,9 @@ public class RH3004UseLambdaSyntaxCodeFixProvider : ReihitsuCodeFixProviderBase
     }
 
     /// <summary>
-    /// Gets the columns of the moving lines of the moved code from a line on: every moving line that holds text
+    /// Gets the columns of the moving lines of the moved code from a line on: every moving line that holds text. A line
+    /// that keeps its column, also inside a string or a comment that spans lines, and a content line of a raw string
+    /// literal that holds only whitespace do not count (RH3004-006)
     /// </summary>
     /// <param name="root">Root of the original document</param>
     /// <param name="text">Text of the original document</param>
@@ -364,7 +367,7 @@ public class RH3004UseLambdaSyntaxCodeFixProvider : ReihitsuCodeFixProviderBase
             var textStart = SkipIndentation(text, line.Start, Math.Min(line.End, contentEnd));
 
             if (textStart < Math.Min(line.End, contentEnd)
-                && SyntaxIndentationUtilities.KeepsItsColumn(root, text, line, contentEnd) == false)
+                && SyntaxIndentationUtilities.MovesWithWrappedCode(root, text, line, contentEnd) == true)
             {
                 columns.Add(GetColumn(text, textStart));
             }
@@ -424,10 +427,16 @@ public class RH3004UseLambdaSyntaxCodeFixProvider : ReihitsuCodeFixProviderBase
     /// delimited comment that spans lines (<see cref="SyntaxNodeUtilities.GetStringsAndCommentsSpanningLines"/>) withholds
     /// it when a later line of it starts with <c>#</c> behind lexer whitespace: that line can be a directive in another
     /// build, where every edit the fix makes behind it can change a string's value (RH3004-008). Where the fix keeps the
-    /// block as a block body, it moves the block's lines, so every such string or comment withholds it, because no reading
-    /// of the text alone tells which of its lines are safe to move in every build, and so do a tab in front of a moving line
+    /// block as a block body, it moves the block's lines, whose strings and comments that span lines move or keep their
+    /// column by the lines they start (<see cref="SyntaxIndentationUtilities.MovesWithWrappedCode"/>); such a string or
+    /// comment in the parameter list, which the fix lays out rather than moves, withholds it, and so does a first statement
+    /// that starts on a line that keeps its column, behind the end of a comment that spans lines, because that line sets the
+    /// shift of the moving lines (RH3004-008), and so does a raw string literal that spans lines and is opened on the line of
+    /// the block's opening brace, whose later lines would move by another shift than its opening quotes (RH3004-006,
+    /// RH3004-008), and so does a block that spans lines inside an interpolation of an interpolated string, whose later
+    /// lines start inside the string around the anonymous method (RH3004-008). A tab in front of a moving line
     /// (RH3004-006) and a line break in the block other than the document's line ending, which the moved lines would keep
-    /// (SHARED-FIX-008)
+    /// (SHARED-FIX-008), withhold it as well
     /// </summary>
     /// <param name="root">Syntax root</param>
     /// <param name="text">Text of the document</param>
@@ -440,25 +449,84 @@ public class RH3004UseLambdaSyntaxCodeFixProvider : ReihitsuCodeFixProviderBase
             return true;
         }
 
-        var keepsBlockBody = GetExpressionBody(anonymousMethodExpression) == null;
+        var carrierSpans = SyntaxNodeUtilities.GetStringsAndCommentsSpanningLines(anonymousMethodExpression, anonymousMethodExpression.Span)
+                                              .ToList();
 
-        if (SyntaxNodeUtilities.GetStringsAndCommentsSpanningLines(anonymousMethodExpression, anonymousMethodExpression.Span)
-                               .Any(carrierSpan => keepsBlockBody || ContainsLineStartingWithHash(text, carrierSpan)))
+        if (carrierSpans.Any(carrierSpan => ContainsLineStartingWithHash(text, carrierSpan)))
         {
             return true;
         }
 
-        if (keepsBlockBody == false)
+        if (GetExpressionBody(anonymousMethodExpression) != null)
         {
             return false;
         }
 
         var block = anonymousMethodExpression.Block;
+
+        if (StringInterpolationUtilities.IsInsideInterpolation(anonymousMethodExpression)
+            && text.Lines.GetLineFromPosition(block.OpenBraceToken.SpanStart).LineNumber != text.Lines.GetLineFromPosition(block.CloseBraceToken.SpanStart).LineNumber)
+        {
+            return true;
+        }
+
+        if (anonymousMethodExpression.ParameterList is { } parameterList
+            && carrierSpans.Any(carrierSpan => carrierSpan.OverlapsWith(parameterList.Span)))
+        {
+            return true;
+        }
+
+        if (OpensRawStringLiteralSpanningLinesOnOpeningBraceLine(text, block))
+        {
+            return true;
+        }
+
+        if (block.Statements.Count > 0
+            && text.Lines.GetLineFromPosition(block.Statements[0].SpanStart) is var statementLine
+            && statementLine.Start > block.OpenBraceToken.SpanStart
+            && SyntaxIndentationUtilities.MovesWithWrappedCode(root, text, statementLine, block.CloseBraceToken.SpanStart) != true)
+        {
+            return true;
+        }
+
         var firstMovingLineNumber = text.Lines.GetLineFromPosition(block.OpenBraceToken.SpanStart).LineNumber + 1;
 
         return LineEndingUtilities.HoldsOtherLineBreak(text, block.Span, LineEndingUtilities.DetectEndOfLine(root))
                || (firstMovingLineNumber <= text.Lines.GetLineFromPosition(block.CloseBraceToken.SpanStart).LineNumber
-                   && SyntaxIndentationUtilities.HoldsTabInFrontOfMovingLine(root, text, TextSpan.FromBounds(text.Lines[firstMovingLineNumber].Start, block.CloseBraceToken.SpanStart)));
+                   && SyntaxIndentationUtilities.HoldsTabInFrontOfWrappedMovingLine(root, text, TextSpan.FromBounds(text.Lines[firstMovingLineNumber].Start, block.CloseBraceToken.SpanStart)));
+    }
+
+    /// <summary>
+    /// Determines whether a raw string literal in the block — a plain or UTF-8 one, or an interpolated one opened by raw
+    /// quotes, also one nested in a hole of another interpolated string — starts on the line of the block's opening brace,
+    /// behind the brace, and ends on a later line. On the block-body path, a statement behind the brace moves onto its own
+    /// line by its own shift, while the lines after the brace's line move by the shift of their leftmost line
+    /// (RH3004-006), so the literal's later lines would not move as its opening quotes (SHARED-FIX-007, RH3004-008)
+    /// </summary>
+    /// <param name="text">Text of the document</param>
+    /// <param name="block">Block of the anonymous method</param>
+    /// <returns><see langword="true"/> if such a raw string literal is opened on the opening brace's line</returns>
+    private static bool OpensRawStringLiteralSpanningLinesOnOpeningBraceLine(SourceText text, BlockSyntax block)
+    {
+        var braceLine = text.Lines.GetLineFromPosition(block.OpenBraceToken.SpanStart);
+
+        if (braceLine.End <= block.OpenBraceToken.Span.End)
+        {
+            return false;
+        }
+
+        foreach (var node in block.DescendantNodes(TextSpan.FromBounds(block.OpenBraceToken.Span.End, braceLine.End)))
+        {
+            if (node.SpanStart >= block.OpenBraceToken.Span.End
+                && node.SpanStart < braceLine.End
+                && node.Span.End > braceLine.EndIncludingLineBreak
+                && RawStringLiteralUtilities.IsRawStringLiteralThatCanSpanLines(node))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>
@@ -497,7 +565,7 @@ public class RH3004UseLambdaSyntaxCodeFixProvider : ReihitsuCodeFixProviderBase
 
     /// <summary>
     /// Gets the column of a position on its line, each character counted as one column, a tab included, as the moving
-    /// lines are shifted (<see cref="SyntaxIndentationUtilities.TryShiftMovedLines"/>)
+    /// lines are shifted (<see cref="SyntaxIndentationUtilities.TryShiftWrappedLines"/>)
     /// </summary>
     /// <param name="text">Text</param>
     /// <param name="position">Position</param>
