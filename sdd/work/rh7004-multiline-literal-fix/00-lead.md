@@ -48,6 +48,8 @@
 | 18 | auditor 16 | Finding 2 (PR-introduced, same requirement): the first content line of an interpolated raw string, holding only whitespace, is written empty and the value changes | Repair round 2: tests (RH7004 + RH3004) then implementer; the line is content of the literal and moves with it as SHARED-FIX-007 states | Safety rail (literal value) repaired within scope | Restores the accepted requirement's output | (round 2) |
 | 19 | auditor 16 | Hint: a directive line inside a hole of a moving raw literal moves with the literal; no spec text decides it | The spec author states that outcome (a directive's indentation carries no meaning, and the line belongs to the literal per answer 1B), with a test | Answer 1B: every line of the raw string moves as its opening line | Answered pattern 1B gives one output | (round 2) |
 | 20 | auditor 16 | Hints: classification cost grows with nesting depth of raw literals in holes; ragged summary wraps in the RH7004 provider | Cost: no action (nesting raw literals in holes is rare, and the cost tests bound list length). Summary wraps: the cleaner, in round 2 | Not a defect; cosmetic | Internal | (round 2) |
+| 21 | spec author 17 | Decision 17 written narrower: withheld only where a line of the moved code starts inside the enclosing interpolation (RH7004: declaration in an interpolation with following statements; RH3004-008 condition 3: anonymous method in an interpolation whose block spans lines), keeping `main`'s working fixes (nothing moves; one-line blocks; expression-body path) | Accepted; the RH3004 change-doc entry (block over several lines in a hole: fix that changed nothing on `main` → no fix) is covered by decision 17 | Refusal by the cause that makes the lines move; does not refuse inputs the fix rewrites safely (policy: imprecise guard) | Withholding for a rare class puts nothing in question | aa6a9ac |
+| 22 | spec author 17 | Decision 19: no compiling input holds a directive line inside an interpolation hole (CS1056) | No test; the spec sentence stays as stated. No caller reaches the case (policy, Supported inputs) | A case no caller reaches needs no test | Unreachable | aa6a9ac |
 
 ## Follow-up candidates
 
@@ -72,7 +74,7 @@
 - 05b test implementer: RH5102 guard test added (1354097), passes.
 - 06 implementer: test disputed (86826ca). All 05/05b tests pass; 5 older RH3004 cases disputed. RH2009 warning on `TryAppendShiftedLine` for the cleaner.
 - 15 spec checker: consistent (57f3690); repair round 1 closed. main has not moved. Escalation 10 answered B. Release build green. Auditor 16 (c8ebc7a) audited 03a99186 against base 962b6850: findings (2 high).
-- Repair round 2 (decisions 17–20): spec author 17 → test implementer 18 → implementer 19 → cleaner 20 → spec checker 21 → auditor 22 (repair only) → validator.
+- Repair round 2 (decisions 17–22): spec author 17 done (aa6a9ac) → test implementer 18 → implementer 19 → cleaner 20 → spec checker 21 → auditor 22 (repair only) → validator.
 - 11 spec checker: findings (1): RH7004-007 does not state that a tab in a whitespace-only raw content line of a moving literal does not withhold (test of decision 9 item 1). Repair round 1: spec author 12 done (d7e501a) → test implementer 14 done (c7e85de) → spec checker 15.
 - 10 cleaner: clean (dca2861); RH2009 split, RH2111 test class split.
 - 09 implementer: tests pass (9cb6c6c). Next:, then spec checker (11), then pre-auditor batch (escalation 10), auditor, validator.
