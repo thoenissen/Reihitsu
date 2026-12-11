@@ -1,5 +1,6 @@
 ﻿using System.Threading.Tasks;
 
+using Microsoft.CodeAnalysis.Testing;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using Reihitsu.Analyzer.CodeFixes.Rules.Clarity;
@@ -518,6 +519,155 @@ public class RH3103UseShorthandForNullableTypesTriviaTests : BatchCodeFixTestsBa
                                  """;
 
         await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a block comment behind the reported type, in the trailing trivia of its closing <c>&gt;</c>, keeps
+    /// the diagnostic and withholds the fix, with the name on the line of the type and with the name on the next line,
+    /// with the document's line ending
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH3103-005")]
+    public async Task CommentBehindTheTypeIsReportedWithoutACodeFix(string endOfLine)
+    {
+        const string testData = """
+                                using System;
+
+                                class C
+                                {
+                                    private {|RH3103:Nullable<int>|} /* c */ _a;
+
+                                    private {|RH3103:Nullable<int>|} /* c */
+                                        _b;
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that a comment behind the reported type withholds the fix for each kind of comment and each place of the
+    /// name, one field at a time, with the document's line ending
+    /// </summary>
+    /// <param name="behindType">Text behind the type, up to the name</param>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow(" /* c */ ", "\n", DisplayName = "Block comment, name on the same line, LF")]
+    [DataRow(" /* c */ ", "\r\n", DisplayName = "Block comment, name on the same line, CRLF")]
+    [DataRow("/* c */", "\n", DisplayName = "Touching block comment, name on the same line, LF")]
+    [DataRow("/* c */", "\r\n", DisplayName = "Touching block comment, name on the same line, CRLF")]
+    [DataRow(" /* c */\n        ", "\n", DisplayName = "Block comment, name on the next line, LF")]
+    [DataRow(" /* c */\n        ", "\r\n", DisplayName = "Block comment, name on the next line, CRLF")]
+    [DataRow(" // c\n        ", "\n", DisplayName = "Single-line comment, name on the next line, LF")]
+    [DataRow(" // c\n        ", "\r\n", DisplayName = "Single-line comment, name on the next line, CRLF")]
+    [Requirement("RH3103-005")]
+    public async Task EachCommentBehindTheTypeIsReportedWithoutACodeFix(string behindType, string endOfLine)
+    {
+        var testData = $$"""
+                         using System;
+
+                         class C
+                         {
+                             private {|RH3103:Nullable<int>|}{{behindType}}_n;
+
+                             int? Read() => _n;
+                         }
+                         """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that a block comment in front of the closing <c>&gt;</c>, inside the angle brackets, does not withhold the
+    /// fix of a type that ends its line: the comment stays next to the type argument and the name stays on its line, with
+    /// the document's line ending
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH3103-004")]
+    [Requirement("RH3103-005")]
+    public async Task FixKeepsACommentInFrontOfTheClosingBracketOfATypeThatEndsItsLine(string endOfLine)
+    {
+        const string testData = """
+                                using System;
+
+                                class C
+                                {
+                                    private {|RH3103:Nullable<int /* b */>|}
+                                        _n;
+
+                                    int? Read() => _n;
+                                }
+                                """;
+        const string fixedData = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     private int /* b */?
+                                         _n;
+
+                                     int? Read() => _n;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that Fix All fixes the types without a comment behind them and leaves the type with a comment behind it as
+    /// written and still reported, in one iteration, with the document's line ending
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH3103-005")]
+    public async Task FixAllLeavesATypeWithACommentBehindItAndFixesTheOthers(string endOfLine)
+    {
+        const string testData = """
+                                using System;
+
+                                class C
+                                {
+                                    private {|RH3103:Nullable<int>|} _a;
+                                    private {|RH3103:Nullable<int>|} /* c */
+                                        _b;
+                                    private {|RH3103:Nullable<long>|} _c;
+
+                                    long? Read() => _a + _b + _c;
+                                }
+                                """;
+        const string fixedData = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     private int? _a;
+                                     private {|RH3103:Nullable<int>|} /* c */
+                                         _b;
+                                     private long? _c;
+
+                                     long? Read() => _a + _b + _c;
+                                 }
+                                 """;
+
+        await Verify(ConvertEndOfLine(testData, endOfLine),
+                     ConvertEndOfLine(fixedData, endOfLine),
+                     test =>
+                     {
+                         test.FixedState.MarkupHandling = MarkupMode.Allow;
+                         test.NumberOfFixAllIterations = 1;
+                     });
     }
 
     #endregion // Tests
