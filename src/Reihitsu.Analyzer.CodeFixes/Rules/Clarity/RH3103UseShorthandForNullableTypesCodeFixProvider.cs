@@ -49,12 +49,30 @@ public class RH3103UseShorthandForNullableTypesCodeFixProvider : ReihitsuCodeFix
         }
 
         var typeArgument = NormalizeTypeArgumentTrivia(typeSyntax, genericName);
-        var replacementType = SyntaxFactory.NullableType(typeArgument)
-                                           .WithTrailingTrivia(typeSyntax.GetTrailingTrivia());
+        var replacementType = SyntaxFactory.NullableType(typeArgument, CreateQuestionToken(typeSyntax.GetTrailingTrivia()));
 
         var updatedRoot = root.ReplaceNode(typeSyntax, replacementType);
 
         return document.WithSyntaxRoot(updatedRoot);
+    }
+
+    /// <summary>
+    /// Create the <c>?</c> of the shorthand with explicit trivia, so the code action's cleanup leaves the lines behind the
+    /// type as written. When the type ends its line, the <c>?</c> takes over the type's trailing trivia unchanged, and the
+    /// leading trivia of the next token, which can hold directives, comments, and whitespace-only lines, carries no elastic
+    /// trivia that would hand that gap to the cleanup. When the next token stands on the same line, the gap between the two
+    /// holds only whitespace, and an elastic marker behind the type's trailing trivia leaves its spacing to the cleanup,
+    /// which separates the <c>?</c> from a name or from a <c>??</c> that would otherwise merge with it
+    /// </summary>
+    /// <param name="typeTrailingTrivia">Trailing trivia of the replaced type</param>
+    /// <returns>The question token</returns>
+    private static SyntaxToken CreateQuestionToken(SyntaxTriviaList typeTrailingTrivia)
+    {
+        var trailingTrivia = typeTrailingTrivia.Any(SyntaxTriviaUtilities.EndsLine)
+                                 ? typeTrailingTrivia
+                                 : typeTrailingTrivia.Add(SyntaxFactory.ElasticMarker);
+
+        return SyntaxFactory.Token(default, SyntaxKind.QuestionToken, trailingTrivia);
     }
 
     /// <summary>
@@ -73,13 +91,20 @@ public class RH3103UseShorthandForNullableTypesCodeFixProvider : ReihitsuCodeFix
     }
 
     /// <summary>
-    /// Determine whether comments would be lost or cannot be safely repositioned by the code fix
+    /// Determine whether comments would be lost or cannot be safely repositioned by the code fix: a comment between the parts
+    /// of the qualified name, a single-line comment, a block comment on a line of its own, or any comment behind the type in
+    /// the trailing trivia of its closing <c>&gt;</c>, which <c>T?</c> could place in front of the <c>?</c> or behind it
     /// </summary>
     /// <param name="typeSyntax">Complete type syntax being replaced</param>
     /// <param name="genericName">Nullable generic name</param>
     /// <returns><see langword="true"/> if a comment prevents the code fix</returns>
     private static bool ContainsUnsupportedComment(TypeSyntax typeSyntax, GenericNameSyntax genericName)
     {
+        if (typeSyntax.GetTrailingTrivia().Any(SyntaxTriviaUtilities.IsCommentTrivia))
+        {
+            return true;
+        }
+
         var typeArgumentListSpan = genericName.TypeArgumentList.FullSpan;
 
         return typeSyntax.DescendantTrivia(descendIntoTrivia: true)
