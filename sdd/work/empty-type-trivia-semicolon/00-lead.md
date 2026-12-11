@@ -55,6 +55,8 @@ Note for the run: the current spec text (SHARED-EMPTY-005; RH5404 spec near line
 | 19 | Repair round 1, implementer | 15-implementer.md scope 1: `LineBeginsWithMember` made a public shared helper | Accept | Reuse of the one owner, as decision 17 asked | Other caller unchanged | afcd24e |
 | 20 | Repair round 1, implementer | 15-implementer.md scope 2: SHARED-EMPTY-010 withholds by directive kind, not via the unsupported-syntax check | Keep | SHARED-EMPTY-010 states the cause by directive kind; output equals before | Output unchanged (withheld, as on `main`) | afcd24e |
 | 21 | Repair round 1, spec checker | 17-spec-checker.md finding 1 (rule specs miss SHARED-EMPTY-010/-011); also complete the structural-transforms Why list? | Repair both (text only), in round 1 | Same requirement set; completeness of one list | Text only | 8375b5f, 8069e50 |
+| 22 | Audit of repair round 1 | 20-auditor.md #6: three expected values follow answered patterns without a row (SHARED-EMPTY-011 positive example; `VerifyDeclarationWhoseLineBeginsWithAMemberInFrontOfItKeepsTheFix`; SHARED-EMPTY-010 positive example D) | Recorded here as answered patterns of 2A (gap trivia stays as written) and 3A (column of what follows) | Each reason gives one output | Answered patterns; listed in PR Review notes | 0cb6436 |
+| 23 | Audit of repair round 1 | 20-auditor.md #5, repeats the class of #1 (documentation-mode dependence of a documentation comment behind the `;`): architecture finding | Refuse the class by its cause: withhold the fix when a documentation comment (`///` or `/**`, by text as in SHARED-EMPTY-008) stands behind the semicolon on its line and the removal would put it at a line start — in every mode, at end of file or not. This reverses decision 18 for cells O and P (now withheld; N `/* x */` stays offered). Routed: spec author → test implementer → implementer; not a repair round | `findings.md`: a repeated class is refused by cause, not repaired per cell; decision 18 was the lead's pattern reading, not a maintainer answer | Withholding for a rare class; output equals `main` | pending |
 
 ## Follow-up candidates
 
@@ -78,5 +80,7 @@ Note for the run: the current spec text (SHARED-EMPTY-005; RH5404 spec near line
 - Done: 10-cleaner.md (97fffdd): clean, Release 0 warnings.
 - Done: 11-spec-checker.md (454f6d2): consistent, no findings.
 - Done: 12-auditor.md (27b7de4): findings #1–#4 on head dd23b8a, base 962b685. Audited SHA (round 0): dd23b8a.
-- Repair round 1 (decisions 15–17): spec author 13 (done, 221254c: SHARED-EMPTY-010, -011) → test implementer 14 (done, ebc6b3e/7dfe7b0: 12 red as expected) → implementer 15 (done, afcd24e/f7295f4: all green) → cleaner 16 (done, 32c1245: clean) → spec checker 17 (finding 1, repaired by 18-spec-author) → spec checker 19 (done, bfd8977: consistent) → auditor 20 (repair only) → validator.
+- Repair round 1 (decisions 15–17): spec author 13 (done, 221254c: SHARED-EMPTY-010, -011) → test implementer 14 (done, ebc6b3e/7dfe7b0: 12 red as expected) → implementer 15 (done, afcd24e/f7295f4: all green) → cleaner 16 (done, 32c1245: clean) → spec checker 17 (finding 1, repaired by 18-spec-author) → spec checker 19 (done, bfd8977: consistent) → auditor 20 (done, 0cb6436: #5 architecture, #6 text) → validator.
+- Audited SHAs: dd23b8a (round 0), 0923017 (repair round 1).
+- Architecture refusal (decision 23): spec author 21 → test implementer 22 → implementer 23 → cleaner 24 → spec checker 25 → auditor 26 (this change only) → validator 27.
 - Then: cleaner, spec checker, (merge main), build, auditor, validator.
