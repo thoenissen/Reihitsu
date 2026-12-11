@@ -4,7 +4,7 @@
 |---|---|
 | Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | FMT-PIPE-036 (added), FMT-PIPE-017 (changed: points to the FMT-PIPE-036 exception), FMT-PIPE-023 (example changed), FMT-PIPE-024 (changed: the else-if-line fact), RH5403-003 (examples added; no change of its normative sentence) |
+| Affected requirements | FMT-PIPE-036 (added), FMT-PIPE-017 (changed: points to the FMT-PIPE-036 exception), FMT-PIPE-018 (changed: points to the FMT-PIPE-036 exception), FMT-PIPE-023 (example changed), FMT-PIPE-024 (changed: the else-if-line fact), RH5403-003 (examples added; no change of its normative sentence) |
 
 ## What
 
@@ -500,6 +500,37 @@ Whole-document formatting puts the braces of `while (b) if (a) { … }` in colum
 
 When the `if` of an `else` clause starts a line of its own, as in `else // c` followed by `if (y) { M(y, x); }` on the next line, the maintainer kept today's result: the target starts its line, keeps its column, and its braces stand under its `if` (FMT-PIPE-017).
 
+### An `else if` behind a loop header: no handling of its own (maintainer answer of the third batch)
+
+Asked where the fix puts the braces of the `else if` in `while (b) if (x) { } else if (y) { M(b, y, x); }`, all on the loop header's line, the maintainer answered that the fix must not handle this shape specially: its output is whatever the general mechanism gives. FMT-PIPE-036 states that mechanism, with no condition on what stands in front of the `else`: the line starts with the `while` in column 8, so the braces of the `else if` stand in column 8 and its body in column 12:
+
+```csharp
+// input
+class C
+{
+    void M(bool b, bool x, bool y)
+    {
+        while (b) if (x) { } else if (y) { M(b, y, x); }
+    }
+}
+```
+
+```csharp
+// after
+class C
+{
+    void M(bool b, bool x, bool y)
+    {
+        while (b) if (x) { } else if (y)
+        {
+            M(b, y, x);
+        }
+    }
+}
+```
+
+The maintainer also said that the line breaks in front of `if (x)`, in front of its `{ }`, and in front of `else if` should be reported by the layout rules, so that a Fix All breaks the whole shape; no rule reports them today, and that is a change of its own, not of this one.
+
 ### The cases the rule decides beyond the confirmed examples
 
 The confirmed rule gives one output for each further shape listed above: the trailing `else` of an `else if` chain is placed by the depth like the braces and follows them (change 2); the same holds when the trailing `else`'s block is the reported one, or the next `else if` of a chain, so the fix no longer moves a link that is already laid out (changes 3 and 4); a comment between `else` and `if` leaves the `if` on the `else`'s line (change 7); and a line aligned to an anchor on the condition's line keeps its alignment (change 8). Two shapes stay on the other side: `else while (y) { … }`, whose statement is no `if`, keeps its braces under `while`, as answer 1A keeps them under the keyword of every statement but the `if` of an `else if`; and an `if` behind the last line of a multi-line comment that began behind the `else` does not stand on the `else`'s line, so it keeps its braces under its `if` like the `if` below `else // c`.
@@ -519,5 +550,6 @@ No caller passes `FormatNodeInDocumentWithContextAsync` the `if` of an `else if`
 - **Today's output as intended for the `else if` too** (option C, and option C of the second batch's second question) — rejected by the maintainer.
 - **The braces under the `else` keyword where it stands, also behind other code** (second batch, second question, option A) — rejected by the maintainer: `} else if (y)` would get its braces in column 10 and `if (x) { } else if (y)` in column 19, where whole-document formatting does not put them and RH5204 reports them.
 - **The braces under the `else` for an `if` on a line of its own below `else // c`** (second batch, first question, option B) — rejected by the maintainer: that `if` starts its line and is laid out like any statement that does.
+- **The braces of an `else if` behind a loop header one level deeper than the line start, under the `if (x)` that whole-document formatting would break onto its own line** (third batch, column 12) — rejected by the maintainer's answer: it needs a fact about the loop header that the general mechanism does not have, and the maintainer asked for no handling of this shape.
 - **Writing back what the phases decide in front of the target's first token, as the issue proposed** — rejected: it changes every target that does not start its line, which the maintainer's rule keeps, and the line break it would write in front of a member body's `{` is reached by no caller; the `else if` case needs only the start of its line.
 - **Retiring a dedicated `else if` input fact** — not applicable: no such fact exists. A comment behind the condition of an `else if` target is kept today (FMT-PIPE-023), and this change keeps it.
