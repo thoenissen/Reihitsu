@@ -1,5 +1,5 @@
 Role: implementer
-Commit: (this commit; see `git log`)
+Commit: 6f5c7a8
 Verdict: tests pass
 
 I worked from `00-lead.md` (*Maintainer answers*, *Decisions taken*), the handovers 02, 04, and 05, the change doc `sdd/changes/2026-12/rh5113-fix-guards.md`, and `sdd/specs/analyzer/RH5113.md`. My prompt carried no intended fix, suspected cause, or hoped-for verdict.
