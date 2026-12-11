@@ -57,4 +57,6 @@
 - Batch 2 answered (1A, 2B). Lead accepts the change doc once amended.
 - 04-spec-author: spec written (e141ba4), change doc Accepted (`sdd/changes/2026-12/else-if-target-under-else.md`). FMT-PIPE-036 uses the line-start column; new yes/no fact *Else-if line* in FMT-PIPE-024 (spec author kept a fact against the skeptic's recommendation: detached `else if (y)` and `a++; if (y)` are indistinguishable otherwise; accepted as decision 9).
 - Batch 3 asked (before the test implementer): `while (b) if (x) { } else if (y) { … }` — A line start column 8 (rec., written), B column 12.
-- Batch 3 decided (decision 10): spec unchanged. Next: test implementer (05).
+- Batch 3 decided (decision 10): spec unchanged.
+- 05-test-implementer: tests written (a20bdc2). 15 new RH5403 tests fail on main (column only), 7 other-side pass; detached-root: 2 updated + 2 new (3 fail). Architecture green.
+- Next: implementer (06).
