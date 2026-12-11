@@ -27,7 +27,7 @@ Note for the run: the current spec text (SHARED-EMPTY-005; RH5404 spec near line
 
 ## Maintainer answers
 
-(none yet)
+- Batch 1 (shape questions from 01-spec-author.md): **1A** — the empty-type fixes (RH5412–RH5416, RH5418) are offered when a comment, directive, or disabled text lies between `}` and `;`, converting to `class A; // note` and keeping the trivia. **2A** — the fix leaves a comment on its own line in the gap where it stands, behind the converted declaration, and adds no blank line or relocation (`class B;⏎// c`; `class I; // note⏎// tail`; `class M; /** d */⏎class O;`). Neighbours shown and answered with it: `} // note⏎;` → `class A; // note`; `} /* note */;` → `class C; /* note */`; directives `#if X⏎#endif` stay behind `class P;`. (Option 1B was not asked; see Decisions 1.)
 
 ## Decisions taken
 
@@ -42,5 +42,5 @@ Note for the run: the current spec text (SHARED-EMPTY-005; RH5404 spec near line
 ## Worklist / next step
 
 - Done: 01-spec-author.md (shape question).
-- Waiting: maintainer answers to output batch 1 (questions 1 A/C and 2 A/B, as asked in chat).
+- Answered: batch 1 (1A, 2A).
 - Next: continue the spec author with the answers for the full draft, then the skeptic.
