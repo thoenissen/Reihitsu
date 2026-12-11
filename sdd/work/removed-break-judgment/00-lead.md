@@ -12,7 +12,8 @@
 
 ## Maintainer answers
 
-(none yet)
+- Batch 1, Q2 (escalation 10: declare a lambda attribute list inside an index unsupported): **2A — not declared.**
+- Batch 1, Q1 (index vs argument list for the line break behind a lambda's attribute list): **open.** The maintainer is unsure and wonders whether a single-line lambda should keep its attribute list on its line at all (today FMT-BREAK-027 puts a lambda's untargeted / `return:` / `method:` list on its own line, and RH5513 reports a lambda attribute list sharing its line with the next token). Lead posted the option (D) with today's outputs and its cost (FMT-BREAK-027 + RH5513/RH5527/RH5528 behavior change) and asked again.
 
 ## Decisions taken
 
@@ -34,5 +35,5 @@
 ## State
 
 - Last step: skeptic (02) — #2149 output question (shape), D1 decided, architecture finding decided; #2146 proceed.
-- Waiting: maintainer answer to batch 1 (Q1 shape: A/B/C; Q2 escalation 10: declare or not). 'Before' outputs verified with scripts/format.sh (idempotent).
+- Waiting: maintainer answer to batch 1 Q1 (A/B/C, or D in this run / D as its own change + A meanwhile). Q2 answered 2A. 'Before' outputs verified with scripts/format.sh (idempotent).
 - Next after answer: continue spec author (01) with the answer (FMT-BREAK-014/063 wording), then test implementer.
