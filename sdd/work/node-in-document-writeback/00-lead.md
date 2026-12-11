@@ -20,6 +20,8 @@
   - Q2 (`} else if (y) { M(y, x); }`, and the neighbour `if (x) { } else if (y) { M(y, x); }` on one line): **B** — braces and body at the column where the `else`'s line starts (column 8 in both examples), as whole-document formatting places them; not under the `else` keyword (A), not `main` (C).
   - Together with 1A: for the `if` of an `else if` that shares its line with its `else`, the braces go to the start column of that line (the `else` column when the `else` starts its line).
 
+- Batch 3 (`while (b) if (x) { } else if (y) { … }`): the maintainer picked no option and showed a target layout instead: `while (b)` alone, `if (x)` on its own line one level deeper (column 12), its `{ }` on two lines under it, `else if (y)` under the `if`, braces of the `else if` in column 12, body column 16 — remarking this is right "if no braces are added" (i.e. the `while` body stays unbraced). Today whole-document formatting gives the same except `while (b) if (x)` stays on one line. Asked back: Q1 the fix's output for this run (A col 8 / B col 12, now recommended); Q2 whether whole-document formatting should break the embedded `if` of `while (b) if …` onto its own line, superseding the 2A follow-up's 'braces under `if`' for that shape.
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
