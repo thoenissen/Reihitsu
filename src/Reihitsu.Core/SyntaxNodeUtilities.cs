@@ -120,6 +120,27 @@ public static class SyntaxNodeUtilities
     }
 
     /// <summary>
+    /// Determines whether a node holds a syntax error between its first and its last token, both included: a token the
+    /// parser inserted as missing, a token it skipped there, or any other error the parser reports on a token, a node, or
+    /// trivia inside that span. The trivia in front of the first token and behind the last token is outside the node's own
+    /// span, so an error there, such as a merge-conflict marker above a declaration, does not count; the check removes that
+    /// trivia before it asks the node for its diagnostics, and the parser's diagnostics stay on the tokens and nodes they
+    /// belong to. Only a diagnostic of severity error counts, so a parser warning, such as a malformed documentation comment,
+    /// does not. A fix that edits text inside the node uses this predicate to withhold itself where the parser's error
+    /// recovery could turn the edit into a change of code
+    /// </summary>
+    /// <param name="node">Node</param>
+    /// <returns><see langword="true"/> if the node's own span holds a syntax error; otherwise <see langword="false"/></returns>
+    public static bool InteriorContainsSyntaxError(SyntaxNode node)
+    {
+        return node.ContainsDiagnostics
+               && node.WithoutLeadingTrivia()
+                      .WithoutTrailingTrivia()
+                      .GetDiagnostics()
+                      .Any(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error);
+    }
+
+    /// <summary>
     /// Determines whether a node's own span or its leading trivia contains a comment or a preprocessor directive,
     /// ignoring only the trailing trivia. This is the predicate for a rewrite that reproduces everything after the
     /// node verbatim but can still rewrite what precedes it — delegating the layout of a parenthesized list to
