@@ -213,6 +213,35 @@ public class RH5415EmptyRecordsShouldUseSemicolonDeclarationsAnalyzerTests : Bat
                      Diagnostics(RH5415EmptyRecordsShouldUseSemicolonDeclarationsAnalyzer.DiagnosticId, MessageFormat, 2));
     }
 
+    /// <summary>
+    /// Verifies that an empty record with a line comment between its closing brace and the semicolon behind it is fixed, and
+    /// that the comment stays behind the new semicolon, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-EMPTY-006")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyEmptyRecordWithCommentBetweenClosingBraceAndSemicolonIsFixed(string endOfLine)
+    {
+        const string testData = """
+                                record {|RH5415:R|}(int Value)
+                                {
+                                } // note
+                                ;
+
+                                record E;
+                                """;
+        const string fixedData = """
+                                 record R(int Value); // note
+
+                                 record E;
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
     #endregion // Tests
 
     #region Methods
