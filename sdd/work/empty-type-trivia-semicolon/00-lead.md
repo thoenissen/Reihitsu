@@ -45,6 +45,8 @@ Note for the run: the current spec text (SHARED-EMPTY-005; RH5404 spec near line
 | 9 | Spec author amendment | 04-spec-author.md reading 2: SHARED-EMPTY-008 also withholds in documentation mode `None` | Accept | Follows 1B's wording (`///`, `/** */` by text); withholding for a rare class in a rare mode | Withholding a fix for a rare class (`sdd/policy.md`, Code-fix coverage); output equals `main` | 60d3b7c |
 | 10 | Spec author amendment | Accept change doc | Accepted (status set by the spec author at the lead's request, 60d3b7c) | Skeptic ran; amendment written; all output questions answered | Internal | 60d3b7c |
 | 11 | Test implementer | Spec example S: `#pragma warning disable CS0168` in the gap at the end of the file — does its line break stay? | Yes, kept as written | Answered pattern of 2A (gap trivia stays as written; the directive's end-of-line is part of the directive) | Answered pattern; listed in PR Review notes | 32505c5 |
+| 12 | Implementer | 06-implementer.md item 2: `    } // note⏎    ; }` — SHARED-EMPTY-006 *Behind the semicolon* would indent the enclosing scope's `}` to the declaration's column, where formatting puts it one level out | Withhold the fix when the token the removal puts at a line start is a closing brace (rare class); spec author adds it to the withholding requirement as a negative example, test implementer pins it, implementer adds the cheap guard | Rare input class: refuse, never model the enclosing scope's indentation (`sdd/policy.md`, Code-fix coverage); 3A's reason does not reach a closing brace | Withholding for a rare class; output equals `main` | pending |
+| 13 | Implementer | 06-implementer.md item 1: *Code owners* row of `formatter/structural-transforms.md` does not name `EmptyTypeDeclarationSemicolonAnalysisUtilities` | Spec author adds it | The FMT-STRUCT-031 removal now lives there | Internal | pending |
 
 ## Follow-up candidates
 
@@ -61,4 +63,6 @@ Note for the run: the current spec text (SHARED-EMPTY-005; RH5404 spec near line
 - Answered: batch 2 (1B, 2A, 3A). Was: 1 doc comment in the gap (A offered as answered / B withhold, rec. B), 2 escalation 10 (A not declared rec. / B declare whole gap / C conditional only, own change), 3 column of code behind the semicolon (A as formatter / B withhold, rec. A; neighbours d0–d2 checked with format.sh in /tmp/lead2066q).
 - Done: 04-spec-author.md (amendment, change doc Accepted, 60d3b7c).
 - Done: 05-test-implementer.md (32505c5): 27 fix tests x LF/CRLF red as expected (fix withheld), no-fix tests green; architecture 282/282.
-- Next: implementer (06).
+- Done: 06-implementer.md (b3e92b6, 6109c47): handed-over tests green; analyzer 14948, formatter 9152, core 1006, architecture 282 pass.
+- Worklist (decisions 12, 13): spec author 07 → test implementer 08 → implementer 09.
+- Then: cleaner, spec checker, (merge main), build, auditor, validator.
