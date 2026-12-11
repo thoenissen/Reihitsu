@@ -103,6 +103,31 @@ public abstract class EmptyTypeDeclarationShouldUseSemicolonCodeFixProviderBase 
     }
 
     /// <summary>
+    /// Determines whether a comment, a directive, or disabled text lies between the closing brace and a semicolon behind it
+    /// (<see cref="EmptyTypeDeclarationSemicolonAnalysisUtilities.HasMeaningfulTriviaInFrontOfSemicolon"/>) and a comment
+    /// written as a documentation comment stands behind that semicolon on its line, read by its text as the gap's
+    /// documentation comments are (SHARED-EMPTY-012). The semicolon's trailing trivia and the next token's leading trivia,
+    /// the end-of-file token's included, are read together up to the first line break, so the comment is found wherever the
+    /// documentation mode puts it
+    /// </summary>
+    /// <param name="typeDeclaration">Type declaration</param>
+    /// <returns><see langword="true"/> if a documentation comment stands behind the declaration's own semicolon on its line; otherwise, <see langword="false"/></returns>
+    private static bool HasDocumentationCommentBehindSemicolon(TypeDeclarationSyntax typeDeclaration)
+    {
+        if (EmptyTypeDeclarationSemicolonAnalysisUtilities.HasMeaningfulTriviaInFrontOfSemicolon(typeDeclaration) == false)
+        {
+            return false;
+        }
+
+        var semicolon = typeDeclaration.SemicolonToken;
+
+        return semicolon.TrailingTrivia
+                        .Concat(semicolon.GetNextToken(includeZeroWidth: true).LeadingTrivia)
+                        .TakeWhile(static trivia => trivia.IsKind(SyntaxKind.EndOfLineTrivia) == false)
+                        .Any(CommentPositionUtilities.IsDocumentationComment);
+    }
+
+    /// <summary>
     /// Determines whether the gap between the closing brace and a semicolon behind it holds a comment written as a
     /// documentation comment, read by its text in every documentation mode (SHARED-EMPTY-008)
     /// </summary>
@@ -232,6 +257,7 @@ public abstract class EmptyTypeDeclarationShouldUseSemicolonCodeFixProviderBase 
                 && EmptyTypeDeclarationSemicolonAnalysisUtilities.CanConvertSafely(typeDeclaration, DeclarationKind, MinimumLanguageVersion)
                 && EmptyTypeDeclarationSemicolonAnalysisUtilities.HasConditionalBoundaryInFrontOfSemicolon(typeDeclaration) == false
                 && HasDocumentationCommentInFrontOfSemicolon(typeDeclaration) == false
+                && HasDocumentationCommentBehindSemicolon(typeDeclaration) == false
                 && HasRegionDirectiveInFrontOfSemicolon(typeDeclaration) == false
                 && EmptyTypeDeclarationSemicolonAnalysisUtilities.PutsContainingClosingBraceAtLineStart(typeDeclaration) == false
                 && PutsWhatFollowsSemicolonAtLineStartOutsideMemberColumn(sourceText, root, typeDeclaration) == false

@@ -139,9 +139,11 @@ public static class EmptyTypeDeclarationSemicolonAnalysisUtilities
     /// Determines whether a declaration owns a semicolon behind its closing brace (<see cref="IsSemicolonBehindClosingBrace"/>)
     /// whose text removal (<see cref="SplitTriviaAroundRemovedSemicolon(SyntaxToken, SyntaxToken, string)"/>) puts what stood
     /// behind the semicolon on its line at the start of a line: the gap's last comment, directive, or disabled text ends its
-    /// line, and behind the semicolon on its line stands a comment or a token other than the end of the file — in the
-    /// semicolon's trailing trivia, or, with nothing but whitespace there, in the next token's leading trivia or as that token
-    /// itself, so that a documentation comment counts in every documentation mode (SHARED-EMPTY-006, SHARED-EMPTY-011)
+    /// line, and behind the semicolon on its line stands a comment in the semicolon's trailing trivia, or, with nothing but
+    /// whitespace there, a token other than the end of the file — the same reading as the removal's own
+    /// (<see cref="IndentLineStart"/>). A documentation comment behind the semicolon, which a documentation mode can make the
+    /// next token's leading trivia instead, is not read here: the fixes are withheld for it by its text (SHARED-EMPTY-006,
+    /// SHARED-EMPTY-011, SHARED-EMPTY-012)
     /// </summary>
     /// <param name="declaration">Type declaration</param>
     /// <returns><see langword="true"/> if the removal puts what stood behind the semicolon at the start of a line; otherwise, <see langword="false"/></returns>
@@ -173,19 +175,16 @@ public static class EmptyTypeDeclarationSemicolonAnalysisUtilities
             return firstBehind.IsKind(SyntaxKind.EndOfLineTrivia) == false;
         }
 
-        var nextToken = semicolon.GetNextToken(includeZeroWidth: true);
-
-        return nextToken.IsKind(SyntaxKind.EndOfFileToken) == false
-               || nextToken.LeadingTrivia.Any(static trivia => IsWhitespaceOrLineBreak(trivia) == false);
+        return semicolon.GetNextToken(includeZeroWidth: true).IsKind(SyntaxKind.EndOfFileToken) == false;
     }
 
     /// <summary>
     /// Determines whether the semicolon's text removal puts the closing brace of the type or namespace that contains the
     /// declaration at the start of a line (SHARED-EMPTY-009): the removal puts what stood behind the semicolon on its line at
-    /// the start of a line (<see cref="PutsWhatFollowsSemicolonAtLineStart"/>), the next token is a closing brace, and
-    /// nothing but whitespace stands between the semicolon and that brace — neither in the semicolon's trailing trivia nor
-    /// in the brace's leading trivia, so that a comment between them, which then starts the line instead, is found in every
-    /// documentation mode
+    /// the start of a line (<see cref="PutsWhatFollowsSemicolonAtLineStart"/>), the next token is a closing brace, and the
+    /// semicolon's trailing trivia is whitespace only, so that no ordinary comment between them starts the line instead. A
+    /// documentation comment between them, which a documentation mode can make the brace's leading trivia, is not read
+    /// here: the fixes are withheld for it by its text (SHARED-EMPTY-012)
     /// </summary>
     /// <param name="declaration">Type declaration</param>
     /// <returns><see langword="true"/> if the removal puts the containing declaration's closing brace at the start of a line; otherwise, <see langword="false"/></returns>
@@ -196,8 +195,7 @@ public static class EmptyTypeDeclarationSemicolonAnalysisUtilities
 
         return PutsWhatFollowsSemicolonAtLineStart(declaration)
                && nextToken.IsKind(SyntaxKind.CloseBraceToken)
-               && semicolon.TrailingTrivia.All(static trivia => trivia.IsKind(SyntaxKind.WhitespaceTrivia))
-               && nextToken.LeadingTrivia.All(static trivia => trivia.IsKind(SyntaxKind.WhitespaceTrivia));
+               && semicolon.TrailingTrivia.All(static trivia => trivia.IsKind(SyntaxKind.WhitespaceTrivia));
     }
 
     /// <summary>
