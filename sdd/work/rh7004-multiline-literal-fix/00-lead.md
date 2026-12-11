@@ -25,7 +25,11 @@
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
-| 1 | spec author 01 | The handover's question 3: extend the shared line rule to the member and accessor ordering fixes (RH7102, RH7103, RH7107, RH7108, RH7109)? | Not in this run. Scope is RH7004 and RH3004 (the issue and its comment); the ordering fixes keep withholding. The spec author states the rule so SHARED-ORDER-010 is unchanged. The question goes to a follow-up issue that carries it | Those rules are outside the run's issues; under maintainer.md a case outside the run's issues is not asked but filed as a follow-up carrying the question, and as an adjacent fix it would put a visible output in question (findings.md, Scope) | Ordering fixes keep today's output | (spec author 02) |
+| 1 | spec author 01 | The handover's question 3: extend the shared line rule to the member and accessor ordering fixes (RH7102, RH7103, RH7107, RH7108, RH7109)? | Not in this run. Scope is RH7004 and RH3004 (the issue and its comment); the ordering fixes keep withholding. The spec author states the rule so SHARED-ORDER-010 is unchanged. The question goes to a follow-up issue that carries it | Those rules are outside the run's issues; under maintainer.md a case outside the run's issues is not asked but filed as a follow-up carrying the question, and as an adjacent fix it would put a visible output in question (findings.md, Scope) | Ordering fixes keep today's output | 0a2f495 |
+| 2 | spec author 02 | Internal choices of 02-spec-author.md: rule stated once in SHARED-FIX-007; RH3004 block body still withholds for a spanning string/comment in the parameter list and for a first statement behind a spanning comment's `*/`; whitespace-only/empty raw content line handling; tab in front of a moving raw-string line withholds both fixes; no RH7004 `#`-line condition (SHARED-FIX-012 covers it) | Accepted as recommended | Each is a rare class (policy, Code-fix coverage) or keeps the literal's value; one statement of the rule avoids drift | Withholding for a rare class puts nothing in question; the raw handling keeps the value | 0a2f495 |
+| 3 | spec author 02 | A line inside a hole of a non-raw interpolated string (RH7004-008 hole example) keeps its column | Covered by answer 1B itself: "the later lines of a verbatim or interpolated string keep their columns" names every later line of an interpolated string | Answer text gives exactly one output | Decided by the maintainer's answer 1B | 0a2f495 |
+| 4 | spec author 02 | RH3004-008 example b: kept comment line ends left of the comment's first line | Covered by answers 1B + 2A: 1B's comment example applied to RH3004 by 2A | Answer gives exactly one output | Decided by the maintainer's answers | 0a2f495 |
+| 5 | spec author 02 | Accept change doc `sdd/changes/2026-12/moved-strings-and-comments.md`? | Accept once the skeptic has run and any amendment is written | lead.md section 4 | Internal | — |
 
 ## Follow-up candidates
 
@@ -34,4 +38,5 @@
 ## Worklist / next step
 
 - 01 spec author: shape question; batch 1 answered 1B, 2A.
-- Next: spec author full draft (02), then skeptic.
+- 02 spec author: spec written (0a2f495). Lane check: confirmed behavior-change.
+- Next: skeptic (03).
