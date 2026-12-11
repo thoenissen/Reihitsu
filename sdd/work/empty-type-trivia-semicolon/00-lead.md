@@ -51,6 +51,7 @@ Note for the run: the current spec text (SHARED-EMPTY-005; RH5404 spec near line
 | 15 | Auditor (round 1) | 12-auditor.md #1: SHARED-EMPTY-009 guard depends on documentation mode (comment between `;` and `}`) | Repair: the guard decides by everything between the `;` and the next token in every mode (cheap check, same requirement); pin the three inputs in all three modes; fix the method summary (FC-031). `; /// x⏎}` stays offered | Same requirement (SHARED-EMPTY-006/-009); mode-independence is FC-040 | Brings code back to the run's requirements | pending |
 | 16 | Auditor (round 1) | 12-auditor.md #2: `#region`/`#endregion` in the gap withholds via the unsupported-syntax check asked about the wrong node | Name the region-in-gap withholding in the SHARED-EMPTY spec as a rare class (output equals `main`), retag the test; no change in the code's output | Rare class; asking about the rebuilt node would offer a fix, a visible change not asked | Withholding for a rare class; output equals `main` | pending |
 | 17 | Auditor (round 1) | 12-auditor.md #3: column rule fails when the declaration's first line does not begin with the declaration (`namespace N { class A⏎…⏎; class E;`) | Refuse by cause: withhold the fix in that class when the removal puts code at a line start (spec author states the cause; test pins it; guard reuses the existing line-begins-with-member check) | Rare class; 3A's reason gives no single output there | Withholding for a rare class; output equals `main` | pending |
+| 18 | Repair round 1, spec author | SHARED-EMPTY-009 cells N, O, P (`; /* x */ }`, `; /** x */ }`, `; /// x⏎}` behind a gap comment): new output question or answered pattern? | Answered pattern of 3A (column of what the removal puts at a line start) and 2A; not added to *Visible output changes* | 3A's reason gives one column; 13-spec-author.md shows outputs | Answered pattern; listed in PR Review notes | 221254c |
 
 ## Follow-up candidates
 
@@ -74,5 +75,5 @@ Note for the run: the current spec text (SHARED-EMPTY-005; RH5404 spec near line
 - Done: 10-cleaner.md (97fffdd): clean, Release 0 warnings.
 - Done: 11-spec-checker.md (454f6d2): consistent, no findings.
 - Done: 12-auditor.md (27b7de4): findings #1–#4 on head dd23b8a, base 962b685. Audited SHA (round 0): dd23b8a.
-- Repair round 1 (decisions 15–17): spec author 13 → test implementer 14 → implementer 15 → cleaner 16 → spec checker 17 → auditor 18 (repair only) → validator.
+- Repair round 1 (decisions 15–17): spec author 13 (done, 221254c: SHARED-EMPTY-010, -011) → test implementer 14 → implementer 15 → cleaner 16 → spec checker 17 → auditor 18 (repair only) → validator.
 - Then: cleaner, spec checker, (merge main), build, auditor, validator.
