@@ -66,4 +66,5 @@
 - 08-spec-checker: consistent, no findings (ba173ab). Branch up to date with origin/main.
 - Build green. 09-auditor: pass with comment/documentation findings only (bd323b2). **Audited SHA: 5b7ca0f57c5dedba55b08bbfc1abcd9fb0e3886d**. Findings: (1) stale XML remarks on `FormatNodeInDocumentAsync` (ReihitsuFormatter.cs 171–177) → cleaner; (2) FMT-PIPE-018 second paragraph lacks the FMT-PIPE-036 exception → spec author; (3) change doc lacks the batch-3 decision (column 8 from the general mechanism, column 12 rejected) → spec author. Hint for the 2A follow-up: SHARED-BRACE-002 (`StatementBracesCodeFixProviderBase.FindLineAnchor`), whole-document indentation, and FMT-PIPE-036 all state the `else if` brace column.
 - 10-cleaner (4bd84b1) and 11-spec-author (7de5f58): text fixes done. `verify-text-only.sh --base 5b7ca0f --head worktree`: PASS (7 files, 1 C# documentation-only). No second audit. Post-audit reference for the publish diff check: 7de5f58dde786cef6ff71d237eaf0563edef1477 (audited SHA + proven text-only fixes).
-- Next: validator (12) and issue manager (13) in parallel; then publish.
+- 13-issue-manager: filed thoenissen/Reihitsu#2232 (formatter: 2A + amendments) and thoenissen/Reihitsu#2233 (analyzer gap); no duplicates.
+- Next: wait for validator (12); then publish.
