@@ -107,8 +107,10 @@ public abstract class EmptyTypeDeclarationShouldUseSemicolonCodeFixProviderBase 
     /// (<see cref="EmptyTypeDeclarationSemicolonAnalysisUtilities.HasMeaningfulTriviaInFrontOfSemicolon"/>) and a comment
     /// written as a documentation comment stands behind that semicolon on its line, read by its text as the gap's
     /// documentation comments are (SHARED-EMPTY-012). The semicolon's trailing trivia and the next token's leading trivia,
-    /// the end-of-file token's included, are read together up to the first line break, so the comment is found wherever the
-    /// documentation mode puts it
+    /// the end-of-file token's included, are read together up to the first end-of-line trivia, a line break that stands
+    /// between two trivia, outside a comment, so the comment is found wherever the documentation mode puts it; a line break
+    /// inside a delimited comment does not end the semicolon's line, and a documentation comment behind such a comment, on
+    /// the line where it ends, is found too
     /// </summary>
     /// <param name="typeDeclaration">Type declaration</param>
     /// <returns><see langword="true"/> if a documentation comment stands behind the declaration's own semicolon on its line; otherwise, <see langword="false"/></returns>
