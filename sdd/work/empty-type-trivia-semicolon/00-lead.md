@@ -34,13 +34,18 @@ Note for the run: the current spec text (SHARED-EMPTY-005; RH5404 spec near line
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 1 | Spec author shape question | Ask the maintainer option 1B (RH5404 and RH5110 fixes too)? | No: question 1 asks only A vs C for the empty-type fixes; RH5404-004 and RH5110-005 become a follow-up candidate carrying the question | The issue names only the empty-type fixes; a case outside the run's issues is not asked but filed (`maintainer.md`) | RH5404/RH5110 output stays as on `main` in this run | ded9d02 |
+| 2 | Spec author full draft | 02-spec-author.md output question 1 (doc comment from the gap ends up in front of the next declaration; SHARED-FIX-003 exception) — ask again? | Not asked: decided by the maintainer's answer 2A, which showed exactly `} /** d */;⏎class O;` → `class M; /** d */⏎class O;` | The answer named this input and output | Answered output | 83e7467 |
+| 3 | Spec author full draft | SHARED-EMPTY-007: withhold the fix when the `;` stands in a conditional group the gap opens | Accept as internal | Rare input class (`sdd/policy.md`, *Code-fix coverage*); output equals `main` | Withholding for a rare class; output unchanged from `main` | 83e7467 |
 
 ## Follow-up candidates
 
 - RH5404-004 and RH5110-005 withhold their fixes for trivia between `}` and `;`; whether they follow the formatter there is the same question for rules #2066 does not name (01-spec-author.md, question 1 B, carries inputs/outputs).
+- Formatter defect outside #2066: an empty type whose `;` stands in `#if X⏎;⏎#else⏎;⏎#endif` is formatted to `class B;⏎#if X⏎;⏎#else⏎#endif`, which does not compile in a build that defines `X` (contradicts FMT-STRUCT-031) — 02-spec-author.md.
 
 ## Worklist / next step
 
 - Done: 01-spec-author.md (shape question).
 - Answered: batch 1 (1A, 2A).
-- Next: continue the spec author with the answers for the full draft, then the skeptic.
+- Done: 02-spec-author.md (spec written, 83e7467); change doc Draft.
+- Open output questions for batch 2 (before the test implementer): 02-spec-author.md question 2 (code behind the semicolon after a `//` comment: column of `class E`).
+- Next: skeptic.
