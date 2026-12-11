@@ -1277,6 +1277,104 @@ public class RH3004UseLambdaSyntaxMovedStringsAndCommentsTests : BatchCodeFixTes
 
     /// <summary>
     /// Verifies the specification example of an anonymous method whose block spans lines in a hole of an interpolated
+    /// string written with <c>$"</c>, with its braces already in the column in which the lambda would start, so that no
+    /// line of the block would move: the fix is withheld there as well
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3004-008")]
+    public async Task SpecExampleBlockOverSeveralLinesInAHoleWithItsBracesInTheLambdaColumnWithholdsTheFix()
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    static string Run(Func<string> f) => f();
+
+                                    string M()
+                                    {
+                                        return $"x{Run({|RH3004:delegate|} ()
+                                                       {
+                                                           var t = "y";
+                                                           return t;
+                                                       })}z";
+                                    }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(testCode);
+        await VerifyNoCodeFixIsOffered(NormalizeToCarriageReturnLineFeed(testCode));
+    }
+
+    /// <summary>
+    /// Verifies that the fix is withheld for an anonymous method whose block spans lines in a hole of a verbatim
+    /// interpolated string written with <c>$@"</c>, with its braces already in the column in which the lambda would start,
+    /// so that no line of the block would move
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3004-008")]
+    public async Task BlockOverSeveralLinesInAHoleOfADollarAtStringWithItsBracesInTheLambdaColumnWithholdsTheFix()
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    static string Run(Func<string> f) => f();
+
+                                    string M()
+                                    {
+                                        return $@"x{Run({|RH3004:delegate|} ()
+                                                        {
+                                                            var t = "y";
+                                                            return t;
+                                                        })}z";
+                                    }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(testCode);
+        await VerifyNoCodeFixIsOffered(NormalizeToCarriageReturnLineFeed(testCode));
+    }
+
+    /// <summary>
+    /// Verifies that the fix is withheld for an anonymous method whose block spans lines in a hole of an interpolated raw
+    /// string literal, with its braces already in the column in which the lambda would start, so that no line of the block
+    /// would move
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3004-008")]
+    public async Task BlockOverSeveralLinesInAHoleOfAnInterpolatedRawStringWithItsBracesInTheLambdaColumnWithholdsTheFix()
+    {
+        const string testCode = """"
+                                using System;
+
+                                class C
+                                {
+                                    static string Run(Func<string> f) => f();
+
+                                    string M()
+                                    {
+                                        return $"""
+                                            x{Run({|RH3004:delegate|} ()
+                                                  {
+                                                      var t = "y";
+                                                      return t;
+                                                  })}z
+                                            """;
+                                    }
+                                }
+                                """";
+
+        await VerifyNoCodeFixIsOffered(testCode);
+        await VerifyNoCodeFixIsOffered(NormalizeToCarriageReturnLineFeed(testCode));
+    }
+
+    /// <summary>
+    /// Verifies the specification example of an anonymous method whose block spans lines in a hole of an interpolated
     /// string and only returns a value: the fix writes an expression body, which moves no line, so it is offered
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
