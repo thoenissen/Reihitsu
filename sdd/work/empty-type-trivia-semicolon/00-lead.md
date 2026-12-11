@@ -65,5 +65,6 @@ Note for the run: the current spec text (SHARED-EMPTY-005; RH5404 spec near line
 - Done: 05-test-implementer.md (32505c5): 27 fix tests x LF/CRLF red as expected (fix withheld), no-fix tests green; architecture 282/282.
 - Done: 06-implementer.md (b3e92b6, 6109c47): handed-over tests green; analyzer 14948, formatter 9152, core 1006, architecture 282 pass.
 - Done: 07-spec-author.md (29151d6): SHARED-EMPTY-009.
-- Worklist: test implementer 08 → implementer 09.
+- Done: 08-test-implementer.md (2eabcfd): SHARED-EMPTY-009 tests, withholding side red as expected.
+- Worklist: implementer 09.
 - Then: cleaner, spec checker, (merge main), build, auditor, validator.
