@@ -20,6 +20,7 @@
 ## Maintainer answers
 
 - Batch 1 (questions 1 and 2 of `01-spec-author.md`; question 3 not asked, see decision 1): maintainer answered "as recommended" = **1B, 2A**. RH7004: raw strings (also `$"""`, `u8`) move every line with the statements; the later lines of verbatim and interpolated strings and of `/* */` comments keep their columns. RH3004 block body: the same rule.
+- Batch 2 (output question 1 of `03-skeptic.md` and the two escalation-10 shapes of its *Refuse option*): maintainer answered "as recommended" = **1B, 2B, 3B**. 1B: every line of a raw string moves exactly as the line of its opening quotes moves (kept line → literal stays as written; moved line → literal moves with it). 2B: code behind the `*/` of a multi-line comment is not declared unsupported. 3B: a spanning string/comment in a parameter list is not declared unsupported.
 
 ## Decisions taken
 
@@ -43,5 +44,5 @@
 
 - 01 spec author: shape question; batch 1 answered 1B, 2A.
 - 02 spec author: spec written (0a2f495). Lane check: confirmed behavior-change.
-- 03 skeptic: output question (1, raw string opened on a kept line) + two escalation-10 shapes (code behind `*/` of a multi-line comment; spanning string/comment in a parameter list). Batch 2 asked; waiting.
-- Next: route answers to the spec author (wording tidy + answer), accept change doc, then test implementer.
+- 03 skeptic: output question (1, raw string opened on a kept line) + two escalation-10 shapes (code behind `*/` of a multi-line comment; spanning string/comment in a parameter list). Batch 2 answered 1B, 2B, 3B.
+- Next: spec author amendment 04 (answer 1B + wording tidy from 03-skeptic Internal choices + change doc Decisions + Status Accepted), then test implementer.
