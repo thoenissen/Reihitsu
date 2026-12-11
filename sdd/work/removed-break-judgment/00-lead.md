@@ -34,6 +34,7 @@
 | 13 | Implementer 05 | Decision 11 outcome | Cost test passes with the one judgment; stays in the run | — | Cost only | f4cafb9 |
 | 14 | Spec checker 08 | Answer 1A changes FMT-BREAK-014 (index lists joined that `main` kept wrapped); decision 2 predates it | Revisit decision 2: write a change doc (Visible output changes = the 1A index cells; Decisions = answer 1A, and D later; Status Accepted since the maintainer answered). Lane widens bug-fix → behavior-change; it adds no role the run has not run (spec author already ran) | sdd/README.md: a changed requirement needs a change doc | Visible changes are the maintainer's answered 1A | — |
 | 15 | Repair round 1 | Cleaner after a Markdown-only repair | Skipped | The repair changes no C# or build file; nothing to format or build (as lanes.md skips it in tooling) | — | — |
+| 16 | Spec author 09 | RH3202 and RH5111 results change in the index lists 1A joins (they format through the formatter) | Covered by answer 1A's pattern: the answer's reason (the index is judged as if the lambda were on one line) gives one output wherever the formatter lays out such an index; list each in the PR's Review notes as input and Before/After (change doc, Visible output changes, code-fix section) | maintainer.md, answered pattern | Answered pattern of 1A | 3547bac |
 
 ## Follow-up candidates
 
@@ -55,4 +56,5 @@
 - Last step: test implementer 06 (6012c28) removed CollectionExpressionAttributedLambdaTests.cs; inputs/outputs for the follow-up are in 06-test-implementer.md. Formatter 9175 green.
 - Last step: cleaner 07 (15e64e0) clean, Release 0 warnings.
 - Last step: spec checker 08 (3207efd) — 1 finding (change doc missing for answer 1A).
-- Repair round 1: fresh spec author (09) writes the change doc; then spec checker (10), auditor, validator.
+- Repair round 1: spec author 09 wrote `sdd/changes/2026-12/index-list-lambda-attribute-line-break.md` (Accepted, 3547bac); lane check confirmed behavior-change.
+- Next: spec checker (10), then auditor (11), validator.
