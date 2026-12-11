@@ -70,3 +70,7 @@ _None._ Answer 1 decides every cell. Its neighbours (comment behind a directive,
 ## Follow-up candidates
 
 _None_ beyond the three already in `00-lead.md`.
+
+## Status update
+
+The lead accepted the change doc (lane widened to behavior change, `00-lead.md` decision 4); `sdd/changes/2026-12/header-element-line-starts.md` now carries `Status: Accepted`. Every visible output change it lists is covered by maintainer answer 1.
