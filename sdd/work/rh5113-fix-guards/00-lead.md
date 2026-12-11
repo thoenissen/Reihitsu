@@ -24,6 +24,12 @@ The goal does not hold yet; the run goes on.
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Skeptic | Which syntax-error check replaces the file-wide guard in the draft of question 2 | Redraw option A as the skeptic proposes: withhold only when the declaration itself (first token through `;`, trivia outside excluded) holds a syntax error; spec author amends RH5113-006, change doc, and question 2 | The drafted gap-only check lets the fix corrupt unterminated literals and delete skipped tokens on missing tokens (02-skeptic.md), a SHARED-FIX-003 break | The output itself is asked as question 2 | — |
+| 2 | Skeptic | Count every diagnostic or parser errors only | Parser errors (severity Error) only | A CS1570 warning in a `///` comment would otherwise withhold the fix in an error-free file, where it is offered today | Keeps today's output for error-free files | — |
+| 3 | Skeptic | Second private copy of `HoldsSyntaxError` or a shared one | Share it with `TargetAttributeListShapeCodeFixProviderBase` | Avoids two statements of one rule (FC-015) | Internal structure | — |
+| 4 | Skeptic | Keep the existing `GapContainsComment` check | Leave it unchanged | Out of the issue's scope; removing it is not asked | No change | — |
+| 5 | Skeptic | Issue goal "remove both guards" and the stale "Done when" | Adjusted: remove the refused-shape guard; the syntax-error guard is narrowed or kept per question 2; `NoFixIsOfferedInAFileWithASyntaxError` is updated, not removed | `agent-filed` goals are proposals; the evidence shows deleting both drops code | The visible part is question 2 | — |
+| 6 | Skeptic | Continue or spawn the spec author for the amendment | Fresh agent | The first spec-author agent is large (about 125k tokens) and its cache is cold | — | — |
 
 ## Follow-up candidates
 
@@ -32,4 +38,5 @@ The goal does not hold yet; the run goes on.
 ## State
 
 - Last step finished: spec author (01-spec-author.md, commit cd59e8c): change doc written, Status Draft; two output questions (1: refused shapes; 2: syntax-error file, with a cheap skipped-token gap guard departing from the issue's "delete both guards"). Lane check confirmed behavior-change.
-- Next: skeptic, then the output-question batch.
+- Skeptic (02-skeptic.md, e3c4a19): proceed narrower; question 1 fine, question 2 / RH5113-006 must be redrawn (declaration-scoped syntax-error check).
+- Next: fresh spec author amends RH5113-006, change doc, question 2; then the output-question batch.
