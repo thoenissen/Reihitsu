@@ -32,7 +32,7 @@ The goal does not hold yet; the run goes on.
 | 4 | Skeptic | Keep the existing `GapContainsComment` check | Leave it unchanged | Out of the issue's scope; removing it is not asked | No change | — |
 | 5 | Skeptic | Issue goal "remove both guards" and the stale "Done when" | Adjusted: remove the refused-shape guard; the syntax-error guard is narrowed or kept per question 2; `NoFixIsOfferedInAFileWithASyntaxError` is updated, not removed | `agent-filed` goals are proposals; the evidence shows deleting both drops code | The visible part is question 2 | — |
 | 6 | Skeptic | Continue or spawn the spec author for the amendment | Fresh agent | The first spec-author agent is large (about 125k tokens) and its cache is cold | — | — |
-| 7 | Implementer | The shared predicate counts errors only, so the attribute split fix is now offered for a list holding only a warning (e.g. `[A(1l), B]`, CS0078), where the old private copy withheld it | Take it in as an adjacent fix; the test implementer adds a test pinning it | SHARED-ATTR-025 (unchanged) withholds the fix only for a syntax error; a warning is none, so the new behavior is what the requirement demands; a few lines in a component the run changes | Brings the code back to an unchanged requirement | 6f5c7a8 |
+| 7 | Implementer | The shared predicate counts errors only, so the attribute split fix is now offered for a list holding only a warning (e.g. `[A(1 is int switch { _ => 0 }), B]`, parser warning CS8848), where the old private copy withheld it | Take it in as an adjacent fix; the test implementer adds a test pinning it | SHARED-ATTR-025 (unchanged) withholds the fix only for a syntax error; a warning is none, so the new behavior is what the requirement demands; a few lines in a component the run changes | Brings the code back to an unchanged requirement | 6f5c7a8 |
 | 8 | Implementer | New public `SyntaxNodeUtilities.InteriorContainsSyntaxError` in Reihitsu.Core without a direct test | The test implementer adds a focused Core unit test | Core tests cover the shared utility assembly directly (AGENTS.md) | Internal | — |
 
 ## Follow-up candidates
@@ -49,4 +49,5 @@ The goal does not hold yet; the run goes on.
 - Spec author (04-spec-author.md, 4d6cc38): answers recorded, change doc Accepted.
 - Test implementer (05-test-implementer.md, 83e03c8): tests written, 11 tests (26 cases) fail on unchanged code as expected.
 - Implementer (06-implementer.md, 6f5c7a8/0481aca): 78/78 RH5113 tests pass; shared `InteriorContainsSyntaxError` in Core replaces the attribute fix's private copy.
-- Next: test implementer adds tests for decisions 7 and 8 (07-test-implementer.md); then the cleaner.
+- Test implementer (07-test-implementer.md, 48e13c4): RH5514 parser-warning test (CS8848, not CS0078) and 7 Core tests; all pass.
+- Next: cleaner (08-cleaner.md).
