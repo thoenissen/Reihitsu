@@ -22,12 +22,17 @@
 | 2 | Claim | Change doc required? | No | Spec restates existing behavior (clarification); code refactor keeps output | No requirement changes behavior | — |
 | 3 | Spec author | New owner requirement or extend FMT-BREAK-039 | New FMT-BREAK-063, others point to it | 039 is the rule for one join only | Spec wording; examples match today's output | e5f6d5b |
 | 4 | Spec author | State 063 as a principle ("every join") with joins as explanation | Accept; skeptic to attack the claim | A list misses members (findings.md, refuse by the cause) | Spec wording; sweep found no output difference | e5f6d5b |
+| 5 | Skeptic | Architecture finding: one decision (element spans lines after the phase) at three call sites in `LineBreakListRewriter`, two prediction sets, two combining rules | Change the structure in this run, inside `LineBreakListRewriter` (escalation 9 if > ~100 production lines or a new type) | It is #2149's own goal; narrow fix would keep a second statement of the rule | Output decided by unchanged requirements and the pending answer | — |
+| 6 | Skeptic | D1: angle-bracket lists (type parameters) not idempotent, e.g. `class C<[A(int⏎.MaxValue)] T,⏎U>` | Fix in the run | FMT-BREAK-014 + FMT-PIPE-004 decide the joined first-pass output | Unchanged requirements demand it | — |
+| 7 | Skeptic | Adjust #2149 goals (agent-filed) | "Every list kind counts the same line breaks, with at most the difference the answer leaves"; "output unchanged except where an unchanged requirement or an answered output question demands otherwise" | Issue text predates #2147/#2167; D1 must change | Goal wording only; D1 decided by requirements, D2 by the answer | — |
+| 8 | Skeptic | Spec author's follow-up candidate (lambda-attribute break in index vs argument list) | Pulled into the run as shape output question 1 | It is #2149's remaining difference between list kinds; D2 is the same decision | Asked to the maintainer | — |
 
 ## Follow-up candidates
 
-- A line break the phase writes behind a lambda's attribute list counts in an argument list (`N([A] (int x) => x, 1);` → one argument per line) but not in an index list (`_ = m[[A] (int x) => x,⏎1];` → `m[[A]⏎(int x) => x, 1]`). Output question carried in the follow-up; this run keeps the difference. Source: 01-spec-author.md.
+- (Moved into the run as output question 1, decision 8.) A line break the phase writes behind a lambda's attribute list counts in an argument list (`N([A] (int x) => x, 1);` → one argument per line) but not in an index list (`_ = m[[A] (int x) => x,⏎1];` → `m[[A]⏎(int x) => x, 1]`). Output question carried in the follow-up; this run keeps the difference. Source: 01-spec-author.md.
 
 ## State
 
-- Last step: spec author (01) — spec written, FMT-BREAK-063 added; lane check confirmed bug-fix.
-- Next: skeptic (02).
+- Last step: skeptic (02) — #2149 output question (shape), D1 decided, architecture finding decided; #2146 proceed.
+- Waiting: maintainer answer to batch 1 (Q1 shape: A/B/C; Q2 escalation 10: declare or not). 'Before' outputs verified with scripts/format.sh (idempotent).
+- Next after answer: continue spec author (01) with the answer (FMT-BREAK-014/063 wording), then test implementer.
