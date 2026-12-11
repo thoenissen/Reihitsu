@@ -7,7 +7,7 @@
 | Branch | `claude/hopeful-mayer-z9a2rh` (session-designated) |
 | Draft PR | #2246 |
 | Lane | behavior change (widened from bug fix, decision 4) |
-| Status | skeptic done (`01-skeptic.md`, verdict proceed narrower); spec author done (`02-spec-author.md`, change doc written, 162f76c); change doc Accepted (adfd586); next: test implementer |
+| Status | skeptic done (`01-skeptic.md`, verdict proceed narrower); spec author done (`02-spec-author.md`, change doc written, 162f76c); change doc Accepted (adfd586); tests written (ff82640, 23 failing); next: implementer |
 
 ## Intake check
 
