@@ -337,19 +337,6 @@ public static class UsingDirectiveOrderingUtilities
     }
 
     /// <summary>
-    /// Reorders the using directives in canonical group and sort order
-    /// </summary>
-    /// <param name="usingDirectives">Using directives</param>
-    /// <returns>The reordered using directives</returns>
-    public static SyntaxList<UsingDirectiveSyntax> OrderUsings(SyntaxList<UsingDirectiveSyntax> usingDirectives)
-    {
-        var orderedGlobalUsings = OrderSubset(usingDirectives.Where(IsGlobalUsing).ToList());
-        var orderedLocalUsings = OrderSubset(usingDirectives.Where(obj => IsGlobalUsing(obj) == false).ToList());
-
-        return SyntaxFactory.List(orderedGlobalUsings.Concat(orderedLocalUsings));
-    }
-
-    /// <summary>
     /// Finds the using directive and its containing scope for a diagnostic
     /// </summary>
     /// <param name="root">Root node</param>
@@ -404,48 +391,6 @@ public static class UsingDirectiveOrderingUtilities
         return name.StartsWith(globalQualifier, StringComparison.Ordinal)
                    ? name.Substring(globalQualifier.Length)
                    : name;
-    }
-
-    /// <summary>
-    /// Orders a homogeneous global or local using subset
-    /// </summary>
-    /// <param name="usingDirectives">Using directives</param>
-    /// <returns>The ordered subset</returns>
-    private static List<UsingDirectiveSyntax> OrderSubset(IReadOnlyList<UsingDirectiveSyntax> usingDirectives)
-    {
-        var orderedUsings = ComputeCanonicalOrder(SyntaxFactory.List(usingDirectives));
-
-        // Reassigning leading trivia positionally would move comments onto a different directive once the
-        // members are reordered. When any member carries a comment, the directives keep their own leading
-        // trivia so the comment stays with the directive it was written for
-        if (usingDirectives.Any(usingDirective => usingDirective.GetLeadingTrivia().Any(SyntaxTriviaUtilities.IsCommentTrivia)))
-        {
-            return orderedUsings;
-        }
-
-        var leadingTriviaByGroup = usingDirectives.GroupBy(GetUsingDirectiveGroup)
-                                                  .ToDictionary(group => group.Key,
-                                                                group => group.Select(usingDirective => usingDirective.GetLeadingTrivia())
-                                                                              .ToList());
-        var groupCounts = new Dictionary<UsingDirectiveOrderingGroup, int>();
-
-        for (var usingIndex = 0; usingIndex < orderedUsings.Count; usingIndex++)
-        {
-            var usingDirective = orderedUsings[usingIndex];
-            var usingDirectiveGroup = GetUsingDirectiveGroup(usingDirective);
-
-            groupCounts.TryGetValue(usingDirectiveGroup, out var groupIndex);
-
-            var groupLeadingTrivia = leadingTriviaByGroup[usingDirectiveGroup];
-            var leadingTrivia = groupIndex < groupLeadingTrivia.Count
-                                    ? groupLeadingTrivia[groupIndex]
-                                    : groupLeadingTrivia[groupLeadingTrivia.Count - 1];
-
-            orderedUsings[usingIndex] = usingDirective.WithLeadingTrivia(leadingTrivia);
-            groupCounts[usingDirectiveGroup] = groupIndex + 1;
-        }
-
-        return orderedUsings;
     }
 
     #endregion // Methods
