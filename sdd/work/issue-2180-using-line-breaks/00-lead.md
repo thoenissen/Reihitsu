@@ -6,8 +6,8 @@
 | Slug | `issue-2180-using-line-breaks` |
 | Branch | `claude/hopeful-mayer-z9a2rh` (session-designated) |
 | Draft PR | #2246 |
-| Lane | bug fix |
-| Status | skeptic done (`01-skeptic.md`, verdict proceed narrower); question 1 answered A; next: spec author (clarification) |
+| Lane | behavior change (widened from bug fix, decision 4) |
+| Status | skeptic done (`01-skeptic.md`, verdict proceed narrower); spec author done (`02-spec-author.md`, change doc written, 162f76c); next: spec author status follow-up (Accepted), then test implementer |
 
 ## Intake check
 
@@ -45,6 +45,9 @@ No maintainer clarifications on the issue (no comments).
 | 1 | skeptic | Keep goal B (stacked `using` statements on separate aligned lines, space behind `)`, block at owner level)? | Drop B from the run; follow-up candidate 1 | Today's output follows the line-breaks non-goal, FMT-SPACE-002, and FMT-INDENT-004; the aligned layout contradicts FMT-INDENT-004 and the repository's own sources; the issue is `agent-filed` | Dropping keeps `main`'s output for B unchanged | — |
 | 2 | skeptic | Which component owns the header-element line start, if the maintainer picks A? | The whole-document line-break decision, not the using phase: RH7201–RH7207 fix output stays unchanged (FMT-USING-007, FMT-PIPE-030) | The using-phase reading would change code-fix output, which nobody asked for | Code-fix output unchanged; formatter output is decided by question 1 | — |
 | 3 | skeptic | PR link | `Closes #2180` when A is implemented: B's remainder is carried by a follow-up issue; the PR summary states the departure | Issue's purpose (trivia-free header line starts) met; B contradicts a spec | Link only | — |
+| 4 | spec author | Spec author wrote a change doc (`sdd/changes/2026-12/header-element-line-starts.md`): clarification or behavior change? | Accept the change doc; widen the lane bug fix → behavior change (lane check confirmed) | The new FMT-BREAK-064 adds behavior today's formatter does not have; `sdd/README.md` requires a change doc | Every visible output change the doc lists is covered by maintainer answer 1 and its shown neighbours | 162f76c |
+| 5 | spec author | Behavior-change lane adds the skeptic on the spec diff; run it again? | No second skeptic pass | The skeptic already ran the premise check and enumerated the full class matrix the spec now states; the spec diff writes down maintainer answer 1 verbatim; spec checker and auditor still check it | No output decided by this | — |
+| 6 | spec author | Output-question batch before the test implementer | None open | Answer 1 decides every cell the change doc lists | — | — |
 
 ## Follow-up candidates
 
