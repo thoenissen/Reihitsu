@@ -62,6 +62,7 @@
 - 05 test implementer: tests written (d601a5b); 158 of 526 RH7004/RH3004 cases fail on the missing fix; architecture tests pass.
 - 05b test implementer: RH5102 guard test added (1354097), passes.
 - 06 implementer: test disputed (86826ca). All 05/05b tests pass; 5 older RH3004 cases disputed. RH2009 warning on `TryAppendShiftedLine` for the cleaner.
-- 09 implementer: tests pass (9cb6c6c). Next: cleaner (10), then spec checker (11), then pre-auditor batch (escalation 10), auditor, validator.
+- 10 cleaner: clean (dca2861); RH2009 split, RH2111 test class split.
+- 09 implementer: tests pass (9cb6c6c). Next:, then spec checker (11), then pre-auditor batch (escalation 10), auditor, validator.
 - 08 test implementer: tests written (e234937); 8 withholding cases fail as expected.
 - 07 spec author: spec written (210af28). Repair worklist (decisions 12, 13): spec author 07 done (state the item-4 withholding) → test implementer 08 (items 1–3 + item-4 test) → implementer 09 → cleaner.
