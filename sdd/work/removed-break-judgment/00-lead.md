@@ -65,4 +65,4 @@
 - Spec checker 10 (7b320a4): consistent, no findings. origin/main unchanged (962b685); build green.
 - Auditor 11 (e07e4ed), audited SHA 234aa2df35dd9c20f3dd67e26abd949b16f3a59a against main 962b685: #2149 findings 1 (high, undecided output) and 2 (medium, test gap); #2146 pass.
 - Batch 2 answered: 3A. No production change needed (head already gives A).
-- Repair round 2: spec author 12 done (db0f43c, 06a61f5; lane confirmed) → test implementer 13 done (5e807ed, 2f42cab; 9 tests, all pass on head) → cleaner 14 clean (aa45997; focused 18/18) → next spec checker 15 → auditor 16 (repair only) → validator.
+- Repair round 2: spec author 12 done (db0f43c, 06a61f5; lane confirmed) → test implementer 13 done (5e807ed, 2f42cab; 9 tests, all pass on head) → cleaner 14 clean (aa45997; focused 18/18) → spec checker 15 consistent (209f36a) → next auditor 16 (repair only; previous audited SHA 234aa2d) → validator.
