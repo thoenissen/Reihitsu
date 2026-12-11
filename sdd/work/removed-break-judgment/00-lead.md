@@ -3,7 +3,7 @@
 - Issues: thoenissen/Reihitsu#2149 (agent-filed), thoenissen/Reihitsu#2146 (agent-filed). Goals of both are proposals.
 - Branch: `claude/lucid-mayer-593msp` (session-designated). Draft PR: thoenissen/Reihitsu#2226.
 - Slug: `removed-break-judgment`.
-- Lane: **bug-fix** (production refactor with unchanged output, plus a spec clarification; no change doc).
+- Lane: **behavior-change** (widened from bug-fix, decision 14) (production refactor with unchanged output, plus a spec clarification; no change doc).
   - #2149 proposes bug-fix: one owner in `LineBreakListRewriter` for "does a list element span lines after the phase", and one spec statement of the counted joins.
   - #2146 proposes docs, but its goal also asks to decide whether the code derives the judgment from one place, which is #2149's code goal; the maintainer's triage (2026-12-07) batched both as one run. Its spec goal is a clarification of existing behavior. Claimed as bug-fix with #2149.
 - Roles: spec author (clarification: one requirement for how a removed line break counts, others point to it, enumerations completed) → skeptic → test implementer (pin current output of the list kinds whose judgment moves; coverage first) → implementer → cleaner → spec checker → auditor → validator. None skipped.
@@ -32,6 +32,8 @@
 | 11 | Test implementer 04 | `LongExpressionCostTests.IndexListsNestedAroundAnAttributedLambdaCostAboutAsMuchAsAroundAJoinedParameter` fails on `main` (ratio 14, limit 4) | In the run: the implementer meets it within the one-owner judgment of decision 5; if it cannot without growth beyond that structure, the lead narrows it to a follow-up and the test leaves the run with it | It sits on the judgment the run restructures and answer 1A changes; argument lists already pass | Cost only, no output | — |
 | 12 | Implementer 05 | Decision 10 outcome: collection-expression cells still non-idempotent; cause in `LineBreakInitializerRewriter` (runs before the attribute formatter and the list rewriter, would have to predict both) | Not an adjacent fix: `bug` follow-up (safety rail, named first under Review notes); the three tests in `CollectionExpressionAttributedLambdaTests.cs` leave the run with it, removed by the test implementer, their inputs and expected outputs carried in the follow-up | Outside the run's component, structural cause; the run does not change these outputs (index cell first pass identical to `main`) | Output unchanged from `main` | — |
 | 13 | Implementer 05 | Decision 11 outcome | Cost test passes with the one judgment; stays in the run | — | Cost only | f4cafb9 |
+| 14 | Spec checker 08 | Answer 1A changes FMT-BREAK-014 (index lists joined that `main` kept wrapped); decision 2 predates it | Revisit decision 2: write a change doc (Visible output changes = the 1A index cells; Decisions = answer 1A, and D later; Status Accepted since the maintainer answered). Lane widens bug-fix → behavior-change; it adds no role the run has not run (spec author already ran) | sdd/README.md: a changed requirement needs a change doc | Visible changes are the maintainer's answered 1A | — |
+| 15 | Repair round 1 | Cleaner after a Markdown-only repair | Skipped | The repair changes no C# or build file; nothing to format or build (as lanes.md skips it in tooling) | — | — |
 
 ## Follow-up candidates
 
@@ -52,4 +54,5 @@
 - Last step: implementer 05 (f4cafb9) — one judgment `SpansLinesAfterThisPass`, D1, 1A, cost cell green; collection cells left (decision 12).
 - Last step: test implementer 06 (6012c28) removed CollectionExpressionAttributedLambdaTests.cs; inputs/outputs for the follow-up are in 06-test-implementer.md. Formatter 9175 green.
 - Last step: cleaner 07 (15e64e0) clean, Release 0 warnings.
-- Next: spec checker (08).
+- Last step: spec checker 08 (3207efd) — 1 finding (change doc missing for answer 1A).
+- Repair round 1: fresh spec author (09) writes the change doc; then spec checker (10), auditor, validator.
