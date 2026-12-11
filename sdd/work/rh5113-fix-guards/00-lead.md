@@ -34,6 +34,8 @@ The goal does not hold yet; the run goes on.
 | 6 | Skeptic | Continue or spawn the spec author for the amendment | Fresh agent | The first spec-author agent is large (about 125k tokens) and its cache is cold | — | — |
 | 7 | Implementer | The shared predicate counts errors only, so the attribute split fix is now offered for a list holding only a warning (e.g. `[A(1 is int switch { _ => 0 }), B]`, parser warning CS8848), where the old private copy withheld it | Take it in as an adjacent fix; the test implementer adds a test pinning it | SHARED-ATTR-025 (unchanged) withholds the fix only for a syntax error; a warning is none, so the new behavior is what the requirement demands; a few lines in a component the run changes | Brings the code back to an unchanged requirement | 6f5c7a8 |
 | 8 | Implementer | New public `SyntaxNodeUtilities.InteriorContainsSyntaxError` in Reihitsu.Core without a direct test | The test implementer adds a focused Core unit test | Core tests cover the shared utility assembly directly (AGENTS.md) | Internal | — |
+| 9 | Auditor | Repair round 1: missing RH5113-006 tests on the checked span's far edge and trailing-trivia edge | Route to a fresh test implementer: withheld for `[A int _a` / `;`; offered for `int _a` / `; )` giving `int _a; )`, LF and CRLF | Finding #1, same requirement | Both outputs follow answer 2A's pattern (error inside the declaration withholds; error outside it does not) and match HEAD | — |
+| 10 | Auditor | Hint: RH5113-006 `Why:` says the edit never reaches the leading trivia, though the shared-line separation rewrites whitespace around it | Leave as is | Non-blocking; no behavior affected, and the trivia itself is never touched | Spec wording only | — |
 
 ## Follow-up candidates
 
@@ -53,4 +55,5 @@ The goal does not hold yet; the run goes on.
 - Cleaner (08-cleaner.md, f3b94a7): clean; MSTEST0037 rewrites in Core tests; Release build 0 warnings.
 - Spec checker (09-spec-checker.md, c4de8e0): consistent, no findings.
 - main merged: up to date. No open output questions. Release build checked before the audit.
-- Next: auditor (10-auditor.md).
+- Auditor (10-auditor.md, 54184c9) on 6388908 against main 962b685: findings — #1 medium (missing tests). Repair round 1 of 3.
+- Next: test implementer (11-test-implementer.md), cleaner, spec checker, auditor on the repair only, validator.
