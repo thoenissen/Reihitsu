@@ -20,6 +20,11 @@
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 1 | spec author | Continue the spec author for the full draft? | Fresh agent | Its context growth is 130k with a cold cache (last response >5 min ago), above the ~50k cold threshold | Process only | — |
+| 2 | spec author | Rewording FMT-PIPE-017 vs a new requirement for the `else if` target | New requirement FMT-PIPE-036; FMT-PIPE-017 names the exception | Keeps the general first-token rule intact and the exception testable on its own | Spec structure only; the output is answer 1A | 37ded60 |
+| 3 | spec author | How the `else` column reaches the phases | New input fact *Else column* in FMT-PIPE-024 for `FormatNodeInDocumentAsync`; reusing the first-token column rejected (it would break lines aligned to an anchor on the condition line) | Smallest statement that gives exactly answer 1A | Internal mechanism | 37ded60 |
+| 4 | spec author | Change FMT-BREAK-002? | Leave unchanged | Its conflict with FMT-PIPE-018 concerns only a member-body target that no caller passes (`sdd/policy.md`, *Supported inputs*) | No caller reaches it | 37ded60 |
+| 5 | spec author | Answered-pattern cases of answer 1A (braces under the `else`) | (a) `else if … else` chain: the trailing `else` and its block go under the first `else`; (b) an `else` behind other code on its line: braces go under that `else` (column 19 in the example); (c) `else /* c */ if (y) { … }`: braces under the `else`; (d) a condition line aligned to an anchor keeps its alignment | Each follows from "braces under the `else`" with exactly one output | Covered by answer 1A as an answered pattern (`maintainer.md`) | 37ded60 |
+| 6 | spec author | Context entry point (FMT-PIPE-018) for the `else if` target | Left undecided by FMT-PIPE-036's coverage sentence | No caller reaches it | No caller reaches it | 37ded60 |
 
 ## Follow-up candidates
 
@@ -28,4 +33,6 @@
 ## Worklist / next step
 
 - 01-spec-author: verdict `shape question` (commit fb6daff). Output question 1 (RH5403 fix, statement that does not start its line; options A/B/C) asked as the run's first batch.
-- Answer 1A, 2A received. Next: fresh spec author (02) for the full draft; then skeptic.
+- 02-spec-author: spec written (37ded60). Change doc `sdd/changes/2026-12/else-if-target-under-else.md` (Draft). Lane check confirmed behavior-change.
+- Open output question for the batch before the test implementer: `else // c` + `if (y) { … }` on its own line below the `else` (A: unchanged, braces under `if`, recommended; B: braces under `else`). Wording in 02-spec-author.md (Output questions).
+- Next: skeptic (03); then the output-question batch; then accept change doc.
