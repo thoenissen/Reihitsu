@@ -77,5 +77,5 @@ Note for the run: the current spec text (SHARED-EMPTY-005; RH5404 spec near line
 - Done: 10-cleaner.md (97fffdd): clean, Release 0 warnings.
 - Done: 11-spec-checker.md (454f6d2): consistent, no findings.
 - Done: 12-auditor.md (27b7de4): findings #1–#4 on head dd23b8a, base 962b685. Audited SHA (round 0): dd23b8a.
-- Repair round 1 (decisions 15–17): spec author 13 (done, 221254c: SHARED-EMPTY-010, -011) → test implementer 14 (done, ebc6b3e/7dfe7b0: 12 red as expected) → implementer 15 (done, afcd24e/f7295f4: all green) → cleaner 16 → spec checker 17 → auditor 18 (repair only) → validator.
+- Repair round 1 (decisions 15–17): spec author 13 (done, 221254c: SHARED-EMPTY-010, -011) → test implementer 14 (done, ebc6b3e/7dfe7b0: 12 red as expected) → implementer 15 (done, afcd24e/f7295f4: all green) → cleaner 16 (done, 32c1245: clean) → spec checker 17 → auditor 18 (repair only) → validator.
 - Then: cleaner, spec checker, (merge main), build, auditor, validator.
