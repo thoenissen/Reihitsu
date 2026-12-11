@@ -44,6 +44,7 @@ Note for the run: the current spec text (SHARED-EMPTY-005; RH5404 spec near line
 | 8 | Spec author amendment | 04-spec-author.md reading 1: does answer 3A's column rule apply to a comment behind the semicolon (`} // note⏎; // tail` in a namespace → `    class H; // note⏎    // tail`)? | Yes — answered pattern of 3A (and 2A: no blank line) | 3A's reason (start at the converted declaration's column, as formatting does) gives exactly one column; 2A excludes the blank line | Answered pattern; listed in PR Review notes | 60d3b7c |
 | 9 | Spec author amendment | 04-spec-author.md reading 2: SHARED-EMPTY-008 also withholds in documentation mode `None` | Accept | Follows 1B's wording (`///`, `/** */` by text); withholding for a rare class in a rare mode | Withholding a fix for a rare class (`sdd/policy.md`, Code-fix coverage); output equals `main` | 60d3b7c |
 | 10 | Spec author amendment | Accept change doc | Accepted (status set by the spec author at the lead's request, 60d3b7c) | Skeptic ran; amendment written; all output questions answered | Internal | 60d3b7c |
+| 11 | Test implementer | Spec example S: `#pragma warning disable CS0168` in the gap at the end of the file — does its line break stay? | Yes, kept as written | Answered pattern of 2A (gap trivia stays as written; the directive's end-of-line is part of the directive) | Answered pattern; listed in PR Review notes | 32505c5 |
 
 ## Follow-up candidates
 
@@ -59,4 +60,5 @@ Note for the run: the current spec text (SHARED-EMPTY-005; RH5404 spec near line
 - Done: 03-skeptic.md (output question; 51d145e).
 - Answered: batch 2 (1B, 2A, 3A). Was: 1 doc comment in the gap (A offered as answered / B withhold, rec. B), 2 escalation 10 (A not declared rec. / B declare whole gap / C conditional only, own change), 3 column of code behind the semicolon (A as formatter / B withhold, rec. A; neighbours d0–d2 checked with format.sh in /tmp/lead2066q).
 - Done: 04-spec-author.md (amendment, change doc Accepted, 60d3b7c).
-- Next: test implementer (05).
+- Done: 05-test-implementer.md (32505c5): 27 fix tests x LF/CRLF red as expected (fix withheld), no-fix tests green; architecture 282/282.
+- Next: implementer (06).
