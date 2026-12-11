@@ -1,0 +1,43 @@
+# Lead — run empty-type-trivia-semicolon
+
+- Issue: thoenissen/Reihitsu#2066 — "SHARED-EMPTY: empty-type code fixes follow the formatter when trivia lies between the brace and the semicolon". Labels: enhancement, analyzer, `agent-filed` (goals, "Done when", and the proposed solution are proposals). Milestone 1.8.0.
+- Branch: `claude/modest-brown-d60ldu` (designated by the session). Draft PR: thoenissen/Reihitsu#2225.
+- Slug: `empty-type-trivia-semicolon`.
+- Lane: **behavior-change**. Reason: the issue requests changed code-fix behavior (a fix offered where SHARED-EMPTY-005 withholds it today); that changes a code-fix result, a visible output, and an existing spec requirement, so a change doc is required. The issue's `Lane:` line proposes the same.
+- Roles: spec author → skeptic → test implementer → implementer → cleaner → spec checker → auditor → validator; issue manager before publishing when there are follow-up candidates. None skipped.
+
+## Maintainer clarifications
+
+- Triage comment (2026-12-01) carries the agent footer, so it is agent text, not a maintainer clarification under `sdd/policy.md`, *Issue intake*. It records that the maintainer decided milestone 1.8.0 and that the run comes after #1961 (same RH5412–RH5418 code-fix files). #1961 is closed.
+
+## Intake check (on `main` 962b685)
+
+Fixtures in `/tmp/intake2066` (outside the repository), LF input:
+
+- `a.cs`: `class A⏎{⏎} // note⏎;⏎`
+- `b.cs`: `class B⏎{⏎}⏎// c⏎;⏎`
+
+`scripts/apply-fix.sh RH5412 /tmp/intake2066`: RH5412 reported, `no-fix-offered` for both fixtures under LF and CRLF (4 arms).
+
+`scripts/format.sh` on copies: `a.cs` → `class A; // note` (the output file had no final line break); `b.cs` → `class B;⏎⏎// c`.
+
+Result: the goal does not hold yet — the run goes on.
+
+Note for the run: the current spec text (SHARED-EMPTY-005; RH5404 spec near line 441; FMT-STRUCT-031 node-level paragraph) states the withholding as a deliberate rare-input decision under `sdd/policy.md`, *Special cases do not grow the source*. The issue argues against that decision; the skeptic checks the premise against the policy.
+
+## Maintainer answers
+
+(none yet)
+
+## Decisions taken
+
+| # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
+|---|---|---|---|---|---|---|
+
+## Follow-up candidates
+
+(none yet)
+
+## Worklist / next step
+
+- Next: spawn the spec author (change doc + spec diff).
