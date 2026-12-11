@@ -12,7 +12,7 @@ When the formatter formats a whole document, an extern alias directive, a using 
 
 Until now no requirement decided these gaps, and the formatter kept them as written. The only exception was a using directive behind another using directive, which FMT-USING-003 already starts on its own line. FMT-USING-003 now states that it decides only that gap.
 
-The code fixes of RH7201–RH7207 do not change. They run the using phase alone (FMT-PIPE-030), so they keep the gaps at the block's edges as written (FMT-USING-007).
+The code fixes of RH7201–RH7207 do not change. They run the using phase alone (FMT-PIPE-030), so they keep the gaps at the block's edges as written: the gap in front of the block because nothing outside the block changes and the first directive's leading trivia stays at the top (FMT-PIPE-030, FMT-USING-009, FMT-USING-012), and the gap behind it because the block keeps its ending (FMT-USING-007).
 
 ## Why
 
