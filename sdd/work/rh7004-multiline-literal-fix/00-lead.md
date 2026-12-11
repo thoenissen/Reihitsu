@@ -36,7 +36,7 @@
 | 8 | spec author 04 | Internal choices of 04-spec-author.md: (a) column-0 comment line in a raw literal's hole keeps its column; (b) whitespace-only hole line written empty only where the literal moves; (c) FMT-PIPE-035 difference stated in SHARED-FIX-007 | (a) overruled: the line follows the literal like every other line, per answer 1B (batch 2) "every line of the raw string moves exactly as the line of its opening quotes moves"; (b), (c) accepted | (a) answered pattern gives exactly one output; (b) keeps the literal as written; (c) formatter unchanged per decision 6 | (a) decided by answer 1B; (b) trailing whitespace only, value unchanged | c95ed78 |
 | 9 | test implementer 05 | Two expected values the test implementer read itself: (1) a whitespace-only raw content line holding a tab moves +4 with the literal, fix offered; (2) a kept interpolated-verbatim line that also holds the block's closing brace: `}` goes on its own line in the anchor column | Accept both; the spec checker verifies them against the spec | (1) tab in a whitespace-only raw line is a rare class and the literal keeps its value; (2) the closing brace is code the fix lays out, laid out as the formatter lays it out (SHARED-FIX-007) | (1) rare class, value unchanged; (2) follows an unchanged requirement | d601a5b |
 | 10 | test implementer 05 | `$$"""` not tested (test markup reads `$$`) | Accept: `$"""` is the same token kind on the same path | Same mechanism; no new member of the class | Internal (test choice) | d601a5b |
-| 11 | test implementer 05 | Guard the RH5102 tab-in-verbatim must-stay cell (decision 6)? | Yes: a fresh test-implementer pass adds one no-fix test before the implementer | Decision 6 keeps the shared helpers' other consumers unchanged; nothing pins that cell | Pins today's output | (05b) |
+| 11 | test implementer 05 | Guard the RH5102 tab-in-verbatim must-stay cell (decision 6)? | Yes: a fresh test-implementer pass adds one no-fix test before the implementer | Decision 6 keeps the shared helpers' other consumers unchanged; nothing pins that cell | Pins today's output | 1354097 |
 
 ## Follow-up candidates
 
@@ -51,4 +51,5 @@
 - 03 skeptic: output question (1, raw string opened on a kept line) + two escalation-10 shapes (code behind `*/` of a multi-line comment; spanning string/comment in a parameter list). Batch 2 answered 1B, 2B, 3B.
 - 04 spec author: spec written (9664c7a), change doc Accepted; amendment for decision 8(a) done (c95ed78).
 - 05 test implementer: tests written (d601a5b); 158 of 526 RH7004/RH3004 cases fail on the missing fix; architecture tests pass.
-- Next: test implementer 05b (RH5102 guard), then implementer (06).
+- 05b test implementer: RH5102 guard test added (1354097), passes.
+- Next: implementer (06).
