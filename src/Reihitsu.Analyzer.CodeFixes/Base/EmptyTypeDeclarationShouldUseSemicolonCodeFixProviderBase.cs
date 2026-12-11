@@ -1,4 +1,5 @@
-﻿using System.Collections.Immutable;
+﻿using System;
+using System.Collections.Immutable;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -88,17 +89,56 @@ public abstract class EmptyTypeDeclarationShouldUseSemicolonCodeFixProviderBase 
 
     /// <summary>
     /// Determines whether the gap between the closing brace and a semicolon behind it — the brace's trailing trivia and the
-    /// semicolon's leading trivia — holds a comment written as a documentation comment, read by its text in every
-    /// documentation mode (SHARED-EMPTY-008)
+    /// semicolon's leading trivia — holds a trivia the predicate accepts
+    /// </summary>
+    /// <param name="typeDeclaration">Type declaration</param>
+    /// <param name="predicate">Decides whether a trivia of the gap is the one looked for</param>
+    /// <returns><see langword="true"/> if the declaration owns a semicolon behind its closing brace and the gap holds such a trivia; otherwise, <see langword="false"/></returns>
+    private static bool GapInFrontOfSemicolonContains(TypeDeclarationSyntax typeDeclaration, Func<SyntaxTrivia, bool> predicate)
+    {
+        return EmptyTypeDeclarationSemicolonAnalysisUtilities.IsSemicolonBehindClosingBrace(typeDeclaration.SemicolonToken)
+               && typeDeclaration.CloseBraceToken.TrailingTrivia
+                                                 .Concat(typeDeclaration.SemicolonToken.LeadingTrivia)
+                                                 .Any(predicate);
+    }
+
+    /// <summary>
+    /// Determines whether the gap between the closing brace and a semicolon behind it holds a comment written as a
+    /// documentation comment, read by its text in every documentation mode (SHARED-EMPTY-008)
     /// </summary>
     /// <param name="typeDeclaration">Type declaration</param>
     /// <returns><see langword="true"/> if a documentation comment lies in front of the declaration's own semicolon; otherwise, <see langword="false"/></returns>
     private static bool HasDocumentationCommentInFrontOfSemicolon(TypeDeclarationSyntax typeDeclaration)
     {
-        return EmptyTypeDeclarationSemicolonAnalysisUtilities.IsSemicolonBehindClosingBrace(typeDeclaration.SemicolonToken)
-               && typeDeclaration.CloseBraceToken.TrailingTrivia
-                                                 .Concat(typeDeclaration.SemicolonToken.LeadingTrivia)
-                                                 .Any(CommentPositionUtilities.IsDocumentationComment);
+        return GapInFrontOfSemicolonContains(typeDeclaration, CommentPositionUtilities.IsDocumentationComment);
+    }
+
+    /// <summary>
+    /// Determines whether the gap between the closing brace and a semicolon behind it holds a <c>#region</c> or
+    /// <c>#endregion</c> directive, decided from the directives' kind wherever their partners stand (SHARED-EMPTY-010)
+    /// </summary>
+    /// <param name="typeDeclaration">Type declaration</param>
+    /// <returns><see langword="true"/> if a region directive lies in front of the declaration's own semicolon; otherwise, <see langword="false"/></returns>
+    private static bool HasRegionDirectiveInFrontOfSemicolon(TypeDeclarationSyntax typeDeclaration)
+    {
+        return GapInFrontOfSemicolonContains(typeDeclaration, SyntaxTriviaUtilities.IsRegionDirective);
+    }
+
+    /// <summary>
+    /// Determines whether the semicolon's text removal puts what stood behind the semicolon on its line at the start of a
+    /// line (<see cref="EmptyTypeDeclarationSemicolonAnalysisUtilities.PutsWhatFollowsSemicolonAtLineStart"/>) while the line
+    /// on which the declaration starts does not begin with a member
+    /// (<see cref="BlankLineCodeFixUtilities.LineBeginsWithMember"/>), so that its whitespace is no member column to start
+    /// that line with (SHARED-EMPTY-011)
+    /// </summary>
+    /// <param name="sourceText">Text of the document</param>
+    /// <param name="root">Syntax root of the document</param>
+    /// <param name="typeDeclaration">Type declaration</param>
+    /// <returns><see langword="true"/> if the removal would start a line in a column that is not a member column; otherwise, <see langword="false"/></returns>
+    private static bool PutsWhatFollowsSemicolonAtLineStartOutsideMemberColumn(SourceText sourceText, SyntaxNode root, TypeDeclarationSyntax typeDeclaration)
+    {
+        return EmptyTypeDeclarationSemicolonAnalysisUtilities.PutsWhatFollowsSemicolonAtLineStart(typeDeclaration)
+               && BlankLineCodeFixUtilities.LineBeginsWithMember(sourceText, root, typeDeclaration) == false;
     }
 
     /// <summary>
@@ -182,13 +222,19 @@ public abstract class EmptyTypeDeclarationShouldUseSemicolonCodeFixProviderBase 
             return;
         }
 
+        var sourceText = await context.Document.GetTextAsync(context.CancellationToken).ConfigureAwait(false);
+
         foreach (var diagnostic in context.Diagnostics)
         {
+            // The unsupported-syntax check is asked about the declaration with its gap; the formatter later receives it
+            // without the gap, and the region directives, the only declared shape the gap can hold, are withheld by kind first
             if (TryGetTypeDeclaration(root, diagnostic, DeclarationKind, out var typeDeclaration)
                 && EmptyTypeDeclarationSemicolonAnalysisUtilities.CanConvertSafely(typeDeclaration, DeclarationKind, MinimumLanguageVersion)
                 && EmptyTypeDeclarationSemicolonAnalysisUtilities.HasConditionalBoundaryInFrontOfSemicolon(typeDeclaration) == false
                 && HasDocumentationCommentInFrontOfSemicolon(typeDeclaration) == false
+                && HasRegionDirectiveInFrontOfSemicolon(typeDeclaration) == false
                 && EmptyTypeDeclarationSemicolonAnalysisUtilities.PutsContainingClosingBraceAtLineStart(typeDeclaration) == false
+                && PutsWhatFollowsSemicolonAtLineStartOutsideMemberColumn(sourceText, root, typeDeclaration) == false
                 && ReihitsuFormatter.FindUnsupportedSyntax(typeDeclaration) == null)
             {
                 context.RegisterCodeFix(CodeAction.Create(CodeFixTitle,

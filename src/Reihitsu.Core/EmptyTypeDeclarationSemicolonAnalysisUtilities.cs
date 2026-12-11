@@ -136,21 +136,20 @@ public static class EmptyTypeDeclarationSemicolonAnalysisUtilities
     }
 
     /// <summary>
-    /// Determines whether a declaration owns a semicolon behind its closing brace (<see cref="IsSemicolonBehindClosingBrace"/>),
-    /// the token behind that semicolon on its line is a closing brace — the one of the type or namespace that contains the
-    /// declaration —, and removing the semicolon's text puts that brace at the start of a line, behind a comment or directive
-    /// of the gap that ends its line (<see cref="SplitTriviaAroundRemovedSemicolon(SyntaxToken, SyntaxToken, string)"/>).
-    /// The empty-type fixes are withheld for it (SHARED-EMPTY-009)
+    /// Determines whether a declaration owns a semicolon behind its closing brace (<see cref="IsSemicolonBehindClosingBrace"/>)
+    /// whose text removal (<see cref="SplitTriviaAroundRemovedSemicolon(SyntaxToken, SyntaxToken, string)"/>) puts what stood
+    /// behind the semicolon on its line at the start of a line: the gap's last comment, directive, or disabled text ends its
+    /// line, and behind the semicolon on its line stands a comment or a token other than the end of the file — in the
+    /// semicolon's trailing trivia, or, with nothing but whitespace there, in the next token's leading trivia or as that token
+    /// itself, so that a documentation comment counts in every documentation mode (SHARED-EMPTY-006, SHARED-EMPTY-011)
     /// </summary>
     /// <param name="declaration">Type declaration</param>
-    /// <returns><see langword="true"/> if the removal puts the containing declaration's closing brace at the start of a line; otherwise, <see langword="false"/></returns>
-    public static bool PutsContainingClosingBraceAtLineStart(BaseTypeDeclarationSyntax declaration)
+    /// <returns><see langword="true"/> if the removal puts what stood behind the semicolon at the start of a line; otherwise, <see langword="false"/></returns>
+    public static bool PutsWhatFollowsSemicolonAtLineStart(BaseTypeDeclarationSyntax declaration)
     {
         var semicolon = declaration.SemicolonToken;
 
-        if (IsSemicolonBehindClosingBrace(semicolon) == false
-            || semicolon.GetNextToken().IsKind(SyntaxKind.CloseBraceToken) == false
-            || semicolon.TrailingTrivia.Any(static trivia => trivia.IsKind(SyntaxKind.WhitespaceTrivia) == false))
+        if (IsSemicolonBehindClosingBrace(semicolon) == false)
         {
             return false;
         }
@@ -161,8 +160,44 @@ public static class EmptyTypeDeclarationSemicolonAnalysisUtilities
 
         var lastContentIndex = inFront.FindLastIndex(static trivia => IsWhitespaceOrLineBreak(trivia) == false);
 
-        return lastContentIndex >= 0
-               && EndsAtLineBreak(inFront, lastContentIndex, out _);
+        if (lastContentIndex < 0
+            || EndsAtLineBreak(inFront, lastContentIndex, out _) == false)
+        {
+            return false;
+        }
+
+        var firstBehind = semicolon.TrailingTrivia.FirstOrDefault(static trivia => trivia.IsKind(SyntaxKind.WhitespaceTrivia) == false);
+
+        if (firstBehind.RawKind != 0)
+        {
+            return firstBehind.IsKind(SyntaxKind.EndOfLineTrivia) == false;
+        }
+
+        var nextToken = semicolon.GetNextToken(includeZeroWidth: true);
+
+        return nextToken.IsKind(SyntaxKind.EndOfFileToken) == false
+               || nextToken.LeadingTrivia.Any(static trivia => IsWhitespaceOrLineBreak(trivia) == false);
+    }
+
+    /// <summary>
+    /// Determines whether the semicolon's text removal puts the closing brace of the type or namespace that contains the
+    /// declaration at the start of a line (SHARED-EMPTY-009): the removal puts what stood behind the semicolon on its line at
+    /// the start of a line (<see cref="PutsWhatFollowsSemicolonAtLineStart"/>), the next token is a closing brace, and
+    /// nothing but whitespace stands between the semicolon and that brace — neither in the semicolon's trailing trivia nor
+    /// in the brace's leading trivia, so that a comment between them, which then starts the line instead, is found in every
+    /// documentation mode
+    /// </summary>
+    /// <param name="declaration">Type declaration</param>
+    /// <returns><see langword="true"/> if the removal puts the containing declaration's closing brace at the start of a line; otherwise, <see langword="false"/></returns>
+    public static bool PutsContainingClosingBraceAtLineStart(BaseTypeDeclarationSyntax declaration)
+    {
+        var semicolon = declaration.SemicolonToken;
+        var nextToken = semicolon.GetNextToken();
+
+        return PutsWhatFollowsSemicolonAtLineStart(declaration)
+               && nextToken.IsKind(SyntaxKind.CloseBraceToken)
+               && semicolon.TrailingTrivia.All(static trivia => trivia.IsKind(SyntaxKind.WhitespaceTrivia))
+               && nextToken.LeadingTrivia.All(static trivia => trivia.IsKind(SyntaxKind.WhitespaceTrivia));
     }
 
     /// <summary>
