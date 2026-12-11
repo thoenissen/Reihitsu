@@ -29,8 +29,11 @@
 | 8 | Skeptic | Spec author's follow-up candidate (lambda-attribute break in index vs argument list) | Pulled into the run as shape output question 1 | It is #2149's remaining difference between list kinds; D2 is the same decision | Asked to the maintainer | — |
 | 9 | Spec author 03 | Index holding a collection expression with an attributed lambda (`m[(Func<int, int>[])[null, [A] (int x) => x],⏎1]`) — ask or decide? | Decided, reading (a): the collection's line breaks count (FMT-BREAK-022), the index stays wrapped | Answer 1A names the splits of a nested call; FMT-BREAK-022 and FMT-BREAK-014 as written decide the collection; no second reading gives another output | Unchanged requirements decide it | 23ff653 |
 | 10 | Spec author 03 | Collection expression whose later element is an attributed lambda is not idempotent on `main` (`Func<int, int>[] g = [null, [A] (int x) => x];`, also in an argument list and in an index) — safety rail | Tentative adjacent fix: test implementer reproduces the cells (expected output decided by FMT-BREAK-022 + FMT-PIPE-004: one element per line on the first pass); implementer fixes it when it lies in a component the run changes and stays small; otherwise it becomes a `bug` follow-up named first under Review notes. The index cell (decision 9) must not ship non-idempotent if the run changes its output | Safety rail must not be kept in an output the run changes; pre-existing outside the run's component otherwise | Output decided by unchanged requirements | — |
+| 11 | Test implementer 04 | `LongExpressionCostTests.IndexListsNestedAroundAnAttributedLambdaCostAboutAsMuchAsAroundAJoinedParameter` fails on `main` (ratio 14, limit 4) | In the run: the implementer meets it within the one-owner judgment of decision 5; if it cannot without growth beyond that structure, the lead narrows it to a follow-up and the test leaves the run with it | It sits on the judgment the run restructures and answer 1A changes; argument lists already pass | Cost only, no output | — |
 
 ## Follow-up candidates
+
+- Whole-document formatting grows roughly with the square of the input size for wrapped index, type-parameter, nested type-argument and nested argument lists (scratch probe at 8× input: 19×, 57×, 22×, 219×). Outside this run's judgment. Source: 04-test-implementer.md.
 
 - Option D from batch 1 (maintainer: "D later"): a lambda with an expression body keeps its attribute list (no target, `return:`, `method:`) on the lambda's line, e.g. `Func<int, int> f = [A] (int x) => x;` and `P([A] (int x) => x, 1);` stay on one line (today `[A]⏎(int x) => x`). Needs FMT-BREAK-027, RH5513, RH5527, RH5528 (analyzers, code fixes, rule pages) to change together; open question inside: whether block-bodied lambdas (`[A] (int x) => { … }`) keep the list on their line too. If accepted, it deletes FMT-BREAK-014's exception for the line break behind a lambda's attribute list. Source: maintainer answer, batch 1.
 
@@ -41,4 +44,5 @@
 - Last step: skeptic (02) — #2149 output question (shape), D1 decided, architecture finding decided; #2146 proceed.
 - Batch 1 answered: 1A + D later, 2A. 'Before' outputs verified with scripts/format.sh (idempotent).
 - Last step: spec author 03 — answer 1A and D1 written into FMT-BREAK-014 (23ff653); lane check confirmed.
-- Next: test implementer (04).
+- Last step: test implementer 04 — #2149 reproduced (D1 4 tests, 1A 5 tests, collection 3 tests failing; one cost check failing), #2146 FMT-BREAK-063 tests pass (b5ebdf2, 266fbeb).
+- Next: implementer (05).
