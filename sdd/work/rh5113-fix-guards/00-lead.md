@@ -39,4 +39,7 @@ The goal does not hold yet; the run goes on.
 
 - Last step finished: spec author (01-spec-author.md, commit cd59e8c): change doc written, Status Draft; two output questions (1: refused shapes; 2: syntax-error file, with a cheap skipped-token gap guard departing from the issue's "delete both guards"). Lane check confirmed behavior-change.
 - Skeptic (02-skeptic.md, e3c4a19): proceed narrower; question 1 fine, question 2 / RH5113-006 must be redrawn (declaration-scoped syntax-error check).
-- Next: fresh spec author amends RH5113-006, change doc, question 2; then the output-question batch.
+- Spec author amendment (03-spec-author.md, 54747ad): RH5113-006 redrawn (declaration-scoped check); both output questions in final form there. Lane check confirmed.
+- Change doc accepted by the lead (skeptic ran, amendment written); the spec author sets `Status: Accepted` with its next follow-up after the answers.
+- Waiting: output-question batch 1 (questions 1 and 2 of 03-spec-author.md) posted to the maintainer.
+- Next: route the answers to a spec author, then the test implementer.
