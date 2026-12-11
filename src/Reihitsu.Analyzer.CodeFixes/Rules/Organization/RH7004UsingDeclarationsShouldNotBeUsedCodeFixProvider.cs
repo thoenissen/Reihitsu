@@ -72,12 +72,11 @@ public class RH7004UsingDeclarationsShouldNotBeUsedCodeFixProvider : ReihitsuCod
     /// such as a line of disabled text, a tab stands in front of the declaration or of a moving line, the first statement
     /// starts on the line of the declaration, or statements follow a declaration that stands inside an interpolation of an
     /// interpolated string, where every moved line starts inside the string around it (RH7004-007), when the code the fix
-    /// rewrites, from the declaration through the end of
-    /// the statements and the declaration's trailing line break included, holds a line break other than the document's
-    /// line ending (SHARED-FIX-008), when a comment or directive stands in front of the semicolon, which would end up on
-    /// a line of its own in front of the closing parenthesis, and when code stands in front of the declaration on its
-    /// line or the last statement shares its line with the closing brace of the block, where the new braces would need a
-    /// line break the author did not write
+    /// rewrites, from the declaration through the end of the statements and the declaration's trailing line break
+    /// included, holds a line break other than the document's line ending (SHARED-FIX-008), when a comment or directive
+    /// stands in front of the semicolon, which would end up on a line of its own in front of the closing parenthesis,
+    /// and when code stands in front of the declaration on its line or the last statement shares its line with the
+    /// closing brace of the block, where the new braces would need a line break the author did not write
     /// </summary>
     /// <param name="root">Syntax root</param>
     /// <param name="usingDeclaration">Using declaration</param>
