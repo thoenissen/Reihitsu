@@ -59,4 +59,5 @@ The goal does not hold yet; the run goes on.
 - Test implementer (11-test-implementer.md, 96d690b): two RH5113-006 edge tests, 84/84 pass.
 - Cleaner (12-cleaner.md, 0af810c): clean.
 - Spec checker (13-spec-checker.md, 46128d1): consistent.
-- Next: auditor on the repair only (14), validator (15).
+- Auditor (14-auditor.md, 58e6933): pass. Audited SHA: 56b7a22f7144278367486db0b17256164de9bbae.
+- Next: validator (15), then publish.
