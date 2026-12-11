@@ -37,6 +37,7 @@ The goal does not hold yet; the run goes on.
 | 9 | Auditor | Repair round 1: missing RH5113-006 tests on the checked span's far edge and trailing-trivia edge | Route to a fresh test implementer: withheld for `[A int _a` / `;`; offered for `int _a` / `; )` giving `int _a; )`, LF and CRLF | Finding #1, same requirement | Both outputs follow answer 2A's pattern (error inside the declaration withholds; error outside it does not) and match HEAD | — |
 | 10 | Auditor | Hint: RH5113-006 `Why:` says the edit never reaches the leading trivia, though the shared-line separation rewrites whitespace around it | Leave as is | Non-blocking; no behavior affected, and the trivia itself is never touched | Spec wording only | — |
 | 11 | Validator | `LongExpressionCostTests.ConditionalChainInFalseBranchOneBranchPerLineGrowsLinearly` failed a timing-ratio bound (18.1 > 16) in the default run | Not caused by the run: the diff changes no formatter code (only two code-fix providers and `SyntaxNodeUtilities`); the test passed 3 of 3 runs alone on the same head. File a follow-up for the timing test's sensitivity to machine load; re-run a fresh validator for the full default set | The default run stopped before Core, Cli, Architecture, Tooling, and Playground | Test infrastructure only | — |
+| 12 | Validator | Two timing-ratio failures of `LongExpressionCostTests` in full default runs on HEAD | Treat as load-induced, not caused by the run; re-run a fresh validator on a quiet machine after shutting down lingering compiler servers | The diff changes no formatter code (the Core change is one additive method); the formatter project passes 9152/9152 alone on HEAD and on main; the full default run on main passed; a lingering VBCSCompiler was consuming ~170% of 4 cores between runs | Test infrastructure only | — |
 
 ## Follow-up candidates
 
@@ -63,5 +64,5 @@ The goal does not hold yet; the run goes on.
 - Auditor (14-auditor.md, 58e6933): pass. Audited SHA: 56b7a22f7144278367486db0b17256164de9bbae.
 - Validator (15-validator.md, 38d6edd): FAIL — one timing test in the formatter project, unrelated (decision 11); default run incomplete.
 - Validator (16-validator.md, 37b1328) on 7ded562: FAIL — another timing-ratio case of `LongExpressionCostTests` (`...OnOneLineGrowsLinearly`, 16.6 > 16); Core, Cli, Architecture, Tooling, Playground still not run. The formatter project alone passes 9152/9152 on HEAD and on main.
-- Running: the full default test run on main (worktree /tmp/main-wt) to classify the failure.
-- Next: decide the timing failure, then the remaining projects, then publish.
+- Full default run on main: all projects passed. Decision 12.
+- Next: fresh validator (17) on a quiet machine, then publish.
