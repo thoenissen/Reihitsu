@@ -35,7 +35,7 @@
 
 ## Follow-up candidates
 
-- `bug` (safety rail: idempotency, FMT-PIPE-004): a collection expression whose later element is a lambda with an attribute list needs a second pass — `Func<int, int>[] g = [null, [A] (int x) => x];`, the same as an argument, and inside an index (`m[(Func<int, int>[])[null, [A] (int x) => x],⏎1]`, which stays wrapped by decision 9). FMT-BREAK-022 + FMT-PIPE-004 demand one element per line on the first pass. Structural cause: `LineBreakInitializerRewriter` decides FMT-BREAK-022 before `AttributeTargetFormattingRewriter` and `LineBreakListRewriter` write their line breaks. Exists on `main`. Tests and expected outputs: `04-test-implementer.md` (CollectionExpressionAttributedLambdaTests). Source: 03-spec-author.md, 05-implementer.md.
+- `bug` (safety rail: idempotency, FMT-PIPE-004): a collection expression whose later element is a lambda with an attribute list needs a second pass — `Func<int, int>[] g = [null, [A] (int x) => x];`, the same as an argument, and inside an index (`m[(Func<int, int>[])[null, [A] (int x) => x],⏎1]`, which stays wrapped by decision 9). FMT-BREAK-022 + FMT-PIPE-004 demand one element per line on the first pass. Structural cause: `LineBreakInitializerRewriter` decides FMT-BREAK-022 before `AttributeTargetFormattingRewriter` and `LineBreakListRewriter` write their line breaks. Exists on `main`. Tests and expected outputs: `06-test-implementer.md` (removed CollectionExpressionAttributedLambdaTests). Source: 03-spec-author.md, 05-implementer.md.
 
 - Whole-document formatting grows roughly with the square of the input size for wrapped index, type-parameter, nested type-argument and nested argument lists (scratch probe at 8× input: 19×, 57×, 22×, 219×). Outside this run's judgment. Source: 04-test-implementer.md.
 
@@ -50,4 +50,5 @@
 - Last step: spec author 03 — answer 1A and D1 written into FMT-BREAK-014 (23ff653); lane check confirmed.
 - Last step: test implementer 04 — #2149 reproduced (D1 4 tests, 1A 5 tests, collection 3 tests failing; one cost check failing), #2146 FMT-BREAK-063 tests pass (b5ebdf2, 266fbeb).
 - Last step: implementer 05 (f4cafb9) — one judgment `SpansLinesAfterThisPass`, D1, 1A, cost cell green; collection cells left (decision 12).
-- Next: test implementer 06 removes the three collection-expression tests; then cleaner.
+- Last step: test implementer 06 (6012c28) removed CollectionExpressionAttributedLambdaTests.cs; inputs/outputs for the follow-up are in 06-test-implementer.md. Formatter 9175 green.
+- Next: cleaner (07).
