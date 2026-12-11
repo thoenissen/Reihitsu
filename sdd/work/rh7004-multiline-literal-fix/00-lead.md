@@ -19,7 +19,7 @@
 
 ## Maintainer answers
 
-(none yet)
+- Batch 1 (questions 1 and 2 of `01-spec-author.md`; question 3 not asked, see decision 1): maintainer answered "as recommended" = **1B, 2A**. RH7004: raw strings (also `$"""`, `u8`) move every line with the statements; the later lines of verbatim and interpolated strings and of `/* */` comments keep their columns. RH3004 block body: the same rule.
 
 ## Decisions taken
 
@@ -33,5 +33,5 @@
 
 ## Worklist / next step
 
-- 01 spec author: shape question. Batch 1 (questions 1 and 2) asked to the maintainer; waiting.
-- Next: continue spec author with the answers for the full draft, then skeptic.
+- 01 spec author: shape question; batch 1 answered 1B, 2A.
+- Next: spec author full draft (02), then skeptic.
