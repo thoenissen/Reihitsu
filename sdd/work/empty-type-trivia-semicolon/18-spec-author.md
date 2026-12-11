@@ -10,6 +10,10 @@ None. No requirement text changed. In the six rule specs `sdd/specs/analyzer/RH5
 - the `Uses` row now ends `..., SHARED-EMPTY-009, SHARED-EMPTY-010, SHARED-EMPTY-011`;
 - the intro sentence now reads "... unless SHARED-EMPTY-004, SHARED-EMPTY-007, SHARED-EMPTY-008, SHARED-EMPTY-009, SHARED-EMPTY-010, or SHARED-EMPTY-011 withholds it."
 
+Widened on the lead's decision, in `sdd/specs/formatter/structural-transforms.md`:
+- The `Why:` of the empty-type conversion requirement (line 920) lists the code-fix exceptions. It now also names a region directive in the gap (SHARED-EMPTY-010) and a declaration line that does not begin with a member, where removing the semicolon would put what stands behind it at the start of a line (SHARED-EMPTY-011).
+- The spec's `Uses` row gained SHARED-EMPTY-010 and SHARED-EMPTY-011. `UsesListsExactlyTheReferencedRequirements` requires both once the `Why:` references them.
+
 Rule pages: unchanged.
 
 ## Examples for the tests
@@ -26,7 +30,7 @@ _None._
 
 ## Internal choices
 
-- I left `sdd/specs/formatter/structural-transforms.md` unchanged. In the `Why:` at line 920, the list of code-fix exceptions stops at SHARED-EMPTY-009 ("... or where removing the semicolon would put the containing declaration's closing brace at the start of a line (SHARED-EMPTY-009)"). The finding did not name it, and its `Uses` row covers what that spec itself relies on. The `Why:` is explanatory, but it is now incomplete. Alternative: add "a region directive in the gap (SHARED-EMPTY-010), or a line that does not begin with a member (SHARED-EMPTY-011)" there. The lead decides whether to widen to that.
+_None._ The `structural-transforms.md` `Why:` gap that the first pass reported here was widened on the lead's decision (above).
 
 ## Follow-up candidates
 
