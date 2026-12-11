@@ -1,5 +1,5 @@
 Role: implementer
-Commit: <filled below>
+Commit: afcd24e8c44656f4781f7c8aa0608ad1949229b5
 Verdict: tests pass
 
 Repair round 1, for decisions 15 to 17 of `00-lead.md` and findings #1 to #3 of `12-auditor.md`. I re-derived the auditor's suggested changes from SHARED-EMPTY-006, -009, -010, and -011 instead of copying them. My prompt carried no intended fix, suspected cause, or hoped-for verdict beyond pointing at the inputs; it did tell me that finding #3 names an existing owner, which I checked against the code (`lineBeginsWithMember` in `BlankLineCodeFixUtilities`). Before the change, the 12 handed-over tests were red, as 14-test-implementer.md reports (`Failed: 12, Passed: 17`).
