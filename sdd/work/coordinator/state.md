@@ -41,6 +41,7 @@ Watch: possibly done, the run verifies: #1436 (static part), #1081 item 2, #1131
 
 ## Status
 
+Status 2026-12-11 (h): triage asked (question 1, 13 issues; inventory/triage-2026-12-11b.md). Proposed 1.8.0: #2239 (own run, free now), #2237 joins #1549 as `#1549 #2237` in the line-breaks chain, #2234 right after it; 1.9.0: #2232 (line-breaks chain after the 1.8.0 chain, before #1157), #2236 (after `#1549 #2237`, #2234); 1.12.0: #2233 (after #2232); Backlog: #2235 (pairs with #2174), #2238 #2240 #2241 #2242 #2243 #2244. Options 1A apply / 1B change rows. Recommendation 1A.
 Status 2026-12-11 (g): 1.9.0 decisions posted on 18 issues; #2227–#2231 filed on 1.9.0; Q8 brace indent already correct on main (no issue); run plan in roadmap; four 1.9.0 runs handed out.
 Status 2026-12-11 (f): follow-up answered; #2077 #1928 closed; agent applying the 1.9.0 decisions as issue comments, filing the split-out issues, and writing inventory/runs-1.9.0.md.
 Status 2026-12-11 (e): answers 2A–8B received; follow-up asked on 1 (between two undocumented fields: A insert none, keep an authored blank line / B write fields together, remove an authored blank line) and the two pending closes (#2077 as split, #1928 as done by #2152).
@@ -62,4 +63,4 @@ Status 2026-12-07 (f): finished 1.7.0, notes given (release check on 3cb9f17b6: 
 
 ## Next
 
-On merges `/coordinator batch` (1.8.0 plan plus the 1.9.0 runs of the roadmap, which may start when they share no file with the open runs). Close umbrella #2176 when #2230 merges.
+Apply the answer to triage question 1 (Status 2026-12-11 (h)): milestones, one comment per issue, Decisions, Plan. On merges `/coordinator batch`. Close umbrella #2176 when #2230 merges.
