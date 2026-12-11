@@ -27,4 +27,5 @@
 
 - Last step finished: spec author handed over `shape question` (01-spec-author.md, question 1, options A–D, recommends B).
 - Maintainer answered Q1: B.
-- Next step: fresh spec author writes the full draft (change doc, spec diff) for B; then skeptic; then batch 2 (visible output changes incl. RH5412–RH5418 concrete cases).
+- Spec author full draft done (02-spec-author.md, d3bdcb6): change doc Draft; open output questions 1 (empty types, RH5412–RH5416/RH5418) and 2 (comment tail); item 3 lists further visible changes following answer 1B.
+- Next step: skeptic; then batch 2 (questions of 02 plus skeptic's).
