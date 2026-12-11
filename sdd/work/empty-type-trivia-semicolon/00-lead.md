@@ -54,6 +54,7 @@ Note for the run: the current spec text (SHARED-EMPTY-005; RH5404 spec near line
 | 18 | Repair round 1, spec author | SHARED-EMPTY-009 cells N, O, P (`; /* x */ }`, `; /** x */ }`, `; /// x⏎}` behind a gap comment): new output question or answered pattern? | Answered pattern of 3A (column of what the removal puts at a line start) and 2A; not added to *Visible output changes* | 3A's reason gives one column; 13-spec-author.md shows outputs | Answered pattern; listed in PR Review notes | 221254c |
 | 19 | Repair round 1, implementer | 15-implementer.md scope 1: `LineBeginsWithMember` made a public shared helper | Accept | Reuse of the one owner, as decision 17 asked | Other caller unchanged | afcd24e |
 | 20 | Repair round 1, implementer | 15-implementer.md scope 2: SHARED-EMPTY-010 withholds by directive kind, not via the unsupported-syntax check | Keep | SHARED-EMPTY-010 states the cause by directive kind; output equals before | Output unchanged (withheld, as on `main`) | afcd24e |
+| 21 | Repair round 1, spec checker | 17-spec-checker.md finding 1 (rule specs miss SHARED-EMPTY-010/-011); also complete the structural-transforms Why list? | Repair both (text only), in round 1 | Same requirement set; completeness of one list | Text only | 8375b5f, 8069e50 |
 
 ## Follow-up candidates
 
@@ -77,5 +78,5 @@ Note for the run: the current spec text (SHARED-EMPTY-005; RH5404 spec near line
 - Done: 10-cleaner.md (97fffdd): clean, Release 0 warnings.
 - Done: 11-spec-checker.md (454f6d2): consistent, no findings.
 - Done: 12-auditor.md (27b7de4): findings #1–#4 on head dd23b8a, base 962b685. Audited SHA (round 0): dd23b8a.
-- Repair round 1 (decisions 15–17): spec author 13 (done, 221254c: SHARED-EMPTY-010, -011) → test implementer 14 (done, ebc6b3e/7dfe7b0: 12 red as expected) → implementer 15 (done, afcd24e/f7295f4: all green) → cleaner 16 (done, 32c1245: clean) → spec checker 17 → auditor 18 (repair only) → validator.
+- Repair round 1 (decisions 15–17): spec author 13 (done, 221254c: SHARED-EMPTY-010, -011) → test implementer 14 (done, ebc6b3e/7dfe7b0: 12 red as expected) → implementer 15 (done, afcd24e/f7295f4: all green) → cleaner 16 (done, 32c1245: clean) → spec checker 17 (finding 1, repaired by 18-spec-author) → spec checker 19 → auditor 20 (repair only) → validator.
 - Then: cleaner, spec checker, (merge main), build, auditor, validator.
