@@ -59,4 +59,5 @@
 - Batch 3 asked (before the test implementer): `while (b) if (x) { } else if (y) { … }` — A line start column 8 (rec., written), B column 12.
 - Batch 3 decided (decision 10): spec unchanged.
 - 05-test-implementer: tests written (a20bdc2). 15 new RH5403 tests fail on main (column only), 7 other-side pass; detached-root: 2 updated + 2 new (3 fail). Architecture green.
-- Next: implementer (06).
+- 06-implementer: tests pass (0778e2a); 4 production files, +58/-4, no new type. Flaky wall-clock `LongExpressionCostTests.ParenthesizedConditionalChainGrowsLinearly` failed once in a full run, passed on rerun (path unaffected).
+- Next: cleaner (07).
