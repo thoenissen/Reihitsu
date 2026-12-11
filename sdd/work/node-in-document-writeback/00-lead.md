@@ -61,4 +61,5 @@
 - 05-test-implementer: tests written (a20bdc2). 15 new RH5403 tests fail on main (column only), 7 other-side pass; detached-root: 2 updated + 2 new (3 fail). Architecture green.
 - 06-implementer: tests pass (0778e2a); 4 production files, +58/-4, no new type. Flaky wall-clock `LongExpressionCostTests.ParenthesizedConditionalChainGrowsLinearly` failed once in a full run, passed on rerun (path unaffected).
 - 07-cleaner: clean (639c9a3), Release build 0 warnings.
-- Next: spec checker (08).
+- 08-spec-checker: consistent, no findings (ba173ab). Branch up to date with origin/main.
+- Next: build, then auditor (09).
