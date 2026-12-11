@@ -33,11 +33,14 @@ Note for the run: the current spec text (SHARED-EMPTY-005; RH5404 spec near line
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Spec author shape question | Ask the maintainer option 1B (RH5404 and RH5110 fixes too)? | No: question 1 asks only A vs C for the empty-type fixes; RH5404-004 and RH5110-005 become a follow-up candidate carrying the question | The issue names only the empty-type fixes; a case outside the run's issues is not asked but filed (`maintainer.md`) | RH5404/RH5110 output stays as on `main` in this run | ded9d02 |
 
 ## Follow-up candidates
 
-(none yet)
+- RH5404-004 and RH5110-005 withhold their fixes for trivia between `}` and `;`; whether they follow the formatter there is the same question for rules #2066 does not name (01-spec-author.md, question 1 B, carries inputs/outputs).
 
 ## Worklist / next step
 
-- Next: spawn the spec author (change doc + spec diff).
+- Done: 01-spec-author.md (shape question).
+- Waiting: maintainer answers to output batch 1 (questions 1 A/C and 2 A/B, as asked in chat).
+- Next: continue the spec author with the answers for the full draft, then the skeptic.
