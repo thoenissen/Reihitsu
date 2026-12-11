@@ -51,4 +51,5 @@
 - Last step: test implementer 04 — #2149 reproduced (D1 4 tests, 1A 5 tests, collection 3 tests failing; one cost check failing), #2146 FMT-BREAK-063 tests pass (b5ebdf2, 266fbeb).
 - Last step: implementer 05 (f4cafb9) — one judgment `SpansLinesAfterThisPass`, D1, 1A, cost cell green; collection cells left (decision 12).
 - Last step: test implementer 06 (6012c28) removed CollectionExpressionAttributedLambdaTests.cs; inputs/outputs for the follow-up are in 06-test-implementer.md. Formatter 9175 green.
-- Next: cleaner (07).
+- Last step: cleaner 07 (15e64e0) clean, Release 0 warnings.
+- Next: spec checker (08).
