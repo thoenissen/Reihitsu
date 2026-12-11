@@ -1,5 +1,5 @@
 Role: implementer
-Commit: (this commit; see `git log -1`)
+Commit: 86826ca
 Verdict: test disputed
 
 I worked from `00-lead.md`, `03-skeptic.md`, `04-spec-author.md` and its amendment, `05-test-implementer.md`, `05b-test-implementer.md`, the change doc `sdd/changes/2026-12/moved-strings-and-comments.md`, and the spec diff against `origin/main`. My prompt carried no intended fix, suspected cause, or hoped-for verdict, so there was nothing to ignore.
