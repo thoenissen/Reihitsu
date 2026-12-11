@@ -30,13 +30,18 @@
 | 3 | spec author 02 | A line inside a hole of a non-raw interpolated string (RH7004-008 hole example) keeps its column | Covered by answer 1B itself: "the later lines of a verbatim or interpolated string keep their columns" names every later line of an interpolated string | Answer text gives exactly one output | Decided by the maintainer's answer 1B | 0a2f495 |
 | 4 | spec author 02 | RH3004-008 example b: kept comment line ends left of the comment's first line | Covered by answers 1B + 2A: 1B's comment example applied to RH3004 by 2A | Answer gives exactly one output | Decided by the maintainer's answers | 0a2f495 |
 | 5 | spec author 02 | Accept change doc `sdd/changes/2026-12/moved-strings-and-comments.md`? | Accept once the skeptic has run and any amendment is written | lead.md section 4 | Internal | — |
+| 6 | skeptic 03 | Internal choices of 03-skeptic.md: one owner of the moved-line classification (share the formatter's existing classification instead of a third copy); the new behavior reaches only RH7004 and RH3004 (other consumers of the shared helpers — ordering fixes, SHARED-FIX-013 layout fixes, formatter — unchanged, incl. the RH5102 tab-in-verbatim cell); a whitespace-only line inside a raw literal's hole is a line of code written empty; spec wording tidied once batch 2 is answered | Accepted. If sharing the classification needs a new type or >100 production lines, it comes back as escalation 9 | Avoids a second statement of one rule (findings.md); keeps other fixes' outputs as they are | Other consumers keep today's output; the hole whitespace line differs only in trailing whitespace the formatter removes | — |
+| 7 | skeptic 03 | Issue goals: comment's RH3004 input stale; "regular" string kind cannot span lines; "kinds that stay withheld named in RH7004-007" met by disabled text and tab classes | Adjust the goals as the skeptic states; PR says how the result differs | agent-filed goals are proposals | No visible output changes beyond answered ones | — |
 
 ## Follow-up candidates
 
 - Ordering fixes RH7102, RH7103, RH7107, RH7108, RH7109: offer the fix for a moved member that holds a string or comment spanning lines, by the line rule this run answers for RH7004 (question 3 of `01-spec-author.md`, with its RH7109 example). Source: 01-spec-author.md.
+- SHARED-FIX-013 layout fixes (e.g. RH5102) withhold for a tab in front of a later line of a verbatim string or delimited comment inside a part, although that line keeps its column; output question in 03-skeptic.md, Follow-up candidates. Source: 03-skeptic.md.
+- RH3004 withholds on both paths for any string/comment spanning lines with a `#` line (RH3004-008 condition 1), while RH7004 now relies on SHARED-FIX-012 alone; question in 03-skeptic.md. Source: 03-skeptic.md.
 
 ## Worklist / next step
 
 - 01 spec author: shape question; batch 1 answered 1B, 2A.
 - 02 spec author: spec written (0a2f495). Lane check: confirmed behavior-change.
-- Next: skeptic (03).
+- 03 skeptic: output question (1, raw string opened on a kept line) + two escalation-10 shapes (code behind `*/` of a multi-line comment; spanning string/comment in a parameter list). Batch 2 asked; waiting.
+- Next: route answers to the spec author (wording tidy + answer), accept change doc, then test implementer.
