@@ -15,35 +15,31 @@ Milestone numbers: Backlog = 20 (parked rare cases, unplanned), 1.8.0 = 16, 1.9.
 - 2026-12-07 · coordinator command changes: 1A — pull request #2154 opened with the five collected changes.
 ## Plan
 
-Open issues: 50 on milestone 16 (2026-12-09), plus 12 from triage 2026-12-11. Merged since 12-07: squad tooling #2156 (#2161), #2157 #2158 (#2162), #2159 (#2163); #1447 (#2165), #1789 (#2166), #2148 (#2167), #1555 (#2168), #1774 (#2169).
+Open issues: 40 on milestone 16 (2026-12-11, origin/main 962b68507). Merged since 12-09: #1081 (#2184), #1775 #1961 #1957 (#2182), #2175 (#2185), #1435 (#2186), #2072 (#2188), #1436 (#2189), #2092 #2093 (#2190, refs #2077), #2150 (#2197), #2141 (#2198), #1606 (#2199), #1582 (#2200), #1437 (#2201), #1772 (#2215), #2082 (#2214), #2090 #2091 (#2213), #1475 #1740 (#2212), #1032 (#2211). #1554 closed not planned (maintainer, 12-09). #2077 open: proposed to close as split into #2209 #2210 (Backlog); not decided.
 
 Runs in progress: none (no open PR).
 
-Start-now set (given 2026-12-09, by priority): #1775 #1961 #1957 · #1554 (line-breaks chain head) · #2175 (1.9.0 pilot, first) · #1081 · #1435 · #2072 · #1436 · #2077 #2092 #2093 · #2150 · #2141 · #1437 · #1582 · #1606 · #1032 · #1475 #1740 · #2082 · #2090 #2091 · #1772
+Start-now set (given 2026-12-11, by priority; file sets in inventory/batch-2026-12-11.md): #1777 · #1521 · #1689 · #2066 · `#2149 #2146` (line-breaks chain head) · #2076 (runs alone if RH3002 starts reporting this repository's own code) · #1758 · #2027 · #2191 · #2204 #2205 · #2217 · #2218 · #2219 · #2221
+(#1521 → `#2149 #2146` only if #1521's change doc rewords FMT-BREAK-002; not a concrete shared file today, so no edge.)
 
 After-merge list:
-- #2077 #2092 #2093 → #2076
-- #1435, #2072 → #2027
-- #1436 → #1689
-- #1775 #1961 #1957 → #1777 and #1758 (both name `code-fixes.md`), → #2066
-- #1774 ✓, `#1775 #1961 #1957`, #2066 → #1140
-- `#1775 #1961 #1957`, #1777 → #1773 #1443
-- #1081 → #1521 → #1474; #1521 → #1835
-- `#1775 #1961 #1957` → #1684
+- #1777, #1689, #2066 → #2192 (RH5113 test, `code-fixes.md`, RH5412/RH5413 tests)
+- #1521, #1689, #2192 → #2181 (`pipeline.md`, `code-fixes.md`); #2066 and #2204 #2205 too if #2181 edits `RH5404.md` / `RH5102.md`
+- #2181, #2066 → #1140
+- #1777, #2192, #2181 → #1773 #1443
+- #1689 → #2194 → #2208 (RH3004 fix and spec); #2039 barrier holds for #2194
+- #1689 → #1684 (`SyntaxIndentationUtilities`); #1684 also after #2192 (`BlankLineCodeFixUtilities`)
+- #1521 → #1474; #1521 → #1835 (and #1835 never alongside another `code-fixes.md` run: #1689, #2192, #2181, #1773 #1443)
+- #2192, `#1773 #1443`, #1684, #1521, #1835 → #2195 → #1583 (last)
 - #2039 only when no other analyzer run is open
-- `line-breaks.md` chain, one at a time: #1554 → #2149 #2146 → #2122 → #2136 → #1552 #2059 → #1549 → #1557 #1131 → #2063 → #2117 #2118
-- New from triage 2026-12-11, free once no running run shares their files: #2181 · #2191 · #2192 · #2194 (respects the #2039 barrier) · #2204 #2205 · #2217 · #2218 · #2219 · #2221
-- #2181 → #1140 (with its other predecessors)
-- #2192 → #1773 #1443 (with its other predecessors)
-- #1436 → #1689 → #2208
-- #2192, `#1773 #1443`, #1684, #1521, #1835 → #2195 → #1583
-- #1583 last
-- 1.9.0 pilot: #2175 → survey + one question round → 1.9.0 runs
+- `line-breaks.md` chain, one at a time: #2149 #2146 → #2122 → #2136 → #1552 #2059 → #1549 → #1557 #1131 → #2063 → #2117 #2118
+- 1.9.0 pilot: #2175 merged → survey running (inventory/survey-1.9.0.md) → one question round → 1.9.0 runs
 
 Watch: possibly done, the run verifies: #1436 (static part), #1081 item 2, #1131 Q1, #2082 (Analyzer.Test part), #2090 (coalescing), #1555, #1606 item 2. If #1774 stalls at its design escalation, `#1775 #1961 #1957` may go ahead of it.
 
 ## Status
 
+Status 2026-12-11 (c): batch answered — 18 PRs merged, #1554 closed; 15 runs start now; #2077 close as split proposed; 1.9.0 survey started.
 Status 2026-12-11 (b): triage applied (1A) — 12 issues to 1.8.0, 10 to Backlog, `tests` labels, 22 comments.
 Status 2026-12-11 (a): triage asked (question 1, placements of 22 issues; inventory/triage-2026-12-11.md). Proposed 1.8.0: #2181 #2191 #2192 #2194 #2195 #2204+#2205 #2208 #2217 #2218 #2219 #2221; Backlog: #2187 #2193 #2202 #2203 #2206 #2207 #2209 #2210 #2216 #2220; labels: `tests` on #2206 #2221. Options 1A apply as proposed / 1B change rows. Recommendation 1A. Open note for batch: #2077's remaining causes split into #2209 #2210 — propose close as split at next batch.
 Status 2026-12-09 (a): batch answered — squad tooling chain and #1447 #1789 #2148 #1555 #1774 merged; 21 runs start now; #2149 #2146 joins the line-breaks chain behind #1554; #1777 #1758 wait for #1775 #1961 #1957 (`code-fixes.md`). Untriaged: #2181.
@@ -60,4 +56,4 @@ Status 2026-12-07 (f): finished 1.7.0, notes given (release check on 3cb9f17b6: 
 
 ## Next
 
-On merges `/coordinator batch` (propose closing #2077 as split into #2209 #2210; fold the 12 new 1.8.0 issues into the start-now set). When #2175 merges: survey 1.9.0 and ask one question round.
+When the 1.9.0 survey (inventory/survey-1.9.0.md) is in: record the question round in Status, post it to the maintainer, then apply the answers as comments on the 1.9.0 issues and plan the 1.9.0 runs. On merges `/coordinator batch`. #2077: close as split only when the maintainer says so.
