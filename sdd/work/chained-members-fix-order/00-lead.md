@@ -18,6 +18,10 @@
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 1 | spec author | Continue the spec author with the answer, or spawn fresh? | Fresh agent | Context growth 77.8k with a cold cache, above the 50k mark (lead.md section 4) | Process only | — |
+| 2 | skeptic | Architecture finding: `BlankLineCodeFixUtilities` and `EmptyTypeDeclarationShouldUseSemicolonCodeFixProviderBase.RemoveSemicolonBehindClosingBrace` (line 168 guard, line 188 column) both decide which line gives a separated member's column (03-skeptic.md, input E1) | Change the structure in this run: one helper returns the chain's line and serves the guard, the separation, and the SHARED-EMPTY-006 column | A narrow fix would keep a second statement of the rule (findings.md, change the structure); within the components the run changes; small, no new type expected | Same outputs as the spec drafts for answer 1B; it only removes the duplicate decision | — |
+| 3 | skeptic | Cases W2 (statement of a sibling's body), W3 (verbatim string's closing line), W6–W8, list kinds, and 02-spec-author.md block 3 (3a–3d) | Answered pattern of answer 1B (the line where the chain starts decides; exactly one output each); spec author adds W2/W3 to the change doc's *Visible output changes*; PR lists them under Review notes | Answer 1B's reason gives one output for each | Decided by answer 1B | — |
+| 4 | skeptic | Internal choices 1–3 of 03-skeptic.md (SHARED-EMPTY-011 refers to SHARED-FIX-007; RH5110-006 `Why:` stale phrases; SHARED-FIX-002 `Why:` narrowed) and 4 (spec's "token that reaches into the line" wording) | Take all four as recommended | Avoid two statements of one rule; correct Whys | Spec wording only | — |
+| 5 | skeptic | Issue goals (agent-filed): one test per caller; caller list | One order test per path (expression-body base, get-only base, empty-type base, one direct caller) plus O3; caller list corrected (drop RH3208, RH5505+; add RH2001, RH5404) | Every caller reaches the decision through one helper | Test layout and issue text only | — |
 
 ## Follow-up candidates
 
@@ -28,4 +32,5 @@
 - Last step finished: spec author handed over `shape question` (01-spec-author.md, question 1, options A–D, recommends B).
 - Maintainer answered Q1: B.
 - Spec author full draft done (02-spec-author.md, d3bdcb6): change doc Draft; open output questions 1 (empty types, RH5412–RH5416/RH5418) and 2 (comment tail); item 3 lists further visible changes following answer 1B.
-- Next step: skeptic; then batch 2 (questions of 02 plus skeptic's).
+- Skeptic done (03-skeptic.md, proceed). Batch 2 asked: Q1 empty types (02 Q1), Q2 comment tail (02 Q2 + skeptic's other side). O3 (RH5113 chained semicolons) open for the test implementer.
+- Next step: wait for batch 2 answers; then one fresh spec author pass: answers, decisions 3–5 amendments, set change doc Accepted; then test implementer.
