@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | SHARED-EMPTY-005 (changed), SHARED-EMPTY-006 (new), SHARED-EMPTY-007 (new), SHARED-FIX-003 (changed: one exception to its documentation condition), FMT-STRUCT-018 and FMT-STRUCT-031 (restated; the formatter does not change), RH5110-005 and RH5404-004 (restated; their fixes do not change) |
+| Affected requirements | SHARED-EMPTY-005 (changed), SHARED-EMPTY-006 (new), SHARED-EMPTY-007 (new), SHARED-EMPTY-008 (new), FMT-STRUCT-018 and FMT-STRUCT-031 (restated; the formatter does not change), RH5110-005 and RH5404-004 (restated; their fixes do not change) |
 | Depends on | [A semicolon behind a declaration's closing brace is removed](type-semicolon-removal.md) |
 
 ## What
@@ -15,11 +15,12 @@ Now the fixes are offered for that gap. The declaration is converted as without 
 
 - a comment behind the closing brace on its line follows the new semicolon on its line;
 - the semicolon's text is removed as the formatter removes it (FMT-STRUCT-031): the whitespace and line breaks directly in front of it go, exactly one line break stays behind a comment or directive that ends its line, and what stood behind the semicolon follows behind it;
-- every other comment, directive, and disabled text of the gap keeps its order, line, and column, with the blank lines in front of it; the fix writes no blank line and moves no comment to another line, where formatting the document writes a blank line above a comment on its own line (FMT-BLANK-011) and moves a documentation comment onto its own line in front of the next declaration.
+- what stood behind the semicolon and now starts a line of its own starts in the converted declaration's column, as formatting the document starts it;
+- every other comment, directive, and disabled text of the gap keeps its order, line, and column, with the blank lines in front of it; the fix writes no blank line and moves no comment to another line, where formatting the document writes a blank line above a comment on its own line (FMT-BLANK-011).
 
-The fixes stay withheld when the semicolon stands inside a conditional group that the gap opens (SHARED-EMPTY-007), and wherever they were withheld before for other reasons (SHARED-EMPTY-004, SHARED-FIX-010).
+The fixes stay withheld when the gap holds disabled text or a conditional directive of a group that does not open and close in the gap (SHARED-EMPTY-007), when it holds a documentation comment (SHARED-EMPTY-008), and wherever they were withheld before for other reasons (SHARED-EMPTY-004, SHARED-FIX-010). The diagnostic stays reported in each case.
 
-The RH5110 and RH5404 fixes, which are withheld for the same gap (RH5110-005, RH5404-004), do not change, and neither does the formatter.
+The RH5110 and RH5404 fixes, which are withheld for the same gap (RH5110-005, RH5404-004), do not change, and neither does the formatter. The shape is not declared unsupported.
 
 ## Why
 
@@ -79,7 +80,7 @@ class I; // note
 // tail
 ```
 
-Directives and disabled text, parsed without a symbol `X`:
+Directives, parsed without a symbol `X` — a conditional group that opens and closes in the gap and holds no disabled text, and a `#pragma`:
 
 ```csharp
 class P
@@ -89,12 +90,10 @@ class P
 #endif
 ;
 
-class Q
+class S
 {
 }
-#if X
-class R;
-#endif
+#pragma warning disable CS0168
 ;
 ```
 
@@ -105,10 +104,8 @@ class P;
 #if X
 #endif
 
-class Q;
-#if X
-class R;
-#endif
+class S;
+#pragma warning disable CS0168
 ```
 
 Blank lines in the gap — the one in front of the comment stays, the one in front of the semicolon goes:
@@ -173,52 +170,107 @@ class C; /* note */
 class E;
 ```
 
-A documentation comment between the closing brace and the semicolon, which documents no declaration in the input and documents `O` in the result:
+Code behind the semicolon that the removal puts at the start of a line, behind a `//` comment, a delimited comment that ends its line, and a directive of the gap, and a comment behind the semicolon there:
+
+```csharp
+namespace N
+{
+    class B
+    {
+    } // note
+    ; class E;
+
+    class C
+    {
+    } /* note */
+    ; class F;
+
+    class D
+    {
+    }
+#if X
+#endif
+    ; class G;
+
+    class H
+    {
+    } // note
+    ; // tail
+}
+```
+
+Before: no fix offered. After:
+
+```csharp
+namespace N
+{
+    class B; // note
+    class E;
+
+    class C; /* note */
+    class F;
+
+    class D;
+#if X
+#endif
+    class G;
+
+    class H; // note
+    // tail
+}
+```
+
+A documentation comment, disabled text, and a conditional directive of a group that reaches beyond the gap stay without a fix, parsed without a symbol `X`:
 
 ```csharp
 class M
 {
 } /** d */;
 class O;
-```
 
-Before: no fix offered. After:
-
-```csharp
-class M; /** d */
-class O;
-```
-
-A semicolon inside a conditional group, parsed without a symbol `X`, stays without a fix:
-
-```csharp
 class A
 {
 }
 #if !X
 ;
 #endif
+
+class Q
+{
+}
+#if X
+class R;
+#endif
+;
 ```
 
 Before and after: no fix offered.
 
 ## Decisions
 
-### The empty-type fixes are offered for the gap; RH5110 and RH5404 are not part of this change (question 1)
+### The empty-type fixes are offered for the gap; RH5110 and RH5404 are not part of this change (batch 1, question 1)
 
 The maintainer chose that the fixes of RH5412 to RH5416 and RH5418 are offered when a comment, a directive, or disabled text lies between the closing brace and the semicolon, converting `class A⏎{⏎} // note⏎;` to `class A; // note` and keeping the trivia. The issue names only these fixes; the RH5110 and RH5404 fixes, withheld for the same gap, stay as they are, and whether they follow is a question of its own.
 
-### The fix leaves the gap as written (question 2)
+### The fix leaves the gap as written (batch 1, question 2)
 
-The maintainer chose that the fix leaves what stood in the gap where it stands behind the converted declaration and adds no blank line and no relocation: `class B⏎{⏎}⏎// c⏎;` gives `class B;⏎// c`, `class I⏎{⏎} // note⏎; // tail` gives `class I; // note⏎// tail`, and `class M⏎{⏎} /** d */;⏎class O;` gives `class M; /** d */⏎class O;`, over the layout that formatting the document gives (`class B;⏎⏎// c`, `class I; // note⏎⏎// tail`, `class M;⏎⏎/** d */⏎class O;`). The neighbours on which both readings agree were shown with it: `} /* note */;` gives `class C; /* note */`, and a conditional directive pair stays behind `class P;`. The fix changes only the declaration and keeps the blank lines around it as the author wrote them (SHARED-FIX-006); a missing blank line above a comment is RH5020's to report, before and after the fix.
+The maintainer chose that the fix leaves what stood in the gap where it stands behind the converted declaration and adds no blank line and no relocation: `class B⏎{⏎}⏎// c⏎;` gives `class B;⏎// c`, and `class I⏎{⏎} // note⏎; // tail` gives `class I; // note⏎// tail`, over the layout that formatting the document gives (`class B;⏎⏎// c`, `class I; // note⏎⏎// tail`). The neighbours on which both readings agree were shown with it: `} /* note */;` gives `class C; /* note */`, and a conditional directive pair stays behind `class P;`. The fix changes only the declaration and keeps the blank lines around it as the author wrote them (SHARED-FIX-006); a missing blank line above a comment is RH5020's to report, before and after the fix. The output that answer showed for a documentation comment of the gap (`class M; /** d */⏎class O;`) is replaced by the next decision.
 
-### A documentation comment of the gap documents the next declaration
+### No fix for a documentation comment of the gap (batch 2, question 1)
 
-This follows from the answer to question 2: a documentation comment between the closing brace and the semicolon documents no declaration, and once the semicolon is gone it stands in front of the next declaration, which it then documents — as it does once formatting the document has removed the semicolon (decision 11 of the earlier change). SHARED-FIX-003 forbids a fix to change which declarations a documentation comment documents; it states this case as an exception.
+The maintainer chose that the fix is not offered when a documentation comment, `///` or `/** */`, lies between the closing brace and the semicolon; the diagnostic stays (SHARED-EMPTY-008). Such a comment documents no declaration there; once the semicolon is gone it would document the declaration that follows, or join the documentation written for it, and a `///` comment behind the new semicolon would be newly reported by RH8303. SHARED-FIX-003 therefore keeps its documentation condition without an exception. The comment is recognized by its text — three slashes, not four; `/**`, not `/**/` — so whether the fix is offered does not depend on the documentation mode.
 
-### No fix for a semicolon inside a conditional group
+### The shape is not declared unsupported (batch 2, question 2)
 
-This is not a maintainer answer: it withholds a fix for a rare input class (`sdd/policy.md`, *Code-fix coverage*). When the gap opens a conditional group that closes behind the semicolon, another branch of the group can hold a semicolon of its own, which a build compiling that branch would then read behind the semicolon declaration, where it does not compile. The fix decides this from where the directives stand, as SHARED-FIX-009 asks of every conditional directive that withholds a fix, so it is withheld for every semicolon inside a conditional group (SHARED-EMPTY-007), also where the other branches are empty. A group that opens and closes in the gap in front of the semicolon does not withhold the fix.
+The maintainer chose not to declare a comment, a directive, or disabled text between a type's closing brace and the semicolon behind it unsupported, neither the whole gap nor only its conditional members: formatting stays as it is, the fix converts as decided above, and the conditional members are refused by the fix alone (SHARED-EMPTY-007).
+
+### Code behind the semicolon starts in the declaration's column (batch 2, question 3)
+
+The maintainer chose that code behind the semicolon which the removal puts at the start of a line, behind a comment or directive of the gap that ends its line, starts in the converted declaration's column, as formatting the document starts it: `    } // note⏎    ; class E;` gives `    class B; // note⏎    class E;`, and so behind a delimited comment that ends its line and behind a directive. A comment that stood behind the semicolon starts there in the same column; the fix still writes no blank line in front of it.
+
+### No fix where a build can read the gap differently
+
+This is not a maintainer answer: it withholds a fix for a rare input class (`sdd/policy.md`, *Code-fix coverage*). When the gap holds disabled text, or a conditional directive whose group's `#if` or `#endif` stands outside the gap, another build compiles other code between the brace and the semicolon or reads the semicolon as the end of other code — a declaration in disabled text, a semicolon of another branch, or a branch that ends in front of the semicolon — and that build no longer compiles once the fix has removed the semicolon and the braces. The fix decides this from where the directives stand and whether disabled text is present, as SHARED-FIX-009 asks of every conditional directive that withholds a fix (SHARED-EMPTY-007). A group that opens and closes in the gap without disabled text, as in `class P` above, keeps the fix, as the maintainer's answer to batch 1, question 2 showed.
 
 ### The node-level formatter result stays undecided for the gap
 
@@ -226,8 +278,11 @@ FMT-STRUCT-031 does not decide the node-level result for a declaration that ends
 
 ## Alternatives considered
 
-- **Keep the fixes withheld for the gap** — rejected by the maintainer (question 1, option C): the diagnostic would stay without a fix where formatting the document converts the declaration.
-- **Write the layout formatting the document gives** (`class B;⏎⏎// c`, the documentation comment moved in front of the next declaration) — rejected by the maintainer (question 2, option B): the fix would write layout outside the declaration it converts.
+- **Keep the fixes withheld for the gap** — rejected by the maintainer (batch 1, question 1, option C): the diagnostic would stay without a fix where formatting the document converts the declaration.
+- **Write the layout formatting the document gives** (`class B;⏎⏎// c`) — rejected by the maintainer (batch 1, question 2, option B): the fix would write layout outside the declaration it converts.
 - **Offer the RH5110 and RH5404 fixes for the same gap** — not part of this change; it is a decision for rules the issue does not name.
-- **Withhold the fix for a documentation comment in the gap** — not taken: the maintainer's answer to question 2 shows the documentation comment's output, and formatting the document hands the comment to the next declaration in the same way.
-- **Withhold the fix only where another branch of the enclosing conditional group holds disabled text** — rejected: a further check of what the branches hold, for an input that is rare either way; where the directives stand decides.
+- **Offer the fix for a documentation comment of the gap**, leaving it in front of the next declaration (`class M; /** d */⏎class O;`) with an exception to SHARED-FIX-003 — rejected by the maintainer (batch 2, question 1, option A).
+- **Declare the gap unsupported**, as a whole or only for a conditional directive or disabled text in it — rejected by the maintainer (batch 2, question 2, options B and C).
+- **Withhold the fix where the removal puts code behind the semicolon at the start of a line** — rejected by the maintainer (batch 2, question 3, option B).
+- **Withhold the fix only for a semicolon inside a conditional group that the gap opens** — rejected: a declaration in disabled text, or a branch that opens in front of the declaration and closes in the gap, breaks another build in the same way.
+- **Withhold the fix for every conditional directive in the gap** — rejected: it would also withhold the fix for a group that opens and closes in the gap without disabled text, whose output the maintainer was shown and accepted.
