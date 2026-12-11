@@ -37,12 +37,21 @@
 | 9 | test implementer 05 | Two expected values the test implementer read itself: (1) a whitespace-only raw content line holding a tab moves +4 with the literal, fix offered; (2) a kept interpolated-verbatim line that also holds the block's closing brace: `}` goes on its own line in the anchor column | Accept both; the spec checker verifies them against the spec | (1) tab in a whitespace-only raw line is a rare class and the literal keeps its value; (2) the closing brace is code the fix lays out, laid out as the formatter lays it out (SHARED-FIX-007) | (1) rare class, value unchanged; (2) follows an unchanged requirement | d601a5b |
 | 10 | test implementer 05 | `$$"""` not tested (test markup reads `$$`) | Accept: `$"""` is the same token kind on the same path | Same mechanism; no new member of the class | Internal (test choice) | d601a5b |
 | 11 | test implementer 05 | Guard the RH5102 tab-in-verbatim must-stay cell (decision 6)? | Yes: a fresh test-implementer pass adds one no-fix test before the implementer | Decision 6 keeps the shared helpers' other consumers unchanged; nothing pins that cell | Pins today's output | 1354097 |
+| 12 | implementer 06 | Disputed tests 1–3 (RH3004 `FixWithheldForAStringWhoseLineHoldsHashBehindOtherText` LF+CRLF; `FixWithheldForADelimitedCommentThatSpansLinesWithCarriageReturnLineFeed`; `SpecExampleStringsAndCommentsThatSpanLinesWithoutAHashLineKeepTheFix` uses the one-fix helper for two diagnostics) | Tests are wrong; route to a fresh test implementer to assert the outputs RH3004-008/-006 and answers 1B/2A give, and to use the each-fix helper | Accepted RH3004-008 (no `#` line, comment after the first statement) offers the fix; outputs follow answers 1B/2A | Decided by the maintainer's answers and the accepted spec | (07) |
+| 13 | implementer 06 | Item 4: SHARED-FIX-007 and RH3004-006 disagree for a raw string opened by a first statement on the RH3004 opening-brace line whose later lines lie further left | Withhold the RH3004 block-body fix when a raw string literal that spans lines starts on the opening brace's line (rare class: a statement behind the block's `{`); spec author states it, test implementer pins it, implementer guards it. Escalation 10 for the shape asked in the pre-auditor batch | Rare class → refuse locally (policy, Code-fix coverage); no machinery | Withholding a fix for a rare class puts nothing in question | (07) |
+| 14 | implementer 06 | Escalation 9 / architecture: +246 net production lines, no new type; "innermost raw literal decides" walked in `KeptPartLayout` (token-based) and `MovesWithWrappedCode` (line-based) | No escalation 9: the code is the issue's own fix, no new type, ~half documentation. The duplicated walk is filed as a follow-up candidate (fix narrowly): merging would restructure a formatter phase the run does not change in behavior, and both agree on every tested case | lead.md / maintainer.md escalation 9: an issue's own fix is not a structural change; findings.md: otherwise fix narrowly and file | Internal | — |
 
 ## Follow-up candidates
 
 - Ordering fixes RH7102, RH7103, RH7107, RH7108, RH7109: offer the fix for a moved member that holds a string or comment spanning lines, by the line rule this run answers for RH7004 (question 3 of `01-spec-author.md`, with its RH7109 example). Source: 01-spec-author.md.
 - SHARED-FIX-013 layout fixes (e.g. RH5102) withhold for a tab in front of a later line of a verbatim string or delimited comment inside a part, although that line keeps its column; output question in 03-skeptic.md, Follow-up candidates. Source: 03-skeptic.md.
 - RH3004 withholds on both paths for any string/comment spanning lines with a `#` line (RH3004-008 condition 1), while RH7004 now relies on SHARED-FIX-012 alone; question in 03-skeptic.md. Source: 03-skeptic.md.
+- The "innermost raw literal decides" sub-rule is walked twice: `KeptPartLayout` (formatter, token-based) and `SyntaxIndentationUtilities.MovesWithWrappedCode` (code fixes, line-based); unify into one owner. Source: 06-implementer.md, scope item 5.
+- Per-line `SyntaxNode.FindTrivia` callers are quadratic and could use the new `SyntaxTriviaUtilities.FindTrivia`: `RawStringLineShifts`, `ContinuationLineContributor`, `UsingDirectiveOrderingUtilities`, `SyntaxTriviaUtilities.IsInsideCommentOrDisabledText`, the RH5104 fix. Source: 06-implementer.md.
+
+## Open for the pre-auditor batch
+
+- Escalation 10: declare unsupported "a raw string literal spanning lines that starts on the line of a block's opening brace" (decision 13)? Lead recommends no.
 
 ## Worklist / next step
 
@@ -52,4 +61,5 @@
 - 04 spec author: spec written (9664c7a), change doc Accepted; amendment for decision 8(a) done (c95ed78).
 - 05 test implementer: tests written (d601a5b); 158 of 526 RH7004/RH3004 cases fail on the missing fix; architecture tests pass.
 - 05b test implementer: RH5102 guard test added (1354097), passes.
-- Next: implementer (06).
+- 06 implementer: test disputed (86826ca). All 05/05b tests pass; 5 older RH3004 cases disputed. RH2009 warning on `TryAppendShiftedLine` for the cleaner.
+- Repair worklist (decisions 12, 13): spec author 07 (state the item-4 withholding) → test implementer 08 (items 1–3 + item-4 test) → implementer 09 → cleaner.
