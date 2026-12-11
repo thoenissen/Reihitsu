@@ -356,7 +356,7 @@ Lead, decision 13, on a disagreement the implementer found between SHARED-FIX-00
 
 ### A whitespace-only content line of a raw string literal
 
-Spec author. It moves with the literal, loses at most the whitespace it has on a shift to the left, and an empty one stays empty; it does not count for the leftmost line of the RH3004 block body. Each keeps the literal's value.
+Spec author. It moves with the literal, loses at most the whitespace it has on a shift to the left, and an empty one stays empty; it does not count for the leftmost line of the RH3004 block body. Each keeps the literal's value. A tab on such a line withholds neither fix (lead, decision 9): the line has no first character whose column the tab would decide, so the shift goes in front of its whitespace and the tab stays behind it, as RH7004-007 and RH3004-006 state.
 
 ## Alternatives considered
 
