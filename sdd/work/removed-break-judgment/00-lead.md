@@ -20,12 +20,14 @@
 |---|---|---|---|---|---|---|
 | 1 | Claim | Lane of #2146 (proposes docs) in a run with #2149 (bug-fix) | Bug-fix for both | #2146 also asks to decide the code side, which is #2149's goal; maintainer batched them; spec part is a clarification | Output is meant to stay unchanged | claim |
 | 2 | Claim | Change doc required? | No | Spec restates existing behavior (clarification); code refactor keeps output | No requirement changes behavior | — |
+| 3 | Spec author | New owner requirement or extend FMT-BREAK-039 | New FMT-BREAK-063, others point to it | 039 is the rule for one join only | Spec wording; examples match today's output | e5f6d5b |
+| 4 | Spec author | State 063 as a principle ("every join") with joins as explanation | Accept; skeptic to attack the claim | A list misses members (findings.md, refuse by the cause) | Spec wording; sweep found no output difference | e5f6d5b |
 
 ## Follow-up candidates
 
-(none yet)
+- A line break the phase writes behind a lambda's attribute list counts in an argument list (`N([A] (int x) => x, 1);` → one argument per line) but not in an index list (`_ = m[[A] (int x) => x,⏎1];` → `m[[A]⏎(int x) => x, 1]`). Output question carried in the follow-up; this run keeps the difference. Source: 01-spec-author.md.
 
 ## State
 
-- Last step: claim, prepare.sh green.
-- Next: spec author (01).
+- Last step: spec author (01) — spec written, FMT-BREAK-063 added; lane check confirmed bug-fix.
+- Next: skeptic (02).
