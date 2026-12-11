@@ -244,7 +244,7 @@ internal static class KeptPartLayout
         {
             if (token.Parent is not { } literal
                 || literal.GetFirstToken() != token
-                || RawStringLineUtilities.IsMultiLineRawStringLiteral(literal) == false)
+                || RawStringLiteralUtilities.IsMultiLineRawStringLiteral(literal) == false)
             {
                 continue;
             }

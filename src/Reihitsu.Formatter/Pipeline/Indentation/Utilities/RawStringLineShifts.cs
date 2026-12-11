@@ -54,7 +54,7 @@ internal sealed class RawStringLineShifts
         {
             cancellationToken.ThrowIfCancellationRequested();
 
-            if (RawStringLineUtilities.IsMultiLineRawStringLiteral(node) == false)
+            if (RawStringLiteralUtilities.IsMultiLineRawStringLiteral(node) == false)
             {
                 continue;
             }
@@ -81,7 +81,7 @@ internal sealed class RawStringLineShifts
 
             for (var lineNumber = openingLine.LineNumber + 1; lineNumber <= closingLine.LineNumber; lineNumber++)
             {
-                if (RawStringLineUtilities.StartsInsideNestedText(root, text.Lines[lineNumber].Start))
+                if (RawStringLiteralUtilities.StartsInsideNestedText(root, text.Lines[lineNumber].Start))
                 {
                     continue;
                 }
@@ -138,7 +138,7 @@ internal sealed class RawStringLineShifts
         {
             cancellationToken.ThrowIfCancellationRequested();
 
-            if (RawStringLineUtilities.IsMultiLineRawStringLiteral(node) == false
+            if (RawStringLiteralUtilities.IsMultiLineRawStringLiteral(node) == false
                 || IsNestedInRawStringHole(node))
             {
                 continue;
@@ -475,7 +475,7 @@ internal sealed class RawStringLineShifts
                           : token.Parent;
 
         if (literal == null
-            || RawStringLineUtilities.IsMultiLineRawStringLiteral(literal) == false)
+            || RawStringLiteralUtilities.IsMultiLineRawStringLiteral(literal) == false)
         {
             return 0;
         }
@@ -538,7 +538,7 @@ internal sealed class RawStringLineShifts
     private static bool IsNestedInRawStringHole(SyntaxNode node)
     {
         return node.Ancestors()
-                   .Any(RawStringLineUtilities.IsMultiLineRawStringLiteral);
+                   .Any(RawStringLiteralUtilities.IsMultiLineRawStringLiteral);
     }
 
     /// <summary>

@@ -47,7 +47,7 @@ public class RH5202RawStringLiteralsShouldBeFormattedCorrectlyCodeFixProvider : 
 
         foreach (var nested in interpolatedString.DescendantNodes())
         {
-            if (RawStringLineUtilities.IsMultiLineRawStringLiteral(nested) == false)
+            if (RawStringLiteralUtilities.IsMultiLineRawStringLiteral(nested) == false)
             {
                 continue;
             }
@@ -89,7 +89,7 @@ public class RH5202RawStringLiteralsShouldBeFormattedCorrectlyCodeFixProvider : 
     {
         foreach (var nested in interpolatedString.DescendantNodes())
         {
-            if (RawStringLineUtilities.IsMultiLineRawStringLiteral(nested) == false)
+            if (RawStringLiteralUtilities.IsMultiLineRawStringLiteral(nested) == false)
             {
                 continue;
             }

@@ -62,11 +62,14 @@ public class RH7004UsingDeclarationsShouldNotBeUsedCodeFixProvider : ReihitsuCod
     /// behind it in its block. The declaration becomes the header, <c>using (</c> … <c>)</c>, with the rest of its line as
     /// written; the braces of the new block stand on lines of their own in the column of the declaration, and the
     /// statements between them are moved code: every line of them moves one indentation level deeper and otherwise stays
-    /// as written (SHARED-FIX-007), so no blank line is inserted or removed (SHARED-FIX-006). A comment behind the
+    /// as written (SHARED-FIX-007), so no blank line is inserted or removed (SHARED-FIX-006). A line inside a string or a
+    /// comment that spans lines is classified by what it starts inside: a later line of a verbatim or non-raw interpolated
+    /// string or of a delimited comment keeps its column, and a line of a raw string literal moves as the line of its
+    /// opening quotes (RH7004-008). A comment behind the
     /// declaration at the end of its line stays behind the header (RH7004-004). When no statement follows the declaration
     /// and code follows it on its line, the block is empty and the text behind the semicolon stays behind the block. Every
     /// line break the fix writes is the document's line ending (SHARED-FIX-008). The changes are refused when a line of the
-    /// statements cannot move, a tab stands in front of the declaration or of a moving line, or the first statement starts
+    /// statements cannot move, such as a line of disabled text, a tab stands in front of the declaration or of a moving line, or the first statement starts
     /// on the line of the declaration (RH7004-007), when the code the fix rewrites, from the declaration through the end of
     /// the statements and the declaration's trailing line break included, holds a line break other than the document's
     /// line ending (SHARED-FIX-008), when a comment or directive stands in front of the semicolon, which would end up on
@@ -140,8 +143,8 @@ public class RH7004UsingDeclarationsShouldNotBeUsedCodeFixProvider : ReihitsuCod
         }
 
         if (lines.GetLineFromPosition(movedSpan.End).Start != movedSpan.End
-            || SyntaxIndentationUtilities.HoldsTabInFrontOfMovingLine(root, text, movedSpan)
-            || SyntaxIndentationUtilities.TryShiftMovedLines(root, text, movedSpan, IndentationSize, out var movedText) == false)
+            || SyntaxIndentationUtilities.HoldsTabInFrontOfWrappedMovingLine(root, text, movedSpan)
+            || SyntaxIndentationUtilities.TryShiftWrappedLines(root, text, movedSpan, IndentationSize, out var movedText) == false)
         {
             return false;
         }

@@ -301,8 +301,9 @@ public static class SyntaxIndentationUtilities
     /// characters from its start. A shift is refused when a line of the span starts inside a string or a comment that
     /// spans lines (<see cref="SyntaxNodeUtilities.GetStringsAndCommentsSpanningLines"/>), or is a line of disabled text,
     /// none of which can move without changing its content, and when a left shift would remove more characters from a
-    /// moving line than whitespace starts it with (SHARED-ORDER-010, RH7004-007); a shift of zero moves no line and is
-    /// never refused
+    /// moving line than whitespace starts it with (SHARED-ORDER-010); a shift of zero moves no line and is never refused.
+    /// The statements a fix wraps into a new block classify the lines of such strings and comments instead
+    /// (<see cref="TryShiftWrappedLines"/>)
     /// </summary>
     /// <param name="root">Root of the document</param>
     /// <param name="text">Text of the document</param>
@@ -312,53 +313,28 @@ public static class SyntaxIndentationUtilities
     /// <returns><see langword="true"/> if every line of the span can move</returns>
     public static bool TryShiftMovedLines(SyntaxNode root, SourceText text, TextSpan span, int shift, out string shiftedText)
     {
-        shiftedText = null;
+        return TryShiftLines(root, text, span, shift, false, out shiftedText);
+    }
 
-        var builder = new StringBuilder();
-        var spanningContent = SyntaxNodeUtilities.GetStringsAndCommentsSpanningLines(root, span).ToList();
-
-        for (var lineNumber = text.Lines.GetLineFromPosition(span.Start).LineNumber; lineNumber < text.Lines.Count && text.Lines[lineNumber].Start < span.End; lineNumber++)
-        {
-            var line = text.Lines[lineNumber];
-            var lineText = text.ToString(TextSpan.FromBounds(line.Start, System.Math.Min(line.EndIncludingLineBreak, span.End)));
-
-            if (line.Start >= span.Start
-                && StartsInsideContent(root, spanningContent, line.Start))
-            {
-                if (shift != 0)
-                {
-                    return false;
-                }
-
-                builder.Append(lineText);
-            }
-            else if (line.End <= span.End
-                     && GetIndentationEnd(text, line.Start, line.End) == line.End)
-            {
-                builder.Append(lineText, line.End - line.Start, lineText.Length - (line.End - line.Start));
-            }
-            else if (shift == 0
-                     || KeepsItsColumn(root, text, line, span.End))
-            {
-                builder.Append(lineText);
-            }
-            else if (shift > 0)
-            {
-                builder.Append(' ', shift).Append(lineText);
-            }
-            else if (GetIndentationEnd(text, line.Start, line.End) - line.Start < -shift)
-            {
-                return false;
-            }
-            else
-            {
-                builder.Append(lineText, -shift, lineText.Length + shift);
-            }
-        }
-
-        shiftedText = builder.ToString();
-
-        return true;
+    /// <summary>
+    /// Writes the lines of the statements the RH7004 fix wraps into a new block, or of the block the RH3004 fix keeps as
+    /// the lambda's block body, moved by a number of columns (SHARED-FIX-007, <i>Moved code</i>), as
+    /// <see cref="TryShiftMovedLines"/> writes moved code, except that a line that starts inside a string or a comment
+    /// that spans lines is classified by what it starts inside (<see cref="MovesWithWrappedCode"/>) instead of refusing
+    /// the shift: a line that keeps its column is written as it stands, and a line inside a raw string literal whose
+    /// opening quotes move moves with them, a content line that holds only whitespace losing at most the whitespace it has
+    /// on a shift to the left. A shift is refused for a line of disabled text and when a left shift would remove more
+    /// characters from a moving line that holds text than whitespace starts it with (RH7004-007, RH3004-006)
+    /// </summary>
+    /// <param name="root">Root of the document</param>
+    /// <param name="text">Text of the document</param>
+    /// <param name="span">Span that starts at the start of a line; its last line ends at the span's end</param>
+    /// <param name="shift">Number of columns to move each moving line by; negative to the left</param>
+    /// <param name="shiftedText">The lines of the span, moved</param>
+    /// <returns><see langword="true"/> if every line of the span can be written</returns>
+    public static bool TryShiftWrappedLines(SyntaxNode root, SourceText text, TextSpan span, int shift, out string shiftedText)
+    {
+        return TryShiftLines(root, text, span, shift, true, out shiftedText);
     }
 
     /// <summary>
@@ -383,7 +359,7 @@ public static class SyntaxIndentationUtilities
             return true;
         }
 
-        var firstTrivia = root.FindTrivia(position);
+        var firstTrivia = SyntaxTriviaUtilities.FindTrivia(root, position);
 
         if (firstTrivia.IsDirective)
         {
@@ -403,10 +379,10 @@ public static class SyntaxIndentationUtilities
 
     /// <summary>
     /// Determines whether the whitespace in front of the first character of a moving line of a span holds a tab
-    /// (RH3004-006, RH7004-007): every line that starts in the span, holds text in front of the span's end, and does not
-    /// keep its column (<see cref="KeepsItsColumn"/>). A tab there has no single column count, so a fix that lays such a
-    /// line out in a column of its own is withheld rather than measured. A tab on a blank line, in front of a line that
-    /// keeps its column, or behind the first character of a line is not looked at
+    /// (SHARED-FIX-013): every line that starts in the span, holds text in front of the span's end, and does not keep its
+    /// column (<see cref="KeepsItsColumn"/>). A tab there has no single column count, so a fix that lays such a line out
+    /// in a column of its own is withheld rather than measured. A tab on a blank line, in front of a line that keeps its
+    /// column, or behind the first character of a line is not looked at
     /// </summary>
     /// <param name="root">Root of the document</param>
     /// <param name="text">Text of the document</param>
@@ -414,22 +390,85 @@ public static class SyntaxIndentationUtilities
     /// <returns><see langword="true"/> if a moving line has a tab in front of its first character</returns>
     public static bool HoldsTabInFrontOfMovingLine(SyntaxNode root, SourceText text, TextSpan span)
     {
-        for (var lineNumber = text.Lines.GetLineFromPosition(span.Start).LineNumber; lineNumber < text.Lines.Count && text.Lines[lineNumber].Start < span.End; lineNumber++)
-        {
-            var line = text.Lines[lineNumber];
-            var textEnd = System.Math.Min(line.End, span.End);
-            var indentationEnd = GetIndentationEnd(text, line.Start, textEnd);
+        return HoldsTabInFrontOfLine(root, text, span, false);
+    }
 
-            if (line.Start >= span.Start
-                && indentationEnd < textEnd
-                && text.ToString(TextSpan.FromBounds(line.Start, indentationEnd)).IndexOf('\t') >= 0
-                && KeepsItsColumn(root, text, line, span.End) == false)
-            {
-                return true;
-            }
+    /// <summary>
+    /// Determines whether the whitespace in front of the first character of a moving line of the statements the RH7004
+    /// fix wraps into a new block, or of the block the RH3004 fix keeps as the lambda's block body, holds a tab
+    /// (RH7004-007, RH3004-006), as <see cref="HoldsTabInFrontOfMovingLine"/> decides it, except that the moving lines are
+    /// those <see cref="MovesWithWrappedCode"/> moves: a line inside a string or a comment that spans lines that keeps its
+    /// column is not looked at, and a line of a raw string literal whose opening quotes move is
+    /// </summary>
+    /// <param name="root">Root of the document</param>
+    /// <param name="text">Text of the document</param>
+    /// <param name="span">Span; its first line is looked at when the span starts at the start of that line</param>
+    /// <returns><see langword="true"/> if a moving line has a tab in front of its first character</returns>
+    public static bool HoldsTabInFrontOfWrappedMovingLine(SyntaxNode root, SourceText text, TextSpan span)
+    {
+        return HoldsTabInFrontOfLine(root, text, span, true);
+    }
+
+    /// <summary>
+    /// Determines whether a line of the statements the RH7004 fix wraps into a new block, or of the block the RH3004 fix
+    /// keeps as the lambda's block body, moves with them (SHARED-FIX-007, <i>Moved code</i>). A line that starts inside
+    /// the text of a string literal that is not a raw string literal or inside a delimited comment, which began on an
+    /// earlier line, keeps its column (<see cref="RawStringLiteralUtilities.StartsInsideNestedText"/>). A line that starts
+    /// inside a raw string literal, also in one of its holes at any depth, moves exactly as the line of the innermost such
+    /// literal's opening quotes, which is classified by this rule too. A line that starts in a hole of, or at the closing
+    /// quote of, an interpolated string that is not raw, outside every raw string literal, keeps its column. Every other
+    /// line is decided as moved code: a blank line moves, so it is written empty, and a line <see cref="KeepsItsColumn"/>
+    /// keeps stays. A line of disabled text can neither move nor keep its column, so the fix that moves it is withheld
+    /// </summary>
+    /// <param name="root">Root of the document</param>
+    /// <param name="text">Text of the document</param>
+    /// <param name="line">Line</param>
+    /// <param name="end">End of the moved code; the part of the line behind it is not looked at</param>
+    /// <returns><see langword="true"/> if the line moves, <see langword="false"/> if it keeps its column as written, and <see langword="null"/> for a line of disabled text</returns>
+    public static bool? MovesWithWrappedCode(SyntaxNode root, SourceText text, TextLine line, int end)
+    {
+        var lineStart = line.Start;
+
+        if (RawStringLiteralUtilities.StartsInsideNestedText(root, lineStart))
+        {
+            return false;
         }
 
-        return false;
+        var trivia = SyntaxTriviaUtilities.FindTrivia(root, lineStart);
+
+        if (trivia.IsKind(SyntaxKind.DisabledTextTrivia)
+            && trivia.Span.Contains(lineStart))
+        {
+            return null;
+        }
+
+        var startsInsideInterpolatedString = false;
+
+        // A string cannot hold a member declaration, so no string around the line starts in front of the innermost one
+        for (var node = root.FindToken(lineStart).Parent; node != null && node is not MemberDeclarationSyntax; node = node.Parent)
+        {
+            if (node.SpanStart >= lineStart)
+            {
+                continue;
+            }
+
+            if (IsRawStringLiteral(node))
+            {
+                return MovesWithWrappedCode(root, text, text.Lines.GetLineFromPosition(node.SpanStart), end);
+            }
+
+            startsInsideInterpolatedString |= node is InterpolatedStringExpressionSyntax;
+        }
+
+        if (startsInsideInterpolatedString)
+        {
+            return false;
+        }
+
+        var lineEnd = System.Math.Min(line.End, end);
+
+        return GetIndentationEnd(text, lineStart, lineEnd) == lineEnd
+               || KeepsItsColumn(root, text, line, end) == false;
     }
 
     /// <summary>
@@ -575,6 +614,161 @@ public static class SyntaxIndentationUtilities
     }
 
     /// <summary>
+    /// Writes the lines of moved code moved by a number of columns, as <see cref="TryShiftMovedLines"/> and
+    /// <see cref="TryShiftWrappedLines"/> state
+    /// </summary>
+    /// <param name="root">Root of the document</param>
+    /// <param name="text">Text of the document</param>
+    /// <param name="span">Span that starts at the start of a line; its last line ends at the span's end</param>
+    /// <param name="shift">Number of columns to move each moving line by; negative to the left</param>
+    /// <param name="classifiesStringsAndComments">Whether a line inside a string or a comment that spans lines is classified (<see cref="MovesWithWrappedCode"/>) instead of refusing the shift</param>
+    /// <param name="shiftedText">The lines of the span, moved</param>
+    /// <returns><see langword="true"/> if every line of the span can be written</returns>
+    private static bool TryShiftLines(SyntaxNode root, SourceText text, TextSpan span, int shift, bool classifiesStringsAndComments, out string shiftedText)
+    {
+        shiftedText = null;
+
+        var builder = new StringBuilder();
+        var spanningContent = classifiesStringsAndComments
+                                  ? null
+                                  : SyntaxNodeUtilities.GetStringsAndCommentsSpanningLines(root, span).ToList();
+
+        for (var lineNumber = text.Lines.GetLineFromPosition(span.Start).LineNumber; lineNumber < text.Lines.Count && text.Lines[lineNumber].Start < span.End; lineNumber++)
+        {
+            if (TryAppendShiftedLine(root, text, span, text.Lines[lineNumber], shift, spanningContent, builder) == false)
+            {
+                return false;
+            }
+        }
+
+        shiftedText = builder.ToString();
+
+        return true;
+    }
+
+    /// <summary>
+    /// Writes one line of moved code moved by a number of columns, as <see cref="TryShiftMovedLines"/> and
+    /// <see cref="TryShiftWrappedLines"/> state. A blank line is written empty, except a content line of a raw string
+    /// literal that holds only whitespace, which is text of the literal and loses at most the whitespace it has on a shift
+    /// to the left
+    /// </summary>
+    /// <param name="root">Root of the document</param>
+    /// <param name="text">Text of the document</param>
+    /// <param name="span">Span that starts at the start of a line; its last line ends at the span's end</param>
+    /// <param name="line">Line</param>
+    /// <param name="shift">Number of columns to move the line by when it moves; negative to the left</param>
+    /// <param name="spanningContent">Spans of the strings and comments that span lines, whose lines cannot move; <see langword="null"/> when such lines are classified (<see cref="MovesWithWrappedCode"/>)</param>
+    /// <param name="builder">Builder the line is written to</param>
+    /// <returns><see langword="true"/> if the line can be written</returns>
+    private static bool TryAppendShiftedLine(SyntaxNode root, SourceText text, TextSpan span, TextLine line, int shift, List<TextSpan> spanningContent, StringBuilder builder)
+    {
+        var lineText = text.ToString(TextSpan.FromBounds(line.Start, System.Math.Min(line.EndIncludingLineBreak, span.End)));
+        var indentationEnd = GetIndentationEnd(text, line.Start, line.End);
+        var isBlank = line.End <= span.End
+                      && indentationEnd == line.End;
+        bool? keepsColumn;
+
+        if (line.Start < span.Start)
+        {
+            keepsColumn = isBlank == false && KeepsItsColumn(root, text, line, span.End);
+        }
+        else if (spanningContent == null)
+        {
+            keepsColumn = MovesWithWrappedCode(root, text, line, span.End) is { } moves ? moves == false : null;
+        }
+        else
+        {
+            keepsColumn = StartsInsideContent(root, spanningContent, line.Start)
+                              ? null
+                              : isBlank == false && KeepsItsColumn(root, text, line, span.End);
+        }
+
+        if (keepsColumn == null
+            && shift != 0)
+        {
+            return false;
+        }
+
+        if (keepsColumn != false
+            || (isBlank == false && shift == 0))
+        {
+            builder.Append(lineText);
+        }
+        else if (isBlank
+                 && (spanningContent != null
+                     || line.Start < span.Start
+                     || line.Start == line.End
+                     || root.FindToken(line.Start).SpanStart >= line.Start))
+        {
+            builder.Append(lineText, line.End - line.Start, lineText.Length - (line.End - line.Start));
+        }
+        else if (shift >= 0)
+        {
+            builder.Append(' ', shift).Append(lineText);
+        }
+        else if (isBlank)
+        {
+            var removed = System.Math.Min(-shift, line.End - line.Start);
+
+            builder.Append(lineText, removed, lineText.Length - removed);
+        }
+        else if (indentationEnd - line.Start < -shift)
+        {
+            return false;
+        }
+        else
+        {
+            builder.Append(lineText, -shift, lineText.Length + shift);
+        }
+
+        return true;
+    }
+
+    /// <summary>
+    /// Determines whether the whitespace in front of the first character of a moving line of a span holds a tab, as
+    /// <see cref="HoldsTabInFrontOfMovingLine"/> and <see cref="HoldsTabInFrontOfWrappedMovingLine"/> state
+    /// </summary>
+    /// <param name="root">Root of the document</param>
+    /// <param name="text">Text of the document</param>
+    /// <param name="span">Span; its first line is looked at when the span starts at the start of that line</param>
+    /// <param name="classifiesStringsAndComments">Whether the moving lines are those <see cref="MovesWithWrappedCode"/> moves rather than those <see cref="KeepsItsColumn"/> does not keep</param>
+    /// <returns><see langword="true"/> if a moving line has a tab in front of its first character</returns>
+    private static bool HoldsTabInFrontOfLine(SyntaxNode root, SourceText text, TextSpan span, bool classifiesStringsAndComments)
+    {
+        for (var lineNumber = text.Lines.GetLineFromPosition(span.Start).LineNumber; lineNumber < text.Lines.Count && text.Lines[lineNumber].Start < span.End; lineNumber++)
+        {
+            var line = text.Lines[lineNumber];
+            var textEnd = System.Math.Min(line.End, span.End);
+            var indentationEnd = GetIndentationEnd(text, line.Start, textEnd);
+
+            if (line.Start >= span.Start
+                && indentationEnd < textEnd
+                && text.ToString(TextSpan.FromBounds(line.Start, indentationEnd)).IndexOf('\t') >= 0
+                && (classifiesStringsAndComments
+                        ? MovesWithWrappedCode(root, text, line, span.End) == true
+                        : KeepsItsColumn(root, text, line, span.End) == false))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Determines whether a node is a raw string literal whose lines can span lines: a multi-line plain or UTF-8 one, or
+    /// an interpolated one of either form, whose holes can span lines also where its text stands on one line
+    /// </summary>
+    /// <param name="node">Node</param>
+    /// <returns><see langword="true"/> if the node is such a raw string literal</returns>
+    private static bool IsRawStringLiteral(SyntaxNode node)
+    {
+        return RawStringLiteralUtilities.IsMultiLineRawStringLiteral(node)
+               || (node is InterpolatedStringExpressionSyntax interpolated
+                   && interpolated.StringStartToken.IsKind(SyntaxKind.InterpolatedSingleLineRawStringStartToken));
+    }
+
+    /// <summary>
     /// Determines whether a line starts inside a string or a comment that spans lines, or in disabled text, none of which
     /// can move without changing its content
     /// </summary>
@@ -589,7 +783,7 @@ public static class SyntaxIndentationUtilities
             return true;
         }
 
-        var trivia = root.FindTrivia(position);
+        var trivia = SyntaxTriviaUtilities.FindTrivia(root, position);
 
         return trivia.IsKind(SyntaxKind.DisabledTextTrivia)
                && trivia.Span.Contains(position);

@@ -108,7 +108,7 @@ internal sealed class CommentIndentationContributor : ILayoutContributor
     private static bool ClosesContentOneLevelDeeper(SyntaxToken closeBrace)
     {
         return closeBrace.Parent is not InterpolationSyntax interpolation
-               || RawStringLineUtilities.IsMultiLineRawStringLiteral(interpolation.Parent);
+               || RawStringLiteralUtilities.IsMultiLineRawStringLiteral(interpolation.Parent);
     }
 
     #endregion // Methods
