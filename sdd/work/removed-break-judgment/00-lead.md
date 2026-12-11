@@ -13,7 +13,7 @@
 ## Maintainer answers
 
 - Batch 1, Q2 (escalation 10: declare a lambda attribute list inside an index unsupported): **2A — not declared.**
-- Batch 1, Q1 (index vs argument list for the line break behind a lambda's attribute list): **open.** The maintainer is unsure and wonders whether a single-line lambda should keep its attribute list on its line at all (today FMT-BREAK-027 puts a lambda's untargeted / `return:` / `method:` list on its own line, and RH5513 reports a lambda attribute list sharing its line with the next token). Lead posted the option (D) with today's outputs and its cost (FMT-BREAK-027 + RH5513/RH5527/RH5528 behavior change) and asked again.
+- Batch 1, Q1 (index vs argument list for the line break behind a lambda's attribute list): **answered `1A + D later`** — option A of 02-skeptic.md: in an index (element access, conditional element access, implicit element access), the line break the phase writes behind a lambda's attribute list, and the splits it causes in a nested call, never count, so the index is joined; argument lists keep counting it (unchanged). Option D (expression-bodied lambdas keep their attribute list on their line) becomes its own follow-up issue. Earlier note: The maintainer is unsure and wonders whether a single-line lambda should keep its attribute list on its line at all (today FMT-BREAK-027 puts a lambda's untargeted / `return:` / `method:` list on its own line, and RH5513 reports a lambda attribute list sharing its line with the next token). Lead posted the option (D) with today's outputs and its cost (FMT-BREAK-027 + RH5513/RH5527/RH5528 behavior change) and asked again.
 
 ## Decisions taken
 
@@ -30,10 +30,12 @@
 
 ## Follow-up candidates
 
+- Option D from batch 1 (maintainer: "D later"): a lambda with an expression body keeps its attribute list (no target, `return:`, `method:`) on the lambda's line, e.g. `Func<int, int> f = [A] (int x) => x;` and `P([A] (int x) => x, 1);` stay on one line (today `[A]⏎(int x) => x`). Needs FMT-BREAK-027, RH5513, RH5527, RH5528 (analyzers, code fixes, rule pages) to change together; open question inside: whether block-bodied lambdas (`[A] (int x) => { … }`) keep the list on their line too. If accepted, it deletes FMT-BREAK-014's exception for the line break behind a lambda's attribute list. Source: maintainer answer, batch 1.
+
 - (Moved into the run as output question 1, decision 8.) A line break the phase writes behind a lambda's attribute list counts in an argument list (`N([A] (int x) => x, 1);` → one argument per line) but not in an index list (`_ = m[[A] (int x) => x,⏎1];` → `m[[A]⏎(int x) => x, 1]`). Output question carried in the follow-up; this run keeps the difference. Source: 01-spec-author.md.
 
 ## State
 
 - Last step: skeptic (02) — #2149 output question (shape), D1 decided, architecture finding decided; #2146 proceed.
-- Waiting: maintainer answer to batch 1 Q1 (A/B/C, or D in this run / D as its own change + A meanwhile). Q2 answered 2A. 'Before' outputs verified with scripts/format.sh (idempotent).
-- Next after answer: continue spec author (01) with the answer (FMT-BREAK-014/063 wording), then test implementer.
+- Batch 1 answered: 1A + D later, 2A. 'Before' outputs verified with scripts/format.sh (idempotent).
+- Next: fresh spec author (03) carries out answer 1A in the spec, then lane check, then test implementer.
