@@ -23,6 +23,8 @@ behavior-change — the issue requests new behavior of an analyzer and its code 
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Spec author 02 | `select (from b in ys select b) into g select g`: is the pair in front of `into` kept although 1A reports query-clause pairs around any content? | Kept (RH3002-014); decided as a case covered by the answered pattern of batch 1 | The reason behind keeping `[(..a)]` under 1A — a pair whose removal makes the code mean something else is not redundant — gives exactly one output here; removing it would also change executable meaning (safety rail) | Output equals `main` (not reported there); covered by the answer's pattern; listed in PR Review notes as Before/After | a174e51 |
+| 2 | Spec author 02 | Rule page unchanged, two new requirements (013, 014) rather than extending RH3002-004 | Accepted | Spec structure is internal; rule page wording already covers the positions | Spec wording only | a174e51 |
 
 ## Follow-up candidates
 
@@ -32,5 +34,5 @@ behavior-change — the issue requests new behavior of an analyzer and its code 
 
 - Audited SHA: —
 - Repair rounds: 0
-- Last step finished: maintainer answered batch 1 (as recommended).
-- Next step: spec author full draft (02), then skeptic.
+- Last step finished: spec author 02 (spec written, a174e51). Change doc `sdd/changes/2026-12/rh3002-remaining-positions.md`, accept after skeptic.
+- Next step: skeptic (03).
