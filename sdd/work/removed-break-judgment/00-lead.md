@@ -15,6 +15,8 @@
 - Batch 1, Q2 (escalation 10: declare a lambda attribute list inside an index unsupported): **2A — not declared.**
 - Batch 1, Q1 (index vs argument list for the line break behind a lambda's attribute list): **answered `1A + D later`** — option A of 02-skeptic.md: in an index (element access, conditional element access, implicit element access), the line break the phase writes behind a lambda's attribute list, and the splits it causes in a nested call, never count, so the index is joined; argument lists keep counting it (unchanged). Option D (expression-bodied lambdas keep their attribute list on their line) becomes its own follow-up issue. Earlier note: The maintainer is unsure and wonders whether a single-line lambda should keep its attribute list on its line at all (today FMT-BREAK-027 puts a lambda's untargeted / `return:` / `method:` list on its own line, and RH5513 reports a lambda attribute list sharing its line with the next token). Lead posted the option (D) with today's outputs and its cost (FMT-BREAK-027 + RH5513/RH5527/RH5528 behavior change) and asked again.
 
+- Batch 2, Q3 (attributed lambda inside a conditional or an array initializer inside a wrapped index): **3A** ("as recommended") — the line breaks other constructs write because the lambda's attribute list moved to its own line do not count; the index is joined (`: null, 1]`, `}, 1]`), as the head produces. Reason: in an index, a lambda's attribute list is judged as if it stayed on the lambda's line.
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -61,5 +63,5 @@
 - Repair round 1: spec author 09 wrote `sdd/changes/2026-12/index-list-lambda-attribute-line-break.md` (Accepted, 3547bac); lane check confirmed behavior-change.
 - Spec checker 10 (7b320a4): consistent, no findings. origin/main unchanged (962b685); build green.
 - Auditor 11 (e07e4ed), audited SHA 234aa2df35dd9c20f3dd67e26abd949b16f3a59a against main 962b685: #2149 findings 1 (high, undecided output) and 2 (medium, test gap); #2146 pass.
-- Waiting: maintainer answer to batch 2, Q3 (attributed lambda inside a conditional / array initializer inside a wrapped index: A joined (head) / B wrapped).
-- Next after answer: repair round 2 — spec author (FMT-BREAK-014 rule once by cause + change doc), test implementer (finding 2 + Q3 cells), implementer if B; then cleaner, spec checker, auditor (repair only), validator.
+- Batch 2 answered: 3A. No production change needed (head already gives A).
+- Repair round 2: spec author 12 (FMT-BREAK-014 states the 1A rule once by its cause, per 3A; change doc Visible output changes + Decisions) → test implementer 13 (finding 2 + Q3 cells) → cleaner → spec checker → auditor (repair only) → validator.
