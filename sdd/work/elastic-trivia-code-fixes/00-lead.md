@@ -38,5 +38,5 @@
 
 ## State
 
-- Last step finished: repair 1 spec author (`09-spec-author.md`, 5fd906e): RH3103-005 restated by cause.
+- Last step finished: repair 1 test implementer (`10-test-implementer.md`, 1578d81, eeec20b): 16 of 80 fail as reproductions.
 - Next step: repair round 1 — spec author `09-spec-author.md` → test implementer `10-test-implementer.md` → implementer `11-implementer.md` → cleaner → spec checker → auditor (repair only) → validator.
