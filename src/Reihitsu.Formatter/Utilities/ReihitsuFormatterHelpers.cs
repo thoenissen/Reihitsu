@@ -244,6 +244,26 @@ internal static class ReihitsuFormatterHelpers
         return ComputeDocumentColumn(token) - (token.SpanStart - position);
     }
 
+    /// <summary>
+    /// Computes the else-if-line fact of a node-level formatting root (FMT-PIPE-024): whether the root is the <c>if</c>
+    /// statement of an <c>else</c> clause whose <c>else</c> keyword stands on the line on which the root's first token
+    /// stands. A comment between the two keywords that spans lines puts the <c>if</c> on a later line, so the fact does not
+    /// hold for it (FMT-PIPE-036)
+    /// </summary>
+    /// <param name="root">The formatting root, in its document</param>
+    /// <returns><see langword="true"/> if the root is the <c>if</c> of an <c>else if</c> on its <c>else</c>'s line; otherwise, <see langword="false"/></returns>
+    internal static bool ComputeElseIfLine(SyntaxNode root)
+    {
+        if (root is not IfStatementSyntax { Parent: ElseClauseSyntax elseClause } ifStatement)
+        {
+            return false;
+        }
+
+        var lines = ifStatement.SyntaxTree.GetText().Lines;
+
+        return lines.GetLineFromPosition(elseClause.ElseKeyword.SpanStart).LineNumber == lines.GetLineFromPosition(ifStatement.GetFirstToken().SpanStart).LineNumber;
+    }
+
     #endregion // Methods
 
     #region Private methods
