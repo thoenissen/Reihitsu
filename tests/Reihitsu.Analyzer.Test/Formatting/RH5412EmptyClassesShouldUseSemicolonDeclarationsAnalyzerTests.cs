@@ -2012,6 +2012,144 @@ public class RH5412EmptyClassesShouldUseSemicolonDeclarationsAnalyzerTests : Bat
     }
 
     /// <summary>
+    /// Verifies the specification example of the containing namespace's closing brace on the semicolon's line, behind a line
+    /// comment of the gap: the removal would put that brace at the start of a line, so the class is reported and no code fix
+    /// is offered, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-EMPTY-009")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyContainingNamespaceClosingBraceBehindALineCommentOfTheGapWithholdsTheFix(string endOfLine)
+    {
+        const string testData = """
+                                namespace N
+                                {
+                                    class {|RH5412:A|}
+                                    {
+                                    } // note
+                                    ; }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(testData.ReplaceLineEndings(endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the specification example of the containing class's closing brace on the semicolon's line, behind a block
+    /// comment of the gap that ends its line: the removal would put that brace at the start of a line, so the class is
+    /// reported and no code fix is offered, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-EMPTY-009")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyContainingClassClosingBraceBehindABlockCommentOfTheGapWithholdsTheFix(string endOfLine)
+    {
+        const string testData = """
+                                class O
+                                {
+                                    class {|RH5412:B|}
+                                    {
+                                    } /* note */
+                                    ; }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(testData.ReplaceLineEndings(endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the specification example of the containing class's closing brace on the semicolon's line, behind a directive
+    /// of the gap, parsed without a symbol <c>X</c>: the removal would put that brace at the start of a line, so the class is
+    /// reported and no code fix is offered, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-EMPTY-009")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyContainingClassClosingBraceBehindADirectiveOfTheGapWithholdsTheFix(string endOfLine)
+    {
+        const string testData = """
+                                class T
+                                {
+                                    class {|RH5412:C|}
+                                    {
+                                    }
+                                #if X
+                                #endif
+                                    ; }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(testData.ReplaceLineEndings(endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the specification example of the containing namespace's closing brace on a line of its own behind the
+    /// semicolon's line: the removal does not move it, so the fix is offered and the line comment of the gap follows the new
+    /// semicolon, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-EMPTY-009")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifySpecificationExampleOfContainingClosingBraceOnALineOfItsOwnKeepsTheFix(string endOfLine)
+    {
+        const string testData = """
+                                namespace N
+                                {
+                                    class {|RH5412:A|}
+                                    {
+                                    } // note
+                                    ;
+                                }
+                                """;
+        const string fixedData = """
+                                 namespace N
+                                 {
+                                     class A; // note
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the containing namespace's closing brace behind the semicolon on the closing brace's line, behind a block
+    /// comment that does not end its line, keeps the fix: the removal does not put the brace at the start of a line, so it
+    /// stays behind the comment that follows the new semicolon, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-EMPTY-009")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyContainingClosingBraceThatStaysBehindABlockCommentOnItsLineKeepsTheFix(string endOfLine)
+    {
+        const string testData = """
+                                namespace N
+                                {
+                                    class {|RH5412:A|}
+                                    {
+                                    } /* note */; }
+                                """;
+        const string fixedData = """
+                                 namespace N
+                                 {
+                                     class A; /* note */ }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
     /// Verifies that under C# 11 an empty class with a semicolon behind its braces is not reported
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
