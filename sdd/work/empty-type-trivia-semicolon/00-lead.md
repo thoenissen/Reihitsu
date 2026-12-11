@@ -67,5 +67,6 @@ Note for the run: the current spec text (SHARED-EMPTY-005; RH5404 spec near line
 - Done: 07-spec-author.md (29151d6): SHARED-EMPTY-009.
 - Done: 08-test-implementer.md (2eabcfd): SHARED-EMPTY-009 tests, withholding side red as expected.
 - Done: 09-implementer.md (f4d6d1d, ed42bf5): all tests green.
-- Next: cleaner (10), then spec checker (11).
+- Done: 10-cleaner.md (97fffdd): clean, Release 0 warnings.
+- Next: spec checker (11).
 - Then: cleaner, spec checker, (merge main), build, auditor, validator.
