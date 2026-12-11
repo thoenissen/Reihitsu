@@ -28,6 +28,7 @@ Note for the run: the current spec text (SHARED-EMPTY-005; RH5404 spec near line
 ## Maintainer answers
 
 - Batch 1 (shape questions from 01-spec-author.md): **1A** — the empty-type fixes (RH5412–RH5416, RH5418) are offered when a comment, directive, or disabled text lies between `}` and `;`, converting to `class A; // note` and keeping the trivia. **2A** — the fix leaves a comment on its own line in the gap where it stands, behind the converted declaration, and adds no blank line or relocation (`class B;⏎// c`; `class I; // note⏎// tail`; `class M; /** d */⏎class O;`). Neighbours shown and answered with it: `} // note⏎;` → `class A; // note`; `} /* note */;` → `class C; /* note */`; directives `#if X⏎#endif` stay behind `class P;`. (Option 1B was not asked; see Decisions 1.)
+- Batch 2 (from 02-spec-author.md Q2 and 03-skeptic.md): **1B** — no fix offered when a documentation comment (`///` or `/** */`) lies between `}` and `;`; the diagnostic stays (this replaces the earlier 2A output for `} /** d */;` and removes the SHARED-FIX-003 exception). **2A** — escalation 10: the shape is not declared unsupported (neither whole gap nor conditional-only). **3A** — code behind the semicolon after a comment/directive ending its line starts at the converted declaration's column: `class B; // note⏎    class E;`; neighbours `} /* note */⏎; class E;` → `class B; /* note */⏎    class E;` and `}⏎#if X⏎#endif⏎; class E;` → `class B;⏎#if X⏎#endif⏎    class E;` (all equal to whole-document formatting).
 
 ## Decisions taken
 
@@ -53,5 +54,5 @@ Note for the run: the current spec text (SHARED-EMPTY-005; RH5404 spec near line
 - Done: 02-spec-author.md (spec written, 83e7467); change doc Draft.
 - Open output questions for batch 2 (before the test implementer): 02-spec-author.md question 2 (code behind the semicolon after a `//` comment: column of `class E`).
 - Done: 03-skeptic.md (output question; 51d145e).
-- Waiting: batch 2 asked in chat: 1 doc comment in the gap (A offered as answered / B withhold, rec. B), 2 escalation 10 (A not declared rec. / B declare whole gap / C conditional only, own change), 3 column of code behind the semicolon (A as formatter / B withhold, rec. A; neighbours d0–d2 checked with format.sh in /tmp/lead2066q).
+- Answered: batch 2 (1B, 2A, 3A). Was: 1 doc comment in the gap (A offered as answered / B withhold, rec. B), 2 escalation 10 (A not declared rec. / B declare whole gap / C conditional only, own change), 3 column of code behind the semicolon (A as formatter / B withhold, rec. A; neighbours d0–d2 checked with format.sh in /tmp/lead2066q).
 - Next: one spec-author agent with the answers + decision 4 amendment; then accept change doc; then test implementer.
