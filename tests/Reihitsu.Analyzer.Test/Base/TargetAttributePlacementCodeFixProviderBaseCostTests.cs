@@ -16,6 +16,8 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Reihitsu.Analyzer.CodeFixes.Rules.Layout;
 using Reihitsu.Analyzer.Rules.Layout;
 
+using HostMetadataReferences = Reihitsu.Formatter.Test.Helpers.HostMetadataReferences;
+
 namespace Reihitsu.Analyzer.Test.Base;
 
 /// <summary>

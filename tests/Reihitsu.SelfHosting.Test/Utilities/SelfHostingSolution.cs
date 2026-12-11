@@ -12,6 +12,8 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
+using Reihitsu.Formatter.Test.Helpers;
+
 namespace Reihitsu.SelfHosting.Test.Utilities;
 
 /// <summary>
@@ -531,14 +533,7 @@ internal sealed class SelfHostingSolution
     /// <param name="referencePaths">Reference paths</param>
     private static void AddTrustedPlatformAssemblyReferences(HashSet<string> referencePaths)
     {
-        var trustedPlatformAssemblies = AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES") as string;
-
-        if (string.IsNullOrWhiteSpace(trustedPlatformAssemblies))
-        {
-            return;
-        }
-
-        foreach (var assemblyPath in trustedPlatformAssemblies.Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries))
+        foreach (var assemblyPath in HostMetadataReferences.GetPaths())
         {
             referencePaths.Add(assemblyPath);
         }
