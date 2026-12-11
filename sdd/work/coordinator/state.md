@@ -35,12 +35,13 @@ After-merge list:
 - #2192, `#1773 #1443`, #1684, #1521, #1835 → #2195 → #1583 (last)
 - #2039 only when no other analyzer run is open
 - `line-breaks.md` chain, one at a time: #2149 #2146 → #2122 → #2136 → #1552 #2059 → #1549 → #1557 #1131 → #2063 → #2117 #2118
-- 1.9.0 pilot: #2175 merged → survey running (inventory/survey-1.9.0.md) → one question round → 1.9.0 runs
+- 1.9.0 runs (roadmap 1.9.0 section): free now `#2177 #2065` · `#1440 #2179 #2153` · `#2227` · `#2231`; `#2180` after `#2149 #2146` (`line-breaks.md`), the rest of the 1.9.0 line-breaks runs after the 1.8.0 chain
 
 Watch: possibly done, the run verifies: #1436 (static part), #1081 item 2, #1131 Q1, #2082 (Analyzer.Test part), #2090 (coalescing), #1555, #1606 item 2. If #1774 stalls at its design escalation, `#1775 #1961 #1957` may go ahead of it.
 
 ## Status
 
+Status 2026-12-11 (g): 1.9.0 decisions posted on 18 issues; #2227–#2231 filed on 1.9.0; Q8 brace indent already correct on main (no issue); run plan in roadmap; four 1.9.0 runs handed out.
 Status 2026-12-11 (f): follow-up answered; #2077 #1928 closed; agent applying the 1.9.0 decisions as issue comments, filing the split-out issues, and writing inventory/runs-1.9.0.md.
 Status 2026-12-11 (e): answers 2A–8B received; follow-up asked on 1 (between two undocumented fields: A insert none, keep an authored blank line / B write fields together, remove an authored blank line) and the two pending closes (#2077 as split, #1928 as done by #2152).
 Status 2026-12-11 (d): 1.9.0 pilot question round asked (inventory/survey-1.9.0.md, section Questions, verbatim): 1 blank lines (A every member pair / B only next to multi-line members / C as B and remove between single-line); 2 line-length setting (A reihitsu.json formatting.maximumLineLength 150 + CLI override / B same, 120 / C .editorconfig max_line_length / D no default); 3 break order (A outermost first / B fixed order by kind); 4 authored wrap that fits (A keep / B join); 5 enums (A one per line always / B only when too long / C as authored); 6 spacing rows a–g (A all / B except named / C none); 7 lone-token joins rows a–i (A all / B except named / C none); 8 return/throw-only section with multi-line label #1659 (A bare / B keep today's braces). Recommended: 1A 2A 3A 4A 5A 6A 7A 8B. Measurement 10/1,864 (0.5 %). Also proposed: close #1928 as done by #2152.
@@ -61,4 +62,4 @@ Status 2026-12-07 (f): finished 1.7.0, notes given (release check on 3cb9f17b6: 
 
 ## Next
 
-When inventory/runs-1.9.0.md is in: check the comments and new issues landed, fold the run plan into roadmap.md (1.9.0 section), commit. On merges `/coordinator batch`.
+On merges `/coordinator batch` (1.8.0 plan plus the 1.9.0 runs of the roadmap, which may start when they share no file with the open runs). Close umbrella #2176 when #2230 merges.

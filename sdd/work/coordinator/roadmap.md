@@ -8,7 +8,13 @@ Theme: T1 code-fix layout (partial write-back, shared lines); T11 part B attribu
 
 ## 1.9.0 — formatter completeness for trivia-free code (milestone 17)
 
-Every gap of ordinary syntax is decided from the tokens, measured by #2175 (format(minified) == format(original without comments)). Core: #2177 blank lines, #2176 width wrapping with a line-length setting (design run, output questions), #2178 enums, #2179 spacing, #2180, plus the moved join/spacing/switch-brace issues.
+Pilot "decide per area first": survey `inventory/survey-1.9.0.md`, decisions of 2026-12-11 on the issues (comments), run plan `inventory/runs-1.9.0.md`. New issues: #2227 (setting) #2228 #2229 #2230 (wrapping, split from umbrella #2176, closed after #2230) #2231 (measurement counts kept layout).
+
+Runs (predecessors):
+- start now: `#2177 #2065` (R2, first among behavior changes) · `#1440 #2179 #2153` (R3) · `#2227` (R6) · `#2231` (R14)
+- `line-breaks.md` is one serial chain shared with 1.8.0: `#2149 #2146` → `#2180` (R1) → rest of the 1.8.0 chain → `#2178` (R5) → `#2103 #2104 #2108` (R8) → `#2097 #2105 #2106` (R9) → `#2098 #2172 #1550` (R10, also after R4) → `#2228` (R7a, also after R6) → `#2229` (R7b) → `#2230` (R7c)
+- R3 → `#1559 #1550` (R4)
+- R2 → `#1518 #950` (R11) → `#1659 #1538` (R12); R2 → `#1095` (R13)
 
 ## 1.10.0 — comments, blank lines, doc-comment formatting, directive and comment line ends (milestone 18)
 
