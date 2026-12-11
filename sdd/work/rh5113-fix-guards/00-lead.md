@@ -57,4 +57,5 @@ The goal does not hold yet; the run goes on.
 - main merged: up to date. No open output questions. Release build checked before the audit.
 - Auditor (10-auditor.md, 54184c9) on 6388908 against main 962b685: findings — #1 medium (missing tests). Repair round 1 of 3.
 - Test implementer (11-test-implementer.md, 96d690b): two RH5113-006 edge tests, 84/84 pass.
-- Next: cleaner (12), spec checker (13), auditor on the repair only (14), validator (15).
+- Cleaner (12-cleaner.md, 0af810c): clean.
+- Next: spec checker (13), auditor on the repair only (14), validator (15).
