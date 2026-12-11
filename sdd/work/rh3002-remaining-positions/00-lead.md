@@ -32,5 +32,5 @@ behavior-change — the issue requests new behavior of an analyzer and its code 
 
 - Audited SHA: —
 - Repair rounds: 0
-- Last step finished: claim, intake check, lane.
-- Next step: spawn spec author (01).
+- Last step finished: spec author 01 (shape question, 6b8844c); six output questions asked as the first batch.
+- Next step: wait for the maintainer's answers to questions 1-6 of 01-spec-author.md; then continue the spec author (agent a34fc8c8e8a252097, or fresh if cold/large) with the answers quoted for the full draft.
