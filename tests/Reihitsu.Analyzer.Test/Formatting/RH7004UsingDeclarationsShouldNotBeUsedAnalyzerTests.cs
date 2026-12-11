@@ -2105,13 +2105,16 @@ public class RH7004UsingDeclarationsShouldNotBeUsedAnalyzerTests : BatchCodeFixT
     }
 
     /// <summary>
-    /// Verifying the specification example: a raw string literal over several lines among the moved statements withholds
-    /// the fix
+    /// Verifying the specification example: every line of a raw string literal over several lines among the moved
+    /// statements moves the four columns with the statements, so the literal keeps its value
     /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH7004-007")]
-    public async Task NoCodeFixForARawStringOverSeveralLinesAmongTheMovedStatements()
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH7004-008")]
+    public async Task RawStringOverSeveralLinesAmongTheMovedStatementsMovesWithThem(string endOfLine)
     {
         const string source = """"
                               using System.IO;
@@ -2122,23 +2125,49 @@ public class RH7004UsingDeclarationsShouldNotBeUsedAnalyzerTests : BatchCodeFixT
                                   {
                                       {|RH7004:using|} var s = new MemoryStream();
                                       var t = """
-                                          a
-                                          """;
+                                              a
+                                                b
+                                              """;
+
                                       return t;
                                   }
                               }
                               """";
 
-        await VerifyNoCodeFixIsOffered(source);
+        const string fixedSource = """"
+                                   using System.IO;
+
+                                   class C
+                                   {
+                                       string M()
+                                       {
+                                           using (var s = new MemoryStream())
+                                           {
+                                               var t = """
+                                                       a
+                                                         b
+                                                       """;
+
+                                               return t;
+                                           }
+                                       }
+                                   }
+                                   """";
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
     }
 
     /// <summary>
-    /// Verifying the specification example: a verbatim string over two lines among the moved statements withholds the fix
+    /// Verifying the specification example: the later line of a verbatim string over two lines among the moved statements
+    /// keeps column 0, so the value of the string does not change
     /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH7004-007")]
-    public async Task NoCodeFixForAVerbatimStringOverTwoLinesAmongTheMovedStatements()
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH7004-008")]
+    public async Task LaterLineOfAVerbatimStringAmongTheMovedStatementsKeepsItsColumn(string endOfLine)
     {
         const string source = """
                               using System.IO;
@@ -2149,22 +2178,45 @@ public class RH7004UsingDeclarationsShouldNotBeUsedAnalyzerTests : BatchCodeFixT
                                   {
                                       {|RH7004:using|} var s = new MemoryStream();
                                       var t = @"a
-                                b";
+                              b";
+
                                       return t;
                                   }
                               }
                               """;
 
-        await VerifyNoCodeFixIsOffered(source);
+        const string fixedSource = """
+                                   using System.IO;
+
+                                   class C
+                                   {
+                                       string M()
+                                       {
+                                           using (var s = new MemoryStream())
+                                           {
+                                               var t = @"a
+                                   b";
+
+                                               return t;
+                                           }
+                                       }
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
     }
 
     /// <summary>
-    /// Verifying that an interpolated verbatim string over two lines among the moved statements withholds the fix
+    /// Verifying that the later line of an interpolated verbatim string over two lines among the moved statements keeps
+    /// its column and the whitespace in front of it, which is part of the string's value
     /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH7004-007")]
-    public async Task NoCodeFixForAnInterpolatedVerbatimStringOverTwoLinesAmongTheMovedStatements()
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH7004-008")]
+    public async Task LaterLineOfAnInterpolatedVerbatimStringAmongTheMovedStatementsKeepsItsColumn(string endOfLine)
     {
         const string source = """
                               using System.IO;
@@ -2181,16 +2233,37 @@ public class RH7004UsingDeclarationsShouldNotBeUsedAnalyzerTests : BatchCodeFixT
                               }
                               """;
 
-        await VerifyNoCodeFixIsOffered(source);
+        const string fixedSource = """
+                                   using System.IO;
+
+                                   class C
+                                   {
+                                       string M(int a)
+                                       {
+                                           using (var s = new MemoryStream())
+                                           {
+                                               var t = $@"{a}
+                                     b";
+                                               return t;
+                                           }
+                                       }
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
     }
 
     /// <summary>
-    /// Verifying the specification example: a comment over two lines among the moved statements withholds the fix
+    /// Verifying the specification example: the first line of a comment over two lines among the moved statements moves
+    /// with the statements, and its later line keeps its column
     /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH7004-007")]
-    public async Task NoCodeFixForACommentOverTwoLinesAmongTheMovedStatements()
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH7004-008")]
+    public async Task LaterLineOfACommentOverTwoLinesAmongTheMovedStatementsKeepsItsColumn(string endOfLine)
     {
         const string source = """
                               using System.IO;
@@ -2207,16 +2280,37 @@ public class RH7004UsingDeclarationsShouldNotBeUsedAnalyzerTests : BatchCodeFixT
                               }
                               """;
 
-        await VerifyNoCodeFixIsOffered(source);
+        const string fixedSource = """
+                                   using System.IO;
+
+                                   class C
+                                   {
+                                       void M()
+                                       {
+                                           using (var s = new MemoryStream())
+                                           {
+                                               /* one
+                                              two */
+                                               s.Flush();
+                                           }
+                                       }
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
     }
 
     /// <summary>
-    /// Verifying that a comment over two lines inside a moved statement withholds the fix
+    /// Verifying that the later line of a comment over two lines inside a moved statement keeps its column together with
+    /// the code behind the comment's end, while the line the comment starts on moves
     /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH7004-007")]
-    public async Task NoCodeFixForACommentOverTwoLinesInsideAMovedStatement()
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH7004-008")]
+    public async Task LaterLineOfACommentOverTwoLinesInsideAMovedStatementKeepsItsColumnWithTheCodeBehindIt(string endOfLine)
     {
         const string source = """
                               using System.IO;
@@ -2232,7 +2326,23 @@ public class RH7004UsingDeclarationsShouldNotBeUsedAnalyzerTests : BatchCodeFixT
                               }
                               """;
 
-        await VerifyNoCodeFixIsOffered(source);
+        const string fixedSource = """
+                                   using System.IO;
+
+                                   class C
+                                   {
+                                       void M()
+                                       {
+                                           using (var s = new MemoryStream())
+                                           {
+                                               s.Write(new byte[0], 0, /* one
+                                              two */ 0);
+                                           }
+                                       }
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
     }
 
     /// <summary>
@@ -2609,13 +2719,16 @@ public class RH7004UsingDeclarationsShouldNotBeUsedAnalyzerTests : BatchCodeFixT
     }
 
     /// <summary>
-    /// Verifying the specification example: an interpolated verbatim string among the moved statements whose second line
-    /// starts at a hole withholds the fix, because shifting that line would write whitespace into the string's value
+    /// Verifying the specification example: the second line of an interpolated verbatim string among the moved statements,
+    /// which starts at a hole, keeps column 0, so the value of the string does not change
     /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH7004-007")]
-    public async Task NoCodeFixForAnInterpolatedVerbatimStringWhoseSecondLineStartsAtAHole()
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH7004-008")]
+    public async Task LineOfAnInterpolatedVerbatimStringThatStartsAtAHoleKeepsItsColumn(string endOfLine)
     {
         const string source = """
                               using System.IO;
@@ -2627,22 +2740,44 @@ public class RH7004UsingDeclarationsShouldNotBeUsedAnalyzerTests : BatchCodeFixT
                                       {|RH7004:using|} var s = new MemoryStream();
                                       var t = $@"a
                               {x}";
+
                                       return t;
                                   }
                               }
                               """;
 
-        await VerifyNoCodeFixIsOffered(source);
+        const string fixedSource = """
+                                   using System.IO;
+
+                                   class C
+                                   {
+                                       string M(int x)
+                                       {
+                                           using (var s = new MemoryStream())
+                                           {
+                                               var t = $@"a
+                                   {x}";
+
+                                               return t;
+                                           }
+                                       }
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
     }
 
     /// <summary>
-    /// Verifying that an interpolated verbatim string among the moved statements whose second line starts at the closing
-    /// quote withholds the fix
+    /// Verifying that the second line of an interpolated verbatim string among the moved statements, which starts at the
+    /// closing quote, keeps column 0
     /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH7004-007")]
-    public async Task NoCodeFixForAnInterpolatedVerbatimStringWhoseSecondLineStartsAtTheClosingQuote()
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH7004-008")]
+    public async Task LineOfAnInterpolatedVerbatimStringThatStartsAtTheClosingQuoteKeepsItsColumn(string endOfLine)
     {
         const string source = """
                               using System.IO;
@@ -2659,17 +2794,37 @@ public class RH7004UsingDeclarationsShouldNotBeUsedAnalyzerTests : BatchCodeFixT
                               }
                               """;
 
-        await VerifyNoCodeFixIsOffered(source);
+        const string fixedSource = """
+                                   using System.IO;
+
+                                   class C
+                                   {
+                                       string M(int x)
+                                       {
+                                           using (var s = new MemoryStream())
+                                           {
+                                               var t = $@"a{x}
+                                   ";
+                                               return t;
+                                           }
+                                       }
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
     }
 
     /// <summary>
-    /// Verifying that an interpolated verbatim string written with <c>@$"</c> among the moved statements whose second line
-    /// starts at a hole withholds the fix
+    /// Verifying that the second line of an interpolated verbatim string written with <c>@$"</c> among the moved
+    /// statements, which starts at a hole, keeps column 0
     /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH7004-007")]
-    public async Task NoCodeFixForAnAtDollarInterpolatedStringWhoseSecondLineStartsAtAHole()
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH7004-008")]
+    public async Task LineOfAnAtDollarInterpolatedStringThatStartsAtAHoleKeepsItsColumn(string endOfLine)
     {
         const string source = """
                               using System.IO;
@@ -2686,17 +2841,37 @@ public class RH7004UsingDeclarationsShouldNotBeUsedAnalyzerTests : BatchCodeFixT
                               }
                               """;
 
-        await VerifyNoCodeFixIsOffered(source);
+        const string fixedSource = """
+                                   using System.IO;
+
+                                   class C
+                                   {
+                                       string M(int x)
+                                       {
+                                           using (var s = new MemoryStream())
+                                           {
+                                               var t = @$"a
+                                   {x}";
+                                               return t;
+                                           }
+                                       }
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
     }
 
     /// <summary>
-    /// Verifying the specification example: an interpolated string among the moved statements whose hole spans lines
-    /// withholds the fix
+    /// Verifying the specification example: the later line of an interpolated string among the moved statements whose
+    /// hole spans lines keeps its column
     /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH7004-007")]
-    public async Task NoCodeFixForAnInterpolatedStringWhoseHoleSpansLines()
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH7004-008")]
+    public async Task LaterLineOfAHoleThatSpansLinesKeepsItsColumn(string endOfLine)
     {
         const string source = """
                               using System.IO;
@@ -2708,22 +2883,44 @@ public class RH7004UsingDeclarationsShouldNotBeUsedAnalyzerTests : BatchCodeFixT
                                       {|RH7004:using|} var s = new MemoryStream();
                                       var t = $"{x
                                           + 1}";
+
                                       return t;
                                   }
                               }
                               """;
 
-        await VerifyNoCodeFixIsOffered(source);
+        const string fixedSource = """
+                                   using System.IO;
+
+                                   class C
+                                   {
+                                       string M(int x)
+                                       {
+                                           using (var s = new MemoryStream())
+                                           {
+                                               var t = $"{x
+                                               + 1}";
+
+                                               return t;
+                                           }
+                                       }
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
     }
 
     /// <summary>
-    /// Verifying that an interpolated raw string literal among the moved statements whose content line starts at a hole
-    /// withholds the fix
+    /// Verifying that every line of an interpolated raw string literal among the moved statements whose content line
+    /// starts at a hole moves the four columns with the statements
     /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH7004-007")]
-    public async Task NoCodeFixForAnInterpolatedRawStringWhoseContentLineStartsAtAHole()
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH7004-008")]
+    public async Task InterpolatedRawStringWhoseContentLineStartsAtAHoleMovesWithTheStatements(string endOfLine)
     {
         const string source = """"
                               using System.IO;
@@ -2741,7 +2938,25 @@ public class RH7004UsingDeclarationsShouldNotBeUsedAnalyzerTests : BatchCodeFixT
                               }
                               """";
 
-        await VerifyNoCodeFixIsOffered(source);
+        const string fixedSource = """"
+                                   using System.IO;
+
+                                   class C
+                                   {
+                                       string M(int x)
+                                       {
+                                           using (var s = new MemoryStream())
+                                           {
+                                               var t = $"""
+                                                   {x}
+                                                   """;
+                                               return t;
+                                           }
+                                       }
+                                   }
+                                   """";
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
     }
 
     /// <summary>

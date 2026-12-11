@@ -237,14 +237,17 @@ public class RH3004UseLambdaSyntaxMultiLineTokenAndDirectiveTests : BatchCodeFix
     }
 
     /// <summary>
-    /// Verifies the specification example of a block that holds a multi-line raw string literal: the anonymous method
-    /// is reported, and no code fix is offered
+    /// Verifies the specification example of a block that holds a multi-line raw string literal: the fix is offered, and
+    /// the content line and the closing quotes move sixteen columns with the line of the opening quotes, so the value stays
     /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH3004-006")]
     [Requirement("RH3004-007")]
-    [Requirement("RH3004-008")]
-    public async Task FixWithheldForABlockHoldingAMultiLineRawStringLiteral()
+    public async Task FixMovesTheLinesOfAMultiLineRawStringLiteralWithTheBlock(string endOfLine)
     {
         const string testCode = """"
                                 using System;
@@ -263,19 +266,39 @@ public class RH3004UseLambdaSyntaxMultiLineTokenAndDirectiveTests : BatchCodeFix
                                 }
                                 """";
 
-        await VerifyNoCodeFixIsOffered(testCode);
+        const string fixedCode = """"
+                                 using System;
+
+                                 class C
+                                 {
+                                     void M()
+                                     {
+                                         Action<int> b = (int x) =>
+                                                         {
+                                                             Console.WriteLine("""
+                                                                 a
+                                                                 """);
+                                                         };
+                                     }
+                                 }
+                                 """";
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }
 
     /// <summary>
-    /// Verifies no code fix is offered for a block that holds a multi-line raw string literal with a line of only
-    /// whitespace that is wider than the indentation of the closing quotes, whose extra whitespace is part of the
-    /// literal's value
+    /// Verifies that a block holding a multi-line raw string literal with a line of only whitespace that is wider than the
+    /// indentation of the closing quotes is fixed, and the whitespace-only line moves with the literal, so its extra
+    /// whitespace, which is part of the value, stays
     /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH3004-006")]
     [Requirement("RH3004-007")]
-    [Requirement("RH3004-008")]
-    public async Task FixWithheldForABlockHoldingAMultiLineRawStringLiteralWithAWhitespaceOnlyLine()
+    public async Task FixMovesAWhitespaceOnlyLineOfAMultiLineRawStringLiteralWithTheBlock(string endOfLine)
     {
         var testCode = ExpandWhitespaceMarkers(""""
                                                using System;
@@ -297,17 +320,39 @@ public class RH3004UseLambdaSyntaxMultiLineTokenAndDirectiveTests : BatchCodeFix
                                                }
                                                """");
 
-        await VerifyNoCodeFixIsOffered(testCode);
+        var fixedCode = ExpandWhitespaceMarkers(""""
+                                                using System;
+
+                                                class C
+                                                {
+                                                    void M()
+                                                    {
+                                                        Action<int> b = (int x) =>
+                                                                        {
+                                                                            var s = """
+                                                                                a
+                                                ······································
+                                                                                b
+                                                                                """;
+                                                                            Console.WriteLine(s);
+                                                                        };
+                                                    }
+                                                }
+                                                """");
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }
 
     /// <summary>
-    /// Verifies no code fix is offered for a block that holds a multi-line interpolated raw string literal
+    /// Verifies that every line of a multi-line interpolated raw string literal in the block moves with the block
     /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
     [Requirement("RH3004-007")]
-    [Requirement("RH3004-008")]
-    public async Task FixWithheldForABlockHoldingAMultiLineInterpolatedRawStringLiteral()
+    public async Task FixMovesTheLinesOfAMultiLineInterpolatedRawStringLiteralWithTheBlock(string endOfLine)
     {
         const string testCode = """"
                                 using System;
@@ -326,17 +371,36 @@ public class RH3004UseLambdaSyntaxMultiLineTokenAndDirectiveTests : BatchCodeFix
                                 }
                                 """";
 
-        await VerifyNoCodeFixIsOffered(testCode);
+        const string fixedCode = """"
+                                 using System;
+
+                                 class C
+                                 {
+                                     void M()
+                                     {
+                                         Action<int> b = (int x) =>
+                                                         {
+                                                             Console.WriteLine($"""
+                                                                 {x}
+                                                                 """);
+                                                         };
+                                     }
+                                 }
+                                 """";
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }
 
     /// <summary>
-    /// Verifies no code fix is offered for a block that holds a multi-line UTF-8 raw string literal
+    /// Verifies that every line of a multi-line UTF-8 raw string literal in the block moves with the block
     /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
     [Requirement("RH3004-007")]
-    [Requirement("RH3004-008")]
-    public async Task FixWithheldForABlockHoldingAMultiLineUtf8RawStringLiteral()
+    public async Task FixMovesTheLinesOfAMultiLineUtf8RawStringLiteralWithTheBlock(string endOfLine)
     {
         const string testCode = """"
                                 using System;
@@ -356,7 +420,25 @@ public class RH3004UseLambdaSyntaxMultiLineTokenAndDirectiveTests : BatchCodeFix
                                 }
                                 """";
 
-        await VerifyNoCodeFixIsOffered(testCode);
+        const string fixedCode = """"
+                                 using System;
+
+                                 class C
+                                 {
+                                     void M()
+                                     {
+                                         Action<int> b = (int x) =>
+                                                         {
+                                                             ReadOnlySpan<byte> s = """
+                                                                 a
+                                                                 """u8;
+                                                             Console.WriteLine(s.Length + x);
+                                                         };
+                                     }
+                                 }
+                                 """";
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }
 
     /// <summary>
@@ -446,13 +528,17 @@ public class RH3004UseLambdaSyntaxMultiLineTokenAndDirectiveTests : BatchCodeFix
     }
 
     /// <summary>
-    /// Verifies a block holding a verbatim string over several lines: the diagnostic is reported and no code fix is
-    /// offered
+    /// Verifies a block holding a verbatim string over several lines is fixed: the line the string starts on moves with the
+    /// block, and its later line keeps its column
     /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH3004-006")]
     [Requirement("RH3004-008")]
-    public async Task FixWithheldForABlockHoldingAMultiLineVerbatimString()
+    public async Task FixKeepsTheLaterLineOfAVerbatimStringInItsColumn(string endOfLine)
     {
         const string testCode = """
                                 using System;
@@ -470,17 +556,37 @@ public class RH3004UseLambdaSyntaxMultiLineTokenAndDirectiveTests : BatchCodeFix
                                 }
                                 """;
 
-        await VerifyNoCodeFixIsOffered(testCode);
+        const string fixedCode = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     void M()
+                                     {
+                                         Action<int> b = (int x) =>
+                                                         {
+                                                             Console.WriteLine(@"a
+                                 b");
+                                                         };
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }
 
     /// <summary>
-    /// Verifies a block holding an interpolated verbatim string whose continuation line starts with a hole: the
-    /// diagnostic is reported and no code fix is offered
+    /// Verifies a block holding an interpolated verbatim string whose continuation line starts with a hole is fixed, and
+    /// the string's later lines keep their columns
     /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH3004-006")]
     [Requirement("RH3004-008")]
-    public async Task FixWithheldForAnInterpolatedVerbatimStringWhoseContinuationLineStartsWithAHole()
+    public async Task FixKeepsTheLaterLinesOfAnInterpolatedVerbatimStringThatStartWithAHoleInTheirColumn(string endOfLine)
     {
         const string testCode = """
                                 using System;
@@ -500,47 +606,39 @@ public class RH3004UseLambdaSyntaxMultiLineTokenAndDirectiveTests : BatchCodeFix
                                 }
                                 """;
 
-        await VerifyNoCodeFixIsOffered(testCode);
+        const string fixedCode = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     void M()
+                                     {
+                                         Action<string> b = (string name) =>
+                                                            {
+                                                                var s = $@"Hello
+                                 {name}
+                                 done";
+                                                                Console.WriteLine(s);
+                                                            };
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }
 
     /// <summary>
-    /// Verifies a block holding an interpolated verbatim string whose continuation line starts with a hole, in a
-    /// document whose line breaks are CRLF: the diagnostic is reported and no code fix is offered
+    /// Verifies a block holding an interpolated verbatim string whose closing quote starts a line is fixed, and that line
+    /// keeps its column
     /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH3004-006")]
     [Requirement("RH3004-008")]
-    public async Task FixWithheldForAnInterpolatedVerbatimStringWhoseContinuationLineStartsWithAHoleWithCarriageReturnLineFeed()
-    {
-        var testCode = NormalizeToCarriageReturnLineFeed("""
-                                                         using System;
-
-                                                         class C
-                                                         {
-                                                             void M()
-                                                             {
-                                                                 Action<string> b = {|RH3004:delegate|} (string name)
-                                                                 {
-                                                                     var s = $@"Hello
-                                                         {name}
-                                                         done";
-                                                                     Console.WriteLine(s);
-                                                                 };
-                                                             }
-                                                         }
-                                                         """);
-
-        await VerifyNoCodeFixIsOffered(testCode);
-    }
-
-    /// <summary>
-    /// Verifies a block holding an interpolated verbatim string whose closing quote starts a line: the diagnostic is
-    /// reported and no code fix is offered
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("RH3004-008")]
-    public async Task FixWithheldForAnInterpolatedVerbatimStringWhoseClosingQuoteStartsALine()
+    public async Task FixKeepsTheClosingQuoteLineOfAnInterpolatedVerbatimStringInItsColumn(string endOfLine)
     {
         const string testCode = """
                                 using System;
@@ -559,17 +657,39 @@ public class RH3004UseLambdaSyntaxMultiLineTokenAndDirectiveTests : BatchCodeFix
                                 }
                                 """;
 
-        await VerifyNoCodeFixIsOffered(testCode);
+        const string fixedCode = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     void M()
+                                     {
+                                         Action<string> b = (string name) =>
+                                                            {
+                                                                var s = $@"Hello {name}
+                                 ";
+                                                                Console.WriteLine(s);
+                                                            };
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }
 
     /// <summary>
     /// Verifies a block whose first statement shares the line of the opening brace and holds an interpolated verbatim
-    /// string over several lines: the diagnostic is reported and no code fix is offered
+    /// string over several lines is fixed: the first statement moves onto a line of its own, the string's later line keeps
+    /// its column with the code behind it, and the closing brace starts a line of its own
     /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH3004-006")]
     [Requirement("RH3004-008")]
-    public async Task FixWithheldForAnInterpolatedVerbatimStringBehindASharedOpeningBraceLine()
+    public async Task FixKeepsTheLaterLineOfAnInterpolatedVerbatimStringBehindASharedOpeningBraceLineInItsColumn(string endOfLine)
     {
         const string testCode = """
                                 using System;
@@ -584,7 +704,23 @@ public class RH3004UseLambdaSyntaxMultiLineTokenAndDirectiveTests : BatchCodeFix
                                 }
                                 """;
 
-        await VerifyNoCodeFixIsOffered(testCode);
+        const string fixedCode = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     void M()
+                                     {
+                                         Action<string> b = (string name) =>
+                                                            {
+                                                                var s = $@"Hello
+                                 {name}"; Console.WriteLine(s);
+                                                            };
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }
 
     /// <summary>
@@ -620,13 +756,17 @@ public class RH3004UseLambdaSyntaxMultiLineTokenAndDirectiveTests : BatchCodeFix
     }
 
     /// <summary>
-    /// Verifies a block holding a verbatim string whose closing quote starts a line: the diagnostic is reported and no
-    /// code fix is offered
+    /// Verifies a block holding a verbatim string whose closing quote starts a line is fixed, and that line keeps its
+    /// column
     /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH3004-006")]
     [Requirement("RH3004-008")]
-    public async Task FixWithheldForAVerbatimStringWhoseClosingQuoteStartsALine()
+    public async Task FixKeepsTheClosingQuoteLineOfAVerbatimStringInItsColumn(string endOfLine)
     {
         const string testCode = """
                                 using System;
@@ -645,17 +785,38 @@ public class RH3004UseLambdaSyntaxMultiLineTokenAndDirectiveTests : BatchCodeFix
                                 }
                                 """;
 
-        await VerifyNoCodeFixIsOffered(testCode);
+        const string fixedCode = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     void M()
+                                     {
+                                         Action<string> b = (string name) =>
+                                                            {
+                                                                var s = @"Hello
+                                 ";
+                                                                Console.WriteLine(s + name);
+                                                            };
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }
 
     /// <summary>
-    /// Verifies a block holding an interpolated verbatim string whose continuation lines start with text: the
-    /// diagnostic is reported and no code fix is offered
+    /// Verifies a block holding an interpolated verbatim string whose continuation lines start with text is fixed, and the
+    /// later lines keep their columns
     /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH3004-006")]
     [Requirement("RH3004-008")]
-    public async Task FixWithheldForAnInterpolatedVerbatimStringWhoseContinuationLinesStartWithText()
+    public async Task FixKeepsTheLaterLinesOfAnInterpolatedVerbatimStringThatStartWithTextInTheirColumn(string endOfLine)
     {
         const string testCode = """
                                 using System;
@@ -675,7 +836,25 @@ public class RH3004UseLambdaSyntaxMultiLineTokenAndDirectiveTests : BatchCodeFix
                                 }
                                 """;
 
-        await VerifyNoCodeFixIsOffered(testCode);
+        const string fixedCode = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     void M()
+                                     {
+                                         Action<string> b = (string name) =>
+                                                            {
+                                                                var s = $@"Hello
+                                 dear {name}
+                                 done";
+                                                                Console.WriteLine(s);
+                                                            };
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }
 
     /// <summary>
@@ -721,13 +900,17 @@ public class RH3004UseLambdaSyntaxMultiLineTokenAndDirectiveTests : BatchCodeFix
     }
 
     /// <summary>
-    /// Verifies the former specification example of interpolated verbatim strings whose lines start with a hole or a
-    /// closing quote: the diagnostic is reported and no code fix is offered
+    /// Verifies a block holding interpolated verbatim strings whose later lines start with a hole, at the closing quote, or
+    /// inside a hole is fixed, and every later line keeps its column
     /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH3004-006")]
     [Requirement("RH3004-008")]
-    public async Task FixWithheldForInterpolatedVerbatimStringsWithHolesAndClosingQuotesThatStartLines()
+    public async Task FixKeepsTheLaterLinesOfInterpolatedVerbatimStringsWithHolesAndClosingQuotesThatStartLines(string endOfLine)
     {
         const string testCode = """
                                 using System;
@@ -749,17 +932,41 @@ public class RH3004UseLambdaSyntaxMultiLineTokenAndDirectiveTests : BatchCodeFix
                                 }
                                 """;
 
-        await VerifyNoCodeFixIsOffered(testCode);
+        const string fixedCode = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     void M()
+                                     {
+                                         Action<string> b = (string name) =>
+                                                            {
+                                                                var s = $@"Hello
+                                 {name}
+                                 ";
+                                                                var t = $@"Hello {
+                                                 name} done";
+                                                                Console.WriteLine(s + t);
+                                                            };
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }
 
     /// <summary>
-    /// Verifies a block holding an interpolated verbatim string with a hole that spans lines: the diagnostic is
-    /// reported and no code fix is offered
+    /// Verifies a block holding an interpolated verbatim string with a hole that spans lines is fixed, and the hole's later
+    /// line keeps its column
     /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH3004-006")]
     [Requirement("RH3004-008")]
-    public async Task FixWithheldForAHoleThatSpansLines()
+    public async Task FixKeepsTheLaterLineOfAHoleThatSpansLinesInItsColumn(string endOfLine)
     {
         const string testCode = """
                                 using System;
@@ -778,17 +985,38 @@ public class RH3004UseLambdaSyntaxMultiLineTokenAndDirectiveTests : BatchCodeFix
                                 }
                                 """;
 
-        await VerifyNoCodeFixIsOffered(testCode);
+        const string fixedCode = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     void M()
+                                     {
+                                         Action<string> b = (string name) =>
+                                                            {
+                                                                var t = $@"Hello {
+                                                 name} done";
+                                                                Console.WriteLine(t);
+                                                            };
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }
 
     /// <summary>
-    /// Verifies the former specification example of a verbatim string that starts a line and continues on the next: the
-    /// diagnostic is reported and no code fix is offered
+    /// Verifies a block holding a verbatim string that starts a line and continues on the next is fixed: the line the
+    /// string starts on moves with the block, and its later line keeps its column
     /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH3004-006")]
     [Requirement("RH3004-008")]
-    public async Task FixWithheldForAVerbatimStringThatStartsALine()
+    public async Task FixMovesAVerbatimStringThatStartsALineAndKeepsItsLaterLineInItsColumn(string endOfLine)
     {
         const string testCode = """
                                 using System;
@@ -807,17 +1035,39 @@ public class RH3004UseLambdaSyntaxMultiLineTokenAndDirectiveTests : BatchCodeFix
                                 }
                                 """;
 
-        await VerifyNoCodeFixIsOffered(testCode);
+        const string fixedCode = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     void M()
+                                     {
+                                         Action b = () =>
+                                                    {
+                                                        Console.WriteLine(
+                                                            @"a
+                                 b");
+                                                    };
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }
 
     /// <summary>
-    /// Verifies the former specification example of a string over several lines behind a shared opening brace line: the
-    /// diagnostic is reported and no code fix is offered
+    /// Verifies a block whose first statement shares the line of the opening brace and opens an interpolated verbatim
+    /// string over two lines is fixed: the string's later line keeps its column and does not count for the leftmost line,
+    /// and the later statement, which starts left of the first statement, moves into the statement column
     /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH3004-006")]
     [Requirement("RH3004-008")]
-    public async Task FixWithheldForAStringThatSpansLinesBehindASharedOpeningBraceLine()
+    public async Task FixKeepsTheLaterLineOfAStringBehindASharedOpeningBraceLineAndMovesTheLaterStatementIntoTheStatementColumn(string endOfLine)
     {
         const string testCode = """
                                 using System;
@@ -834,7 +1084,24 @@ public class RH3004UseLambdaSyntaxMultiLineTokenAndDirectiveTests : BatchCodeFix
                                 }
                                 """;
 
-        await VerifyNoCodeFixIsOffered(testCode);
+        const string fixedCode = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     void M()
+                                     {
+                                         Action<string> c = (string name) =>
+                                                            {
+                                                                var s = $@"Hello
+                                 {name}";
+                                                                Console.WriteLine(s);
+                                                            };
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }
 
     /// <summary>
@@ -1749,13 +2016,17 @@ public class RH3004UseLambdaSyntaxMultiLineTokenAndDirectiveTests : BatchCodeFix
     }
 
     /// <summary>
-    /// Verifies a block holding a delimited comment over several lines that starts in column 0: the diagnostic is
-    /// reported and no code fix is offered
+    /// Verifies a block holding a delimited comment over several lines that starts in column 0 is fixed: the comment's
+    /// first line is a comment line in column 0, and its later line a later line of the comment, so both keep their columns
     /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH3004-006")]
     [Requirement("RH3004-008")]
-    public async Task FixWithheldForADelimitedCommentThatStartsInColumnZeroAndSpansLines()
+    public async Task FixKeepsBothLinesOfADelimitedCommentThatStartsInColumnZeroAndSpansLines(string endOfLine)
     {
         const string testCode = """
                                 using System;
@@ -1774,17 +2045,38 @@ public class RH3004UseLambdaSyntaxMultiLineTokenAndDirectiveTests : BatchCodeFix
                                 }
                                 """;
 
-        await VerifyNoCodeFixIsOffered(testCode);
+        const string fixedCode = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     void M()
+                                     {
+                                         Action<int> b = (int x) =>
+                                                         {
+                                                             Console.WriteLine(x);
+                                 /* Console.WriteLine(x + 1);
+                                    Console.WriteLine(x + 2); */
+                                                         };
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }
 
     /// <summary>
-    /// Verifies a block holding a delimited comment over several lines that starts in another column: the diagnostic is
-    /// reported and no code fix is offered
+    /// Verifies a block holding a delimited comment over several lines that starts in another column than 0 is fixed: the
+    /// comment's first line moves with the block, and its later line keeps its column
     /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH3004-006")]
     [Requirement("RH3004-008")]
-    public async Task FixWithheldForADelimitedCommentThatStartsInAnotherColumnAndSpansLines()
+    public async Task FixMovesTheFirstLineOfADelimitedCommentThatSpansLinesAndKeepsItsLaterLineInItsColumn(string endOfLine)
     {
         const string testCode = """
                                 using System;
@@ -1803,17 +2095,39 @@ public class RH3004UseLambdaSyntaxMultiLineTokenAndDirectiveTests : BatchCodeFix
                                 }
                                 """;
 
-        await VerifyNoCodeFixIsOffered(testCode);
+        const string fixedCode = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     void M()
+                                     {
+                                         Action<int> b = (int x) =>
+                                                         {
+                                                             Console.WriteLine(x);
+                                                             /* Console.WriteLine(x + 3);
+                                                Console.WriteLine(x + 4); */
+                                                         };
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }
 
     /// <summary>
-    /// Verifies the former specification example of two delimited comments over several lines, one starting in column 0
-    /// and one in another column: the diagnostic is reported and no code fix is offered
+    /// Verifies a block holding two delimited comments over several lines, one starting in column 0 and one in another
+    /// column, is fixed: the comment in column 0 keeps both lines, the other one moves its first line, and every later line
+    /// keeps its column
     /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH3004-006")]
     [Requirement("RH3004-008")]
-    public async Task FixWithheldForTwoDelimitedCommentsThatSpanLines()
+    public async Task FixKeepsTheLinesOfTwoDelimitedCommentsThatSpanLinesAsTheLineRuleClassifiesThem(string endOfLine)
     {
         const string testCode = """
                                 using System;
@@ -1834,7 +2148,26 @@ public class RH3004UseLambdaSyntaxMultiLineTokenAndDirectiveTests : BatchCodeFix
                                 }
                                 """;
 
-        await VerifyNoCodeFixIsOffered(testCode);
+        const string fixedCode = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     void M()
+                                     {
+                                         Action<int> b = (int x) =>
+                                                         {
+                                                             Console.WriteLine(x);
+                                 /* Console.WriteLine(x + 1);
+                                    Console.WriteLine(x + 2); */
+                                                             /* Console.WriteLine(x + 3);
+                                                Console.WriteLine(x + 4); */
+                                                         };
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }
 
     /// <summary>
@@ -1976,16 +2309,21 @@ public class RH3004UseLambdaSyntaxMultiLineTokenAndDirectiveTests : BatchCodeFix
     }
 
     /// <summary>
-    /// Verifies the specification example of blocks holding a verbatim string, a delimited comment, an interpolated
-    /// verbatim string, and a raw string literal over several lines, with no directive in the document: each diagnostic
-    /// is reported and no code fix is offered
+    /// Verifies the specification example of blocks holding a verbatim string, a delimited comment, and an interpolated
+    /// verbatim string over several lines without a line starting with #: both anonymous methods are fixed, the later lines
+    /// of the strings and of the comment keep their columns, also the line whose # stands behind other text, and the other
+    /// lines move with the block
     /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH3004-006")]
     [Requirement("RH3004-008")]
-    public async Task FixWithheldForStringsAndCommentsThatSpanLinesWithoutAnyDirective()
+    public async Task SpecExampleStringsAndCommentsThatSpanLinesWithoutAHashLineKeepTheFix(string endOfLine)
     {
-        const string testCode = """"
+        const string testCode = """
                                 using System;
 
                                 class C
@@ -2006,17 +2344,36 @@ public class RH3004UseLambdaSyntaxMultiLineTokenAndDirectiveTests : BatchCodeFix
                                 {name}";
                                             Console.WriteLine(s);
                                         };
-                                        Action<int> d = {|RH3004:delegate|} (int x)
-                                        {
-                                            Console.WriteLine("""
-                                                a
-                                                """);
-                                        };
                                     }
                                 }
-                                """";
+                                """;
 
-        await VerifyNoCodeFixIsOffered(testCode);
+        const string fixedCode = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     void M()
+                                     {
+                                         Action b = () =>
+                                                    {
+                                                        Console.WriteLine(
+                                                            @"a
+                                 b #c");
+                                                        /* first
+                                                second */
+                                                    };
+                                         Action<string> c = (string name) =>
+                                                            {
+                                                                var s = $@"Hello
+                                 {name}";
+                                                                Console.WriteLine(s);
+                                                            };
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }
 
     /// <summary>
@@ -2725,13 +3082,17 @@ public class RH3004UseLambdaSyntaxMultiLineTokenAndDirectiveTests : BatchCodeFix
     }
 
     /// <summary>
-    /// Verifies a block holding an interpolated verbatim string written with <c>@$"</c> whose continuation line starts
-    /// with a hole: the diagnostic is reported and no code fix is offered
+    /// Verifies a block holding an interpolated verbatim string written with @$" whose continuation line starts with a hole
+    /// is fixed, and that line keeps its column
     /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH3004-006")]
     [Requirement("RH3004-008")]
-    public async Task FixWithheldForAnAtDollarInterpolatedStringWhoseContinuationLineStartsWithAHole()
+    public async Task FixKeepsTheLaterLineOfAnAtDollarInterpolatedStringThatStartsWithAHoleInItsColumn(string endOfLine)
     {
         const string testCode = """
                                 using System;
@@ -2750,17 +3111,38 @@ public class RH3004UseLambdaSyntaxMultiLineTokenAndDirectiveTests : BatchCodeFix
                                 }
                                 """;
 
-        await VerifyNoCodeFixIsOffered(testCode);
+        const string fixedCode = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     void M()
+                                     {
+                                         Action<string> b = (string name) =>
+                                                            {
+                                                                var s = @$"Hello
+                                 {name}";
+                                                                Console.WriteLine(s);
+                                                            };
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }
 
     /// <summary>
-    /// Verifies a block holding a regular interpolated string whose hole spans lines: the diagnostic is reported and no
-    /// code fix is offered
+    /// Verifies a block holding a regular interpolated string whose hole spans lines is fixed, and the hole's later line
+    /// keeps its column
     /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH3004-006")]
     [Requirement("RH3004-008")]
-    public async Task FixWithheldForARegularInterpolatedStringWhoseHoleSpansLines()
+    public async Task FixKeepsTheLaterLineOfAHoleThatSpansLinesInARegularInterpolatedStringInItsColumn(string endOfLine)
     {
         const string testCode = """
                                 using System;
@@ -2779,7 +3161,24 @@ public class RH3004UseLambdaSyntaxMultiLineTokenAndDirectiveTests : BatchCodeFix
                                 }
                                 """;
 
-        await VerifyNoCodeFixIsOffered(testCode);
+        const string fixedCode = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     void M()
+                                     {
+                                         Action<int> b = (int x) =>
+                                                         {
+                                                             var s = $"{x
+                                                 + 1}";
+                                                             Console.WriteLine(s);
+                                                         };
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }
 
     /// <summary>
