@@ -86,33 +86,65 @@ public class ReihitsuFormatterDetachedRootTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the spec example: the <c>if</c> of an <c>else if</c> as target keeps the line comment behind its condition, with
-    /// and without a tab in the target
+    /// Verifies the spec example: the <c>if</c> of an <c>else if</c> as target keeps the line comment behind its condition, and its
+    /// braces stand under the <c>else</c> that starts its line, with and without a tab in the target
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
     [TestMethod]
     [Requirement("FMT-PIPE-023")]
+    [Requirement("FMT-PIPE-036")]
     [Requirement("FMT-BREAK-036")]
     public async Task ElseIfTargetKeepsTheLineCommentBehindItsCondition()
     {
         const string input = "class C\n{\n    void M(bool x, bool y)\n    {\n        if (x)\n        {\n        }\n        else if⇥(y) // note\n        {\n        }\n    }\n}";
-        const string expected = "class C\n{\n    void M(bool x, bool y)\n    {\n        if (x)\n        {\n        }\n        else if (y) // note\n             {\n             }\n    }\n}";
+        const string expected = "class C\n{\n    void M(bool x, bool y)\n    {\n        if (x)\n        {\n        }\n        else if (y) // note\n        {\n        }\n    }\n}";
 
         await AssertFormatsTarget(input, expected, SelectElseIf);
     }
 
     /// <summary>
-    /// Verifies that the <c>if</c> of an <c>else if</c> as target keeps the block comment behind its condition, with and without a
-    /// tab in the target
+    /// Verifies that the <c>if</c> of an <c>else if</c> as target keeps the block comment behind its condition, and that its braces
+    /// stand under the <c>else</c> that starts its line, with and without a tab in the target
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
     [TestMethod]
     [Requirement("FMT-PIPE-023")]
+    [Requirement("FMT-PIPE-036")]
     [Requirement("FMT-BREAK-036")]
     public async Task ElseIfTargetKeepsTheBlockCommentBehindItsCondition()
     {
         const string input = "class C\n{\n    void M(bool x, bool y)\n    {\n        if (x)\n        {\n        }\n        else if⇥(y) /* explanation */\n        {\n        }\n    }\n}";
-        const string expected = "class C\n{\n    void M(bool x, bool y)\n    {\n        if (x)\n        {\n        }\n        else if (y) /* explanation */\n             {\n             }\n    }\n}";
+        const string expected = "class C\n{\n    void M(bool x, bool y)\n    {\n        if (x)\n        {\n        }\n        else if (y) /* explanation */\n        {\n        }\n    }\n}";
+
+        await AssertFormatsTarget(input, expected, SelectElseIf);
+    }
+
+    /// <summary>
+    /// Verifies that the <c>if</c> of an <c>else</c> clause on a line of its own below <c>else // c</c> as target keeps its column,
+    /// and its braces stand under it, with and without a tab in the target
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-036")]
+    public async Task IfOfAnElseClauseOnALineOfItsOwnKeepsItsBracesUnderTheIf()
+    {
+        const string input = "class C\n{\n    void M(bool x, bool y)\n    {\n        if (x)\n        {\n        }\n        else // c\n            if⇥(y)\n        {\n        }\n    }\n}";
+        const string expected = "class C\n{\n    void M(bool x, bool y)\n    {\n        if (x)\n        {\n        }\n        else // c\n            if (y)\n            {\n            }\n    }\n}";
+
+        await AssertFormatsTarget(input, expected, SelectElseIf);
+    }
+
+    /// <summary>
+    /// Verifies that the <c>if</c> of an <c>else if</c> behind the closing brace of the <c>if</c> that owns it as target gets its
+    /// braces where that line starts, not under the <c>else</c>, with and without a tab in the target
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-036")]
+    public async Task ElseIfTargetBehindAClosingBraceGetsItsBracesWhereTheLineStarts()
+    {
+        const string input = "class C\n{\n    void M(bool x, bool y)\n    {\n        if (x)\n        {\n        } else if⇥(y)\n        {\n        }\n    }\n}";
+        const string expected = "class C\n{\n    void M(bool x, bool y)\n    {\n        if (x)\n        {\n        } else if (y)\n        {\n        }\n    }\n}";
 
         await AssertFormatsTarget(input, expected, SelectElseIf);
     }

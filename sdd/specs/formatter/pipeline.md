@@ -679,7 +679,7 @@ Status: Retired — the tab rule is now an invariant of the preparation phase; F
 
 ### FMT-PIPE-017 — Node-level targets take their columns from the indentation phase
 
-`FormatNodeInDocumentAsync` and `FormatNodeInDocumentWithContextAsync` MUST NOT change the column of a line after the last phase: every line they write back MUST end in the column the indentation phase gives it (FMT-PIPE-015), apart from the leading trivia they keep (FMT-PIPE-010, FMT-PIPE-018). The indentation phase MUST lay out the node they format — the target, or the context node — with the columns it gives that node at its depth, shifted by the node's offset: the column of the node's first token in the document, less the column the phase gives that token at the node's depth. The first token therefore stays in its column, a line placed by the depth keeps its place relative to the first token, and a line aligned to an anchor follows the anchor where the phase puts it. This holds for every line written back, also for a line that starts inside a comment that began on an earlier line, for the lines aligned to an anchor on such a line (FMT-INDENT-030), and for the content, hole, and closing lines of a multi-line raw string literal (FMT-RAW-001, FMT-RAW-007). When the first token stands behind the last line of a multi-line comment, the phase does not place its line (FMT-INDENT-007), the token keeps its column, and the offset is zero.
+`FormatNodeInDocumentAsync` and `FormatNodeInDocumentWithContextAsync` MUST NOT change the column of a line after the last phase: every line they write back MUST end in the column the indentation phase gives it (FMT-PIPE-015), apart from the leading trivia they keep (FMT-PIPE-010, FMT-PIPE-018). The indentation phase MUST lay out the node they format — the target, or the context node — with the columns it gives that node at its depth, shifted by the node's offset: the column of the node's first token in the document, less the column the phase gives that token at the node's depth. The first token therefore stays in its column, a line placed by the depth keeps its place relative to the first token, and a line aligned to an anchor follows the anchor where the phase puts it. The one exception is the `if` of an `else if` that `FormatNodeInDocumentAsync` formats: a line of it placed by the depth keeps its place relative to the start of the line on which the `else` and the `if` stand instead (FMT-PIPE-036). This holds for every line written back, also for a line that starts inside a comment that began on an earlier line, for the lines aligned to an anchor on such a line (FMT-INDENT-030), and for the content, hole, and closing lines of a multi-line raw string literal (FMT-RAW-001, FMT-RAW-007). When the first token stands behind the last line of a multi-line comment, the phase does not place its line (FMT-INDENT-007), the token keeps its column, and the offset is zero.
 
 The column of the first token in the document is the number of characters in front of it on its line, each one column, a tab included: both entry points keep the target's leading trivia in every case (FMT-PIPE-018), so every character in front of the node's first token is kept as it stands. A byte order mark at the start of the text counts as zero columns, as in the layout the phases compute; the raw-string move still counts it as FMT-RAW-005 states.
 
@@ -1045,11 +1045,329 @@ Example — in a class whose members are indented with two spaces, the RH3202 fi
 
 Example — not shown as input blocks because the inputs contain tabs: the statement `Call(1,` / `2);` is indented with two tabs, as is the method around it, and is the target. The tabs belong to the target's leading trivia, which the entry point keeps (FMT-PIPE-018), so they count as one column each and `Call` stands in column 2: the output is `→→Call(1,` / `       2);`, the first line with its two tabs and the second with seven spaces, and the lines of the method outside the target keep their tabs. In `→→var d = new List<int>` with its braces out of place and the `EqualsValueClauseSyntax` as target, the two tabs stand in front of the target and are kept, so they count as one column each: `new` stands in column 10, and the braces are written with ten spaces in front of them.
 
+### FMT-PIPE-036 — The `if` of an `else if` target is laid out from the start of its line
+
+When the target of `FormatNodeInDocumentAsync` is the `if` statement of an `else` clause and the clause's `else` keyword stands on the line on which the `if` keyword stands, the indentation phase MUST give every line of the target that it places by the depth the column it gives that line when the `if` keyword stands in the line-start column (FMT-PIPE-024), the column of the first token or comment on the line on which the `else` and the `if` stand: such a line keeps its place relative to the start of that line, not relative to the target's first token (FMT-PIPE-017). Those lines are the target's braces, the statements of its body, and the `else` keyword of its own `else` clause with what that clause holds. When the `else` keyword starts its line, the line starts at the `else`, and those lines stand under it; when code stands in front of the `else` on its line — the closing brace of the `if` that owns the `else`, or that whole `if` — they stand under the token or comment that starts the line. The line-start column is counted as FMT-PIPE-017 counts the column of the first token: the number of characters in front of it on its line, each one column, a tab included. The rest of FMT-PIPE-017 holds as it stands: the `if` keyword keeps its column, a line aligned to an anchor follows the anchor, and a continuation line is measured from the line-start column (FMT-INDENT-034).
+
+Both conditions decide:
+
+- **The `if` statement of an `else` clause.** An `if` that does not start its line for another reason — behind another statement, as the embedded statement of a loop, or behind a label — is no such target: its lines placed by the depth keep their place relative to its `if` keyword (FMT-PIPE-017). Neither is another statement that an `else` clause holds on the `else`'s line, such as the `while` of `else while (y) { M(y, x); }`: its braces stand under the `while` keyword (FMT-PIPE-017).
+- **On the line of its `else`.** The `else` keyword and the `if` keyword stand on one line, with or without a comment between them, whatever stands in front of the `else` on that line. An `if` that starts a line of its own below its `else`, such as one behind `else // c`, starts its line and keeps its column, and its lines placed by the depth keep their place relative to it (FMT-PIPE-017). An `if` behind the last line of a multi-line comment that began on the `else`'s line, as in `else /* a` ⏎ `b */ if (y) { M(y, x); }`, does not stand on the `else`'s line either: the comment trails the `else`, so the `if` is laid out like any target behind such a comment (FMT-PIPE-017), and its braces stand under its `if` keyword.
+
+No caller passes `FormatNodeInDocumentWithContextAsync` the `if` of an `else if` as target, nor such an `if` or its `else` clause as context, so this requirement does not decide that entry point.
+
+Why: The `if` of an `else if` stays at the level of the `if` that owns the `else` (FMT-INDENT-004), so whole-document formatting puts its braces and its body under the `else`, and under the closing brace of the owning `if` when the `else` stands behind it. Laid out from the `if` keyword, they stood five or more columns further right, the indentation rule reported them (RH5204), and formatting the result moved them again (SHARED-FIX-007). Everywhere else, a target that does not start its line keeps its lines placed by the depth under its first token: the maintainer decided that the braces of such an `if` belong under the `if` keyword, and for an `else if` at the start of the `else`'s line (change doc *A node-level `else if` target is laid out from the start of its line*).
+
+Example — the RH5403 fix formats the `if` of the `else if`; its braces and its body stand under the `else`, in column 8:
+
+```csharp
+class C
+{
+    void M(bool x, bool y)
+    {
+        if (x)
+        {
+            M(x, y);
+        }
+        else if (y) { M(y, x); }
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(bool x, bool y)
+    {
+        if (x)
+        {
+            M(x, y);
+        }
+        else if (y)
+        {
+            M(y, x);
+        }
+    }
+}
+```
+
+Example — with an `else` of its own, which is placed by the depth too and stands under the first `else`:
+
+```csharp
+class C
+{
+    void M(bool x, int a)
+    {
+        if (x)
+        {
+            a++;
+        }
+        else if (a > 0) { a--; } else { a++; }
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(bool x, int a)
+    {
+        if (x)
+        {
+            a++;
+        }
+        else if (a > 0)
+        {
+            a--;
+        }
+        else
+        {
+            a++;
+        }
+    }
+}
+```
+
+Example — the reported block is the trailing `else`'s block, so the fix formats the `if` of the `else if` in front of it; the `else if`, already laid out, keeps its braces in column 8, and the trailing `else` stands under the first `else`:
+
+```csharp
+class C
+{
+    void M(bool x, int a)
+    {
+        if (x)
+        {
+            a++;
+        }
+        else if (a > 0)
+        {
+            a--;
+        }
+        else { a++; }
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(bool x, int a)
+    {
+        if (x)
+        {
+            a++;
+        }
+        else if (a > 0)
+        {
+            a--;
+        }
+        else
+        {
+            a++;
+        }
+    }
+}
+```
+
+Example — the `else` stands behind the closing brace of the `if` that owns it; the line starts with that brace in column 8, and the braces stand in column 8 under it:
+
+```csharp
+class C
+{
+    void M(bool x, bool y)
+    {
+        if (x)
+        {
+            M(x, y);
+        } else if (y) { M(y, x); }
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(bool x, bool y)
+    {
+        if (x)
+        {
+            M(x, y);
+        } else if (y)
+        {
+            M(y, x);
+        }
+    }
+}
+```
+
+Example — the `else` stands behind the whole `if` that owns it, on one line; the line starts with that `if` in column 8, and the braces stand in column 8, not under the `else` in column 19:
+
+```csharp
+class C
+{
+    void M(bool x, bool y)
+    {
+        if (x) { } else if (y) { M(y, x); }
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(bool x, bool y)
+    {
+        if (x) { } else if (y)
+        {
+            M(y, x);
+        }
+    }
+}
+```
+
+Example — a comment between `else` and `if` leaves them on one line, and the braces stand under the `else`:
+
+```csharp
+class C
+{
+    void M(bool x, bool y)
+    {
+        if (x)
+        {
+            M(x, y);
+        }
+        else /* c */ if (y) { M(y, x); }
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(bool x, bool y)
+    {
+        if (x)
+        {
+            M(x, y);
+        }
+        else /* c */ if (y)
+        {
+            M(y, x);
+        }
+    }
+}
+```
+
+Example — a line aligned to an anchor on the condition's line follows the anchor: `2))` stands under `1` in column 19, and only the braces and the body are laid out from the `else`:
+
+```csharp
+class C
+{
+    void M(bool x, int a)
+    {
+        if (x)
+        {
+            a++;
+        }
+        else if (N(1,
+                2)) { a--; }
+    }
+
+    bool N(int x, int y)
+    {
+        return x > y;
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(bool x, int a)
+    {
+        if (x)
+        {
+            a++;
+        }
+        else if (N(1,
+                   2))
+        {
+            a--;
+        }
+    }
+
+    bool N(int x, int y)
+    {
+        return x > y;
+    }
+}
+```
+
+Example — the other side, an `if` behind another statement: the target is no `if` of an `else` clause, and its braces stand under its `if` keyword in column 13:
+
+```csharp
+class C
+{
+    void M(int a)
+    {
+        a++; if (a > 0) { a--; }
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(int a)
+    {
+        a++; if (a > 0)
+             {
+                 a--;
+             }
+    }
+}
+```
+
+Example — the other side, an `if` on a line of its own below its `else`: the `if` keeps column 12, and its braces stand under it:
+
+```csharp
+class C
+{
+    void M(bool x, bool y)
+    {
+        if (x)
+        {
+            M(x, y);
+        }
+        else // c
+            if (y) { M(y, x); }
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(bool x, bool y)
+    {
+        if (x)
+        {
+            M(x, y);
+        }
+        else // c
+            if (y)
+            {
+                M(y, x);
+            }
+    }
+}
+```
+
 ### FMT-PIPE-018 — The node-in-document entry points write back their target's leading trivia as in the document
 
 `FormatNodeInDocumentAsync` and `FormatNodeInDocumentWithContextAsync` MUST write back the target's leading trivia as it stands in the document, in every case, whether or not the target starts its line: its blank lines, its comments and directives in their columns, a documentation comment in its text and its columns, also one written behind the code in front of the target, and the whitespace in front of the target's first token. The blank-line requirements (FMT-BLANK-001, FMT-BLANK-011, FMT-BLANK-012, FMT-BLANK-013, FMT-BLANK-014), the documentation-comment requirements (FMT-DOC), and the columns the indentation phase gives those lines do not change it. The one exception is a target of `FormatNodeInDocumentWithContextAsync` that FMT-PIPE-029 moves off the line of another member in front of it: its leading trivia is written back as it stands, but the line break written in front of it puts what starts the new line where the context's depth places a member, not in the column the target's first token has in the document.
 
-Writing that trivia back MUST NOT move a line of the target that the indentation phase lays out: the trivia written back puts the target's first token on its line and in its column in the document (in the exception above, in the column the line break gives it), and the indentation phase lays out the target's other lines from that column, which the first-token column gives it for a target of `FormatNodeInDocumentAsync` and the target-position fact for a target of `FormatNodeInDocumentWithContextAsync` (FMT-PIPE-017, FMT-PIPE-024), not from the column the token has in the root. What the phases do in the root with that trivia and with the code in front of the target — a blank line they add or remove in it, a comment or a directive they move, a line break they add or remove in front of the target's first token, the spacing they write there, or a move of the line that token stands on — is not written back and decides no line or column of the result. For a target that does not start its line, what stands in front of it on that line is outside the target and stays as in the document (FMT-PIPE-010). The write-back also restores the tabs and line endings the preparation phase rewrites in every root (FMT-PIPE-019).
+Writing that trivia back MUST NOT move a line of the target that the indentation phase lays out: the trivia written back puts the target's first token on its line and in its column in the document (in the exception above, in the column the line break gives it), and the indentation phase lays out the target's other lines from that column, which the first-token column gives it for a target of `FormatNodeInDocumentAsync` and the target-position fact for a target of `FormatNodeInDocumentWithContextAsync` (FMT-PIPE-017, FMT-PIPE-024), not from the column the token has in the root. Only for the `if` of an `else if` target of `FormatNodeInDocumentAsync` are the lines placed by the depth laid out from the line-start column instead (FMT-PIPE-036); its `if` keyword still keeps its column in the document. What the phases do in the root with that trivia and with the code in front of the target — a blank line they add or remove in it, a comment or a directive they move, a line break they add or remove in front of the target's first token, the spacing they write there, or a move of the line that token stands on — is not written back and decides no line or column of the result. For a target that does not start its line, what stands in front of it on that line is outside the target and stays as in the document (FMT-PIPE-010). The write-back also restores the tabs and line endings the preparation phase rewrites in every root (FMT-PIPE-019).
 
 Why: The entry points serve code fixes alone: `FormatNodeInDocumentAsync` the fixes that format the node they change, and `FormatNodeInDocumentWithContextAsync` those whose target starts a later line of the context, such as the RH5111 fix of an enum member, a parameter, or a declarator. A fix must not change the blank lines between the code it changes and its neighbours, nor the comments and documentation comments above it (SHARED-FIX-006), and keeping the trivia as it stands keeps them; one owner keeps it for every fix, so no fix restores it on its own. The phases lay out the whole context and may decide that trivia differently, but the entry point discards their decision; a line of the target laid out from the place the discarded decision gave the first token — the lines aligned to that token — would stand off it. Laying those lines out from the column the written-back trivia gives the first token makes the write-back agree with the layout, whatever the phases did with the trivia in the root, so no phase needs to leave the trivia alone for it; and the preparation phase can replace tabs and line endings in the whole root before any other phase reads it while a tab-indented file keeps its tabs in front of the target.
 
@@ -2025,13 +2343,13 @@ class C
         {
         }
         else if (y) // note
-             {
-             }
+        {
+        }
     }
 }
 ```
 
-The braces follow the target's first token, which keeps its column in the document (FMT-PIPE-017).
+The braces stand under the `else`, which starts the line of the `if`: the indentation phase lays out the lines of the `if` of an `else if` that it places by the depth from the start of that line (FMT-PIPE-036).
 
 ### FMT-PIPE-024 — Node-level input facts are plain values
 
@@ -2042,6 +2360,7 @@ The node-level entry points MUST give the phases the facts in the table below ab
 | Depth | The number of levels of the root, as FMT-PIPE-012 states it for a root without an explicit `indentLevel` | the node, or its `indentLevel` | the target | the context |
 | First-token column | The column of the root's first token in the document (FMT-PIPE-017), or none when the root is the document's root | none | the target | the context |
 | Line-start column | The column, in the document, of the first token or comment on the line on which the root's first token stands, counted as FMT-PIPE-017 counts the column of the first token; it equals the first-token column when the root starts its line | none | the target | the context |
+| Else-if line | Whether the root is the `if` statement of an `else` clause whose `else` keyword stands on the line on which the root's first token stands (FMT-PIPE-036) | none | the target | none |
 | Target position | For the target of a context: the column of the target's first token in the document as FMT-PIPE-017 counts it, and the target marked in the root by an annotation on its first token (FMT-PIPE-022) | none | none | the target |
 | Documentation boundary | Whether the root is something other than a compilation unit; when it is, one line break in front of a single-line documentation comment that leads the root is kept while the root's leading blank lines are removed | yes | yes | yes |
 | Chain continuation | Whether the root's parent continues the root's member-access chain (SHARED-CHAIN-001), so that the root is not the outermost node of its chain | none | the target | none |
@@ -2057,13 +2376,13 @@ These decisions MUST read the facts instead of the neighbour or the ancestor the
 - the documentation phase decides a documentation comment that leads the root as one that no code stands in front of;
 - the rule of SHARED-CHAIN-001 that only the outermost node of a chain is laid out as a chain decides, for every node of the root, whether that node is the outermost node of its chain; where the rule would read whether the root's parent continues the root's chain, it reads the chain-continuation fact instead. No caller passes `FormatNodeInDocumentAsync` an assignment that is the part of a conditional access behind its `?`, the one root for which the rule would read further above the root, so this requirement does not decide that case. The line-break phase lays out, and the indentation phase aligns, a chain only at the node the rule names;
 - the line-break phase, from the other construct facts, keeps the attribute lists of an accessor of a one-line property on the property's line while the root holds no line break, joins the interior wraps of a root inside a list element, may join the root's list when it holds an index (FMT-BREAK-014), keeps the opening brace of a recursive pattern and the opening parenthesis of a parenthesized pattern a `case` label introduces on the label's line, and keeps the opening brace of an assigned collection initializer on the assignment's line;
-- the indentation phase lays out the root from the depth and the first-token column, measures a continuation line whose construct starts on the root's first line from the line-start column (FMT-INDENT-034), lays out the lines of the target the target position marks as if that target's first token stood in that fact's column, and aligns the comments that lead the root as if no token stood in front of the root. The target position is read by the indentation phase alone: where the earlier phases leave the target's first token in the root, and what they write in front of it or in its leading trivia there, is not written back and decides no column of the result (FMT-PIPE-017, FMT-PIPE-018).
+- the indentation phase lays out the root from the depth and the first-token column — the lines it places by the depth from the line-start column instead, when the else-if-line fact holds (FMT-PIPE-036) —, measures a continuation line whose construct starts on the root's first line from the line-start column (FMT-INDENT-034), lays out the lines of the target the target position marks as if that target's first token stood in that fact's column, and aligns the comments that lead the root as if no token stood in front of the root. The target position is read by the indentation phase alone: where the earlier phases leave the target's first token in the root, and what they write in front of it or in its leading trivia there, is not written back and decides no column of the result (FMT-PIPE-017, FMT-PIPE-018).
 
-No fact describes the code in front of the root beyond the column at which its line begins: the node-in-document entry points write back the target's leading trivia as it stands in the document (FMT-PIPE-018), so what the phases decide for the root's leading trivia is not written back, and the caller of `FormatNode` decides what stands in front of the node (FMT-PIPE-012). The line-start column is a document fact, not a column a phase would give that line: the node-in-document entry points keep everything in front of the root as written, so that line begins where the document has it.
+No fact describes the code in front of the root beyond the column at which its line begins and, for the `if` of an `else if`, whether its `else` keyword stands on that line: the node-in-document entry points write back the target's leading trivia as it stands in the document (FMT-PIPE-018), so what the phases decide for the root's leading trivia is not written back, and the caller of `FormatNode` decides what stands in front of the node (FMT-PIPE-012). The line-start column is a document fact, not a column a phase would give that line: the node-in-document entry points keep everything in front of the root as written, so that line begins where the document has it.
 
 What follows the root's last token MUST be decided as at the end of a file: the node-in-document entry points write back the target's trailing trivia from the document (FMT-PIPE-010), and the caller of `FormatNode` decides what follows the node.
 
-Why: A fact that holds a node or trivia of the document carries positions in a tree the root no longer belongs to, and a rule that forbids reading them cannot be enforced. The values in the table are what the phases use: where the root stands and where its first line begins, and, for the construct the root stands in, the one answer each line-break decision takes from the root's ancestors. A decision that got no fact would decide as if the root were a construct of its own: a target inside an argument would get its interior wraps kept rather than joined. A fact about the code in front of the root would decide nothing that reaches the result: the node-in-document entry points have the indentation phase lay out the target's other lines from the column the written-back trivia leaves its first token in (FMT-PIPE-017), and the caller of `FormatNode` decides what stands around the node (FMT-PIPE-012).
+Why: A fact that holds a node or trivia of the document carries positions in a tree the root no longer belongs to, and a rule that forbids reading them cannot be enforced. The values in the table are what the phases use: where the root stands and where its first line begins, whether the root is the `if` of an `else if` on its `else`'s line, and, for the construct the root stands in, the one answer each line-break decision takes from the root's ancestors. A decision that got no fact would decide as if the root were a construct of its own: a target inside an argument would get its interior wraps kept rather than joined. Any other fact about the code in front of the root would decide nothing that reaches the result: the node-in-document entry points have the indentation phase lay out the target's other lines from the column the written-back trivia leaves its first token in (FMT-PIPE-017), and the caller of `FormatNode` decides what stands around the node (FMT-PIPE-012).
 
 Example — `FormatNodeInDocumentAsync` with the statement `Call(1,  2);` as target, behind `var a = 1;` without a blank line: the target's leading trivia is written back as it stands, so no blank line is inserted, where document-level formatting inserts one (FMT-BLANK-001):
 

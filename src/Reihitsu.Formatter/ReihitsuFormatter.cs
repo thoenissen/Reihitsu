@@ -171,10 +171,10 @@ public static class ReihitsuFormatter
     /// Version-dependent rules follow the effective language version of the document's project, clamped to the newest
     /// supported version. The target is formatted as a root without a parent; what the phases need from the document around it
     /// is captured before they run, as plain values: its depth, the column of its first token, the column at which the line of
-    /// its first token begins (FMT-PIPE-024), and the construct it stands in.
+    /// its first token begins (FMT-PIPE-024), whether the target is the `if` of an `else` on its `else`'s line (FMT-PIPE-036), and the construct it stands in.
     /// The target's leading trivia is written back as it stands in the document, in every case — its blank lines, its comments
     /// and documentation comments, and the whitespace in front of its first token — so that token keeps its line and column, and
-    /// the target's other lines are laid out from that column (FMT-PIPE-017, FMT-PIPE-018).
+    /// the target's other lines are laid out from that column (FMT-PIPE-017, FMT-PIPE-018), except that for the `if` of an `else if` on its `else`'s line, the lines placed by the depth are laid out from the start of that line instead (FMT-PIPE-036).
     /// The target's trailing trivia is kept, but the line break that ends it is written in the detected line ending and the
     /// whitespace in front of that line break is removed, as on every other line of the target (FMT-PIPE-010)
     /// </remarks>
@@ -233,7 +233,8 @@ public static class ReihitsuFormatter
 
         // The target's leading trivia is written back as it stands in the document, so every character in front of its first
         // token is kept, and the indentation phase lays out the target so that the token keeps its column there; no line is
-        // moved after the last phase (FMT-PIPE-017, FMT-PIPE-018)
+        // moved after the last phase (FMT-PIPE-017, FMT-PIPE-018). For the if of an else if on its else's line, the lines the
+        // phase places by the depth are laid out from the start of that line instead (FMT-PIPE-036)
         int? rootFirstTokenColumn = targetNode == root
                                         ? null
                                         : ReihitsuFormatterHelpers.ComputeDocumentColumn(originalFirstToken);
@@ -251,7 +252,8 @@ public static class ReihitsuFormatter
                                             rootChainBoundary: FluentChainBoundary.From(targetNode),
                                             rootConstruct: ReihitsuFormatterHelpers.CaptureRootConstruct(targetNode),
                                             formatsRegionDirectives: false,
-                                            rootLineStartColumn: rootLineStartColumn);
+                                            rootLineStartColumn: rootLineStartColumn,
+                                            rootElseIfLine: ReihitsuFormatterHelpers.ComputeElseIfLine(targetNode));
         var lastTokenAnnotation = new SyntaxAnnotation();
         var (detachedTarget, result) = await FormatAroundPartsAsync(syntaxTree,
                                                                     targetNode,

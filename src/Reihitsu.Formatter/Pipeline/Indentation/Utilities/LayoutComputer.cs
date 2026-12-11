@@ -385,7 +385,10 @@ internal static class LayoutComputer
     /// line placed by its depth keeps its place relative to it. The alignments
     /// run after the shift, so a line aligned to an anchor follows the anchor where it stands, also on a line this phase
     /// does not place. When the first token's line is not placed, because the token stands behind the last line of a
-    /// multi-line comment, the token keeps its column and the offset is zero
+    /// multi-line comment, the token keeps its column and the offset is zero. When the else-if-line fact holds, the root is the
+    /// <c>if</c> of an <c>else if</c> on its <c>else</c>'s line, and every line after the first token's line is shifted by
+    /// the line-start column less the column block indentation gives the token instead, so a line placed by the depth keeps
+    /// its place relative to the start of that line, while the first token keeps its column (FMT-PIPE-036)
     /// </summary>
     /// <param name="root">The root syntax node</param>
     /// <param name="model">The layout model after block indentation</param>
@@ -406,7 +409,20 @@ internal static class LayoutComputer
             return;
         }
 
-        model.ShiftRange(0, int.MaxValue, rootFirstTokenColumn - GetPlacedColumnBeforeRawStringShift(firstToken, model), "RootFirstTokenColumn");
+        var placedColumn = GetPlacedColumnBeforeRawStringShift(firstToken, model);
+
+        if (context.RootElseIfLine
+            && context.RootLineStartColumn is { } rootLineStartColumn)
+        {
+            var firstTokenLine = GetLine(firstToken);
+
+            model.ShiftRange(0, firstTokenLine, rootFirstTokenColumn - placedColumn, "RootFirstTokenColumn");
+            model.ShiftRange(firstTokenLine + 1, int.MaxValue, rootLineStartColumn - placedColumn, "RootLineStartColumn");
+
+            return;
+        }
+
+        model.ShiftRange(0, int.MaxValue, rootFirstTokenColumn - placedColumn, "RootFirstTokenColumn");
     }
 
     /// <summary>

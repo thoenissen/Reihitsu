@@ -61,6 +61,10 @@ internal record FormattingContext
     /// The column, in its document, of the first token or comment on the line on which the formatting root's first token
     /// stands, or <see langword="null"/> when the caller supplies none
     /// </param>
+    /// <param name="rootElseIfLine">
+    /// Whether the formatting root is the <c>if</c> statement of an <c>else</c> clause whose <c>else</c> keyword stands on the
+    /// line on which the root's first token stands (FMT-PIPE-036)
+    /// </param>
     /// <param name="keptParts">
     /// The parts of the target that keep their code in the layout-only mode (FMT-PIPE-035), or <see langword="null"/> when the
     /// run lays out the whole root
@@ -77,6 +81,7 @@ internal record FormattingContext
                              SyntaxAnnotation targetAnnotation = null,
                              int? targetFirstTokenColumn = null,
                              int? rootLineStartColumn = null,
+                             bool rootElseIfLine = false,
                              KeptParts keptParts = null)
     {
         EndOfLine = endOfLine;
@@ -91,6 +96,7 @@ internal record FormattingContext
         TargetAnnotation = targetAnnotation;
         TargetFirstTokenColumn = targetFirstTokenColumn;
         RootLineStartColumn = rootLineStartColumn;
+        RootElseIfLine = rootElseIfLine;
         KeptParts = keptParts;
     }
 
@@ -187,6 +193,15 @@ internal record FormattingContext
     public int? RootLineStartColumn { get; }
 
     /// <summary>
+    /// The else-if-line fact (FMT-PIPE-024): whether the formatting root is the <c>if</c> statement of an <c>else</c> clause
+    /// whose <c>else</c> keyword stands on the line on which the root's first token stands. When it holds, the indentation
+    /// phase lays out the lines it places by the depth from <see cref="RootLineStartColumn"/> instead of from
+    /// <see cref="RootFirstTokenColumn"/> (FMT-PIPE-036). Only <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Collections.Generic.IReadOnlyList{Microsoft.CodeAnalysis.Text.TextSpan}, System.Threading.CancellationToken)"/>
+    /// supplies it, for its target; every other entry point leaves it at <see langword="false"/>
+    /// </summary>
+    public bool RootElseIfLine { get; }
+
+    /// <summary>
     /// The parts of the target that keep their code in the layout-only mode of
     /// <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, SyntaxNode, IReadOnlyList{Microsoft.CodeAnalysis.Text.TextSpan}, CancellationToken)"/>
     /// (FMT-PIPE-035). The pipeline puts them back behind every phase that may change them, and the indentation phase moves
@@ -217,6 +232,7 @@ internal record FormattingContext
                                      TargetAnnotation,
                                      TargetFirstTokenColumn,
                                      RootLineStartColumn,
+                                     RootElseIfLine,
                                      keptParts);
     }
 
