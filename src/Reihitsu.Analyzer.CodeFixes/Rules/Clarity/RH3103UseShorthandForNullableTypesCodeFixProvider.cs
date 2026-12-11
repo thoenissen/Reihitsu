@@ -61,8 +61,8 @@ public class RH3103UseShorthandForNullableTypesCodeFixProvider : ReihitsuCodeFix
     /// type as written. When the type ends its line, the <c>?</c> takes over the type's trailing trivia unchanged, and the
     /// leading trivia of the next token, which can hold directives, comments, and whitespace-only lines, carries no elastic
     /// trivia that would hand that gap to the cleanup. When the next token stands on the same line, the gap between the two
-    /// holds only whitespace, and an elastic marker behind the type's trailing trivia leaves its spacing to the cleanup,
-    /// which separates the <c>?</c> from a name or from a <c>??</c> that would otherwise merge with it
+    /// holds only whitespace, because a comment there withholds the fix, and an elastic marker behind the type's trailing
+    /// trivia leaves its spacing to the cleanup, which separates the <c>?</c> from a name or from a <c>??</c> that would otherwise merge with it
     /// </summary>
     /// <param name="typeTrailingTrivia">Trailing trivia of the replaced type</param>
     /// <returns>The question token</returns>
@@ -92,15 +92,15 @@ public class RH3103UseShorthandForNullableTypesCodeFixProvider : ReihitsuCodeFix
 
     /// <summary>
     /// Determine whether comments would be lost or cannot be safely repositioned by the code fix: a comment between the parts
-    /// of the qualified name, a single-line comment, a block comment on a line of its own, or any comment behind the type in
-    /// the trailing trivia of its closing <c>&gt;</c>, which <c>T?</c> could place in front of the <c>?</c> or behind it
+    /// of the qualified name, a single-line comment, a block comment on a line of its own, or any comment behind the type on
+    /// its line, which <c>T?</c> could place in front of the <c>?</c> or behind it
     /// </summary>
     /// <param name="typeSyntax">Complete type syntax being replaced</param>
     /// <param name="genericName">Nullable generic name</param>
     /// <returns><see langword="true"/> if a comment prevents the code fix</returns>
     private static bool ContainsUnsupportedComment(TypeSyntax typeSyntax, GenericNameSyntax genericName)
     {
-        if (typeSyntax.GetTrailingTrivia().Any(SyntaxTriviaUtilities.IsCommentTrivia))
+        if (ContainsCommentBehindType(typeSyntax))
         {
             return true;
         }
@@ -115,6 +115,46 @@ public class RH3103UseShorthandForNullableTypesCodeFixProvider : ReihitsuCodeFix
                                                  || trivia.Span.End > typeArgumentListSpan.End))
                                             || trivia.IsKind(SyntaxKind.MultiLineCommentTrivia) == false
                                             || IsOwnLineComment(trivia)));
+    }
+
+    /// <summary>
+    /// Determine whether a comment starts behind the type's closing <c>&gt;</c> and before the next token, on the line the
+    /// type ends on. The trailing trivia of the <c>&gt;</c> holds an ordinary comment there. Trailing trivia ends in front of
+    /// a documentation comment, so when that trailing trivia does not end the line, the leading trivia of the next token up
+    /// to its first line break is the rest of the gap, and a documentation comment there counts as well. This keeps the
+    /// result independent of the documentation mode, and leaves only whitespace in the same-line gap whose spacing the
+    /// <c>?</c>'s elastic marker hands to the cleanup
+    /// </summary>
+    /// <param name="typeSyntax">Complete type syntax being replaced</param>
+    /// <returns><see langword="true"/> if a comment starts behind the type on its line</returns>
+    private static bool ContainsCommentBehindType(TypeSyntax typeSyntax)
+    {
+        var typeTrailingTrivia = typeSyntax.GetTrailingTrivia();
+
+        if (typeTrailingTrivia.Any(SyntaxTriviaUtilities.IsCommentTrivia))
+        {
+            return true;
+        }
+
+        if (typeTrailingTrivia.Any(SyntaxTriviaUtilities.EndsLine))
+        {
+            return false;
+        }
+
+        foreach (var trivia in typeSyntax.GetLastToken().GetNextToken(includeZeroWidth: true).LeadingTrivia)
+        {
+            if (SyntaxTriviaUtilities.IsCommentTrivia(trivia))
+            {
+                return true;
+            }
+
+            if (SyntaxTriviaUtilities.EndsLine(trivia))
+            {
+                break;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>
