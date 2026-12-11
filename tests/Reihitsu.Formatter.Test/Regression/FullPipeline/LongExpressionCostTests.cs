@@ -65,6 +65,23 @@ public class LongExpressionCostTests : FormatterTestsBase
     private const int LambdaNestingDepth = 200;
 
     /// <summary>
+    /// The number of elements of a long wrapped list that the line-break phase joins onto one line
+    /// </summary>
+    private const int JoinedListLength = 1000;
+
+    /// <summary>
+    /// The nesting depth of wrapped type argument lists, deep enough that a judgment whose cost grows with the square of the
+    /// depth costs many times as much as one in proportion to it
+    /// </summary>
+    private const int TypeArgumentNestingDepth = 400;
+
+    /// <summary>
+    /// The nesting depth of index lists around a lambda, deep enough that a judgment whose cost grows with the square of the
+    /// depth costs many times as much as one in proportion to it
+    /// </summary>
+    private const int IndexNestingDepth = 200;
+
+    /// <summary>
     /// The largest accepted ratio between the cost of an input and the cost of its control input of the same size
     /// </summary>
     private const double MaximumControlCostRatio = 4;
@@ -199,6 +216,115 @@ public class LongExpressionCostTests : FormatterTestsBase
         AssertCostComparableToControl("argument lists nested around a lambda with a parameter attribute list ending a line",
                                       CreateArgumentListsNestedAroundLambda(LambdaNestingDepth, "[A]\n            int a"),
                                       CreateArgumentListsNestedAroundLambda(LambdaNestingDepth, "int\n            a"));
+    }
+
+    /// <summary>
+    /// Verifies that a wrapped type parameter list whose every element holds an attribute argument with a member access split in
+    /// front of its dot costs at most a few times as much as the same list whose member accesses are written on one line, which
+    /// the line-break phase lays out alike
+    /// </summary>
+    [TestMethod]
+    public void TypeParameterListWithSplitAttributeArgumentChainsCostsAboutAsMuchAsWithJoinedChains()
+    {
+        AssertCostComparableToControl("a wrapped type parameter list whose attribute arguments hold split member accesses",
+                                      CreateTypeParameterListWithAttributeArguments(JoinedListLength, "int\n    .MaxValue"),
+                                      CreateTypeParameterListWithAttributeArguments(JoinedListLength, "int.MaxValue"));
+    }
+
+    /// <summary>
+    /// Verifies that a wrapped index list whose every element is a member access split in front of its dot costs at most a few
+    /// times as much as the same list whose member accesses are written on one line, which the line-break phase lays out alike
+    /// </summary>
+    [TestMethod]
+    public void IndexListWithSplitChainElementsCostsAboutAsMuchAsWithJoinedChains()
+    {
+        AssertCostComparableToControl("a wrapped index list whose elements are split member accesses",
+                                      CreateIndexListOfMemberAccesses(JoinedListLength, "int\n            .MaxValue"),
+                                      CreateIndexListOfMemberAccesses(JoinedListLength, "int.MaxValue"));
+    }
+
+    /// <summary>
+    /// Verifies that type argument lists nested in their last element, each wrapped between its elements, cost at most a few times
+    /// as much as the same lists written on one line
+    /// </summary>
+    [TestMethod]
+    public void NestedWrappedTypeArgumentListsCostAboutAsMuchAsOnOneLine()
+    {
+        AssertCostComparableToControl("type argument lists nested in their last element, each wrapped",
+                                      CreateNestedTypeArgumentLists(TypeArgumentNestingDepth, "\n            "),
+                                      CreateNestedTypeArgumentLists(TypeArgumentNestingDepth, " "));
+    }
+
+    /// <summary>
+    /// Verifies that wrapped index lists nested in their first element around a lambda whose attribute list the line-break phase
+    /// puts on its own line cost at most a few times as much as the same lists around a lambda whose only line break stands
+    /// between a parameter's type and its name, which the line-break phase also joins inside the element
+    /// </summary>
+    [TestMethod]
+    public void IndexListsNestedAroundAnAttributedLambdaCostAboutAsMuchAsAroundAJoinedParameter()
+    {
+        AssertCostComparableToControl("wrapped index lists nested around a lambda with an attribute list",
+                                      CreateIndexListsNestedAroundLambda(IndexNestingDepth, "[A] (int x) => x"),
+                                      CreateIndexListsNestedAroundLambda(IndexNestingDepth, "(int\n            x) => x"));
+    }
+
+    /// <summary>
+    /// Creates a document whose class has a wrapped type parameter list, one element per line, every element of which holds an
+    /// attribute with the given argument
+    /// </summary>
+    /// <param name="count">The number of type parameters</param>
+    /// <param name="argument">The text of the attribute argument</param>
+    /// <returns>The source text, with LF line endings</returns>
+    private static string CreateTypeParameterListWithAttributeArguments(int count, string argument)
+    {
+        var parameters = string.Join(",\n    ", Enumerable.Range(0, count).Select(index => $"[A({argument})] T{index}"));
+
+        return $"namespace N;\n\ninternal class A : System.Attribute\n{{\n    public A(int x)\n    {{\n    }}\n}}\n\ninternal class C<{parameters}>;\n";
+    }
+
+    /// <summary>
+    /// Creates a document whose method reads a wrapped index list, one element per line, every element of which is the given member
+    /// access
+    /// </summary>
+    /// <param name="count">The number of elements</param>
+    /// <param name="element">The text of every element</param>
+    /// <returns>The source text, with LF line endings</returns>
+    private static string CreateIndexListOfMemberAccesses(int count, string element)
+    {
+        var elements = string.Join(",\n            ", Enumerable.Repeat(element, count));
+
+        return CreateClass($"    internal int this[params int[] values] => values.Length;\n\n    internal int M()\n    {{\n        return this[{elements}];\n    }}\n");
+    }
+
+    /// <summary>
+    /// Creates a document whose method declares a variable whose type holds type argument lists nested in their last element, each
+    /// with the given text between its two elements
+    /// </summary>
+    /// <param name="depth">The number of nested type argument lists</param>
+    /// <param name="separator">The text behind the comma of each list</param>
+    /// <returns>The source text, with LF line endings</returns>
+    private static string CreateNestedTypeArgumentLists(int depth, string separator)
+    {
+        var opening = string.Concat(Enumerable.Repeat($"System.Func<int,{separator}", depth));
+        var closing = new string('>', depth);
+
+        return CreateMethodBody($"{opening}int{closing} f = null;\n\n        return f == null ? 0 : 1;");
+    }
+
+    /// <summary>
+    /// Creates a document whose method reads index lists nested in their first element, each wrapped between its two elements, the
+    /// innermost holding the given lambda
+    /// </summary>
+    /// <param name="depth">The number of index lists around the innermost one</param>
+    /// <param name="lambda">The text of the lambda</param>
+    /// <returns>The source text, with LF line endings</returns>
+    private static string CreateIndexListsNestedAroundLambda(int depth, string lambda)
+    {
+        var opening = string.Concat(Enumerable.Repeat("this[", depth + 1));
+        var closing = string.Concat(Enumerable.Repeat(",\n            1]", depth));
+        var members = $"    internal int this[System.Func<int, int> f, int i] => i;\n\n    internal int this[int k, int i] => i;\n\n    internal int M()\n    {{\n        return {opening}{lambda}, 1]{closing};\n    }}\n";
+
+        return CreateClass($"    internal class A : System.Attribute\n    {{\n    }}\n\n{members}");
     }
 
     /// <summary>

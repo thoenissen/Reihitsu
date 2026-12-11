@@ -41,6 +41,13 @@ internal sealed class LineBreakListRewriter : CSharpSyntaxRewriter
     /// </summary>
     private readonly ChainLineBreakRewriter _chainFormatter;
 
+    /// <summary>
+    /// Marks a line break that does not count in a list that holds an index (FMT-BREAK-014): on a separator, the line break
+    /// this rewriter writes behind it only because a lambda's attribute list gets a line of its own; in a predicted element,
+    /// the first token behind a lambda's attribute list that shares the list's line
+    /// </summary>
+    private readonly SyntaxAnnotation _lambdaAttributeLineBreakAnnotation = new();
+
     #endregion // Fields
 
     #region Constructor
@@ -227,49 +234,6 @@ internal sealed class LineBreakListRewriter : CSharpSyntaxRewriter
     }
 
     /// <summary>
-    /// Determines whether a delimited list can be safely collapsed to one line by rewriting only its
-    /// interior gaps
-    /// </summary>
-    /// <typeparam name="TElement">The type of the elements in the list</typeparam>
-    /// <param name="node">The list node</param>
-    /// <param name="elements">The list's elements</param>
-    /// <param name="writtenElements">The list's elements as they entered this visit, before their own lists were rewritten</param>
-    /// <param name="isMultiLineAsEmitted">Determines whether an element still spans lines once the later rewriters of this pass that the caller's requirement counts have run</param>
-    /// <returns><see langword="true"/> if collapsing is safe; otherwise, <see langword="false"/></returns>
-    /// <remarks>
-    /// Shared by every interior-scoped collapse in this rewriter: bracketed indexer arguments, an indexer's
-    /// bracketed parameter list, and every angle-bracket list (type argument, type parameter, function-pointer
-    /// parameter). Callers that also restrict which owning construct is eligible check that separately before calling this.
-    /// An element blocks the collapse only when it spans lines both as written and once the later rewriters of this
-    /// pass that <paramref name="isMultiLineAsEmitted"/> runs have run, so gaps that the same pass closes later do not
-    /// keep the list wrapped. Lines that this pass opens inside an element written on one line - by attribute formatting
-    /// or by splitting a list nested in the element - do not block the collapse, so the decision matches the one taken
-    /// on the formatted output
-    /// </remarks>
-    private static bool CanSafelyCollapseInteriorList<TElement>(SyntaxNode node,
-                                                                SeparatedSyntaxList<TElement> elements,
-                                                                SeparatedSyntaxList<TElement> writtenElements,
-                                                                Func<SyntaxNode, bool> isMultiLineAsEmitted)
-        where TElement : SyntaxNode
-    {
-        if (SyntaxNodeUtilities.InteriorContainsCommentOrDirective(node))
-        {
-            return false;
-        }
-
-        for (var elementIndex = 0; elementIndex < elements.Count; elementIndex++)
-        {
-            if (LineBreakDetection.IsMultiLine(writtenElements[elementIndex])
-                && isMultiLineAsEmitted(elements[elementIndex]))
-            {
-                return false;
-            }
-        }
-
-        return true;
-    }
-
-    /// <summary>
     /// Joins every gap of a delimited list — opening delimiter to first element, the elements, the separators, and last
     /// element to closing delimiter — onto one line. The caller has decided that the list may be joined
     /// </summary>
@@ -355,7 +319,8 @@ internal sealed class LineBreakListRewriter : CSharpSyntaxRewriter
     /// list apart. RH5307 applies the same interior-scoped guard in its analyzer and its code fix, so
     /// all three surfaces agree on the decision, including for the equivalent auto-property collapse.
     /// The owner is read from the original node, because a list rebuilt by visiting its elements no
-    /// longer has a parent (<see cref="IsElementAccessArgumentList"/>)
+    /// longer has a parent (<see cref="IsElementAccessArgumentList"/>). A list that holds an index does not count the line
+    /// breaks a lambda's attribute list causes (FMT-BREAK-014)
     /// </remarks>
     private bool CanSafelyCollapseBracketedArguments(BracketedArgumentListSyntax originalNode,
                                                      BracketedArgumentListSyntax node)
@@ -365,7 +330,32 @@ internal sealed class LineBreakListRewriter : CSharpSyntaxRewriter
             return false;
         }
 
-        return CanSafelyCollapseInteriorList(node, node.Arguments, originalNode.Arguments, IsMultiLineAfterLaterJoins);
+        return CanSafelyCollapseInteriorList(node, node.Arguments, false);
+    }
+
+    /// <summary>
+    /// Determines whether a delimited list can be safely collapsed to one line by rewriting only its
+    /// interior gaps
+    /// </summary>
+    /// <typeparam name="TElement">The type of the elements in the list</typeparam>
+    /// <param name="node">The list node after its elements were visited</param>
+    /// <param name="elements">The list's elements</param>
+    /// <param name="countsLambdaAttributeLineBreaks">Whether the line breaks a lambda's attribute list causes count (<see cref="SpansLinesAfterThisPass"/>)</param>
+    /// <returns><see langword="true"/> if collapsing is safe; otherwise, <see langword="false"/></returns>
+    /// <remarks>
+    /// Shared by every interior-scoped collapse in this rewriter: bracketed indexer arguments, an indexer's
+    /// bracketed parameter list, and every angle-bracket list (type argument, type parameter, function-pointer
+    /// parameter). Callers that also restrict which owning construct is eligible check that separately before calling this.
+    /// An element blocks the collapse only when it spans lines as this pass leaves it (FMT-BREAK-063), so the decision
+    /// matches the one taken on the formatted output
+    /// </remarks>
+    private bool CanSafelyCollapseInteriorList<TElement>(SyntaxNode node,
+                                                         SeparatedSyntaxList<TElement> elements,
+                                                         bool countsLambdaAttributeLineBreaks)
+        where TElement : SyntaxNode
+    {
+        return SyntaxNodeUtilities.InteriorContainsCommentOrDirective(node) == false
+               && elements.Any(element => SpansLinesAfterThisPass(element, countsLambdaAttributeLineBreaks)) == false;
     }
 
     /// <summary>
@@ -382,55 +372,58 @@ internal sealed class LineBreakListRewriter : CSharpSyntaxRewriter
             return node;
         }
 
-        if (node.Arguments.Count > 0)
-        {
-            node = CollapseFirstElementToSameLine(node, node.Arguments[0].GetFirstToken());
-        }
-
-        for (var argumentIndex = 1; argumentIndex < node.Arguments.Count; argumentIndex++)
-        {
-            var firstToken = node.Arguments[argumentIndex].GetFirstToken();
-
-            if (LineBreakTriviaUtilities.HasLeadingEndOfLine(firstToken))
-            {
-                node = LineBreakTriviaUtilities.CollapseTokenToSameLine(node, firstToken);
-            }
-        }
-
-        for (var separatorIndex = 0; separatorIndex < node.Arguments.SeparatorCount; separatorIndex++)
-        {
-            var separator = node.Arguments.GetSeparator(separatorIndex);
-
-            if (LineBreakTriviaUtilities.HasLeadingEndOfLine(separator) || LineBreakTriviaUtilities.HasTrailingEndOfLine(separator))
-            {
-                node = LineBreakTriviaUtilities.CollapseTokenToSameLine(node, separator);
-            }
-        }
-
-        if (LineBreakTriviaUtilities.HasLeadingEndOfLine(node.CloseBracketToken))
-        {
-            node = LineBreakTriviaUtilities.CollapseTokenToSameLine(node, node.CloseBracketToken);
-        }
-
-        return node;
+        return JoinDelimitedListOntoOneLine(node,
+                                            static bracketedArgumentList => bracketedArgumentList.Arguments,
+                                            static bracketedArgumentList => bracketedArgumentList.CloseBracketToken);
     }
 
     /// <summary>
-    /// Determines whether an element spans multiple lines once the attribute lists inside it are formatted.
-    /// <see cref="AttributeTargetFormattingRewriter"/> runs after this rewriter in the same line-break pass and
-    /// can close or open lines inside an element, so a layout decided from the element as written would only
-    /// settle on the next formatter pass
+    /// Determines whether a list element spans lines as this line-break pass leaves it (FMT-BREAK-063). This is the one
+    /// judgment of that question for every list this rewriter lays out. A line break that a later join of this pass removes
+    /// does not count, and a line break this pass keeps or writes does.
+    /// <see cref="AttributeTargetFormattingRewriter"/> and <see cref="ChainLineBreakRewriter"/> run after this rewriter in
+    /// the same pass, so the element is read once the attribute lists inside it are placed (FMT-BREAK-027, FMT-BREAK-062)
+    /// and its member-access chains are laid out (<see cref="IsMultiLineAfterChainLayout"/>); a list decided on the
+    /// element as written would only settle on the next pass
     /// </summary>
-    /// <param name="element">The list element</param>
-    /// <returns><see langword="true"/> if the element spans multiple lines after attribute formatting; otherwise, <see langword="false"/></returns>
-    private bool IsMultiLineAfterAttributeFormatting(SyntaxNode element)
+    /// <param name="element">The list element after its own lists were visited</param>
+    /// <param name="countsLambdaAttributeLineBreaks">
+    /// <see langword="false"/> for a list that holds an index (FMT-BREAK-014): the element is then read with every
+    /// lambda's attribute list on the line it is written on, so neither the line break this pass writes behind that list nor
+    /// a split of a nested list that only that line break causes counts. A line break the author wrote there still counts
+    /// </param>
+    /// <returns><see langword="true"/> if the element spans multiple lines after this pass; otherwise, <see langword="false"/></returns>
+    private bool SpansLinesAfterThisPass(SyntaxNode element, bool countsLambdaAttributeLineBreaks)
     {
-        if (element.DescendantNodes().Any(descendant => descendant is AttributeListSyntax) == false)
+        if (countsLambdaAttributeLineBreaks == false)
         {
-            return LineBreakDetection.IsMultiLine(element);
+            element = element.ReplaceTokens(element.GetAnnotatedTokens(_lambdaAttributeLineBreakAnnotation),
+                                            static (original, _) => original.WithTrailingTrivia(LineBreakTriviaUtilities.RemoveTrailingEndOfLineTrivia(original.TrailingTrivia)));
         }
 
-        return LineBreakDetection.IsMultiLine(_attributeFormatter.Visit(element));
+        var attributeLists = element.DescendantNodes().OfType<AttributeListSyntax>().ToList();
+
+        if (attributeLists.Count == 0)
+        {
+            return IsMultiLineAfterChainLayout(element);
+        }
+
+        if (countsLambdaAttributeLineBreaks)
+        {
+            return IsMultiLineAfterChainLayout(_attributeFormatter.Visit(element));
+        }
+
+        var tokensOnLambdaListLine = attributeLists.Where(attributeList => attributeList.Parent is LambdaExpressionSyntax)
+                                                   .Select(attributeList => attributeList.CloseBracketToken)
+                                                   .Select(closeBracket => (CloseBracket: closeBracket, Next: SyntaxTokenNavigationUtilities.GetNextToken(closeBracket)))
+                                                   .Where(pair => TokenGapUtilities.HasLineBreakBetween(pair.CloseBracket, pair.Next) == false)
+                                                   .Select(pair => pair.Next);
+        var formatted = _attributeFormatter.Visit(element.ReplaceTokens(tokensOnLambdaListLine, (original, _) => original.WithAdditionalAnnotations(_lambdaAttributeLineBreakAnnotation)));
+
+        formatted = formatted.ReplaceTokens(formatted.GetAnnotatedTokens(_lambdaAttributeLineBreakAnnotation),
+                                            static (original, _) => LineBreakTriviaUtilities.RemoveLeadingEndOfLineAndWhitespace(original));
+
+        return IsMultiLineAfterChainLayout(formatted);
     }
 
     /// <summary>
@@ -438,8 +431,8 @@ internal sealed class LineBreakListRewriter : CSharpSyntaxRewriter
     /// the line breaks of a member access that the chain layout joins (FMT-BREAK-020, SHARED-CHAIN-003, SHARED-CHAIN-006)
     /// count for nothing, and the line breaks it writes in front of later links of a wrapped chain (SHARED-CHAIN-005)
     /// count as written ones (FMT-BREAK-061). <see cref="ChainLineBreakRewriter"/> runs after this rewriter in the same
-    /// pass, so a list decided on the element as written would only settle on the next pass. This is the one judgment of
-    /// the chain joins for every list this rewriter lays out
+    /// pass, so a list decided on the element as written would only settle on the next pass. Only
+    /// <see cref="SpansLinesAfterThisPass"/> asks it
     /// </summary>
     /// <param name="element">The list element</param>
     /// <returns><see langword="true"/> if the element spans multiple lines after the chain layout; otherwise, <see langword="false"/></returns>
@@ -454,45 +447,22 @@ internal sealed class LineBreakListRewriter : CSharpSyntaxRewriter
     }
 
     /// <summary>
-    /// Determines whether a list element spans multiple lines as this line-break pass leaves it: once the attribute lists
-    /// inside it are formatted (FMT-BREAK-027) and its member-access chains are laid out
-    /// (<see cref="IsMultiLineAfterChainLayout"/>). <see cref="AttributeTargetFormattingRewriter"/> and
-    /// <see cref="ChainLineBreakRewriter"/> run after this rewriter in the same pass, so a list decided on the element as
-    /// written would only settle on the next pass. Indexer parameter lists (FMT-BREAK-058), bracketed argument lists
-    /// that hold an index (FMT-BREAK-014), and the argument, attribute-argument, and parameter lists that
-    /// <see cref="HasElementSplitSignal{TElement}"/> judges (FMT-BREAK-012, FMT-BREAK-062) judge their elements this way
-    /// </summary>
-    /// <param name="element">The list element</param>
-    /// <returns><see langword="true"/> if the element spans multiple lines after this pass; otherwise, <see langword="false"/></returns>
-    private bool IsMultiLineAfterLaterJoins(SyntaxNode element)
-    {
-        if (element.DescendantNodes().Any(descendant => descendant is AttributeListSyntax))
-        {
-            element = _attributeFormatter.Visit(element);
-        }
-
-        return IsMultiLineAfterChainLayout(element);
-    }
-
-    /// <summary>
     /// Collapses a wrapped angle-bracket list (type arguments, type parameters, or function pointer parameters)
     /// onto a single line when safe
     /// </summary>
     /// <typeparam name="TNode">The list syntax node type</typeparam>
     /// <typeparam name="TElement">The type of the elements in the list</typeparam>
-    /// <param name="originalNode">The list as it entered this visit</param>
     /// <param name="node">The list node after its elements were visited</param>
     /// <param name="getElements">Reads the current elements from the (possibly already updated) node</param>
     /// <param name="getCloseToken">Reads the current closing delimiter from the (possibly already updated) node</param>
     /// <returns>The updated list</returns>
-    private TNode CollapseDelimitedListToSingleLine<TNode, TElement>(TNode originalNode,
-                                                                     TNode node,
+    private TNode CollapseDelimitedListToSingleLine<TNode, TElement>(TNode node,
                                                                      Func<TNode, SeparatedSyntaxList<TElement>> getElements,
                                                                      Func<TNode, SyntaxToken> getCloseToken)
         where TNode : SyntaxNode
         where TElement : SyntaxNode
     {
-        if (LineBreakDetection.IsMultiLine(node) == false || CanSafelyCollapseInteriorList(node, getElements(node), getElements(originalNode), IsMultiLineAfterAttributeFormatting) == false)
+        if (LineBreakDetection.IsMultiLine(node) == false || CanSafelyCollapseInteriorList(node, getElements(node), true) == false)
         {
             return node;
         }
@@ -545,7 +515,9 @@ internal sealed class LineBreakListRewriter : CSharpSyntaxRewriter
     /// disabled text keeps off the line of the opening delimiter cannot join that line, starts its own line, and
     /// so makes the list multi-line, one element per line. The line break is appended to the separator's trailing
     /// trivia, behind any block comment there (<see cref="LineBreakTriviaUtilities.EndLineInFrontOf"/>); whitespace in
-    /// front of it is kept as written, and the cleanup phase removes whitespace at the end of a line (FMT-BREAK-029)
+    /// front of it is kept as written, and the cleanup phase removes whitespace at the end of a line (FMT-BREAK-029).
+    /// When only the line break behind a lambda's attribute list splits the list, the separators it writes are marked, so
+    /// that a list that holds an index around it does not count them (<see cref="SpansLinesAfterThisPass"/>)
     /// </summary>
     /// <typeparam name="TNode">The type of the containing syntax node</typeparam>
     /// <typeparam name="TElement">The type of the elements in the separated list</typeparam>
@@ -559,14 +531,14 @@ internal sealed class LineBreakListRewriter : CSharpSyntaxRewriter
         where TNode : SyntaxNode
         where TElement : SyntaxNode
     {
-        var hasElementSplitSignal = HasElementSplitSignal(list);
+        var hasElementSplitSignal = HasElementSplitSignal(list, true);
 
         if (LineBreakDetection.IsMultiLine(node) == false && hasElementSplitSignal == false)
         {
             return node;
         }
 
-        var hasExistingLineBreak = hasElementSplitSignal;
+        var hasSeparatorLineBreak = false;
         var tokensToReplace = new List<SyntaxToken>();
         var replacementMap = new Dictionary<SyntaxToken, SyntaxToken>();
 
@@ -579,7 +551,7 @@ internal sealed class LineBreakListRewriter : CSharpSyntaxRewriter
             if (LineBreakTriviaUtilities.HasTrailingEndOfLine(separator)
                 || LineBreakTriviaUtilities.HasLeadingEndOfLine(nextFirstToken))
             {
-                hasExistingLineBreak = true;
+                hasSeparatorLineBreak = true;
 
                 continue;
             }
@@ -588,12 +560,17 @@ internal sealed class LineBreakListRewriter : CSharpSyntaxRewriter
             replacementMap[separator] = separator.WithTrailingTrivia(LineBreakTriviaUtilities.EndLineInFrontOf(separator, nextFirstToken, endOfLine));
         }
 
-        if (hasExistingLineBreak == false || tokensToReplace.Count == 0)
+        if ((hasElementSplitSignal == false && hasSeparatorLineBreak == false) || tokensToReplace.Count == 0)
         {
             return node;
         }
 
-        return node.ReplaceTokens(tokensToReplace, (original, _) => replacementMap[original]);
+        var isSplitByLambdaAttributeLineBreak = hasSeparatorLineBreak == false && HasElementSplitSignal(list, false) == false;
+
+        return node.ReplaceTokens(tokensToReplace,
+                                  (original, _) => isSplitByLambdaAttributeLineBreak
+                                                       ? replacementMap[original].WithAdditionalAnnotations(_lambdaAttributeLineBreakAnnotation)
+                                                       : replacementMap[original]);
     }
 
     /// <summary>
@@ -601,19 +578,18 @@ internal sealed class LineBreakListRewriter : CSharpSyntaxRewriter
     /// </summary>
     /// <typeparam name="TElement">The type of the elements in the separated list</typeparam>
     /// <param name="list">The separated syntax list to inspect</param>
+    /// <param name="countsLambdaAttributeLineBreaks">Whether the line breaks a lambda's attribute list causes count (<see cref="SpansLinesAfterThisPass"/>)</param>
     /// <returns><see langword="true"/> if any element already signals an outer split; otherwise, <see langword="false"/></returns>
     /// <remarks>
-    /// An element spans lines when it still does as this pass leaves it (<see cref="IsMultiLineAfterLaterJoins"/>): once
-    /// attribute formatting later in the same pass has placed the attribute lists inside it and the chain layout has
-    /// joined the line breaks of its member accesses (FMT-BREAK-061). A line break that attribute formatting joins behind
-    /// a parameter's attribute list counts for nothing (FMT-BREAK-062), and an element that attribute formatting spreads
-    /// over several lines signals the split
+    /// An element signals the split when it starts a line, or when it spans lines as this pass leaves it
+    /// (<see cref="SpansLinesAfterThisPass"/>): a line break that a later join of this pass removes counts for nothing
+    /// (FMT-BREAK-061, FMT-BREAK-062), and an element that attribute formatting spreads over several lines signals the split
     /// </remarks>
-    private bool HasElementSplitSignal<TElement>(SeparatedSyntaxList<TElement> list)
+    private bool HasElementSplitSignal<TElement>(SeparatedSyntaxList<TElement> list, bool countsLambdaAttributeLineBreaks)
         where TElement : SyntaxNode
     {
         return list.Any(element => LineBreakTriviaUtilities.HasLeadingEndOfLine(element.GetFirstToken())
-                                   || IsMultiLineAfterLaterJoins(element));
+                                   || SpansLinesAfterThisPass(element, countsLambdaAttributeLineBreaks));
     }
 
     #endregion // Methods
@@ -823,8 +799,6 @@ internal sealed class LineBreakListRewriter : CSharpSyntaxRewriter
     {
         _cancellationToken.ThrowIfCancellationRequested();
 
-        var originalNode = node;
-
         node = (BracketedParameterListSyntax)base.VisitBracketedParameterList(node);
 
         if (node == null)
@@ -835,7 +809,7 @@ internal sealed class LineBreakListRewriter : CSharpSyntaxRewriter
         // A wrapped indexer parameter list is joined onto one line unless a comment, a directive, or disabled text
         // inside it, or a parameter that still spans lines once this pass is done, keeps it apart (FMT-BREAK-058)
         if (LineBreakDetection.IsMultiLine(node)
-            && CanSafelyCollapseInteriorList(node, node.Parameters, originalNode.Parameters, IsMultiLineAfterLaterJoins))
+            && CanSafelyCollapseInteriorList(node, node.Parameters, true))
         {
             return JoinDelimitedListOntoOneLine(node,
                                                 static bracketedParameterList => bracketedParameterList.Parameters,
@@ -857,14 +831,11 @@ internal sealed class LineBreakListRewriter : CSharpSyntaxRewriter
     {
         _cancellationToken.ThrowIfCancellationRequested();
 
-        var originalNode = node;
-
         node = (TypeArgumentListSyntax)base.VisitTypeArgumentList(node);
 
         return node == null
                    ? null
-                   : CollapseDelimitedListToSingleLine(originalNode,
-                                                       node,
+                   : CollapseDelimitedListToSingleLine(node,
                                                        static typeArgumentList => typeArgumentList.Arguments,
                                                        static typeArgumentList => typeArgumentList.GreaterThanToken);
     }
@@ -874,14 +845,11 @@ internal sealed class LineBreakListRewriter : CSharpSyntaxRewriter
     {
         _cancellationToken.ThrowIfCancellationRequested();
 
-        var originalNode = node;
-
         node = (TypeParameterListSyntax)base.VisitTypeParameterList(node);
 
         return node == null
                    ? null
-                   : CollapseDelimitedListToSingleLine(originalNode,
-                                                       node,
+                   : CollapseDelimitedListToSingleLine(node,
                                                        static typeParameterList => typeParameterList.Parameters,
                                                        static typeParameterList => typeParameterList.GreaterThanToken);
     }
@@ -891,14 +859,11 @@ internal sealed class LineBreakListRewriter : CSharpSyntaxRewriter
     {
         _cancellationToken.ThrowIfCancellationRequested();
 
-        var originalNode = node;
-
         node = (FunctionPointerParameterListSyntax)base.VisitFunctionPointerParameterList(node);
 
         return node == null
                    ? null
-                   : CollapseDelimitedListToSingleLine(originalNode,
-                                                       node,
+                   : CollapseDelimitedListToSingleLine(node,
                                                        static functionPointerParameterList => functionPointerParameterList.Parameters,
                                                        static functionPointerParameterList => functionPointerParameterList.GreaterThanToken);
     }
