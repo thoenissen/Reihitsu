@@ -31,5 +31,5 @@ The goal does not hold yet; the run goes on.
 
 ## State
 
-- Last step finished: claim, lane, intake check.
-- Next: spawn the spec author.
+- Last step finished: spec author (01-spec-author.md, commit cd59e8c): change doc written, Status Draft; two output questions (1: refused shapes; 2: syntax-error file, with a cheap skipped-token gap guard departing from the issue's "delete both guards"). Lane check confirmed behavior-change.
+- Next: skeptic, then the output-question batch.
