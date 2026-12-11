@@ -1,30 +1,30 @@
-# A node-level `else if` target is laid out from its `else`
+# A node-level `else if` target is laid out from the start of its line
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | FMT-PIPE-036 (added), FMT-PIPE-017 (changed: points to the FMT-PIPE-036 exception), FMT-PIPE-023 (example changed), FMT-PIPE-024 (changed: the else-column fact), RH5403-003 (example added; no change of its normative sentence) |
+| Affected requirements | FMT-PIPE-036 (added), FMT-PIPE-017 (changed: points to the FMT-PIPE-036 exception), FMT-PIPE-023 (example changed), FMT-PIPE-024 (changed: the else-if-line fact), RH5403-003 (examples added; no change of its normative sentence) |
 
 ## What
 
-When `FormatNodeInDocumentAsync` formats the `if` statement of an `else` clause whose `else` keyword stands on the line of the `if` keyword — the `if` of an `else if` — the lines the indentation phase places by the depth are laid out from the column of the `else` keyword instead of the column of the `if` keyword. The braces of the `if`, the statements of its body, and the `else` of its own `else` clause with what that clause holds stand under the `else`, as whole-document formatting places them. The `if` keyword keeps its column, a line aligned to an anchor still follows the anchor, and a continuation line of the condition is still measured from the line on which the `if` stands.
+When `FormatNodeInDocumentAsync` formats the `if` statement of an `else` clause whose `else` keyword stands on the line of the `if` keyword — the `if` of an `else if` — the lines the indentation phase places by the depth are laid out from the column at which that line starts instead of the column of the `if` keyword. The braces of the `if`, the statements of its body, and the `else` of its own `else` clause with what that clause holds stand under the `else` when the `else` starts its line, and under the token that starts the line when code stands in front of the `else` — the closing brace of the `if` that owns the `else`, or that whole `if`. That is where whole-document formatting places them. The `if` keyword keeps its column, a line aligned to an anchor still follows the anchor, and a continuation line of the condition is still measured from the line on which the `if` stands.
 
-Every other target keeps today's layout. In particular, an `if` that does not start its line for another reason — behind another statement, as the embedded statement of a loop, or behind a label — keeps its braces under the `if` keyword, and so does the `if` of an `else` clause that starts a line of its own below the `else`.
+Every other target keeps today's layout. In particular, an `if` that does not start its line for another reason — behind another statement, as the embedded statement of a loop, or behind a label — keeps its braces under the `if` keyword; so does another statement an `else` holds on its line, such as `else while (y) { … }`, under its own keyword; and so does the `if` of an `else` clause that does not stand on the `else`'s line — on a line of its own below `else // c`, or behind the last line of a multi-line comment that began behind the `else`.
 
-The one caller that reaches the case is the RH5403 code fix, which formats the `if` of an `else if` whose block it reports.
+The one caller that reaches the case is the RH5403 code fix, which formats the `if` of an `else if` when it reports that `if`'s block, the block of the `else` behind it, or a block further along the chain.
 
 ## Why
 
-The RH5403 fix formats the statement that owns the reported block "as the formatter formats it in place" (RH5403-003). For the `if` of an `else if`, it put the braces and the body under the `if` keyword today, five columns right of where whole-document formatting puts them, so the next format of the file moved them again. The maintainer decided the rule: braces stand under the `if`, and for an `else if` under the `else`; so only the `else if` case was wrong (thoenissen/Reihitsu#1521, answers 1A and 2A).
+The RH5403 fix formats the statement that owns the reported block "as the formatter formats it in place" (RH5403-003). For the `if` of an `else if`, it put the braces and the body under the `if` keyword, five or more columns right of where whole-document formatting puts them: the indentation rule reported the result (RH5204), and the next format of the file moved them again. When the reported block was the trailing `else`'s, or a later link of a chain, the fix even moved an `else if` that was already laid out correctly. The maintainer decided the rule: braces stand under the `if`, and for an `else if` at the start of the `else`'s line; so only the `else if` case was wrong (thoenissen/Reihitsu#1521; answers 1A and 2A, then 1A and 2B of the second batch).
 
-The phases format the target as a detached root (FMT-PIPE-023), so they no longer see the `else` in front of it; the entry point gives them its column as a plain value, beside the first-token and line-start columns it already gives (FMT-PIPE-024).
+The phases format the target as a detached root (FMT-PIPE-023), so they no longer see the `else` in front of it; the entry point tells them whether the root is the `if` of an `else if` on its `else`'s line, and the column at which that line starts is the line-start column it already gives them (FMT-PIPE-024).
 
 ## Visible output changes
 
 Each change is a result of the RH5403 code fix; whole-document formatting is unchanged.
 
-1. The `if` of an `else if`:
+1. The `if` of an `else if`; its braces and its body move under the `else`:
 
    ```csharp
    // input
@@ -138,7 +138,184 @@ Each change is a result of the RH5403 code fix; whole-document formatting is unc
    }
    ```
 
-3. An `else if` behind code on the `else`'s line; the braces stand under the `else` where it stands, in column 19 instead of 24:
+3. The reported block is the trailing `else`'s block of an `else if` whose own block is already laid out. The fix formats the `if` of the `else if`, and today moves its correct braces from column 8 to 13; they now stay in column 8:
+
+   ```csharp
+   // input
+   class C
+   {
+       void M(bool x, int a)
+       {
+           if (x)
+           {
+               a++;
+           }
+           else if (a > 0)
+           {
+               a--;
+           }
+           else { a++; }
+       }
+   }
+   ```
+
+   ```csharp
+   // before
+   class C
+   {
+       void M(bool x, int a)
+       {
+           if (x)
+           {
+               a++;
+           }
+           else if (a > 0)
+                {
+                    a--;
+                }
+                else
+                {
+                    a++;
+                }
+       }
+   }
+   ```
+
+   ```csharp
+   // after
+   class C
+   {
+       void M(bool x, int a)
+       {
+           if (x)
+           {
+               a++;
+           }
+           else if (a > 0)
+           {
+               a--;
+           }
+           else
+           {
+               a++;
+           }
+       }
+   }
+   ```
+
+4. Two one-line `else if`s, each on its own line. Formatting the first lays out the rest of the chain, and today moves the second `else if`, which already starts its line in column 8, to column 13; it now stays in column 8:
+
+   ```csharp
+   // input
+   class C
+   {
+       void M(bool x, bool y, bool z)
+       {
+           if (x)
+           {
+               M(x, y, z);
+           }
+           else if (y) { M(y, x, z); }
+           else if (z) { M(z, x, y); }
+       }
+   }
+   ```
+
+   ```csharp
+   // before
+   class C
+   {
+       void M(bool x, bool y, bool z)
+       {
+           if (x)
+           {
+               M(x, y, z);
+           }
+           else if (y)
+                {
+                    M(y, x, z);
+                }
+                else if (z)
+                {
+                    M(z, x, y);
+                }
+       }
+   }
+   ```
+
+   ```csharp
+   // after
+   class C
+   {
+       void M(bool x, bool y, bool z)
+       {
+           if (x)
+           {
+               M(x, y, z);
+           }
+           else if (y)
+           {
+               M(y, x, z);
+           }
+           else if (z)
+           {
+               M(z, x, y);
+           }
+       }
+   }
+   ```
+
+5. The `else` behind the closing brace of the `if` that owns it; the line starts with that brace in column 8, and the braces move from column 15 to column 8:
+
+   ```csharp
+   // input
+   class C
+   {
+       void M(bool x, bool y)
+       {
+           if (x)
+           {
+               M(x, y);
+           } else if (y) { M(y, x); }
+       }
+   }
+   ```
+
+   ```csharp
+   // before
+   class C
+   {
+       void M(bool x, bool y)
+       {
+           if (x)
+           {
+               M(x, y);
+           } else if (y)
+                  {
+                      M(y, x);
+                  }
+       }
+   }
+   ```
+
+   ```csharp
+   // after
+   class C
+   {
+       void M(bool x, bool y)
+       {
+           if (x)
+           {
+               M(x, y);
+           } else if (y)
+           {
+               M(y, x);
+           }
+       }
+   }
+   ```
+
+6. The `else` behind the whole `if` that owns it, on one line; the line starts with that `if` in column 8, and the braces move from column 24 to column 8, not to the `else` in column 19:
 
    ```csharp
    // input
@@ -172,14 +349,14 @@ Each change is a result of the RH5403 code fix; whole-document formatting is unc
        void M(bool x, bool y)
        {
            if (x) { } else if (y)
-                      {
-                          M(y, x);
-                      }
+           {
+               M(y, x);
+           }
        }
    }
    ```
 
-4. A comment between `else` and `if`; the braces stand under the `else`:
+7. A comment between `else` and `if`; the braces move under the `else`:
 
    ```csharp
    // input
@@ -232,7 +409,7 @@ Each change is a result of the RH5403 code fix; whole-document formatting is unc
    }
    ```
 
-5. A wrapped condition; `2))` stays aligned under `1`, and only the braces and the body move:
+8. A wrapped condition; `2))` stays aligned under `1`, and only the braces and the body move:
 
    ```csharp
    // input
@@ -303,7 +480,7 @@ Each change is a result of the RH5403 code fix; whole-document formatting is unc
    }
    ```
 
-No rule page changes, and no diagnostic changes.
+Each of these results is clean for RH5204, which reports the misplaced braces of every *before* result. No rule page changes, and no diagnostic changes.
 
 ## Decisions
 
@@ -315,13 +492,21 @@ Asked which column the RH5403 fix should give the braces of a statement that doe
 
 Whole-document formatting puts the braces of `while (b) if (a) { … }` in column 12 and of `L: if (a) { … }` in column 8, not under the `if` keyword. The maintainer wants them under the `if` keyword, as the fix writes them, in a follow-up change rather than in this one.
 
-### The cases the rule decides beyond the confirmed example
+### An `else` behind other code: the braces go where its line starts (maintainer answer 2B of the second batch)
 
-The confirmed rule gives one output for each further shape listed above: the trailing `else` of an `else if` chain is placed by the depth like the braces and follows them under the `else` (change 2); an `else` that stands behind other code keeps its column, and the braces stand under it there (change 3); a comment between `else` and `if` leaves the `if` on the `else`'s line (change 4); and a line aligned to an anchor on the condition's line keeps its alignment (change 5).
+"Under the `else`" and "as whole-document formatting places them" agree only while the `else` starts its line. For `} else if (y) { M(y, x); }` and for `if (x) { } else if (y) { M(y, x); }` on one line, the maintainer chose the column at which the `else`'s line starts, column 8 in both — where whole-document formatting places them, and clean for RH5204 — over the column of the `else` keyword (10 and 19) and over today's result (changes 5 and 6).
 
-### An `if` on a line of its own below its `else` keeps its layout
+### An `if` on a line of its own below its `else` keeps its layout (maintainer answer 1A of the second batch)
 
-When the `if` of an `else` clause starts a line of its own, as in `else // c` followed by `if (y) { M(y, x); }` on the next line, the target starts its line, keeps its column, and its braces stand under its `if` as today (FMT-PIPE-017). The `else` is then on another line, and no line of the target shares its column.
+When the `if` of an `else` clause starts a line of its own, as in `else // c` followed by `if (y) { M(y, x); }` on the next line, the maintainer kept today's result: the target starts its line, keeps its column, and its braces stand under its `if` (FMT-PIPE-017).
+
+### The cases the rule decides beyond the confirmed examples
+
+The confirmed rule gives one output for each further shape listed above: the trailing `else` of an `else if` chain is placed by the depth like the braces and follows them (change 2); the same holds when the trailing `else`'s block is the reported one, or the next `else if` of a chain, so the fix no longer moves a link that is already laid out (changes 3 and 4); a comment between `else` and `if` leaves the `if` on the `else`'s line (change 7); and a line aligned to an anchor on the condition's line keeps its alignment (change 8). Two shapes stay on the other side: `else while (y) { … }`, whose statement is no `if`, keeps its braces under `while`, as answer 1A keeps them under the keyword of every statement but the `if` of an `else if`; and an `if` behind the last line of a multi-line comment that began behind the `else` does not stand on the `else`'s line, so it keeps its braces under its `if` like the `if` below `else // c`.
+
+### The line-start column, and a fact that names the root
+
+The column comes from the line-start column the entry point already gives the phases (FMT-PIPE-024); after answer 2B no column of the `else` keyword is needed. The phases still cannot tell an `else if` root from `a++; if (…)`, since both are a detached `if` statement, so the entry point gives them one more plain value: whether the root is the `if` of an `else` clause on its `else`'s line. Reusing the first-token column with the line-start column's value instead was rejected: it would move a line aligned to an anchor on the condition's line (change 8).
 
 ### Only `FormatNodeInDocumentAsync`
 
@@ -331,6 +516,8 @@ No caller passes `FormatNodeInDocumentWithContextAsync` the `if` of an `else if`
 
 - **The braces under the column the line's own statement level gives, for every statement that does not start its line** (the first question's option A) — rejected by the maintainer: for an `if` behind another statement, a loop header, or a label, the braces belong under the `if`.
 - **A line break in front of a statement that does not start its line, as whole-document formatting writes one** (option B) — rejected: the maintainer's rule keeps such a statement on its line, and the fix changes nothing in front of the statement it lays out (SHARED-FIX-006).
-- **Today's output as intended for the `else if` too** (option C) — rejected by the maintainer.
-- **Writing back what the phases decide in front of the target's first token, as the issue proposed** — rejected: it changes every target that does not start its line, which the maintainer's rule keeps, and the line break it would write in front of a member body's `{` is reached by no caller; the `else if` case needs only the column of the `else`.
+- **Today's output as intended for the `else if` too** (option C, and option C of the second batch's second question) — rejected by the maintainer.
+- **The braces under the `else` keyword where it stands, also behind other code** (second batch, second question, option A) — rejected by the maintainer: `} else if (y)` would get its braces in column 10 and `if (x) { } else if (y)` in column 19, where whole-document formatting does not put them and RH5204 reports them.
+- **The braces under the `else` for an `if` on a line of its own below `else // c`** (second batch, first question, option B) — rejected by the maintainer: that `if` starts its line and is laid out like any statement that does.
+- **Writing back what the phases decide in front of the target's first token, as the issue proposed** — rejected: it changes every target that does not start its line, which the maintainer's rule keeps, and the line break it would write in front of a member body's `{` is reached by no caller; the `else if` case needs only the start of its line.
 - **Retiring a dedicated `else if` input fact** — not applicable: no such fact exists. A comment behind the condition of an `else if` target is kept today (FMT-PIPE-023), and this change keeps it.
