@@ -45,4 +45,5 @@ The goal does not hold yet; the run goes on.
 - Change doc accepted by the lead (skeptic ran, amendment written); the spec author sets `Status: Accepted` with its next follow-up after the answers.
 - Batch 1 answered: 1A, 2A.
 - Spec author (04-spec-author.md, 4d6cc38): answers recorded, change doc Accepted.
-- Next: test implementer (05-test-implementer.md).
+- Test implementer (05-test-implementer.md, 83e03c8): tests written, 11 tests (26 cases) fail on unchanged code as expected.
+- Next: implementer (06-implementer.md).
