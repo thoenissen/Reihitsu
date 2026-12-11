@@ -44,4 +44,5 @@ The goal does not hold yet; the run goes on.
 - Spec author amendment (03-spec-author.md, 54747ad): RH5113-006 redrawn (declaration-scoped check); both output questions in final form there. Lane check confirmed.
 - Change doc accepted by the lead (skeptic ran, amendment written); the spec author sets `Status: Accepted` with its next follow-up after the answers.
 - Batch 1 answered: 1A, 2A.
-- Next: spec author records the answers in the change doc's Decisions and sets Status: Accepted (04-spec-author.md); then the test implementer.
+- Spec author (04-spec-author.md, 4d6cc38): answers recorded, change doc Accepted.
+- Next: test implementer (05-test-implementer.md).
