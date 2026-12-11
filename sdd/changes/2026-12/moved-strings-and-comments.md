@@ -4,7 +4,7 @@
 |---|---|
 | Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | SHARED-FIX-007, RH7004-007, RH7004-008 (new), RH3004-006, RH3004-007, RH3004-008 |
+| Affected requirements | SHARED-FIX-007, RH7004-007, RH7004-008 (new), RH3004-006, RH3004-007, RH3004-008, RH3004-010 |
 | Depends on | [Moved code keeps its lines](../2026-11/moved-code-keeps-its-lines.md) |
 
 ## What
@@ -20,8 +20,8 @@ The layout-only mode itself, and the layout fixes that use it (SHARED-FIX-013), 
 
 The rule is stated once in SHARED-FIX-007 (*Moved code*) for both fixes. What stays withheld:
 
-- RH7004: disabled text in the moved statements, and the shapes RH7004-007 already named; a tab in front of a line of a raw string literal that moves now withholds the fix as a tab in front of any moving line does.
-- RH3004, block-body path: a string or a comment that spans lines and has a `#` line (unchanged, on both paths), a string or a comment that spans lines in the parameter list, a block whose first statement starts behind the `*/` of a comment that spans lines, and a block in which a raw string literal that spans lines is opened on the line of the opening brace.
+- RH7004: disabled text in the moved statements, and the shapes RH7004-007 already named; a tab in front of a line of a raw string literal that moves now withholds the fix as a tab in front of any moving line does; a using declaration inside an interpolation of an interpolated string, in any `$` form, after which statements move.
+- RH3004, block-body path: a string or a comment that spans lines and has a `#` line (unchanged, on both paths), a string or a comment that spans lines in the parameter list, a block whose first statement starts behind the `*/` of a comment that spans lines, a block in which a raw string literal that spans lines is opened on the line of the opening brace, and an anonymous method inside an interpolation of an interpolated string, in any `$` form, whose block spans lines.
 - The member and accessor moves of the ordering rules keep withholding a shifted declaration that holds such a string or comment (SHARED-ORDER-010, unchanged).
 
 ## Why
@@ -312,6 +312,28 @@ class C
 
 The RH3004 block body does the same: a raw string literal opened behind the end of a verbatim string's later line keeps its lines as written (RH3004-007). A raw string literal that spans lines and is opened on the line of the block's opening brace keeps the RH3004 block-body fix withheld, as before (RH3004-008).
 
+Moved code inside an interpolation of an interpolated string withholds both fixes (RH7004-007, RH3004-008, third condition). For RH7004 the fix was withheld there before as well. For the RH3004 block body, an anonymous method whose block spans lines in such a hole was offered a fix that changed nothing; now no fix is offered:
+
+```csharp
+using System;
+
+class C
+{
+    static string Run(Func<string> f) => f();
+
+    string M()
+    {
+        return $"x{Run({|RH3004:delegate|} ()
+        {
+            var t = "y";
+            return t;
+        })}z";
+    }
+}
+```
+
+Before: reported, and a code fix is offered whose result is the input. After: reported, and no code fix is offered. A block on one line in such a hole, and a block that only returns a value, keep the fix as before.
+
 No rule page changes: what is reported and how to fix it stay the same for the user; only the inputs for which the code fix is offered grow.
 
 ## Decisions
@@ -357,6 +379,14 @@ Lead, decision 13, on a disagreement the implementer found between SHARED-FIX-00
 ### A whitespace-only content line of a raw string literal
 
 Spec author. It moves with the literal, loses at most the whitespace it has on a shift to the left, and an empty one stays empty; it does not count for the leftmost line of the RH3004 block body. Each keeps the literal's value. A tab on such a line withholds neither fix (lead, decision 9): the line has no first character whose column the tab would decide, so the shift goes in front of its whitespace and the tab stays behind it, as RH7004-007 and RH3004-006 state.
+
+### Moved code inside an interpolation withholds both fixes
+
+Lead, decision 17, on audit finding 1. The fixes classified a moved line by every string around it up to the member, so an interpolated string that holds the moved code — the using declaration, or the anonymous method — decided its lines as if the moved code held it, and every moved line kept its column. Both fixes are withheld for that class by its cause, with a cheap check of the ancestors of the using declaration or the anonymous method: RH7004 where statements move after a declaration inside an interpolation, the RH3004 block body where the block spans lines inside one, in every `$` form. The class is rare, so it is refused locally (`sdd/policy.md`, *Code-fix coverage*); whether to declare it unsupported instead is asked before publishing (escalation 10). SHARED-FIX-007 now names the strings that classify a moved line: those that start inside the moved code. A declaration that is the last statement of its block, a block on one line, and the expression-body path keep the fix, as before: no line of them starts inside the interpolation. Rejected: bounding the classification to the moved code, as the formatter's layout-only mode bounds it to its part, which would give the moved lines a rule for where the classification stops for a rare class.
+
+### The first content line of an interpolated raw string literal, and a `#` line in a hole
+
+Lead, decisions 18 and 19, on audit finding 2 and a hint. Every content line of a raw string literal is content that moves with the literal, also the first one of an interpolated raw string literal, whose text starts at the start of its line; a whitespace-only one is not a blank line of code and is not written empty. A line in a hole of a raw string literal that starts with `#` is no directive line, because the compiler reads no directive inside an interpolation (CS1056); it follows the literal as every other line of it does.
 
 ## Alternatives considered
 
