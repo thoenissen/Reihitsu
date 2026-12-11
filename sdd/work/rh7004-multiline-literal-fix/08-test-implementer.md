@@ -1,5 +1,5 @@
 Role: test implementer
-Commit: <filled below>
+Commit: e234937 (tests; this line amended in the follow-up commit)
 Verdict: tests written
 
 Repair pass for lead decisions 12 and 13 (`00-lead.md`), from `06-implementer.md` (*Disputed tests or scope*, items 1–3) and `07-spec-author.md` with its RH3004 spec diff (210af28). My prompt named the worklist only: no intended fix, suspected cause, or hoped-for verdict to ignore. Expected values come from RH3004-006/-008 as amended and from maintainer answers 1B/2A. They are not taken from the implementer's output. The implementer's reported outputs match them.
