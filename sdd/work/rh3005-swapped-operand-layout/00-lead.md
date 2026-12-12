@@ -12,7 +12,7 @@
 
 ## Maintainer answers
 
-None yet.
+- OQ1 (RH3005, code inside swapped operands): **A** — each operand keeps its own code and moves as one piece; only its later lines' columns follow its first token (e.g. `0 < Get( x,_a )` → `Get( x,_a ) > 0`, `0 < Run(() => { return 1; })` → `Run(() => { return 1; }) > 0` unchanged inside; multi-line `1 < Get(x,⏎ _a)` → `Get(x,⏎ _a) > 1` with `_a` aligned under `x`).
 
 ## Decisions taken
 
@@ -31,5 +31,5 @@ None yet.
 ## State
 
 - Last step: skeptic (01-skeptic.md, verdict output question).
-- Waiting: output question 1 (A: operands keep their own code, layout-only mode + SHARED-FIX-013 in RH3005 spec; B: format the whole swapped comparison) asked to maintainer. Lane stays bug fix under B; A needs an RH3005 spec change (spec author clarification — lane-check decides).
-- Next after answer: spec author (spec clarification) as needed, then test implementer.
+- Answered: output question 1 = A. Was: output question 1 (A: operands keep their own code, layout-only mode + SHARED-FIX-013 in RH3005 spec; B: format the whole swapped comparison) asked to maintainer. Lane stays bug fix under B; A needs an RH3005 spec change (spec author clarification — lane-check decides).
+- Next: spec author (RH3005 spec clarification for answer A), then test implementer.
