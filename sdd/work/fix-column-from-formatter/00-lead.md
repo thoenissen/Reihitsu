@@ -62,4 +62,5 @@
 - Before auditor: main up to date, build green, no open output questions. Audit head 4e34673, main dc12bb4.
 - 11 auditor: findings (2) at audited head 75bb4f0: (1) medium, PR-introduced — no test pins RH5011 document-order Fix All; (2) low — stale test summaries/names describing the deleted mechanism. Repair round 2 → test implementer (12), one worklist.
 - 12 test implementer: repair written (067f2e4).
-- Next: cleaner (13), spec checker (14), auditor on repair (15), validator (16).
+- 13 cleaner: clean (a5bd84c). 14 spec checker: consistent (b24306d).
+- Next: auditor on repair (15), validator (16).
