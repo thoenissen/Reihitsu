@@ -28,6 +28,7 @@
 | 6 | 03 | Issue goal "fixes no longer compute a column themselves" | Dropped; PR keeps `Closes` | Node-level entry points never choose the target's first-token column (FMT-PIPE-017/018); formatting the list would move siblings (SHARED-FIX-006). Purpose (no prediction, no refusal) met | Output fixed by Q1-B | — |
 | 7 | 03 | Spec internals: scope SHARED-STMT-007's first sentence to listed fixes (+RH5011); fix its `Why:`; SHARED-FIX-007 names SHARED-STMT-007 as departure; change doc claim narrowed and list completed; one helper for RH5103 and BlankLineCodeFixUtilities; dead Core helpers deleted | Accept all; route to spec author after batch 2 answers; one owner to implementer | Skeptic recommendations checked against handovers | Internal wording/structure | — |
 | 8 | 04 | RH5103 rule page hint about a `case` label spanning several lines is obsolete | Drop that half; spec author 04 checks other rule pages likewise | Documentation must match the spec | Follows the answered outputs (Q1-B, Q3-A) | — |
+| 9 | 05 | Fix All when an earlier fix moves the list's opening line: column from original line (10) or document-order result (12) | 12, as the two `FixAllFollowsOpeningLineThatAnEarlierFixOfTheSameApplicationMoves` tests assert; Fix All must follow document order (a `DocumentOrderFixAllProvider` already exists in `Core/`) | Unchanged SHARED-FIX-002 requires Fix All = single fixes applied in document order | An unchanged requirement decides the output | 0bf095e |
 | 1 | Claim | Lane | behavior-change, not the issue's proposed bug-fix | Removing the refusal changes where a code fix is offered; needs a change doc | The lane is internal; visible changes are asked as output questions | claim |
 
 ## Follow-up candidates
@@ -45,4 +46,5 @@
 - 03 skeptic: output question (3 questions), handover `03-skeptic.md`.
 - Batch 2 answered 3A, 4A, 5A; Q6 answered 6a A, 6b A (follow-up).
 - 04 spec author: spec written, change doc Accepted (d04edef); continued once for rule-page correction (decision 8).
-- Next: test implementer (05).
+- 05 test implementer: tests written (0bf095e); 55 failing on ed191f1 as expected; architecture tests green.
+- Next: implementer (06).
