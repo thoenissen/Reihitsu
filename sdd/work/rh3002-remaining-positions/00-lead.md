@@ -69,4 +69,6 @@ behavior-change — the issue requests new behavior of an analyzer and its code 
 - Auditor 17 done (4352a11): findings 3 (architecture), 4.
 - Spec author 18 done (d6096ba).
 - Test implementer 19 done (3dbb8c3): 5 deep rows fail as expected.
-- Next step (decision 17): → implementer 20 → cleaner 21 → spec checker 22 → auditor 23 (repair only) → validator
+- Implementer 20 done (f2b476f, e7990ee): all tests pass; added new type `RH3002ReadingChangeUtilities` (86 lines) serving only the stack-depth case.
+- Escalation 9 asked (new type that only a rare input class needs): A keep the type / B position-based keep on refused re-parse / C main's fallback. Waiting.
+- Next step after the answer: route per answer, then cleaner 21 → spec checker 22 → auditor 23 (repair only) → validator
