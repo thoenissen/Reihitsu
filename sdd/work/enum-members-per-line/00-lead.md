@@ -70,4 +70,5 @@ The maintainer added that no further questions should be needed; cases an answer
 - Done: spec author (11, `1542189`): FMT-BREAK-065 and change doc narrowed; example gains member D.
 - Done: test implementer (12, `7829a1a`): keep side pinned in the FMT-BREAK-065 example test.
 - Done: cleaner (13, `6fd5ca6`): clean.
-- Now: repair round 1 — spec checker (14), auditor (15, repair only), validator. Previously listed: then cleaner, spec checker, auditor (repair only), validator.
+- Done: spec checker (14, `748112c`): consistent.
+- Now: repair round 1 — auditor (15, repair only), then validator (16), publish.
