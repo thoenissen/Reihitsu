@@ -1,85 +1,90 @@
-﻿using Microsoft.CodeAnalysis;
+﻿using System;
+
+using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+
+using Reihitsu.Core;
 
 namespace Reihitsu.Analyzer.Rules.Clarity;
 
 /// <summary>
 /// Conditions under which the parser reads the code around parentheses differently once they are gone, stated by the
 /// content's own tokens: a collection-expression element that would become a spread or a <see langword="with"/> element,
-/// and a query that would take in a following <see langword="into"/>. The analyzer asks the parser itself where it can
-/// re-parse the code, and reads these conditions where the code is nested too deeply to re-parse.
+/// and a query that would take in a following <see langword="into"/>. Both are cheap token checks, so they decide a pair
+/// the same way however deeply the code around it is nested.
 /// </summary>
 internal static class RH3002ReadingChangeUtilities
 {
     #region Methods
 
     /// <summary>
-    /// Determine whether the <c>(</c> of the parentheses is the first token of a collection-expression element and their
-    /// content, through the pairs inside it, starts with <c>..</c> or with the identifier <see langword="with"/> followed by
-    /// <c>(</c>, so that the element would be read as a spread or a <see langword="with"/> element once the pair is gone
+    /// Determine whether the <c>(</c> of the parentheses is the first token of a collection-expression element and the first
+    /// token of their content, read past the <c>(</c> of every parenthesized expression the content starts with, is
+    /// <c>..</c> or the identifier <see langword="with"/>, written without <c>@</c>, followed by <c>(</c>, so that the
+    /// element would be read as a spread or a <see langword="with"/> element once the pairs are gone
     /// </summary>
     /// <param name="parenthesizedExpression">Parenthesized expression</param>
     /// <returns><see langword="true"/> if the parentheses keep the element from becoming a spread or a <see langword="with"/> element</returns>
     internal static bool StartsElementAsSpreadOrWithElement(ParenthesizedExpressionSyntax parenthesizedExpression)
     {
-        if (parenthesizedExpression.OpenParenToken.GetPreviousToken() is not { RawKind: (int)SyntaxKind.OpenBracketToken or (int)SyntaxKind.CommaToken, Parent: CollectionExpressionSyntax })
+        if (SyntaxTokenNavigationUtilities.GetPreviousToken(parenthesizedExpression.OpenParenToken) is not { RawKind: (int)SyntaxKind.OpenBracketToken or (int)SyntaxKind.CommaToken, Parent: CollectionExpressionSyntax })
         {
             return false;
         }
 
-        var firstToken = RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.GetUnparenthesizedExpression(parenthesizedExpression.Expression).GetFirstToken();
+        var firstToken = parenthesizedExpression.Expression.GetFirstToken();
 
+        while (firstToken is { RawKind: (int)SyntaxKind.OpenParenToken, Parent: ParenthesizedExpressionSyntax })
+        {
+            firstToken = SyntaxTokenNavigationUtilities.GetNextToken(firstToken);
+        }
+
+        // The parser takes an identifier for the keyword by its value, so an escaped spelling counts, but never one
+        // written with @
         return firstToken.IsKind(SyntaxKind.DotDotToken)
                || (firstToken.IsKind(SyntaxKind.IdentifierToken)
                    && firstToken.ValueText == "with"
-                   && firstToken.GetNextToken().IsKind(SyntaxKind.OpenParenToken));
+                   && firstToken.Text.StartsWith("@", StringComparison.Ordinal) == false
+                   && SyntaxTokenNavigationUtilities.GetNextToken(firstToken).IsKind(SyntaxKind.OpenParenToken));
     }
 
     /// <summary>
     /// Determine whether the <c>)</c> of the parentheses is directly followed by the <see langword="into"/> of a query
-    /// continuation or a <see langword="join"/> clause and a query expression ends at the last token of their content,
-    /// through the pairs inside it: the content is a query expression, or ends in one along the right operand of a binary
-    /// operator, the false branch of a conditional expression, the right side of an assignment, or the expression body of
-    /// a lambda, so that the query would take in the <see langword="into"/> once the pair is gone
+    /// continuation or a <see langword="join"/> clause and the last token of their content, read past the <c>)</c> of every
+    /// parenthesized expression the content ends with, is the last token of a query expression, whatever construct holds
+    /// that query, so that the query would take in the <see langword="into"/> once the pairs are gone. A query that ends
+    /// with such a <c>)</c> counts as well. From each token read, the walk goes up only while the nodes end with it, so it
+    /// stays inside the content.
     /// </summary>
     /// <param name="parenthesizedExpression">Parenthesized expression</param>
     /// <returns><see langword="true"/> if the parentheses keep a query from taking in the <see langword="into"/></returns>
     internal static bool KeepsQueryFromTakingInInto(ParenthesizedExpressionSyntax parenthesizedExpression)
     {
-        if (parenthesizedExpression.CloseParenToken.GetNextToken() is not { RawKind: (int)SyntaxKind.IntoKeyword, Parent: QueryContinuationSyntax or JoinIntoClauseSyntax })
+        if (SyntaxTokenNavigationUtilities.GetNextToken(parenthesizedExpression.CloseParenToken) is not { RawKind: (int)SyntaxKind.IntoKeyword, Parent: QueryContinuationSyntax or JoinIntoClauseSyntax })
         {
             return false;
         }
 
-        var expressionSyntax = RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.GetUnparenthesizedExpression(parenthesizedExpression.Expression);
+        var lastToken = parenthesizedExpression.Expression.GetLastToken();
 
         while (true)
         {
-            switch (expressionSyntax)
+            // Every node that ends with the token lies inside the content, because the pair's own ) follows it
+            for (var node = lastToken.Parent; node != null && node.Span.End == lastToken.Span.End; node = node.Parent)
             {
-                case QueryExpressionSyntax:
+                if (node is QueryExpressionSyntax)
+                {
                     return true;
-
-                case BinaryExpressionSyntax binaryExpression:
-                    expressionSyntax = binaryExpression.Right;
-                    break;
-
-                case ConditionalExpressionSyntax conditionalExpression:
-                    expressionSyntax = conditionalExpression.WhenFalse;
-                    break;
-
-                case AssignmentExpressionSyntax assignmentExpression:
-                    expressionSyntax = assignmentExpression.Right;
-                    break;
-
-                case LambdaExpressionSyntax { ExpressionBody: { } expressionBody }:
-                    expressionSyntax = expressionBody;
-                    break;
-
-                default:
-                    return false;
+                }
             }
+
+            if (lastToken is not { RawKind: (int)SyntaxKind.CloseParenToken, Parent: ParenthesizedExpressionSyntax })
+            {
+                return false;
+            }
+
+            lastToken = SyntaxTokenNavigationUtilities.GetPreviousToken(lastToken);
         }
     }
 

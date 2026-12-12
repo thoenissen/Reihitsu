@@ -630,8 +630,9 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer : Diagnosti
         }
 
         // Parentheses stay whenever the parser would read the code around them differently once they are gone: as a cast,
-        // as a local declaration, as a member initializer, or as a generic name. These checks apply to every parent,
-        // because the reading depends on the tokens before and after the parentheses rather than on the parent alone.
+        // as a local declaration, as a member initializer, as a generic name, as a spread or a with element, or as a query
+        // that takes in a following into. These checks apply to every parent, because the reading depends on the tokens
+        // before and after the parentheses rather than on the parent alone.
         // Operands around a < and a later >, and pairs between them, stay as well, because removing several of them
         // together, as Fix All does, could join the two operators into a type argument list even when each pair can go alone.
         // Those pairs, and the pairs that could leave a cast, are decided before any other pair of the tree, because one
@@ -639,7 +640,9 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer : Diagnosti
         if (WouldStartDeclaration(parenthesizedExpression, decisions)
             || WouldStartMemberInitializer(parenthesizedExpression, decisions)
             || RH3002TypeArgumentListUtilities.WouldDetachTypeArgumentList(parenthesizedExpression, decisions)
-            || RH3002TypeArgumentListUtilities.WouldJoinTypeArgumentListAcrossArguments(parenthesizedExpression))
+            || RH3002TypeArgumentListUtilities.WouldJoinTypeArgumentListAcrossArguments(parenthesizedExpression)
+            || RH3002ReadingChangeUtilities.StartsElementAsSpreadOrWithElement(parenthesizedExpression)
+            || RH3002ReadingChangeUtilities.KeepsQueryFromTakingInInto(parenthesizedExpression))
         {
             return false;
         }
@@ -671,9 +674,9 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer : Diagnosti
     /// <see langword="unchecked"/>, the expression of a query clause other than a simple name in <see langword="select"/>
     /// or in front of the <see langword="by"/> of <see langword="group"/>, an element of a collection expression and the
     /// operand of a spread in it, a size of an array creation or a <see langword="stackalloc"/>, the expression of a
-    /// <c>goto case</c> statement, and the value of a named member of an anonymous object creation. Whether
-    /// removing the pair changes the parse, as for an element that would start with <c>..</c> or <c>with (</c> or a query
-    /// that would take in an <see langword="into"/>, is left to <see cref="ParsesAsWrittenWithoutParentheses"/>
+    /// <c>goto case</c> statement, and the value of a named member of an anonymous object creation. A pair that
+    /// keeps an element from starting with <c>..</c> or <c>with (</c>, or a query from taking in an <see langword="into"/>,
+    /// is kept by <see cref="IsUnnecessary"/> before this position is asked
     /// </summary>
     /// <param name="parenthesizedExpression">Parenthesized expression</param>
     /// <returns><see langword="true"/> if the parentheses surround a whole expression</returns>
@@ -805,19 +808,16 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer : Diagnosti
     /// pair inside them that the code fix removes, as a Fix All writes it. The guards model the parser's readings; this
     /// check asks the parser, so a reading the guards do not model keeps the parentheses as well. Building the rewritten
     /// root recurses once per level from the root down to the pair; for a pair nested deeper than the execution stack
-    /// allows, Roslyn's stack guard throws, and the check is refused for that pair: the guards' decision stands, except for
-    /// a pair that starts a collection-expression element around content the element would be read differently without,
-    /// or that stands in front of <see langword="into"/> around content a query ends in, which is kept, because both
-    /// conditions are read from the content's tokens and so hold at any depth.
+    /// allows, Roslyn's stack guard throws, and the check is refused for that pair: the guards' decision stands. The
+    /// guards read the conditions of an element that would become a spread or a <see langword="with"/> element and of a
+    /// query that would take in an <see langword="into"/> from the content's tokens, so those hold at any depth.
     /// </summary>
     /// <param name="root">Syntax root</param>
     /// <param name="parenthesizedExpression">Parenthesized expression the guards report</param>
     /// <param name="reportedExpressions">Parenthesized expressions inside it that are already reported</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>
-    /// <see langword="true"/> if the removal parses as written, or if the pair is nested too deeply to check and
-    /// neither <see cref="RH3002ReadingChangeUtilities.StartsElementAsSpreadOrWithElement"/> nor
-    /// <see cref="RH3002ReadingChangeUtilities.KeepsQueryFromTakingInInto"/> holds for it
+    /// <see langword="true"/> if the removal parses as written, or if the pair is nested too deeply to check
     /// </returns>
     private static bool ParsesAsWrittenWithoutParentheses(SyntaxNode root, ParenthesizedExpressionSyntax parenthesizedExpression, HashSet<ParenthesizedExpressionSyntax> reportedExpressions, CancellationToken cancellationToken)
     {
@@ -834,8 +834,7 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer : Diagnosti
         }
         catch (InsufficientExecutionStackException)
         {
-            return RH3002ReadingChangeUtilities.StartsElementAsSpreadOrWithElement(parenthesizedExpression) == false
-                   && RH3002ReadingChangeUtilities.KeepsQueryFromTakingInInto(parenthesizedExpression) == false;
+            return true;
         }
     }
 
