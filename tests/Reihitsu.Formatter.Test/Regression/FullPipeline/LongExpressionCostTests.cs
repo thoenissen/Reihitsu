@@ -234,6 +234,36 @@ public class LongExpressionCostTests : FormatterTestsBase
     }
 
     /// <summary>
+    /// Verifies that a parameter list with many parameters, the comma in front of each one but the first at the start of its
+    /// line, is formatted at a cost in proportion to its length, and that every comma moves behind the parameter in front of it
+    /// </summary>
+    [TestMethod]
+    public void ParameterListWithLeadingCommasGrowsLinearly()
+    {
+        AssertLeadingCommasMoveAtLinearCost("a parameter list whose commas start their lines", count => CreateClass($"    internal void M({CreateLeadingCommaList(count, "int p", "                    ")})\n    {{\n    }}\n"));
+    }
+
+    /// <summary>
+    /// Verifies that an argument list with many arguments, the comma in front of each one but the first at the start of its line,
+    /// is formatted at a cost in proportion to its length, and that every comma moves behind the argument in front of it
+    /// </summary>
+    [TestMethod]
+    public void ArgumentListWithLeadingCommasGrowsLinearly()
+    {
+        AssertLeadingCommasMoveAtLinearCost("an argument list whose commas start their lines", count => CreateClass($"    internal void M(params int[] values)\n    {{\n        M({CreateLeadingCommaList(count, string.Empty, "          ")});\n    }}\n"));
+    }
+
+    /// <summary>
+    /// Verifies that an array initializer with many elements, the comma in front of each one but the first at the start of its
+    /// line, is formatted at a cost in proportion to its length, and that every comma moves behind the element in front of it
+    /// </summary>
+    [TestMethod]
+    public void ArrayInitializerWithLeadingCommasGrowsLinearly()
+    {
+        AssertLeadingCommasMoveAtLinearCost("an array initializer whose commas start their lines", count => CreateMethodBody($"var values = new[]\n                     {{\n                         {CreateLeadingCommaList(count, string.Empty, "                       ")}\n                     }};\n\n        return values.Length;"));
+    }
+
+    /// <summary>
     /// Verifies that argument lists nested in lambda bodies around a lambda whose parameter list's only line break stands behind
     /// a parameter's attribute list cost at most a few times as much as the same lists around a lambda whose only line break
     /// stands between a parameter's type and its name, which the line-break phase also joins inside the element
@@ -436,6 +466,19 @@ public class LongExpressionCostTests : FormatterTestsBase
     }
 
     /// <summary>
+    /// Creates a list of the numbers from zero, each behind the given prefix and on a line of its own, with the comma in front of
+    /// each element but the first at the start of the element's line
+    /// </summary>
+    /// <param name="count">The number of elements</param>
+    /// <param name="prefix">The text in front of the number of each element</param>
+    /// <param name="indentation">The whitespace in front of the comma on each later line</param>
+    /// <returns>The list, with LF line endings</returns>
+    private static string CreateLeadingCommaList(int count, string prefix, string indentation)
+    {
+        return string.Join($"\n{indentation}, ", Enumerable.Range(0, count).Select(index => $"{prefix}{index}"));
+    }
+
+    /// <summary>
     /// Creates a document whose class holds the given members
     /// </summary>
     /// <param name="members">The members, each line ended with a line feed and indented by four spaces</param>
@@ -621,6 +664,32 @@ public class LongExpressionCostTests : FormatterTestsBase
                               Assert.IsNull(result.Unsupported, $"The input must not be refused: {result.Unsupported?.Reason}");
                           };
                };
+    }
+
+    /// <summary>
+    /// Formats the document of the base size once under LF and CRLF line endings and asserts that no line of the output starts
+    /// with a comma, so the input reaches the move of every comma behind the element in front of it, then asserts with
+    /// <see cref="AssertCostGrowsLinearly"/> that the cost grows in proportion to the length
+    /// </summary>
+    /// <param name="description">What the input holds, for the message</param>
+    /// <param name="createDocument">Creates the document, with LF line endings, for a given number of elements</param>
+    private void AssertLeadingCommasMoveAtLinearCost(string description, Func<int, string> createDocument)
+    {
+        foreach (var endOfLine in _lineEndings)
+        {
+            var endingName = DescribeLineEnding(endOfLine);
+            var tree = CSharpSyntaxTree.ParseText(NormalizeLineEndings(createDocument(BaseListLength), endOfLine), cancellationToken: TestContext.CancellationToken);
+            var result = ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken);
+
+            Assert.IsNull(result.Unsupported, $"Formatting {description} under {endingName} line endings must not be refused: {result.Unsupported?.Reason}");
+
+            var output = result.Output.GetText(TestContext.CancellationToken).ToString();
+            var linesStartingWithComma = output.Split(endOfLine).Count(line => line.TrimStart().StartsWith(','));
+
+            Assert.AreEqual(0, linesStartingWithComma, $"Formatting {description} under {endingName} line endings must move every comma behind the element in front of it.");
+        }
+
+        AssertCostGrowsLinearly(description, createDocument, BaseListLength);
     }
 
     /// <summary>
