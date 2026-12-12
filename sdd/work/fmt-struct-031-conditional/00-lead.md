@@ -50,4 +50,5 @@
 - Last step: 06-implementer.md — test disputed (FormatNode leg); decision 12.
 - Last step: 07-spec-author.md — spec part of decision 12 done (d2d6a11).
 - Last step: 08-test-implementer.md — test part of decision 12 done (d21306a).
-- Next: cleaner (09), then spec checker (10), then auditor.
+- Last step: 09-cleaner.md — clean (0 warnings, no format changes).
+- Next: spec checker (10), then auditor (11), then validator.
