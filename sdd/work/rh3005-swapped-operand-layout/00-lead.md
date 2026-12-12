@@ -47,4 +47,5 @@
 - Test implementer done (03, d49a652): reproduced; 61 failing runs for intended reasons.
 - Implementer done (04, 84496e4): all tests pass.
 - Test implementer 05 done (99d387b): decision 7 cell passes; failures per decision 9.
-- Spec author 06 done (be93edd, RH3005-010 col-0 version). Next: continue spec author for decision 11 → test implementer (split class, RH3005-010 tests, convert) → implementer → cleaner.
+- Spec author 06 done (be93edd, 2bdd907: RH3005-010 per decision 11).
+- Next: test implementer (fresh: split class for RH2111, convert/add RH3005-010 tests per 06 addendum) → implementer → cleaner.
