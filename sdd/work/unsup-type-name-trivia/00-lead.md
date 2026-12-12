@@ -69,7 +69,8 @@ Batch 1 (shape questions, asked 2026-12-12). Maintainer numbering → handover 0
 - Test implementer done (07, ceb5bdc): tests written; failures as expected.
 - Open worklist for the spec author (with the spec checker's findings): change doc section 8 says RH5109 newly loses its fix for a comment inside a parameter's type; on main RH5109 already withholds it (07 *For the lead*).
 - Implementer done (08, d2a03c7 + 4f5752d): all suites pass in Debug.
-- Next: cleaner (09), then spec checker (10), with the RH5109 item routed to the spec author together with the spec checker's findings.
+- Cleaner done (09, aadf1e3): clean.
+- Next: spec checker (10), with the RH5109 item routed to the spec author together with the spec checker's findings.
 - Earlier: fresh spec author: batch-3 answer + 05 wording defects 1–4 + Status Accepted; then test implementer.
 - Earlier: fresh skeptic on the amendment (05); then status-only spec author follow-up (Accepted); then test implementer.
 - Earlier: fresh spec author (amendment with batch 2 answers + skeptic defects 1–3, Status Accepted), then fresh skeptic? No — the skeptic already ran; the amendment widens the declared places, so a fresh skeptic re-runs on the amendment (decision 6). Then test implementer.
