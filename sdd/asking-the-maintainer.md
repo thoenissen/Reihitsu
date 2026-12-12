@@ -36,9 +36,9 @@ A question whose answer decides what an end user sees — on a visible surface t
 2. **Input** — the code the case starts from, in a `csharp` block.
 3. **Before** — today's output on `main`, in a `csharp` block, or one line when there is none ("no fix offered", "not reported").
 4. **After** — one `csharp` block per option, labeled `A`, `B`, …, with `(recommended)` on one of them. A diagnostic is shown as the code with the reported span marked, or as one line naming span and message.
+5. **Why** — one sentence for the recommendation.
 
 On a surface whose input or output is not code — a CLI option, exit code, or message, or a Playground control or display state — items 2 to 4 take the shape that [*Surfaces that are not code*](#surfaces-that-are-not-code) gives; everything else in this section applies unchanged.
-5. **Why** — one sentence for the recommendation.
 
 No requirement IDs, mechanisms, or internal alternatives; those belong to the run, not to the question. The one exception is an option that declares a shape unsupported: its *After* is the input unchanged, followed as plain text by the line the CLI reports for it, a line naming the code fixes that are then no longer offered on that code, and a line saying whether it is declared in this work or in a change of its own; and one line behind *Why* names, in plain words without symbols or requirement IDs, the special cases the shape would delete — such as "the field split's carry-over of comments at a comma" — because they are what the refused files buy. Several output questions in one message are numbered like any other questions, and the rules above for waiting on the answer apply unchanged.
 
