@@ -4,7 +4,7 @@
 |---|---|
 | Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | RH5105-003 (changed), RH5105-004 (added), RH5106-003 (changed), RH5106-004 (added), RH5108-003 (changed), RH5108-004 (added), RH5108-005 (added); SHARED-WS-003 (clarified: *Why* and example), RH5115-004 and RH5116-004 (clarified: *Why*); rule pages `documentation/rules/RH5105.md`, `RH5106.md`, `RH5108.md` (*How to fix it*) |
+| Affected requirements | RH5105-003 (changed), RH5105-004 (added), RH5105-005 (added), RH5106-003 (changed), RH5106-004 (added), RH5108-003 (changed), RH5108-004 (added), RH5108-005 (added); SHARED-WS-003 (clarified: *Why* and example), RH5115-004 and RH5116-004 (clarified: *Why*); rule pages `documentation/rules/RH5105.md`, `RH5106.md`, `RH5108.md` (*How to fix it*) |
 | Depends on | [The RH5107 fix lays out the parameter list through the formatter](rh5107-fix-through-formatter.md), [The RH5109 fix lays out the parameter list the way the formatter does](rh5109-fix-follows-formatter.md) |
 
 ## What
@@ -16,6 +16,7 @@
   - The fix is not offered where the formatter refuses the list as unsupported (SHARED-FIX-010).
   - It is not offered where a parameter that spans lines has a tab in front of a line that moves (SHARED-FIX-013).
   - The RH5108 fix is not offered in a document with a syntax error (SHARED-FIX-011, RH5108-005). RH5105 and RH5106 report nothing in such a document (SHARED-JOIN-002).
+  - The RH5105 fix is not offered where a parameter that starts on the line of the opening parenthesis spans lines (RH5105-005).
   - The diagnostics stay.
 - **The rule pages** of the three rules say in *How to fix it* that the code fix lays out the parameter list.
 
@@ -318,7 +319,35 @@ Before, each of these got the fix. After, the diagnostic stays and no fix is off
 
 - a list the formatter refuses as unsupported (SHARED-FIX-010);
 - a list with a parameter that spans lines and has a tab in front of a line that moves (SHARED-FIX-013), which RH5601 reports;
-- for RH5108, a document with a syntax error anywhere (SHARED-FIX-011, RH5108-005).
+- for RH5108, a document with a syntax error anywhere (SHARED-FIX-011, RH5108-005);
+- for RH5105, a list in which a parameter that starts on the line of the opening parenthesis spans lines (RH5105-005):
+
+```csharp
+// input
+class C
+{
+    void N
+        (int a = 1 +
+                 2,
+        int b = 0)
+    {
+    }
+}
+```
+
+```csharp
+// before
+class C
+{
+    void N(int a = 1 +
+                 2,
+        int b = 0)
+    {
+    }
+}
+```
+
+After: the input is unchanged; no code fix is offered. A parameter that spans lines and starts a later line keeps the fix, and moves as one piece as in 3.
 
 ### 6. The rule pages, *How to fix it*
 
@@ -363,6 +392,10 @@ With A, every fix for a parameter list gives one of two results: the formatter's
 ### The withholdings of the formatter path
 
 SHARED-FIX-010 and SHARED-FIX-013 decide the first two cases of 5. They are unchanged requirements that hold for every fix that lays out through the formatter, and they withhold the fix for rare input classes. RH5108-005 withholds the RH5108 fix in a document with a syntax error, as SHARED-FIX-011 requires of a fix that formats through the formatter; RH5105 and RH5106 do not report in such a document (SHARED-JOIN-002).
+
+### The RH5105 fix is withheld for a parameter that spans lines from the parenthesis's line
+
+The RH5105 fix moves the parenthesis with a text edit before it lays out the list, so the first line of every parameter on the parenthesis's line has already moved when the layout measures how far each parameter moves. The later lines of such a parameter would then not move with its first line, and the parameter would be torn apart, against RH5108-003 and SHARED-FIX-013. The class is rare: a parameter that spans lines behind an opening parenthesis that starts a line. It is refused by its cause with a cheap syntactic check (RH5105-005, `sdd/policy.md`, *Code-fix coverage*); the alternative, a fix in which one step decides how far each parameter moves, would rebuild the fix for this one rare class. Nothing is declared unsupported: the formatter lays out such a list, and only this fix is withheld.
 
 ### RH5105 and RH5106 refer to RH5108
 
