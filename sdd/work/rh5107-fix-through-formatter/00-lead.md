@@ -35,10 +35,14 @@ Roles: spec author (clarification only: RH5107-003/-004 describe the hand-writte
 | 9 | after 03-skeptic | Provider check of its own for "never a single line" | Nothing to route; auditor to watch for a prediction of the line-break phase | Skeptic note 3 | Internal | |
 | 10 | after 03-skeptic | Issue goal "no input differs from whole-document formatting" | Replace with "formatting the fixed document changes the layout of the parameter list no further"; PR states the departure | Original cannot hold under SHARED-FIX-006/013, FMT-PIPE-017/018 | Every such output is decided by unchanged shared requirements or Q1 | |
 | 11 | after 03-skeptic | Fix All provider (BatchFixer merges overlapping whole-list edits) | Implementer follows the provider the other formatter-delegating list fixes use; test implementer covers a list with three or more reported commas under Fix All | Skeptic Fix All risk | Fix All output follows Q1-A | |
+| 12 | after 06-implementer | Shared guard + parts composition now identical in RH5107 and RH5109 fixes | Follow-up, not in this run | Both call shared helpers (no private copy of a helper); merging touches RH5109, outside the issue; keeps the run small | Internal structure | 94662b8 |
+| 13 | after 06-implementer | Quadratic Fix All cost in other formatter-delegating fixes without a cached guard | Follow-up candidate | Unchecked; other rules, outside the issue | Internal (cost) | — |
 
 ## Follow-up candidates
 
 - (refined by `03-skeptic.md`) RH5108 fix (and RH5105/RH5106 via `CollapseTokenGapCodeFixProviderBase`) collapses one gap and leaves later parameters unaligned vs the formatter; carries output question whether RH5108 lays out the whole list. Original: RH5105, RH5106, RH5108 fixes are hand-written text edits on the same parameter list (duplicate layout decision with the formatter); divergence unchecked — `01-spec-author.md`.
+- Shared guard and `GetParts` of the RH5107 and RH5109 parameter-list fixes into one helper — `06-implementer.md`.
+- Other formatter-delegating fixes with `DocumentOrderFixAllProvider` and an uncached per-construct guard may have quadratic Fix All cost when several diagnostics fall in one construct; unchecked — `06-implementer.md`.
 
 ## State
 
@@ -48,4 +52,5 @@ Roles: spec author (clarification only: RH5107-003/-004 describe the hand-writte
 - Escalation 10 answered A.
 - 04-spec-author: amendment ef5bc71; change doc Accepted 3c747b9. No open output questions before the test implementer.
 - Next (was: spec author amendment (decision 8) running; then accept change doc) → 05-test-implementer: tests written (0f586f3), 61 of 142 RH5107 tests fail on f82c82b for the spec's reasons; Fix All cost test holds the catalog's non-quadratic bound (old code ratio 75 vs 20). FC-022 string-literal defaults left to the auditor.
-- Next: implementer (06).
+- 06-implementer: tests pass (94662b8); guard verdict cached per list (ConditionalWeakTable); DocumentOrderFixAllProvider.
+- Next: cleaner (07).
