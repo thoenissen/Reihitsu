@@ -19,6 +19,8 @@ behavior-change — the issue requests new behavior of an analyzer and its code 
 
 - Batch 1 (shape questions 1-6 of 01-spec-author.md): the maintainer answered "as recommended", i.e. 1A (delimited positions incl. siblings spread operand, stackalloc size, multi-dim sizes, goto case: report around any content; `[(..a)]` and initializer elements `{ (a) }` stay unreported; list complete), 2A (`?:` condition: primary content only), 3A (prefix `&`, `*`, `^`: primary content), 4A (range operands: primary content), 5A (in front of `switch`/`with`: primary content), 6B (postfix `++`, `--`, `!` operand: primary content — departs from the issue's proposal).
 
+- Batch 2 (skeptic 03, question 1, range variable alone in `select`/`group`): the maintainer answered "as recommended", i.e. 1B — a pair around a bare name as the expression of `select`, or around the grouped element of `group`, stays unreported (also with no clause in front and for any other bare name); `select (x.Name)`, `select (x + 1)`, `group (x.Name) by` are reported. List complete.
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -40,4 +42,5 @@ behavior-change — the issue requests new behavior of an analyzer and its code 
 - Audited SHA: —
 - Repair rounds: 0
 - Last step finished: skeptic 03 (7d44621): output question (shape) 1 — range variable alone in `select`/`group`, asked as batch 2 before the test implementer.
-- Next step: on the answer, fresh spec author 04 with the answer + decisions 3–5 (amendments), status Accepted; then test implementer.
+- Batch 2 answered (1B).
+- Next step: fresh spec author 04 with the answer + decisions 3–5 (amendments), status Accepted; then test implementer 05.
