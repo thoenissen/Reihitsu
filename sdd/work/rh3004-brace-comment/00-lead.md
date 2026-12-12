@@ -32,4 +32,5 @@ _None yet._
 
 ## Worklist / next step
 
-- Next: spec author (01).
+- Done: spec author (01) — verdict `shape question`; output question 1 (six positions, A recommended, neighbours: `//` comment, comment in front of `}`, operand positions) asked as the run's first batch.
+- Next: wait for the maintainer's answer; then continue the spec author (01) for the full draft, then the skeptic.
