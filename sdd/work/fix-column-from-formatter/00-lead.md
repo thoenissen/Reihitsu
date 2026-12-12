@@ -18,14 +18,17 @@
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 2 | 01 | How the fix obtains the column (formatter call vs. reading the line) | Left out of the spec; skeptic checks the premise, implementer chooses | Mechanism is internal | Output is fixed by the Q1 answer | — |
+| 3 | 02 | Switch section whose first label does not start its own line (`case 6:` / `    break; case 7: M(); break;` → moved `break;` at 20, today 16; `switch (a) { case 3: a++; if (…) { } break; }` → 12, today 16) | Follows the Q1 answer as written (line on which the first label starts, as it stands); not re-asked | Answered pattern: Q1-B's reason gives exactly one output | Covered by Q1 answer; rare input (several statements on a line, already an RH5103 violation); listed in PR Review notes | 0d00d24 |
+| 4 | 02 | Issue goal "fixes no longer compute a column themselves" (mechanism) | Deferred to after skeptic/implementer; spec states output only | agent-filed goal; mechanism internal | Output fixed by Q1 | — |
 | 1 | Claim | Lane | behavior-change, not the issue's proposed bug-fix | Removing the refusal changes where a code fix is offered; needs a change doc | The lane is internal; visible changes are asked as output questions | claim |
 
 ## Follow-up candidates
 
-(none yet)
+- RH5011-005 fix indents the statement it moves off a `break` line like that line (`case 1: a++; break; a--;` → `a--;` at the label's column 12); proposed: SHARED-STMT-007 column (16). Source: `02-spec-author.md`.
 
 ## Worklist / next step
 
 - 01 spec author: verdict `shape question` (Q1: column of a moved statement, readings A today / B one level below the list's opening line / C whole-document column). Handover `01-spec-author.md`.
 - Asked as first batch: Q1 with neighbour Q2 (RH5103-005 lambda block on the preceding statement's line). Answered 1B, 2A.
-- Next: fresh spec author (02) for the full draft (agent 01 large, cache cold).
+- 02 spec author: spec written (0d00d24), change doc `sdd/changes/2026-12/moved-statement-column.md` Draft, SHARED-STMT-007 new.
+- Next: skeptic (03).
