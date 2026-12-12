@@ -70,9 +70,13 @@ _None._ Q3–Q5 are answered. Decisions 5 and 7 are not about visible output bey
 - **Q4 is stated as one rule.** The indentation is the opening line's whitespace as written plus four spaces, for spaces and tabs alike, rather than "column + 4" with a separate tab clause. The output is the same as the answer, and it is one sentence shorter. Alternative: a column rule with a tab exception.
 - **SHARED-STMT-007 names the four fixes in prose, not by requirement ID.** Naming RH5011-005 or SHARED-AFTERBRACE-002 by ID would add `Uses` rows that point back at specs which already use SHARED-STMT-007. The architecture test asks for that. Alternative: cross-listed `Uses` rows.
 - **SHARED-FIX-007 departure** is one sentence in its opening paragraph, not a new bullet. Alternative: a bullet under "In particular".
-- **Rule pages are left alone.**
-  - In `documentation/rules/RH5103.md`, the hint "or whose `case` label spans several lines" is now obsolete. The single-line-switch half still holds under Q3 = A. Dropping the label half is a corner-case edit, and the lead may make it.
-  - `documentation/rules/RH5011.md` says nothing about the column.
+- **Rule pages (lead decision, follow-up message).**
+  - `documentation/rules/RH5103.md`: the hint now reads only "After applying the fix inside a `switch` that is written on a single line, check the indentation of the moved statement." The half about a "`case` label spans several lines" is dropped.
+    - Under SHARED-STMT-007 a continued label gives the label line's column plus 4, which is the section's column.
+    - The single-line half still holds. In `switch (a) { case 1: a++; break; }` the moved `break;` goes to one level below the `switch` line, not under the label.
+    - RH5103-005 does not withhold the fix there, because a switch section is not a block whose `{` shares the preceding statement's line.
+  - Checked the "How to fix it" text and the whole page of RH5001–RH5021, RH5029, RH3208 and RH5011 for a column, indentation, an initializer or anonymous-object refusal, or a "no code fix" statement. None states one, so nothing else changed.
+  - The architecture tests, which include `RuleDocumentationConventionTests`, show only the expected SHARED-STMT-007 coverage failure.
 - **The change doc's "nothing changes" claim** is narrowed to these conditions:
   - the opening line starts with the `{`, the owner, or the first label;
   - that start is in its depth column, behind spaces only;
