@@ -31,10 +31,16 @@ internal static class TemporaryDocuments
     internal const string NotesReadme = NotesFolder + "README.md";
 
     /// <summary>
+    /// Name of the folder segment that holds the squad runs' working docs, for a scan that matches references to a
+    /// run folder by that segment
+    /// </summary>
+    internal const string RunWorkFolderName = "work";
+
+    /// <summary>
     /// The folder of the squad runs' working docs relative to the repository root, with forward slashes and a
     /// trailing slash
     /// </summary>
-    internal const string RunWorkFolder = "sdd/work/";
+    internal const string RunWorkFolder = "sdd/" + RunWorkFolderName + "/";
 
     #endregion // Constants
 
