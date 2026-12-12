@@ -124,7 +124,7 @@ RH5028 reports the whole run, and RH5023 reports its second and third line. The 
 
 A code fix that offers Fix All MUST correct, in one Fix All application to a document, a project, or a solution, every reported diagnostic whose fix is offered on the code the application starts from, and the result MUST equal the result of applying those single fixes one after another. A diagnostic whose fix a guard withholds on that code, and releases only after another fix has run, is not covered: it may still be reported after the application, and its fix is offered on the result once the guard releases it. Nor is a diagnostic whose fix is offered on that code but would be withheld by its guard once the fixes of the diagnostics in front of it in the document have run: the application decides each guard on the code those fixes produce, as applying the single fixes one after another in document order does, and leaves that diagnostic reported. A diagnostic inside the code that the fix of another diagnostic rewrites or moves, such as an anonymous method in the block of another one, is covered like any other: once that fix has run, the application corrects it where that fix left it, in the same application, as applying the single fixes one after another does. Only a guard that withholds its fix on the code the earlier fixes produce leaves it reported.
 
-Why: The user applies Fix All expecting one step that leaves nothing behind. Requiring the same result as the single fixes makes the outcome independent of the order in which the diagnostics are fixed. A fix that its guard withholds is not offered on the starting code, so it is not among the fixes the user asked to apply; running fixes until every guard releases would apply a fix nobody was offered.
+Why: The user applies Fix All expecting one step that leaves nothing behind. Requiring the same result as the single fixes applied one after another in document order makes Fix All give what the user reaches by fixing the diagnostics one at a time from the top; for members on shared lines, SHARED-FIX-007 makes every order of the single fixes give that result where the chain of the changed member starts on a line that begins with a member, and not where it starts on other code, such as the header of a type written on one line. A fix that its guard withholds is not offered on the starting code, so it is not among the fixes the user asked to apply; running fixes until every guard releases would apply a fix nobody was offered.
 
 Example — the RH2005 fix, applied with Fix All:
 
@@ -1241,6 +1241,30 @@ class C
 ```
 
 The comment is no token; the token behind its tail is the first token of `Get`, which starts on that line, so the line is not followed further, and it does not begin with a member.
+
+Across the boundary, the token behind the tail of such a comment belongs to the member in front, for RH3202:
+
+```csharp
+class C
+{
+    int _a; int P /* a
+       b */ => 1; int Q() {|RH3202:=> 2|};
+}
+```
+
+```csharp
+class C
+{
+    int _a; int P /* a
+       b */ => 1;
+    int Q()
+    {
+        return 2;
+    }
+}
+```
+
+The token behind the tail is the `=>` of `P`, which lies inside `P`, and `P` starts on the line above; that line begins with the member `_a`, so the chain starts there, and `Q` gets lines of its own in the column of `_a`'s line. `P` stays behind `_a`: the fix separates only the changed member.
 
 Example — a removed region at the start and at the end of a body, for RH7310:
 

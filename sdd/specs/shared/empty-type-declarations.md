@@ -586,9 +586,9 @@ class D; // note
 
 ### SHARED-EMPTY-011 — No fix where the declaration's chain starts on a line that does not begin with a member
 
-The code fix MUST NOT be offered when the semicolon's text removal (SHARED-EMPTY-006, *The semicolon's text*) puts what stood behind the semicolon on its line — a member or a comment — at the start of a line, and the line where the converted declaration's chain starts does not begin with a member, as SHARED-FIX-007 (*The line begins with a member*) defines both for the changed member. That line is the line on which the declaration starts, or, where that line does not begin with a member and its first token lies inside a member in front of the declaration in the same list that starts on an earlier line, the line where that member's chain starts. It begins with a member when its first token starts the line, behind whitespace and comments whose text starts on that line only, and is the first token of the declaration — the `[` of its first attribute list where it has one — or of a member in front of it in the same member list. The declaration stays reported. A declaration whose chain starts on a line that begins with a member keeps the fix, also where the declaration starts behind the closing brace of a sibling on the sibling's last line, and so does one whose removal puts nothing at the start of a line because nothing but whitespace stood behind the semicolon on its line; SHARED-EMPTY-006 states the fix for both.
+The code fix MUST NOT be offered when the semicolon's text removal (SHARED-EMPTY-006, *The semicolon's text*) puts what stood behind the semicolon on its line — a member or a comment — at the start of a line, and the line where the converted declaration's chain starts does not begin with a member. Both the line where the chain starts and whether it begins with a member are as SHARED-FIX-007 (*The line begins with a member*) defines them, with the converted declaration as the changed member; this requirement does not restate them. The declaration stays reported. A declaration whose chain starts on a line that begins with a member keeps the fix, also where the declaration starts behind the closing brace of a sibling on the sibling's last line, and so does one whose removal puts nothing at the start of a line because nothing but whitespace stood behind the semicolon on its line; SHARED-EMPTY-006 states the fix for both.
 
-Why: SHARED-EMPTY-006 starts what the removal puts at the start of a line in the converted declaration's column, as formatting the document starts it, and takes that column from the whitespace in front of the first token of the line where the declaration's chain starts, as SHARED-FIX-007 takes the column of the members it separates. A declaration that starts behind the end of a sibling, on the sibling's last line, stands where the sibling stands, and the line on which the sibling starts gives the column that formatting the document gives both, so the fix is offered there. When the line where the chain starts begins with other code, such as the header and opening brace of a namespace or a type written on the same line, that whitespace is the column of the other code, not the column of a member: in `namespace N { class A`, the line's whitespace gives column 0, the converted declaration stands in column 14, and formatting the document starts the next member in column 4. Finding that column would repeat the formatter's indentation in the fix, which SHARED-FIX-007 declines to do for the members it separates on such a line. The input is rare — a declaration written behind other code on its line, with a comment or directive between its closing brace and its semicolon — and a reported diagnostic without a fix is a supported end state (SHARED-FIX-003). Formatting the document still converts the declaration (FMT-STRUCT-031).
+Why: SHARED-EMPTY-006 starts what the removal puts at the start of a line in the converted declaration's column, as formatting the document starts it, and takes that column from the whitespace in front of the first token of the line where the declaration's chain starts, as SHARED-FIX-007 takes the column of the members it separates. A declaration that starts behind the end of a sibling, on the sibling's last line, stands where the sibling stands, and the line on which the sibling starts gives the column that formatting the document gives both, so the fix is offered there; the maintainer decided this, so that the empty-type fixes separate where every other member fix separates. When the line where the chain starts begins with other code, such as the header and opening brace of a namespace or a type written on the same line, that whitespace is the column of the other code, not the column of a member: in `namespace N { class A`, the line's whitespace gives column 0, the converted declaration stands in column 14, and formatting the document starts the next member in column 4. Finding that column would repeat the formatter's indentation in the fix, which SHARED-FIX-007 declines to do for the members it separates on such a line. The input is rare — a declaration written behind other code on its line, with a comment or directive between its closing brace and its semicolon — and a reported diagnostic without a fix is a supported end state (SHARED-FIX-003). Formatting the document still converts the declaration (FMT-STRUCT-031).
 
 Example — RH5412, a declaration behind a namespace's opening brace on its line, with a member and a comment behind the semicolon:
 
@@ -681,6 +681,41 @@ namespace N
     class G;
 }
 ```
+
+Example — RH5412, a declaration behind the continuation of a sibling's wrapped initializer, where the line where the chain starts stands in another column than the declaration's own line:
+
+```csharp
+namespace N
+{
+    class B
+    {
+        static int Compute(int a, int b) => a;
+
+        int _a = Compute(1,
+                         2); class {|RH5412:A|}
+        {
+        } // note
+        ; class E;
+    }
+}
+```
+
+```csharp
+namespace N
+{
+    class B
+    {
+        static int Compute(int a, int b) => a;
+
+        int _a = Compute(1,
+                         2);
+        class A; // note
+        class E;
+    }
+}
+```
+
+The line on which `A` starts begins with the continuation of `_a`'s initializer, and the line of `_a` begins with a member, so the chain starts there: `A` and `class E;` start in the column of `int _a` (SHARED-EMPTY-006), not in the column of `2);`.
 
 Example — RH5412, the other side: the declaration starts behind the closing brace of a sibling whose chain starts on a namespace's header:
 
