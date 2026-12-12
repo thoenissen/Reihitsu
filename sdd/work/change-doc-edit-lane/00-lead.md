@@ -22,7 +22,8 @@ None.
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
-| 1 | Claim | Which lane does a text-only edit of an existing change doc need (the issue's open choice)? | The `docs` lane admits it: a change doc the diff **modifies** — present at the base and at the head — is classified as text. A change doc the diff **adds** or **deletes** (a rename counts as both, as today) keeps the change-doc category and its current rules, so a new change doc still needs `behavior-change`, and a `behavior-change` claim still needs an added change doc in its diff. `scripts/README.md` (the lane-check table and rules) and `squad/lanes.md` state this one rule, and the classifier and its tests agree with it. | Change docs are history and are not edited after merge to record later decisions (`sdd/README.md`, *Change docs*); a modification of a merged one is a record correction, which the docs lane (spec author writes, spec checker checks) fits. A change doc a run writes is new against `main`, so a run that records a decision always adds one. | Lanes and tooling are internal (`squad/maintainer.md`). | — |
+| 1 | Claim | Which lane does a text-only edit of an existing change doc need (the issue's open choice)? | The `docs` lane admits it: a change doc the diff **modifies** — present at the base and at the head — is classified as text. A change doc the diff **adds** or **deletes** (a rename counts as both, as today) keeps the change-doc category and its current rules, so a new change doc still needs `behavior-change`, and a `behavior-change` claim still needs an added or deleted change doc in its diff (see decision 3). `scripts/README.md` (the lane-check table and rules) and `squad/lanes.md` state this one rule, and the classifier and its tests agree with it. | Change docs are history and are not edited after merge to record later decisions (`sdd/README.md`, *Change docs*); a modification of a merged one is a record correction, which the docs lane (spec author writes, spec checker checks) fits. A change doc a run writes is new against `main`, so a run that records a decision always adds one. | Lanes and tooling are internal (`squad/maintainer.md`). | — |
+| 3 | Test implementer | Decision 1 read two ways for a `behavior-change` claim whose only change doc is deleted (01-test-implementer.md). | Decision 1 is corrected: added and deleted change docs keep today's category and rules unchanged, so that claim passes as it does on `main`. Only a modified change doc changes category. | One rule with one exception (modified) is simpler to state and test; deleting a change doc is rare and stays as it is. | Lanes are internal. | — |
 | 2 | Claim | Change doc for this run? | None. | The run touches no spec; `sdd/README.md`, *When a change doc is required*. The rule lives in the lane-check table and `squad/lanes.md`. | Process-only. | — |
 
 ## Follow-up candidates
@@ -31,4 +32,5 @@ None yet.
 
 ## Worklist / next step
 
-- Next: spawn the test implementer (tooling lane, first role).
+- Done: test implementer (01, ef3a073, tests written; 10 new tests fail on their lane verdicts).
+- Next: implementer.
