@@ -57,4 +57,4 @@
 - Cleaner 09 done (clean, no changes).
 - Spec checker 10: consistent. main up to date (dc12bb4), build green.
 - Auditor 11 (9af9980, audited 6468f71): findings #1 (decision 14), #2 (decision 15).
-- Repair round 1: spec author 12 done (f7c69f6, RH3005-011; f3 also withheld since both operands span lines) → test implementer 13 done (20ea932; 10 tests fail only for RH3005-011) → implementer 14 done (3ea20cb; 199/199) → cleaner (with #2) → spec checker → auditor (repair only) → validator.
+- Repair round 1: spec author 12 done (f7c69f6, RH3005-011; f3 also withheld since both operands span lines) → test implementer 13 done (20ea932; 10 tests fail only for RH3005-011) → implementer 14 done (3ea20cb; 199/199) → cleaner 15 done (426acdc, clean, #2 fixed) → spec checker → auditor (repair only) → validator.
