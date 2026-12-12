@@ -682,7 +682,7 @@ namespace N
 }
 ```
 
-Example — RH5412, a declaration behind the continuation of a sibling's wrapped initializer, where the line where the chain starts stands in another column than the declaration's own line:
+Example — RH5412, a declaration behind the continuation of a sibling's wrapped initializer, where the chain starts on a line that stands in another column than the declaration's own line:
 
 ```csharp
 namespace N
