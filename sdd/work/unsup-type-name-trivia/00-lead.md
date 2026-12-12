@@ -72,7 +72,8 @@ Batch 1 (shape questions, asked 2026-12-12). Maintainer numbering → handover 0
 - Implementer done (08, d2a03c7 + 4f5752d): all suites pass in Debug.
 - Cleaner done (09, aadf1e3): clean.
 - Spec checker done (10, 31e3701): 1 finding (RH5109 sentence, change doc section 8) → repair round 1 (spec author 11). Cleaner skipped for the repair: Markdown only (decision 11).
-- Next: spec author 11, then spec checker 12, then auditor, with the RH5109 item routed to the spec author together with the spec checker's findings.
+- Spec author 11 done (29f6458): section 8 corrected (RH5107 and RH5109 already withhold).
+- Next: spec checker 12, then section 6 (merge main, build), then auditor, with the RH5109 item routed to the spec author together with the spec checker's findings.
 - Earlier: fresh spec author: batch-3 answer + 05 wording defects 1–4 + Status Accepted; then test implementer.
 - Earlier: fresh skeptic on the amendment (05); then status-only spec author follow-up (Accepted); then test implementer.
 - Earlier: fresh spec author (amendment with batch 2 answers + skeptic defects 1–3, Status Accepted), then fresh skeptic? No — the skeptic already ran; the amendment widens the declared places, so a fresh skeptic re-runs on the amendment (decision 6). Then test implementer.
