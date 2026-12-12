@@ -3499,6 +3499,406 @@ public class RH3005UseReadableConditionsAnalyzerTests : BatchCodeFixTestsBase<RH
         await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies the fix lays out the right operand as formatting lays it out when moving it with its first token would put a later line of it one column left of column 0, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">The line ending of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH3005-009")]
+    public async Task FixLaysOutARightOperandAsFormattingDoesWhenALaterLineWouldStartLeftOfColumnZero(string endOfLine)
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    int Run(Func<int> f)
+                                    {
+                                        return f();
+                                    }
+
+                                    void M(int x)
+                                    {
+                                        var b = 1000000 {|RH3005:<|} Run(() =>
+                                         {
+                                             return x;
+                                         });
+                                    }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     int Run(Func<int> f)
+                                     {
+                                         return f();
+                                     }
+
+                                     void M(int x)
+                                     {
+                                         var b = Run(() =>
+                                                     {
+                                                         return x;
+                                                     }) > 1000000;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixLaysOutAsFormatter(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the fix lays out the right operand as formatting lays it out when moving it with its first token would put a later line of it in column 0, left of the line the comparison starts on, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">The line ending of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH3005-009")]
+    public async Task FixLaysOutARightOperandAsFormattingDoesWhenALaterLineWouldStartInColumnZero(string endOfLine)
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    int Run(Func<int> f)
+                                    {
+                                        return f();
+                                    }
+
+                                    void M(int x)
+                                    {
+                                        var b = 1000000 {|RH3005:<|} Run(() =>
+                                          {
+                                              return x;
+                                          });
+                                    }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     int Run(Func<int> f)
+                                     {
+                                         return f();
+                                     }
+
+                                     void M(int x)
+                                     {
+                                         var b = Run(() =>
+                                                     {
+                                                         return x;
+                                                     }) > 1000000;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixLaysOutAsFormatter(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the fix lays out a left operand whose later line would start one column left of column 0 as formatting lays it out, from where its opening parenthesis stands behind the right operand as the right operand is kept, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">The line ending of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH3005-009")]
+    public async Task FixLaysOutALeftOperandFromItsOpeningParenthesisBehindTheKeptRightOperandWhenALaterLineWouldStartLeftOfColumnZero(string endOfLine)
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    const int Max = 10;
+                                    const int Two = 2;
+
+                                    int Run(Func<int> f)
+                                    {
+                                        return f();
+                                    }
+
+                                    void M(int x)
+                                    {
+                                        var b = (Max
+                                  + Two) {|RH3005:<|} Run(() =>
+                                   {
+                                       return x;
+                                   });
+                                    }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     const int Max = 10;
+                                     const int Two = 2;
+
+                                     int Run(Func<int> f)
+                                     {
+                                         return f();
+                                     }
+
+                                     void M(int x)
+                                     {
+                                         var b = Run(() =>
+                                         {
+                                             return x;
+                                         }) > (Max
+                                               + Two);
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the fix lays out a left operand whose later line would start in column 0 as formatting lays it out, from where its opening parenthesis stands behind the right operand as the right operand is kept, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">The line ending of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH3005-009")]
+    public async Task FixLaysOutALeftOperandFromItsOpeningParenthesisBehindTheKeptRightOperandWhenALaterLineWouldStartInColumnZero(string endOfLine)
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    const int Max = 10;
+                                    const int Two = 2;
+
+                                    int Run(Func<int> f)
+                                    {
+                                        return f();
+                                    }
+
+                                    void M(int x)
+                                    {
+                                        var b = (Max
+                                   + Two) {|RH3005:<|} Run(() =>
+                                    {
+                                        return x;
+                                    });
+                                    }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     const int Max = 10;
+                                     const int Two = 2;
+
+                                     int Run(Func<int> f)
+                                     {
+                                         return f();
+                                     }
+
+                                     void M(int x)
+                                     {
+                                         var b = Run(() =>
+                                         {
+                                             return x;
+                                         }) > (Max
+                                               + Two);
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the fix moves a line that starts in a hole of an interpolated string that is not raw, nested in a hole of a raw string in the right operand, with the raw string, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">The line ending of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH3005-009")]
+    public async Task FixMovesALineInANonRawInterpolationHoleNestedInARawStringOfTheRightOperandWithTheRawString(string endOfLine)
+    {
+        const string testCode = """"
+                                class C
+                                {
+                                    string F(string s)
+                                    {
+                                        return s;
+                                    }
+
+                                    int Len(string s)
+                                    {
+                                        return s.Length;
+                                    }
+
+                                    void M(int y)
+                                    {
+                                        var b = 0 {|RH3005:<|} Len($"""
+                                                         a{F($"x{
+                                                           y}z")}b
+                                                         """);
+                                    }
+                                }
+                                """";
+
+        const string fixedCode = """"
+                                 class C
+                                 {
+                                     string F(string s)
+                                     {
+                                         return s;
+                                     }
+
+                                     int Len(string s)
+                                     {
+                                         return s.Length;
+                                     }
+
+                                     void M(int y)
+                                     {
+                                         var b = Len($"""
+                                                      a{F($"x{
+                                                        y}z")}b
+                                                      """) > 0;
+                                     }
+                                 }
+                                 """";
+
+        await VerifyCodeFixLaysOutAsFormatter(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the fix lays out the right operand as formatting lays it out when a content line of a raw string in it that holds only whitespace would start left of column 0 once the operand moves with its first token, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">The line ending of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH3005-009")]
+    public async Task FixLaysOutARightOperandAsFormattingDoesWhenAWhitespaceOnlyRawStringLineWouldStartLeftOfColumnZero(string endOfLine)
+    {
+        const string testCode = """"
+                                class C
+                                {
+                                    int Len3(int a, int b, string s)
+                                    {
+                                        return s.Length;
+                                    }
+
+                                    void M(int x, int y)
+                                    {
+                                        var b = 0 {|RH3005:<|} Len3(x,y+1, """
+                                                                a
+                                ··
+                                                                b
+                                                                """);
+                                    }
+                                }
+                                """";
+
+        const string fixedCode = """"
+                                 class C
+                                 {
+                                     int Len3(int a, int b, string s)
+                                     {
+                                         return s.Length;
+                                     }
+
+                                     void M(int x, int y)
+                                     {
+                                         var b = Len3(x,
+                                                      y + 1,
+                                                      """
+                                                      a
+
+                                                      b
+                                                      """) > 0;
+                                     }
+                                 }
+                                 """";
+
+        await VerifyCodeFixLaysOutAsFormatter(ExpandWhitespaceMarkers(testCode), fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the fix lays out the right operand as formatting lays it out when a content line of a raw string in it that holds only whitespace would start right of column 0 but left of the line the comparison starts on once the operand moves with its first token, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">The line ending of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH3005-009")]
+    public async Task FixLaysOutARightOperandAsFormattingDoesWhenAWhitespaceOnlyRawStringLineWouldStartLeftOfTheStatement(string endOfLine)
+    {
+        const string testCode = """"
+                                class C
+                                {
+                                    int Len3(int a, int b, string s)
+                                    {
+                                        return s.Length;
+                                    }
+
+                                    void M(int x, int y)
+                                    {
+                                        var b = 0 {|RH3005:<|} Len3(x,y+1, """
+                                                                a
+                                ··········
+                                                                b
+                                                                """);
+                                    }
+                                }
+                                """";
+
+        const string fixedCode = """"
+                                 class C
+                                 {
+                                     int Len3(int a, int b, string s)
+                                     {
+                                         return s.Length;
+                                     }
+
+                                     void M(int x, int y)
+                                     {
+                                         var b = Len3(x,
+                                                      y + 1,
+                                                      """
+                                                      a
+
+                                                      b
+                                                      """) > 0;
+                                     }
+                                 }
+                                 """";
+
+        await VerifyCodeFixLaysOutAsFormatter(ExpandWhitespaceMarkers(testCode), fixedCode, endOfLine);
+    }
+
     #endregion // Tests
 
     #region Methods
