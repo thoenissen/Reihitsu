@@ -4,7 +4,7 @@
 |---|---|
 | Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | FMT-STRUCT-031, FMT-STRUCT-017, FMT-STRUCT-018, FMT-INDENT-040 (new), FMT-STRUCT-032 and FMT-INDENT-039 (retired; their notes point to the new condition), SHARED-EMPTY-004 (example; the requirement does not change), RH5110-005 (wording; the requirement does not change) |
+| Affected requirements | FMT-STRUCT-031, FMT-STRUCT-017, FMT-STRUCT-018, FMT-INDENT-040 (new), FMT-STRUCT-032 and FMT-INDENT-039 (retired; their notes point to the new condition), SHARED-EMPTY-004 (example; the requirement does not change), RH5110-005 (wording; the requirement does not change), FMT-PIPE-024 (a new fact for the node-in-document entry points) |
 | Depends on | [A semicolon behind a declaration's closing brace is removed](type-semicolon-removal.md) |
 
 ## What
@@ -14,7 +14,8 @@ FMT-STRUCT-031 removes the semicolon behind the closing brace of a type declarat
 Now:
 
 - **FMT-STRUCT-031** — the semicolon stays where another build can compile other code between the closing brace and the semicolon, or other code in its place. The gap between the brace and the semicolon (the brace's trailing trivia and the semicolon's leading trivia) decides. The semicolon stays when the gap holds disabled text, or an `#elif`, `#else`, or `#endif` whose `#if` stands in front of the gap, or the `#if` of a group that has an `#elif` or `#else` and whose `#endif` stands behind the semicolon. It is still removed for a group that opens and closes in the gap without disabled text, for a group of one branch that the gap opens, and for a directive of no group. These are the gaps that withhold the empty-type fixes (SHARED-EMPTY-007), except the group of one branch.
-- **FMT-STRUCT-018** — an empty type keeps its braces where FMT-STRUCT-031 keeps the semicolon behind them, and where disabled text lies between the closing brace and the next token that stays. That token is the next token, or the token behind it when the next token is a semicolon that FMT-STRUCT-031 removes. At a node-level entry point, both cases are read also where that semicolon, token, or disabled text lies outside the formatted node.
+- **FMT-STRUCT-018** — an empty type keeps its braces where FMT-STRUCT-031 keeps the semicolon behind them, and where disabled text lies between the closing brace and the next token that stays. That token is the next token, or the token behind it when the next token is a semicolon that FMT-STRUCT-031 removes. At the node-level entry points that see the document, `FormatNodeInDocumentAsync` and `FormatNodeInDocumentWithContextAsync`, both cases are read also where that semicolon, token, or disabled text lies outside the formatted node. `FormatNode` keeps its contract: it reads nothing behind the node (FMT-PIPE-012).
+- **FMT-PIPE-024** — the node-in-document entry points give the phases one more fact: whether disabled text lies in front of the token behind the root. `FormatNode` gets none.
 - **FMT-STRUCT-017** — points to those two cases.
 - **FMT-INDENT-040** (new) — a kept semicolon's line begins in the column of the closing brace's line, not one level deeper as a continuation line (FMT-INDENT-034).
 - **Code fixes** — the empty-type fixes (RH5412 to RH5416, RH5418) are withheld where FMT-STRUCT-018 now keeps the braces, because SHARED-EMPTY-004 already ties them to it. The RH5110 and RH5404 fixes format through the formatter, so a nested type's kept semicolon stays in their results, and an empty type they format keeps its braces where FMT-STRUCT-018 keeps them, as formatting the whole document does.
@@ -484,7 +485,7 @@ The maintainer chose the column of the closing brace's line (answer "as recommen
 
 ### The RH5110 and RH5404 fixes keep an empty type's braces (question 2)
 
-The maintainer chose that these fixes keep the braces of an empty type they format where disabled text lies behind its closing brace, outside the formatted declaration (answer "as recommended"). FMT-STRUCT-018 states that its cases are read at a node-level entry point too, so the fix gives the result whole-document formatting gives, and still corrects the constraint or the layout it was offered for. The alternative was to withhold the fix there, next to RH5110-005 and RH5404-004, and leave the diagnostic reported.
+The maintainer chose that these fixes keep the braces of an empty type they format where disabled text lies behind its closing brace, outside the formatted declaration (answer "as recommended"). FMT-STRUCT-018 states that its cases are read at the node-level entry points that see the document too — the fixes format through `FormatNodeInDocumentAsync` —, so the fix gives the result whole-document formatting gives, and still corrects the constraint or the layout it was offered for. The alternative was to withhold the fix there, next to RH5110-005 and RH5404-004, and leave the diagnostic reported.
 
 ### A directive between a closing brace and its semicolon is not declared unsupported (question 3)
 
