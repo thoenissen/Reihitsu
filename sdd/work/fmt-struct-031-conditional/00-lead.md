@@ -13,12 +13,16 @@
 
 ## Maintainer answers
 
-(none yet)
+- Batch 1 (asked after 01-spec-author.md): question 1, the column of a kept semicolon behind a closing brace — A (brace's column, recommended) or B (one level deeper). Awaiting answer.
 
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Spec author | Which keep condition FMT-STRUCT-031 states | The spec author's three-part condition (01-spec-author.md, *Internal choices*), not the issue's proposed SHARED-EMPTY-007 condition; the issue's goal of one shared condition is dropped for that class | The issue's condition would keep the semicolon in `}⏎#if !X⏎;⏎#endif`, which the maintainer's answer 9 in `sdd/changes/2026-12/type-semicolon-removal.md` removes | Every output it changes broke a build (FMT-PIPE-003); the answered case keeps its output | pending |
+| 2 | Spec author | A type with members whose gap holds disabled text | Keep the semicolon | Telling disabled `;` from disabled code needs reading disabled text; FMT-PIPE-003 leaves unprovable rewrites unchanged; rare class refused by its cause | Leaving a construct as written for a rare class (`maintainer.md`) | pending |
+| 3 | Spec author | FMT-STRUCT-017 breaks the `X` build with no semicolon removed (`class E⏎{⏎}⏎#if X⏎;⏎#endif` → `class E;⏎#if X⏎;⏎#endif`) | Adjacent fix, taken into the run | Same mechanism, same component, small, gets a test, the CLI reaches it | Brings the output back to FMT-PIPE-003; the output equals the input | pending |
+| 4 | Spec author | Change doc | Decide after the answer to output question 1: none for B; for A, a new FMT-INDENT requirement is new behavior and gets a change doc recording the answer | — | — | pending |
 
 ## Follow-up candidates
 
@@ -26,5 +30,5 @@
 
 ## State
 
-- Last step: claim, lane, intake.
-- Next: spawn spec author (clarification of FMT-STRUCT-031).
+- Last step: spec author handed over `shape question` (01-spec-author.md); batch 1 asked.
+- Next: route the answer to the spec author (continue, or fresh with 01 and 00), for the full draft including decision 3; then the skeptic.
