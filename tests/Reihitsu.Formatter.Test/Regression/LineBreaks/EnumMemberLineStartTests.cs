@@ -99,7 +99,8 @@ public class EnumMemberLineStartTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies the requirement's third example: a line break inside a multi-line comment does not count, so the member behind
-    /// the comment starts a new line, while a member behind a comment that starts its line keeps that line
+    /// a multi-line comment that starts on the line of the comma in front of it starts a new line, while a member behind a
+    /// single-line or multi-line comment that starts its own line keeps that line
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-065")]
@@ -110,7 +111,9 @@ public class EnumMemberLineStartTests : FormatterTestsBase
                              {
                                  A, /* x
                                  y */ B,
-                                 /* c */ C
+                                 /* c */ C,
+                                 /* u
+                                 v */ D
                              }
                              """;
         const string expected = """
@@ -119,7 +122,9 @@ public class EnumMemberLineStartTests : FormatterTestsBase
                                     A, /* x
                                     y */
                                     B,
-                                    /* c */ C
+                                    /* c */ C,
+                                    /* u
+                                    v */ D
                                 }
                                 """;
 
