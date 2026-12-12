@@ -34,13 +34,19 @@ After-merge list:
 - #2194 → #2208
 - #2192, `#1773 #1443`, #1684, #1835 → #2195 → #1583 (last)
 - #2039 only when no other analyzer run is open
-- `line-breaks.md` chain, one at a time: #2180 → #2122 → #2136 → #1552 #2059 → `#1549 #2237` → #2234 → #1557 #1131 → #2063 → #2117 #2118 → (1.9.0) #2178 … (roadmap)
+- #2180 merged (closed 12-12). `line-breaks.md` split first: #2275 (docs, filed 12-12 under decision 2A) starts now and before any further line-breaks run (inventory/line-breaks-split.md). After #2275:
+  - attribute/accessor chain: #2122 → #2136 → `#1552 #2059` → `#1549 #2237` → `#1557 #1131` → #2063
+  - join chain: #2122 → `#2117 #2118` → (1.9.0) `#2103 #2104 #2108` → `#2097 #2105 #2106`
+  - `#1549 #2237` → #2234
+  - (1.9.0) #2178 free after #2275; `#2232` → `#2250` free after #2275 but not alongside `#2098 #2172 #1550` or #2228 (`indentation.md`)
+  - (1.9.0) both chains, R4 → `#2098 #2172 #1550` → #2228 (also after #2227) → #2229 → #2230
 - 1.9.0 non-chain runs: roadmap 1.9.0 section
 
 Watch: possibly done, the run verifies: #1436 (static part), #1081 item 2, #1131 Q1, #2082 (Analyzer.Test part), #2090 (coalescing), #1555, #1606 item 2. If #1774 stalls at its design escalation, `#1775 #1961 #1957` may go ahead of it.
 
 ## Status
 
+Status 2026-12-12 (d): split check in (inventory/line-breaks-split.md): runs share code within two chains (attribute/accessor, joins), split saves 4–6 of 17 serial steps; filed #2275 on 1.8.0 (documentation, agent-filed), comment none needed; chain re-planned per file.
 Status 2026-12-12 (c): answers 1A 2A; agent checking the line-breaks chain file sets (inventory/line-breaks-split.md).
 Status 2026-12-12 (b): triage applied (1A), 15 comments. 1.8.0 open 27 (50 on 12-09; 44 closed, 22 added by triage since). Asked: 1 freeze 1.8.0 (A: from now on only release-blocking defects of 1.8.0's own changes and release-check findings enter, every other follow-up to its theme milestone or Backlog / B: keep the current placement rule); 2 split `line-breaks.md` so the serial chain can run in parallel (A: a planning agent first checks whether the chain runs share only the spec file or also the same LineBreakPhase code; where only the spec, one docs run splits it by area and those runs go parallel / B: keep one file, chain stays serial). Recommendation 1A, 2A.
 Status 2026-12-12 (a): triage asked (question 1, 15 issues; inventory/triage-2026-12-12.md). Proposed 1.8.0: #2253 #2264 #2265 #2268 #2269 (free), #2271 (after #2231), #2274 (after #2181, not alongside #1140); 1.9.0: #2250 (line-breaks chain right after #2232); 1.12.0: #2251 #2252 (one run); Backlog: #2254 (new check may trigger follow-ups), #2266, #2267, #2272 (with #2235), #2273 (with #2238). Options 1A apply / 1B change rows. Recommendation 1A.
@@ -68,4 +74,4 @@ Status 2026-12-07 (f): finished 1.7.0, notes given (release check on 3cb9f17b6: 
 
 ## Next
 
-When inventory/line-breaks-split.md is in: if a split helps, file it as an agent-filed docs issue on 1.8.0 (it is release work enabling the plan) and run it before the next line-breaks run; re-plan the chain per file. On merges `/coordinator batch`. Close umbrella #2176 when #2230 merges.
+On merges `/coordinator batch` (#2275 first in the line-breaks area; then the two chains and the free 1.9.0 line-break runs). Close umbrella #2176 when #2230 merges.
