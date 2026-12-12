@@ -36,6 +36,8 @@ A question whose answer decides what an end user sees — on a visible surface t
 2. **Input** — the code the case starts from, in a `csharp` block.
 3. **Before** — today's output on `main`, in a `csharp` block, or one line when there is none ("no fix offered", "not reported").
 4. **After** — one `csharp` block per option, labeled `A`, `B`, …, with `(recommended)` on one of them. A diagnostic is shown as the code with the reported span marked, or as one line naming span and message.
+
+On a surface whose input or output is not code — a CLI option, exit code, or message, or a Playground control or display state — items 2 to 4 take the shape that [*Surfaces that are not code*](#surfaces-that-are-not-code) gives; everything else in this section applies unchanged.
 5. **Why** — one sentence for the recommendation.
 
 No requirement IDs, mechanisms, or internal alternatives; those belong to the run, not to the question. The one exception is an option that declares a shape unsupported: its *After* is the input unchanged, followed as plain text by the line the CLI reports for it, a line naming the code fixes that are then no longer offered on that code, and a line saying whether it is declared in this work or in a change of its own; and one line behind *Why* names, in plain words without symbols or requirement IDs, the special cases the shape would delete — such as "the field split's carry-over of comments at a comma" — because they are what the refused files buy. Several output questions in one message are numbered like any other questions, and the rules above for waiting on the answer apply unchanged.
@@ -70,3 +72,42 @@ Why A: the comment stays directly in front of the expression it describes.
 ````
 
 In a squad run, only output questions and the escalations `squad/maintainer.md` lists reach the maintainer; the lead decides every other question and records it under *Decisions taken* in `sdd/work/<slug>/00-lead.md`, which the run's note summarizes; the pull request carries only what a reviewer needs (`squad/maintainer.md`, *Decisions taken*).
+
+### Surfaces that are not code
+
+An output question about a surface that is not code keeps the heading, the labels `A`, `B`, …, `(recommended)` on one option, *Why*, and the three checks above; only *Input*, *Before*, and *After* change shape:
+
+- **Input** — what the case starts from: a command line in a `shell` block, or the page state and the user's action in one sentence.
+- **Before** and **After** — the state or output today and under each option. Text the user sees verbatim — a CLI message, a Playground message — is quoted exactly, in a `text` block when it spans lines; an exit code is one line, `exit code 2`; a control's state is said in words, such as "the Format button is disabled" or "a busy indicator is shown below the button".
+- **Several inputs or controls** — when the case spans more than one, one table replaces the separate blocks: one row per input or control, one column for *Before* and one per option, so the options compare row by row. The rows show both sides of a boundary the options draw, and the question says whether they are complete.
+
+````markdown
+**1 · CLI · `--check` on a file it cannot decode**
+
+Input:
+```shell
+reihitsu-format --check src/
+```
+`src/A.cs` holds bytes that are invalid UTF-8; every other file is formatted.
+
+Before (`main`): `Skipped (could not decode): src/A.cs` on standard error; exit code 0.
+
+After, A (recommended): the same line on standard error; exit code 2.
+
+After, B: unchanged from today; exit code 0.
+
+Why A: a CI check that passes over a file it never read hides that file from the check.
+````
+
+````markdown
+**2 · Playground · the Format button while formatting runs**
+
+| Page state | Before (`main`) | After, A (recommended) | After, B |
+|---|---|---|---|
+| No format running | Format button enabled | Format button enabled | Format button enabled |
+| A format running | Format button enabled; a second press starts a second format | Format button disabled | Format button enabled; a busy indicator is shown below it |
+
+The rows are complete: the button has no other state.
+
+Why A: a disabled button says that a format is running and prevents a second one in one step.
+````
