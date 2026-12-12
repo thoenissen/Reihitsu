@@ -1,6 +1,8 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
@@ -18,6 +20,31 @@ namespace Reihitsu.ArchitectureTests.Sdd;
 [TestClass]
 public sealed class WorkFolderPointerTests
 {
+    #region Constants
+
+    /// <summary>
+    /// The folders, relative to the repository root, whose Markdown files the scan reads: the change docs and the
+    /// specs
+    /// </summary>
+    private static readonly string[] _scannedFolders = [Path.Combine("sdd", "changes"), Path.Combine("sdd", "specs")];
+
+    /// <summary>
+    /// Matches a path into a concrete run's working folder: <c>sdd/work/</c> or a relative <c>../</c> link target
+    /// ending in <c>work/</c>, followed by a slug that starts with a letter or digit, and optionally by the path of a
+    /// file in it. A placeholder slug such as <c>&lt;slug&gt;</c>, the folder <c>sdd/work/</c> alone, and paths that
+    /// only share the text prefix, such as <c>sdd/workflow.md</c>, do not match. Trailing sentence punctuation is not
+    /// part of the match
+    /// </summary>
+    private static readonly Regex _workFolderPathPattern = new(@"(?:(?<![A-Za-z0-9_-])sdd/|(?<![A-Za-z0-9_./-])(?:\.\./)+)work/[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9_-])?(?:/(?:[A-Za-z0-9._-]*[A-Za-z0-9_-])?)*", RegexOptions.None, Regex.InfiniteMatchTimeout);
+
+    /// <summary>
+    /// Matches a handover named by its number, such as <c>handover 05</c> or <c>Handovers 04</c>; the word without a
+    /// number directly after it does not match
+    /// </summary>
+    private static readonly Regex _handoverNumberPattern = new(@"(?<![A-Za-z0-9_-])handovers?[ \t]+[0-9]+(?![A-Za-z0-9_])", RegexOptions.IgnoreCase, Regex.InfiniteMatchTimeout);
+
+    #endregion // Constants
+
     #region Tests
 
     /// <summary>
@@ -327,4 +354,49 @@ public sealed class WorkFolderPointerTests
     }
 
     #endregion // Tests
+
+    #region Methods
+
+    /// <summary>
+    /// Scans the Markdown files below <c>sdd/changes</c> and <c>sdd/specs</c> of <paramref name="rootDirectory"/>
+    /// for paths into a concrete run's working folder and for handovers named by number
+    /// </summary>
+    /// <param name="rootDirectory">Repository root to scan</param>
+    /// <returns>One finding per pointer, in file, line, and column order</returns>
+    internal static IReadOnlyList<WorkFolderPointer> ScanForWorkFolderPointers(string rootDirectory)
+    {
+        var findings = new List<WorkFolderPointer>();
+
+        foreach (var scannedFolder in _scannedFolders)
+        {
+            var folderPath = Path.Combine(rootDirectory, scannedFolder);
+
+            if (Directory.Exists(folderPath) == false)
+            {
+                continue;
+            }
+
+            foreach (var filePath in Directory.EnumerateFiles(folderPath, "*.md", SearchOption.AllDirectories).Order(StringComparer.Ordinal))
+            {
+                var relativePath = Path.GetRelativePath(rootDirectory, filePath).Replace('\\', '/');
+                var lines = File.ReadAllLines(filePath);
+
+                for (var lineIndex = 0; lineIndex < lines.Length; lineIndex++)
+                {
+                    var matches = _workFolderPathPattern.Matches(lines[lineIndex])
+                                                        .Concat(_handoverNumberPattern.Matches(lines[lineIndex]))
+                                                        .OrderBy(match => match.Index);
+
+                    foreach (var match in matches)
+                    {
+                        findings.Add(new WorkFolderPointer(relativePath, lineIndex + 1, match.Value));
+                    }
+                }
+            }
+        }
+
+        return findings;
+    }
+
+    #endregion // Methods
 }

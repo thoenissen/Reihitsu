@@ -147,6 +147,7 @@ This section settles only the direction in which the formatter does more than th
 - Plans, task lists, handovers, and working notes for a run live under `work/<slug>/` on the PR branch.
 - Commit them to the branch: sessions are disposable, and a later step may run in a different session.
 - Delete `work/<slug>/` before the PR is marked ready. A PR that still contains `sdd/work/` is not mergeable.
+- A change doc or spec keeps the facts a run found, never a pointer to where they were written: no path into a concrete run's `work/<slug>/`, and no handover named by its number, such as `handover 05`. Both point at nothing once the folder is deleted. Describing the folder in general, with placeholders such as `sdd/work/<slug>/<nn>-<role>.md`, stays allowed.
 
 ## Checks
 
@@ -174,6 +175,13 @@ The CI workflow also fails a pull request that removes a line from the ledger, s
 - an exemption names no spec file, or states no reason.
 
 For each exempted spec, it also writes the spec's uncovered requirements to the test output; that report never fails the build, so an uncovered requirement of an exempted spec fails only through the `Uses` case above. It does not check that every test carries a tag, since untagged tests are allowed; that the tests a run derives from a requirement carry its tag is checked by the squad's spec checker.
+
+`WorkFolderPointerTests` in the same project reads every Markdown file below `changes/` and `specs/` and fails the build, naming file and line, when one holds a pointer into a run's working folder (see [Temporary working docs](#temporary-working-docs)):
+
+- a path into a concrete run's folder, `sdd/work/<name>` with or without a file after it, or a relative link whose target runs through `../` into `work/<name>`;
+- a handover named by its number, such as `handover 05` or `Handovers 3`.
+
+A placeholder in place of the run's name, such as `<slug>`, the folder `sdd/work/` alone, and the word handover without a number pass.
 
 ## Keeping specs true
 
