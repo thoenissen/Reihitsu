@@ -24,6 +24,10 @@
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Spec author | No change doc? | None | Only wording of a page and a requirement; no behavior changes | The page text itself is asked as output question 1 | 68ad3a9 |
+| 2 | Spec author | "keeps" vs "puts" the list on one line | Keep "keeps", matching the approved RH5109 page | Consistency between sibling pages | Part of the text asked in output question 1 | 68ad3a9 |
+| 3 | Spec author | Add a Violation/Correction pair for the one-line result | No; prose only, as on RH5109 | Smallest change matching the sibling page | Part of output question 1 | 68ad3a9 |
+| 4 | Spec author | #2204's example `M(x, x +⏎ 2, 3)` is wrong (fix puts one argument per line) | Drop the example; the goal (describe both results) still holds | agent-filed goal adjusted on evidence | The page text does not use that example | 68ad3a9 |
 
 ## Follow-up candidates
 
@@ -31,5 +35,5 @@
 
 ## State
 
-- Last step: claim, `00-lead.md` written.
-- Next: spawn spec author.
+- Last step: spec author done (68ad3a9, handover 01), lane check confirms docs.
+- Next: output question 1 (rule-page text) to the maintainer; then spec author sets status if needed, then spec checker.
