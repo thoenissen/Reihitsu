@@ -24,9 +24,11 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesDeepStatementTests
     #region Constants
 
     /// <summary>
-    /// The number of operands of the chain behind the pair, deeper than a thread's stack holds frames
+    /// The number of operands of the chain behind the pair. Reading the code again exhausts the stack at this depth with
+    /// optimized frames as well as with unoptimized ones, so the tests reach the refusal in a focused run, in a full run,
+    /// and without tiered compilation alike, with a wide margin over the depth at which optimized frames reach it
     /// </summary>
-    private const int ChainLength = 20000;
+    private const int ChainLength = 100000;
 
     #endregion // Constants
 
