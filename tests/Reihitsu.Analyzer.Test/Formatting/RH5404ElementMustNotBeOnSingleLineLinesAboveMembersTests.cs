@@ -790,9 +790,10 @@ public class RH5404ElementMustNotBeOnSingleLineLinesAboveMembersTests : BatchCod
     }
 
     /// <summary>
-    /// Verifies that the marker of a documentation comment behind a block comment on its line counts with its own column: where
-    /// it starts in column 18 as the markers of the next lines do, every line above the member moves with it, six columns to the
-    /// left, whether the documentation comment is parsed or not
+    /// Verifies that a documentation comment marker behind a block comment on its line is not the first text on its line: where
+    /// it starts in column 18 as the markers of the next lines do, the lines above the member are still laid out as the phases
+    /// lay them out, and the member keeps its code, whether the documentation comment is parsed or not. Where it is parsed, the
+    /// phases move the documentation comment onto a line of its own behind the block comment (FMT-DOC-001)
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <param name="documentationMode">Documentation mode of the syntax tree</param>
@@ -804,7 +805,7 @@ public class RH5404ElementMustNotBeOnSingleLineLinesAboveMembersTests : BatchCod
     [DataRow("\r\n", DocumentationMode.None, DisplayName = "CRLF, not parsed")]
     [Requirement("FMT-PIPE-037")]
     [Requirement("RH5404-003")]
-    public async Task FixMovesADocumentationCommentWhoseFirstMarkerStandsBehindABlockCommentInTheColumnOfTheNextMarkersWithTheMember(string endOfLine, DocumentationMode documentationMode)
+    public async Task FixLaysOutTheLinesAboveAMemberWhereADocumentationCommentMarkerBehindABlockCommentStartsInTheColumnOfTheNextMarkers(string endOfLine, DocumentationMode documentationMode)
     {
         const string testData = """
                                 class {|RH5404:K|} { int _a;
@@ -813,16 +814,134 @@ public class RH5404ElementMustNotBeOnSingleLineLinesAboveMembersTests : BatchCod
                                                   /// </summary>
                                           int _b = 1+2; }
                                 """;
-        const string fixedData = """
-                                 class K
-                                 {
-                                     int _a;
-                                     /* a */ /// <summary>
-                                             /// x
-                                             /// </summary>
-                                     int _b = 1+2;
-                                 }
-                                 """;
+        const string parsedFixedData = """
+                                       class K
+                                       {
+                                           int _a;
+                                           /* a */
+                                           /// <summary>
+                                           /// x
+                                           /// </summary>
+                                           int _b = 1+2;
+                                       }
+                                       """;
+        const string notParsedFixedData = """
+                                          class K
+                                          {
+                                              int _a;
+                                              /* a */ /// <summary>
+                                              /// x
+                                              /// </summary>
+                                              int _b = 1+2;
+                                          }
+                                          """;
+
+        var fixedData = documentationMode == DocumentationMode.None ? notParsedFixedData : parsedFixedData;
+
+        await VerifyCodeFixWithEndOfLineAndDocumentationMode(testData, fixedData, endOfLine, documentationMode);
+    }
+
+    /// <summary>
+    /// Verifies that a documentation comment marker behind a block comment on a later line of a documentation comment is not the
+    /// first text on its line: where all markers start in column 18, the lines above the member are laid out as the phases lay
+    /// them out, and the member keeps its code, whether the documentation comment is parsed or not
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <param name="documentationMode">Documentation mode of the syntax tree</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DocumentationMode.Diagnose, DisplayName = "LF, parsed")]
+    [DataRow("\r\n", DocumentationMode.Diagnose, DisplayName = "CRLF, parsed")]
+    [DataRow("\n", DocumentationMode.None, DisplayName = "LF, not parsed")]
+    [DataRow("\r\n", DocumentationMode.None, DisplayName = "CRLF, not parsed")]
+    [Requirement("FMT-PIPE-037")]
+    [Requirement("RH5404-003")]
+    public async Task FixLaysOutTheLinesAboveAMemberWhereALaterDocumentationCommentMarkerStandsBehindABlockCommentInTheColumnOfTheOtherMarkers(string endOfLine, DocumentationMode documentationMode)
+    {
+        const string testData = """
+                                class {|RH5404:K|} { int _a;
+                                                  /// <summary>
+                                          /* a */ /// x
+                                                  /// </summary>
+                                          int _b = 1+2; }
+                                """;
+        const string parsedFixedData = """
+                                       class K
+                                       {
+                                           int _a;
+                                           /// <summary>
+                                           /* a */
+                                           /// x
+                                           /// </summary>
+                                           int _b = 1+2;
+                                       }
+                                       """;
+        const string notParsedFixedData = """
+                                          class K
+                                          {
+                                              int _a;
+                                              /// <summary>
+                                              /* a */ /// x
+                                              /// </summary>
+                                              int _b = 1+2;
+                                          }
+                                          """;
+
+        var fixedData = documentationMode == DocumentationMode.None ? notParsedFixedData : parsedFixedData;
+
+        await VerifyCodeFixWithEndOfLineAndDocumentationMode(testData, fixedData, endOfLine, documentationMode);
+    }
+
+    /// <summary>
+    /// Verifies that a documentation comment marker behind the end of a block comment that spans lines is not the first text on
+    /// its line: where it starts in column 18 as the markers of the next lines do, the lines above the member are laid out as the
+    /// phases lay them out, and the member keeps its code, whether the documentation comment is parsed or not
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <param name="documentationMode">Documentation mode of the syntax tree</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DocumentationMode.Diagnose, DisplayName = "LF, parsed")]
+    [DataRow("\r\n", DocumentationMode.Diagnose, DisplayName = "CRLF, parsed")]
+    [DataRow("\n", DocumentationMode.None, DisplayName = "LF, not parsed")]
+    [DataRow("\r\n", DocumentationMode.None, DisplayName = "CRLF, not parsed")]
+    [Requirement("FMT-PIPE-037")]
+    [Requirement("RH5404-003")]
+    public async Task FixLaysOutTheLinesAboveAMemberWhereADocumentationCommentMarkerStandsBehindTheEndOfABlockCommentThatSpansLines(string endOfLine, DocumentationMode documentationMode)
+    {
+        const string testData = """
+                                class {|RH5404:K|} { int _a;
+                                          /* a
+                                             b */ /// <summary>
+                                                  /// x
+                                                  /// </summary>
+                                          int _b = 1+2; }
+                                """;
+        const string parsedFixedData = """
+                                       class K
+                                       {
+                                           int _a;
+                                           /* a
+                                                    b */
+                                           /// <summary>
+                                           /// x
+                                           /// </summary>
+                                           int _b = 1+2;
+                                       }
+                                       """;
+        const string notParsedFixedData = """
+                                          class K
+                                          {
+                                              int _a;
+                                              /* a
+                                                       b */ /// <summary>
+                                              /// x
+                                              /// </summary>
+                                              int _b = 1+2;
+                                          }
+                                          """;
+
+        var fixedData = documentationMode == DocumentationMode.None ? notParsedFixedData : parsedFixedData;
 
         await VerifyCodeFixWithEndOfLineAndDocumentationMode(testData, fixedData, endOfLine, documentationMode);
     }
@@ -1101,17 +1220,21 @@ public class RH5404ElementMustNotBeOnSingleLineLinesAboveMembersTests : BatchCod
     }
 
     /// <summary>
-    /// Verifies that a line above a member that holds a block comment in front of a one-line documentation comment stays one
-    /// line, keeps its text, and moves with the member, six columns to the left
+    /// Verifies that a line above a member that holds a block comment in front of a one-line documentation comment, with no
+    /// documentation comment line directly above or below it, stays one line, keeps its text, and moves with the member, six
+    /// columns to the left, whether the documentation comment is parsed or not
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
+    /// <param name="documentationMode">Documentation mode of the syntax tree</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [DataRow("\n", DisplayName = "LF")]
-    [DataRow("\r\n", DisplayName = "CRLF")]
+    [DataRow("\n", DocumentationMode.Diagnose, DisplayName = "LF, parsed")]
+    [DataRow("\r\n", DocumentationMode.Diagnose, DisplayName = "CRLF, parsed")]
+    [DataRow("\n", DocumentationMode.None, DisplayName = "LF, not parsed")]
+    [DataRow("\r\n", DocumentationMode.None, DisplayName = "CRLF, not parsed")]
     [Requirement("FMT-PIPE-037")]
     [Requirement("RH5404-003")]
-    public async Task FixKeepsABlockCommentAndADocumentationCommentOnOneLineAboveAMemberAsOneLine(string endOfLine)
+    public async Task FixKeepsABlockCommentAndADocumentationCommentOnOneLineAboveAMemberAsOneLine(string endOfLine, DocumentationMode documentationMode)
     {
         const string testData = """
                                 class {|RH5404:K|} { int _a;
@@ -1127,7 +1250,7 @@ public class RH5404ElementMustNotBeOnSingleLineLinesAboveMembersTests : BatchCod
                                  }
                                  """;
 
-        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+        await VerifyCodeFixWithEndOfLineAndDocumentationMode(testData, fixedData, endOfLine, documentationMode);
     }
 
     /// <summary>
