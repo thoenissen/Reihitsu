@@ -14,6 +14,7 @@
 ## Maintainer answers
 
 - Batch 1 (asked after 01-spec-author.md): question 1, the column of a kept semicolon behind a closing brace — A (brace's column, recommended) or B (one level deeper). **Answer: A** ("as recommended"): a kept semicolon stands in the closing brace's column; the output of the asked input equals the input. Also told the maintainer that decision 3 (FMT-STRUCT-017 case left unchanged) is taken into the run; no objection.
+- Batch 2 (asked after 03-skeptic.md, before the test implementer): question 2 — RH5110/RH5404 fix on an empty type with `#if X⏎;⏎#endif` behind it: A keep braces (recommended) / B withhold fix; question 3 — escalation 10, declare a directive between `}` and `;` unsupported: A declare / B do not (recommended). Awaiting answer.
 
 ## Decisions taken
 
@@ -26,6 +27,9 @@
 | 6 | Spec author | Lane | Widened bug-fix → behavior-change | The change doc (decision 4); lane check confirms behavior-change | Internal | 9f44da4 |
 | 7 | Spec author | Keep condition 3 though not needed for safety | Keep | Every shape with an `#else` group comes out unchanged; dropping it gives an empty type a mixed result | Leaves a rare shape as written | 9f44da4 |
 | 8 | Spec author | Visible output changes in the change doc: an open question? | None in question: each restores a build FMT-PIPE-003 requires, or leaves a rare shape as written / withholds a fix for a rare class (decisions 1, 2) | — | `maintainer.md`: restoring an unchanged requirement and refusing a rare class put nothing in question | 9f44da4 |
+| 9 | Skeptic | Condition 3 | Keep (confirms 7); spec author adds `}⏎#if X⏎#else⏎;⏎#endif` to the change doc's *Rare shapes left as written* | Same output whichever build parses the input | Rare shape left as written | pending |
+| 10 | Skeptic | One statement of the rule | The keep condition is stated relative to SHARED-EMPTY-007's and built on its existing helpers; the FMT-STRUCT-018 clause sits in the helper formatter and fixes share | `findings.md`: one rule in one place | Internal | pending |
+| 11 | Skeptic | Issue's wrong spec path and empty-type-only scope | Ignore; nothing visible | — | Internal | — |
 | 5 | Lead | Continue the spec author or spawn fresh | Fresh | Its context growth 72.5k with a cold cache, above the 50k mark | Internal | — |
 
 ## Follow-up candidates
@@ -36,4 +40,5 @@
 
 - Last step: spec author handed over `shape question` (01-spec-author.md); batch 1 asked.
 - Last step: 02-spec-author.md, change doc written (Draft); lane behavior-change.
-- Next: skeptic (03); then accept the change doc (status follow-up), then test implementer.
+- Last step: 03-skeptic.md (output question); batch 2 asked.
+- Next: route batch-2 answers + decision 9 to a fresh spec author (also sets change doc `Status: Accepted`); then test implementer.
