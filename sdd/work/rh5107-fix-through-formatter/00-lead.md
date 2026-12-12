@@ -70,4 +70,5 @@ Roles: spec author (clarification only: RH5107-003/-004 describe the hand-writte
 - Repair round 1 (PR-introduced, same requirement FC-046): worklist = that failure → implementer (14). Then cleaner, spec checker, auditor (repair only), validator.
 - 14-implementer: tests pass (9f4bf73); cause quadratic formatter helper, fixed there (decision 15).
 - 15-test-implementer: 3 formatter cost tests (796658d), fail before fix, pass on head. 16-issue-manager: filed #2272 (aae31aa).
-- Next: cleaner (17), spec checker (18), auditor on repair (19, base audited SHA 67cdd35), validator (20).
+- 17-cleaner clean; 18-spec-checker consistent (fe15732).
+- Next: auditor on repair (19, previous audited SHA 67cdd35), validator (20).
