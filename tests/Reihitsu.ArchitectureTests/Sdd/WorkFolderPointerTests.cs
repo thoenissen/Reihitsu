@@ -29,13 +29,14 @@ public sealed class WorkFolderPointerTests
     private static readonly string[] _scannedFolders = [Path.Combine("sdd", "changes"), Path.Combine("sdd", "specs")];
 
     /// <summary>
-    /// Matches a path into a concrete run's working folder: <c>sdd/work/</c> or a relative <c>../</c> link target
-    /// ending in <c>work/</c>, followed by a slug that starts with a letter or digit, and optionally by the path of a
-    /// file in it. A placeholder slug such as <c>&lt;slug&gt;</c>, the folder <c>sdd/work/</c> alone, and paths that
-    /// only share the text prefix, such as <c>sdd/workflow.md</c>, do not match. Trailing sentence punctuation is not
-    /// part of the match
+    /// Matches a path into a concrete run's working folder: <see cref="TemporaryDocuments.RunWorkFolder"/> or a
+    /// relative <c>../</c> link target ending in <see cref="TemporaryDocuments.RunWorkFolderName"/>, followed by a
+    /// slug that starts with a letter or digit, and optionally by the path of a file in it. Both alternatives are
+    /// built from <see cref="TemporaryDocuments"/>, which owns the folder's location. A placeholder slug such as
+    /// <c>&lt;slug&gt;</c>, the folder <c>sdd/work/</c> alone, and paths that only share the text prefix, such as
+    /// <c>sdd/workflow.md</c>, do not match. Trailing sentence punctuation is not part of the match
     /// </summary>
-    private static readonly Regex _workFolderPathPattern = new(@"(?:(?<![A-Za-z0-9_-])sdd/|(?<![A-Za-z0-9_./-])(?:\.\./)+)work/[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9_-])?(?:/(?:[A-Za-z0-9._-]*[A-Za-z0-9_-])?)*", RegexOptions.None, Regex.InfiniteMatchTimeout);
+    private static readonly Regex _workFolderPathPattern = new($@"(?:(?<![A-Za-z0-9_-]){Regex.Escape(TemporaryDocuments.RunWorkFolder)}|(?<![A-Za-z0-9_./-])(?:\.\./)+{Regex.Escape(TemporaryDocuments.RunWorkFolderName)}/)[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9_-])?(?:/(?:[A-Za-z0-9._-]*[A-Za-z0-9_-])?)*", RegexOptions.None, Regex.InfiniteMatchTimeout);
 
     /// <summary>
     /// Matches a handover named by its number, such as <c>handover 05</c> or <c>Handovers 04</c>; the word without a

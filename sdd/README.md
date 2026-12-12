@@ -178,10 +178,10 @@ For each exempted spec, it also writes the spec's uncovered requirements to the 
 
 `WorkFolderPointerTests` in the same project reads every Markdown file below `changes/` and `specs/` and fails the build, naming file and line, when one holds a pointer into a run's working folder (see [Temporary working docs](#temporary-working-docs)):
 
-- a path into a concrete run's folder, `sdd/work/<name>` with or without a file after it, or a relative link whose target runs through `../` into `work/<name>`;
-- a handover named by its number, such as `handover 05` or `Handovers 3`.
+- a path into a run's folder, `sdd/work/<name>` with or without a file after it, or a relative link whose target runs through `../` into `work/<name>`, where `<name>` starts with a letter or a digit;
+- the word `handover` or `handovers`, in any case, followed by spaces or tabs and a number, such as `handover 05` or `Handovers 3`.
 
-A placeholder in place of the run's name, such as `<slug>`, the folder `sdd/work/` alone, and the word handover without a number pass.
+A placeholder in place of the run's name that starts with another character, such as `<slug>`, the folder `sdd/work/` alone, and the word handover without a number directly after it pass. A made-up name that starts with a letter or a digit, such as `sdd/work/example-run/`, is flagged like a real run's, so an example uses a placeholder in angle brackets.
 
 ## Keeping specs true
 
