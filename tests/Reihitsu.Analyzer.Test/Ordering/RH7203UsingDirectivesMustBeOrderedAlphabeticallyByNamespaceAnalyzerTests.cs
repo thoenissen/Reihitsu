@@ -401,6 +401,36 @@ public class RH7203UsingDirectivesMustBeOrderedAlphabeticallyByNamespaceAnalyzer
     }
 
     /// <summary>
+    /// Verifies the code-fix example of FMT-USING-003: the fix keeps the file attribute list that shares a line with the block's
+    /// last directive behind the block's new last directive, and starts no line in front of it
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-USING-003")]
+    public async Task CodeFixKeepsAttributeListBehindTheBlocksEnding()
+    {
+        const string testCode = """
+                                using System.Text;
+                                using {|#0:System|};[assembly: CLSCompliant(true)]
+
+                                public class TestClass
+                                {
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 using System;
+                                 using System.Text;[assembly: CLSCompliant(true)]
+
+                                 public class TestClass
+                                 {
+                                 }
+                                 """;
+
+        await Verify(testCode, fixedCode, Diagnostics(RH7203UsingDirectivesMustBeOrderedAlphabeticallyByNamespaceAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
     /// Verifies that every regular directive sorted before the directive of its group directly above it is reported on its name
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
