@@ -54,4 +54,5 @@
 - 04 spec author: spec written, change doc Accepted (d04edef); continued once for rule-page correction (decision 8).
 - 05 test implementer: tests written (0bf095e); 55 failing on ed191f1 as expected; architecture tests green.
 - 06 implementer: tests pass (193f331, handover dde0503). analyzer 15776/15776, core 1007/1007, architecture 295/295. src +105 −352.
-- Next: cleaner (07).
+- 07 cleaner: clean (da1e5dd).
+- Next: spec checker (08).
