@@ -56,4 +56,4 @@ The maintainer added that no further questions should be needed; cases an answer
 - Done: spec author amendment (03, `50f68d5`): two boundary cases added; doc stays Draft.
 - Done: output-question batch 1 answered (all A).
 - Done: spec author (04, `9c41d9d`): answers recorded, change doc Accepted.
-- Next: test implementer (05). Then the output-question batch (change doc's visible output changes) before the test implementer.
+- Next: test implementer (05), implementer, cleaner, spec checker, auditor, validator.
