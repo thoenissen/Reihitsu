@@ -23,10 +23,10 @@
 
 ## Follow-up candidates
 
-- SHARED-CASING-004 names "class, struct, or record" for the private default but not record struct, union, extension block, or a type nested in an interface; behavior is private in all of them (spec wording only) — 01-skeptic.md.
+- SHARED-CASING-004 names "class, struct, or record" for the private default but not record struct, union, extension block, or a type nested in an interface; behavior is private in all of them (spec wording only) — 01-skeptic.md, 02-test-implementer.md (the two untagged RH4111 union/extension-block tests then get the tag).
 
 ## State
 
-- Last step finished: skeptic (proceed narrower, no output questions).
-- Next: test implementer (cover the untested cases 01-skeptic.md lists).
+- Last step finished: test implementer (15 characterization tests, all green on the unchanged tree; 898eb90).
+- Next: implementer.
 - Audited SHA: —
