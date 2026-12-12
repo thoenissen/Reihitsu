@@ -71,6 +71,43 @@ public static class DeclarationModifierUtilities
     }
 
     /// <summary>
+    /// Gets the accessibility the language gives a declaration that states no accessibility modifier, decided by the kind
+    /// of its direct parent: <see cref="Accessibility.Internal"/> at file level and in a namespace,
+    /// <see cref="Accessibility.Public"/> in an interface and in an enum, and <see cref="Accessibility.Private"/>
+    /// otherwise, which covers a member of a class, struct, record, union, or extension block. This is the single
+    /// default-accessibility policy; each caller adds its own rule-specific exceptions on top of it
+    /// </summary>
+    /// <param name="memberDeclaration">Declaration</param>
+    /// <returns>The default accessibility</returns>
+    public static Accessibility GetDefaultAccessibility(MemberDeclarationSyntax memberDeclaration)
+    {
+        return memberDeclaration.Parent switch
+               {
+                   CompilationUnitSyntax or BaseNamespaceDeclarationSyntax => Accessibility.Internal,
+                   InterfaceDeclarationSyntax or EnumDeclarationSyntax => Accessibility.Public,
+                   _ => Accessibility.Private
+               };
+    }
+
+    /// <summary>
+    /// Determines whether the declaration explicitly implements an interface member: a method, property, indexer, event,
+    /// operator, or conversion operator that names an explicit interface specifier
+    /// </summary>
+    /// <param name="memberDeclaration">Declaration</param>
+    /// <returns><see langword="true"/> if the declaration names an explicit interface specifier</returns>
+    public static bool IsExplicitInterfaceImplementation(MemberDeclarationSyntax memberDeclaration)
+    {
+        return memberDeclaration switch
+               {
+                   MethodDeclarationSyntax methodDeclaration => methodDeclaration.ExplicitInterfaceSpecifier != null,
+                   BasePropertyDeclarationSyntax propertyDeclaration => propertyDeclaration.ExplicitInterfaceSpecifier != null,
+                   OperatorDeclarationSyntax operatorDeclaration => operatorDeclaration.ExplicitInterfaceSpecifier != null,
+                   ConversionOperatorDeclarationSyntax conversionOperatorDeclaration => conversionOperatorDeclaration.ExplicitInterfaceSpecifier != null,
+                   _ => false,
+               };
+    }
+
+    /// <summary>
     /// Adds (or replaces) the accessibility modifier on the specified declaration while keeping the
     /// declaration's leading trivia (such as XML documentation and indentation) attached to it
     /// </summary>
