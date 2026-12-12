@@ -21,6 +21,7 @@ behavior-change — the issue requests new behavior of an analyzer and its code 
 
 - Batch 2 (skeptic 03, question 1, range variable alone in `select`/`group`): the maintainer answered "as recommended", i.e. 1B — a pair around a bare name as the expression of `select`, or around the grouped element of `group`, stays unreported (also with no clause in front and for any other bare name); `select (x.Name)`, `select (x + 1)`, `group (x.Name) by` are reported. List complete.
 - Escalation 9 (new type `RH3002ReadingChangeUtilities`, 86 lines, only for the stack-depth fallback): the maintainer sees no problem with a new type for the analysis; the rule against growing the source for rare cases was meant mainly for the formatter, not for analysis. Answer = option A (keep the type).
+- Batch 3 (spec author 24, question 1: t1–t3, element whose content starts with a pair that itself starts with `(..a)` or `(with(…))`, e.g. `[((..a).ToString()).Length]`): the maintainer answered "as recommended", i.e. A — the outer pairs are kept (not reported), although `main` reports them; `[((a).ToString()).Length]` stays reported.
 
 ## Decisions taken
 
@@ -78,5 +79,5 @@ behavior-change — the issue requests new behavior of an analyzer and its code 
 - Cleaner 21 done (0cb6f6b): clean.
 - Spec checker 22 done (f02414d): consistent; build green.
 - Auditor 23 done (8fcef2a): findings 5 (architecture, repeat) and 6.
-- Spec author 24 done (5e9f51f): spec by cause; output question (batch 3) on t1–t3 asked.
-- Next step (decision 18, after the answer): test implementer 25 → implementer 26 → cleaner 27 → spec checker 28 → auditor 29 → validator
+- Spec author 24 done (5e9f51f): spec by cause; output question (batch 3) on t1–t3 answered: A.
+- Next step (decision 18): test implementer 25 → implementer 26 → cleaner 27 → spec checker 28 → auditor 29 → validator
