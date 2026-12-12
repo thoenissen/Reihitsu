@@ -38,6 +38,9 @@ Roles: spec author (clarification only: RH5107-003/-004 describe the hand-writte
 | 12 | after 06-implementer | Shared guard + parts composition now identical in RH5107 and RH5109 fixes | Follow-up, not in this run | Both call shared helpers (no private copy of a helper); merging touches RH5109, outside the issue; keeps the run small | Internal structure | 94662b8 |
 | 13 | after 06-implementer | Quadratic Fix All cost in other formatter-delegating fixes without a cached guard | Follow-up candidate | Unchecked; other rules, outside the issue | Internal (cost) | — |
 | 14 | after 09-auditor | Fix title "Move comma" now that the fix lays out the whole list | Leave unchanged; follow-up candidate carrying the output question | Still true (the comma moves); a title change is visible wording outside the issue's goal | Unchanged output | — |
+| 15 | repair 1 | Formatter helper `LineBreakTriviaUtilities.CollapseSeparatorsToPreviousElementLine` quadratic (pre-existing on main, newly exposed by the RH5107 fix) | Take in as adjacent fix | Defect the change newly depends on; 20+/11-; in the formatter the fix now delegates to; output unchanged; gets a formatter-level cost test | Output of all 9 call sites unchanged; cost only | 9f4bf73 |
+| 16 | repair 1 | Formatter-level regression test for the cost (AGENTS.md: formatter fix gets a regression test) | Route to test implementer (fresh) | Only guard was the analyzer cost test | Internal | |
+| 17 | repair 1 | Four other batch `ReplaceTokens` calls in the line-break phase may be O(n·k) | Follow-up candidate; issue manager spawned a second time for it (departure: run already filed its candidates) | Arose after the issue manager ran | Internal (cost) | |
 
 ## Follow-up candidates
 
@@ -45,6 +48,7 @@ Roles: spec author (clarification only: RH5107-003/-004 describe the hand-writte
 - Shared guard and `GetParts` of the RH5107 and RH5109 parameter-list fixes into one helper — `06-implementer.md`.
 - Other formatter-delegating fixes with `DocumentOrderFixAllProvider` and an uncached per-construct guard may have quadratic Fix All cost when several diagnostics fall in one construct; unchecked — `06-implementer.md`.
 - RH5107 code-fix title `RH5107Title` "Move comma" vs RH5109's "Normalize parameter layout" now that the fix lays out the whole list — output question for the maintainer — `09-auditor.md`.
+- Four other batch `ReplaceTokens` calls in the line-break phase may have the same O(n·k) cost: `LineBreakTriviaUtilities.JoinGaps`, `LineBreakListRewriter`, `BinaryOperatorLineBreakRewriter`, `GenericConstraintLineBreakRewriter` — `14-implementer.md`.
 
 ## State
 
@@ -64,4 +68,5 @@ Roles: spec author (clarification only: RH5107-003/-004 describe the hand-writte
 - 13-issue-manager: filed #2265 (RH5108 whole list), #2266 (shared guard helper), #2267 (Fix All cost), #2268 (fix title) — aa35536.
 - 12-validator: FAIL (35ce9fd) — cost test ApplyingTheFixGrowsLinearlyWithTheNumberOfParameters ratio 20.56 > 20 (single fix, 400 vs 3200 params); later test projects not run.
 - Repair round 1 (PR-introduced, same requirement FC-046): worklist = that failure → implementer (14). Then cleaner, spec checker, auditor (repair only), validator.
-- Next: implementer repair (14).
+- 14-implementer: tests pass (9f4bf73); cause quadratic formatter helper, fixed there (decision 15).
+- Next: test implementer formatter cost test (15) + issue manager (16) in parallel; then cleaner, spec checker, auditor on repair, validator.
