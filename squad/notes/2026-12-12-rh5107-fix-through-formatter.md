@@ -21,6 +21,7 @@
 - One repair round: the validator failed the new single-fix cost test (ratio 20.56, bound 20). The cause was a pre-existing quadratic formatter helper (`CollapseSeparatorsToPreviousElementLine`) that the old hand-written fix never reached; it was taken in as an adjacent fix with three formatter-level cost tests. The first implementer had already found and cached a quadratic guard for Fix All, but its single-fix cost test passed only narrowly, which hid the second quadratic path until the validator's loaded run.
 - The issue manager ran twice, because the repair produced a candidate after the first pass.
 - Most expensive spawns: the first test implementer (large matrix: 8 flipped tests, spec examples, parents, trivia cells, cost tests), the skeptic, and both audits.
+- After publishing, `main` changed the timing assertions of `LongExpressionCostTests` (a test file this PR also extends) and the PR conflicted. The test implementer merged and resolved keeping both sides, the cleaner ran; no second audit and no local validator run on the merged tree — CI decides (decision 18).
 
 ## Usage
 
@@ -59,7 +60,7 @@ Session `e24ac426-03ab-51d5-ab81-272cf5353dc0`. Responses counted once per messa
 
 ## Decisions taken
 
-17. The ones worth the maintainer's eye: treating change-doc items 6–13 as covered by answers 1 and 2 (they include reversing spec examples T and V to "no fix"); taking the formatter helper's cost fix into the run as an adjacent fix; leaving the code-fix title "Move comma" unchanged and filing the title question as #2268.
+18. The ones worth the maintainer's eye: treating change-doc items 6–13 as covered by answers 1 and 2 (they include reversing spec examples T and V to "no fix"); taking the formatter helper's cost fix into the run as an adjacent fix; leaving the code-fix title "Move comma" unchanged and filing the title question as #2268.
 
 ## Suggestions
 
