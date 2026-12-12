@@ -60,4 +60,5 @@
 - 14-spec-author.md done (89bfc8c). 15-test-implementer.md done (dc88216): 26 formatter + 7 analyzer red as expected.
 - 16-implementer.md done (26a7e04): all projects green.
 - 17-cleaner clean (e4ab313); 18-spec-checker consistent (ran concurrently with the cleaner, saw no 17; the cleaner changed nothing, so accepted). Next: auditor on the repair (19), then validator (20).
+- 19-auditor: pass. **Audited SHA 85135def3b2625adb302e7caf7bc0eae2acfc765.** Next: validator (20) and issue manager (21, the two follow-up candidates) in parallel; then note, delete sdd/work, trigger, PR.
 - Repair round 1 worklist: spec author (14) — FMT-STRUCT-031 *Another build* + change doc *Why* for decision 15; test implementer (15) — tests for the auditor's fixtures a1, a2, c1, c2, c3 and the holding side; implementer (16) — decisions 15, 16; cleaner (17); spec checker (18); auditor on the repair (19); validator (20).
