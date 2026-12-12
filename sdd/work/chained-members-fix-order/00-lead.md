@@ -12,6 +12,9 @@
 ## Maintainer answers
 
 - Q1 (shape question, 01-spec-author.md): a member that starts behind the end of the member in front of it — answer **B** ("as recommended"): the fix on a chained member already gives it its own lines in the column of the line where the chain's first member starts and moves the next member to the next line; the line where the chain starts decides (a chain starting on a one-line type header stays as today). Every order of single fixes then gives the Fix All result. The RH5412–RH5418 withholding at the same boundary is to be shown concretely in the next batch.
+- Batch 2 Q1 (02-spec-author.md Q1, empty types RH5412–RH5416, RH5418 behind the closing brace of the type in front): answer **A** ("as recommended") — both fixes offered, including the case SHARED-EMPTY-011 withholds today; a chain starting on a one-line namespace header stays withheld.
+- Batch 2 Q2 (02-spec-author.md Q2 plus 03-skeptic.md's other side, comment tail): answer **A** ("as recommended") — a member behind the tail of a multi-line comment begun on the previous member's line is no chain, output unchanged; where the token behind the tail belongs to the member in front, the chain is followed and the next member separated.
+- The maintainer was shown the answered-pattern cases of decision 3 and did not object.
 
 ## Decisions taken
 
@@ -33,4 +36,5 @@
 - Maintainer answered Q1: B.
 - Spec author full draft done (02-spec-author.md, d3bdcb6): change doc Draft; open output questions 1 (empty types, RH5412–RH5416/RH5418) and 2 (comment tail); item 3 lists further visible changes following answer 1B.
 - Skeptic done (03-skeptic.md, proceed). Batch 2 asked: Q1 empty types (02 Q1), Q2 comment tail (02 Q2 + skeptic's other side). O3 (RH5113 chained semicolons) open for the test implementer.
-- Next step: wait for batch 2 answers; then one fresh spec author pass: answers, decisions 3–5 amendments, set change doc Accepted; then test implementer.
+- Batch 2 answered: Q1 A, Q2 A.
+- Next step: one fresh spec author pass (answers into Decisions, decisions 3–5 amendments, Status Accepted); then test implementer.
