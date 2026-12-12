@@ -175,7 +175,10 @@ internal sealed class ListElementInteriorJoinRewriter : CSharpSyntaxRewriter
         // lambda's modifier, in front of a lambda's =>, and behind it, behind a relational pattern's or a prefix operator, next
         // to a name's separator, in front of a postfix increment or decrement and of an array rank specifier, and between the
         // type of a declaration expression and its designation; the type and the name of a parameter or a tuple element are no
-        // such gap and are joined here;
+        // such gap and are joined here; LineBreakListRewriter collapses the opening parenthesis of every parameter-list owner
+        // onto the line of the owner's token in front of it (FMT-BREAK-011, FMT-BREAK-045), among them an anonymous method's
+        // delegate keyword and a parenthesized lambda's explicit return type, and only the opening gap of a parenthesized lambda
+        // without a return type has no other owner, unless a modifier stands in front of it, and is joined here;
         // the pattern behind is or not that FMT-BREAK-022 starts on its own line keeps it; the gaps of a pattern combinator
         // are FMT-BREAK-017's, and those around the = of an anonymous-object member or a let clause FMT-BREAK-016's. Only the
         // gap behind a parameter's modifier is joined here
@@ -188,17 +191,6 @@ internal sealed class ListElementInteriorJoinRewriter : CSharpSyntaxRewriter
         // included, whatever value stands there (FMT-BREAK-016); the gap in front of a parameter's default = is joined here
         if (previousToken.IsKind(SyntaxKind.EqualsToken)
             && previousToken.Parent is EqualsValueClauseSyntax)
-        {
-            return true;
-        }
-
-        // LineBreakListRewriter collapses the opening parenthesis of every parameter-list owner onto the line of the token
-        // in front of it: the owners RH5105 covers, among them an anonymous method's delegate keyword, and a parenthesized
-        // lambda's explicit return type. Only the opening gap of a parenthesized lambda without a return type has no other
-        // owner, unless a modifier stands in front of it (above), and is joined here
-        if (token.IsKind(SyntaxKind.OpenParenToken)
-            && token.Parent is ParameterListSyntax parameterList
-            && parameterList.Parent is not ParenthesizedLambdaExpressionSyntax { ReturnType: null })
         {
             return true;
         }

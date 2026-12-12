@@ -16,11 +16,11 @@ namespace Reihitsu.Formatter.Pipeline.Core.Utilities;
 /// <c>--</c> and of an array rank specifier (FMT-BREAK-053, FMT-BREAK-054), which the precheck refuses when they hold a
 /// comment, a directive, or disabled text (FMT-UNSUP-017), of the gap in front of the <c>;</c> of an expression body the
 /// formatter converts into a block, which the precheck refuses as well and no requirement joins, and of the gaps of a
-/// declaration's head — between a declaration's type and the name it declares (FMT-BREAK-056) and behind the <c>delegate</c>,
+/// declaration's head — between a declaration's type and the name it declares (FMT-BREAK-056), behind the <c>delegate</c>,
 /// <c>event</c>, <c>implicit</c>, <c>explicit</c>, <c>operator</c>, or <c>checked</c> keyword of a declaration head
-/// (FMT-BREAK-057) —, which the precheck does not refuse and whose join keeps a comment, a directive, or disabled text on its
-/// line (FMT-BREAK-001). Each gap lies between two neighbouring tokens and is decided by the syntax tree alone, from the roles
-/// of those two tokens
+/// (FMT-BREAK-057), between an indexer's <c>this</c> and its <c>[</c>, and in front of the <c>(</c> of a parameter list behind
+/// the token of its owner (FMT-BREAK-011, FMT-BREAK-045) —, which the precheck refuses as well. Each gap lies between two
+/// neighbouring tokens and is decided by the syntax tree alone, from the roles of those two tokens
 /// </summary>
 internal static class JoinedGapUtilities
 {
@@ -100,31 +100,44 @@ internal static class JoinedGapUtilities
         // linear, where asking each ancestor for its last token would descend it again
         for (var node = token.Parent; node != null && node.Span.End == token.Span.End; node = node.Parent)
         {
-            var isDeclaredType = node.Parent switch
-                                 {
-                                     VariableDeclarationSyntax declaration => declaration.Type == node,
-                                     BasePropertyDeclarationSyntax property => property.Type == node,
-                                     MethodDeclarationSyntax method => method.ReturnType == node,
-                                     LocalFunctionStatementSyntax localFunction => localFunction.ReturnType == node,
-                                     DelegateDeclarationSyntax delegateDeclaration => delegateDeclaration.ReturnType == node,
-                                     OperatorDeclarationSyntax operatorDeclaration => operatorDeclaration.ReturnType == node,
-                                     ForEachStatementSyntax forEach => forEach.Type == node,
-                                     CatchDeclarationSyntax catchDeclaration => catchDeclaration.Type == node
-                                                                                && catchDeclaration.Identifier.IsKind(SyntaxKind.None) == false,
-                                     DeclarationExpressionSyntax declarationExpression => declarationExpression.Type == node,
-                                     DeclarationPatternSyntax declarationPattern => declarationPattern.Type == node,
-                                     FromClauseSyntax fromClause => fromClause.Type == node,
-                                     JoinClauseSyntax joinClause => joinClause.Type == node,
-                                     _ => false
-                                 };
-
-            if (isDeclaredType)
+            if (node.Parent != null
+                && GetDeclaredType(node.Parent) == node)
             {
                 return node.Parent;
             }
         }
 
         return null;
+    }
+
+    /// <summary>
+    /// Gets the type of a declaration whose type stands directly in front of what it declares (FMT-BREAK-056): the declared type
+    /// of a variable declaration, of a property, an indexer, and an event declared with an accessor list, of a <c>foreach</c>
+    /// statement that declares one loop variable, of a <c>catch</c> declaration that has a name, of a declaration expression,
+    /// of a declaration pattern, and of a <c>from</c> or <c>join</c> clause whose range variable has a type, and the return type
+    /// of a method, a local function, a delegate, and an operator. The precheck reads the same declarations for the inside of
+    /// their types (FMT-UNSUP-024)
+    /// </summary>
+    /// <param name="declaration">The node that may be such a declaration</param>
+    /// <returns>The type, or <see langword="null"/> when the node is no such declaration or has no such type</returns>
+    public static TypeSyntax GetDeclaredType(SyntaxNode declaration)
+    {
+        return declaration switch
+               {
+                   VariableDeclarationSyntax variableDeclaration => variableDeclaration.Type,
+                   BasePropertyDeclarationSyntax property => property.Type,
+                   MethodDeclarationSyntax method => method.ReturnType,
+                   LocalFunctionStatementSyntax localFunction => localFunction.ReturnType,
+                   DelegateDeclarationSyntax delegateDeclaration => delegateDeclaration.ReturnType,
+                   OperatorDeclarationSyntax operatorDeclaration => operatorDeclaration.ReturnType,
+                   ForEachStatementSyntax forEach => forEach.Type,
+                   CatchDeclarationSyntax catchDeclaration when catchDeclaration.Identifier.IsKind(SyntaxKind.None) == false => catchDeclaration.Type,
+                   DeclarationExpressionSyntax declarationExpression => declarationExpression.Type,
+                   DeclarationPatternSyntax declarationPattern => declarationPattern.Type,
+                   FromClauseSyntax fromClause => fromClause.Type,
+                   JoinClauseSyntax joinClause => joinClause.Type,
+                   _ => null
+               };
     }
 
     /// <summary>
@@ -244,11 +257,40 @@ internal static class JoinedGapUtilities
                    SyntaxKind.PlusPlusToken or SyntaxKind.MinusMinusToken => parent is PostfixUnaryExpressionSyntax
                                                                                  ? JoinedGap.PostfixOperator
                                                                                  : JoinedGap.None,
-                   SyntaxKind.OpenBracketToken => parent is ArrayRankSpecifierSyntax
-                                                      ? JoinedGap.ArrayRankSpecifier
-                                                      : JoinedGap.None,
+                   SyntaxKind.OpenBracketToken => parent switch
+                                                  {
+                                                      ArrayRankSpecifierSyntax => JoinedGap.ArrayRankSpecifier,
+                                                      BracketedParameterListSyntax { Parent: IndexerDeclarationSyntax } => JoinedGap.IndexerParameterList,
+                                                      _ => JoinedGap.None
+                                                  },
+                   SyntaxKind.OpenParenToken => GetParameterListOpenParenGap(token),
                    _ => JoinedGap.None
                };
+    }
+
+    /// <summary>
+    /// Determines the joined gap in front of the <c>(</c> of a parameter list (FMT-BREAK-011, FMT-BREAK-045): the token in front
+    /// of it belongs to the list's owner — the name of a method, a constructor, a finalizer, a delegate, a local function, a type
+    /// with a primary constructor, or a union, the <c>&gt;</c> of a type parameter list, an operator's token, the last token of a
+    /// conversion operator's type or of a lambda's explicit return type, the <c>delegate</c> of an anonymous method, or the
+    /// <c>extension</c> keyword. A parenthesized lambda without a return type starts with its parameter list, or stands behind
+    /// its modifier or its attribute list, so the gap in front of its <c>(</c> is not this one
+    /// </summary>
+    /// <param name="openParen">The <c>(</c></param>
+    /// <returns><see cref="JoinedGap.ParameterListOpenParen"/>, or <see cref="JoinedGap.None"/> for any other <c>(</c></returns>
+    private static JoinedGap GetParameterListOpenParenGap(SyntaxToken openParen)
+    {
+        return openParen.Parent is ParameterListSyntax
+                                {
+                                    Parent: BaseMethodDeclarationSyntax
+                                            or DelegateDeclarationSyntax
+                                            or LocalFunctionStatementSyntax
+                                            or AnonymousMethodExpressionSyntax
+                                            or TypeDeclarationSyntax
+                                            or ParenthesizedLambdaExpressionSyntax { ReturnType: not null }
+                                }
+                   ? JoinedGap.ParameterListOpenParen
+                   : JoinedGap.None;
     }
 
     /// <summary>
