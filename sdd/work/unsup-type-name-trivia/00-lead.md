@@ -38,6 +38,7 @@ Batch 1 (shape questions, asked 2026-12-12). Maintainer numbering → handover 0
 | 2 | spec author (shape question) | New FMT-UNSUP requirement or a row of FMT-UNSUP-017's table? | Row of FMT-UNSUP-017, as the spec author leans, unless the full draft shows a reason against it. | FMT-UNSUP-017 is the table of gaps the line-break phase joins; FMT-BREAK-056 is such a join. | Spec structure is internal. | (spec diff) |
 
 ## Follow-up candidates
+- The precheck (`FindUnsupportedSyntax`) is already quadratic in lambda nesting on `main` (400 nested lambdas × 100 statements ≈ 12.6 s) (07-test-implementer.md).
 - A bare line break between a member's name and its type parameter list is not joined (`T N⏎<T>(T a)`) — core formatter work (03-skeptic.md).
 - Off-position `/** */` comments produce blank lines (`int P3 /** d3 */ { get; set; }` → `int P3⏎⏎/** d3 */ {…}`) — open question for the documentation-comment phase (03-skeptic.md).
 
@@ -64,7 +65,9 @@ Batch 1 (shape questions, asked 2026-12-12). Maintainer numbering → handover 0
 - Skeptic 2 done (05-skeptic.md, a5e59c7): output question (lambda attribute-list gap, A/B/C) + 4 wording defects for the spec author; extra flipping tests listed for the test implementer.
 - Batch 3 asked 2026-12-12: Q1 = 05 Q1. **Answered: A ("as recommended")** — a comment behind a lambda's attribute list is not declared; formatted as today, all four layouts alike.
 - Spec author 06 done (2a7a6b2): batch-3 A carried out, defects repaired, change doc Accepted (lead accepts).
-- Next: test implementer (07).
+- Test implementer done (07, ceb5bdc): tests written; failures as expected.
+- Open worklist for the spec author (with the spec checker's findings): change doc section 8 says RH5109 newly loses its fix for a comment inside a parameter's type; on main RH5109 already withholds it (07 *For the lead*).
+- Next: implementer (08).
 - Earlier: fresh spec author: batch-3 answer + 05 wording defects 1–4 + Status Accepted; then test implementer.
 - Earlier: fresh skeptic on the amendment (05); then status-only spec author follow-up (Accepted); then test implementer.
 - Earlier: fresh spec author (amendment with batch 2 answers + skeptic defects 1–3, Status Accepted), then fresh skeptic? No — the skeptic already ran; the amendment widens the declared places, so a fresh skeptic re-runs on the amendment (decision 6). Then test implementer.
