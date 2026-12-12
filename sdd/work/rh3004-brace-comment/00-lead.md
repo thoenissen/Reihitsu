@@ -26,6 +26,10 @@ None on the issue. The only comment is a triage note (agent text): milestone 1.8
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | skeptic | Inputs withheld today only by a block-body-path gate (tab in front of a moving line, RH3004-006; multi-line comment in the parameter list, RH3004-008 second condition; multi-line block in an interpolation hole, RH3004-008 third condition) become fixable with a comment behind `}` under A | Accept as an answered-pattern case of answer A; the change doc lists it with one before/after pair; tests pin it | Answer A's reason: the comment behind `}` is not part of the block, so the expression-body path applies; exactly one output | Covered by answer A (answered pattern), listed in the PR's Review notes | (spec amendment) |
+| 2 | skeptic | Wording: RH3004-003 states the trailing trivia is written as written, with the whitespace in front of the comment; the non-goal's list of following tokens becomes an open "such as" list | Take both | Matches today's output of both carriers; a closed list misses `:` and `}` | Spec wording only; output unchanged | (spec amendment) |
+| 3 | skeptic | `02-spec-author.md` claimed `format.sh` leaves the positive output unchanged; the CLI refuses it (FMT-UNSUP-017) | Spec author corrects the claim in its handover | Evidence must be accurate; spec content is unaffected (non-goal covers the `)`) | No output change | (spec amendment) |
+| 4 | skeptic | Spec author continued once more for the amendment and the `Accepted` status | Continue (once in this stage for a correction) | Small correction in the area it just worked on | Internal | — |
 
 ## Follow-up candidates
 
@@ -36,4 +40,5 @@ _None yet._
 - Done: spec author (01) — verdict `shape question`; output question 1 (six positions, A recommended, neighbours: `//` comment, comment in front of `}`, operand positions) asked as the run's first batch.
 - Maintainer answered A.
 - Done: spec author (02) — spec written (`721c0ef`): RH3004-003 changed, RH3004-012 clarified, change doc `sdd/changes/2026-12/rh3004-brace-comment-behind-lambda.md` (Draft); rule page unchanged. Lane check: confirmed behavior-change.
-- Next: skeptic (03) running; then accept the change doc (status follow-up to the spec author), then test implementer.
+- Done: skeptic (03) — proceed; no output question, no escalation.
+- Next: spec author amendment (decisions 1–3) + `Status: Accepted`; then test implementer.
