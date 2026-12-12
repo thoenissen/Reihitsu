@@ -805,13 +805,18 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer : Diagnosti
     /// pair inside them that the code fix removes, as a Fix All writes it. The guards model the parser's readings; this
     /// check asks the parser, so a reading the guards do not model keeps the parentheses as well. Building the rewritten
     /// root recurses once per level from the root down to the pair; for a pair nested deeper than the execution stack
-    /// allows, Roslyn's stack guard throws, and the check is refused for that pair: the guards' decision stands.
+    /// allows, Roslyn's stack guard throws, and the check is refused for that pair: the guards' decision stands, except for
+    /// the two positions whose removal only the parser can judge — a pair that starts an element of a collection
+    /// expression, and a pair directly in front of <see langword="into"/> — which are kept whatever their content.
     /// </summary>
     /// <param name="root">Syntax root</param>
     /// <param name="parenthesizedExpression">Parenthesized expression the guards report</param>
     /// <param name="reportedExpressions">Parenthesized expressions inside it that are already reported</param>
     /// <param name="cancellationToken">Cancellation token</param>
-    /// <returns><see langword="true"/> if the removal parses as written, or if the pair is nested too deeply to check</returns>
+    /// <returns>
+    /// <see langword="true"/> if the removal parses as written, or if the pair is nested too deeply to check and
+    /// neither starts a collection-expression element nor stands in front of <see langword="into"/>
+    /// </returns>
     private static bool ParsesAsWrittenWithoutParentheses(SyntaxNode root, ParenthesizedExpressionSyntax parenthesizedExpression, HashSet<ParenthesizedExpressionSyntax> reportedExpressions, CancellationToken cancellationToken)
     {
         var removedExpressions = parenthesizedExpression.DescendantNodes()
@@ -827,7 +832,9 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer : Diagnosti
         }
         catch (InsufficientExecutionStackException)
         {
-            return true;
+            // Without the re-parse, a pair that starts a collection-expression element or stands in front of an into is kept
+            return parenthesizedExpression.OpenParenToken.GetPreviousToken() is not { RawKind: (int)SyntaxKind.OpenBracketToken or (int)SyntaxKind.CommaToken, Parent: CollectionExpressionSyntax }
+                   && parenthesizedExpression.CloseParenToken.GetNextToken() is not { RawKind: (int)SyntaxKind.IntoKeyword, Parent: QueryContinuationSyntax or JoinIntoClauseSyntax };
         }
     }
 
