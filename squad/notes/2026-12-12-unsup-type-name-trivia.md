@@ -28,6 +28,7 @@
 - Spec author spawned seven times: the shape question, the full draft, two amendments, one repair round, the merge conflicts, and one audit doc fix. Skeptic spawned twice.
 - One lead pattern decision (9) was withdrawn after the second skeptic pass measured its premise false, and was asked as batch 3.
 - One repair round (a change-doc sentence). The audit passed with a doc finding; the doc and comment fixes were proven text-only, so there was no second audit.
+- CI repair (repair round 2): the `sonarcloud` job failed one cost test this run added (3.13 s against a 3 s budget). Its input was eight times the size of the other cost tests, and the job runs the suite in parallel under coverage. The repair shrank the input to 5000 parameters; a quadratic walk still fails the budget about fivefold. Follow-up #2304 records the check's constant-factor cost. The CI repair's spawns (test implementer, cleaner, validator, issue manager) came after this note's usage was taken and are not in the table.
 
 ## Usage
 
@@ -69,6 +70,8 @@ Session `f07f067e-b3a5-5b65-82cd-c2a3c1993f54`. Responses counted once per messa
 13 decisions; one (9) was withdrawn and asked instead. The maintainer may want to see the pattern-decided cases: the one-line comment between type and name (1), the owners of the `(` place that were not shown (7), and every parameter list's types (8). They are listed in the PR's review notes.
 
 ## Suggestions
+
+- A cost test should keep its input size close to the existing cost tests', or the test implementer should run it once the way CI's coverage job runs it. This run's local validator passed a cost test that failed under CI's coverage job.
 
 - When the maintainer has already answered to declare a shape, and the answer's reason is "positions we don't want comments in", the first batch could offer a wide option covering the whole declaration head next to the narrow one. In this run the answers widened in three steps, and each step re-ran the spec author and the skeptic.
 - A pattern decision that rests on a claim about the formatter's output should be measured before it is recorded. Decision 9 rested on an unmeasured claim and had to be withdrawn.
