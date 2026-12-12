@@ -62,9 +62,10 @@ public class RH3004UseLambdaSyntaxCodeFixProvider : ReihitsuCodeFixProviderBase
 
     /// <summary>
     /// Gets the expression the lambda's expression body is written from: the expression of the block's only statement,
-    /// a <see langword="return"/> statement, when the block holds no comment or directive. Otherwise, the block stays the
-    /// lambda's block body. Where the lambda is written in parentheses, the trivia behind the block's closing brace is the
-    /// trivia behind the anonymous method, which stands behind the closing parenthesis, so it is not part of the block
+    /// a <see langword="return"/> statement, when the block holds no comment or directive between its braces, from the
+    /// trailing trivia of the opening brace through the leading trivia of the closing brace. Otherwise, the block stays the
+    /// lambda's block body. The trivia behind the block's closing brace is the trivia behind the anonymous method, in every
+    /// position, which stands behind the lambda or behind the closing parenthesis, so it is not part of the block
     /// </summary>
     /// <param name="anonymousMethodExpression">Anonymous method expression</param>
     /// <returns>The expression, or <see langword="null"/> when the block stays a block body</returns>
@@ -76,11 +77,7 @@ public class RH3004UseLambdaSyntaxCodeFixProvider : ReihitsuCodeFixProviderBase
             return null;
         }
 
-        var checkedBlock = IsWrittenInParentheses(anonymousMethodExpression)
-                               ? block.WithoutTrailingTrivia()
-                               : block;
-
-        return SyntaxNodeUtilities.ContainsCommentOrDirective(checkedBlock) == false
+        return SyntaxNodeUtilities.ContainsCommentOrDirective(block.WithoutTrailingTrivia()) == false
                    ? returnStatement.Expression
                    : null;
     }

@@ -215,6 +215,42 @@ public class LongExpressionCostTests : FormatterTestsBase
     }
 
     /// <summary>
+    /// Verifies that an enum with many members written on one line, each of which the formatter puts on a line of its own, is
+    /// formatted at a cost in proportion to the number of members, and that every member starts its own line
+    /// </summary>
+    [TestMethod]
+    public void EnumMembersOnOneLineGrowLinearly()
+    {
+        Func<int, string> createDocument = count => $"namespace N;\n\ninternal enum E\n{{\n    {string.Join(", ", Enumerable.Range(0, count).Select(index => $"V{index}"))}\n}}\n";
+
+        foreach (var endOfLine in _lineEndings)
+        {
+            var endingName = DescribeLineEnding(endOfLine);
+            var tree = CSharpSyntaxTree.ParseText(NormalizeLineEndings(createDocument(BaseListLength), endOfLine), cancellationToken: TestContext.CancellationToken);
+            var result = ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken);
+
+            Assert.IsNull(result.Unsupported, $"Formatting an enum with every member on one line under {endingName} line endings must not be refused: {result.Unsupported?.Reason}");
+
+            var output = result.Output.GetText(TestContext.CancellationToken).ToString();
+            var linesStartingWithMember = output.Split(endOfLine).Count(line => line.TrimStart().StartsWith('V'));
+
+            Assert.AreEqual(BaseListLength, linesStartingWithMember, $"Formatting an enum with every member on one line under {endingName} line endings must start every member on its own line.");
+        }
+
+        AssertCostGrowsLinearly("an enum with every member on one line", createDocument, BaseListLength);
+    }
+
+    /// <summary>
+    /// Verifies that an enum with many members, the comma in front of each one but the first at the start of its line, is
+    /// formatted at a cost in proportion to the number of members, and that every comma moves behind the member in front of it
+    /// </summary>
+    [TestMethod]
+    public void EnumMembersWithLeadingCommasGrowLinearly()
+    {
+        AssertLeadingCommasMoveAtLinearCost("an enum whose commas start their lines", count => $"namespace N;\n\ninternal enum E\n{{\n    {CreateLeadingCommaList(count, "V", "    ")}\n}}\n");
+    }
+
+    /// <summary>
     /// Verifies that a class with many fields, a blank line between each two, is formatted at a cost in proportion to the
     /// number of fields
     /// </summary>

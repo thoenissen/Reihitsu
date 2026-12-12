@@ -673,7 +673,8 @@ public class DeclarationClosingBraceSemicolonRemovalTests : FormatterTestsBase
                                     }
                                     enum E
                                     {
-                                        A, B
+                                        A,
+                                        B
                                     }
                                 }
                                 """;
