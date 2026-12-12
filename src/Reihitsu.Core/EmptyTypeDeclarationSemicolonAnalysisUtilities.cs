@@ -4,6 +4,7 @@ using System.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.CodeAnalysis.Text;
 
 namespace Reihitsu.Core;
 
@@ -142,9 +143,11 @@ public static class EmptyTypeDeclarationSemicolonAnalysisUtilities
     /// and the gap between that brace and that semicolon — the brace's trailing trivia and the semicolon's leading trivia —
     /// holds disabled text, or a conditional directive whose conditional group does not open and close in the gap. Another
     /// build then reads the gap differently, so the empty-type fixes are withheld for it (SHARED-EMPTY-007). The check reads
-    /// where the directives stand, never their conditions (SHARED-FIX-009). It differs from
-    /// <see cref="KeepsSemicolonBehindClosingBrace"/> in one clause: the <c>#if</c> of a group of one branch that the gap
-    /// opens counts here and not there
+    /// where the directives stand, never their conditions (SHARED-FIX-009). It reads the gap as
+    /// <see cref="KeepsSemicolonBehindClosingBrace"/> does except in one clause: the <c>#if</c> of a group of one branch
+    /// that the gap opens counts here and not there. A conditional directive inside the declaration, which keeps the
+    /// semicolon there, is not read here: it keeps an empty type's braces, so the fixes are withheld for it through
+    /// <see cref="CanConvertSafely(TypeDeclarationSyntax, SyntaxKind, LanguageVersion, LanguageVersion, bool)"/>
     /// </summary>
     /// <param name="declaration">Type declaration</param>
     /// <returns><see langword="true"/> if another build can read the gap differently; otherwise, <see langword="false"/></returns>
@@ -156,20 +159,29 @@ public static class EmptyTypeDeclarationSemicolonAnalysisUtilities
 
     /// <summary>
     /// Determines whether a token is a semicolon behind a closing brace (<see cref="IsSemicolonBehindClosingBrace"/>) that the
-    /// formatter keeps because another build configuration can compile other code between the brace and the semicolon, or
-    /// other code in the semicolon's place (FMT-STRUCT-031): the gap between them — the brace's trailing trivia and the
-    /// semicolon's leading trivia — holds disabled text, an <c>#elif</c>, <c>#else</c>, or <c>#endif</c> whose <c>#if</c>
-    /// stands in front of the gap, or the <c>#if</c> of a group that has an <c>#elif</c> or <c>#else</c> and whose
-    /// <c>#endif</c> stands behind the semicolon. A group that opens and closes in the gap without disabled text, a group of
-    /// one branch that the gap opens, and a directive of no conditional group keep nothing. The check reads where the
-    /// directives stand, never their conditions, and no disabled text
+    /// formatter keeps because another build configuration can read the brace as the end of other code, compile other code
+    /// between the brace and the semicolon, or compile other code in the semicolon's place (FMT-STRUCT-031): a conditional
+    /// directive stands inside the declaration (<see cref="HasConditionalDirectiveInsideDeclaration"/>), or the gap between
+    /// the brace and the semicolon — the brace's trailing trivia and the semicolon's leading trivia — holds disabled text, an
+    /// <c>#elif</c>, <c>#else</c>, or <c>#endif</c> whose <c>#if</c> stands in front of the gap, or the <c>#if</c> of a group
+    /// that has an <c>#elif</c> or <c>#else</c> and whose <c>#endif</c> stands behind the semicolon. Otherwise a group that
+    /// opens and closes in the gap without disabled text, a group of one branch that the gap opens, and a directive of no
+    /// conditional group keep nothing. The check reads where the directives stand, never their conditions, and no disabled
+    /// text
     /// </summary>
     /// <param name="semicolon">The token to check</param>
     /// <returns><see langword="true"/> if the token is such a semicolon and stays; otherwise, <see langword="false"/></returns>
     public static bool KeepsSemicolonBehindClosingBrace(SyntaxToken semicolon)
     {
-        return IsSemicolonBehindClosingBrace(semicolon)
-               && IsGapReadByAnotherBuild(GetCloseBraceInFrontOfSemicolon(semicolon), semicolon, groupOfOneBranchCounts: false);
+        if (IsSemicolonBehindClosingBrace(semicolon) == false)
+        {
+            return false;
+        }
+
+        var closeBrace = GetCloseBraceInFrontOfSemicolon(semicolon);
+
+        return HasConditionalDirectiveInsideDeclaration(closeBrace)
+               || IsGapReadByAnotherBuild(closeBrace, semicolon, groupOfOneBranchCounts: false);
     }
 
     /// <summary>
@@ -464,6 +476,31 @@ public static class EmptyTypeDeclarationSemicolonAnalysisUtilities
     }
 
     /// <summary>
+    /// Determines whether a conditional directive (<see cref="SyntaxTriviaUtilities.IsConditionalDirective"/>) stands inside
+    /// the declaration that owns a closing brace: in the trivia of a token of the declaration behind its first token, up to
+    /// the closing brace, the brace's leading trivia included. Another build can then compile only part of the declaration's
+    /// tokens and pair the brace with another opening brace (FMT-STRUCT-031). A directive in the leading trivia of the first
+    /// token stands in front of the declaration, and the brace's trailing trivia belongs to the gap
+    /// (<see cref="IsGapReadByAnotherBuild"/>); neither is read here
+    /// </summary>
+    /// <param name="closeBrace">The closing brace of a type declaration, an enum, an extension block, or a block-scoped namespace</param>
+    /// <returns><see langword="true"/> if a conditional directive stands inside the declaration; otherwise, <see langword="false"/></returns>
+    private static bool HasConditionalDirectiveInsideDeclaration(SyntaxToken closeBrace)
+    {
+        var declaration = closeBrace.Parent;
+
+        if (declaration == null
+            || declaration.ContainsDirectives == false)
+        {
+            return false;
+        }
+
+        var inside = TextSpan.FromBounds(declaration.GetFirstToken(includeZeroWidth: true).Span.End, closeBrace.SpanStart);
+
+        return ConditionalGroupUnitUtilities.GetConditionalDirectives(declaration, inside).Count > 0;
+    }
+
+    /// <summary>
     /// Determines whether the conditional group of a directive in the gap between a closing brace and the semicolon behind it
     /// lets another build read the gap differently (<see cref="IsGapReadByAnotherBuild"/>): for an <c>#if</c>, its
     /// <c>#endif</c> does not stand in the gap, and the group counts — every such group with
@@ -500,9 +537,10 @@ public static class EmptyTypeDeclarationSemicolonAnalysisUtilities
     /// <summary>
     /// Determines whether another build configuration can read a semicolon behind the closing brace of an empty type, so
     /// the braces stay (FMT-STRUCT-018): the formatter keeps the semicolon that follows the brace
-    /// (<see cref="KeepsSemicolonBehindClosingBrace"/>), or disabled text lies between the brace and the next token that
-    /// stays — the token behind the brace, or, where that token is the declaration's semicolon the formatter removes, the
-    /// token behind that semicolon. Where that token lies outside the declaration's tree, the given fact decides
+    /// (<see cref="KeepsSemicolonBehindClosingBrace"/>), or disabled text leads the next token that stays — the token
+    /// behind the brace, or, where that token is the declaration's semicolon the formatter removes, the token behind that
+    /// semicolon. The brace's own trailing trivia never holds disabled text, which always follows a directive in leading
+    /// trivia. Where that token lies outside the declaration's tree, the given fact decides
     /// </summary>
     /// <param name="declaration">The type declaration, read in its tree</param>
     /// <param name="isRootFollowedByDisabledText">Whether disabled text lies, in the document, in front of the token behind the last token of the declaration's tree</param>
@@ -514,14 +552,7 @@ public static class EmptyTypeDeclarationSemicolonAnalysisUtilities
             return true;
         }
 
-        var closeBrace = declaration.CloseBraceToken;
-
-        if (ContainsDisabledText(closeBrace.TrailingTrivia))
-        {
-            return true;
-        }
-
-        var nextToken = closeBrace.GetNextToken(includeZeroWidth: true);
+        var nextToken = declaration.CloseBraceToken.GetNextToken(includeZeroWidth: true);
 
         if (IsSemicolonBehindClosingBrace(nextToken)
             && nextToken == declaration.SemicolonToken)

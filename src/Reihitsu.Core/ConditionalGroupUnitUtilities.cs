@@ -8,8 +8,9 @@ using Microsoft.CodeAnalysis.Text;
 namespace Reihitsu.Core;
 
 /// <summary>
-/// Helper methods that read the conditional directives of a type body, for
-/// <see cref="OrderingDeclarationUtilities"/> and <see cref="OrderingMoveSafety"/>
+/// Helper methods that read the conditional directives of a span of a declaration, for
+/// <see cref="OrderingDeclarationUtilities"/>, <see cref="OrderingMoveSafety"/>, and
+/// <see cref="EmptyTypeDeclarationSemicolonAnalysisUtilities"/>
 /// </summary>
 internal static class ConditionalGroupUnitUtilities
 {
