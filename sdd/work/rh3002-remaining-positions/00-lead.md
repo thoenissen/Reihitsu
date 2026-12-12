@@ -93,4 +93,5 @@ behavior-change — the issue requests new behavior of an analyzer and its code 
 - Spec checker 32 done (a6ba699): consistent.
 - Auditor 33 done (59b4e0c): finding 7 (architecture, repeats 5). Audited SHA f7b683a.
 - Spec author 34 done (24eddcc).
-- Next step (decision 21): test implementer 35 → implementer 36 → cleaner 37 → spec checker 38 → auditor 39 → validator
+- Test implementer 35 done (5390d57): 4 cases fail as expected.
+- Next step (decision 21): → implementer 36 → cleaner 37 → spec checker 38 → auditor 39 → validator
