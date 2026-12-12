@@ -38,6 +38,7 @@ Watch: possibly done, the run verifies: #1436 (static part), #1081 item 2, #1131
 
 ## Status
 
+Status 2026-12-12 (a): triage asked (question 1, 15 issues; inventory/triage-2026-12-12.md). Proposed 1.8.0: #2253 #2264 #2265 #2268 #2269 (free), #2271 (after #2231), #2274 (after #2181, not alongside #1140); 1.9.0: #2250 (line-breaks chain right after #2232); 1.12.0: #2251 #2252 (one run); Backlog: #2254 (new check may trigger follow-ups), #2266, #2267, #2272 (with #2235), #2273 (with #2238). Options 1A apply / 1B change rows. Recommendation 1A.
 Status 2026-12-11 (j): batch answered — #1777 #1689 #1521 #2066 #2149 #2146 merged; new start-now #2192 #2180 #2194 #1474; earlier handed-out runs stand.
 Status 2026-12-11 (i): triage applied (1A) — 13 issues placed, 13 comments.
 Status 2026-12-11 (h): triage asked (question 1, 13 issues; inventory/triage-2026-12-11b.md). Proposed 1.8.0: #2239 (own run, free now), #2237 joins #1549 as `#1549 #2237` in the line-breaks chain, #2234 right after it; 1.9.0: #2232 (line-breaks chain after the 1.8.0 chain, before #1157), #2236 (after `#1549 #2237`, #2234); 1.12.0: #2233 (after #2232); Backlog: #2235 (pairs with #2174), #2238 #2240 #2241 #2242 #2243 #2244. Options 1A apply / 1B change rows. Recommendation 1A.
@@ -62,4 +63,4 @@ Status 2026-12-07 (f): finished 1.7.0, notes given (release check on 3cb9f17b6: 
 
 ## Next
 
-On merges `/coordinator batch` (1.8.0 plan plus the 1.9.0 runs of the roadmap, which may start when they share no file with the open runs). Close umbrella #2176 when #2230 merges.
+Apply the answer to triage question 1 (Status 2026-12-12 (a)): milestones, one comment per issue, Decisions, Plan. On merges `/coordinator batch`. Close umbrella #2176 when #2230 merges.
