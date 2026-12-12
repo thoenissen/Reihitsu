@@ -36,13 +36,14 @@
 | 15 | auditor 11 (#2) | `MovesWithWrappedCode` summary lists only RH7004 and RH3004 as callers | Cleaner adds RH3005 | Comment accuracy | Comment only | — |
 | 16 | auditor 11 | Formatter follow-up (layout-only mode places target tokens behind a kept part inside an other-mode part at the whole-document column) | Drop again: after decision 14 RH3005 no longer reaches it, and no other caller is known to | Policy, Supported inputs | — | — |
 | 17 | auditor 17 | Findings #3 (missing exact test: left operand keeps code when right operand is laid out by the formatter) and #4 (RH3005-011 refers to `b3` of RH3005-009 ambiguously) | Repair round 2: #3 → test implementer, #4 → spec author, in parallel; then cleaner, spec checker, auditor (repair only) | Same requirement / PR-introduced; neither repeats a class | Behavior already holds; text only | — |
+| 18 | publish | RH3004's private one-line `GetColumn` candidate | Drop: cosmetic, no defect, not worth an issue | — | — | — |
 | 5 | skeptic | Line break between operand and operator joined today (C01-C03) | Keep the join, pin with C02/C03 | Formatting keeps the joined line, so 007 holds there | Unchanged output | — |
 
 ## Follow-up candidates
 
 - Tooling: `src/Reihitsu.Tooling/FixtureRunner.cs` requests fix actions only for the first diagnostic of a fixture, so `scripts/apply-fix.sh` reports `no-fix-offered` when the first diagnostic's fix is withheld though a later one is fixable. (17-auditor.md)
 - Structural: the layout-only mode (FMT-PIPE-035) measures a part's shift from where its first token stands in the document it receives, so RH3005 pre-shifts operand lines with Core `TryShiftWrappedLines`, a second classifier of moving lines beside `KeptPartLayout`. Candidate: let the layout-only mode take a part's original first-token column. (04-implementer.md)
-- RH3004 keeps a private one-line `GetColumn` (cosmetic duplicate). (04-implementer.md)
+- ~~RH3004 keeps a private one-line `GetColumn`~~ dropped (decision 18).
 - Same SHARED-FIX-007 class in other fixes that call no formatter: RH3105 (removing `this.`), RH3001 (`!(…)` → `(…) == false`), RH3002 (removing parentheses) observed on main; RH3101, RH3104, RH3106, RH3204, RH3006 likely. One agent-filed bug issue. (01-skeptic.md)
 
 ## State
