@@ -45,4 +45,5 @@
 - Skeptic 03: proceed (f6ba49a); 5 amendments; no new output questions; agrees with A on both 02 questions. Existing test `FixInsertsNoBlankLineInFrontOfADocumentationCommentBetweenTwoMembers` (RH5404 tests) must be updated.
 - Spec author 04: amendments written (3125ac0); change doc still Draft; VOC entries 9–11 added.
 - Batch 2 answered 1A, 2A. Lead accepts the change doc.
-- Next: spec author status-only follow-up (Status: Accepted), then test implementer (05).
+- Change doc Accepted (7d3dc39), status note in 04.
+- Next: test implementer (05).
