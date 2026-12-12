@@ -20,7 +20,11 @@ Result: the goal does not hold yet; the run goes on. RH5105 and RH5106 show the 
 
 ## Maintainer answers
 
-(none yet)
+Batch 1 (shape questions from 01-spec-author.md), answered "as recommended":
+
+- Q1 (RH5108, rest of the list): **A** — the fix lays out the whole parameter list as the formatter and the RH5107/RH5109 fixes do; shared-line lists like `N(\n int a, int b,\n int c)` are split one per line aligned under the first parameter.
+- Q2 (RH5105, RH5106): **A** — both fixes lay out the whole parameter list too (RH5106 including lambdas, anonymous methods, primary constructors it reports).
+- Q3 (comment elsewhere in the list): the maintainer asked why 1 and 3 should differ, since the comment only trails. Lead offered a new option **C**, confirmed: a `//` or `/* */` comment at the end of a parameter's line (end-of-line trailing comment) gets the whole-list layout as in 1A, the comment stays in place (`void M(int a, // first` / `       int b)`). A comment on its own line between parameters, a comment between two parameters on the same line (`int a, /* x */ int b`), or a directive keeps today's single-gap output: only the first parameter (RH5108) / the parenthesis (RH5105/RH5106) moves.
 
 ## Decisions taken
 
@@ -34,4 +38,5 @@ Result: the goal does not hold yet; the run goes on. RH5105 and RH5106 show the 
 ## State
 
 - Last step: spec author 01 handed over `shape question` (3 output questions: 1 RH5108 rest of list, 2 RH5105/RH5106 extension, 3 comment elsewhere in the list). Lead verified Q1 boundary outputs with format.sh/apply-fix.sh.
-- Next: first batch of output questions asked to the maintainer; on answer, continue spec author for the full draft.
+- Batch 1 answered: 1A, 2A, 3C.
+- Next: spec author continued for the full draft (01 amended or 02).
