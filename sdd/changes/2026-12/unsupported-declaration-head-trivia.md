@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | FMT-UNSUP-017 (four gaps added), FMT-UNSUP-024 (new), FMT-BREAK-011 (changed: a comment, a directive, or disabled text in front of a parameter list's `(` refuses the input), FMT-BREAK-045 (changed: the same in front of the `(` behind a lambda's return type), FMT-UNSUP-014 (example only), FMT-BREAK-056 (changed: a comment, a directive, or disabled text in the gap refuses the input), FMT-BREAK-057 (changed: the same), FMT-BREAK-011 (clarified), FMT-BREAK-058 (clarified: a comment in front of the `[` is refused), FMT-BREAK-024 (example only), FMT-INDENT-015 (example only), FMT-INDENT-034 (clarified; example only), RH5419-003 (example only), RH5419-004 (changed: a comment between `this` and `[` withholds the fix), RH5110-006 (example only), SHARED-FIX-010 (example text only) |
+| Affected requirements | FMT-UNSUP-017 (four gaps added), FMT-UNSUP-024 (new), FMT-BREAK-011 (changed: a comment, a directive, or disabled text in front of a parameter list's `(`, or between an indexer's `this` and its `[`, refuses the input), FMT-BREAK-045 (changed: the same in front of the `(` behind a lambda's return type), FMT-UNSUP-014 (example only), FMT-BREAK-056 (changed: a comment, a directive, or disabled text in the gap refuses the input), FMT-BREAK-057 (changed: the same), FMT-BREAK-058 (clarified: a comment in front of the `[` is refused), FMT-BREAK-024 (example only), FMT-INDENT-015 (example only), FMT-INDENT-034 (clarified; example only), RH5419-003 (example only), RH5419-004 (changed: a comment between `this` and `[` withholds the fix), RH5110-006 (example only), SHARED-FIX-010 (example text only) |
 | Depends on | [A declaration's head joins its type and its name, and the keywords of a delegate, an event, and an operator head](declaration-head-joins.md), [An auto-accessor list joins the line a wrapped declaration ends on](accessor-list-wrapped-declaration.md), [Gaps no rule owned join their line, and a comment in them is unsupported](unowned-gap-joins.md) |
 
 ## What
@@ -14,16 +14,16 @@ The formatter declares the comments, directives, and disabled text in a declarat
 - **Between a declaration's type and its name** (FMT-UNSUP-017, a new row): behind the type of each declaration FMT-BREAK-056 joins to its name — a variable declaration, a property, an indexer, an event declared with an accessor list, a method, a local function, a delegate, an operator, a `foreach` loop variable, a `catch` variable, a declaration expression (`out int x`, a deconstruction), a declaration pattern, a `var` pattern, and a typed `from` or `join` variable. The list is complete: it is the list of FMT-BREAK-056. A parameter's and a tuple element's type and name are not in it.
 - **Behind the keyword of a declaration head** (FMT-UNSUP-017, a new row): behind the `delegate`, `event`, `implicit`, `explicit`, `operator`, or `checked` keyword that FMT-BREAK-057 joins to the token behind it.
 - **Between an indexer's `this` and its `[`** (FMT-UNSUP-017, a new row), the gap FMT-BREAK-011 joins.
-- **In front of the `(` of a parameter list** (FMT-UNSUP-017, a new row), behind the declaration's token in front of it, the gap FMT-BREAK-011 and FMT-BREAK-045 join: the name of a method, a constructor, a finalizer, a delegate, a local function, a type with a primary constructor, or a union, the `>` of a type parameter list, an operator's token, a conversion operator's type, the `delegate` of an anonymous method, the `extension` keyword, a lambda's explicit return type, and the `]` of a lambda's attribute list.
+- **In front of the `(` of a parameter list** (FMT-UNSUP-017, a new row), behind the declaration's token in front of it, the gap FMT-BREAK-011 and FMT-BREAK-045 join: the name of a method, a constructor, a finalizer, a delegate, a local function, a type with a primary constructor, or a union, the `>` of a type parameter list, an operator's token, a conversion operator's type, the `delegate` of an anonymous method, the `extension` keyword, and a lambda's explicit return type.
 - **Inside a declaration's type** (FMT-UNSUP-024, new): between two tokens of the type of a declaration of the first list, of a parameter of every parameter list, of a lambda's explicit return type, and of a conversion operator's type, and between two tokens of the name of an explicit interface specifier, nested types included — such as inside a type argument list or a tuple type.
 
 Every formatting entry point refuses an input that holds one of them, returns it unchanged, and reports it with a reason and the location of the first comment, directive, or disabled text in that place; the CLI leaves the file unchanged and reports it; every code fix whose formatted node holds one is withheld (SHARED-FIX-010), its diagnostic staying.
 
 A comment inside a variable declaration was already refused (FMT-UNSUP-004), and a directive inside a field declaration with several declarators (FMT-UNSUP-010); those keep their reasons. New for variable declarations is a directive or disabled text between the type and the name, or inside the type, of a local or of a field with one declarator. A region directive in one of these places was already refused as one inside a member (FMT-UNSUP-023); it now gives the reason of the place.
 
-FMT-BREAK-056, FMT-BREAK-057, and FMT-BREAK-045 no longer keep a comment in their gaps, and FMT-BREAK-011 refuses one in front of a parameter list's opening parenthesis or bracket: the joins never meet one. FMT-BREAK-058 no longer names a comment in front of an indexer's `[` as one that does not keep the list from being joined. The examples of FMT-BREAK-024, FMT-INDENT-015, FMT-INDENT-034, RH5419, RH5110, and FMT-UNSUP-014 that used one of these places as their vehicle use another one.
+FMT-BREAK-056, FMT-BREAK-057, and FMT-BREAK-045 no longer keep a comment in their gaps, and FMT-BREAK-011 refuses one in front of a parameter list's opening parenthesis or bracket: the joins never meet one where the input holds the declaration. An input that holds a parameter list without the token in front of it, as the input of RH5107's and RH5109's fixes does, does not hold the shape (FMT-UNSUP-003), and the join still refuses a comment there (*Checked and kept*). FMT-BREAK-058 no longer names a comment in front of an indexer's `[` as one that does not keep the list from being joined. The examples of FMT-BREAK-024, FMT-INDENT-015, FMT-INDENT-034, RH5419, RH5110, and FMT-UNSUP-014 that used one of these places as their vehicle use another one.
 
-Not refused: a comment above a declaration or behind its line, between a parameter's type and its name, between a declaration's name and its type parameter list, behind the `(` of a parameter list, in front of the `(` of a lambda that is the lambda's first token, inside a type inside an expression, a base type, a constraint's type, or the type of a type or recursive pattern, a nameless `catch` declaration, or a using alias.
+Not refused: a comment above a declaration or behind its line, between a parameter's type and its name, between a declaration's name and its type parameter list, behind the `(` of a parameter list, in front of the `(` of a lambda that is the lambda's first token, behind a lambda's attribute list, inside a type inside an expression, a base type, a constraint's type, or the type of a type or recursive pattern, a nameless `catch` declaration, or a using alias.
 
 No analyzer rule is added or changed, and no rule page changes.
 
@@ -453,41 +453,6 @@ record R /* c */ (int A);
 
 After: the input unchanged, and the CLI reports `error: <path>(5,7): unsupported syntax: a comment or directive in front of the ( of a parameter list. The file was left unchanged.`
 
-Input — behind a lambda's attribute list (asked as an output question of this run; the draft follows the recommendation):
-
-```csharp
-using System;
-
-class A : Attribute;
-
-class C
-{
-    void M()
-    {
-        Func<int, int> g = [A] /* c */ (int x) => x;
-    }
-}
-```
-
-Before: a line break is inserted behind the comment.
-
-```csharp
-using System;
-
-class A : Attribute;
-
-class C
-{
-    void M()
-    {
-        Func<int, int> g = [A] /* c */
-            (int x) => x;
-    }
-}
-```
-
-After: the input unchanged, and the CLI reports `error: <path>(9,32): unsupported syntax: a comment or directive in front of the ( of a parameter list. The file was left unchanged.`
-
 ### 6. A region directive in one of these places gives the place's reason
 
 Inputs:
@@ -553,6 +518,39 @@ class C : List<int /* c1 */>
 ```
 
 Before and after: unchanged.
+
+A comment behind a lambda's attribute list, in front of its `(`, stays formatted as today (maintainer, batch 3, answer A):
+
+```csharp
+using System;
+
+class A : Attribute;
+
+class C
+{
+    void M()
+    {
+        Func<int, int> g = [A] /* c */ (int x) => x;
+    }
+}
+```
+
+Before and after: the code behind the attribute list starts a line of its own, as it does without the comment and behind the attribute list of a lambda with a return type or a modifier.
+
+```csharp
+using System;
+
+class A : Attribute;
+
+class C
+{
+    void M()
+    {
+        Func<int, int> g = [A] /* c */
+            (int x) => x;
+    }
+}
+```
 
 ### 8. Code fixes that format a node holding the shape are withheld
 
@@ -744,7 +742,11 @@ A comment inside the name of an explicit interface specifier (`IComparer<string 
 
 ### In front of the `(` of a parameter list (maintainer, batch 2, answer 4B)
 
-A comment, a directive, or disabled text between a declaration's token and the `(` of its parameter list is declared in this change, with the reason `a comment or directive in front of the ( of a parameter list`: such code should not be written at all, and RH5035 reports it. The maintainer was shown constructors, methods, local functions, delegates, operators, records, and lambdas with a return type as the owners of that gap. The other owners of the same join — a finalizer, a conversion operator, a class, a struct, or an interface with a primary constructor, a union, an extension block, and an anonymous method — follow the answered pattern: the answer's place is "in front of the ( of a parameter list", RH5035 reports a comment there for each of them, and the join's refusal goes only when every owner is declared. The gap between a lambda's attribute list and its `(` (`[A] /* c */ (int x) => x`), which RH5035 reports too but which no join of the phase owns, is asked as an output question of this run; this draft follows the recommendation to declare it. The gap in front of the `(` of a lambda that is the lambda's first token is not this place: the code around the lambda owns it, and RH5035 reports no comment there.
+A comment, a directive, or disabled text between a declaration's token and the `(` of its parameter list is declared in this change, with the reason `a comment or directive in front of the ( of a parameter list`: such code should not be written at all, and RH5035 reports it. The maintainer was shown constructors, methods, local functions, delegates, operators, records, and lambdas with a return type as the owners of that gap. The other owners of the same join — a finalizer, a conversion operator, a class, a struct, or an interface with a primary constructor, a union, an extension block, and an anonymous method — follow the answered pattern: the answer's place is "in front of the ( of a parameter list", RH5035 reports a comment there for each of them, and the join's refusal goes only when every owner is declared. The gap in front of the `(` of a lambda that is the lambda's first token is not this place: the code around the lambda owns it, and RH5035 reports no comment there.
+
+### Not behind a lambda's attribute list (maintainer, batch 3, answer A)
+
+The gap between a lambda's attribute list and its `(` (`[A] /* c */ (int x) => x`) is not declared, and a comment there stays formatted as today. RH5035 reports such a comment, but no join of the line-break phase owns the gap: behind an attribute list that does not stay on the lambda's line (FMT-BREAK-027 keeps only a `param:` or `typevar:` list there), the code starts a line of its own with or without the comment, as behind the attribute list of a lambda with a return type or a modifier and behind a declaration's attribute list, which stay supported. The comment changes nothing about the layout, and declaring it would delete no special case. An earlier draft declared the gap from answer 4B's pattern, on the premise that the comment keeps the parameter list off the attribute list's line; that premise was measured false, and the maintainer chose to leave the gap supported.
 
 ### The reason texts and the region shape (maintainer, batch 2, answer 5A)
 
@@ -764,5 +766,6 @@ The four gaps the line-break phase joins are rows of FMT-UNSUP-017, which lists 
 - **Only the types of the declarations of FMT-BREAK-056** — rejected by the maintainer (batch 2, 2B): parameters, a lambda's return type, and a conversion operator's type count too.
 - **Keep a comment inside an explicit interface specifier's name supported** — rejected by the maintainer (batch 2, 3B).
 - **Declare the gap in front of a parameter list's `(` in a change of its own** — rejected by the maintainer (batch 2, 4B).
+- **Declare the gap behind a lambda's attribute list**, with the reason of the gap in front of a parameter list's `(` or with a reason of its own for every lambda's attribute list — rejected by the maintainer (batch 3, A).
 - **Fold the inside of the type into FMT-UNSUP-017** — rejected: FMT-UNSUP-017 lists gaps the line-break phase joins, and the inside of a type is many gaps that the phase decides as in every other type.
 - **Delete FMT-BREAK-024's qualifier for a declaration that stays over several lines**, as the issue proposed — rejected: it also serves indexers and multi-line literals and comments.
