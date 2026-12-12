@@ -51,4 +51,5 @@
 - Last step: 07-spec-author.md — spec part of decision 12 done (d2d6a11).
 - Last step: 08-test-implementer.md — test part of decision 12 done (d21306a).
 - Last step: 09-cleaner.md — clean (0 warnings, no format changes).
-- Next: spec checker (10), then auditor (11), then validator.
+- Last step: 10 spec checker consistent; merged main 4350724 (68b9798, conflict resolved by 11-spec-author); 12-cleaner clean; build green.
+- Next: auditor (13) on HEAD vs main SHA, then validator (14).
