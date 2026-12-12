@@ -303,6 +303,8 @@ class C
 
 Before and after: `(with(5))` in `e` and `(c)` are reported; the pairs of `a`, `b`, and `d` stay. Nothing changes for this input: `a` is a newly decided position that stays, and the code already keeps the pairs of `b` and `d`, which RH3002-002 as written on `main` asked to report.
 
+In a statement nested so deeply that the analyzer cannot read it again without a pair — one of thousands of binary operators, such as `var s = F([(with(5)).ToString(), (with(5)) + 1]) + a + a + …` with 100 000 terms — `main` reports the pairs of `b` and `d`, and the outer pair of `[((with(5))).ToString()]`, although removing them changes what the element means or breaks the parse. They now stay, as at every other depth (*A statement too deep to read again*).
+
 ### RH3002 — a query in front of `into` (RH3002-014)
 
 Input:
@@ -500,11 +502,17 @@ The answer to question 1 reports a query clause's pair around any content and ke
 
 ### A `using` resource that starts like a declaration (RH3002-004)
 
-The resource of a `using` statement is a new whole-expression position, and the declaration reading of RH3002-004 decides it from the same token shape as at the start of a statement: a name, any number of `*` tokens, and an identifier. In a resource, the parser reads a local declaration of a type that starts with a name only when an `=` follows the identifier, so `using (a * b)`, `using (a.b * b)`, `using (a * b.b)`, and `using (a < b > c)` compile as expressions when a user-defined `*`, `<`, or `>` returns a disposable (`scripts/compile-fixture.sh`). That is a rare input class (`sdd/policy.md`, *Code-fix coverage*), so RH3002-004 now states that the pair whose `(` is the first token of such a resource stays, whatever follows the identifier, instead of the check modelling the parser's lookahead for the `=`. The output equals `main`, where no pair in a `using` resource is reported.
+The resource of a `using` statement is a new whole-expression position, and the declaration reading of RH3002-004 decides it from the same token shape as at the start of a statement: a name, any number of `*` tokens, and an identifier. In a resource, the parser reads a local declaration of a type that starts with a name only when an `=` follows the identifier, so `using (a * b)`, `using (a.b * b)`, `using (a * b.b)`, and `using (a < b > c)` compile as expressions when a user-defined `*`, `<`, or `>` returns a disposable (`scripts/compile-fixture.sh`). That is a rare input class (`sdd/policy.md`, *Code-fix coverage*), so RH3002-004 now states that the pair whose `(` is the first token of such a resource stays, whatever follows the identifier, instead of the check modelling the parser's lookahead for the `=`. The output equals `main`, where a pair whose `(` is the first token of a resource is not reported; a pair further inside, such as `(b)` in `using (a * (b))`, is reported there and here.
 
 ### A statement too deep to read again (RH3002-013, RH3002-014)
 
-RH3002-013 and RH3002-014 are decided by reading the code without the pair, not by a check of their own. Where the code around the pair is nested more deeply than the analyzer's stack allows, as in a statement of thousands of binary operators, that reading cannot run, and every pair whose `(` is the first token of a collection-expression element, or whose `)` stands directly in front of `into`, stays, whatever its content. That is a rare input class (`sdd/policy.md`, *Code-fix coverage*); the pairs the two requirements keep stay, and for these positions the output equals `main`, where they are not reported.
+Where the code around a pair is nested more deeply than the analyzer's stack allows, as in a statement of thousands of binary operators, the analyzer cannot read the code again without the pair. RH3002-013 and RH3002-014 still decide such a pair by their own conditions, which are syntactic: a pair at the start of a collection-expression element stays when its content, through the pairs inside it, starts with `..` or with `with (`, and a pair in front of `into` stays when a query ends at the last token of its content, along the right edge the requirement names. Every other pair in these two positions is decided by the requirement of its position, as at any other depth.
+
+The outputs against `main`, observed with `scripts/apply-fix.sh --diagnostics-only RH3002` on `main` 268afcf for a statement of 100 000 terms and for one of 2:
+
+- A pair `main` reports, such as `(a)` in `[(a).ToString()]` and `[(a) + b]`, or `(p)` in `select a + (p) into g`, `select -(p) into g`, and `join … equals b + (q) into g`, is reported at every depth, as on `main`.
+- A pair in a position new in this change, such as `[(a)]`, `select (p + 1) into g`, or `(p)` in `select a..(p) into g`, is reported at every depth, as listed in the sections above.
+- A pair the two requirements keep stays at every depth. On `main` it is not reported either, except a receiver or an operand at the start of an element whose content starts with `with (`, which `main` keeps in a statement of ordinary depth and reports in a deep one (the section on `with (` elements above). Removing it changes what the element means or breaks the parse, so that difference from `main` is the fix of a defect, not a choice.
 
 ### Three requirements for the three exceptions
 
@@ -528,3 +536,5 @@ The rule page describes RH3002 as removing "parentheses that do not change meani
 - **A `with` element as another reading of RH3002-004** — rejected: RH3002-013 already holds the cause, an element kind that the element's first tokens decide.
 - **A `with (` rule only at C# 15 and later** — rejected: the parser reads the `with` element at every language version.
 - **RH3002-014 following the content as RH3002-005 does** — rejected: it contradicts the requirement's own example, and RH3002-005's terminal kinds answer another question, which operator an assignment would join.
+- **In a statement too deep to read again, keep every pair at the start of an element or in front of `into`, whatever its content** — rejected: it hides receivers and operands that `main` reports, such as `(a)` in `[(a).ToString()]` and `(p)` in `select a + (p) into g`.
+- **In a statement too deep to read again, keep every pair, in every position** — rejected: it changes outputs that `main` reports in deep statements of any shape.
