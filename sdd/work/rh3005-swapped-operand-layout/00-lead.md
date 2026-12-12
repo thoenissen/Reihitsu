@@ -52,4 +52,5 @@
 - Test implementer 07 done (296d624): class split; 22 runs fail only because withholding is not built.
 - Implementer 08 done (45ba98e): all RH3005 tests pass; fallback deleted.
 - Cleaner 09 done (clean, no changes).
-- Next: spec checker → auditor → validator.
+- Spec checker 10: consistent. main up to date (dc12bb4), build green.
+- Next: auditor on head eee7f95, base dc12bb4 → validator.
