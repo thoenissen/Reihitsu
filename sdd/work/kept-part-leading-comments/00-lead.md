@@ -32,6 +32,9 @@
 | 5 | skeptic | Skeptic amendment 5 / rows 1–2: correctly indented comment or `#region` above a misindented member ends off by the member's shift; RH5204/RH7304 then report it | Covered by answered patterns 1A/2A; spec author adds it to the change doc's Visible output changes; shown to the maintainer as information with the batch; listed in PR Review notes | 1A/2A reason gives one output | covered by answers 1A, 2A | — |
 | 6 | skeptic | Spec author continue or fresh for amendments | Fresh | prior agent 183k tokens | process | — |
 | 7 | test implementer | Direct node-level API test for FMT-PIPE-037? | None; FMT-PIPE-037 covered through the fixes (RH5404 tests tagged); how a caller asks is the implementer's internal choice | avoids forcing a public signature; coverage via real callers | internal API | 1589d43 |
+| 8 | implementer | Production size 682+/193- in 20 files with a new type `KeptLinesAbove` — escalation 9? | No escalation: it is the code implementing the issue's own fix (maintainer.md esc. 9 exempts it); ~160 lines are moves | issue's own fix | — | fbc3782 |
+| 9 | implementer | Rules whose fix never reaches the case (RH5101, RH5102, RH5107, RH5109, RH5306–RH5308) pass `true` | Accept, as the spec states | follows SHARED-FIX-013 as written; one argument each | their fixes are withheld/unreached, output unchanged | fbc3782 |
+| 10 | implementer | Blank lines between kept lines above if a phase changed the count of text lines | No action, no follow-up | no phase does this; no caller reaches it | unreachable | — |
 
 ## Follow-up candidates
 
@@ -48,4 +51,5 @@
 - Batch 2 answered 1A, 2A. Lead accepts the change doc.
 - Change doc Accepted (7d3dc39), status note in 04.
 - Test implementer 05: tests written (1589d43, handover c25f379); 81 failing before production change; new classes RH5404…LinesAboveMembersTests, RH5403…LinesAboveStatementsTests, RH5404…CodeFixCostTests (FC-046 ratio bound 20).
-- Next: implementer (06).
+- Implementer 06: tests pass (fbc3782, handover 894d7e2); all projects green in Debug.
+- Next: cleaner (07).
