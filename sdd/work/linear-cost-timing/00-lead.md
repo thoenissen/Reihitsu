@@ -32,5 +32,5 @@ None yet.
 
 ## State
 
-- Last step: cleaner (clean), 37af014.
-- Next: spec checker.
+- Last step: spec checker (consistent).
+- Next: validator; issue manager with the two follow-up candidates.
