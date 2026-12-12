@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2026-12 |
 | Affected requirements | FMT-PIPE-035, FMT-PIPE-037, SHARED-FIX-013, FMT-INDENT-009, FMT-INDENT-010, RH5303-005, RH5304-004, RH5404-003 |
 | Depends on | [Layout fixes keep the code of the parts inside the construct they lay out](layout-fix-parts-keep-their-code.md) |
@@ -542,6 +542,14 @@ The lines above a part are the lines of the part's first token's leading trivia 
 ### A comment in front of the part's first token does not decide the shift
 
 Where a comment stands in front of the part's first token on the part's first line, the phases lay out that line, and the lines above the part move by the columns the part's first token moves. This follows the maintainer's choice that the lines above move with the part by its shift; it needs no case of its own, because the shift is the part's.
+
+### RH5303 and RH5304 lay out the lines above an element as before
+
+The maintainer chose that the fixes of RH5303 and RH5304 keep laying out the comment lines above an element, in the element's column, as before. Both rules report a comment above an element that does not start in the element's column (SHARED-INIT-001), so keeping such a line with its element would leave the fix's own diagnostic in place (SHARED-FIX-001).
+
+### A line above a part that would land left of the construct's line is laid out as before
+
+The maintainer chose that where a line above a part that moves would start left of the indentation of the construct's line, only the lines above that part are laid out as before, and the part keeps its code. A comment above a part does not decide whether the part's own code is formatted.
 
 ### A tab in front of a moving line above a part withholds the fix
 

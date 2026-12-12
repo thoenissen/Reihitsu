@@ -53,3 +53,7 @@ _None new._ Questions 1 and 2 of `02-spec-author.md` are still open with the mai
 ## Follow-up candidates
 
 _None._
+
+## Status note
+
+The maintainer answered questions 1 and 2 of `02-spec-author.md` with A for both ("as recommended"; `00-lead.md`, *Maintainer answers*, batch 2). The draft was already written on A, so no spec text changed. The change doc's *Decisions* now records both answers, under "RH5303 and RH5304 lay out the lines above an element as before" and "A line above a part that would land left of the construct's line is laid out as before". The lead accepted the change doc, so its status is now `Accepted`.
