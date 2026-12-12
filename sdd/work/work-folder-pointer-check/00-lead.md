@@ -43,5 +43,5 @@ None yet.
 
 ## Worklist / next step
 
-- Last step finished: implementer (02, tests pass, 7a8bdc5).
-- Next: cleaner.
+- Last step finished: cleaner (03, clean, a5a204f).
+- Next: spec checker.
