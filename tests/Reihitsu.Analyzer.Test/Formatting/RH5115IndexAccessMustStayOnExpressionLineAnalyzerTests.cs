@@ -502,6 +502,42 @@ public class RH5115IndexAccessMustStayOnExpressionLineAnalyzerTests : BatchCodeF
     }
 
     /// <summary>
+    /// Verifies the spec example of SHARED-WS-003: the fix deletes the whole gap in front of an index access below its
+    /// expression, so the access directly follows the expression on its line, and changes no other text
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-WS-003")]
+    [Requirement("RH5115-004")]
+    public async Task SpecExampleFixJoinsAnIndexAccessToTheExpressionOfAReturnStatement(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int M(int[] arr)
+                                    {
+                                        return arr
+                                            {|RH5115:[|}0];
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     int M(int[] arr)
+                                     {
+                                         return arr[0];
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
     /// Verifies the spec example: the fix joins a conditional element access whose <c>[</c> stands below its <c>?</c>
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
