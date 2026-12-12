@@ -33,7 +33,7 @@ The formatter MUST apply its phases in this order, each phase receiving the outp
 | 3 | `RegionFormattingPhase` | [region-formatting.md](region-formatting.md) (FMT-REGION) |
 | 4 | `DocumentationCommentFormattingPhase` | [documentation-comments.md](documentation-comments.md) (FMT-DOC) |
 | 5 | `UsingDirectiveOrderingPhase` | [using-directives.md](using-directives.md) (FMT-USING) |
-| 6 | `LineBreakPhase` | [line-breaks.md](line-breaks.md) (FMT-BREAK) |
+| 6 | `LineBreakPhase` | [line-breaks.md](line-breaks.md) with its area specs [line-breaks-statements.md](line-breaks-statements.md), [line-breaks-declarations.md](line-breaks-declarations.md), [line-breaks-attributes-accessors.md](line-breaks-attributes-accessors.md), [line-breaks-lists-expressions.md](line-breaks-lists-expressions.md), and [line-breaks-joins.md](line-breaks-joins.md) (FMT-BREAK) |
 | 7 | `SwitchCaseBracePhase` | [switch-case-braces.md](switch-case-braces.md) (FMT-SWITCH) |
 | 8 | `BlankLinePhase` | [blank-lines.md](blank-lines.md) (FMT-BLANK) |
 | 9 | `HorizontalSpacingPhase` | [horizontal-spacing.md](horizontal-spacing.md) (FMT-SPACE) |
