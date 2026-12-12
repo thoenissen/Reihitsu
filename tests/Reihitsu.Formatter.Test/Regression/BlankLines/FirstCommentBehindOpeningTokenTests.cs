@@ -477,7 +477,8 @@ public class FirstCommentBehindOpeningTokenTests : FormatterTestsBase
     /// Verifies that the first comment behind the opening parenthesis of a statement header, a cast, a parenthesized
     /// expression, a positional and a parenthesized pattern, and a lambda's parameter list, behind the opening bracket of
     /// an attribute list, an array size, and a nested collection expression, and behind the <c>&lt;</c> of a type
-    /// parameter list, a type argument list, and a function pointer parameter list gets no blank line
+    /// parameter list, the type argument list of an invocation and of an object creation, and a function pointer parameter
+    /// list in a <c>typeof</c> gets no blank line
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BLANK-011")]
@@ -493,9 +494,7 @@ public class FirstCommentBehindOpeningTokenTests : FormatterTestsBase
                                  [
                                      // attribute
                                      Obsolete]
-                                 List<
-                                     // return type
-                                     int> M(object o, int a, (int, int) p)
+                                 object M(object o, int a, (int, int) p)
                                  {
                                      if (
                                          // header
@@ -533,6 +532,9 @@ public class FirstCommentBehindOpeningTokenTests : FormatterTestsBase
                                      _ = f;
                                      _ = n;
                                      _ = s;
+                                     _ = new List<
+                                         // object creation
+                                         int>();
 
                                      return null;
                                  }
@@ -545,10 +547,11 @@ public class FirstCommentBehindOpeningTokenTests : FormatterTestsBase
                                  {
                                  }
 
-                                 unsafe void P(delegate*<
-                                     // function pointer
-                                     int, void> f)
+                                 unsafe void P()
                                  {
+                                     _ = typeof(delegate*<
+                                         // function pointer
+                                         int, void>);
                                  }
                              }
                              """;
@@ -556,7 +559,7 @@ public class FirstCommentBehindOpeningTokenTests : FormatterTestsBase
         // Act & Assert
         AssertBlankLinesAbove(input,
                               ("// attribute", false),
-                              ("// return type", false),
+                              ("// object creation", false),
                               ("// header", false),
                               ("// cast", false),
                               ("// parenthesized", false),

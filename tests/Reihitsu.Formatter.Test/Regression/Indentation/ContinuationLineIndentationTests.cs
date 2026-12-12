@@ -309,15 +309,15 @@ public class ContinuationLineIndentationTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the first declarator behind an <c>#endif</c> that stands directly behind the type of a local declaration
-    /// continues the declaration, in a build that defines the symbol and in one that does not
+    /// Verifies that a conditional group directly behind the type of a local declaration with several declarators refuses the
+    /// input, in a build that defines the symbol and in one that does not, and its <c>#if</c> directive is reported
     /// </summary>
     /// <param name="defineX">Whether <c>X</c> is defined</param>
     [TestMethod]
-    [Requirement("FMT-INDENT-034")]
+    [Requirement("FMT-UNSUP-017")]
     [DataRow(false, DisplayName = "X not defined")]
     [DataRow(true, DisplayName = "X defined")]
-    public void FirstDeclaratorBehindEndifDirectlyBehindTheTypeIsIndentedOneLevel(bool defineX)
+    public void ConditionalGroupDirectlyBehindTheTypeOfALocalIsUnsupported(bool defineX)
     {
         // Arrange
         const string input = """
@@ -333,22 +333,9 @@ public class ContinuationLineIndentationTests : FormatterTestsBase
                                  }
                              }
                              """;
-        const string expected = """
-                                class C
-                                {
-                                    void M()
-                                    {
-                                        int
-                                #if X
-                                            a = 1,
-                                #endif
-                                            b = 2;
-                                    }
-                                }
-                                """;
 
         // Act & Assert
-        AssertRuleResult(input, expected, defineX ? CSharpParseOptions.Default.WithPreprocessorSymbols("X") : null);
+        AssertUnsupportedFor(DeclarationTypeNameCommentReason, input, "#if X", parseOptions: defineX ? CSharpParseOptions.Default.WithPreprocessorSymbols("X") : null);
     }
 
     /// <summary>
@@ -827,8 +814,8 @@ public class ContinuationLineIndentationTests : FormatterTestsBase
                              I1,
                              I2
                              {
-                                 List< // c
-                                 int> P => null;
+                                 object P => new List< // c
+                                 int>();
                              }
                              """;
         const string expected = """
@@ -842,8 +829,8 @@ public class ContinuationLineIndentationTests : FormatterTestsBase
                                     I1,
                                     I2
                                 {
-                                    List< // c
-                                        int> P => null;
+                                    object P => new List< // c
+                                        int>();
                                 }
                                 """;
 
@@ -852,9 +839,9 @@ public class ContinuationLineIndentationTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a first element a comment keeps below the opening bracket of a type parameter list, a function-pointer
-    /// parameter list, and a type argument list in a base type is a continuation line, as below a type argument list's
-    /// <c>&lt;</c> in a member type
+    /// Verifies that a first element a comment keeps below the opening bracket of a type parameter list and of a
+    /// function-pointer parameter list in a <c>typeof</c> is a continuation line, as below a type argument list's <c>&lt;</c> in
+    /// an object creation
     /// </summary>
     [TestMethod]
     [Requirement("FMT-INDENT-034")]
@@ -867,9 +854,10 @@ public class ContinuationLineIndentationTests : FormatterTestsBase
                              class D< // c
                              T>
                              {
-                                 unsafe void P(delegate*< // c
-                                 int, void> f)
+                                 unsafe void P()
                                  {
+                                     var t = typeof(delegate*< // c
+                                     int, void>);
                                  }
                              }
                              """;
@@ -879,9 +867,10 @@ public class ContinuationLineIndentationTests : FormatterTestsBase
                                 class D< // c
                                     T>
                                 {
-                                    unsafe void P(delegate*< // c
-                                                  int, void> f)
+                                    unsafe void P()
                                     {
+                                        var t = typeof(delegate*< // c
+                                            int, void>);
                                     }
                                 }
                                 """;

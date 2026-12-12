@@ -200,11 +200,13 @@ public class LineBreakRewriterTests
     }
 
     /// <summary>
-    /// Verifies source-derived parameter-list opening gaps retain comments and directives under LF and CRLF,
-    /// including second-pass stability
+    /// Verifies that a comment and a directive in front of the opening parenthesis of a primary constructor's parameter list are
+    /// refused as unsupported before the line-break phase runs, so the join of the parenthesis onto the declaration line never
+    /// meets them; the input is returned unchanged under LF and CRLF
     /// </summary>
     [TestMethod]
-    public void PreservesProtectedSourceDerivedParameterListOpeningGaps()
+    [Requirement("FMT-UNSUP-017")]
+    public void SourceDerivedParameterListOpeningGapsWithACommentOrDirectiveAreRefused()
     {
         const string source = """
                               class Commented // keep
@@ -223,12 +225,14 @@ public class LineBreakRewriterTests
         foreach (var endOfLine in new[] { "\n", "\r\n" })
         {
             var input = source.Replace("\r\n", "\n").Replace("\n", endOfLine);
-            var formatted = ExecuteLineBreakPhase(input, endOfLine);
-            var reformatted = ExecuteLineBreakPhase(formatted, endOfLine);
 
-            Assert.Contains($"class Commented // keep{endOfLine}(int value)", formatted);
-            Assert.Contains($"class Directed{endOfLine}#if true{endOfLine}#endif{endOfLine}(int value)", formatted);
-            Assert.AreEqual(formatted, reformatted, "Protected parameter-list gaps must remain stable on a second pass.");
+            foreach (var declaration in input.Split($"{endOfLine}{endOfLine}"))
+            {
+                var result = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(declaration, cancellationToken: TestContext.CancellationToken), TestContext.CancellationToken);
+
+                Assert.AreEqual(declaration, result.Output.ToString(), "The formatter must return a refused input unchanged.");
+                Assert.AreEqual("a comment or directive in front of the ( of a parameter list", result.Unsupported?.Reason);
+            }
         }
     }
 

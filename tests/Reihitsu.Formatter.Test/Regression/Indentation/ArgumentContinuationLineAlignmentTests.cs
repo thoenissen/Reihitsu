@@ -337,7 +337,8 @@ public class ArgumentContinuationLineAlignmentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a line inside a type argument that a line comment holds is aligned with the type argument's first token
+    /// Verifies that a line inside a type argument of an object creation that a line comment holds is aligned with the type
+    /// argument's first token
     /// </summary>
     [TestMethod]
     [Requirement("FMT-INDENT-013")]
@@ -349,8 +350,8 @@ public class ArgumentContinuationLineAlignmentTests : FormatterTestsBase
 
                              internal class Example
                              {
-                                 private System.Collections.Generic.List<System.Collections.Generic.List< // keep
-                                 int>> Values => null;
+                                 private object Values => new System.Collections.Generic.List<System.Collections.Generic.List< // keep
+                                 int>>();
                              }
                              """;
 
@@ -359,8 +360,8 @@ public class ArgumentContinuationLineAlignmentTests : FormatterTestsBase
 
                                 internal class Example
                                 {
-                                    private System.Collections.Generic.List<System.Collections.Generic.List< // keep
-                                                                            int>> Values => null;
+                                    private object Values => new System.Collections.Generic.List<System.Collections.Generic.List< // keep
+                                                                                                 int>>();
                                 }
                                 """;
 

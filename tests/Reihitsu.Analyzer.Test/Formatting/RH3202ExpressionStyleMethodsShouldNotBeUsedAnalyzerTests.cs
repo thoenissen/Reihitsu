@@ -21,6 +21,78 @@ public class RH3202ExpressionStyleMethodsShouldNotBeUsedAnalyzerTests : BatchCod
     #region Tests
 
     /// <summary>
+    /// Verifies the change doc's example: a line comment between a method's return type and its name withholds the fix, because
+    /// the formatter refuses the method (FMT-UNSUP-017), while the diagnostic stays, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-010")]
+    [Requirement("FMT-UNSUP-017")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyNoFixIsOfferedForACommentBetweenTheReturnTypeAndTheName(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  int // c
+                                      Get() {|RH3202:=> 1|};
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the change doc's example: a block comment in front of the <c>(</c> of a method's parameter list withholds the
+    /// fix, because the formatter refuses the method (FMT-UNSUP-017), while the diagnostic stays, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-010")]
+    [Requirement("FMT-UNSUP-017")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyNoFixIsOfferedForACommentInFrontOfTheParenthesisOfTheParameterList(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  int Get /* c */ (int a) {|RH3202:=> a|};
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the change doc's example: a block comment inside a parameter's type withholds the fix, because the formatter
+    /// refuses the method (FMT-UNSUP-024), while the diagnostic stays, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-010")]
+    [Requirement("FMT-UNSUP-024")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyNoFixIsOfferedForACommentInsideAParameterType(string endOfLine)
+    {
+        const string source = """
+                              using System.Collections.Generic;
+
+                              class C
+                              {
+                                  int Count(List<int /* c */> a) {|RH3202:=> a.Count|};
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
+    }
+
+    /// <summary>
     /// Verifies the change doc's example: the block the fix builds holds a comment behind an assignment operator, which the
     /// formatter refuses, so no fix is offered for either method and both diagnostics stay
     /// </summary>

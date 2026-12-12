@@ -123,7 +123,8 @@ public class FunctionPointerCallingConventionSpacingTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a comment the <c>*</c> carries keeps its place, and the calling convention follows it after one space
+    /// Verifies that a comment the <c>*</c> carries keeps its place, and the calling convention follows it after one space, in
+    /// the function-pointer type of a cast; inside a parameter's type the comment is refused (FMT-UNSUP-024)
     /// </summary>
     [TestMethod]
     [Requirement("FMT-SPACE-027")]
@@ -134,16 +135,18 @@ public class FunctionPointerCallingConventionSpacingTests : FormatterTestsBase
         const string input = """
                              unsafe class C
                              {
-                                 void M(delegate*/* a */unmanaged<int> f)
+                                 void M(void* p)
                                  {
+                                     var f = (delegate*/* a */unmanaged<int>)p;
                                  }
                              }
                              """;
         const string expected = """
                                 unsafe class C
                                 {
-                                    void M(delegate*/* a */ unmanaged<int> f)
+                                    void M(void* p)
                                     {
+                                        var f = (delegate*/* a */ unmanaged<int>)p;
                                     }
                                 }
                                 """;

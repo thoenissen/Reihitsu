@@ -162,11 +162,12 @@ public class DirectiveJoinTests
     }
 
     /// <summary>
-    /// Verifies that a method parameter-list opener is not collapsed onto the declaration line across a directive
+    /// Verifies that a directive in front of a method's parameter-list opener is refused as unsupported before the line-break
+    /// phase runs, so the join of the opener onto the declaration line never meets it
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-BREAK-001")]
-    public void ParameterListOpenerIsNotCollapsedAcrossDirective()
+    [Requirement("FMT-UNSUP-017")]
+    public void ParameterListOpenerBehindADirectiveIsRefusedBeforeTheJoin()
     {
         const string input = """
                              class C
@@ -180,7 +181,7 @@ public class DirectiveJoinTests
                              }
                              """;
 
-        AssertUnchanged(input);
+        AssertRefusedAsUnsupported(input, "a comment or directive in front of the ( of a parameter list");
     }
 
     #endregion // Tests

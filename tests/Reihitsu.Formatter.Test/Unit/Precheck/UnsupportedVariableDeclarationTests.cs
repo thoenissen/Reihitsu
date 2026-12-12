@@ -1753,11 +1753,13 @@ public class UnsupportedVariableDeclarationTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a comment between the type and the name of a <c>foreach</c> variable does not refuse the input
+    /// Verifies that a comment between the type and the name of a <c>foreach</c> variable is not FMT-UNSUP-004's shape: it refuses the input with
+    /// the reason of the gap between a declaration's type and its name (FMT-UNSUP-017)
     /// </summary>
     [TestMethod]
     [Requirement("FMT-UNSUP-004")]
-    public void CommentInAForeachVariableIsSupported()
+    [Requirement("FMT-UNSUP-017")]
+    public void CommentInAForeachVariableGivesTheReasonOfTheTypeNameGap()
     {
         const string input = """
                              class C
@@ -1771,15 +1773,17 @@ public class UnsupportedVariableDeclarationTests : FormatterTestsBase
                              }
                              """;
 
-        AssertSupported(input);
+        AssertUnsupportedFor(DeclarationTypeNameCommentReason, input, "/* c */");
     }
 
     /// <summary>
-    /// Verifies that a comment between the type and the name of an <c>out</c> variable does not refuse the input
+    /// Verifies that a comment between the type and the name of an <c>out</c> variable is not FMT-UNSUP-004's shape: it refuses the input with
+    /// the reason of the gap between a declaration's type and its name (FMT-UNSUP-017)
     /// </summary>
     [TestMethod]
     [Requirement("FMT-UNSUP-004")]
-    public void CommentInAnOutVariableIsSupported()
+    [Requirement("FMT-UNSUP-017")]
+    public void CommentInAnOutVariableGivesTheReasonOfTheTypeNameGap()
     {
         const string input = """
                              class C
@@ -1791,7 +1795,7 @@ public class UnsupportedVariableDeclarationTests : FormatterTestsBase
                              }
                              """;
 
-        AssertSupported(input);
+        AssertUnsupportedFor(DeclarationTypeNameCommentReason, input, "/* c */");
     }
 
     /// <summary>
@@ -1815,11 +1819,13 @@ public class UnsupportedVariableDeclarationTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a comment between the type and the name of a <c>catch</c> declaration does not refuse the input
+    /// Verifies that a comment between the type and the name of a <c>catch</c> declaration is not FMT-UNSUP-004's shape: it refuses the input with
+    /// the reason of the gap between a declaration's type and its name (FMT-UNSUP-017)
     /// </summary>
     [TestMethod]
     [Requirement("FMT-UNSUP-004")]
-    public void CommentInACatchDeclarationIsSupported()
+    [Requirement("FMT-UNSUP-017")]
+    public void CommentInACatchDeclarationGivesTheReasonOfTheTypeNameGap()
     {
         const string input = """
                              class C
@@ -1836,15 +1842,17 @@ public class UnsupportedVariableDeclarationTests : FormatterTestsBase
                              }
                              """;
 
-        AssertSupported(input);
+        AssertUnsupportedFor(DeclarationTypeNameCommentReason, input, "/* c */");
     }
 
     /// <summary>
-    /// Verifies that a comment between the type and the designation of a declaration pattern does not refuse the input
+    /// Verifies that a comment between the type and the name of a declaration pattern is not FMT-UNSUP-004's shape: it refuses the input with
+    /// the reason of the gap between a declaration's type and its name (FMT-UNSUP-017)
     /// </summary>
     [TestMethod]
     [Requirement("FMT-UNSUP-004")]
-    public void CommentInADeclarationPatternIsSupported()
+    [Requirement("FMT-UNSUP-017")]
+    public void CommentInADeclarationPatternGivesTheReasonOfTheTypeNameGap()
     {
         const string input = """
                              class C
@@ -1858,7 +1866,7 @@ public class UnsupportedVariableDeclarationTests : FormatterTestsBase
                              }
                              """;
 
-        AssertSupported(input);
+        AssertUnsupportedFor(DeclarationTypeNameCommentReason, input, "/* c */");
     }
 
     /// <summary>

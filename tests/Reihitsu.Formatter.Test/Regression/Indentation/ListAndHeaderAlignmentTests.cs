@@ -139,8 +139,8 @@ public class ListAndHeaderAlignmentTests : FormatterTestsBase
                                  {
                                  }
 
-                                 System.Collections.Generic.Dictionary<int, // first
-                                     string> Map => null;
+                                 object Map => new System.Collections.Generic.Dictionary<int, // first
+                                     string>();
                              }
                              """;
         const string expected = """
@@ -152,8 +152,8 @@ public class ListAndHeaderAlignmentTests : FormatterTestsBase
                                     {
                                     }
 
-                                    System.Collections.Generic.Dictionary<int, // first
-                                                                          string> Map => null;
+                                    object Map => new System.Collections.Generic.Dictionary<int, // first
+                                                                                            string>();
                                 }
                                 """;
 
@@ -186,7 +186,7 @@ public class ListAndHeaderAlignmentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a wrapped function-pointer parameter list is indented to the column of its first parameter
+    /// Verifies that a wrapped function-pointer parameter list in a <c>typeof</c> is indented to the column of its first parameter
     /// </summary>
     [TestMethod]
     [Requirement("FMT-INDENT-015")]
@@ -195,15 +195,15 @@ public class ListAndHeaderAlignmentTests : FormatterTestsBase
         const string input = """
                              unsafe class C
                              {
-                                 delegate*<int, // first
-                                     string, void> Callback => null;
+                                 object Callback => typeof(delegate*<int, // first
+                                     string, void>);
                              }
                              """;
         const string expected = """
                                 unsafe class C
                                 {
-                                    delegate*<int, // first
-                                              string, void> Callback => null;
+                                    object Callback => typeof(delegate*<int, // first
+                                                                        string, void>);
                                 }
                                 """;
 

@@ -427,44 +427,40 @@ public class CheckedOperatorSpacingTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the comment cases: a block comment that <c>checked</c> carries keeps its place and the whitespace in front of it
-    /// is only collapsed, a delimited documentation comment that the operator token carries is not moved, and in both the space
-    /// is written between the comment and the operator token
+    /// Verifies the comment cases: a block comment behind <c>checked</c>, also between runs of spaces, and a delimited
+    /// documentation comment in front of the operator token refuse the input, as every comment behind the <c>checked</c> of an
+    /// operator head
     /// </summary>
     /// <param name="head">The operator head behind <c>public static C</c>, with the comment in the gap</param>
-    /// <param name="spaced">The head with the space</param>
+    /// <param name="comment">The comment that is reported</param>
     [TestMethod]
-    [Requirement("FMT-SPACE-032")]
-    [Requirement("FMT-SPACE-013")]
-    [Requirement("FMT-SPACE-014")]
-    [DataRow("operator checked/* c */*(C a, C b)", "operator checked/* c */ *(C a, C b)", DisplayName = "Block comment directly behind checked")]
-    [DataRow("operator checked  /* c */  /(C a, C b)", "operator checked /* c */ /(C a, C b)", DisplayName = "Block comment between runs of spaces")]
-    [DataRow("operator checked/** d */+(C a, C b)", "operator checked/** d */ +(C a, C b)", DisplayName = "Delimited documentation comment in front of the operator token")]
-    public void CommentBehindCheckedKeepsItsPlaceAndTheOperatorTokenGetsTheSpace(string head, string spaced)
+    [Requirement("FMT-UNSUP-017")]
+    [DataRow("operator checked/* c */*(C a, C b)", "/* c */", DisplayName = "Block comment directly behind checked")]
+    [DataRow("operator checked  /* c */  /(C a, C b)", "/* c */", DisplayName = "Block comment between runs of spaces")]
+    [DataRow("operator checked/** d */+(C a, C b)", "/** d */", DisplayName = "Delimited documentation comment in front of the operator token")]
+    public void CommentBehindCheckedIsUnsupported(string head, string comment)
     {
-        AssertRuleResult(WrapOperator($"static C {head}"), WrapOperator($"static C {spaced}"));
+        AssertUnsupportedFor(DeclarationHeadKeywordCommentReason, WrapOperator($"static C {head}"), comment);
     }
 
     /// <summary>
-    /// Verifies the other side of the one-line condition: an end-of-line comment behind <c>checked</c> keeps the line break in
-    /// front of the operator token
+    /// Verifies that an end-of-line comment behind <c>checked</c> refuses the input
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-SPACE-032")]
-    public void EndOfLineCommentBehindCheckedKeepsTheLineBreak()
+    [Requirement("FMT-UNSUP-017")]
+    public void EndOfLineCommentBehindCheckedIsUnsupported()
     {
-        AssertLineBreakIsKept(WrapOperator("static C operator checked // c\n        --(C a)"), "checked // c", "--(C a)");
+        AssertUnsupportedFor(DeclarationHeadKeywordCommentReason, WrapOperator("static C operator checked // c\n        --(C a)"), "// c");
     }
 
     /// <summary>
-    /// Verifies the other side of the one-line condition with a directive in the gap: a conditional group behind <c>checked</c>
-    /// keeps the line break in front of the operator token
+    /// Verifies that a conditional group behind <c>checked</c> refuses the input
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-SPACE-032")]
-    public void DirectiveBehindCheckedKeepsTheLineBreak()
+    [Requirement("FMT-UNSUP-017")]
+    public void DirectiveBehindCheckedIsUnsupported()
     {
-        AssertLineBreakIsKept(WrapOperator("static C operator checked\n#if DEBUG\n#endif\n        --(C a)"), "#endif", "--(C a)");
+        AssertUnsupportedFor(DeclarationHeadKeywordCommentReason, WrapOperator("static C operator checked\n#if DEBUG\n#endif\n        --(C a)"), "#if DEBUG");
     }
 
     /// <summary>

@@ -759,6 +759,45 @@ public class RH5109ParametersMustBeOnSameLineOrSeparateLinesAnalyzerTests : Batc
     }
 
     /// <summary>
+    /// Verifies that a comment inside a parameter's type withholds the code fix, while the diagnostic stays: the parameter list
+    /// the fix formats holds the type, which the formatter refuses (FMT-UNSUP-024), unlike a comment in front of the opening
+    /// parenthesis, which the list does not hold
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-010")]
+    [Requirement("FMT-UNSUP-024")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyCommentInsideAParameterTypeWithholdsTheCodeFix(string endOfLine)
+    {
+        const string testData = """
+                                using System.Collections.Generic;
+
+                                internal class TestClass
+                                {
+                                    void Method{|#0:(|}List<int /* note */> first, int second,
+                                                int third)
+                                    {
+                                    }
+                                }
+                                """;
+
+        await Verify(ConvertEndOfLine(testData, endOfLine), Diagnostics(RH5109ParametersMustBeOnSameLineOrSeparateLinesAnalyzer.DiagnosticId, MessageFormat));
+
+        var actions = await GetCodeFixActionsAsync(ConvertEndOfLine(testData.Replace("{|#0:", string.Empty).Replace("|}", string.Empty), endOfLine),
+                                                   RH5109ParametersMustBeOnSameLineOrSeparateLinesAnalyzer.DiagnosticId,
+                                                   root => root.DescendantNodes()
+                                                               .OfType<ParameterListSyntax>()
+                                                               .First()
+                                                               .OpenParenToken
+                                                               .GetLocation());
+
+        Assert.IsEmpty(actions);
+    }
+
+    /// <summary>
     /// Verifies that a parameter list written on one line is not flagged
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>

@@ -152,11 +152,12 @@ public class CommentJoinTests
     }
 
     /// <summary>
-    /// Verifies that a method parameter-list opener is not collapsed into a trailing comment on the declaration line
+    /// Verifies that a trailing comment in front of a method's parameter-list opener is refused as unsupported before the
+    /// line-break phase runs, so the join of the opener onto the declaration line never meets it
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-BREAK-001")]
-    public void ParameterListOpenerIsNotCollapsedIntoTrailingComment()
+    [Requirement("FMT-UNSUP-017")]
+    public void ParameterListOpenerBehindATrailingCommentIsRefusedBeforeTheJoin()
     {
         const string input = """
                              class C
@@ -168,7 +169,7 @@ public class CommentJoinTests
                              }
                              """;
 
-        AssertUnchanged(input);
+        AssertRefusedAsUnsupported(input, "a comment or directive in front of the ( of a parameter list");
     }
 
     /// <summary>
