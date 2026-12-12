@@ -62,3 +62,4 @@
 - Before auditor: main not ahead; no open output questions; build.sh green.
 - Audit 1 at c8c9d3ac (base dc12bb47): findings (c34e4e1) — #1 high, #2 medium, #3 low.
 - Repair round 1 of 3: spec author (10) → test implementer (11) → implementer (12) → cleaner → spec checker → auditor (repair only) → validator.
+- Spec author 10: spec written (638c9a1).
