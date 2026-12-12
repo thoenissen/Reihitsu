@@ -1599,7 +1599,7 @@ class C
 
 Where a rule's spec names the construct its fix lays out and that construct's parts under this requirement, the fix MUST lay out the construct as `FormatNodeInDocumentAsync` lays it out in its layout-only mode, with the construct as the target and those parts as its parts (FMT-PIPE-035). Each part then keeps its own code, apart from the line breaks a join removes inside it, and moves as one piece with its first token, apart from a later line laid out from a token that a join moves, which keeps its offset to that token (FMT-PIPE-035), and the construct's own tokens and the gaps around the parts are laid out as the formatter lays out the construct around the parts as they are kept. The lines above each part — the comment, documentation-comment, and directive lines on their own lines between the line in front of the part and the part's first line — stay with the part: they keep their text and move with it (FMT-PIPE-037), unless the rule's spec states that the formatter lays them out, as RH5303-005 and RH5304-004 do. In particular:
 
-- **Withholding.** The fix MUST NOT be offered when a part that spans several lines has a tab in the whitespace in front of one of its lines that moves, its first line included where the part starts that line. A line that moves here is every line of the part that holds text, other than a line that keeps its column as SHARED-FIX-007 (*Moved code*) classifies it: a comment line in column 0 and the line of a directive other than `#region` and `#endregion`. A tab in front of a line that keeps its column, or on a blank line, withholds nothing, because the layout-only mode keeps that line's column and its whitespace as written (FMT-PIPE-035): a `#pragma` line indented with a tab inside a statement of a block RH5403 reports leaves the fix offered, and the line keeps its tab. The diagnostic is still reported. A tab between two tokens of a part is the part's code and withholds nothing. Where the lines above the parts stay with them, the fix MUST NOT be offered either when a line above a part that moves has a tab in the whitespace in front of it, whether or not the part spans lines; a line above a part moves unless it keeps its column as FMT-PIPE-037 (*Columns*) classifies it, and a tab in front of a line above a part that keeps its column, or on a blank line above it, withholds nothing, and the line keeps its tab.
+- **Withholding.** The fix MUST NOT be offered when a part that spans several lines has a tab in the whitespace in front of one of its lines that moves, its first line included where the part starts that line. A line that moves here is every line of the part that holds text, other than a line that keeps its column as SHARED-FIX-007 (*Moved code*) classifies it: a comment line in column 0 and the line of a directive other than `#region` and `#endregion`. A tab in front of a line that keeps its column, or on a blank line, withholds nothing, because the layout-only mode keeps that line's column and its whitespace as written (FMT-PIPE-035): a `#pragma` line indented with a tab inside a statement of a block RH5403 reports leaves the fix offered, and the line keeps its tab. The diagnostic is still reported. A tab between two tokens of a part is the part's code and withholds nothing. Where the lines above the parts stay with them, the fix MUST NOT be offered either when a line above a part that moves has a tab in the whitespace in front of it, whether or not the part spans lines; a line above a part moves unless it keeps its column as FMT-PIPE-037 (*Columns*) classifies it, and a tab in front of a line above a part that keeps its column, or on a blank line above it, withholds nothing, and the line keeps its tab. The leading trivia of the construct's first token holds no line above a part (FMT-PIPE-037), also where that token is a part's first token, as the first operand of a comparison RH3005 reports and the condition of a conditional RH5308 reports are: its lines stay as written (FMT-PIPE-017), and a tab in front of one of them withholds nothing.
 - **Line endings.** A line break a part keeps gets the document's line ending, as SHARED-FIX-008 states for a line break a fix keeps in the code it changes.
 - **Nested constructs.** A construct inside a part that the same rule reports keeps its code with the part, apart from the line breaks a join removes inside it (FMT-PIPE-035). Where it is still reported after one application of the fix to the outer construct, it stays as written until its own fix runs; a Fix All corrects both in one application (SHARED-FIX-002).
 
@@ -1862,6 +1862,35 @@ class K
 {
 	#pragma warning disable CS0169
     int _a;
+}
+```
+
+Example — a tab in front of a comment line above the construct's first token withholds nothing, for RH5308, whose construct is the conditional and whose first token is the first token of the condition; the whitespace in front of `// c` is one tab:
+
+```csharp
+class C
+{
+    int M(bool a)
+    {
+        return
+	        // c
+            a {|RH5308:?|}
+                1 : 2;
+    }
+}
+```
+
+```csharp
+class C
+{
+    int M(bool a)
+    {
+        return
+	        // c
+            a
+                ? 1
+                : 2;
+    }
 }
 ```
 

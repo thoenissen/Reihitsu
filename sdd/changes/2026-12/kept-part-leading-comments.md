@@ -4,7 +4,7 @@
 |---|---|
 | Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | FMT-PIPE-035, FMT-PIPE-037, SHARED-FIX-013, FMT-INDENT-009, FMT-INDENT-010, RH5303-005, RH5304-004, RH5404-003 |
+| Affected requirements | FMT-PIPE-035, FMT-PIPE-037, SHARED-FIX-013, FMT-INDENT-009, FMT-INDENT-010, RH5303-005, RH5304-004, RH5404-003, RH3005-009 |
 | Depends on | [Layout fixes keep the code of the parts inside the construct they lay out](layout-fix-parts-keep-their-code.md) |
 
 ## What
@@ -17,14 +17,14 @@
 - **New withholding for a rare class.** Where the lines above the parts stay with them, the fix is withheld when a line above a part that moves has a tab in the whitespace in front of it. A tab in front of a line above a part that keeps its column, such as an indented `#pragma` line, withholds nothing; that line keeps its column and its tab.
 - **The layout-only mode of `FormatNodeInDocumentAsync`** keeps the lines above the parts where its caller asks for it (FMT-PIPE-037); every fix that lays out its construct under SHARED-FIX-013 asks for it, apart from those of RH5303 and RH5304.
 
-The rules that reach the change are RH5305, RH5403, RH5404, and RH5417. RH5101 and RH5102 withhold their fix for a comment or a directive inside the argument list (RH5101-004, RH5102-004), RH5107 and RH5109 withhold theirs for a comment or a directive inside the parameter list, one in front of a parameter included (RH5107-004, RH5109-004), RH5306 and RH5307 do not report a list that holds a comment or a directive, and RH5308 withholds its fix for a comment between an operator and its branch (RH5308-005); a comment above a conditional's condition is the leading trivia of the construct itself, which stays as written already (FMT-PIPE-017).
+The rules that reach the change are RH5305, RH5403, RH5404, and RH5417. RH5101 and RH5102 withhold their fix for a comment or a directive inside the argument list (RH5101-004, RH5102-004), RH5107 and RH5109 withhold theirs for a comment or a directive inside the parameter list, one in front of a parameter included (RH5107-004, RH5109-004), RH5306 and RH5307 do not report a list that holds a comment or a directive, and RH5308 withholds its fix for a comment between an operator and its branch (RH5308-005); a comment above a conditional's condition is the leading trivia of the construct itself, which stays as written already (FMT-PIPE-017). RH3005 withholds its fix for a comment or a directive inside the comparison (RH3005-006), so a line above its right operand is not reached, and a line above its left operand is the leading trivia of the comparison itself, which stays as written already (RH3005-009, FMT-PIPE-017).
 
 What stays:
 
 - The blank lines above a part: between two parts they stay as written, and between a brace or a comma and the part the formatter decides them, as before.
 - A comment or a directive in front of a token of the construct, such as one in front of the closing brace of a type body, and the `#endregion` there.
 - A comment behind a part on its line, and a comment that stands on the part's first line in front of its first token.
-- The leading trivia of the construct itself (FMT-PIPE-017).
+- The leading trivia of the construct itself (FMT-PIPE-017), also where the construct's first token is a part's first token, as for RH3005 and RH5308: its lines stay as written, and a tab in front of one of them withholds nothing.
 - The whitespace trivia at the end of a line above a part is removed, as at the end of a part's own lines; the whitespace at the end of a comment's text stays, as before.
 - Whole-document formatting: the formatter's own output does not change.
 
