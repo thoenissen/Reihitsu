@@ -25,6 +25,11 @@
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 1 | spec author | Continue the spec author for the full draft? | Fresh agent | context growth 101k, cache cold (>5 min), above the 50k threshold | process only | — |
+| 2 | skeptic | Skeptic amendment 1: RH5107/RH5109 missing from the rule list | Route to spec author: name them next to RH5101/RH5102 as not reaching the case (RH5107-004, RH5109-004) | factual completeness | they withhold the fix, output unchanged | — |
+| 3 | skeptic | Skeptic amendment 2: `/* d */ int _b;` with a comment above, undecided in FMT-PIPE-037 | Decide by answered pattern 1A: the lines above move by the shift of the part's first line; route to spec author; list in PR Review notes | 1A's reason (lines above move with the part as one piece) gives exactly one output | covered by answer 1A | — |
+| 4 | skeptic | Skeptic amendments 3, 4: FMT-PIPE-037 *Why* and *Columns* wording | Route to spec author | spec wording | wording only | — |
+| 5 | skeptic | Skeptic amendment 5 / rows 1–2: correctly indented comment or `#region` above a misindented member ends off by the member's shift; RH5204/RH7304 then report it | Covered by answered patterns 1A/2A; spec author adds it to the change doc's Visible output changes; shown to the maintainer as information with the batch; listed in PR Review notes | 1A/2A reason gives one output | covered by answers 1A, 2A | — |
+| 6 | skeptic | Spec author continue or fresh for amendments | Fresh | prior agent 183k tokens | process | — |
 
 ## Follow-up candidates
 
@@ -36,4 +41,5 @@
 - Last step: spec author 01 — verdict shape question (two output questions: 1 comment lines above a part, text and column, A/B/C; 2 directive lines above a member, A/B).
 - Shape answers recorded (1A, 2A).
 - Spec author 02: spec written (29dee76); change doc `sdd/changes/2026-12/kept-part-leading-comments.md` Draft; FMT-PIPE-037 added; two new output questions in 02 (RH5303/RH5304 comment above element; line landing left of construct's line) written into specs as A, to be asked before test implementer.
-- Next: skeptic (03), then output-question batch.
+- Skeptic 03: proceed (f6ba49a); 5 amendments; no new output questions; agrees with A on both 02 questions. Existing test `FixInsertsNoBlankLineInFrontOfADocumentationCommentBetweenTwoMembers` (RH5404 tests) must be updated.
+- Next: fresh spec author for amendments (04) in parallel with output batch 2 to the maintainer (02 questions 1 and 2, plus row 1 as information). Then accept change doc, status, test implementer.
