@@ -2036,7 +2036,7 @@ public class RH5029LocalDeclarationsShouldBePrecededByABlankLineAnalyzerTests : 
 
     /// <summary>
     /// Verifies that in a method body, outside any initializer, the statement that follows a statement behind a case label
-    /// spanning two lines takes the column of its nesting depth, the column of break
+    /// spanning two lines takes the column one level below the line on which the label starts, the column of break
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -2743,8 +2743,8 @@ public class RH5029LocalDeclarationsShouldBePrecededByABlankLineAnalyzerTests : 
 
     /// <summary>
     /// Verifies that inside an object initializer, the local declaration that follows a statement on the continuation line
-    /// of a multi-line case label takes the column of the line on which another statement of its section starts behind a
-    /// comment that starts on that same line
+    /// of a multi-line case label takes the column one level below the line on which the label starts, although another
+    /// statement of its section starts behind a comment on a line of its own
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]

@@ -1605,7 +1605,7 @@ public class RH5103CodeMustNotContainMultipleStatementsOnOneLineAnalyzerTests : 
 
     /// <summary>
     /// Verifies that in a block whose opening brace stands on an earlier line, at the end of the line of its owner, the fix
-    /// is offered and moves the statement into the column of the preceding statement, under LF and CRLF
+    /// is offered and moves the statement one level below the line on which the list opens, under LF and CRLF
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
