@@ -19,12 +19,17 @@ None yet.
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Skeptic | Premise: load noise or real super-linear cost? | Load noise; lane stays tests | Allocation ratio identical under quiet and loaded runs (9.4); quiet time ratios 10.6-13.9 vs bound 16; quadratic would be ~64 (01-skeptic.md) | Test-only change | f5938a1 |
+| 2 | Skeptic | Scope: one case, `AssertCostGrowsLinearly`, or both helpers? | Both helpers of `LongExpressionCostTests` (`AssertCostGrowsLinearly` and `AssertCostComparableToControl`) | Same measurement loop, same thin headroom (3.1-3.2 vs 4); same file and mechanism | Test-only change | - |
+| 3 | Skeptic | Issue's proposed solutions (more rounds; drop the time assertion) | Not prescribed; the time guard stays and must still fail a quadratic cost and a time-only super-linear cost (FC-017); the misleading doc comments about load are corrected (FC-031) | More rounds do not help against load lasting the whole test; dropping time contradicts "cost guard stays in place" | agent-filed goals, test-only | - |
+| 4 | Skeptic | Follow-up: deep conditional chains (depth 3200+) grow faster than depth in CLI | Dropped | Rare input class nobody writes at that depth; not a defect at the test's sizes | Nothing changes | - |
 
 ## Follow-up candidates
 
-None yet.
+1. Six analyzer cost-test classes each carry their own copy of the cost measurement; bounds and round counts have drifted (16 or 20; 7 or 9 rounds) — 01-skeptic.md.
+2. `scripts/test.sh` default run stops at the first failing project (`set -euo pipefail`), hiding later projects; `scripts/README.md` does not say whether intended — 01-skeptic.md.
 
 ## State
 
-- Last step: claim, lane claimed.
-- Next: skeptic.
+- Last step: skeptic (proceed), f5938a1.
+- Next: test implementer.
