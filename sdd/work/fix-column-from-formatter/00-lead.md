@@ -10,7 +10,8 @@
 
 ## Maintainer answers
 
-(none yet)
+- Q1 (column of a statement a fix moves to its own line; statement blank-line fixes RH5001–RH5021/RH5029, RH3208, RH5103): **B** — one indentation level more than the line on which the list opens (line of the block's `{`, or of the switch section's first label), as it stands in the document; neighbours unchanged; fix offered in every case withheld today for lack of a column. Examples E1–E4 of `01-spec-author.md` with outputs B.
+- Q2 (RH5103, block whose `{` stands on the preceding statement's line, e.g. `Action a = () => { M(); M(); };`): **A** — unchanged, no fix offered; RH5103-005 stays as written.
 
 ## Decisions taken
 
@@ -26,5 +27,5 @@
 ## Worklist / next step
 
 - 01 spec author: verdict `shape question` (Q1: column of a moved statement, readings A today / B one level below the list's opening line / C whole-document column). Handover `01-spec-author.md`.
-- Asked as first batch: Q1 with neighbour Q2 (RH5103-005 lambda block on the preceding statement's line). Waiting for the maintainer.
-- Next: continue spec author with the answers for the full draft.
+- Asked as first batch: Q1 with neighbour Q2 (RH5103-005 lambda block on the preceding statement's line). Answered 1B, 2A.
+- Next: fresh spec author (02) for the full draft (agent 01 large, cache cold).
