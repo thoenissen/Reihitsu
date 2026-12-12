@@ -38,4 +38,5 @@
 - Skeptic done (03-skeptic.md, proceed). Batch 2 asked: Q1 empty types (02 Q1), Q2 comment tail (02 Q2 + skeptic's other side). O3 (RH5113 chained semicolons) open for the test implementer.
 - Batch 2 answered: Q1 A, Q2 A.
 - Spec author amendment done (04-spec-author.md, ea89da8): change doc Accepted, no open questions.
-- Next step: test implementer (matrix incl. order tests per path and O3).
+- Test implementer done (05-test-implementer.md, 3004ef9): 86 cases failing as intended; O3 asserted inside the claim (RH5113 orders bca/cba and RH5408 QP fail today).
+- Next step: implementer (incl. decision 2: one owner of the chain line).
