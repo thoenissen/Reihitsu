@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | RH3002-001, RH3002-002, RH3002-006, RH3002-013 (new), RH3002-014 (new) |
+| Affected requirements | RH3002-001, RH3002-002, RH3002-006, RH3002-013 (new), RH3002-014 (new), RH3002-015 (new) |
 | Depends on | [RH3002 and RH3003 report the constructs they name](rh3002-rh3003-named-constructs.md) |
 
 ## What
@@ -12,10 +12,11 @@
 RH3002 reports unnecessary parentheses in the positions its two coverage sentences left unspecified.
 
 - **RH3002-001** — a pair around a whole expression is reported, around any content, also in these positions: the resource of a `using` statement, `await using` included; the content of `checked(…)` and `unchecked(…)`; the expression of every query clause — after `in` of `from` and `join`, the value of `let`, the condition of `where`, an ordering of `orderby`, the expression of `select`, the expression of `group` and its key after `by`, and either side of `equals`; an element of a collection expression and the operand of a spread `..` in it; every size of an array creation or a `stackalloc`; the expression of `goto case`; and the value of a member of an anonymous object creation. The coverage sentence keeps every other whole-expression position unspecified, naming the value of a `case` label and the operand of `ref`. An element of a collection or array initializer, `{ (a) }`, stays unreported.
-- **RH3002-002** — the content check of receivers and operands also decides the condition of a conditional expression, the operand of a prefix `&`, `*`, or `^`, either operand of a range, the expression in front of `switch` and `with`, and the operand of a postfix `++`, `--`, or `!`. A pair there is reported around a primary expression and stays around any other content. The coverage sentence keeps every other operator position unspecified.
-- **RH3002-006** — of nested pairs around content that needs a pair, the outermost stays also for the two new exceptions below.
-- **RH3002-013** (new) — a pair that is an element of a collection expression stays when its content, through the pairs inside it, starts with `..`: `[(..a)]` holds a range, and `[..a]` would spread `a`.
-- **RH3002-014** (new) — a pair directly in front of the `into` of a query continuation or a `join` clause stays when its content ends, along its rightmost operand, in a query expression: without it, the inner query would take the continuation in.
+- **RH3002-002** — the content check of receivers and operands also decides the condition of a conditional expression, the operand of a prefix `&`, `*`, or `^`, either operand of a range, the expression in front of `switch` and `with`, and the operand of a postfix `++`, `--`, or `!`. A pair there is reported around a primary expression and stays around any other content. The coverage sentence keeps every other operator position unspecified. A receiver or an operand at the start of a collection-expression element is also decided by RH3002-013, and a new example shows a pair around a member access whose receiver is a pair, in front of `with` and `!`.
+- **RH3002-006** — of nested pairs around content that needs a pair, the outermost stays also for the three new exceptions below.
+- **RH3002-013** (new) — a pair whose `(` is the first token of a collection-expression element stays when its content, through the pairs inside it, starts with `..` or with `with (`: `[(..a)]` holds a range, and `[..a]` would spread `a`; `[(with(5))]` holds the value of a method `with`, and `[with(5)]` would be a `with` element.
+- **RH3002-014** (new) — a pair directly in front of the `into` of a query continuation or a `join` clause stays when a query expression ends at the last token of its content: without it, the inner query would take the continuation in.
+- **RH3002-015** (new) — a pair around a simple name as the expression of `select`, or as the grouped element of `group`, stays: without it, the compiler drops the `Select` call or calls another `GroupBy`.
 
 The code fix does not change: it removes every newly reported pair as it removes the others (RH3002-008, RH3002-009). The rule page does not change (*Decisions*).
 
@@ -23,11 +24,11 @@ The code fix does not change: it removes every newly reported pair as it removes
 
 Issue thoenissen/Reihitsu#2076 asks to decide the positions that the earlier change ([RH3002 and RH3003 report the constructs they name](rh3002-rh3003-named-constructs.md)) left unspecified. On `main` (268afcf, 6a445dd), none of them is reported (`scripts/apply-fix.sh --diagnostics-only RH3002`).
 
-The new whole-expression positions are delimited on both sides — by a keyword, a parenthesis, a bracket, a brace, a comma, or the next clause keyword of a query — as the positions RH3002-001 already names are, so a pair there groups nothing. The new operator positions bind no more tightly than a postfix operator, and a primary expression binds as tightly as one, so a pair around a primary expression groups nothing there either; a pair around other content keeps the grouping it has today. Two shapes in the new positions change meaning without their pair, and the rule names only parentheses that change neither meaning nor parsing, so those pairs stay (RH3002-013, RH3002-014).
+The new whole-expression positions are delimited on both sides — by a keyword, a parenthesis, a bracket, a brace, a comma, or the next clause keyword of a query — as the positions RH3002-001 already names are, so a pair there groups nothing. The new operator positions bind no more tightly than a postfix operator, and a primary expression binds as tightly as one, so a pair around a primary expression groups nothing there either; a pair around other content keeps the grouping it has today. Three shapes in the new positions change meaning without their pair, and the rule names only parentheses that change neither meaning nor parsing, so those pairs stay (RH3002-013, RH3002-014, RH3002-015).
 
 ## Visible output changes
 
-"Before" is the output on `main`, observed with `scripts/apply-fix.sh --diagnostics-only RH3002` at 6a445dd: none of the inputs below is reported, apart from the pairs directly inside another pair in the last two sections, which RH3002-001 reports today and which keep being reported. "After" marks what is reported; every reported pair gets the code fix, which gives the code shown below it.
+"Before" is the output on `main`, observed with `scripts/apply-fix.sh --diagnostics-only RH3002` at 6a445dd and, for the `with (` element, the `select` and `group` names, and the nested pairs, at 6bbedfe, where the analyzer equals `main`: none of the inputs below is reported, apart from the pairs each section names, which keep being reported unless it says otherwise. "After" marks what is reported; every reported pair gets the code fix, which gives the code shown below it.
 
 ### RH3002 — a whole expression in a `using` resource, `checked` and `unchecked`, query clauses, collection expressions, array sizes, `goto case`, and anonymous object members (question 1)
 
@@ -56,7 +57,7 @@ class C
         var k = checked((a + b));
         var u = unchecked((a));
         var q = from x in (xs) let y = (x + a) where (c) orderby (x) select (x + y);
-        var j = from x in xs join y in (ys) on (x) equals (y) group (x) by (x % 2);
+        var j = from x in xs join y in (ys) on (x) equals (y) group (x + a) by (x % 2);
         int[] e = [(a), (a + b), .. (c ? xs : ys)];
         var n = new int[(a), (b)];
         Span<int> s = stackalloc int[(a)];
@@ -100,7 +101,7 @@ class C
         var k = checked(a + b);
         var u = unchecked(a);
         var q = from x in xs let y = x + a where c orderby x select x + y;
-        var j = from x in xs join y in ys on x equals y group x by x % 2;
+        var j = from x in xs join y in ys on x equals y group x + a by x % 2;
         int[] e = [a, a + b, .. c ? xs : ys];
         var n = new int[a, b];
         Span<int> s = stackalloc int[a];
@@ -278,22 +279,50 @@ class C
 }
 ```
 
+### RH3002 — a collection-expression element that starts with `with (` (RH3002-013)
+
+Input, with a method named `with` in scope:
+
+```csharp
+using System.Collections.Generic;
+
+class C
+{
+    static int with(int x) => x;
+
+    void M(bool c)
+    {
+        List<int> a = [(with(5))];
+        List<string> b = [(with(5)).ToString()];
+        List<int> d = [(with(5)) + 1];
+        List<int> e = [1 + (with(5))];
+        List<string> f = [(c).ToString()];
+    }
+}
+```
+
+Before and after: `(with(5))` in `e` and `(c)` are reported; the pairs of `a`, `b`, and `d` stay. Nothing changes for this input: `a` is a newly decided position that stays, and the code already keeps the pairs of `b` and `d`, which RH3002-002 as written on `main` asked to report.
+
 ### RH3002 — a query in front of `into` (RH3002-014)
 
 Input:
 
 ```csharp
+using System;
+using System.Collections.Generic;
 using System.Linq;
 
 class C
 {
-    void M(int[] xs, int[] ys, bool c)
+    void M(int[] xs, int[] ys, bool c, IEnumerable<int> e, Func<int, IEnumerable<int>> f)
     {
         var q1 = from a in xs select (from b in ys select b) into g select g.Count();
         var q2 = from a in xs group a by (from b in ys select b) into g select g.Key;
         var q3 = from a in xs select (c ? xs : from b in ys select b) into g select g.Count();
         var q4 = from a in xs select ((from b in ys select b)) into g select g.Count();
-        var r1 = from a in xs select (a) into g select g;
+        var q5 = from a in xs select (e = from b in ys select b) into g select g.Count();
+        var q6 = from a in xs select (f = y => from b in ys select b) into g select g;
+        var r1 = from a in xs select (a + 1) into g select g;
         var r2 = from a in xs select (c ? xs : ys) into g select g.Count();
         var r3 = from a in xs select (from b in ys select b);
     }
@@ -302,23 +331,133 @@ class C
 
 Before: only the inner pair of `q4` is reported (RH3002-001).
 
-After: the pairs of `q1`, `q2`, and `q3` and the outer pair of `q4` stay; the inner pair of `q4` and the pairs of `r1`, `r2`, and `r3` are reported, and the fix gives:
+After: the pairs of `q1`, `q2`, `q3`, `q5`, and `q6` and the outer pair of `q4` stay; the inner pair of `q4` and the pairs of `r1`, `r2`, and `r3` are reported, and the fix gives:
+
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+class C
+{
+    void M(int[] xs, int[] ys, bool c, IEnumerable<int> e, Func<int, IEnumerable<int>> f)
+    {
+        var q1 = from a in xs select (from b in ys select b) into g select g.Count();
+        var q2 = from a in xs group a by (from b in ys select b) into g select g.Key;
+        var q3 = from a in xs select (c ? xs : from b in ys select b) into g select g.Count();
+        var q4 = from a in xs select (from b in ys select b) into g select g.Count();
+        var q5 = from a in xs select (e = from b in ys select b) into g select g.Count();
+        var q6 = from a in xs select (f = y => from b in ys select b) into g select g;
+        var r1 = from a in xs select a + 1 into g select g;
+        var r2 = from a in xs select c ? xs : ys into g select g.Count();
+        var r3 = from a in xs select from b in ys select b;
+    }
+}
+```
+
+### RH3002 — a simple name in `select` or the grouped element of `group` (RH3002-015, batch 2)
+
+Input:
 
 ```csharp
 using System.Linq;
 
 class C
 {
-    void M(int[] xs, int[] ys, bool c)
+    void M(int[] xs, int y)
     {
-        var q1 = from a in xs select (from b in ys select b) into g select g.Count();
-        var q2 = from a in xs group a by (from b in ys select b) into g select g.Key;
-        var q3 = from a in xs select (c ? xs : from b in ys select b) into g select g.Count();
-        var q4 = from a in xs select (from b in ys select b) into g select g.Count();
-        var r1 = from a in xs select a into g select g;
-        var r2 = from a in xs select c ? xs : ys into g select g.Count();
-        var r3 = from a in xs select from b in ys select b;
+        var a = from x in xs where x > 0 select (x);
+        var b = from x in xs group (x) by x % 2;
+        var c = from x in xs select (x);
+        var d = from x in xs select (y);
+        var e = from x in xs where x > 0 select ((x));
+        var f = from x in xs where x > 0 select (x + 1);
+        var g = from x in xs group (x + 1) by (x);
     }
+}
+```
+
+Before: only the inner pair of `e` is reported (RH3002-001).
+
+After: the pairs of `a`, `b`, `c`, and `d` and the outer pair of `e` stay; the inner pair of `e`, the pair of `f`, and both pairs of `g` are reported, and the fix gives:
+
+```csharp
+using System.Linq;
+
+class C
+{
+    void M(int[] xs, int y)
+    {
+        var a = from x in xs where x > 0 select (x);
+        var b = from x in xs group (x) by x % 2;
+        var c = from x in xs select (x);
+        var d = from x in xs select (y);
+        var e = from x in xs where x > 0 select (x);
+        var f = from x in xs where x > 0 select x + 1;
+        var g = from x in xs group x + 1 by x;
+    }
+}
+```
+
+### RH3002 — nested pairs in the new operator and query positions (RH3002-002, RH3002-004, RH3002-006)
+
+Input:
+
+```csharp
+using System.Linq;
+
+class C
+{
+    C _t;
+    R _v;
+    string? _s;
+    int[] _seq;
+    int _i;
+
+    void M()
+    {
+        var w = ((_t)._v) with { P = 1 };
+        var n = ((_t)._s)!.Length;
+        var m = ((this._s))!.Length;
+        var q = from x in ((_seq)) select x;
+        var s = ((_i)) switch { 1 => 1, _ => 2 };
+    }
+}
+
+record R
+{
+    public int P { get; init; }
+}
+```
+
+Before: the inner pairs of `m`, `q`, and `s` are reported (RH3002-001), and the fix gives `(this._s)!.Length`, `from x in (_seq) select x`, and `(_i) switch`; the pairs of `w` and `n` are not reported.
+
+After: both pairs of `m`, `q`, and `s` and the outer pairs of `w` and `n` are reported. The inner pairs of `w` and `n` stay in that pass, because removing them would leave the cast `(_t._v) with` (RH3002-004); once the outer pair is gone, each is a receiver and is reported in the next pass, so Fix All takes two iterations. The fixes give:
+
+```csharp
+using System.Linq;
+
+class C
+{
+    C _t;
+    R _v;
+    string? _s;
+    int[] _seq;
+    int _i;
+
+    void M()
+    {
+        var w = _t._v with { P = 1 };
+        var n = _t._s!.Length;
+        var m = this._s!.Length;
+        var q = from x in _seq select x;
+        var s = _i switch { 1 => 1, _ => 2 };
+    }
+}
+
+record R
+{
+    public int P { get; init; }
 }
 ```
 
@@ -339,13 +478,29 @@ The maintainer answered the six shape questions as recommended:
 5. The expression in front of `switch` and `with` is reported around a primary expression.
 6. The operand of a postfix `++`, `--`, or `!` is reported around a primary expression, like the operand of a prefix `++` and `--`. This departs from the issue's proposal, which left the postfix operand unreported: `(a)++` is the same redundant pair as `++(a)`, and the receiver rule the issue gave as its reason keeps a pair that holds a postfix operator, `(a++).ToString()`, not one that is its operand.
 
+### A simple name in `select` or the grouped element of `group` (maintainer, batch 2; RH3002-015)
+
+The maintainer answered the question about the range variable alone in `select` or `group` as recommended: a pair around a simple name as the expression of `select`, or around the grouped element of `group`, stays unreported — also with no clause in front, and for any other simple name — while `select (x.Name)`, `select (x + 1)`, and `group (x.Name) by` are reported, and so is the key after `by`. The list is complete. Without the pair, the compiler drops the `Select` call behind another clause and calls `GroupBy(k)` instead of `GroupBy(k, x => x)`; with a query source that has query methods of its own, the code then calls other methods or does not compile (CS1936, CS1501, `scripts/compile-fixture.sh`). The rule is drawn by the content alone, because telling the range variable behind another clause apart from every other name would take modelling the compiler's translation.
+
+### A collection-expression element that would start with `with (` (RH3002-013)
+
+The parser reads a collection-expression element that starts with `with (` as a `with` element, at every language version (before C# 15 it reports the feature as unavailable, `scripts/compile-fixture.sh --lang-version 12`), so `[(with(5))]` holds the value of a method named `with` and `[with(5)]` is an empty collection created with the argument `5`. The answer to question 1 keeps `[(..a)]` because the element changes meaning without its pair, and that reason gives one output here: the pair stays. RH3002-013 is drawn by this cause — the `(` of the pair is the element's first token, and the content, through the pairs inside it, starts with `..` or with `with (` — so it covers the element itself and a receiver or an operand at its start, `[(with(5)).ToString()]` and `[(with(5)) + 1]`. Those two are existing receiver and operand positions that RH3002-002 as written on `main` asked to report, while the code keeps them, because their removal changes the parse; the requirement closes that gap with the code's output, so nothing visible changes.
+
+### How far a query in front of `into` reaches (RH3002-014)
+
+RH3002-014 first followed the content as RH3002-005 does, which stops at a conditional expression and an assignment and does not enter a lambda, so its text did not give its own example `select (c ? xs : from b in ys select b) into g`. It is now drawn by its cause: a query expression ends at the last token of the content, through the pairs inside it. That covers the right operand of a binary operator, the false branch of a conditional, the right side of an assignment, and the expression body of a lambda, at any depth; without the pair, each of these compiles with the continuation in another place or does not compile (CS0411 for the assignment, `scripts/compile-fixture.sh`). The code already keeps these pairs, so the output equals `main`.
+
+### Nested pairs around a member access in front of `with` and `!`
+
+`((_t)._v) with { P = 1 }` and `((_t)._s)!.Length` are decided by answers 5 and 6 and the unchanged RH3002-004: the inner pair keeps the parser from reading the cast `(_t._v) with`, so it stays and the outer pair is reported; once the outer pair is gone, the inner pair is a receiver and is reported in the next pass. The result is listed under *Visible output changes* with the other nested pairs whose output changes, and RH3002-002 gains it as an example.
+
 ### A query in front of `into` (RH3002-014)
 
 The answer to question 1 reports a query clause's pair around any content and keeps `[(..a)]` because the element changes meaning without its pair. The same reason gives one output for `select (from b in ys select b) into g`: without the pair, the inner query takes in `into g …`, and the code compiles with another meaning (`scripts/compile-fixture.sh`), so the pair stays. RH3002 names parentheses that change neither meaning nor parsing, as RH3002-005 keeps the pair in front of an assignment operator for the same cause. Only `into` can continue a query that ends in a `select` or `group` clause, so the exception is drawn by that token: a pair in front of any other clause keyword, or a query that no `into` follows, is reported. Nothing changes from `main` for these pairs, which are not reported there.
 
-### Two requirements for the two exceptions
+### Three requirements for the three exceptions
 
-`[(..a)]` and the query in front of `into` are requirements of their own, RH3002-013 and RH3002-014, rather than readings added to RH3002-004: each has its own cause — a spread element, a query continuation — while RH3002-004 decides casts, declarations, member initializers, and generic names, whose causes its own text states.
+`[(..a)]` and `[(with(5))]`, the query in front of `into`, and a simple name in `select` or `group` are requirements of their own, RH3002-013, RH3002-014, and RH3002-015, rather than readings added to RH3002-004: each has its own cause — an element kind of a collection expression, a query continuation, a query translation — while RH3002-004 decides casts, declarations, member initializers, and generic names, whose causes its own text states.
 
 ### One list per requirement
 
@@ -361,3 +516,7 @@ The rule page describes RH3002 as removing "parentheses that do not change meani
 - **Question 1, C, and questions 2 to 5, B — leave the positions unreported** — rejected by the maintainer's answers.
 - **Question 6, A — leave the postfix operand unreported, as the issue proposed** — rejected by the maintainer's answer: `++(a)` is reported and `(a)++` would read as a gap.
 - **Report `[(..a)]` or the query in front of `into` and withhold the fix** — rejected: the diagnostic would ask for a removal that changes the code.
+- **Batch 2, A — report a simple name in `select` and `group` as any other content** — rejected by the maintainer's answer: with a query source of its own, the fixed code calls other methods or does not compile.
+- **A `with` element as another reading of RH3002-004** — rejected: RH3002-013 already holds the cause, an element kind that the element's first tokens decide.
+- **A `with (` rule only at C# 15 and later** — rejected: the parser reads the `with` element at every language version.
+- **RH3002-014 following the content as RH3002-005 does** — rejected: it contradicts the requirement's own example, and RH3002-005's terminal kinds answer another question, which operator an assignment would join.
