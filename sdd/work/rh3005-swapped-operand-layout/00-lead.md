@@ -18,12 +18,18 @@ None yet.
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | skeptic | Issue goals (agent-filed): "Required output" names only the right operand's continuation line; "Done when" checks only RH5203 | Widen to every later line of either operand; done-when = formatting the result changes nothing in the swapped comparison, LF/CRLF, single fix and Fix All; drop the "007 may not cover swapped operands" reading | Skeptic 01: SHARED-FIX-007 covers the replaced node; RH5203 covers only argument lists | Unchanged SHARED-FIX-007 demands the wider output | — |
+| 2 | skeptic | Fix shifts later lines by its own computed amount vs. reading the formatter's result | Read the formatter's result (`FormatNodeInDocumentAsync`), no column prediction | FC-044; avoids rebuilding the moved-line classification | Internal mechanism | — |
+| 3 | skeptic | Formatting through the formatter makes SHARED-FIX-011 withhold every RH3005 fix in a document with a syntax error | Accept; name it in PR review notes | Unchanged SHARED-FIX-011 demands it | Demanded by an unchanged requirement | — |
+| 4 | skeptic | Withhold the fix for multi-line operands instead | No | Code people commonly write; refusing would be a maintainer question and the fix is cheap | Not taken | — |
+| 5 | skeptic | Line break between operand and operator joined today (C01-C03) | Keep the join, pin with C02/C03 | Formatting keeps the joined line, so 007 holds there | Unchanged output | — |
 
 ## Follow-up candidates
 
-None yet.
+- Same SHARED-FIX-007 class in other fixes that call no formatter: RH3105 (removing `this.`), RH3001 (`!(…)` → `(…) == false`), RH3002 (removing parentheses) observed on main; RH3101, RH3104, RH3106, RH3204, RH3006 likely. One agent-filed bug issue. (01-skeptic.md)
 
 ## State
 
-- Last step: claim, intake check.
-- Next: skeptic.
+- Last step: skeptic (01-skeptic.md, verdict output question).
+- Waiting: output question 1 (A: operands keep their own code, layout-only mode + SHARED-FIX-013 in RH3005 spec; B: format the whole swapped comparison) asked to maintainer. Lane stays bug fix under B; A needs an RH3005 spec change (spec author clarification — lane-check decides).
+- Next after answer: spec author (spec clarification) as needed, then test implementer.
