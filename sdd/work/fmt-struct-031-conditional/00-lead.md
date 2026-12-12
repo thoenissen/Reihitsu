@@ -14,7 +14,7 @@
 ## Maintainer answers
 
 - Batch 1 (asked after 01-spec-author.md): question 1, the column of a kept semicolon behind a closing brace — A (brace's column, recommended) or B (one level deeper). **Answer: A** ("as recommended"): a kept semicolon stands in the closing brace's column; the output of the asked input equals the input. Also told the maintainer that decision 3 (FMT-STRUCT-017 case left unchanged) is taken into the run; no objection.
-- Batch 2 (asked after 03-skeptic.md, before the test implementer): question 2 — RH5110/RH5404 fix on an empty type with `#if X⏎;⏎#endif` behind it: A keep braces (recommended) / B withhold fix; question 3 — escalation 10, declare a directive between `}` and `;` unsupported: A declare / B do not (recommended). Awaiting answer.
+- Batch 2 (asked after 03-skeptic.md, before the test implementer): question 2 — RH5110/RH5404 fix on an empty type with `#if X⏎;⏎#endif` behind it: A keep braces (recommended) / B withhold fix; question 3 — escalation 10, declare a directive between `}` and `;` unsupported: A declare / B do not (recommended). **Answer: "as recommended"** — question 2: A, the RH5110/RH5404 fixes keep the braces (same result as whole-document formatting); question 3: B, the shape is not declared unsupported. (In chat they were numbered 1 and 2.)
 
 ## Decisions taken
 
@@ -41,4 +41,5 @@
 - Last step: spec author handed over `shape question` (01-spec-author.md); batch 1 asked.
 - Last step: 02-spec-author.md, change doc written (Draft); lane behavior-change.
 - Last step: 03-skeptic.md (output question); batch 2 asked.
-- Next: route batch-2 answers + decision 9 to a fresh spec author (also sets change doc `Status: Accepted`); then test implementer.
+- Last step: batch 2 answered.
+- Next: fresh spec author (04): carry out answers 2A/3B, decision 9, set `Status: Accepted`; then test implementer (05).
