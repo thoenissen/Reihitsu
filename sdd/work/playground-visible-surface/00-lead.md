@@ -25,6 +25,7 @@ None yet.
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 1 | Claim | The issue says the list's wording is the maintainer's to confirm. Ask before implementing? | No stop; the lead decides the wording and the PR's `Review notes` state the new list so the maintainer can overrule it in review. | Process wording is internal (`squad/maintainer.md`: everything but the listed end-user surfaces is internal); the issue is `agent-filed`, so this goal is a proposal. | The change edits agent-process text; no formatter, diagnostic, code-fix, rule-page, CLI, or Playground output changes. | — |
+| 2 | Implementer | The implementer also named the Playground page in three `sdd/` files outside `squad/` (`sdd/asking-the-maintainer.md`, `sdd/README.md`, `sdd/templates/change.md`). Keep them? | Keep. | The issue's "Done when" asks for the page wherever the list appears; these three repeat it, and leaving them would let the statements drift. The lane check still confirms tooling. | Agent-process and template text only. | 4fdb1af |
 
 ## Follow-up candidates
 
@@ -32,4 +33,5 @@ None yet.
 
 ## Worklist / next step
 
-- Next: implementer.
+- Implementer done (01-implementer.md, verdict tests pass). LANE CHECK: confirmed — claimed tooling, diff needs tooling.
+- Next: spec checker.
