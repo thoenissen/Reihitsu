@@ -102,9 +102,10 @@ internal sealed class KeptParts
     /// it has in the document and whether it starts its line there are recorded, which the indentation phase reads to move
     /// the part's later lines. A part whose span is one of the spans whose lines above stay with the part keeps them where its
     /// first token, other than the target's first token, has lines above it in the document
-    /// (<see cref="SyntaxIndentationUtilities.TryGetLinesAbove"/>). The tokens and the outermost nodes of the parts are found
-    /// and marked in single walks of the target, so the cost grows with the size of the target, not with the product of its
-    /// size and the number of parts
+    /// (<see cref="SyntaxIndentationUtilities.TryGetLinesAbove"/>) and the <c>///</c> comments in them line up
+    /// (<see cref="KeptLinesAbove.MarkersLineUp"/>); otherwise the phases lay those lines out. The tokens and the outermost
+    /// nodes of the parts are found and marked in single walks of the target, so the cost grows with the size of the target,
+    /// not with the product of its size and the number of parts
     /// </summary>
     /// <param name="target">The target, as it stands in its document</param>
     /// <param name="partSpans">The spans of the parts, none of which overlaps another</param>
@@ -132,7 +133,8 @@ internal sealed class KeptParts
             var partIndex = parts.Count;
             var keepsLinesAbove = linesAboveSpans.Contains(spans[index])
                                   && partTokens[0] != targetFirstToken
-                                  && SyntaxIndentationUtilities.TryGetLinesAbove(partTokens[0], text, out _);
+                                  && SyntaxIndentationUtilities.TryGetLinesAbove(partTokens[0], text, out _)
+                                  && KeptLinesAbove.MarkersLineUp(partTokens[0], text);
             var part = new KeptPart(partTokens.Count, spans[index], keepsLinesAbove);
 
             for (var tokenIndex = 0; tokenIndex < partTokens.Count; tokenIndex++)
@@ -193,14 +195,50 @@ internal sealed class KeptParts
     }
 
     /// <summary>
-    /// Records a trivia list as plain values, the kind and the text of each trivia, so that the kept code holds no trivia of
-    /// the root (FMT-PIPE-024)
+    /// Records a range of a trivia list as plain values, the kind and the text of each trivia, so that the kept code holds no
+    /// trivia of the root (FMT-PIPE-024)
     /// </summary>
     /// <param name="triviaList">The trivia list</param>
+    /// <param name="start">The index of the first trivia</param>
+    /// <param name="end">The index behind the last trivia</param>
     /// <returns>The kind and the text of each trivia</returns>
-    public static (SyntaxKind Kind, string Text)[] ToValues(SyntaxTriviaList triviaList)
+    public static (SyntaxKind Kind, string Text)[] ToValues(SyntaxTriviaList triviaList, int start, int end)
     {
-        return [.. triviaList.Select(static trivia => (trivia.Kind(), trivia.ToFullString()))];
+        var values = new (SyntaxKind Kind, string Text)[end - start];
+
+        for (var index = start; index < end; index++)
+        {
+            values[index - start] = (triviaList[index].Kind(), triviaList[index].ToFullString());
+        }
+
+        return values;
+    }
+
+    /// <summary>
+    /// Determines whether a range of a trivia list holds the kept trivia
+    /// </summary>
+    /// <param name="triviaList">The trivia list</param>
+    /// <param name="start">The index of the first trivia</param>
+    /// <param name="end">The index behind the last trivia</param>
+    /// <param name="values">The kind and the text of each kept trivia</param>
+    /// <returns><see langword="true"/> if the range holds the same trivia</returns>
+    public static bool Matches(SyntaxTriviaList triviaList, int start, int end, (SyntaxKind Kind, string Text)[] values)
+    {
+        if (end - start != values.Length)
+        {
+            return false;
+        }
+
+        for (var index = 0; index < values.Length; index++)
+        {
+            if (triviaList[start + index].IsKind(values[index].Kind) == false
+                || triviaList[start + index].ToFullString() != values[index].Text)
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /// <summary>
@@ -261,8 +299,10 @@ internal sealed class KeptParts
 
             for (var tokenIndex = 0; tokenIndex < tokens[partIndex].Length; tokenIndex++)
             {
-                _parts[partIndex].LeadingTrivia[tokenIndex] = ToValues(tokens[partIndex][tokenIndex].LeadingTrivia);
-                _parts[partIndex].TrailingTrivia[tokenIndex] = ToValues(tokens[partIndex][tokenIndex].TrailingTrivia);
+                var token = tokens[partIndex][tokenIndex];
+
+                _parts[partIndex].LeadingTrivia[tokenIndex] = ToValues(token.LeadingTrivia, 0, token.LeadingTrivia.Count);
+                _parts[partIndex].TrailingTrivia[tokenIndex] = ToValues(token.TrailingTrivia, 0, token.TrailingTrivia.Count);
             }
 
             if (_parts[partIndex].KeepsLinesAbove)
@@ -609,31 +649,6 @@ internal sealed class KeptParts
     }
 
     /// <summary>
-    /// Determines whether a trivia list holds the kept trivia
-    /// </summary>
-    /// <param name="triviaList">The trivia list</param>
-    /// <param name="values">The kind and the text of each kept trivia</param>
-    /// <returns><see langword="true"/> if the list holds the same trivia</returns>
-    private static bool Matches(SyntaxTriviaList triviaList, (SyntaxKind Kind, string Text)[] values)
-    {
-        if (triviaList.Count != values.Length)
-        {
-            return false;
-        }
-
-        for (var index = 0; index < values.Length; index++)
-        {
-            if (triviaList[index].IsKind(values[index].Kind) == false
-                || triviaList[index].ToFullString() != values[index].Text)
-            {
-                return false;
-            }
-        }
-
-        return true;
-    }
-
-    /// <summary>
     /// Parses the data of an annotation
     /// </summary>
     /// <param name="data">The data</param>
@@ -661,13 +676,13 @@ internal sealed class KeptParts
             var leadingTrivia = token.LeadingTrivia;
             var keepsLeadingTrivia = tokenIndex > 0
                                      && part.Joined[tokenIndex - 1] == false
-                                     && Matches(token.LeadingTrivia, part.LeadingTrivia[tokenIndex]) == false;
+                                     && Matches(token.LeadingTrivia, 0, token.LeadingTrivia.Count, part.LeadingTrivia[tokenIndex]) == false;
             var keepsLinesAbove = tokenIndex == 0
                                   && part.LinesAbove != null
                                   && KeptLinesAbove.TryRestore(token.LeadingTrivia, part.LinesAbove, out leadingTrivia);
             var keepsTrailingTrivia = tokenIndex < partTokens.Length - 1
                                       && part.Joined[tokenIndex] == false
-                                      && Matches(token.TrailingTrivia, part.TrailingTrivia[tokenIndex]) == false;
+                                      && Matches(token.TrailingTrivia, 0, token.TrailingTrivia.Count, part.TrailingTrivia[tokenIndex]) == false;
 
             if (keepsLeadingTrivia || keepsLinesAbove || keepsTrailingTrivia)
             {

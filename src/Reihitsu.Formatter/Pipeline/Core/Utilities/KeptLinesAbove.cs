@@ -1,8 +1,12 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.Text;
+
+using Reihitsu.Core;
 
 namespace Reihitsu.Formatter.Pipeline.Core.Utilities;
 
@@ -12,7 +16,8 @@ namespace Reihitsu.Formatter.Pipeline.Core.Utilities;
 /// holds text keeps its trivia, while the blank lines in front of the first of them and the trivia on the part's first line
 /// stay the phases', and so do the blank lines between them, where a phase left as many lines that hold text as were kept.
 /// The columns of these lines are the indentation phase's
-/// (<see cref="Reihitsu.Formatter.Pipeline.Indentation.Utilities.KeptPartLayout"/>)
+/// (<see cref="Reihitsu.Formatter.Pipeline.Indentation.Utilities.KeptPartLayout"/>). Lines above whose <c>///</c> comments do
+/// not line up are not kept (<see cref="MarkersLineUp"/>)
 /// </summary>
 internal static class KeptLinesAbove
 {
@@ -30,7 +35,51 @@ internal static class KeptLinesAbove
 
         return firstTextLine < 0
                    ? []
-                   : [.. lines.Skip(firstTextLine).Select(line => ToValues(triviaList, line.Start, line.End))];
+                   : [.. lines.Skip(firstTextLine).Select(line => KeptParts.ToValues(triviaList, line.Start, line.End))];
+    }
+
+    /// <summary>
+    /// Determines whether the <c>///</c> comments above a token line up, so that the lines above it can stay with it
+    /// (FMT-PIPE-037, <i>A <c>///</c> comment whose markers do not line up</i>): of every two lines in its leading trivia that
+    /// follow each other and each hold a <c>///</c> marker, both markers are the first text on their lines and start in the
+    /// same column. The markers are read from the text, so a <c>///</c> comment that spans lines, which is one trivia where
+    /// documentation comments are parsed and one comment for each line where they are not, gives the same result either way
+    /// </summary>
+    /// <param name="token">The token, in its syntax tree</param>
+    /// <param name="text">Text of the token's syntax tree</param>
+    /// <returns><see langword="true"/> if the markers line up</returns>
+    public static bool MarkersLineUp(SyntaxToken token, SourceText text)
+    {
+        var previousLineNumber = -2;
+        var previousColumn = 0;
+        var previousStartsLine = false;
+
+        foreach (var marker in GetMarkers(token.LeadingTrivia))
+        {
+            var line = text.Lines.GetLineFromPosition(marker);
+
+            if (line.LineNumber == previousLineNumber)
+            {
+                continue;
+            }
+
+            var column = marker - line.Start;
+            var startsLine = string.IsNullOrWhiteSpace(text.ToString(TextSpan.FromBounds(line.Start, marker)));
+
+            if (line.LineNumber == previousLineNumber + 1
+                && (startsLine == false
+                    || previousStartsLine == false
+                    || column != previousColumn))
+            {
+                return false;
+            }
+
+            previousLineNumber = line.LineNumber;
+            previousColumn = column;
+            previousStartsLine = startsLine;
+        }
+
+        return true;
     }
 
     /// <summary>
@@ -80,8 +129,9 @@ internal static class KeptLinesAbove
 
     /// <summary>
     /// Splits the lines of a token's leading trivia that stand in front of the token's line: each line runs through the trivia
-    /// that ends it, a line break or a trivia whose text ends with one, such as a directive or a documentation comment, and
-    /// holds text unless it holds only whitespace and line breaks. The trivia behind the last line stands on the token's line
+    /// that ends it (<see cref="SyntaxTriviaUtilities.EndsLine"/>), a line break or a trivia whose text ends with one, such as
+    /// a directive or a documentation comment, and holds text unless it holds only whitespace and line breaks. The trivia
+    /// behind the last line stands on the token's line
     /// </summary>
     /// <param name="triviaList">The leading trivia</param>
     /// <returns>The start and the end of each line in the list, and whether it is blank</returns>
@@ -95,24 +145,15 @@ internal static class KeptLinesAbove
         {
             var trivia = triviaList[index];
 
-            if (trivia.IsKind(SyntaxKind.EndOfLineTrivia))
+            if (SyntaxTriviaUtilities.EndsLine(trivia))
             {
-                lines.Add((start, index + 1, isBlank));
+                lines.Add((start, index + 1, isBlank && trivia.IsKind(SyntaxKind.EndOfLineTrivia)));
                 start = index + 1;
                 isBlank = true;
             }
             else if (trivia.IsKind(SyntaxKind.WhitespaceTrivia) == false)
             {
-                if (EndsWithLineBreak(trivia))
-                {
-                    lines.Add((start, index + 1, false));
-                    start = index + 1;
-                    isBlank = true;
-                }
-                else
-                {
-                    isBlank = false;
-                }
+                isBlank = false;
             }
         }
 
@@ -120,17 +161,53 @@ internal static class KeptLinesAbove
     }
 
     /// <summary>
-    /// Determines whether the text of a trivia ends with a line break, as the text of a directive, of a <c>///</c> comment, and
-    /// of disabled text does
+    /// Gets the positions of the <c>///</c> markers in a trivia list, in order: the start of each single-line comment that is
+    /// written as a <c>///</c> comment, and the <c>///</c> of each exterior of a single-line documentation comment
     /// </summary>
-    /// <param name="trivia">The trivia</param>
-    /// <returns><see langword="true"/> if the trivia's text ends with a line break</returns>
-    private static bool EndsWithLineBreak(SyntaxTrivia trivia)
+    /// <param name="triviaList">The trivia list</param>
+    /// <returns>The position of each marker</returns>
+    private static IEnumerable<int> GetMarkers(SyntaxTriviaList triviaList)
     {
-        var text = trivia.ToFullString();
+        foreach (var trivia in triviaList)
+        {
+            if (trivia.IsKind(SyntaxKind.SingleLineCommentTrivia))
+            {
+                if (DocumentationCommentUtilities.IsDocumentationLine(trivia.ToString()))
+                {
+                    yield return trivia.SpanStart;
+                }
+            }
+            else if (trivia.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia))
+            {
+                foreach (var marker in GetExteriorMarkers(trivia))
+                {
+                    yield return marker;
+                }
+            }
+        }
+    }
 
-        return text.Length > 0
-               && text[text.Length - 1] is '\n' or '\r';
+    /// <summary>
+    /// Gets the positions of the <c>///</c> of each exterior of a single-line documentation comment, in order
+    /// </summary>
+    /// <param name="trivia">The single-line documentation comment</param>
+    /// <returns>The position of each marker</returns>
+    private static IEnumerable<int> GetExteriorMarkers(SyntaxTrivia trivia)
+    {
+        if (trivia.GetStructure() is not { } structure)
+        {
+            yield break;
+        }
+
+        foreach (var exterior in structure.DescendantTrivia().Where(static descendant => descendant.IsKind(SyntaxKind.DocumentationCommentExteriorTrivia)))
+        {
+            var index = exterior.ToString().IndexOf(DocumentationCommentUtilities.DocumentationExterior, StringComparison.Ordinal);
+
+            if (index >= 0)
+            {
+                yield return exterior.SpanStart + index;
+            }
+        }
     }
 
     /// <summary>
@@ -157,7 +234,7 @@ internal static class KeptLinesAbove
 
             var keptLine = keptTextLines[textLineIndex++];
 
-            if (Matches(triviaList, start, end, keptLine))
+            if (KeptParts.Matches(triviaList, start, end, keptLine))
             {
                 AddRange(result, triviaList, start, end);
             }
@@ -210,52 +287,6 @@ internal static class KeptLinesAbove
         {
             result.Add(triviaList[index]);
         }
-    }
-
-    /// <summary>
-    /// Records a range of a trivia list as plain values, the kind and the text of each trivia
-    /// </summary>
-    /// <param name="triviaList">The trivia list</param>
-    /// <param name="start">The index of the first trivia</param>
-    /// <param name="end">The index behind the last trivia</param>
-    /// <returns>The kind and the text of each trivia</returns>
-    private static (SyntaxKind Kind, string Text)[] ToValues(SyntaxTriviaList triviaList, int start, int end)
-    {
-        var values = new (SyntaxKind Kind, string Text)[end - start];
-
-        for (var index = start; index < end; index++)
-        {
-            values[index - start] = (triviaList[index].Kind(), triviaList[index].ToFullString());
-        }
-
-        return values;
-    }
-
-    /// <summary>
-    /// Determines whether a range of a trivia list holds the kept trivia
-    /// </summary>
-    /// <param name="triviaList">The trivia list</param>
-    /// <param name="start">The index of the first trivia</param>
-    /// <param name="end">The index behind the last trivia</param>
-    /// <param name="values">The kind and the text of each kept trivia</param>
-    /// <returns><see langword="true"/> if the range holds the same trivia</returns>
-    private static bool Matches(SyntaxTriviaList triviaList, int start, int end, (SyntaxKind Kind, string Text)[] values)
-    {
-        if (end - start != values.Length)
-        {
-            return false;
-        }
-
-        for (var index = 0; index < values.Length; index++)
-        {
-            if (triviaList[start + index].IsKind(values[index].Kind) == false
-                || triviaList[start + index].ToFullString() != values[index].Text)
-            {
-                return false;
-            }
-        }
-
-        return true;
     }
 
     #endregion // Methods
