@@ -35,6 +35,7 @@
 | 14 | Test implementer | The FMT-PIPE-024 "context" cell for `FormatNodeInDocumentWithContextAsync` has no test | Accept as not covered | 08-test-implementer.md shows no output can depend on it (only the target is written back) | Internal | d21306a |
 | 15 | Auditor (13) | Finding #1: a conditional group ending inside the declaration lets another build read the `}` differently; the semicolon is removed (also on `main`) | Repair round 1 in this run, not a follow-up: it is the issue's own requirement (FMT-STRUCT-031: no build configuration changes meaning) and the change doc claims it. Refuse the class by its cause (`findings.md`): keep the semicolon when a conditional directive stands in the trivia of any token of the declaration after its first token, the closing brace's leading trivia included; an empty type then keeps its braces through FMT-STRUCT-018 | Cheap syntactic check; evaluating which brace another build reads would be FC-044 machinery | Leaving a rare construct as written (a semicolon behind a type's brace whose body holds a conditional directive); declaring the shape is covered by answer 3B's reason (a cheap local check suffices, declaring refuses whole files) | pending |
 | 16 | Auditor (13) | Finding #2: dead disabled-text branch in `KeepsBracesForAnotherBuild` | Repair round 1: drop it | PR-introduced dead code | Internal | pending |
+| 17 | Spec author (14) | Change doc status after the repair amendment | Stays Accepted | Decision 15 puts no visible output in question | Internal | 89bfc8c |
 | 5 | Lead | Continue the spec author or spawn fresh | Fresh | Its context growth 72.5k with a cold cache, above the 50k mark | Internal | — |
 
 ## Follow-up candidates
@@ -56,4 +57,5 @@
 - Last step: 09-cleaner.md — clean (0 warnings, no format changes).
 - Last step: 10 spec checker consistent; merged main 4350724 (68b9798, conflict resolved by 11-spec-author); 12-cleaner clean; build green.
 - Last step: 13-auditor.md — findings #1 (high), #2 (low). Audited SHA e8608472.
+- 14-spec-author.md done (89bfc8c).
 - Repair round 1 worklist: spec author (14) — FMT-STRUCT-031 *Another build* + change doc *Why* for decision 15; test implementer (15) — tests for the auditor's fixtures a1, a2, c1, c2, c3 and the holding side; implementer (16) — decisions 15, 16; cleaner (17); spec checker (18); auditor on the repair (19); validator (20).
