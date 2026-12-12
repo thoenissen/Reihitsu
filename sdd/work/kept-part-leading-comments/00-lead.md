@@ -76,4 +76,5 @@
 - Spec checker 16: consistent (344c841).
 - Merge committed f2741da (spec author 17, test implementer 18, implementer 19); all projects green Debug.
 - Spec author 20: spec written (4397d5e) — RH3005 keeps `true`; tab-guard regression for RH3005 and RH5308 found (PR-introduced).
-- Next: test implementer (21), implementer (22), cleaner (23), spec checker (24), auditor on repair + merge (25), validator.
+- Test implementer 21: tests written (9c93455); 16 rows fail on head (withheld); expected values pass on main 851157a.
+- Next: implementer (22), cleaner (23), spec checker (24), auditor on repair + merge (25), validator.
