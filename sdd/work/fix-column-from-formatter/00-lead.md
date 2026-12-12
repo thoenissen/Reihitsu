@@ -11,6 +11,8 @@
 ## Maintainer answers
 
 - Q1 (column of a statement a fix moves to its own line; statement blank-line fixes RH5001–RH5021/RH5029, RH3208, RH5103): **B** — one indentation level more than the line on which the list opens (line of the block's `{`, or of the switch section's first label), as it stands in the document; neighbours unchanged; fix offered in every case withheld today for lack of a column. Examples E1–E4 of `01-spec-author.md` with outputs B.
+- Batch 2 (asked as Q3–Q5, from `03-skeptic.md` Q1–Q3): maintainer accepted the recommendations "for now": **Q3 = A** (opening line starting with code of another nesting level: one level below the opening line, whatever starts it); **Q4 = A** (tabs: the opening line's whitespace as written, then four spaces); **Q5 = A** (opening line starting inside a multi-line comment or string: one level below the line's first character, spec as written).
+- Maintainer raised a possible general rule: withhold code fixes generally when tabs are present, since the tab question keeps coming back and the code would get simpler. Asked back (Q6): scope/boundary and whether in this run or a separate change. Waiting.
 - Q2 (RH5103, block whose `{` stands on the preceding statement's line, e.g. `Action a = () => { M(); M(); };`): **A** — unchanged, no fix offered; RH5103-005 stays as written.
 
 ## Decisions taken
@@ -37,5 +39,5 @@
 - Asked as first batch: Q1 with neighbour Q2 (RH5103-005 lambda block on the preceding statement's line). Answered 1B, 2A.
 - 02 spec author: spec written (0d00d24), change doc `sdd/changes/2026-12/moved-statement-column.md` Draft, SHARED-STMT-007 new.
 - 03 skeptic: output question (3 questions), handover `03-skeptic.md`.
-- Batch 2 asked (before test implementer): Q3 nesting-level opening line, Q4 tabs, Q5 comment/string-led opening line. Waiting.
+- Batch 2 answered 3A, 4A, 5A. Q6 (general tab rule) asked; waiting.
 - Next: fresh spec author (04) with answers + decision 7 worklist; then test implementer.
