@@ -66,4 +66,5 @@
 - Spec author 10: spec written (638c9a1).
 - Test implementer 11: tests written (7947388, handover 9333c55); 24 rows fail on head; extra failing member → row 16.
 - Spec author 12: spec written (8f968c6), condition widened by cause.
-- Next: fresh test implementer (13), then implementer (14).
+- Test implementer 13: tests written (a249e80, handover 5d377ba); 34 rows fail on head.
+- Next: implementer (14) for rows 11, 14, 16.
