@@ -35,4 +35,5 @@ _None._ (The implementer's candidate, the follow-up-issue template, was taken in
 ## State
 
 - Last step: implementer (01-implementer.md, verdict tests pass); lane check confirmed tooling.
-- Next: spec checker.
+- Last: spec checker 02 (findings: 1, list split in asking-the-maintainer.md).
+- Next: repair round 1 (implementer, fresh), then spec checker, auditor.
