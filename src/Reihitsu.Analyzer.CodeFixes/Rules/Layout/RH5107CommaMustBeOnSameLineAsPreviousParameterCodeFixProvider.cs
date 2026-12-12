@@ -51,7 +51,7 @@ public class RH5107CommaMustBeOnSameLineAsPreviousParameterCodeFixProvider : Rei
     /// <returns>The updated document</returns>
     private static async Task<Document> ApplyCodeFixAsync(Document document, ParameterListSyntax parameterList, CancellationToken cancellationToken)
     {
-        return await ConstructPartsCodeFixUtilities.FormatAroundPartsAsync(document, parameterList, GetParts, cancellationToken).ConfigureAwait(false);
+        return await ConstructPartsCodeFixUtilities.FormatAroundPartsAsync(document, parameterList, GetParts, keepsLinesAboveParts: true, cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -70,7 +70,7 @@ public class RH5107CommaMustBeOnSameLineAsPreviousParameterCodeFixProvider : Rei
     {
         return _offerVerdicts.GetValue(parameterList,
                                        list => new StrongBox<bool>(SyntaxNodeUtilities.LeadingAndInteriorContainsCommentOrDirective(list) == false
-                                                                   && ConstructPartsCodeFixUtilities.HoldsTabInFrontOfALineOfAPart(root, text, GetParts(list)) == false
+                                                                   && ConstructPartsCodeFixUtilities.HoldsTabInFrontOfALineOfAPart(root, text, GetParts(list), keepsLinesAboveParts: true) == false
                                                                    && ReihitsuFormatter.FindUnsupportedSyntax(list) == null))
                              .Value;
     }

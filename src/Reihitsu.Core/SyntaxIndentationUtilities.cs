@@ -410,6 +410,84 @@ public static class SyntaxIndentationUtilities
     }
 
     /// <summary>
+    /// Gets the lines above a token (FMT-PIPE-037): the lines in front of the token's line that start inside its leading
+    /// trivia, where that trivia starts at the start of a line and holds a comment, a directive, or disabled text in front
+    /// of that line. Leading trivia that starts behind code, such as a <c>///</c> comment written behind the code in front of
+    /// the token, gives the token no lines above it, and so does a comment in front of the token on the token's own line
+    /// </summary>
+    /// <param name="token">The token, in its syntax tree</param>
+    /// <param name="text">Text of the token's syntax tree</param>
+    /// <param name="span">The lines above the token, from the start of the first through the start of the token's line</param>
+    /// <returns><see langword="true"/> if the token has lines above it</returns>
+    public static bool TryGetLinesAbove(SyntaxToken token, SourceText text, out TextSpan span)
+    {
+        var fullStart = token.FullSpan.Start;
+        var tokenLineStart = text.Lines.GetLineFromPosition(token.SpanStart).Start;
+
+        if (text.Lines.GetLineFromPosition(fullStart).Start != fullStart
+            || fullStart == tokenLineStart
+            || token.LeadingTrivia.Any(trivia => trivia.SpanStart < tokenLineStart
+                                                 && trivia.IsKind(SyntaxKind.WhitespaceTrivia) == false
+                                                 && trivia.IsKind(SyntaxKind.EndOfLineTrivia) == false) == false)
+        {
+            span = default;
+
+            return false;
+        }
+
+        span = TextSpan.FromBounds(fullStart, tokenLineStart);
+
+        return true;
+    }
+
+    /// <summary>
+    /// Determines whether the whitespace in front of the first character of a line above a token that moves with the token
+    /// holds a tab (SHARED-FIX-013, FMT-PIPE-037). The lines above are those <see cref="TryGetLinesAbove"/> gives. A line
+    /// keeps its column, and its tab withholds nothing, where it is a blank line, a line of disabled text, a later line of a
+    /// comment that spans lines other than a <c>///</c> comment, or a line <see cref="KeepsItsColumn"/> keeps; a line of a
+    /// <c>///</c> comment is decided on its own marker
+    /// </summary>
+    /// <param name="root">Root of the document</param>
+    /// <param name="text">Text of the document</param>
+    /// <param name="token">The token, in <paramref name="root"/></param>
+    /// <returns><see langword="true"/> if a moving line above the token has a tab in front of its first character</returns>
+    public static bool HoldsTabInFrontOfMovingLineAbove(SyntaxNode root, SourceText text, SyntaxToken token)
+    {
+        if (TryGetLinesAbove(token, text, out var span) == false)
+        {
+            return false;
+        }
+
+        for (var lineNumber = text.Lines.GetLineFromPosition(span.Start).LineNumber; text.Lines[lineNumber].Start < span.End; lineNumber++)
+        {
+            var line = text.Lines[lineNumber];
+            var indentationEnd = GetIndentationEnd(text, line.Start, line.End);
+
+            if (indentationEnd == line.End
+                || text.ToString(TextSpan.FromBounds(line.Start, indentationEnd)).IndexOf('\t') < 0)
+            {
+                continue;
+            }
+
+            var trivia = SyntaxTriviaUtilities.FindTrivia(root, indentationEnd);
+
+            if (trivia.IsKind(SyntaxKind.DisabledTextTrivia)
+                || (trivia.SpanStart < indentationEnd
+                    && trivia.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia) == false))
+            {
+                continue;
+            }
+
+            if (KeepsItsColumn(root, text, line, token.SpanStart) == false)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
     /// Determines whether a line of the statements the RH7004 fix wraps into a new block, or of the block the RH3004 fix
     /// keeps as the lambda's block body, moves with them (SHARED-FIX-007, <i>Moved code</i>). A line that starts inside
     /// the text of a string literal that is not a raw string literal or inside a delimited comment, which began on an

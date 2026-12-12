@@ -48,7 +48,7 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineCodeFixProvider 
     {
         return BlankLineCodeFixUtilities.FormatMemberOnLinesOfItsOwnAsync(document,
                                                                           member,
-                                                                          static (separatedDocument, separatedMember, token) => ConstructPartsCodeFixUtilities.FormatAroundPartsAsync(separatedDocument, separatedMember, GetParts, token),
+                                                                          static (separatedDocument, separatedMember, token) => ConstructPartsCodeFixUtilities.FormatAroundPartsAsync(separatedDocument, separatedMember, GetParts, keepsLinesAboveParts: true, token),
                                                                           cancellationToken);
     }
 
@@ -125,7 +125,7 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineCodeFixProvider 
         {
             if (GetFormattingMember(root, diagnostic.Location.SourceSpan) is not { } member
                 || ReihitsuFormatter.FindUnsupportedSyntax(member) != null
-                || ConstructPartsCodeFixUtilities.HoldsTabInFrontOfALineOfAPart(root, text, GetParts(member)))
+                || ConstructPartsCodeFixUtilities.HoldsTabInFrontOfALineOfAPart(root, text, GetParts(member), keepsLinesAboveParts: true))
             {
                 continue;
             }

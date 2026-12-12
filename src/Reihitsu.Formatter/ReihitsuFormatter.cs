@@ -208,82 +208,12 @@ public static class ReihitsuFormatter
     /// lines would start left of the line on which the target starts is laid out as if it were no part. The caller passes no
     /// part that spans lines with a tab in front of one of its lines
     /// </remarks>
-    public static async Task<FormattingResult<Document>> FormatNodeInDocumentAsync(Document document,
-                                                                                   SyntaxNode targetNode,
-                                                                                   IReadOnlyList<TextSpan> parts,
-                                                                                   CancellationToken cancellationToken = default)
+    public static Task<FormattingResult<Document>> FormatNodeInDocumentAsync(Document document,
+                                                                             SyntaxNode targetNode,
+                                                                             IReadOnlyList<TextSpan> parts,
+                                                                             CancellationToken cancellationToken = default)
     {
-        var syntaxTree = await document.GetSyntaxTreeAsync(cancellationToken).ConfigureAwait(false);
-
-        if (syntaxTree == null)
-        {
-            return new FormattingResult<Document>(document, null);
-        }
-
-        var root = await syntaxTree.GetRootAsync(cancellationToken).ConfigureAwait(false);
-
-        // The generated-code marker is not checked: a code fix runs only where an analyzer reported, so the analyzers'
-        // decision on generated code governs (FMT-PIPE-006)
-        if (ReihitsuFormatterHelpers.HasSyntaxErrors(syntaxTree))
-        {
-            return new FormattingResult<Document>(document, null);
-        }
-
-        var originalFirstToken = targetNode.GetFirstToken();
-
-        // The target's leading trivia is written back as it stands in the document, so every character in front of its first
-        // token is kept, and the indentation phase lays out the target so that the token keeps its column there; no line is
-        // moved after the last phase (FMT-PIPE-017, FMT-PIPE-018). For the if of an else if on its else's line, the lines the
-        // phase places by the depth are laid out from the start of that line instead (FMT-PIPE-036)
-        int? rootFirstTokenColumn = targetNode == root
-                                        ? null
-                                        : ReihitsuFormatterHelpers.ComputeDocumentColumn(originalFirstToken);
-        int? rootLineStartColumn = targetNode == root
-                                       ? null
-                                       : ReihitsuFormatterHelpers.ComputeDocumentLineStartColumn(originalFirstToken);
-        var endOfLine = ReihitsuFormatterHelpers.DetectEndOfLine(root);
-        var baseIndentLevel = SyntaxIndentationUtilities.ComputeIndentLevel(targetNode);
-        var context = new FormattingContext(endOfLine,
-                                            baseIndentLevel,
-                                            preserveRootDocumentationBoundary: targetNode != root,
-                                            disabledStructuralTransforms: CodeFixDisabledStructuralTransforms,
-                                            languageVersion: LanguageVersionResolver.Resolve(document.Project.ParseOptions),
-                                            rootFirstTokenColumn: rootFirstTokenColumn,
-                                            rootChainBoundary: FluentChainBoundary.From(targetNode),
-                                            rootConstruct: ReihitsuFormatterHelpers.CaptureRootConstruct(targetNode),
-                                            formatsRegionDirectives: false,
-                                            rootLineStartColumn: rootLineStartColumn,
-                                            rootElseIfLine: ReihitsuFormatterHelpers.ComputeElseIfLine(targetNode),
-                                            isRootFollowedByDisabledText: ReihitsuFormatterHelpers.ComputeFollowedByDisabledText(targetNode));
-        var lastTokenAnnotation = new SyntaxAnnotation();
-        var (detachedTarget, result) = await FormatAroundPartsAsync(syntaxTree,
-                                                                    targetNode,
-                                                                    targetNode == root ? [] : parts,
-                                                                    context,
-                                                                    targetNode == root ? null : lastTokenAnnotation,
-                                                                    cancellationToken).ConfigureAwait(false);
-
-        if (result.Unsupported != null)
-        {
-            return new FormattingResult<Document>(document, MapToCallerTree(result.Unsupported, detachedTarget, targetNode));
-        }
-
-        var formattedTarget = KeptParts.RemoveMarks(result.Output);
-
-        if (targetNode == root)
-        {
-            return new FormattingResult<Document>(document.WithSyntaxRoot(formattedTarget), null);
-        }
-
-        // The target's leading trivia is written back as it stands in the document, in every case: its blank lines, its
-        // comments and documentation comments in their text and columns, and the whitespace in front of its first token
-        // (FMT-PIPE-018)
-        var formattedFirstToken = formattedTarget.GetFirstToken();
-
-        formattedTarget = formattedTarget.ReplaceToken(formattedFirstToken, formattedFirstToken.WithLeadingTrivia(originalFirstToken.LeadingTrivia));
-        formattedTarget = WriteBackTrailingTrivia(formattedTarget, targetNode.GetLastToken(), lastTokenAnnotation, endOfLine);
-
-        return new FormattingResult<Document>(document.WithSyntaxRoot(root.ReplaceNode(targetNode, formattedTarget)), null);
+        return FormatNodeInDocumentAsync(document, targetNode, parts, false, cancellationToken);
     }
 
     /// <summary>
@@ -532,13 +462,120 @@ public static class ReihitsuFormatter
     }
 
     /// <summary>
+    /// Formats a specific syntax node in its document in the layout-only mode, as
+    /// <see cref="FormatNodeInDocumentAsync(Document, SyntaxNode, IReadOnlyList{TextSpan}, CancellationToken)"/> does, and,
+    /// where the caller asks for it, keeps the lines above each part with the part (FMT-PIPE-037): the comment,
+    /// documentation-comment, and directive lines between the line in front of the part and the part's first line keep their
+    /// text and move with the part by its shift, apart from the lines that keep their column
+    /// </summary>
+    /// <param name="document">The Roslyn Document containing the target node</param>
+    /// <param name="targetNode">The syntax node to format. Must belong to the document's syntax tree</param>
+    /// <param name="parts">
+    /// The spans of the target's parts, none of which overlaps another: each part is the run of the target's tokens that lie
+    /// inside its span, from its first through its last token. An empty list formats the whole target
+    /// </param>
+    /// <param name="keepsLinesAboveParts">Whether the lines above each part stay with the part</param>
+    /// <param name="cancellationToken">Cancellation token</param>
+    /// <returns>
+    /// A result whose output is a new Document with only the targeted node formatted around its parts, or the document
+    /// unchanged when the formatter refuses the target as unsupported, which the result reports (FMT-UNSUP-001, FMT-UNSUP-002)
+    /// </returns>
+    /// <remarks>
+    /// A part whose lines above it would, by its shift, start a moving line left of the line on which the target starts keeps
+    /// its code, and its lines above are laid out as the phases lay out the gap in front of it. The caller passes no part with
+    /// a tab in front of a line above it that moves
+    /// </remarks>
+    internal static async Task<FormattingResult<Document>> FormatNodeInDocumentAsync(Document document,
+                                                                                     SyntaxNode targetNode,
+                                                                                     IReadOnlyList<TextSpan> parts,
+                                                                                     bool keepsLinesAboveParts,
+                                                                                     CancellationToken cancellationToken)
+    {
+        var syntaxTree = await document.GetSyntaxTreeAsync(cancellationToken).ConfigureAwait(false);
+
+        if (syntaxTree == null)
+        {
+            return new FormattingResult<Document>(document, null);
+        }
+
+        var root = await syntaxTree.GetRootAsync(cancellationToken).ConfigureAwait(false);
+
+        // The generated-code marker is not checked: a code fix runs only where an analyzer reported, so the analyzers'
+        // decision on generated code governs (FMT-PIPE-006)
+        if (ReihitsuFormatterHelpers.HasSyntaxErrors(syntaxTree))
+        {
+            return new FormattingResult<Document>(document, null);
+        }
+
+        var originalFirstToken = targetNode.GetFirstToken();
+
+        // The target's leading trivia is written back as it stands in the document, so every character in front of its first
+        // token is kept, and the indentation phase lays out the target so that the token keeps its column there; no line is
+        // moved after the last phase (FMT-PIPE-017, FMT-PIPE-018). For the if of an else if on its else's line, the lines the
+        // phase places by the depth are laid out from the start of that line instead (FMT-PIPE-036)
+        int? rootFirstTokenColumn = targetNode == root
+                                        ? null
+                                        : ReihitsuFormatterHelpers.ComputeDocumentColumn(originalFirstToken);
+        int? rootLineStartColumn = targetNode == root
+                                       ? null
+                                       : ReihitsuFormatterHelpers.ComputeDocumentLineStartColumn(originalFirstToken);
+        var endOfLine = ReihitsuFormatterHelpers.DetectEndOfLine(root);
+        var baseIndentLevel = SyntaxIndentationUtilities.ComputeIndentLevel(targetNode);
+        var context = new FormattingContext(endOfLine,
+                                            baseIndentLevel,
+                                            preserveRootDocumentationBoundary: targetNode != root,
+                                            disabledStructuralTransforms: CodeFixDisabledStructuralTransforms,
+                                            languageVersion: LanguageVersionResolver.Resolve(document.Project.ParseOptions),
+                                            rootFirstTokenColumn: rootFirstTokenColumn,
+                                            rootChainBoundary: FluentChainBoundary.From(targetNode),
+                                            rootConstruct: ReihitsuFormatterHelpers.CaptureRootConstruct(targetNode),
+                                            formatsRegionDirectives: false,
+                                            rootLineStartColumn: rootLineStartColumn,
+                                            rootElseIfLine: ReihitsuFormatterHelpers.ComputeElseIfLine(targetNode),
+                                            isRootFollowedByDisabledText: ReihitsuFormatterHelpers.ComputeFollowedByDisabledText(targetNode));
+        var lastTokenAnnotation = new SyntaxAnnotation();
+        var (detachedTarget, result) = await FormatAroundPartsAsync(syntaxTree,
+                                                                    targetNode,
+                                                                    targetNode == root ? [] : parts,
+                                                                    keepsLinesAboveParts,
+                                                                    context,
+                                                                    targetNode == root ? null : lastTokenAnnotation,
+                                                                    cancellationToken).ConfigureAwait(false);
+
+        if (result.Unsupported != null)
+        {
+            return new FormattingResult<Document>(document, MapToCallerTree(result.Unsupported, detachedTarget, targetNode));
+        }
+
+        var formattedTarget = KeptParts.RemoveMarks(result.Output);
+
+        if (targetNode == root)
+        {
+            return new FormattingResult<Document>(document.WithSyntaxRoot(formattedTarget), null);
+        }
+
+        // The target's leading trivia is written back as it stands in the document, in every case: its blank lines, its
+        // comments and documentation comments in their text and columns, and the whitespace in front of its first token
+        // (FMT-PIPE-018)
+        var formattedFirstToken = formattedTarget.GetFirstToken();
+
+        formattedTarget = formattedTarget.ReplaceToken(formattedFirstToken, formattedFirstToken.WithLeadingTrivia(originalFirstToken.LeadingTrivia));
+        formattedTarget = WriteBackTrailingTrivia(formattedTarget, targetNode.GetLastToken(), lastTokenAnnotation, endOfLine);
+
+        return new FormattingResult<Document>(document.WithSyntaxRoot(root.ReplaceNode(targetNode, formattedTarget)), null);
+    }
+
+    /// <summary>
     /// Formats a target around its parts. A part one of whose later lines would start left of the target's line is laid out
     /// as if it were no part, so the target is laid out again without it, until every part that is left keeps its code
-    /// (FMT-PIPE-035)
+    /// (FMT-PIPE-035). Where the lines above the parts stay with them, a part one of whose moving lines above it would start
+    /// left of the target's line keeps its code, and the target is laid out again with the lines above that part left to
+    /// the phases (FMT-PIPE-037)
     /// </summary>
     /// <param name="syntaxTree">The syntax tree of the document</param>
     /// <param name="targetNode">The target</param>
     /// <param name="partSpans">The spans of the parts</param>
+    /// <param name="keepsLinesAboveParts">Whether the lines above each part stay with the part</param>
     /// <param name="context">The formatting context</param>
     /// <param name="lastTokenAnnotation">The annotation of the target's last token, or <see langword="null"/> for the root</param>
     /// <param name="cancellationToken">Cancellation token</param>
@@ -546,10 +583,13 @@ public static class ReihitsuFormatter
     private static async Task<(SyntaxNode DetachedTarget, FormattingResult<SyntaxNode> Result)> FormatAroundPartsAsync(SyntaxTree syntaxTree,
                                                                                                                        SyntaxNode targetNode,
                                                                                                                        IReadOnlyList<TextSpan> partSpans,
+                                                                                                                       bool keepsLinesAboveParts,
                                                                                                                        FormattingContext context,
                                                                                                                        SyntaxAnnotation lastTokenAnnotation,
                                                                                                                        CancellationToken cancellationToken)
     {
+        HashSet<TextSpan> linesAboveSpans = keepsLinesAboveParts ? [.. partSpans] : [];
+
         while (true)
         {
             KeptParts keptParts = null;
@@ -557,7 +597,7 @@ public static class ReihitsuFormatter
 
             if (partSpans.Count > 0)
             {
-                var markedTree = CSharpSyntaxTree.Create((CSharpSyntaxNode)KeptParts.Mark(targetNode, partSpans, out keptParts), syntaxTree.Options as CSharpParseOptions);
+                var markedTree = CSharpSyntaxTree.Create((CSharpSyntaxNode)KeptParts.Mark(targetNode, partSpans, linesAboveSpans, out keptParts), syntaxTree.Options as CSharpParseOptions);
 
                 markedTarget = await markedTree.GetRootAsync(cancellationToken).ConfigureAwait(false);
             }
@@ -567,12 +607,16 @@ public static class ReihitsuFormatter
 
             if (keptParts == null
                 || result.Unsupported != null
-                || keptParts.FailedParts.Count == 0)
+                || (keptParts.FailedParts.Count == 0
+                    && keptParts.FailedLinesAbove.Count == 0))
             {
                 return (detachedTarget, result);
             }
 
-            partSpans = keptParts.GetSpans().Where((_, partIndex) => keptParts.FailedParts.Contains(partIndex) == false).ToList();
+            var spans = keptParts.GetSpans();
+
+            partSpans = spans.Where((_, partIndex) => keptParts.FailedParts.Contains(partIndex) == false).ToList();
+            linesAboveSpans.ExceptWith(spans.Where((_, partIndex) => keptParts.FailedLinesAbove.Contains(partIndex)));
         }
     }
 

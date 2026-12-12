@@ -26,7 +26,9 @@ namespace Reihitsu.Formatter.Pipeline.Indentation.Utilities;
 /// keep their column, as moved code keeps them (<see cref="SyntaxIndentationUtilities.KeepsItsColumn"/>), also inside a raw
 /// string literal. A line that keeps its column keeps the whitespace in front of it as written and does not move with a raw
 /// string literal around it (<see cref="LayoutModel.SetKeepingWhitespace"/>), and a line inside another string literal or a
-/// comment that spans lines starts no line the phase places, so it keeps its column as well
+/// comment that spans lines starts no line the phase places, so it keeps its column as well. The lines above a part that
+/// keeps them (FMT-PIPE-037) are placed by the same rules as the comment lines in front of a later token of the part, and
+/// move by the part's shift
 /// </summary>
 internal static class KeptPartLayout
 {
@@ -42,9 +44,11 @@ internal static class KeptPartLayout
     #region Methods
 
     /// <summary>
-    /// Places the later lines of every part. When <paramref name="recordsFailures"/> is set, a part one of whose moving lines,
-    /// by the part's shift or with a token a join moved, would start left of the column of the line on which the target starts
-    /// is recorded as a part that cannot keep its code (FMT-PIPE-035)
+    /// Places the later lines of every part, and the lines above every part that keeps them. When
+    /// <paramref name="recordsFailures"/> is set, a part one of whose moving lines, by the part's shift or with a token a join
+    /// moved, would start left of the column of the line on which the target starts is recorded as a part that cannot keep its
+    /// code (FMT-PIPE-035), and a part one of whose moving lines above it would start there is recorded as a part whose lines
+    /// above cannot stay with it (FMT-PIPE-037)
     /// </summary>
     /// <param name="root">The root of the indentation phase</param>
     /// <param name="model">The layout model</param>
@@ -90,7 +94,7 @@ internal static class KeptPartLayout
     }
 
     /// <summary>
-    /// Places the later lines of one part
+    /// Places the later lines of one part, and the lines above it where it keeps them, which move by the part's shift
     /// </summary>
     /// <param name="root">The root of the indentation phase</param>
     /// <param name="text">The text of the root</param>
@@ -114,6 +118,11 @@ internal static class KeptPartLayout
         var partEnd = partTokens[partTokens.Length - 1].Span.End;
         var partSpan = TextSpan.FromBounds(partTokens[0].SpanStart, partEnd);
 
+        if (keptParts.KeepsLinesAbove(partIndex))
+        {
+            PlaceCommentLines(root, text, lineStarts, model, context, keptParts, partIndex, partTokens[0], GetDelta(model, keptParts, partIndex, partTokens, 0), false, partEnd, recordsFailures, true);
+        }
+
         for (var tokenIndex = 1; tokenIndex < partTokens.Length; tokenIndex++)
         {
             var token = partTokens[tokenIndex];
@@ -132,7 +141,7 @@ internal static class KeptPartLayout
             var anchor = GetLineAnchor(model, lineNumber, interpolatedString);
             var delta = GetDelta(model, keptParts, partIndex, partTokens, GetAnchorIndex(partTokens, tokenIndex, anchor));
 
-            PlaceCommentLines(root, text, lineStarts, model, context, keptParts, partIndex, token, delta, keepsColumn, partEnd, recordsFailures);
+            PlaceCommentLines(root, text, lineStarts, model, context, keptParts, partIndex, token, delta, keepsColumn, partEnd, recordsFailures, false);
 
             if (lineStarts.TryGetLineStartColumn(lineNumber, out var writtenColumn))
             {
@@ -142,7 +151,7 @@ internal static class KeptPartLayout
                 }
                 else
                 {
-                    PlaceLine(model, context, keptParts, partIndex, lineNumber, writtenColumn + delta, anchor, recordsFailures);
+                    PlaceLine(model, context, keptParts, partIndex, lineNumber, writtenColumn + delta, anchor, recordsFailures, false);
                 }
             }
         }
@@ -325,8 +334,9 @@ internal static class KeptPartLayout
     }
 
     /// <summary>
-    /// Places the lines that a comment, a directive, or disabled text in front of a later token of a part starts. A line that
-    /// keeps its column keeps the whitespace in front of it as written, also in front of a directive
+    /// Places the lines that a comment, a directive, or disabled text in front of a later token of a part starts, or in front
+    /// of the part's first token, above the part's first line, where the part keeps the lines above it (FMT-PIPE-037). A line
+    /// that keeps its column keeps the whitespace in front of it as written, also in front of a directive
     /// </summary>
     /// <param name="root">The root of the indentation phase</param>
     /// <param name="text">The text of the root</param>
@@ -340,6 +350,7 @@ internal static class KeptPartLayout
     /// <param name="keepsColumn">Whether the token's line keeps its column, as a line that starts in a hole of an interpolated string outside every raw string literal of the part does, and so does every line in front of the token</param>
     /// <param name="partEnd">The end of the part</param>
     /// <param name="recordsFailures">Whether a part that cannot keep its lines is recorded</param>
+    /// <param name="isAbovePart">Whether the lines stand above the part, in front of its first token</param>
     private static void PlaceCommentLines(SyntaxNode root,
                                           SourceText text,
                                           LineStartIndex lineStarts,
@@ -351,7 +362,8 @@ internal static class KeptPartLayout
                                           int delta,
                                           bool keepsColumn,
                                           int partEnd,
-                                          bool recordsFailures)
+                                          bool recordsFailures,
+                                          bool isAbovePart)
     {
         var tokenLine = LayoutComputer.GetLine(token);
 
@@ -374,13 +386,15 @@ internal static class KeptPartLayout
             }
             else
             {
-                PlaceLine(model, context, keptParts, partIndex, lineNumber, writtenColumn + delta, token, recordsFailures);
+                PlaceLine(model, context, keptParts, partIndex, lineNumber, writtenColumn + delta, token, recordsFailures, isAbovePart);
             }
         }
     }
 
     /// <summary>
-    /// Places one moving line of a part
+    /// Places one moving line of a part or above it. A line that would start left of the column of the line on which the
+    /// target starts is recorded, when <paramref name="recordsFailures"/> is set, as a part that cannot keep its code, or, for
+    /// a line above the part, as a part whose lines above cannot stay with it
     /// </summary>
     /// <param name="model">The layout model</param>
     /// <param name="context">The formatting context</param>
@@ -390,7 +404,8 @@ internal static class KeptPartLayout
     /// <param name="column">The column of the line</param>
     /// <param name="anchor">The anchor of the line, which the layout keeps for the next sweep</param>
     /// <param name="recordsFailures">Whether a part that cannot keep its lines is recorded</param>
-    private static void PlaceLine(LayoutModel model, FormattingContext context, KeptParts keptParts, int partIndex, int lineNumber, int column, SyntaxToken anchor, bool recordsFailures)
+    /// <param name="isAbovePart">Whether the line stands above the part</param>
+    private static void PlaceLine(LayoutModel model, FormattingContext context, KeptParts keptParts, int partIndex, int lineNumber, int column, SyntaxToken anchor, bool recordsFailures, bool isAbovePart)
     {
         model.Set(lineNumber, new TokenLayout(column, Source, anchor));
 
@@ -398,7 +413,14 @@ internal static class KeptPartLayout
             && context.RootLineStartColumn is { } rootLineStartColumn
             && column < rootLineStartColumn)
         {
-            keptParts.MarkFailed(partIndex);
+            if (isAbovePart)
+            {
+                keptParts.MarkLinesAboveFailed(partIndex);
+            }
+            else
+            {
+                keptParts.MarkFailed(partIndex);
+            }
         }
     }
 

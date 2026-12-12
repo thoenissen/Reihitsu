@@ -38,7 +38,7 @@ public class RH5109ParametersMustBeOnSameLineOrSeparateLinesCodeFixProvider : Re
     /// <returns>The updated document</returns>
     private static async Task<Document> ApplyCodeFixAsync(Document document, ParameterListSyntax parameterList, CancellationToken cancellationToken)
     {
-        return await ConstructPartsCodeFixUtilities.FormatAroundPartsAsync(document, parameterList, GetParts, cancellationToken).ConfigureAwait(false);
+        return await ConstructPartsCodeFixUtilities.FormatAroundPartsAsync(document, parameterList, GetParts, keepsLinesAboveParts: true, cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -92,7 +92,7 @@ public class RH5109ParametersMustBeOnSameLineOrSeparateLinesCodeFixProvider : Re
             // not start a line (RH5109-004).
             if (parameterList == null
                 || SyntaxNodeUtilities.LeadingAndInteriorContainsCommentOrDirective(parameterList)
-                || ConstructPartsCodeFixUtilities.HoldsTabInFrontOfALineOfAPart(root, text, GetParts(parameterList))
+                || ConstructPartsCodeFixUtilities.HoldsTabInFrontOfALineOfAPart(root, text, GetParts(parameterList), keepsLinesAboveParts: true)
                 || ReihitsuFormatter.FindUnsupportedSyntax(parameterList) != null)
             {
                 continue;

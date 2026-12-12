@@ -41,7 +41,7 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyCodeFixProvid
             return document;
         }
 
-        return await ConstructPartsCodeFixUtilities.FormatAroundPartsAsync(document, GetFormatTarget(conditional), GetParts, cancellationToken).ConfigureAwait(false);
+        return await ConstructPartsCodeFixUtilities.FormatAroundPartsAsync(document, GetFormatTarget(conditional), GetParts, keepsLinesAboveParts: true, cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -130,7 +130,7 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyCodeFixProvid
                 var operatorToken = root.FindToken(diagnostic.Location.SourceSpan.Start);
 
                 if (operatorToken.Parent is ConditionalExpressionSyntax conditional
-                    && ConstructPartsCodeFixUtilities.HoldsTabInFrontOfALineOfAPart(root, text, GetParts(GetFormatTarget(conditional))) == false
+                    && ConstructPartsCodeFixUtilities.HoldsTabInFrontOfALineOfAPart(root, text, GetParts(GetFormatTarget(conditional)), keepsLinesAboveParts: true) == false
                     && ReihitsuFormatter.FindUnsupportedSyntax(GetFormatTarget(conditional)) == null)
                 {
                     context.RegisterCodeFix(CodeAction.Create(CodeFixResources.RH5308Title,
