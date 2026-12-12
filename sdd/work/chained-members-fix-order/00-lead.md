@@ -27,7 +27,7 @@
 | 5 | skeptic | Issue goals (agent-filed): one test per caller; caller list | One order test per path (expression-body base, get-only base, empty-type base, one direct caller) plus O3; caller list corrected (drop RH3208, RH5505+; add RH2001, RH5404) | Every caller reaches the decision through one helper | Test layout and issue text only | — |
 | 6 | auditor | Finding #1 (PR-introduced) | Repair round 1: restore main's output (test implementer adds the cell, implementer repairs code and param doc); no change doc entry since the output returns to main's | Same requirement, PR-introduced | Output returns to main's | cdb87d3 |
 | 7 | auditor | Hint: SHARED-GETONLY-008 wording | Spec author rewords it in round 1 | Cheap, same run's text | Spec text only | — |
-| 8 | auditor (round 1) | Hint: same phrase in RH3202.md:59 and empty-type-declarations.md:685 | Spec author rewords both after the passing audit; proven text-only | Consistency with decision 7 | Spec text only | — |
+| 8 | auditor (round 1) | Hint: same phrase in RH3202.md:59 and empty-type-declarations.md:685 | Spec author rewords both after the passing audit; proven text-only | Consistency with decision 7 | Spec text only | d8bca53 |
 
 ## Follow-up candidates
 
@@ -47,4 +47,4 @@
 - Spec checker done (08-spec-checker.md, b102d84): consistent, no findings.
 - Merged origin/main (3f39893, formatter header elements; no overlap). Release build green.
 - Auditor (09-auditor.md, bb9142c) audited 3b64728 (base 3f39893): finding #1 medium PR-introduced — RH5412 empty-type fix, chain line not beginning with a member, whitespace then EOF behind the semicolon: `null` column leaves trailing whitespace line; main's output to be restored. Hint: SHARED-GETONLY-008 wording.
-- Repair round 1: test implementer done (10, 53f4c82: EOF cell, 4 cases fail at head, pass on main); spec author done (11: SHARED-GETONLY-008 and RH5417-003 reworded, 110d4d4, 8204678). Implementer done (12, cdb87d3). Cleaner done (13, clean). Spec checker done (14, consistent). Merged origin/main 5d87933 (no overlap). Auditor round 1 (15, 641e41f): **pass** at audited SHA **185a0061e428eee17ccf59a6274a2f98bf5fe9a5**; hint: "where the line where" in RH3202.md:59 and empty-type-declarations.md:685. Next: spec author rewords those two (text only, proven by verify-text-only), then validator, then publish.
+- Repair round 1: test implementer done (10, 53f4c82: EOF cell, 4 cases fail at head, pass on main); spec author done (11: SHARED-GETONLY-008 and RH5417-003 reworded, 110d4d4, 8204678). Implementer done (12, cdb87d3). Cleaner done (13, clean). Spec checker done (14, consistent). Merged origin/main 5d87933 (no overlap). Auditor round 1 (15, 641e41f): **pass** at audited SHA **185a0061e428eee17ccf59a6274a2f98bf5fe9a5**; hint: "where the line where" in RH3202.md:59 and empty-type-declarations.md:685. Spec author done (16, d8bca53); TEXT-ONLY PROOF: PASS base 185a006. Next: validator, then publish.
