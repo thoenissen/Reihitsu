@@ -33,8 +33,8 @@ behavior-change — the issue requests new behavior of an analyzer and its code 
 | 6 | Skeptic 03 | Issue goals "same parse-safety check per position" and "fix inside directive condition out of scope" | Dropped (agent-filed) | Parse check already runs for every pair; no new position occurs in a directive condition | Neither changes output | — |
 | 7 | Skeptic 03 | FC-046 analysis-time growth with many reported pairs in one statement | Follow-up, not adjacent fix | Pre-existing on `main`, not a few-line fix | Performance only | — |
 | 8 | Spec author 04 | Extra nested-pair visible changes (`((this._s))!.Length`, `from x in ((_seq)) select x`, `((_i)) switch`) whose existing test values change | Accepted as resolved, not asked | Follow from answers 1A/5A/6B with unchanged RH3002-006 nesting rules | Decided by answers + unchanged requirement | ec9f55a |
-| 9 | Implementer 06 | Disputed cost test `KeptPairInFrontOfIntoAroundAQueryBehindNestedRightOperandsIsAnalyzedInLinearTime` expects 0 diagnostics for `select (s + (s + … from b in ys select b)) into g` | The test is wrong; RH3002-014 decides it: a content whose last token closes a pair after the query is reported (1 diagnostic). Route to a fresh test implementer to correct the test | Accepted spec text states it explicitly; removing the outer pair keeps parse and meaning | Unchanged-within-run requirement RH3002-014 (accepted, from answered pattern) decides it | pending |
-| 10 | Implementer 06 | `[((..a) + b)]`: does RH3002-013 keep the outer pair? | Reported: the content's first token is `(`, not `..`; removal leaves `[(..a) + b]` with the same parse and meaning. Test implementer adds a test pinning it | RH3002-013's text ("first token is `..`") and the 1A pattern's reason give one output | Decided by RH3002-013 text and answer 1A | pending |
+| 9 | Implementer 06 | Disputed cost test `KeptPairInFrontOfIntoAroundAQueryBehindNestedRightOperandsIsAnalyzedInLinearTime` expects 0 diagnostics for `select (s + (s + … from b in ys select b)) into g` | The test is wrong; RH3002-014 decides it: a content whose last token closes a pair after the query is reported (1 diagnostic). Route to a fresh test implementer to correct the test | Accepted spec text states it explicitly; removing the outer pair keeps parse and meaning | RH3002-014 (accepted) decides it | f3556a9 |
+| 10 | Implementer 06 | `[((..a) + b)]`: does RH3002-013 keep the outer pair? | Reported: the content's first token is `(`, not `..`; removal leaves `[(..a) + b]` with the same parse and meaning. Test implementer adds a test pinning it | RH3002-013's text ("first token is `..`") and the 1A pattern's reason give one output | Decided by RH3002-013 text and answer 1A | f3556a9 |
 | 11 | Implementer 06 | No separate guard for RH3002-013/014; re-parse check owns them | Accepted | Avoids a second owner of the parse-safety decision (skeptic's note) | Internal structure | 1256364 |
 
 ## Follow-up candidates
@@ -49,4 +49,5 @@ behavior-change — the issue requests new behavior of an analyzer and its code 
 - Batch 2 answered (1B). Spec author 04 done (ec9f55a), change doc Accepted.
 - Test implementer 05 done (01573a1): 34 RH3002 tests fail on unchanged code, as expected.
 - Implementer 06 done (1256364, handover 568e2eb): verdict test disputed; 1 cost test fails.
-- Next step: fresh test implementer 07 for decisions 9 and 10 (not a repair round: an implementer dispute), then cleaner 08.
+- Test implementer 07 done (f3556a9): 517 RH3002 tests pass.
+- Next step: cleaner 08, then spec checker 09.
