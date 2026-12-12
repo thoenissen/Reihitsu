@@ -55,4 +55,5 @@ The maintainer added that no further questions should be needed; cases an answer
 - Done: skeptic (02, `3028485`): proceed; no shape question, no architecture finding for the run. Recommends two boundary cases for the change doc (RH5404 with an attribute list behind a comma; `/** d */` member in Parse mode keeps the blank line, so narrow "No blank line is inserted").
 - Done: spec author amendment (03, `50f68d5`): two boundary cases added; doc stays Draft.
 - Done: output-question batch 1 answered (all A).
-- Next: spec author records the answers in the change doc's Decisions and sets `Status: Accepted`; then test implementer. Then the output-question batch (change doc's visible output changes) before the test implementer.
+- Done: spec author (04, `9c41d9d`): answers recorded, change doc Accepted.
+- Next: test implementer (05). Then the output-question batch (change doc's visible output changes) before the test implementer.
