@@ -35,8 +35,10 @@ The goal (every member on its own line) does not hold yet; the run goes on.
 
 ## Follow-up candidates
 
-(none yet)
+1. Type members behind a multi-line comment stay on the comment's line on `main` (`int _a; /* x⏎y */ int _b;`), unlike switch arms and now enum members; carries an output question (01-spec-author.md).
+2. New-rule candidate (P11): no analyzer reports enum members sharing a line (01-spec-author.md).
 
 ## Worklist / next step
 
-- Next: spawn the spec author.
+- Done: spec author (01, `1d05a2d`): change doc `sdd/changes/2026-12/enum-members-per-line.md` (Draft), FMT-BREAK-065 added, FMT-BREAK-038 and RH5404-003 changed, RH5404 rule page edited. Lane check confirmed.
+- Next: skeptic; then the output-question batch (change doc's visible output changes) before the test implementer.
