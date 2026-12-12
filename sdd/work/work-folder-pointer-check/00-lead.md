@@ -43,5 +43,5 @@ None yet.
 
 ## Worklist / next step
 
-- Last step finished: cleaner (03, clean, a5a204f).
-- Next: spec checker.
+- Last step finished: spec checker (04, consistent, dc32224).
+- Next: auditor.
