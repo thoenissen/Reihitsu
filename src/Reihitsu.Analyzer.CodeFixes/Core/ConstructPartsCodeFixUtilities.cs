@@ -72,6 +72,37 @@ internal static class ConstructPartsCodeFixUtilities
     }
 
     /// <summary>
+    /// Gets the parts of a parameter list that a fix lays out, its parameters (RH5107-003, RH5108-003, RH5109-003,
+    /// SHARED-FIX-013)
+    /// </summary>
+    /// <param name="parameterList">The parameter list</param>
+    /// <returns>The spans of the parts</returns>
+    public static IEnumerable<TextSpan> GetParameterParts(SyntaxNode parameterList)
+    {
+        return ((ParameterListSyntax)parameterList).Parameters.Select(static parameter => parameter.Span);
+    }
+
+    /// <summary>
+    /// Determines whether a fix may lay out a parameter list through the formatter: not when a comment, a preprocessor
+    /// directive, or disabled text sits in the list (RH5107-004, RH5108-004, RH5109-004), when a parameter that spans lines
+    /// has a tab in front of one of its moving lines (SHARED-FIX-013), or when the list holds syntax the formatter does not
+    /// support (SHARED-FIX-010). The trailing side of the closing parenthesis is not checked, because the formatter restores
+    /// the last token's trailing trivia unconditionally, so a comment behind the closing parenthesis is never crossed. The
+    /// leading side of the opening parenthesis is checked, because the same entry point restores the first token's leading
+    /// trivia only when the token does not start a line
+    /// </summary>
+    /// <param name="root">Root of the document</param>
+    /// <param name="text">Text of the document</param>
+    /// <param name="parameterList">The parameter list</param>
+    /// <returns><see langword="true"/> if the fix may lay out the list; otherwise, <see langword="false"/></returns>
+    public static bool MayLayOutParameterList(SyntaxNode root, SourceText text, ParameterListSyntax parameterList)
+    {
+        return SyntaxNodeUtilities.LeadingAndInteriorContainsCommentOrDirective(parameterList) == false
+               && HoldsTabInFrontOfALineOfAPart(root, text, GetParameterParts(parameterList)) == false
+               && ReihitsuFormatter.FindUnsupportedSyntax(parameterList) == null;
+    }
+
+    /// <summary>
     /// Gets the parts of a collection or object initializer that a construct lays out (RH5303-005, RH5304-004): each element
     /// that is not a complex element initializer, and each expression of a complex element initializer
     /// </summary>

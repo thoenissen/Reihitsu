@@ -4,7 +4,7 @@
 |---|---|
 | ID prefix | SHARED-WS |
 | Status | Active |
-| Code owners | `RemoveWhitespaceRunCodeFixProviderBase`, `WhitespaceSpanRemovalCodeFixProviderBase`, `BlankLineSpanRemovalCodeFixProviderBase`, `CollapseTokenGapCodeFixProviderBase` |
+| Code owners | `RemoveWhitespaceRunCodeFixProviderBase`, `WhitespaceSpanRemovalCodeFixProviderBase`, `BlankLineSpanRemovalCodeFixProviderBase` |
 | Uses | SHARED-FIX-001 |
 
 This spec covers the code fixes of rules that report whitespace that must not be there — a run of spaces and tabs, a span of blank lines, or the gap in front of a token that belongs on the line of the token before it — and correct it by deleting that whitespace: what the deletion changes, and when a comment or a directive near a run withholds it. Each rule that uses this spec states which whitespace it reports and where its diagnostic is; it names the requirements of this spec its fix follows.

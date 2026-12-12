@@ -1,7 +1,5 @@
-﻿using System.Collections.Generic;
-using System.Collections.Immutable;
+﻿using System.Collections.Immutable;
 using System.Composition;
-using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Threading.Tasks;
@@ -15,8 +13,6 @@ using Microsoft.CodeAnalysis.Text;
 using Reihitsu.Analyzer.CodeFixes.Base;
 using Reihitsu.Analyzer.CodeFixes.Core;
 using Reihitsu.Analyzer.Rules.Layout;
-using Reihitsu.Core;
-using Reihitsu.Formatter;
 
 namespace Reihitsu.Analyzer.CodeFixes.Rules.Layout;
 
@@ -51,16 +47,13 @@ public class RH5107CommaMustBeOnSameLineAsPreviousParameterCodeFixProvider : Rei
     /// <returns>The updated document</returns>
     private static async Task<Document> ApplyCodeFixAsync(Document document, ParameterListSyntax parameterList, CancellationToken cancellationToken)
     {
-        return await ConstructPartsCodeFixUtilities.FormatAroundPartsAsync(document, parameterList, GetParts, cancellationToken).ConfigureAwait(false);
+        return await ConstructPartsCodeFixUtilities.FormatAroundPartsAsync(document, parameterList, ConstructPartsCodeFixUtilities.GetParameterParts, cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
-    /// Determines whether the fix may be offered for a parameter list: not when a comment or a preprocessor directive sits in
-    /// the list (RH5107-004), when a parameter that spans lines has a tab in front of one of its moving lines (SHARED-FIX-013),
-    /// or when the list holds syntax the formatter does not support. The trailing side of the closing parenthesis is not checked, because the shared
-    /// formatter restores the last token's trailing trivia unconditionally, so a comment behind the closing parenthesis is never
-    /// crossed. The leading side of the opening parenthesis is checked, because that same entry point restores the first
-    /// token's leading trivia only when the token does not start a line (RH5107-004)
+    /// Determines whether the fix may be offered for a parameter list, as
+    /// <see cref="ConstructPartsCodeFixUtilities.MayLayOutParameterList"/> decides it for every fix that lays out a parameter
+    /// list (RH5107-004, SHARED-FIX-010, SHARED-FIX-013), once per list
     /// </summary>
     /// <param name="root">Syntax root of the document</param>
     /// <param name="text">Text of the document</param>
@@ -69,20 +62,8 @@ public class RH5107CommaMustBeOnSameLineAsPreviousParameterCodeFixProvider : Rei
     private static bool MayOfferFix(SyntaxNode root, SourceText text, ParameterListSyntax parameterList)
     {
         return _offerVerdicts.GetValue(parameterList,
-                                       list => new StrongBox<bool>(SyntaxNodeUtilities.LeadingAndInteriorContainsCommentOrDirective(list) == false
-                                                                   && ConstructPartsCodeFixUtilities.HoldsTabInFrontOfALineOfAPart(root, text, GetParts(list)) == false
-                                                                   && ReihitsuFormatter.FindUnsupportedSyntax(list) == null))
+                                       list => new StrongBox<bool>(ConstructPartsCodeFixUtilities.MayLayOutParameterList(root, text, list)))
                              .Value;
-    }
-
-    /// <summary>
-    /// Gets the parts of the parameter list, its parameters (RH5107-003, SHARED-FIX-013)
-    /// </summary>
-    /// <param name="parameterList">The construct</param>
-    /// <returns>The spans of the parts</returns>
-    private static IEnumerable<TextSpan> GetParts(SyntaxNode parameterList)
-    {
-        return ((ParameterListSyntax)parameterList).Parameters.Select(static parameter => parameter.Span);
     }
 
     #endregion // Methods
