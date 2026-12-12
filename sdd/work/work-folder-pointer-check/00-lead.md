@@ -49,4 +49,5 @@ None yet.
 
 - Audited SHA (base): dbf08c71f75c8418acc686c137f6ae847965a19b; head bba9b0e.
 - Last step finished: auditor (05, findings: #1 medium, b614996).
-- Repair round 1: implementer done (06, tests pass, f3618bf). Next: cleaner (07), spec checker (08), auditor on the repair (09), validator.
+- Repair round 1: implementer (06), cleaner (07, clean), spec checker (08, consistent), auditor (09, pass). Audited head: 5f64c441154bbfdb35efedd5e3c9dfb39b5fc0fd.
+- Next: validator (10), then publish.
