@@ -62,7 +62,7 @@ Batch 1 (shape questions, asked 2026-12-12). Maintainer numbering → handover 0
   - Q5A: the reason texts as proposed, including Q4B's `a comment or directive in front of the ( of a parameter list`, and the `#region` reason change.
 - Spec author amendment done (04-spec-author.md, 9bb4eb8), Status still Draft; open question decided by pattern (decision 9).
 - Skeptic 2 done (05-skeptic.md, a5e59c7): output question (lambda attribute-list gap, A/B/C) + 4 wording defects for the spec author; extra flipping tests listed for the test implementer.
-- Batch 3 asked 2026-12-12: Q1 = 05 Q1. Pending.
+- Batch 3 asked 2026-12-12: Q1 = 05 Q1. **Answered: A ("as recommended")** — a comment behind a lambda's attribute list is not declared; formatted as today, all four layouts alike.
 - Next: fresh spec author: batch-3 answer + 05 wording defects 1–4 + Status Accepted; then test implementer.
 - Earlier: fresh skeptic on the amendment (05); then status-only spec author follow-up (Accepted); then test implementer.
 - Earlier: fresh spec author (amendment with batch 2 answers + skeptic defects 1–3, Status Accepted), then fresh skeptic? No — the skeptic already ran; the amendment widens the declared places, so a fresh skeptic re-runs on the amendment (decision 6). Then test implementer.
