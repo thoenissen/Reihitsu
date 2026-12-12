@@ -74,7 +74,9 @@ public static class LaneClassifier
     }
 
     /// <summary>
-    /// Classifies one changed path
+    /// Classifies one changed path without regard to the status of its change, so a change doc under
+    /// <c>sdd/changes/</c> is <see cref="PathCategory.ChangeDoc"/> here; <see cref="ClassifyChange"/> decides that a
+    /// modified one counts as text
     /// </summary>
     /// <param name="path">Repository-relative path with forward slashes</param>
     /// <param name="isTextOnlyProven">Whether <c>verify-text-only</c> proved the whole diff apart from the wording paths text-only, which turns every changed C# file into text</param>
