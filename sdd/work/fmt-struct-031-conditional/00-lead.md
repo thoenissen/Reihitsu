@@ -33,10 +33,13 @@
 | 12 | Implementer | FMT-STRUCT-018 node-level reach vs `FormatNode`'s contract (pipeline.md:503, FMT-PIPE-024) | `FormatNode` keeps its contract (reads nothing behind the node); FMT-STRUCT-018's *Outside the formatted node* bullet is narrowed to the entry points that see the document (`FormatNodeInDocumentAsync`, `FormatNodeInDocumentWithContextAsync`); FMT-PIPE-024 gets a row for the new fact; the `FormatNode` leg of the disputed test is kept with the converted output the spec's counter-example states (`class C<T>⏎    where T : class;`), so it pins the boundary (amended after 07-spec-author.md) | Answer 2A concerns the code fixes, which format through `FormatNodeInDocumentAsync`; `FormatNode` has no document | Answer 2A's outputs unchanged; no caller passes such a node through `FormatNode` | pending |
 | 13 | Implementer | Scope: two public Core members, one internal helper, node-level flag (+283/−48, no new type) | Accept | Part of the issue's own fix; below escalation 9 | Internal | dc5ec82 |
 | 14 | Test implementer | The FMT-PIPE-024 "context" cell for `FormatNodeInDocumentWithContextAsync` has no test | Accept as not covered | 08-test-implementer.md shows no output can depend on it (only the target is written back) | Internal | d21306a |
+| 15 | Auditor (13) | Finding #1: a conditional group ending inside the declaration lets another build read the `}` differently; the semicolon is removed (also on `main`) | Repair round 1 in this run, not a follow-up: it is the issue's own requirement (FMT-STRUCT-031: no build configuration changes meaning) and the change doc claims it. Refuse the class by its cause (`findings.md`): keep the semicolon when a conditional directive stands in the trivia of any token of the declaration after its first token, the closing brace's leading trivia included; an empty type then keeps its braces through FMT-STRUCT-018 | Cheap syntactic check; evaluating which brace another build reads would be FC-044 machinery | Leaving a rare construct as written (a semicolon behind a type's brace whose body holds a conditional directive); declaring the shape is covered by answer 3B's reason (a cheap local check suffices, declaring refuses whole files) | pending |
+| 16 | Auditor (13) | Finding #2: dead disabled-text branch in `KeepsBracesForAnotherBuild` | Repair round 1: drop it | PR-introduced dead code | Internal | pending |
 | 5 | Lead | Continue the spec author or spawn fresh | Fresh | Its context growth 72.5k with a cold cache, above the 50k mark | Internal | — |
 
 ## Follow-up candidates
 
+- The formatter keeps `/* c */ ;` when a comment starts the line in front of a declaration's semicolon (FMT-SPACE-001), and RH6003 reports it; exists on `main` (`delegate void D()⏎    /* c */ ;`); milestone Backlog. Source: 13-auditor.md.
 - RH5404 fix removes a nested type's semicolon (`class H { class I⏎{…}⏎;⏎}`) while RH5404-003 says a member's body stays as written; spec author recommends rewording the spec to match the code. Source: 02-spec-author.md.
 
 ## State
@@ -52,4 +55,5 @@
 - Last step: 08-test-implementer.md — test part of decision 12 done (d21306a).
 - Last step: 09-cleaner.md — clean (0 warnings, no format changes).
 - Last step: 10 spec checker consistent; merged main 4350724 (68b9798, conflict resolved by 11-spec-author); 12-cleaner clean; build green.
-- Next: auditor (13) on HEAD vs main SHA, then validator (14).
+- Last step: 13-auditor.md — findings #1 (high), #2 (low). Audited SHA e8608472.
+- Repair round 1 worklist: spec author (14) — FMT-STRUCT-031 *Another build* + change doc *Why* for decision 15; test implementer (15) — tests for the auditor's fixtures a1, a2, c1, c2, c3 and the holding side; implementer (16) — decisions 15, 16; cleaner (17); spec checker (18); auditor on the repair (19); validator (20).
