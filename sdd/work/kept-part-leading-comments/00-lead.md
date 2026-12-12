@@ -31,6 +31,7 @@
 | 4 | skeptic | Skeptic amendments 3, 4: FMT-PIPE-037 *Why* and *Columns* wording | Route to spec author | spec wording | wording only | — |
 | 5 | skeptic | Skeptic amendment 5 / rows 1–2: correctly indented comment or `#region` above a misindented member ends off by the member's shift; RH5204/RH7304 then report it | Covered by answered patterns 1A/2A; spec author adds it to the change doc's Visible output changes; shown to the maintainer as information with the batch; listed in PR Review notes | 1A/2A reason gives one output | covered by answers 1A, 2A | — |
 | 6 | skeptic | Spec author continue or fresh for amendments | Fresh | prior agent 183k tokens | process | — |
+| 7 | test implementer | Direct node-level API test for FMT-PIPE-037? | None; FMT-PIPE-037 covered through the fixes (RH5404 tests tagged); how a caller asks is the implementer's internal choice | avoids forcing a public signature; coverage via real callers | internal API | 1589d43 |
 
 ## Follow-up candidates
 
@@ -46,4 +47,5 @@
 - Spec author 04: amendments written (3125ac0); change doc still Draft; VOC entries 9–11 added.
 - Batch 2 answered 1A, 2A. Lead accepts the change doc.
 - Change doc Accepted (7d3dc39), status note in 04.
-- Next: test implementer (05).
+- Test implementer 05: tests written (1589d43, handover c25f379); 81 failing before production change; new classes RH5404…LinesAboveMembersTests, RH5403…LinesAboveStatementsTests, RH5404…CodeFixCostTests (FC-046 ratio bound 20).
+- Next: implementer (06).
