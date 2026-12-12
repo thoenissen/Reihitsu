@@ -43,10 +43,14 @@ Batch 2, answered "as recommended, also for follow ups questions":
 | 4 | spec | Spec author also updated SHARED-WS-003 example, token-gap-fixes non-goal, RH5115/RH5116 `Why` (stale once RH5105 leaves SHARED-WS-003) | Accept | Keeps specs true; spec wording only | Spec text, no output change | ce0ccc9 |
 | 5 | impl | RH5107/RH5109 fixes switched to the new shared parameter-part helpers in `ConstructPartsCodeFixUtilities` | Keep (adjacent cleanup) | One owner for the parameter-list guard (FC-015); ~10 lines each, same component, tests pass unchanged | No behavior change; RH5107/RH5109 tests unchanged | b1460a8 |
 | 6 | impl | Delete `CollapseTokenGapCodeFixProviderBase` and its code-owner entries in specs | Keep | No users left | Internal type and spec header | b1460a8 |
+| 7 | audit 09 | Finding #1 (architecture: RH5105's text join and the layout-only mode both decide a part's column move; a first parameter on the `(` line that spans lines gets torn) | Refuse the class by its cause: withhold the RH5105 fix when a parameter that starts on the `(` line spans lines; record in RH5105's spec; tests for right shift, left shift, one-parameter list, raw-string member, and the boundary that holds. Routed spec author → test implementer → implementer; not a repair round | Rare class (an RH5105 violation with a multi-line first parameter); `findings.md` *Refuse the class first*; a cheap syntactic check. No declarable shape (valid syntax the formatter handles), so no escalation 10 | Withholding a fix for a rare class is not in question (`maintainer.md`) | (pending) |
+| 8 | audit 09 | Finding #2: Fix All of RH5105/RH5106/RH5108 over many lists in one document now grows quadratically (DocumentOrderFixAllProvider), same as RH5107/RH5109 | Accept parity with RH5107/RH5109; follow-up on the provider's per-fix whole-document cost | New mechanism, shared with existing fixes; only extreme documents (1600+ reported lists) are slow | Cost, not output | — |
+| 9 | audit 09 | Hint: unreachable fallback branch in RH5105 `ApplyCodeFixAsync` | Implementer removes it with the repair if it is truly unreachable | Same file, touched anyway | Dead code | (pending) |
 
 ## Follow-up candidates
 
 - RH5101 and RH5102 fixes keep private copies of the argument-list parts and guard; move them to shared helpers in `ConstructPartsCodeFixUtilities` for one owner (no behavior change). — 06-implementer.md
+- `DocumentOrderFixAllProvider` Fix All costs grow quadratically with the number of reported constructs in one document (RH5105–RH5109 measured: 1600 lists ~12–14 s, 3200 lists ~56–67 s, Debug); per-fix whole-document checks and formatter run. — 09-auditor.md
 
 ## State
 
@@ -62,4 +66,5 @@ Batch 2, answered "as recommended, also for follow ups questions":
 - Cleaner 07 (064b5eb): clean, 0 warnings.
 - Spec checker 08 (5e9ce7d): consistent, no findings.
 - Merged origin/main (8a963c3, process docs only, no conflict); build green.
-- Next: auditor (09).
+- Auditor 09 (716178c), audited SHA f8d11ad097e878bc1ef6d46ef520db8266259079, base 8a963c3: findings #1 (architecture, refuse class, decision 7) and #2 (decision 8, follow-up).
+- Next: spec author (10) for the RH5105 refusal, then test implementer (11), implementer (12), cleaner, spec checker, auditor on the repair, validator.
