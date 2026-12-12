@@ -79,7 +79,8 @@ Batch 1 (shape questions, asked 2026-12-12). Maintainer numbering → handover 0
 - Merged origin/main (851157a) as d2ae17b; conflicts resolved by spec author 13 (9364164). Release build green.
 - Auditor 14 (b3e5440): pass, one doc finding (formatter-architecture.md PrecheckPhase row).
 - Spec author 15 (202393f) and cleaner 16 (e13f1ea) done; text-only proof vs 930cb25 PASS — no second audit.
-- Next: validator 17, then publish (issue manager 18 for 3 follow-up candidates, note, delete sdd/work, trigger)., with the RH5109 item routed to the spec author together with the spec checker's findings.
+- Validator 17 (5dab16a): PASS on 2508950.
+- Next: publish (issue manager 18 for 3 follow-up candidates, note, delete sdd/work, trigger)., with the RH5109 item routed to the spec author together with the spec checker's findings.
 - Earlier: fresh spec author: batch-3 answer + 05 wording defects 1–4 + Status Accepted; then test implementer.
 - Earlier: fresh skeptic on the amendment (05); then status-only spec author follow-up (Accepted); then test implementer.
 - Earlier: fresh spec author (amendment with batch 2 answers + skeptic defects 1–3, Status Accepted), then fresh skeptic? No — the skeptic already ran; the amendment widens the declared places, so a fresh skeptic re-runs on the amendment (decision 6). Then test implementer.
