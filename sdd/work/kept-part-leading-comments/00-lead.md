@@ -35,4 +35,5 @@
 - Audited SHA: —
 - Last step: spec author 01 — verdict shape question (two output questions: 1 comment lines above a part, text and column, A/B/C; 2 directive lines above a member, A/B).
 - Shape answers recorded (1A, 2A).
-- Next: fresh spec author for the full draft (02), then skeptic.
+- Spec author 02: spec written (29dee76); change doc `sdd/changes/2026-12/kept-part-leading-comments.md` Draft; FMT-PIPE-037 added; two new output questions in 02 (RH5303/RH5304 comment above element; line landing left of construct's line) written into specs as A, to be asked before test implementer.
+- Next: skeptic (03), then output-question batch.
