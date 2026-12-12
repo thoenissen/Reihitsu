@@ -40,9 +40,11 @@ The goal (every member on its own line) does not hold yet; the run goes on.
 2. New-rule candidate (P11): no analyzer reports enum members sharing a line (01-spec-author.md; skeptic agrees).
    - Item 1 also names the structural cause the skeptic found: two line-start helpers in the line-break phase count a line break inside a comment differently (02-skeptic.md).
 3. RH5517 fix on `A, [X] B, C` leaves `B, C` together (SHARED-FIX-007: the enum comma belongs to no member); carries an output question, skeptic recommends keeping the output (02-skeptic.md).
+4. RH5404 fix treats a delimited doc comment behind a member differently by member kind (enum: blank line; class: none), contradicting RH5404-003's "no blank line" sentence; exists on `main`; carries an output question (03-spec-author.md).
 
 ## Worklist / next step
 
 - Done: spec author (01, `1d05a2d`): change doc `sdd/changes/2026-12/enum-members-per-line.md` (Draft), FMT-BREAK-065 added, FMT-BREAK-038 and RH5404-003 changed, RH5404 rule page edited. Lane check confirmed.
 - Done: skeptic (02, `3028485`): proceed; no shape question, no architecture finding for the run. Recommends two boundary cases for the change doc (RH5404 with an attribute list behind a comma; `/** d */` member in Parse mode keeps the blank line, so narrow "No blank line is inserted").
-- Next: fresh spec author for the amendment; then the output-question batch (change doc's visible output changes) before the test implementer.
+- Done: spec author amendment (03, `50f68d5`): two boundary cases added; doc stays Draft.
+- Now: output-question batch 1 (before the test implementer) posted to the maintainer; waiting. Then the output-question batch (change doc's visible output changes) before the test implementer.
