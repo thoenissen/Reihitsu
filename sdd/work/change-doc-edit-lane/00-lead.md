@@ -27,11 +27,12 @@ None.
 | 4 | Implementer | `ClassifyChange` public on `LaneClassifier` without a direct unit test (02-implementer.md) | Keep as is. | The classifier owns the categories; the status rule beside `ClassifyPath` keeps one owner. `LaneCheckCommandTests` reach it through `Execute`, which is the only caller. | Internal tooling API. | 9290ac6 |
 | 5 | Implementer | Status `T` (type change) treated as modified, untested | Keep, no test. | A type change of a Markdown change doc (file ↔ symlink) is a shape no run produces; it exists at base and head, which is the rule. | Internal. | 9290ac6 |
 | 6 | Auditor (05) | Repair round 1 worklist | Findings 1 (claim-check message, PR-introduced) and 2 (FC-031 doc comments) go to one fresh implementer; the `paths` naming nit is included. No new test assertion for the message line: the existing test pins the mismatch verdict, and a message wording is no lane outcome. Hint on `T`: decision 5 stands. Hint that no check tells a record correction from a new decision in a merged change doc: accepted — `sdd/README.md` already forbids editing merged change docs to record later decisions, and the spec checker reads every docs-lane diff. | Smallest repair that closes both findings. | Internal tooling text. | — |
+| 7 | Validator (10) | `LongExpressionCostTests.ConditionalChainInFalseBranchOneBranchPerLineGrowsLinearly` failed its cost-ratio bound once (CRLF processor ratio 31.2) | A failure that also exists on `main`: the diff touches nothing under `src/Reihitsu.Formatter` or `tests/Reihitsu.Formatter.Test`, and three focused reruns of `LongExpressionCostTests` passed 17/17. Follow-up candidate; re-run the validator fresh for the full default set, which stopped at the formatter project. | Timing-ratio assertion sensitive to machine load, independent of this diff. | Test infrastructure only. | — |
 | 2 | Claim | Change doc for this run? | None. | The run touches no spec; `sdd/README.md`, *When a change doc is required*. The rule lives in the lane-check table and `squad/lanes.md`. | Process-only. | — |
 
 ## Follow-up candidates
 
-None yet.
+- `Reihitsu.Formatter.Test.Regression.FullPipeline.LongExpressionCostTests.ConditionalChainInFalseBranchOneBranchPerLineGrowsLinearly` fails its cost-ratio bound intermittently under load (seen: LF processor ratio 14.2, wall 8.2; CRLF processor 31.2, wall 16.2; assertion at `LongExpressionCostTests.cs:548`, `Math.Min(processorTimeRatio, elapsedRatio) <= MaximumCostRatio`); passes on reruns; independent of this run's diff. Source: 10-validator.md.
 
 ## Worklist / next step
 
@@ -42,4 +43,5 @@ None yet.
 - Done: merge of origin/main (9ef1b15, build green); auditor (05, 234ddb1, findings: 2 low).
 - Done: repair round 1 implementer (06, 4660632), cleaner (07, e463ada), spec checker (08, 0b80b59, consistent).
 - Done: auditor on repair (09, dd885bf, pass). Audited SHA: 0ed57a3.
-- Next: validator, then publish.
+- Done: validator (10, a380c5c, fail: flaky timing test, decision 7).
+- Next: fresh validator, then publish.
