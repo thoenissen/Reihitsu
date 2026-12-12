@@ -65,4 +65,5 @@
 - 12 test implementer: repair written (067f2e4).
 - 13 cleaner: clean (a5bd84c). 14 spec checker: consistent (b24306d).
 - 15 auditor: pass, text cleanup (e1ff756), audited SHA **364425d**. Finding #3 → cleaner (16) comment sweep, text-only proof.
-- Next: cleaner (16), validator (17), then publish.
+- 16 cleaner: 3 summaries reworded (43a0b01), TEXT-ONLY PROOF PASS vs 364425d.
+- Next: validator (17), then publish.
