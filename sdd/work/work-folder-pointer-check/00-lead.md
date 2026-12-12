@@ -34,6 +34,7 @@ None.
 |---|---|---|---|---|---|---|
 | 1 | Lane | Architecture test or a step of the lead's publishing section? | Architecture test in `Reihitsu.ArchitectureTests`, reporting `file:line` per finding, with fixture tests of the scan, following the existing scan tests of that project | It runs in CI for every contributor and every PR, not only squad runs; a lead step guards only squad runs and only when the lead remembers it | Repository tooling and documentation only; no formatter, analyzer, code-fix, rule-page, or CLI output changes | — |
 | 2 | Lane | Who updates `sdd/README.md` (*Checks* lists the architecture tests that enforce its rules; *Temporary working docs* holds the rule the check enforces)? | The implementer, in the tooling lane, writes the documentation of the check it builds; the spec checker verifies it | The tooling lane runs no spec author; the issue names `sdd/README.md` as the rule the check enforces | Text in `sdd/README.md` only | — |
+| 3 | Test implementer | Pin `sdd/work/<slug>/04-skeptic.md` (placeholder slug, concrete file) either way? | Leave it unpinned, as the test implementer proposed | The issue writes that shape only to describe the form of an offender with a concrete slug; the placeholder form is general description | Tooling only | d831a8e |
 
 ## Follow-up candidates
 
@@ -41,5 +42,5 @@ None yet.
 
 ## Worklist / next step
 
-- Last step finished: claim, lane, `00-lead.md`.
-- Next: test implementer.
+- Last step finished: test implementer (01, tests written, d831a8e).
+- Next: implementer.
