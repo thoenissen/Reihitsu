@@ -20,32 +20,31 @@ Milestone numbers: Backlog = 20 (parked rare cases, unplanned), 1.8.0 = 16, 1.9.
 - 2026-12-07 · coordinator command changes: 1A — pull request #2154 opened with the five collected changes.
 ## Plan
 
-Open issues: 36 on milestone 16 (2026-12-11 evening, origin/main 268afcfff). Merged since the morning batch: #1777 (#2222), #1689 (#2223), #1521 (#2224), #2066 (#2225), #2149 #2146 (#2226).
+Open issues: 29 on milestone 16 (2026-12-12 evening, origin/main dc12bb47f). Merged since 12-11 evening: #2180 (#2246), #2194 (#2247), #2191 (#2257), #2204 #2205 (#2258), #2192 (#2245), #2027 (#2256), #2219 (#2263), #2221 (#2261), #2218 (#2259), #2217 (#2260), #2076 (#2249), #1758 (#2255), #2239 (#2262), #2275 (#2276, spec split). #1474 closed.
 
-Runs in progress: none with an open PR. Handed out and not yet merged (may be running without a PR): 1.8.0 #2076 · #1758 · #2027 · #2191 · #2204 #2205 · #2217 · #2218 · #2219 · #2221 · #2239; 1.9.0 `#2177 #2065` · `#1440 #2179 #2153` · #2227 · #2231.
+Runs in progress: none with an open PR.
 
-Start-now set (given 2026-12-11 evening, new only): #2192 · #2180 (line-breaks chain, after #2149 #2146) · #2194 · #1474
+Start-now set (given 2026-12-12 evening): new #2181 · #2122 · #1684 · #2208 · (1.9.0) #2178; handed out earlier, not merged: #2253 · #2265 · #2268 · #2264 · #2269 · (1.9.0) `#2177 #2065` · `#1440 #2179 #2153` · #2227 · #2231
 
 After-merge list:
-- New 2026-12-12, free: #2253 · #2265 · #2268 · #2264 · #2269; #2231 → #2271; #2181 → #2274 (never alongside #1140)
-- #2192 → #1684; #2192 → #1835 (`code-fixes.md`, never alongside #2181, `#1773 #1443`)
-- #2192 → #2181 → #1140; #2181 also after `#2204 #2205` if it edits `RH5102.md`
-- #2192, #2181 → #1773 #1443
-- #2194 → #2208
-- #2192, `#1773 #1443`, #1684, #1835 → #2195 → #1583 (last)
+- #2181 → #1140; #2181 → #2274 (never alongside #1140); #2181 → #1835 (`code-fixes.md`, never alongside `#1773 #1443`)
+- #2181 → #1773 #1443
+- #2181 → (1.9.0) #2232 (RH5403 spec and fix) → #2250
+- #2192 ✓, `#1773 #1443`, #1684, #1835 → #2195 → #1583 (last)
+- #2231 → #2271
 - #2039 only when no other analyzer run is open
-- #2180 merged (closed 12-12). `line-breaks.md` split first: #2275 (docs, filed 12-12 under decision 2A) starts now and before any further line-breaks run (inventory/line-breaks-split.md). After #2275:
+- line breaks after the split (#2275 ✓):
   - attribute/accessor chain: #2122 → #2136 → `#1552 #2059` → `#1549 #2237` → `#1557 #1131` → #2063
   - join chain: #2122 → `#2117 #2118` → (1.9.0) `#2103 #2104 #2108` → `#2097 #2105 #2106`
-  - `#1549 #2237` → #2234
-  - (1.9.0) #2178 free after #2275; `#2232` → `#2250` free after #2275 but not alongside `#2098 #2172 #1550` or #2228 (`indentation.md`)
-  - (1.9.0) both chains, R4 → `#2098 #2172 #1550` → #2228 (also after #2227) → #2229 → #2230
-- 1.9.0 non-chain runs: roadmap 1.9.0 section
+  - `#1549 #2237` → #2234; (1.9.0) after `#1549 #2237` and #2234 → #2236
+  - (1.9.0) both chains, `#1559 #1550` (after `#1440 #2179 #2153`) → `#2098 #2172 #1550` → #2228 (also after #2227) → #2229 → #2230; #2232 #2250 not alongside `#2098 #2172 #1550` or #2228 (`indentation.md`)
+- 1.9.0 other runs: roadmap 1.9.0 section (R2 → `#1518 #950` → `#1659 #1538`; R2 → #1095)
 
 Watch: possibly done, the run verifies: #1436 (static part), #1081 item 2, #1131 Q1, #2082 (Analyzer.Test part), #2090 (coalescing), #1555, #1606 item 2. If #1774 stalls at its design escalation, `#1775 #1961 #1957` may go ahead of it.
 
 ## Status
 
+Status 2026-12-12 (e): batch answered — 14 PRs merged incl. the split #2276; new start-now #2181 #2122 #1684 #2208 #2178.
 Status 2026-12-12 (d): split check in (inventory/line-breaks-split.md): runs share code within two chains (attribute/accessor, joins), split saves 4–6 of 17 serial steps; filed #2275 on 1.8.0 (documentation, agent-filed), comment none needed; chain re-planned per file.
 Status 2026-12-12 (c): answers 1A 2A; agent checking the line-breaks chain file sets (inventory/line-breaks-split.md).
 Status 2026-12-12 (b): triage applied (1A), 15 comments. 1.8.0 open 27 (50 on 12-09; 44 closed, 22 added by triage since). Asked: 1 freeze 1.8.0 (A: from now on only release-blocking defects of 1.8.0's own changes and release-check findings enter, every other follow-up to its theme milestone or Backlog / B: keep the current placement rule); 2 split `line-breaks.md` so the serial chain can run in parallel (A: a planning agent first checks whether the chain runs share only the spec file or also the same LineBreakPhase code; where only the spec, one docs run splits it by area and those runs go parallel / B: keep one file, chain stays serial). Recommendation 1A, 2A.
@@ -74,4 +73,4 @@ Status 2026-12-07 (f): finished 1.7.0, notes given (release check on 3cb9f17b6: 
 
 ## Next
 
-On merges `/coordinator batch` (#2275 first in the line-breaks area; then the two chains and the free 1.9.0 line-break runs). Close umbrella #2176 when #2230 merges.
+On merges `/coordinator batch`. Close umbrella #2176 when #2230 merges.
