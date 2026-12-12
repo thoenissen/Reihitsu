@@ -68,6 +68,7 @@ Start from [`templates/spec.md`](templates/spec.md), or from [`templates/analyze
 
 - Format: `<PREFIX>-<NNN>`, for example `RH3202-001`, `FMT-BLANK-007`, `SHARED-ORDER-002`, `CLI-004`. Analyzer specs use the rule ID as prefix.
 - IDs are immutable and never reused. New requirements take the next free number in their spec.
+- The specs that divide one phase by area, such as `formatter/line-breaks.md` and its area specs, share the phase's prefix: a new requirement takes the next free number of the prefix across all of them, and a requirement keeps its ID when it moves between them.
 - Every ID ever issued is listed in [`specs/requirement-ids.txt`](specs/requirement-ids.txt), one per line, in ordinal sort order. Insert the ID of a new requirement at its sorted position in the same PR; never remove or move a line, retired IDs included.
 - A dropped requirement is retired, not deleted: it keeps its heading and ID, gets a `Status: Retired` line under the heading with the reason, and stays in its file so every link keeps resolving.
 - Specs, change docs, tests, and PR descriptions refer to requirements by ID.
