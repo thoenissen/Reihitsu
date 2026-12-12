@@ -18,10 +18,10 @@ None.
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 1 | implementer | Does escalation 9 still apply to a structural change in analyzer analysis code? | No: escalation 9 is scoped to code fixes and the formatter; analysis code gets the ordinary design review | The issue's Done when states the rule's scope is code fixes and the formatter, not analysis code; the triggering case was a new type in analysis code | Agent instructions only; no visible surface changes | 2f3e729 |
-| 2 | audit 1 | Architecture finding: the rule's scope is restated in many pointer files that drifted | Fix in this run: every pointer the auditor lists is aligned, preferring a pointer to `sdd/policy.md` over a restatement | The issue's Done when names the pointers; the files are within the run's components | Agent instructions only | pending |
-| 3 | audit 1 | Finding #2: analysis code is sent to a size review that does not exist | Keep decision 1 (escalation 9 and its new-type trigger do not apply to analysis code), but name the reviews that exist: auditor check 7 and the growth report the lead decides under `findings.md` *Scope* | The triggering case was a new type in analysis code the maintainer found fine; a dangling reference is a defect | Agent instructions only | pending |
-| 4 | audit 1 | Finding #3: shared `Reihitsu.Core` owner used by analysis and a fix | Code a code fix or the formatter runs stays in scope; only code that only an analyzer's analysis runs is outside | Escalation 9 names shared owners; a fix depends on them | Agent instructions only | pending |
-| 5 | audit 1 | Finding #4: duplicated scope sentence in `sdd/policy.md` | Repair | Low cleanup in a touched paragraph | Agent instructions only | pending |
+| 2 | audit 1 | Architecture finding: the rule's scope is restated in many pointer files that drifted | Fix in this run: every pointer the auditor lists is aligned, preferring a pointer to `sdd/policy.md` over a restatement | The issue's Done when names the pointers; the files are within the run's components | Agent instructions only | 68c5c10 |
+| 3 | audit 1 | Finding #2: analysis code is sent to a size review that does not exist | Keep decision 1 (escalation 9 and its new-type trigger do not apply to analysis code), but name the reviews that exist: auditor check 7 and the growth report the lead decides under `findings.md` *Scope* | The triggering case was a new type in analysis code the maintainer found fine; a dangling reference is a defect | Agent instructions only | 68c5c10 |
+| 4 | audit 1 | Finding #3: shared `Reihitsu.Core` owner used by analysis and a fix | Code a code fix or the formatter runs stays in scope; only code that only an analyzer's analysis runs is outside | Escalation 9 names shared owners; a fix depends on them | Agent instructions only | 68c5c10 |
+| 5 | audit 1 | Finding #4: duplicated scope sentence in `sdd/policy.md` | Repair | Low cleanup in a touched paragraph | Agent instructions only | 68c5c10 |
 
 ## Follow-up candidates
 
@@ -31,4 +31,5 @@ None.
 
 - Spec checker 02: consistent. Audit 1 (03-auditor.md, audited 2c8cf6c, base 851157a): findings #1 high, #2-#3 medium, #4 low, one architecture finding.
 - Repair round 1: worklist #1-#4 to a fresh implementer (decisions 2-5).
-- Next: implementer repair, then spec checker, auditor (repair only), validator.
+- Repair 04-implementer.md done (68c5c10).
+- Next: spec checker, auditor (repair only), validator.
