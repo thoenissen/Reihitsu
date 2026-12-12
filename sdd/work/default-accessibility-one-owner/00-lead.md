@@ -28,6 +28,6 @@
 
 ## State
 
-- Last step finished: cleaner (clean, 244441e).
-- Next: spec checker.
+- Last step finished: spec checker (consistent, b7d7d62); merged origin/main; Release build green.
+- Next: auditor.
 - Audited SHA: —
