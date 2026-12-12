@@ -41,6 +41,7 @@ The maintainer added that no further questions should be needed; cases an answer
 |---|---|---|---|---|---|---|
 | 1 | Skeptic | Take the skeptic's two boundary cases into the change doc | Yes, fresh spec-author agent for the amendment | Unchanged requirements decide them; recording them keeps the doc's claims exact | Outputs follow from unchanged requirements (RH5404-003, documentation/blank-line phases) | `50f68d5` |
 | 2 | Implementer | Disputed CRLF row of `VerifyFixPutsEachEnumMemberOnItsOwnLineAndKeepsTheCommentBehindTheComma` (input without any line break) | Test is wrong; route to a fresh test implementer to give the input a line break as the other RH5404 tests do | FMT-PIPE-007 falls back to `Environment.NewLine` for input without a line break, so LF and CRLF rows cannot both pass | The asserted line ending follows from the unchanged FMT-PIPE-007; the layout asserted is unchanged | `10da333` |
+| 3 | Spec checker | Finding 1: RH5404 page's corner-case sentence "Enum members that share a line ... are not reported by this rule." | Keep it | The maintainer approved this exact sentence in answer 6A; removing it would overrule an answer on a rule page | Kept exactly as the maintainer answered | `6a2a653` |
 
 ## Follow-up candidates
 
@@ -62,4 +63,5 @@ The maintainer added that no further questions should be needed; cases an answer
 - Done: implementer (06, `a626b43`): FMT-BREAK-065 in `MemberLineStartRewriter`, `TokenGapNormalizer.StartLineOfToken` extracted; all tests pass except one disputed CRLF row.
 - Done: test implementer (07, `10da333`): disputed row fixed, RH5404 tests 198/198.
 - Done: cleaner (08, `b88295f`): clean, Release build 0 warnings.
-- Next: spec checker (09), auditor, validator.
+- Done: spec checker (09, `6a2a653`): one finding, decided (decision 3); no repair.
+- Next: merge main if behind, build, auditor (10), validator.
