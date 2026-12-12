@@ -26,6 +26,13 @@ Batch 1 (shape questions from 01-spec-author.md), answered "as recommended":
 - Q2 (RH5105, RH5106): **A** — both fixes lay out the whole parameter list too (RH5106 including lambdas, anonymous methods, primary constructors it reports).
 - Q3 (comment elsewhere in the list): the maintainer asked why 1 and 3 should differ, since the comment only trails. Lead offered a new option **C**, confirmed: a `//` or `/* */` comment at the end of a parameter's line (end-of-line trailing comment) gets the whole-list layout as in 1A, the comment stays in place (`void M(int a, // first` / `int b)` aligned under `int a`, as asked with the formatter's output). A comment on its own line between parameters, a comment between two parameters on the same line (`int a, /* x */ int b`), or a directive keeps today's single-gap output: only the first parameter (RH5108) / the parenthesis (RH5105/RH5106) moves.
 
+Batch 2, answered "as recommended, also for follow ups questions":
+
+- Q1 (re-ask of batch-1 Q3, list holding a comment): **A** — no fix offered (RH5105, RH5106, RH5108) when the parameter list holds any comment, directive, or disabled text; replaces 3C. Once the comment leaves the list, the fix lays out the list as in 1A.
+- Q2 (escalation 10, declare comment/directive in a parameter list unsupported): **B** — not declared.
+- Q3 (rule pages, How to fix it): **A** — the new second sentences of change doc section 7.
+- Q4 (only if 3C kept): moot under Q1 A; the maintainer said "as recommended" for it too (A), which has no effect.
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -42,4 +49,5 @@ Batch 1 (shape questions from 01-spec-author.md), answered "as recommended":
 - Spec author 02: spec written (6281365). Change doc `sdd/changes/2026-12/parameter-list-fixes-lay-out-list.md` (Draft). Open output questions for batch 2: (a) comment at end of a line inside a parameter, rec. B; (b) multi-line `/* */` ending a line, rec. B; (c) new *How to fix it* texts, rec. adopt; (d) comment trailing `(` for RH5105/RH5106 (`void Q( // all`), written on layout side — lead asks it as a question (the answer named a parameter's line).
 - Skeptic 03 (0837008): output question. Answer 3C rested on a wrong premise from batch-1 Q3 ("common code"); lead verified RH5035 reports a trailing comment in a parameter list (`scripts/apply-fix.sh --diagnostics-only RH5035`). 1A/2A stand. Escalation 10 raised (declare comment/directive in parameter list unsupported, rec. not declare).
 - Batch 2 asked: Q1 re-ask 3 (A withhold for any comment/directive, rec.; C as answered); Q2 escalation 10 (rec. B not declare); Q3 How-to-fix texts (rec. adopt); Q4 only if C stays: 4a comment inside a parameter, 4b multi-line /* */, 4c comment trailing `(` (rec. A layout for all three, skeptic's recommendation over spec author's B).
-- Next: on answers, route to spec author (fresh — its agent is large), then accept change doc, then test implementer.
+- Batch 2 answered: 1A, 2B, 3A (4 moot).
+- Next: spec author fresh (04) to rewrite the comment boundary per batch-2 Q1 A; then accept change doc (status-only via spec author), then test implementer.
