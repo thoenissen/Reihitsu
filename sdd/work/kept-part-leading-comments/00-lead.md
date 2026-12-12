@@ -19,6 +19,7 @@
 ## Maintainer answers
 
 - Shape batch (questions 1 and 2 of `01-spec-author.md`): **1A, 2A** ("as recommended"). 1A: comment lines above a part stay as written like the part's own code, move with the part by its shift, a column-0 line stays in column 0; neighbours (comment before closing brace, `///` written behind code, trailing comment, blank lines) stay as today. 2A: directive lines above a member stay as written as inside a member; `#region` moves with the member, other directives keep their column; `#endregion` before `}` as today.
+- Batch 2 (questions 1 and 2 of `02-spec-author.md`): **1A, 2A** ("as recommended"). 1A: RH5303/RH5304 lay out the comment lines above an element as today. 2A: a line above a part that would land left of the construct's line is laid out as today; the part keeps its code (no fallback). Rows 3 and 5 (answered-pattern cases) were shown as information; not overruled.
 
 ## Decisions taken
 
@@ -43,4 +44,5 @@
 - Spec author 02: spec written (29dee76); change doc `sdd/changes/2026-12/kept-part-leading-comments.md` Draft; FMT-PIPE-037 added; two new output questions in 02 (RH5303/RH5304 comment above element; line landing left of construct's line) written into specs as A, to be asked before test implementer.
 - Skeptic 03: proceed (f6ba49a); 5 amendments; no new output questions; agrees with A on both 02 questions. Existing test `FixInsertsNoBlankLineInFrontOfADocumentationCommentBetweenTwoMembers` (RH5404 tests) must be updated.
 - Spec author 04: amendments written (3125ac0); change doc still Draft; VOC entries 9–11 added.
-- Waiting: maintainer answer to output batch 2 (02 questions 1 and 2). Then spec author sets Status Accepted (and changes if B), then test implementer.
+- Batch 2 answered 1A, 2A. Lead accepts the change doc.
+- Next: spec author status-only follow-up (Status: Accepted), then test implementer (05).
