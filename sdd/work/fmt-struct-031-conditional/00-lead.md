@@ -42,4 +42,5 @@
 - Last step: 02-spec-author.md, change doc written (Draft); lane behavior-change.
 - Last step: 03-skeptic.md (output question); batch 2 asked.
 - Last step: batch 2 answered.
-- Next: fresh spec author (04): carry out answers 2A/3B, decision 9, set `Status: Accepted`; then test implementer (05).
+- Last step: 04-spec-author.md — answers carried out, change doc accepted by the lead (Status: Accepted, 5bd3f6c).
+- Next: test implementer (05), then implementer (06).
