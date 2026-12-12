@@ -46,4 +46,5 @@ Roles: spec author (clarification only: RH5107-003/-004 describe the hand-writte
 - 02-spec-author: change doc written (920df59). Batch before the test implementer: every visible output change is covered by Q1/Q2 or an unchanged requirement — no stop unless the skeptic raises new ones.
 - 03-skeptic: proceed (3068614).
 - Escalation 10 answered A.
-- Next: spec author amendment (decision 8) running; then accept change doc (Status: Accepted in spec author follow-up after the answer), then test implementer.
+- 04-spec-author: amendment ef5bc71; change doc Accepted 3c747b9. No open output questions before the test implementer.
+- Next (was: spec author amendment (decision 8) running; then accept change doc) → now: test implementer (05).
