@@ -346,15 +346,17 @@ public class RH5011BreakStatementsShouldBeFollowedByABlankLineAnalyzerTests : Ba
     }
 
     /// <summary>
-    /// Verifies a same-line split preserves the break line's exact tab indentation and converges
+    /// Verifies a same-line split keeps the tabs in front of the line of the block's opening brace, adds four spaces behind
+    /// them, and converges
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5011-005")]
-    public async Task SameLineFixPreservesExactTabIndentationAndConverges()
+    [Requirement("SHARED-STMT-007")]
+    public async Task SameLineFixKeepsTabsOfOpeningBraceLineAndAddsFourSpacesAndConverges()
     {
         const string testCode = "internal class RH5011\n{\n\tpublic void Execute()\n\t{\n\t\twhile (true)\n\t\t{\n\t\t\t{|#0:break|}; Consume();\n\t\t}\n\t}\n\n\tprivate void Consume()\n\t{\n\t}\n}";
-        const string fixedCode = "internal class RH5011\n{\n\tpublic void Execute()\n\t{\n\t\twhile (true)\n\t\t{\n\t\t\tbreak;\n\n\t\t\tConsume();\n\t\t}\n\t}\n\n\tprivate void Consume()\n\t{\n\t}\n}";
+        const string fixedCode = "internal class RH5011\n{\n\tpublic void Execute()\n\t{\n\t\twhile (true)\n\t\t{\n\t\t\tbreak;\n\n\t\t    Consume();\n\t\t}\n\t}\n\n\tprivate void Consume()\n\t{\n\t}\n}";
 
         await Verify(testCode,
                      fixedCode,
@@ -2417,6 +2419,87 @@ public class RH5011BreakStatementsShouldBeFollowedByABlankLineAnalyzerTests : Ba
                                 """;
 
         await Verify(testCode, test => test.SolutionTransforms.Add(CreateLanguageVersionTransform(LanguageVersion.CSharp10)));
+    }
+
+    /// <summary>
+    /// Verifies the RH5011-005 example: the <c>break</c> stands behind the section's label, so the moved statement takes
+    /// the column one level below the line of the <c>case</c> keyword, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH5011-005")]
+    [Requirement("SHARED-STMT-007")]
+    public async Task SpecExampleStatementMovedOffBreakBehindCaseLabelTakesColumnBelowLabelLine(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(int a)
+                                    {
+                                        switch (a)
+                                        {
+                                            case 1: a++; {|RH5011:break|}; a--;
+                                            default:
+                                                break;
+                                        }
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void M(int a)
+                                     {
+                                         switch (a)
+                                         {
+                                             case 1: a++; break;
+
+                                                 a--;
+                                             default:
+                                                 break;
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that when the <c>break</c> line is the line on which the block opens, written on the line of the
+    /// <c>while</c>, the moved statement takes the column one level below that line rather than its column
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5011-005")]
+    [Requirement("SHARED-STMT-007")]
+    public async Task StatementMovedOffBreakOnTheLineOfTheBlocksOpeningBraceTakesColumnBelowThatLine()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(int a)
+                                    {
+                                        while (true) { {|RH5011:break|}; a++; }
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void M(int a)
+                                     {
+                                         while (true) { break;
+
+                                             a++; }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, "\n");
     }
 
     #endregion // Tests

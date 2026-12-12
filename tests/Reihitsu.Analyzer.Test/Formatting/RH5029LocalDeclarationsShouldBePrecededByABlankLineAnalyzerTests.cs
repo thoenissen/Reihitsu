@@ -71,12 +71,12 @@ public class RH5029LocalDeclarationsShouldBePrecededByABlankLineAnalyzerTests : 
     }
 
     /// <summary>
-    /// Verifies that the inserted blank line's indentation matches the preceding statement's own column when that
-    /// column is anchored to an object initializer rather than derived from brace-scope nesting depth, which
-    /// understates an anchor-derived column by not accounting for the initializer's own alignment.
+    /// Verifies that inside an object initializer the moved declaration takes the column one level below the line of its
+    /// block's opening brace, not the column of the preceding statement, which stands far right of the list's column
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [Requirement("SHARED-STMT-007")]
     public async Task VerifyDiagnosticWhenLocalDeclarationInsideObjectInitializerIsNotPrecededByBlankLine()
     {
         const string testCode = """
@@ -114,7 +114,7 @@ public class RH5029LocalDeclarationsShouldBePrecededByABlankLineAnalyzerTests : 
                                          {
                                                                            Consume();
 
-                                                                           var value = GetValue();
+                                             var value = GetValue();
                                          }
                                      };
 
@@ -137,14 +137,13 @@ public class RH5029LocalDeclarationsShouldBePrecededByABlankLineAnalyzerTests : 
     }
 
     /// <summary>
-    /// Verifies that the inserted blank line's indentation is read from the preceding statement's own start line
-    /// rather than from whichever line its last token happens to sit on. A multi-line preceding statement's own
-    /// column is anchored, inside an object initializer, to the same anchor as the moved statement, but its last
-    /// token sits on an unrelated continuation line whose indentation carries no such meaning.
+    /// Verifies that inside an object initializer, the moved declaration takes the column one level below the line of its
+    /// block's opening brace, neither the column of the multi-line preceding statement's first line nor that of its last
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task VerifyDiagnosticAnchorsOnPrecedingStatementsOwnLineWhenItSpansMultipleLines()
+    [Requirement("SHARED-STMT-007")]
+    public async Task VerifyMovedStatementTakesColumnBelowOpeningBraceWhenPrecedingStatementSpansMultipleLines()
     {
         const string testCode = """
                                 internal class RH5029
@@ -180,7 +179,7 @@ public class RH5029LocalDeclarationsShouldBePrecededByABlankLineAnalyzerTests : 
                                                                                1,
                                                                                2);
 
-                                                                           var y = 1;
+                                             var y = 1;
                                          }
                                      };
 
@@ -198,14 +197,14 @@ public class RH5029LocalDeclarationsShouldBePrecededByABlankLineAnalyzerTests : 
     }
 
     /// <summary>
-    /// Verifies that the anchor is the target's actual preceding sibling statement, not merely the innermost
-    /// statement enclosing the previous token. When the preceding sibling has an unbraced embedded body, the
-    /// previous token sits inside that embedded statement - one indentation level deeper than the sibling whose
-    /// column the target must actually match.
+    /// Verifies that inside an object initializer, a declaration behind the unbraced embedded statement of the preceding
+    /// <c>if</c> statement takes the column one level below the line of its block's opening brace, not the column of the
+    /// embedded statement or of the <c>if</c>
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task VerifyDiagnosticAnchorsOnPrecedingSiblingRatherThanItsUnbracedEmbeddedStatement()
+    [Requirement("SHARED-STMT-007")]
+    public async Task VerifyMovedStatementTakesColumnBelowOpeningBraceBehindUnbracedEmbeddedStatement()
     {
         const string testCode = """
                                 internal class RH5029
@@ -244,7 +243,7 @@ public class RH5029LocalDeclarationsShouldBePrecededByABlankLineAnalyzerTests : 
                                                                            if (Check())
                                                                                Baz(1, 2);
 
-                                                                           var y = 1;
+                                             var y = 1;
                                          }
                                      };
 
@@ -532,12 +531,13 @@ public class RH5029LocalDeclarationsShouldBePrecededByABlankLineAnalyzerTests : 
     }
 
     /// <summary>
-    /// Verifies that, outside any anchor scope, a switch label's own mis-indented column is never propagated: the
-    /// canonical, level-derived column self-corrects it instead.
+    /// Verifies that outside an object initializer, a declaration moved off the line of a switch label that stands off its
+    /// depth takes the column one level below that label's line as written, not the column of the switch statement's depth
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task VerifyDiagnosticUsesCanonicalIndentationWhenLabelSharesLineWithoutAnchorScope()
+    [Requirement("SHARED-STMT-007")]
+    public async Task VerifyMovedStatementFollowsMisindentedLabelLineOutsideObjectInitializer()
     {
         const string testCode = """
                                 internal class RH5029
@@ -566,7 +566,7 @@ public class RH5029LocalDeclarationsShouldBePrecededByABlankLineAnalyzerTests : 
                                          {
                                                            case 0: Method(1);
 
-                                                 var y = 1;
+                                                               var y = 1;
                                                                break;
                                          }
                                      }
@@ -581,15 +581,14 @@ public class RH5029LocalDeclarationsShouldBePrecededByABlankLineAnalyzerTests : 
     }
 
     /// <summary>
-    /// Verifies that, inside an object initializer, a local declaration on the line of a whole <c>switch</c> statement
-    /// written on one physical line is still reported but not fixed: the <c>switch</c> keyword starts that line, which is
-    /// neither the first token of a statement of the section's list nor a label of the switch, so the line holds no column
-    /// of the list as written
+    /// Verifies that inside an object initializer, a local declaration on the line of a whole <c>switch</c> statement written
+    /// on one physical line is moved one level below that line, which the <c>switch</c> keyword starts
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("SHARED-STMT-004")]
-    public async Task VerifyNoCodeFixWhenWholeSwitchStatementStandsOnOneLineInsideInitializer()
+    [Requirement("SHARED-STMT-007")]
+    public async Task VerifyMovedStatementTakesColumnBelowSwitchLineWhenWholeSwitchStatementStandsOnOneLineInsideInitializer()
     {
         const string testCode = """
                                 internal class RH5029
@@ -612,7 +611,30 @@ public class RH5029LocalDeclarationsShouldBePrecededByABlankLineAnalyzerTests : 
                                 }
                                 """;
 
-        await VerifyNoCodeFixIsOffered(testCode);
+        const string fixedCode = """
+                                 internal class RH5029
+                                 {
+                                     private readonly Config _config = new Config
+                                     {
+                                         Handler = value =>
+                                         {
+                                             switch (value) { case 0: Method(1);
+
+                                                 var y = 1; break; }
+                                         }
+                                     };
+
+                                     private static void Method(int value)
+                                     {
+                                     }
+                                 }
+                                 internal sealed class Config
+                                 {
+                                     public System.Action<int> Handler { get; set; }
+                                 }
+                                 """;
+
+        await Verify(testCode, fixedCode);
     }
 
     /// <summary>
@@ -745,15 +767,13 @@ public class RH5029LocalDeclarationsShouldBePrecededByABlankLineAnalyzerTests : 
     }
 
     /// <summary>
-    /// Verifies that, when the physical line's own leading content is an earlier sibling section's own
-    /// statement rather than that section's label, the inserted blank line is not compensated: a statement
-    /// sharing the textual stretch between two labels is not itself a label, so it carries no one-level
-    /// relationship, even though it lies between the enclosing switch statement's opening brace and this
-    /// section's own last label.
+    /// Verifies that, when the line on which the section's label starts begins with a statement of an earlier section, the
+    /// moved declaration takes the column one level below that line, whatever starts it
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task VerifyDiagnosticDoesNotCompensateWhenLineStartsWithAnEarlierSiblingSectionsStatement()
+    [Requirement("SHARED-STMT-007")]
+    public async Task VerifyMovedStatementTakesColumnBelowLabelLineThatStartsWithAnEarlierSiblingSectionsStatement()
     {
         const string testCode = """
                                 internal class RH5029
@@ -793,7 +813,7 @@ public class RH5029LocalDeclarationsShouldBePrecededByABlankLineAnalyzerTests : 
                                                  case 1:
                                                      break; case 0: Method(1);
 
-                                                     var y = 1;
+                                                         var y = 1;
                                                      break;
                                              }
                                          }
@@ -2081,13 +2101,14 @@ public class RH5029LocalDeclarationsShouldBePrecededByABlankLineAnalyzerTests : 
 
     /// <summary>
     /// Verifies that inside an object initializer, the local declaration that follows a statement on the continuation line
-    /// of a multi-line case label is still reported but not fixed when no statement of the section starts its own line and
-    /// the continuation line is indented deeper than the label
+    /// of a multi-line case label, indented deeper than the label, is moved one level below the line on which the label
+    /// starts, although no statement of the section starts its own line
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("SHARED-STMT-004")]
-    public async Task VerifyNoCodeFixWhenOnlyStatementsOfSectionShareLabelContinuationLineDeeperThanLabel()
+    [Requirement("SHARED-STMT-007")]
+    public async Task VerifyMovedStatementTakesColumnBelowLabelLineWhenOnlyStatementsOfSectionShareLabelContinuationLineDeeperThanLabel()
     {
         const string testCode = """
                                 internal class RH5029
@@ -2119,18 +2140,51 @@ public class RH5029LocalDeclarationsShouldBePrecededByABlankLineAnalyzerTests : 
                                 }
                                 """;
 
-        await VerifyNoCodeFixIsOffered(testCode);
+        const string fixedCode = """
+                                 internal class RH5029
+                                 {
+                                     private readonly Config _config = new Config
+                                     {
+                                         Handler = value =>
+                                         {
+                                             switch (value)
+                                             {
+                                                 case 1 when
+                                                     Check(value): Method(1);
+
+                                                     var y = 1; return;
+                                             }
+                                         }
+                                     };
+
+                                     private static bool Check(int value)
+                                     {
+                                         return true;
+                                     }
+
+                                     private static void Method(int value)
+                                     {
+                                     }
+                                 }
+                                 internal sealed class Config
+                                 {
+                                     public System.Action<int> Handler { get; set; }
+                                 }
+                                 """;
+
+        await Verify(testCode, fixedCode);
     }
 
     /// <summary>
     /// Verifies that inside an object initializer, the local declaration that follows a statement on the continuation line
-    /// of a multi-line case label is still reported but not fixed when no statement of the section starts its own line and
-    /// the continuation line starts in the column of the label
+    /// of a multi-line case label, in the column of the label, is moved one level below the line on which the label starts,
+    /// although no statement of the section starts its own line
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("SHARED-STMT-004")]
-    public async Task VerifyNoCodeFixWhenOnlyStatementsOfSectionShareLabelContinuationLineAtLabelColumn()
+    [Requirement("SHARED-STMT-007")]
+    public async Task VerifyMovedStatementTakesColumnBelowLabelLineWhenOnlyStatementsOfSectionShareLabelContinuationLineAtLabelColumn()
     {
         const string testCode = """
                                 internal class RH5029
@@ -2162,18 +2216,51 @@ public class RH5029LocalDeclarationsShouldBePrecededByABlankLineAnalyzerTests : 
                                 }
                                 """;
 
-        await VerifyNoCodeFixIsOffered(testCode);
+        const string fixedCode = """
+                                 internal class RH5029
+                                 {
+                                     private readonly Config _config = new Config
+                                     {
+                                         Handler = value =>
+                                         {
+                                             switch (value)
+                                             {
+                                                 case 1 when
+                                                 Check(value): Method(1);
+
+                                                     var y = 1; return;
+                                             }
+                                         }
+                                     };
+
+                                     private static bool Check(int value)
+                                     {
+                                         return true;
+                                     }
+
+                                     private static void Method(int value)
+                                     {
+                                     }
+                                 }
+                                 internal sealed class Config
+                                 {
+                                     public System.Action<int> Handler { get; set; }
+                                 }
+                                 """;
+
+        await Verify(testCode, fixedCode);
     }
 
     /// <summary>
     /// Verifies that inside an object initializer, a local declaration that shares its line with the statement in front of
-    /// it is still reported but not fixed when that statement starts on a line that begins with the last line of a multi-
-    /// line comment, so that line holds no column of the block's statements
+    /// it, which starts on the last line of a multi-line comment, is moved one level below the line of its block's opening
+    /// brace
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("SHARED-STMT-004")]
-    public async Task VerifyNoCodeFixWhenPrecedingStatementStartsOnLastLineOfMultiLineCommentInsideObjectInitializer()
+    [Requirement("SHARED-STMT-007")]
+    public async Task VerifyMovedStatementTakesColumnBelowOpeningBraceWhenPrecedingStatementStartsOnLastLineOfMultiLineCommentInsideObjectInitializer()
     {
         const string testCode = """
                                 internal class RH5029
@@ -2201,18 +2288,47 @@ public class RH5029LocalDeclarationsShouldBePrecededByABlankLineAnalyzerTests : 
                                 }
                                 """;
 
-        await VerifyNoCodeFixIsOffered(testCode);
+        const string fixedCode = """
+                                 internal class RH5029
+                                 {
+                                     private readonly Config _config = new Config
+                                     {
+                                         Handler = value =>
+                                         {
+                                             Method(0); /* x
+                                                     y */ Method(1);
+
+                                             var y = 1;
+                                         }
+                                     };
+
+                                     private static void Method(int value)
+                                     {
+                                     }
+
+                                     private static void Add(int left, int right)
+                                     {
+                                     }
+                                 }
+                                 internal sealed class Config
+                                 {
+                                     public System.Action<int> Handler { get; set; }
+                                 }
+                                 """;
+
+        await Verify(testCode, fixedCode);
     }
 
     /// <summary>
     /// Verifies that inside an object initializer, a local declaration that shares its line with the statement in front of
-    /// it is still reported but not fixed when that statement starts on a line that begins with the wrapped argument of an
-    /// earlier statement, so that line holds no column of the block's statements
+    /// it, which starts on the line of an earlier statement's wrapped argument, is moved one level below the line of its
+    /// block's opening brace
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("SHARED-STMT-004")]
-    public async Task VerifyNoCodeFixWhenPrecedingStatementStartsOnWrappedArgumentLineInsideObjectInitializer()
+    [Requirement("SHARED-STMT-007")]
+    public async Task VerifyMovedStatementTakesColumnBelowOpeningBraceWhenPrecedingStatementStartsOnWrappedArgumentLineInsideObjectInitializer()
     {
         const string testCode = """
                                 internal class RH5029
@@ -2240,18 +2356,47 @@ public class RH5029LocalDeclarationsShouldBePrecededByABlankLineAnalyzerTests : 
                                 }
                                 """;
 
-        await VerifyNoCodeFixIsOffered(testCode);
+        const string fixedCode = """
+                                 internal class RH5029
+                                 {
+                                     private readonly Config _config = new Config
+                                     {
+                                         Handler = value =>
+                                         {
+                                             Add(value,
+                                                 1); Method(1);
+
+                                             var y = 1;
+                                         }
+                                     };
+
+                                     private static void Method(int value)
+                                     {
+                                     }
+
+                                     private static void Add(int left, int right)
+                                     {
+                                     }
+                                 }
+                                 internal sealed class Config
+                                 {
+                                     public System.Action<int> Handler { get; set; }
+                                 }
+                                 """;
+
+        await Verify(testCode, fixedCode);
     }
 
     /// <summary>
     /// Verifies that inside an object initializer, a local declaration that shares its line with the statement in front of
-    /// it is still reported but not fixed when that statement starts on a line that begins with the unbraced embedded
-    /// statement of an earlier if statement, so that line holds no column of the block's statements
+    /// it, which starts on the line of an earlier if statement's unbraced embedded statement, is moved one level below the
+    /// line of its block's opening brace
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("SHARED-STMT-004")]
-    public async Task VerifyNoCodeFixWhenPrecedingStatementStartsOnLineOfNestedUnbracedStatementInsideObjectInitializer()
+    [Requirement("SHARED-STMT-007")]
+    public async Task VerifyMovedStatementTakesColumnBelowOpeningBraceWhenPrecedingStatementStartsOnLineOfNestedUnbracedStatementInsideObjectInitializer()
     {
         const string testCode = """
                                 internal class RH5029
@@ -2279,18 +2424,47 @@ public class RH5029LocalDeclarationsShouldBePrecededByABlankLineAnalyzerTests : 
                                 }
                                 """;
 
-        await VerifyNoCodeFixIsOffered(testCode);
+        const string fixedCode = """
+                                 internal class RH5029
+                                 {
+                                     private readonly Config _config = new Config
+                                     {
+                                         Handler = value =>
+                                         {
+                                             if (value > 2)
+                                                 Method(0); Method(1);
+
+                                             var y = 1;
+                                         }
+                                     };
+
+                                     private static void Method(int value)
+                                     {
+                                     }
+
+                                     private static void Add(int left, int right)
+                                     {
+                                     }
+                                 }
+                                 internal sealed class Config
+                                 {
+                                     public System.Action<int> Handler { get; set; }
+                                 }
+                                 """;
+
+        await Verify(testCode, fixedCode);
     }
 
     /// <summary>
     /// Verifies that inside an object initializer, a local declaration that shares its line with the statement in front of
-    /// it is still reported but not fixed when that statement starts on a line of a switch section that begins with the
-    /// last line of a multi-line comment behind the case label
+    /// it, which starts on the last line of a multi-line comment behind the case label, is moved one level below the line
+    /// on which the label starts
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("SHARED-STMT-004")]
-    public async Task VerifyNoCodeFixWhenPrecedingStatementStartsOnLastLineOfMultiLineCommentInSwitchSectionInsideObjectInitializer()
+    [Requirement("SHARED-STMT-007")]
+    public async Task VerifyMovedStatementTakesColumnBelowLabelLineWhenPrecedingStatementStartsOnLastLineOfMultiLineCommentInSwitchSectionInsideObjectInitializer()
     {
         const string testCode = """
                                 internal class RH5029
@@ -2321,18 +2495,50 @@ public class RH5029LocalDeclarationsShouldBePrecededByABlankLineAnalyzerTests : 
                                 }
                                 """;
 
-        await VerifyNoCodeFixIsOffered(testCode);
+        const string fixedCode = """
+                                 internal class RH5029
+                                 {
+                                     private readonly Config _config = new Config
+                                     {
+                                         Handler = value =>
+                                         {
+                                             switch (value)
+                                             {
+                                                 case 1: /* x
+                                                         y */ Method(1);
+
+                                                     var y = 1; return;
+                                             }
+                                         }
+                                     };
+
+                                     private static void Method(int value)
+                                     {
+                                     }
+
+                                     private static void Add(int left, int right)
+                                     {
+                                     }
+                                 }
+                                 internal sealed class Config
+                                 {
+                                     public System.Action<int> Handler { get; set; }
+                                 }
+                                 """;
+
+        await Verify(testCode, fixedCode);
     }
 
     /// <summary>
     /// Verifies that inside an object initializer, a local declaration that shares its line with the statement in front of
-    /// it is still reported but not fixed when that statement starts on a line that begins with the closing brace of an
-    /// earlier block statement
+    /// it, which starts on the line of an earlier block statement's closing brace, is moved one level below the line of its
+    /// block's opening brace
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("SHARED-STMT-004")]
-    public async Task VerifyNoCodeFixWhenPrecedingStatementStartsOnLineOfClosingBraceOfEarlierBlockInsideObjectInitializer()
+    [Requirement("SHARED-STMT-007")]
+    public async Task VerifyMovedStatementTakesColumnBelowOpeningBraceWhenPrecedingStatementStartsOnLineOfClosingBraceOfEarlierBlockInsideObjectInitializer()
     {
         const string testCode = """
                                 internal class RH5029
@@ -2358,18 +2564,45 @@ public class RH5029LocalDeclarationsShouldBePrecededByABlankLineAnalyzerTests : 
                                 }
                                 """;
 
-        await VerifyNoCodeFixIsOffered(testCode);
+        const string fixedCode = """
+                                 internal class RH5029
+                                 {
+                                     private readonly Config _config = new Config
+                                     {
+                                         Handler = value =>
+                                         {
+                                             if (value > 2)
+                                             {
+                                                 Method(0);
+                                             } Method(1);
+
+                                             var y = 1;
+                                         }
+                                     };
+
+                                     private static void Method(int value)
+                                     {
+                                     }
+                                 }
+                                 internal sealed class Config
+                                 {
+                                     public System.Action<int> Handler { get; set; }
+                                 }
+                                 """;
+
+        await Verify(testCode, fixedCode);
     }
 
     /// <summary>
     /// Verifies that inside an object initializer, the local declarations behind the continuation lines of multi-line case
-    /// labels are reported and not fixed, although the statement of the default section starts its own line, because only a
-    /// statement of the declaration's own section counts
+    /// labels are each moved one level below the line on which their section's label starts, whether the continuation is
+    /// deeper than the label or in its column
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("SHARED-STMT-004")]
-    public async Task VerifyNoCodeFixWhenOnlyAnotherSectionsStatementStartsItsOwnLine()
+    [Requirement("SHARED-STMT-007")]
+    public async Task VerifyMovedStatementsTakeColumnBelowTheirLabelLinesWhenOnlyAnotherSectionsStatementStartsItsOwnLine()
     {
         const string testCode = """
                                 internal class RH5029
@@ -2404,18 +2637,56 @@ public class RH5029LocalDeclarationsShouldBePrecededByABlankLineAnalyzerTests : 
                                 }
                                 """;
 
-        await VerifyNoCodeFixIsOffered(testCode);
+        const string fixedCode = """
+                                 internal class RH5029
+                                 {
+                                     private readonly Config _config = new Config
+                                     {
+                                         Handler = value =>
+                                         {
+                                             switch (value)
+                                             {
+                                                 case 1 when
+                                                     value > 0: Method(1);
+
+                                                     var y = 1; return;
+                                                 case 2 when
+                                                 value > 1: Method(2);
+
+                                                     var z = 2; return;
+                                                 default:
+                                                     return;
+                                             }
+                                         }
+                                     };
+
+                                     private static void Method(int value)
+                                     {
+                                     }
+
+                                     private static void Add(int left, int right)
+                                     {
+                                     }
+                                 }
+                                 internal sealed class Config
+                                 {
+                                     public System.Action<int> Handler { get; set; }
+                                 }
+                                 """;
+
+        await Verify(testCode, fixedCode);
     }
 
     /// <summary>
     /// Verifies that inside an object initializer, a local declaration that shares its line with the statement in front of
-    /// it is still reported but not fixed when that statement starts on a line that begins with the last line of a multi-
-    /// line comment which starts its own line above, so that line holds no column of the block's statements
+    /// it, which starts on the last line of a multi-line comment that starts its own line above, is moved one level below
+    /// the line of its block's opening brace
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("SHARED-STMT-004")]
-    public async Task VerifyNoCodeFixWhenPrecedingStatementStartsOnLastLineOfMultiLineCommentStartingItsOwnLineInsideObjectInitializer()
+    [Requirement("SHARED-STMT-007")]
+    public async Task VerifyMovedStatementTakesColumnBelowOpeningBraceWhenPrecedingStatementStartsOnLastLineOfMultiLineCommentStartingItsOwnLineInsideObjectInitializer()
     {
         const string testCode = """
                                 internal class RH5029
@@ -2440,7 +2711,32 @@ public class RH5029LocalDeclarationsShouldBePrecededByABlankLineAnalyzerTests : 
                                 }
                                 """;
 
-        await VerifyNoCodeFixIsOffered(testCode);
+        const string fixedCode = """
+                                 internal class RH5029
+                                 {
+                                     private readonly Config _config = new Config
+                                     {
+                                         Handler = value =>
+                                         {
+                                             Method(0);
+                                             /* x
+                                                     y */ Method(1);
+
+                                             var y = 1;
+                                         }
+                                     };
+
+                                     private static void Method(int value)
+                                     {
+                                     }
+                                 }
+                                 internal sealed class Config
+                                 {
+                                     public System.Action<int> Handler { get; set; }
+                                 }
+                                 """;
+
+        await Verify(testCode, fixedCode);
     }
 
     /// <summary>
@@ -2517,13 +2813,14 @@ public class RH5029LocalDeclarationsShouldBePrecededByABlankLineAnalyzerTests : 
 
     /// <summary>
     /// Verifies that inside an object initializer, the local declaration that follows a statement on the continuation line
-    /// of a multi-line case label is still reported but not fixed when the only other statement of its section stands
-    /// behind the last line of a multi-line comment that starts on an earlier line, so it does not start its line
+    /// of a multi-line case label is moved one level below the line on which the label starts, also when the only other
+    /// statement of its section stands behind the last line of a multi-line comment that starts on an earlier line
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("SHARED-STMT-004")]
-    public async Task VerifyNoCodeFixWhenOnlySectionStatementBelowLabelContinuationStandsBehindTailOfMultiLineComment()
+    [Requirement("SHARED-STMT-007")]
+    public async Task VerifyMovedStatementTakesColumnBelowLabelLineWhenOnlySectionStatementBelowLabelContinuationStandsBehindTailOfMultiLineComment()
     {
         const string testCode = """
                                 internal class RH5029
@@ -2551,18 +2848,47 @@ public class RH5029LocalDeclarationsShouldBePrecededByABlankLineAnalyzerTests : 
                                 }
                                 """;
 
-        await VerifyNoCodeFixIsOffered(testCode);
+        const string fixedCode = """
+                                 internal class RH5029
+                                 {
+                                     private readonly Config _config = new Config
+                                     {
+                                         Handler = value =>
+                                         {
+                                             switch (value)
+                                             {
+                                                 case 1 when
+                                                     value > 0: Method(1);
+
+                                                     var y = 1; /* c
+                                                     d */ break;
+                                             }
+                                         }
+                                     };
+
+                                     private static void Method(int value)
+                                     {
+                                     }
+                                 }
+                                 internal sealed class Config
+                                 {
+                                     public System.Action<int> Handler { get; set; }
+                                 }
+                                 """;
+
+        await Verify(testCode, fixedCode);
     }
 
     /// <summary>
     /// Verifies that inside an object initializer, the local declaration that follows a statement on the continuation line
-    /// of a multi-line case label takes the column of another statement of its section exactly as written, also when that
-    /// column is not one level deeper than the case keyword
+    /// of a multi-line case label takes the column one level below the line on which the label starts, not the column of
+    /// another statement of its section that stands two columns right of it
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("SHARED-STMT-004")]
-    public async Task VerifyMovedStatementTakesColumnOfSectionStatementAsWrittenWhenLabelSpansMultipleLines()
+    [Requirement("SHARED-STMT-007")]
+    public async Task VerifyMovedStatementTakesColumnBelowLabelLineRatherThanColumnOfSectionStatementWhenLabelSpansMultipleLines()
     {
         const string testCode = """
                                 internal class RH5029
@@ -2601,7 +2927,7 @@ public class RH5029LocalDeclarationsShouldBePrecededByABlankLineAnalyzerTests : 
                                                  case 1 when
                                                      value > 0: Method(1);
 
-                                                       var y = 1;
+                                                     var y = 1;
                                                        break;
                                              }
                                          }
@@ -2628,13 +2954,15 @@ public class RH5029LocalDeclarationsShouldBePrecededByABlankLineAnalyzerTests : 
 
     /// <summary>
     /// Verifies that inside an object initializer, the local declaration that follows a statement on the continuation line
-    /// of a multi-line case label is still reported but not fixed when the only other statement of its section stands
-    /// behind the last line of a multi-line comment that starts its own line below the continuation line
+    /// of a multi-line case label is moved one level below the line on which the label starts, also when the only other
+    /// statement of its section stands behind the last line of a multi-line comment that starts its own line below the
+    /// continuation line
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("SHARED-STMT-004")]
-    public async Task VerifyNoCodeFixWhenOnlySectionStatementBelowLabelContinuationStandsBehindTailOfMultiLineCommentStartingItsOwnLine()
+    [Requirement("SHARED-STMT-007")]
+    public async Task VerifyMovedStatementTakesColumnBelowLabelLineWhenOnlySectionStatementBelowLabelContinuationStandsBehindTailOfMultiLineCommentStartingItsOwnLine()
     {
         const string testCode = """
                                 internal class RH5029
@@ -2663,7 +2991,36 @@ public class RH5029LocalDeclarationsShouldBePrecededByABlankLineAnalyzerTests : 
                                 }
                                 """;
 
-        await VerifyNoCodeFixIsOffered(testCode);
+        const string fixedCode = """
+                                 internal class RH5029
+                                 {
+                                     private readonly Config _config = new Config
+                                     {
+                                         Handler = value =>
+                                         {
+                                             switch (value)
+                                             {
+                                                 case 1 when
+                                                     value > 0: Method(1);
+
+                                                     var y = 1;
+                                                     /* c
+                                                             d */ break;
+                                             }
+                                         }
+                                     };
+
+                                     private static void Method(int value)
+                                     {
+                                     }
+                                 }
+                                 internal sealed class Config
+                                 {
+                                     public System.Action<int> Handler { get; set; }
+                                 }
+                                 """;
+
+        await Verify(testCode, fixedCode);
     }
 
     /// <summary>
@@ -2777,6 +3134,98 @@ public class RH5029LocalDeclarationsShouldBePrecededByABlankLineAnalyzerTests : 
                                 """;
 
         await Verify(testCode, test => test.SolutionTransforms.Add(CreateLanguageVersionTransform(LanguageVersion.CSharp10)));
+    }
+
+    /// <summary>
+    /// Verifies the SHARED-STMT-007 example inside an object initializer: statements behind a <c>case</c> label that
+    /// continues on a second line, with the continuation one level deeper than the label in the first section and in the
+    /// label's column in the second, take the column one level below the line on which each label starts
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-STMT-007")]
+    public async Task SpecExampleMovedStatementsBehindLabelContinuationsTakeColumnBelowTheLineOnWhichEachLabelStarts()
+    {
+        const string testCode = """
+                                class Holder
+                                {
+                                    public System.Func<int, int> F { get; set; }
+                                }
+
+                                class C
+                                {
+                                    Holder Create()
+                                    {
+                                        return new Holder
+                                        {
+                                            F = value =>
+                                            {
+                                                switch (value)
+                                                {
+                                                    case 1 when
+                                                        Check(value): Method(1); {|RH5029:var|} y = 1; return y;
+                                                    case 2 when
+                                                    Check(value): Method(2); {|RH5029:var|} z = 2; return z;
+                                                    default:
+                                                        return 0;
+                                                }
+                                            },
+                                        };
+                                    }
+
+                                    static bool Check(int value)
+                                    {
+                                        return value > 0;
+                                    }
+
+                                    static void Method(int value)
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class Holder
+                                 {
+                                     public System.Func<int, int> F { get; set; }
+                                 }
+
+                                 class C
+                                 {
+                                     Holder Create()
+                                     {
+                                         return new Holder
+                                         {
+                                             F = value =>
+                                             {
+                                                 switch (value)
+                                                 {
+                                                     case 1 when
+                                                         Check(value): Method(1);
+
+                                                         var y = 1; return y;
+                                                     case 2 when
+                                                     Check(value): Method(2);
+
+                                                         var z = 2; return z;
+                                                     default:
+                                                         return 0;
+                                                 }
+                                             },
+                                         };
+                                     }
+
+                                     static bool Check(int value)
+                                     {
+                                         return value > 0;
+                                     }
+
+                                     static void Method(int value)
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifyEachCodeFixWithEndOfLine(testCode, fixedCode, "\n");
     }
 
     #endregion // Tests
