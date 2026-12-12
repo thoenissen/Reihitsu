@@ -40,6 +40,7 @@
 | 13 | audit 1 | Auditor follow-up candidate: misaligned multi-line `///` inside a part (FMT-PIPE-035, pre-existing) | Dropped, not a follow-up | serves only a rare input class (misaligned doc-comment markers) | pre-existing, unchanged | — |
 | 14 | audit 1 | Findings #2 (FC-015 private EndsWithLineBreak copy) and #3 (ToValues/Matches copies) | Route to implementer: reuse Core `SyntaxTriviaUtilities` and the existing `KeptParts` helpers | PR-introduced duplication | internal | — |
 | 15 | audit 1 | Hint: cleanup strips trailing whitespace behind a comment line above a part | Spec author states in FMT-PIPE-037 that trailing whitespace is not kept text, as for the part's own lines (if that is how the part's own lines behave; otherwise report) | matches today's output | output equals today | — |
+| 16 | repair 1 tests | Test implementer found a further failing member of the row-11 class: `/* a */ /// …` multi-line comment with markers all in one column, parsed mode, later markers left at col 18 instead of 12 (same two-owner cause) | Refuse by the cause, not the cells: a `///` comment spanning several lines above a part stays with the part only when every `///` marker is the first text on its line and all markers start in one column; otherwise that part's lines above are laid out by the phases (as on `main`). Spec author widens the FMT-PIPE-037 condition; test implementer changes the `/* a */` same-column test's expectation to `main`'s output; implementer builds one check | `findings.md` refuse by cause; the two components agree only under that precondition | refusal for a rare class, output equals `main` | — |
 
 ## Follow-up candidates
 
@@ -63,3 +64,5 @@
 - Audit 1 at c8c9d3ac (base dc12bb47): findings (c34e4e1) — #1 high, #2 medium, #3 low.
 - Repair round 1 of 3: spec author (10) → test implementer (11) → implementer (12) → cleaner → spec checker → auditor (repair only) → validator.
 - Spec author 10: spec written (638c9a1).
+- Test implementer 11: tests written (7947388, handover 9333c55); 24 rows fail on head; extra failing member → row 16.
+- Next: fresh spec author (12) for row 16, fresh test implementer (13), implementer (14).
