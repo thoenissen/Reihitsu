@@ -56,7 +56,7 @@ behavior-change — the issue requests new behavior of an analyzer and its code 
 ## State
 
 - Audited SHA: d50e2c6b49debd5b34d5331726d04f5581a0af32 (audit 10: block, 2 findings)
-- Repair rounds: 1 (audit 10 findings 1, 2); audit 17 finding 3/4 handled as architecture finding (decision 17), no round used
+- Repair rounds: 2 (round 1: audit 10 findings 1, 2; round 2: spec checker 30 finding 1, change doc batch-3 Decisions entry); audit 17 finding 3/4 handled as architecture finding (decision 17), no round used
 - Last audited SHA: 9223c4801e2671acd17a20782d0aef92e8fe0252 (audit 23: findings 5, 6; decision 18)
 - Last step finished: skeptic 03 (7d44621): output question (shape) 1 — range variable alone in `select`/`group`, asked as batch 2 before the test implementer.
 - Batch 2 answered (1B). Spec author 04 done (ec9f55a), change doc Accepted.
@@ -87,4 +87,5 @@ behavior-change — the issue requests new behavior of an analyzer and its code 
 - Test implementer 28 done (7847e27): 576 pass.
 - Cleaner 29 done (b079427): clean.
 - Merged origin/main c20d397 (4 commits; only shared file requirement-ids.txt, merged cleanly, sorted); Release build green.
-- Next step: spec checker 30 → auditor 31 → validator
+- Spec checker 30 done (c86c111): finding 1 (change doc lacks batch-3 Decisions subsection).
+- Next step (repair round 2): spec author 31 → spec checker 32 → auditor 33 → validator
