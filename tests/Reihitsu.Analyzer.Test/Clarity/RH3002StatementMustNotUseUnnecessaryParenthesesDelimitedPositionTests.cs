@@ -396,6 +396,44 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesDelimitedPositionTes
     }
 
     /// <summary>
+    /// Verifies a pair that is an element of a collection expression, around a binary expression whose left operand is a kept
+    /// pair around a range without a left operand, is reported: the content starts with <c>(</c>, not with <c>..</c>, so
+    /// removing the pair leaves the element a binary expression
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3002-013")]
+    [Requirement("RH3002-001")]
+    public async Task PairAroundABinaryExpressionStartingWithAKeptPairAroundARangeIsReportedAsAnElement()
+    {
+        const string testCode = """
+                                using System.Collections.Generic;
+
+                                class C
+                                {
+                                    void M(int a, string b)
+                                    {
+                                        List<string> s = [{|RH3002:((..a) + b)|}];
+                                    }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 using System.Collections.Generic;
+
+                                 class C
+                                 {
+                                     void M(int a, string b)
+                                     {
+                                         List<string> s = [(..a) + b];
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testCode, fixedCode);
+    }
+
+    /// <summary>
     /// Verifies the specification example: a pair in front of <c>into</c> whose content is a query, or ends in one behind
     /// the false branch of a conditional expression, an assignment, or a lambda, is not reported
     /// </summary>

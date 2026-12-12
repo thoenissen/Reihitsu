@@ -455,12 +455,36 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAnalysisCostTests
     }
 
     /// <summary>
-    /// Verifies that a pair in front of <c>into</c> whose content ends in a query behind a chain of nested right operands,
-    /// each a kept pair, is analyzed in time proportional to the nesting depth
+    /// Verifies that a pair in front of <c>into</c> whose content ends in a query behind a chain of nested right operands of
+    /// <c>??</c>, without a pair between them, is kept and analyzed in time proportional to the length of the chain
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     public async Task KeptPairInFrontOfIntoAroundAQueryBehindNestedRightOperandsIsAnalyzedInLinearTime()
+    {
+        await AssertAnalysisGrowsLinearlyAsync(static size => $$"""
+                                                                using System.Collections.Generic;
+                                                                using System.Linq;
+
+                                                                class C
+                                                                {
+                                                                    void M(int[] xs, int[] ys, IEnumerable<int> e)
+                                                                    {
+                                                                        var q = from a in xs select ({{Repeat(size, static _ => "e ?? ")}}from b in ys select b) into g select g;
+                                                                    }
+                                                                }
+                                                                """,
+                                               100,
+                                               static _ => 0).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Verifies that a pair in front of <c>into</c> whose content ends with the <c>)</c> of a chain of nested kept pairs, each the
+    /// right operand of <c>+</c>, the innermost around a query, is reported and analyzed in time proportional to the nesting depth
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task PairInFrontOfIntoAroundAQueryClosedByNestedKeptPairsIsReportedInLinearTime()
     {
         await AssertAnalysisGrowsLinearlyAsync(static size => $$"""
                                                                 using System.Linq;
@@ -474,7 +498,7 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAnalysisCostTests
                                                                 }
                                                                 """,
                                                100,
-                                               static _ => 0).ConfigureAwait(false);
+                                               static _ => 1).ConfigureAwait(false);
     }
 
     /// <summary>
