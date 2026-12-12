@@ -85,4 +85,5 @@
 - Cleaner 25: clean (5f54f46).
 - Spec checker 26: consistent (d401518). main not ahead; build.sh green.
 - Auditor 27: pass, text cleanup (0db0ba0). **Audited SHA: ff22f36b135101840b0384a60fc353fdc9eefdf1.** Finding #4 (low, comment only, RH3005 provider ~line 342).
-- Next: cleaner (28) fixes comment; lead proves with verify-text-only --base ff22f36; validator (29); publish.
+- Cleaner 28: comment fixed (89a811c); lead re-ran verify-text-only vs ff22f36: PASS. Post-audit diff = this comment + sdd/work only.
+- Next: validator (29), then publish (section 8).
