@@ -16,9 +16,10 @@
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
-| 1 | Skeptic | Route every copy through `OrderingDeclarationUtilities.GetOrderingAccessibilityGroup` as the issue prescribes? | No: take the skeptic's narrower shape — share only the two underlying decisions (default accessibility by container; explicit-interface-specifier check) in `Reihitsu.Core`; each rule keeps its spec'd exceptions; the ordering helper calls the shared decisions too | The ordering group differs from documentation/RH2004 on top-level types, static constructors, and nested partial types (01-skeptic.md); a literal reading would change pinned output | Existing tests pin all three differences and stay unchanged; the issue requires no output change | — |
+| 1 | Skeptic | Route every copy through `OrderingDeclarationUtilities.GetOrderingAccessibilityGroup` as the issue prescribes? | No: take the skeptic's narrower shape — share only the two underlying decisions (default accessibility by container; explicit-interface-specifier check) in `Reihitsu.Core`; each rule keeps its spec'd exceptions; the ordering helper calls the shared decisions too | The ordering group differs from documentation/RH2004 on top-level types, static constructors, and nested partial types (01-skeptic.md); a literal reading would change pinned output | Existing tests pin all three differences and stay unchanged; the issue requires no output change | 876fa10 |
 | 2 | Skeptic | Widen the ordering group to keep `protected internal` apart? | Drop that goal | Its premise is stale: the group already keeps them apart (01-skeptic.md) | Internal API only | — |
-| 3 | Skeptic | Where the shared decisions live | Implementer's choice: an existing Core type such as `DeclarationModifierUtilities` when the diff is smaller, no new type; default decision returns Roslyn's `Accessibility` | Skeptic recommendation; issue's own fix, not escalation 9 | Internal | — |
+| 3 | Skeptic | Where the shared decisions live | Implementer's choice: an existing Core type such as `DeclarationModifierUtilities` when the diff is smaller, no new type; default decision returns Roslyn's `Accessibility` | Skeptic recommendation; issue's own fix, not escalation 9 | Internal | 876fa10 |
+| 5 | Implementer | Three answers changed by merging copies (field/property directly in a namespace → Internal; doc check with no/unexpected parent → private; ordering fallback at namespace level → Internal) | Accept | No caller reaches them: the first only in non-compiling code (CS0116), the others never occur in a parsed file or are never passed by the ordering rules (03-implementer.md) | Unreachable inputs (`sdd/policy.md`, Supported inputs) | 876fa10 |
 | 4 | Skeptic | Candidate: one shared spec statement of the language default referenced by four specs | Dropped | Low value per skeptic; spec wording only | Internal | — |
 
 ## Follow-up candidates
@@ -27,6 +28,6 @@
 
 ## State
 
-- Last step finished: test implementer (15 characterization tests, all green on the unchanged tree; 898eb90).
-- Next: implementer.
+- Last step finished: implementer (876fa10, +59/−83 production, all tests green).
+- Next: cleaner.
 - Audited SHA: —
