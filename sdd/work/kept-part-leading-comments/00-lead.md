@@ -69,4 +69,5 @@
 - Test implementer 13: tests written (a249e80, handover 5d377ba); 34 rows fail on head.
 - Implementer 14: tests pass (943a1be, handover c568f5c); all projects green Debug.
 - Cleaner 15: clean (dc439e3).
-- Next: spec checker (16), auditor on the repair (17), validator.
+- Spec checker 16: consistent (344c841).
+- Next: auditor on the repair (17), validator.
