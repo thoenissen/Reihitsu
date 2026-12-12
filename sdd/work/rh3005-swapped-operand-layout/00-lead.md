@@ -31,6 +31,7 @@
 | 10 | test implementer 05 | Formatter layout-only mode places a part behind a part that cannot keep its lines at the whole-document column (05 proposes a formatter follow-up) | Drop: after decision 9 no known caller reaches it | Policy, Supported inputs | — | — |
 | 11 | spec author 06 | Column-0 boundary leaves the left-operand-behind-unkept-right-operand case offered (other mode still reached, formatter writes col 26 not 14) | Option (b): withhold whenever an operand cannot keep its lines — a moving later line would start left of the indentation of the line the comparison starts on (FMT-PIPE-035's own condition). RH3005 never reaches the other mode; decision 10 holds. Confirm 06's choices: only lines that move (FMT-PIPE-035 classification) count; measured by the operand's first-token shift | Refuse by cause, not cells; the class is rare (later lines of an operand at or within a shift of the statement's indentation, a layout Reihitsu's formatter does not write, inside a Yoda condition) | Withholding for a rare class | — |
 | 12 | spec author 06 | Test file exceeds RH2111 3000-line limit (3189) | Test implementer splits the RH3005 test class | Build must be green | Tests only | — |
+| 13 | test implementer 07 | Test for a block comment that starts the comparison's line (measure from first token or comment) | No test | Rare input class (code behind a comment on its line); the measure is FMT-PIPE-035's own | Tests only | — |
 | 5 | skeptic | Line break between operand and operator joined today (C01-C03) | Keep the join, pin with C02/C03 | Formatting keeps the joined line, so 007 holds there | Unchanged output | — |
 
 ## Follow-up candidates
@@ -48,4 +49,5 @@
 - Implementer done (04, 84496e4): all tests pass.
 - Test implementer 05 done (99d387b): decision 7 cell passes; failures per decision 9.
 - Spec author 06 done (be93edd, 2bdd907: RH3005-010 per decision 11).
-- Next: test implementer (fresh: split class for RH2111, convert/add RH3005-010 tests per 06 addendum) → implementer → cleaner.
+- Test implementer 07 done (296d624): class split; 22 runs fail only because withholding is not built.
+- Next: implementer (fresh) → cleaner.
