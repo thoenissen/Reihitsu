@@ -81,4 +81,5 @@
 - Test implementer 21: tests written (9c93455); 16 rows fail on head (withheld); expected values pass on main 851157a.
 - Implementer 22: tests pass (f419610); architecture finding → row 21.
 - Implementer 23: one predicate `LinesAboveStayWithPart` (3dc2731); all green.
-- Next: test implementer (24) pins row 22, cleaner, spec checker (24), auditor on repair + merge (25), validator.
+- Test implementer 24: row 22 pinned (409614a, handover 44ea581).
+- Next: cleaner (25), spec checker (26), auditor on repair + merge (27), validator.
