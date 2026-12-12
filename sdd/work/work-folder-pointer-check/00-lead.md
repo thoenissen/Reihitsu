@@ -36,8 +36,8 @@ None.
 | 2 | Lane | Who updates `sdd/README.md` (*Checks* lists the architecture tests that enforce its rules; *Temporary working docs* holds the rule the check enforces)? | The implementer, in the tooling lane, writes the documentation of the check it builds; the spec checker verifies it | The tooling lane runs no spec author; the issue names `sdd/README.md` as the rule the check enforces | Text in `sdd/README.md` only | — |
 | 3 | Test implementer | Pin `sdd/work/<slug>/04-skeptic.md` (placeholder slug, concrete file) either way? | Leave it unpinned, as the test implementer proposed | The issue writes that shape only to describe the form of an offender with a concrete slug; the placeholder form is general description | Tooling only | d831a8e |
 | 4 | Implementer | Resolve relative links into `work/` against the file's folder, or match them by shape? | Match by shape (`../…work/<name>`), as built | A relative link that ends in `work/<name>` from a change doc or spec can only aim at a run folder; resolving it adds code for no reachable case | Tooling only | 7a8bdc5 |
-| 5 | Auditor | Finding #1 (pattern repeats the work-folder text instead of using `TemporaryDocuments`) | Repair round 1: route to the implementer (fresh agent), test owner unchanged | PR-introduced, same requirement | Tooling only | — |
-| 6 | Auditor | Hint: the *Checks* paragraph in `sdd/README.md` is broader than the check (a placeholder without angle brackets is flagged) | Take into repair round 1, same owner as decision 2 | Cheap, in the text the run writes | Text only | — |
+| 5 | Auditor | Finding #1 (pattern repeats the work-folder text instead of using `TemporaryDocuments`) | Repair round 1: route to the implementer (fresh agent), test owner unchanged | PR-introduced, same requirement | Tooling only | f3618bf |
+| 6 | Auditor | Hint: the *Checks* paragraph in `sdd/README.md` is broader than the check (a placeholder without angle brackets is flagged) | Take into repair round 1, same owner as decision 2 | Cheap, in the text the run writes | Text only | f3618bf |
 | 7 | Auditor | Hint: the tooling claim skipped the skeptic that the tests lane would run | Keep the tooling claim | The issue names tooling, the claim covers the diff, and the auditor ran on the full premise; a skeptic now would re-check a premise the audit confirmed against the removed offenders | Tooling only | — |
 | 8 | Auditor | Hints: unflagged shapes (`handover #5`, `./../work/`, next-line numbers, …) | Not taken, no follow-up | No change doc or spec has ever written them | Tooling only | — |
 
@@ -49,4 +49,4 @@ None yet.
 
 - Audited SHA (base): dbf08c71f75c8418acc686c137f6ae847965a19b; head bba9b0e.
 - Last step finished: auditor (05, findings: #1 medium, b614996).
-- Open worklist: repair round 1 — finding #1 and README hint (implementer), then cleaner, spec checker, auditor on the repair, validator.
+- Repair round 1: implementer done (06, tests pass, f3618bf). Next: cleaner (07), spec checker (08), auditor on the repair (09), validator.
