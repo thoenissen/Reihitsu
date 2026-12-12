@@ -56,8 +56,8 @@ public class RH5107CommaMustBeOnSameLineAsPreviousParameterCodeFixProvider : Rei
 
     /// <summary>
     /// Determines whether the fix may be offered for a parameter list: not when a comment or a preprocessor directive sits in
-    /// the list (RH5107-004), when a tab stands in front of a line of a parameter (SHARED-FIX-013), or when the list holds
-    /// syntax the formatter does not support. The trailing side of the closing parenthesis is not checked, because the shared
+    /// the list (RH5107-004), when a parameter that spans lines has a tab in front of one of its moving lines (SHARED-FIX-013),
+    /// or when the list holds syntax the formatter does not support. The trailing side of the closing parenthesis is not checked, because the shared
     /// formatter restores the last token's trailing trivia unconditionally, so a comment behind the closing parenthesis is never
     /// crossed. The leading side of the opening parenthesis is checked, because that same entry point restores the first
     /// token's leading trivia only when the token does not start a line (RH5107-004)
