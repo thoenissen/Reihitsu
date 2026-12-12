@@ -80,4 +80,5 @@ behavior-change — the issue requests new behavior of an analyzer and its code 
 - Spec checker 22 done (f02414d): consistent; build green.
 - Auditor 23 done (8fcef2a): findings 5 (architecture, repeat) and 6.
 - Spec author 24 done (5e9f51f): spec by cause; output question (batch 3) on t1–t3 answered: A.
-- Next step (decision 18): test implementer 25 → implementer 26 → cleaner 27 → spec checker 28 → auditor 29 → validator
+- Test implementer 25 done (ea68f6e): 17 failing as expected.
+- Next step (decision 18): → implementer 26 → cleaner 27 → spec checker 28 → auditor 29 → validator
