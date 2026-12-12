@@ -50,4 +50,5 @@
 - Test implementer 05 done (99d387b): decision 7 cell passes; failures per decision 9.
 - Spec author 06 done (be93edd, 2bdd907: RH3005-010 per decision 11).
 - Test implementer 07 done (296d624): class split; 22 runs fail only because withholding is not built.
-- Next: implementer (fresh) → cleaner.
+- Implementer 08 done (45ba98e): all RH3005 tests pass; fallback deleted.
+- Next: cleaner → spec checker → auditor → validator.
