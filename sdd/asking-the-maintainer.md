@@ -75,10 +75,10 @@ In a squad run, only output questions and the escalations `squad/maintainer.md` 
 
 ### Surfaces that are not code
 
-An output question about a surface that is not code keeps the heading, the labels `A`, `B`, …, `(recommended)` on one option, *Why*, and the three checks above; only *Input*, *Before*, and *After* change shape:
+An output question about a surface that is not code keeps the heading, the labels `A`, `B`, …, `(recommended)` on one option, *Why*, and the three checks above; only *Input*, *Before*, and *After* change shape, and within them only the parts that are not code. Code the case starts from or ends in — a file's content, code pasted into the Playground, a file the CLI writes — stays in a `csharp` block, as items 2 to 4 give it:
 
-- **Input** — what the case starts from: a command line in a `shell` block, or the page state and the user's action in one sentence.
-- **Before** and **After** — the state or output today and under each option. Text the user sees verbatim — a CLI message, a Playground message — is quoted exactly, in a `text` block when it spans lines; an exit code is one line, `exit code 2`; a control's state is said in words, such as "the Format button is disabled" or "a busy indicator is shown below the button".
+- **Input** — what the case starts from: a command line in a `shell` block, or the page state and the user's action in one sentence; when the outcome depends on the code the command or action works on, that code follows in a `csharp` block.
+- **Before** and **After** — the state or output today and under each option. Code the user gets back, such as a formatted file, is a `csharp` block; marks or highlighting on code are shown as that code with the marked span named, as item 4 shows a diagnostic. Other text the user sees verbatim — a CLI message, a Playground message — is quoted exactly, in a `text` block when it spans lines; an exit code is one line, `exit code 2`; a control's state is said in words, such as "the Format button is disabled" or "a busy indicator is shown below the button".
 - **Several inputs or controls** — when the case spans more than one, one table replaces the separate blocks: one row per input or control, one column for *Before* and one per option, so the options compare row by row. The rows show both sides of a boundary the options draw, and the question says whether they are complete.
 
 ````markdown
@@ -105,7 +105,7 @@ Why A: a CI check that passes over a file it never read hides that file from the
 | Page state | Before (`main`) | After, A (recommended) | After, B |
 |---|---|---|---|
 | No format running | Format button enabled | Format button enabled | Format button enabled |
-| A format running | Format button enabled; a second press starts a second format | Format button disabled | Format button enabled; a busy indicator is shown below it |
+| A format running | Format button enabled; a press during the run formats again once the run ends | Format button disabled | Format button enabled; a busy indicator is shown below it |
 
 The rows are complete: the button has no other state.
 
