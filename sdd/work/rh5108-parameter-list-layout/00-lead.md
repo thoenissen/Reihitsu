@@ -46,6 +46,7 @@ Batch 2, answered "as recommended, also for follow ups questions":
 | 7 | audit 09 | Finding #1 (architecture: RH5105's text join and the layout-only mode both decide a part's column move; a first parameter on the `(` line that spans lines gets torn) | Refuse the class by its cause: withhold the RH5105 fix when a parameter that starts on the `(` line spans lines; record in RH5105's spec; tests for right shift, left shift, one-parameter list, raw-string member, and the boundary that holds. Routed spec author → test implementer → implementer; not a repair round | Rare class (an RH5105 violation with a multi-line first parameter); `findings.md` *Refuse the class first*; a cheap syntactic check. No declarable shape (valid syntax the formatter handles), so no escalation 10 | Withholding a fix for a rare class is not in question (`maintainer.md`) | 6cd4ced, 886b566, 1da5784 |
 | 8 | audit 09 | Finding #2: Fix All of RH5105/RH5106/RH5108 over many lists in one document now grows quadratically (DocumentOrderFixAllProvider), same as RH5107/RH5109 | Accept parity with RH5107/RH5109; follow-up on the provider's per-fix whole-document cost | New mechanism, shared with existing fixes; only extreme documents (1600+ reported lists) are slow | Cost, not output | — |
 | 9 | audit 09 | Hint: unreachable fallback branch in RH5105 `ApplyCodeFixAsync` | Keep the branch: it is the nullable check of `GetSyntaxRootAsync`/`Parent` that other providers make; removing it needs `!` (unused in `src`) or a throw needing its own requirement | Implementer 12 tried a tree-edit alternative, it failed | Dead code only | 1da5784 |
+| 10 | audit 15 | Hint: pre-existing on main, the RH5105 join moves only the first line of multi-line code behind `)` on the `(` line (`int E⏎ (int a) => a +⏎ 1;`) | Drop, not a follow-up | Only serves a rare input class (an RH5105 violation whose joined line carries multi-line code); no output damage, columns only; `lead.md` *Follow-ups* | Unchanged by the run | — |
 
 ## Follow-up candidates
 
@@ -72,4 +73,5 @@ Batch 2, answered "as recommended, also for follow ups questions":
 - Implementer 12 (1da5784, handover 45eef7a): RH5105-005 implemented; analyzer 16136/16136, architecture 295/295.
 - Cleaner 13 (b0bab28): clean.
 - Spec checker 14 (07c9c06): consistent.
-- Next: auditor on the repair (15), validator (16).
+- Auditor 15 (943d81d): pass, no findings. **Audited SHA: 35b75158a62b4033f104ac62b7651d7739b149c7.**
+- Next: validator (16), then publish (section 8).
