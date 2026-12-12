@@ -36,6 +36,9 @@ behavior-change — the issue requests new behavior of an analyzer and its code 
 | 9 | Implementer 06 | Disputed cost test `KeptPairInFrontOfIntoAroundAQueryBehindNestedRightOperandsIsAnalyzedInLinearTime` expects 0 diagnostics for `select (s + (s + … from b in ys select b)) into g` | The test is wrong; RH3002-014 decides it: a content whose last token closes a pair after the query is reported (1 diagnostic). Route to a fresh test implementer to correct the test | Accepted spec text states it explicitly; removing the outer pair keeps parse and meaning | RH3002-014 (accepted) decides it | f3556a9 |
 | 10 | Implementer 06 | `[((..a) + b)]`: does RH3002-013 keep the outer pair? | Reported: the content's first token is `(`, not `..`; removal leaves `[(..a) + b]` with the same parse and meaning. Test implementer adds a test pinning it | RH3002-013's text ("first token is `..`") and the 1A pattern's reason give one output | Decided by RH3002-013 text and answer 1A | f3556a9 |
 | 11 | Implementer 06 | No separate guard for RH3002-013/014; re-parse check owns them | Accepted | Avoids a second owner of the parse-safety decision (skeptic's note) | Internal structure | 1256364 |
+| 12 | Auditor 10, finding 1 (PR-introduced) | When the re-parse is refused for stack depth, the catch returns "parses as written" and pairs RH3002-013/014 keep are reported (`[(with(5))]`, `[(..a)]`, `[(with(5)).ToString()]`, pair before `into`) at ~20 000-term statements | Repair round 1, refuse the class by its cause: when the re-parse cannot run, a pair whose `(` is the first token of a collection-expression element or whose `)` is directly followed by `into` is kept (cheap syntactic check). Not the auditor's wider suggestion (keep every pair on refusal), which would change the existing deep-chain outputs (`ParenthesesAtDeepEndOfBinaryChainAreReported` and siblings) | Rare input class (sdd/policy.md, Code-fix coverage); brings code back to RH3002-013/014; narrower than the suggestion so no existing output changes | Restores the accepted requirements; refusal for a rare class; existing deep-chain outputs unchanged | pending |
+| 13 | Auditor 10, finding 2 (same requirement) | `using ((a * b))`, `await using ((a * b))`, `using ((a.b * b))`, `using ((a * b.b))` not reported although RH3002-001 + RH3002-004 require it | Refuse the class in the spec text (the declaration-shape guard keeps it); no code change | Rare input (user-defined `*` returning a disposable); output equals `main` | Output equals `main`; refusal for a rare class | pending |
+| 14 | Auditor 10, follow-up candidate | RH3002 code-fix run aborts with "Insufficient stack" at ~20 000-term depth (unconfirmed, maybe on `main`) | Dropped, not filed | Only serves a rare input class (sdd/policy.md, Code-fix coverage; lead.md Follow-ups) | — | — |
 
 ## Follow-up candidates
 
@@ -43,8 +46,8 @@ behavior-change — the issue requests new behavior of an analyzer and its code 
 
 ## State
 
-- Audited SHA: —
-- Repair rounds: 0
+- Audited SHA: d50e2c6b49debd5b34d5331726d04f5581a0af32 (audit 10: block, 2 findings)
+- Repair rounds: 1 (audit 10 findings 1, 2)
 - Last step finished: skeptic 03 (7d44621): output question (shape) 1 — range variable alone in `select`/`group`, asked as batch 2 before the test implementer.
 - Batch 2 answered (1B). Spec author 04 done (ec9f55a), change doc Accepted.
 - Test implementer 05 done (01573a1): 34 RH3002 tests fail on unchanged code, as expected.
@@ -52,4 +55,5 @@ behavior-change — the issue requests new behavior of an analyzer and its code 
 - Test implementer 07 done (f3556a9): 517 RH3002 tests pass.
 - Cleaner 08 done (e3273fb): clean, Release 0 warnings.
 - Spec checker 09 done (1a2797d): consistent. main not ahead; build green.
-- Next step: auditor 10.
+- Auditor 10 done (08c61fd): block, findings 1 (high) and 2 (medium).
+- Next step (repair round 1): spec author 11 (finding 2 refusal text) → test implementer 12 (tests for findings 1 and 2) → implementer 13 (finding 1) → cleaner → spec checker → auditor (repair only) → validator.
