@@ -44,4 +44,5 @@ None.
 - Done: repair round 1 implementer (06, 4660632), cleaner (07, e463ada), spec checker (08, 0b80b59, consistent).
 - Done: auditor on repair (09, dd885bf, pass). Audited SHA: 0ed57a3.
 - Done: validator (10, a380c5c, fail: flaky timing test, decision 7).
-- Next: fresh validator, then publish.
+- Done: validator (11, 4fa4ad4, pass).
+- Next: issue manager for the follow-up, then note, cleanup, publish.
