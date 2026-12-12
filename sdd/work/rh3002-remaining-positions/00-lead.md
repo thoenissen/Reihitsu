@@ -83,4 +83,5 @@ behavior-change — the issue requests new behavior of an analyzer and its code 
 - Spec author 24 done (5e9f51f): spec by cause; output question (batch 3) on t1–t3 answered: A.
 - Test implementer 25 done (ea68f6e): 17 failing as expected.
 - Implementer 26 done (3f2c7db, 743d262): all tests pass; one guard per requirement at every depth; catch back to `main`'s behaviour.
-- Next step: spec author 27 (decision 20 wording) → test implementer 28 (cell) → cleaner 29 → spec checker 30 → auditor 31 → validator
+- Spec author 27 done (9d00178).
+- Next step: test implementer 28 (q10 cell) → cleaner 29 → spec checker 30 → auditor 31 → validator
