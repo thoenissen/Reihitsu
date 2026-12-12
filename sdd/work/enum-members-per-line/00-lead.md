@@ -26,7 +26,14 @@ The goal (every member on its own line) does not hold yet; the run goes on.
 
 ## Maintainer answers
 
-(none yet)
+Batch 1 (before the test implementer), answered 1A, 2A, 3A, 4A, 5A, 6A:
+1. Every enum member on its own line, always, no blank line added (option A of the issue) — confirmed.
+2. Values, attribute lists, comments: comma and trailing comment stay at the end of the member's line; attribute list on its own line — as recommended.
+3. Comma-first: comma moves behind the member before it — as recommended.
+4. Member behind a multi-line comment gets its own line; a member behind a comment that starts its line keeps it — as recommended.
+5. RH5404 and RH5110 fixes put each enum member on its own line; RH5404 keeps an attribute list on its member's line — as recommended.
+6. RH5404 rule page sentence replaced as proposed — as recommended.
+The maintainer added that no further questions should be needed; cases an answer's reason covers are decided as answered patterns.
 
 ## Decisions taken
 
@@ -47,4 +54,5 @@ The goal (every member on its own line) does not hold yet; the run goes on.
 - Done: spec author (01, `1d05a2d`): change doc `sdd/changes/2026-12/enum-members-per-line.md` (Draft), FMT-BREAK-065 added, FMT-BREAK-038 and RH5404-003 changed, RH5404 rule page edited. Lane check confirmed.
 - Done: skeptic (02, `3028485`): proceed; no shape question, no architecture finding for the run. Recommends two boundary cases for the change doc (RH5404 with an attribute list behind a comma; `/** d */` member in Parse mode keeps the blank line, so narrow "No blank line is inserted").
 - Done: spec author amendment (03, `50f68d5`): two boundary cases added; doc stays Draft.
-- Now: output-question batch 1 (before the test implementer) posted to the maintainer; waiting. Then the output-question batch (change doc's visible output changes) before the test implementer.
+- Done: output-question batch 1 answered (all A).
+- Next: spec author records the answers in the change doc's Decisions and sets `Status: Accepted`; then test implementer. Then the output-question batch (change doc's visible output changes) before the test implementer.
