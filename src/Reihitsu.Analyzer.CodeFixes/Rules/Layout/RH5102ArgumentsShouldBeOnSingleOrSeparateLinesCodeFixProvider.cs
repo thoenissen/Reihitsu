@@ -89,7 +89,7 @@ public class RH5102ArgumentsShouldBeOnSingleOrSeparateLinesCodeFixProvider : Rei
                 // when the token does not start a line.
                 if (argumentList != null
                     && SyntaxNodeUtilities.LeadingAndInteriorContainsCommentOrDirective(argumentList) == false
-                    && ConstructPartsCodeFixUtilities.HoldsTabInFrontOfALineOfAPart(root, text, GetParts(argumentList), keepsLinesAboveParts: true) == false
+                    && ConstructPartsCodeFixUtilities.HoldsTabInFrontOfALineOfAPart(root, text, argumentList, GetParts, keepsLinesAboveParts: true) == false
                     && ReihitsuFormatter.FindUnsupportedSyntax(argumentList) == null)
                 {
                     context.RegisterCodeFix(CodeAction.Create(CodeFixResources.RH5102Title,

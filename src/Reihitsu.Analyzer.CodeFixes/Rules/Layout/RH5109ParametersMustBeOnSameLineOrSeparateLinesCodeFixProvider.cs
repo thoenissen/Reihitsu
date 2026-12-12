@@ -92,7 +92,7 @@ public class RH5109ParametersMustBeOnSameLineOrSeparateLinesCodeFixProvider : Re
             // not start a line (RH5109-004).
             if (parameterList == null
                 || SyntaxNodeUtilities.LeadingAndInteriorContainsCommentOrDirective(parameterList)
-                || ConstructPartsCodeFixUtilities.HoldsTabInFrontOfALineOfAPart(root, text, GetParts(parameterList), keepsLinesAboveParts: true)
+                || ConstructPartsCodeFixUtilities.HoldsTabInFrontOfALineOfAPart(root, text, parameterList, GetParts, keepsLinesAboveParts: true)
                 || ReihitsuFormatter.FindUnsupportedSyntax(parameterList) != null)
             {
                 continue;

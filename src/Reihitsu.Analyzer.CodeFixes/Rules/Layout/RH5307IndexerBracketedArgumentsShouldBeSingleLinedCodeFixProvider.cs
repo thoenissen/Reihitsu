@@ -118,7 +118,7 @@ public class RH5307IndexerBracketedArgumentsShouldBeSingleLinedCodeFixProvider :
                 var formatTarget = TryGetFormatTarget(root, diagnostic);
 
                 if (formatTarget != null
-                    && ConstructPartsCodeFixUtilities.HoldsTabInFrontOfALineOfAPart(root, text, GetParts(formatTarget), keepsLinesAboveParts: true) == false
+                    && ConstructPartsCodeFixUtilities.HoldsTabInFrontOfALineOfAPart(root, text, formatTarget, GetParts, keepsLinesAboveParts: true) == false
                     && ReihitsuFormatter.FindUnsupportedSyntax(formatTarget) == null)
                 {
                     context.RegisterCodeFix(CodeAction.Create(CodeFixResources.RH5307Title,

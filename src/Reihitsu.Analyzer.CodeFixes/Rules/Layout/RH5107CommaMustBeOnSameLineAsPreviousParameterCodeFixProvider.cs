@@ -70,7 +70,7 @@ public class RH5107CommaMustBeOnSameLineAsPreviousParameterCodeFixProvider : Rei
     {
         return _offerVerdicts.GetValue(parameterList,
                                        list => new StrongBox<bool>(SyntaxNodeUtilities.LeadingAndInteriorContainsCommentOrDirective(list) == false
-                                                                   && ConstructPartsCodeFixUtilities.HoldsTabInFrontOfALineOfAPart(root, text, GetParts(list), keepsLinesAboveParts: true) == false
+                                                                   && ConstructPartsCodeFixUtilities.HoldsTabInFrontOfALineOfAPart(root, text, list, GetParts, keepsLinesAboveParts: true) == false
                                                                    && ReihitsuFormatter.FindUnsupportedSyntax(list) == null))
                              .Value;
     }

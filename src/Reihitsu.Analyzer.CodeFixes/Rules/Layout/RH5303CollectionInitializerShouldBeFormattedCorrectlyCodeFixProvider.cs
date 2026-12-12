@@ -113,7 +113,7 @@ public class RH5303CollectionInitializerShouldBeFormattedCorrectlyCodeFixProvide
                 var formatTarget = TryGetFormatTarget(root, diagnostic);
 
                 if (formatTarget != null
-                    && ConstructPartsCodeFixUtilities.HoldsTabInFrontOfALineOfAPart(root, text, GetParts(formatTarget), keepsLinesAboveParts: false) == false
+                    && ConstructPartsCodeFixUtilities.HoldsTabInFrontOfALineOfAPart(root, text, formatTarget, GetParts, keepsLinesAboveParts: false) == false
                     && ReihitsuFormatter.FindUnsupportedSyntax(formatTarget) == null)
                 {
                     context.RegisterCodeFix(CodeAction.Create(CodeFixResources.RH5303Title,

@@ -125,7 +125,7 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineCodeFixProvider 
         {
             if (GetFormattingMember(root, diagnostic.Location.SourceSpan) is not { } member
                 || ReihitsuFormatter.FindUnsupportedSyntax(member) != null
-                || ConstructPartsCodeFixUtilities.HoldsTabInFrontOfALineOfAPart(root, text, GetParts(member), keepsLinesAboveParts: true))
+                || ConstructPartsCodeFixUtilities.HoldsTabInFrontOfALineOfAPart(root, text, member, GetParts, keepsLinesAboveParts: true))
             {
                 continue;
             }

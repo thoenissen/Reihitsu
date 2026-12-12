@@ -44,26 +44,34 @@ internal static class ConstructPartsCodeFixUtilities
     /// Determines whether the fix is withheld for a construct (SHARED-FIX-013, <i>Withholding</i>): a part that spans several
     /// lines has a tab in the whitespace in front of one of its lines, its first line included where the part starts that
     /// line, or, where the lines above the parts stay with them, a line above a part that moves has a tab in front of it,
-    /// whether or not the part spans lines. A tab between two tokens of a part, and a tab in front of a line that keeps its
-    /// column, withhold nothing (<see cref="SyntaxIndentationUtilities.HoldsTabInFrontOfMovingLine"/>,
+    /// whether or not the part spans lines. The leading trivia of the construct's first token is the construct's and holds no
+    /// line above a part, also where that token is a part's first token, so a tab there withholds nothing (FMT-PIPE-037). A
+    /// tab between two tokens of a part, and a tab in front of a line that keeps its column, withhold nothing
+    /// (<see cref="SyntaxIndentationUtilities.HoldsTabInFrontOfMovingLine"/>,
     /// <see cref="SyntaxIndentationUtilities.HoldsTabInFrontOfMovingLineAbove"/>)
     /// </summary>
     /// <param name="root">Root of the document</param>
     /// <param name="text">Text of the document</param>
-    /// <param name="parts">The parts of the construct</param>
+    /// <param name="construct">The construct, in <paramref name="root"/></param>
+    /// <param name="getParts">Gets the parts of the construct</param>
     /// <param name="keepsLinesAboveParts">Whether the lines above each part stay with the part (FMT-PIPE-037), as the fix passes it to <see cref="FormatAroundPartsAsync"/></param>
     /// <returns><see langword="true"/> if a part that spans lines has a tab in front of one of its lines, or a moving line above a part has one</returns>
-    public static bool HoldsTabInFrontOfALineOfAPart(SyntaxNode root, SourceText text, IEnumerable<TextSpan> parts, bool keepsLinesAboveParts)
+    public static bool HoldsTabInFrontOfALineOfAPart(SyntaxNode root, SourceText text, SyntaxNode construct, Func<SyntaxNode, IEnumerable<TextSpan>> getParts, bool keepsLinesAboveParts)
     {
-        foreach (var part in parts)
+        var constructFirstToken = construct.GetFirstToken();
+
+        foreach (var part in getParts(construct))
         {
             if (part.IsEmpty)
             {
                 continue;
             }
 
+            var partFirstToken = root.FindToken(part.Start);
+
             if (keepsLinesAboveParts
-                && SyntaxIndentationUtilities.HoldsTabInFrontOfMovingLineAbove(root, text, root.FindToken(part.Start)))
+                && partFirstToken != constructFirstToken
+                && SyntaxIndentationUtilities.HoldsTabInFrontOfMovingLineAbove(root, text, partFirstToken))
             {
                 return true;
             }
