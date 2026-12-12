@@ -88,4 +88,5 @@ behavior-change — the issue requests new behavior of an analyzer and its code 
 - Cleaner 29 done (b079427): clean.
 - Merged origin/main c20d397 (4 commits; only shared file requirement-ids.txt, merged cleanly, sorted); Release build green.
 - Spec checker 30 done (c86c111): finding 1 (change doc lacks batch-3 Decisions subsection).
-- Next step (repair round 2): spec author 31 → spec checker 32 → auditor 33 → validator
+- Spec author 31 done (dee96db).
+- Next step (repair round 2): spec checker 32 → auditor 33 → validator
