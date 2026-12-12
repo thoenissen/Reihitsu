@@ -334,7 +334,7 @@ public class RH3005UseReadableConditionsOperandLayoutTests : BatchCodeFixTestsBa
     }
 
     /// <summary>
-    /// Verifies the fix moves the later lines of both operands with their first tokens when both span lines, under LF and CRLF
+    /// Verifies the specification example: an operand that the formatter does not let keep its code is laid out as formatting the document lays it out, in one Fix All application, while the other operand keeps its code, under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">The line ending of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -342,9 +342,12 @@ public class RH3005UseReadableConditionsOperandLayoutTests : BatchCodeFixTestsBa
     [DataRow("\n")]
     [DataRow("\r\n")]
     [Requirement("RH3005-009")]
-    public async Task FixMovesTheLaterLinesOfBothOperandsThatSpanLines(string endOfLine)
+    public async Task SpecExampleAnOperandTheFormatterDoesNotLetKeepItsCodeIsLaidOutAsFormattingLaysItOut(string endOfLine)
     {
         const string testCode = """
+                                using System.Collections.Generic;
+                                using System.Linq;
+
                                 class C
                                 {
                                     const int Max = 10;
@@ -356,16 +359,24 @@ public class RH3005UseReadableConditionsOperandLayoutTests : BatchCodeFixTestsBa
                                         return a + b;
                                     }
 
-                                    void M(int x)
+                                    void M(int x, List<string> list)
                                     {
-                                        var b = (Max
-                                                 + Two) {|RH3005:<|} Get(x,
-                                                              _a);
+                                        var b1 = 0 {|RH3005:<|} Get(
+                                                                         x,
+                                                         _a);
+                                        var b2 = 0 {|RH3005:<|} list.FirstOrDefault()?.
+                                                               ToString().Length;
+                                        var b3 = (long)
+                                                                   (Max
+                                   + Two) {|RH3005:<|} Get(x,  _a);
                                     }
                                 }
                                 """;
 
         const string fixedCode = """
+                                 using System.Collections.Generic;
+                                 using System.Linq;
+
                                  class C
                                  {
                                      const int Max = 10;
@@ -377,16 +388,199 @@ public class RH3005UseReadableConditionsOperandLayoutTests : BatchCodeFixTestsBa
                                          return a + b;
                                      }
 
-                                     void M(int x)
+                                     void M(int x, List<string> list)
                                      {
-                                         var b = Get(x,
-                                                     _a) > (Max
-                                                            + Two);
+                                         var b1 = Get(x,
+                                                      _a) > 0;
+                                         var b2 = list.FirstOrDefault()?.ToString().Length > 0;
+                                         var b3 = Get(x,  _a) > (long)(Max
+                                                                       + Two);
+                                     }
+                                 }
+                                 """;
+
+        await VerifyFixAllInOneIterationWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the fix lays out a right operand as formatting the document lays it out where a join moves the token a later line of it is laid out from so that line would start left of the statement, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">The line ending of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH3005-009")]
+    public async Task FixLaysOutARightOperandAsFormattingWhereAJoinMovesALaterLineLeftOfTheStatement(string endOfLine)
+    {
+        const string testCode = """
+                                using System.Collections.Generic;
+                                using System.Linq;
+
+                                class C
+                                {
+                                    const int Max = 10;
+                                    const int Two = 2;
+                                    int _a;
+
+                                    int Get(int a, int b)
+                                    {
+                                        return a + b;
+                                    }
+
+                                    void M(int x, List<string> list)
+                                    {
+                                        var b1 = 0 {|RH3005:<|} Get(
+                                                                         x,
+                                                         _a);
+                                    }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 using System.Collections.Generic;
+                                 using System.Linq;
+
+                                 class C
+                                 {
+                                     const int Max = 10;
+                                     const int Two = 2;
+                                     int _a;
+
+                                     int Get(int a, int b)
+                                     {
+                                         return a + b;
+                                     }
+
+                                     void M(int x, List<string> list)
+                                     {
+                                         var b1 = Get(x,
+                                                      _a) > 0;
                                      }
                                  }
                                  """;
 
         await VerifyCodeFixLaysOutAsFormatter(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the fix lays out a right operand as formatting the document lays it out where formatting removes the line break behind the conditional access of a chain, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">The line ending of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH3005-009")]
+    public async Task FixLaysOutARightOperandAsFormattingWhereALineBreakBehindAConditionalAccessIsRemoved(string endOfLine)
+    {
+        const string testCode = """
+                                using System.Collections.Generic;
+                                using System.Linq;
+
+                                class C
+                                {
+                                    const int Max = 10;
+                                    const int Two = 2;
+                                    int _a;
+
+                                    int Get(int a, int b)
+                                    {
+                                        return a + b;
+                                    }
+
+                                    void M(int x, List<string> list)
+                                    {
+                                        var b2 = 0 {|RH3005:<|} list.FirstOrDefault()?.
+                                                               ToString().Length;
+                                    }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 using System.Collections.Generic;
+                                 using System.Linq;
+
+                                 class C
+                                 {
+                                     const int Max = 10;
+                                     const int Two = 2;
+                                     int _a;
+
+                                     int Get(int a, int b)
+                                     {
+                                         return a + b;
+                                     }
+
+                                     void M(int x, List<string> list)
+                                     {
+                                         var b2 = list.FirstOrDefault()?.ToString().Length > 0;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixLaysOutAsFormatter(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the fix lays out a left operand as formatting the document lays it out where a cast join moves the token its later line is laid out from, and keeps the code of the right operand on one line as written, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">The line ending of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH3005-009")]
+    public async Task FixLaysOutALeftOperandAsFormattingWhereACastJoinMovesItsLaterLineAndKeepsTheRightOperand(string endOfLine)
+    {
+        const string testCode = """
+                                using System.Collections.Generic;
+                                using System.Linq;
+
+                                class C
+                                {
+                                    const int Max = 10;
+                                    const int Two = 2;
+                                    int _a;
+
+                                    int Get(int a, int b)
+                                    {
+                                        return a + b;
+                                    }
+
+                                    void M(int x, List<string> list)
+                                    {
+                                        var b3 = (long)
+                                                                   (Max
+                                   + Two) {|RH3005:<|} Get(x,  _a);
+                                    }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 using System.Collections.Generic;
+                                 using System.Linq;
+
+                                 class C
+                                 {
+                                     const int Max = 10;
+                                     const int Two = 2;
+                                     int _a;
+
+                                     int Get(int a, int b)
+                                     {
+                                         return a + b;
+                                     }
+
+                                     void M(int x, List<string> list)
+                                     {
+                                         var b3 = Get(x,  _a) > (long)(Max
+                                                                       + Two);
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }
 
     /// <summary>

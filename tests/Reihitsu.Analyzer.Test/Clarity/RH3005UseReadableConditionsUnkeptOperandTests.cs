@@ -324,7 +324,7 @@ public class RH3005UseReadableConditionsUnkeptOperandTests : BatchCodeFixTestsBa
     }
 
     /// <summary>
-    /// Verifies the fix is withheld, and the diagnostic still reported, when a later line of the left operand, moved with its opening parenthesis behind the kept right operand, would start one column left of column 0, under LF and CRLF
+    /// Verifies the fix is withheld, and the diagnostic still reported, when a later line of the left operand, moved with its opening parenthesis behind a right operand on one line, would start one column left of the column the line of the comparison is indented to, under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">The line ending of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -332,28 +332,18 @@ public class RH3005UseReadableConditionsUnkeptOperandTests : BatchCodeFixTestsBa
     [DataRow("\n")]
     [DataRow("\r\n")]
     [Requirement("RH3005-010")]
-    public async Task FixIsWithheldWhenALaterLineOfTheLeftOperandBehindTheKeptRightOperandWouldStartLeftOfColumnZero(string endOfLine)
+    public async Task FixIsWithheldWhenALaterLineOfTheLeftOperandBehindARightOperandOnOneLineWouldStartOneColumnLeftOfTheStatement(string endOfLine)
     {
         const string testCode = """
-                                using System;
-
                                 class C
                                 {
                                     const int Max = 10;
                                     const int Two = 2;
 
-                                    int Run(Func<int> f)
-                                    {
-                                        return f();
-                                    }
-
                                     void M(int x)
                                     {
                                         var b = (Max
-                                  + Two) {|RH3005:<|} Run(() =>
-                                   {
-                                       return x;
-                                   });
+                                   + Two) {|RH3005:<|} x;
                                     }
                                 }
                                 """;
@@ -362,83 +352,7 @@ public class RH3005UseReadableConditionsUnkeptOperandTests : BatchCodeFixTestsBa
     }
 
     /// <summary>
-    /// Verifies the fix is withheld, and the diagnostic still reported, when a later line of the left operand, moved with its opening parenthesis behind the kept right operand, would start in column 0, under LF and CRLF
-    /// </summary>
-    /// <param name="endOfLine">The line ending of the document</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [DataRow("\n")]
-    [DataRow("\r\n")]
-    [Requirement("RH3005-010")]
-    public async Task FixIsWithheldWhenALaterLineOfTheLeftOperandBehindTheKeptRightOperandWouldStartInColumnZero(string endOfLine)
-    {
-        const string testCode = """
-                                using System;
-
-                                class C
-                                {
-                                    const int Max = 10;
-                                    const int Two = 2;
-
-                                    int Run(Func<int> f)
-                                    {
-                                        return f();
-                                    }
-
-                                    void M(int x)
-                                    {
-                                        var b = (Max
-                                   + Two) {|RH3005:<|} Run(() =>
-                                    {
-                                        return x;
-                                    });
-                                    }
-                                }
-                                """;
-
-        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testCode, endOfLine));
-    }
-
-    /// <summary>
-    /// Verifies the fix is withheld, and the diagnostic still reported, when a later line of the left operand, moved with its opening parenthesis behind the kept right operand, would start one column left of the column the line of the comparison is indented to, under LF and CRLF
-    /// </summary>
-    /// <param name="endOfLine">The line ending of the document</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [DataRow("\n")]
-    [DataRow("\r\n")]
-    [Requirement("RH3005-010")]
-    public async Task FixIsWithheldWhenALaterLineOfTheLeftOperandBehindTheKeptRightOperandWouldStartOneColumnLeftOfTheStatement(string endOfLine)
-    {
-        const string testCode = """
-                                using System;
-
-                                class C
-                                {
-                                    const int Max = 10;
-                                    const int Two = 2;
-
-                                    int Run(Func<int> f)
-                                    {
-                                        return f();
-                                    }
-
-                                    void M(int x)
-                                    {
-                                        var b = (Max
-                                          + Two) {|RH3005:<|} Run(() =>
-                                           {
-                                               return x;
-                                           });
-                                    }
-                                }
-                                """;
-
-        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testCode, endOfLine));
-    }
-
-    /// <summary>
-    /// Verifies the fix keeps the code of a left operand and moves its later line with its opening parenthesis behind the kept right operand when that line moves exactly to the column the line of the comparison is indented to, under LF and CRLF
+    /// Verifies the fix keeps the code of a left operand and moves its later line with its opening parenthesis behind a right operand on one line when that line moves exactly to the column the line of the comparison is indented to, under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">The line ending of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -447,51 +361,31 @@ public class RH3005UseReadableConditionsUnkeptOperandTests : BatchCodeFixTestsBa
     [DataRow("\r\n")]
     [Requirement("RH3005-009")]
     [Requirement("RH3005-010")]
-    public async Task FixKeepsTheCodeOfALeftOperandWhoseLaterLineMovesBehindTheKeptRightOperandToTheColumnOfTheStatement(string endOfLine)
+    public async Task FixKeepsTheCodeOfALeftOperandWhoseLaterLineMovesBehindARightOperandOnOneLineToTheColumnOfTheStatement(string endOfLine)
     {
         const string testCode = """
-                                using System;
-
                                 class C
                                 {
                                     const int Max = 10;
                                     const int Two = 2;
 
-                                    int Run(Func<int> f)
-                                    {
-                                        return f();
-                                    }
-
                                     void M(int x)
                                     {
                                         var b = (Max
-                                           + Two) {|RH3005:<|} Run(() =>
-                                            {
-                                                return x;
-                                            });
+                                    + Two) {|RH3005:<|} x;
                                     }
                                 }
                                 """;
 
         const string fixedCode = """
-                                 using System;
-
                                  class C
                                  {
                                      const int Max = 10;
                                      const int Two = 2;
 
-                                     int Run(Func<int> f)
-                                     {
-                                         return f();
-                                     }
-
                                      void M(int x)
                                      {
-                                         var b = Run(() =>
-                                         {
-                                             return x;
-                                         }) > (Max
+                                         var b = x > (Max
                                          + Two);
                                      }
                                  }
