@@ -32,5 +32,5 @@ None yet.
 
 ## State
 
-- Last step: test implementer (tests written), b98a8d8.
-- Next: cleaner.
+- Last step: cleaner (clean), 37af014.
+- Next: spec checker.
