@@ -33,7 +33,7 @@ Batch 1 (shape questions, asked 2026-12-12). Maintainer numbering → handover 0
 
 ## Follow-up candidates
 
-(none yet)
+- Declare a comment between a member's name and its `(` unsupported in a change of its own — pending batch 2 question 3 (02-spec-author.md).
 
 ## Audited SHA
 
@@ -44,4 +44,6 @@ Batch 1 (shape questions, asked 2026-12-12). Maintainer numbering → handover 0
 - Spec author handed over `shape question` (01-spec-author.md, commit 5f9acaa).
 - Batch 1 answered (1A, 2A, 3B, 4B).
 - Decision 3: spec author agent was large (context growth ~97k, cache cold) → fresh spec author for the full draft.
-- Next (done after answers): then continue the spec author (agent af00d9779b9b53a92 if warm, else fresh) with the quoted answers for the full draft, then the skeptic.
+- Spec author full draft done (02-spec-author.md, 18cab49): change doc `sdd/changes/2026-12/unsupported-declaration-head-trivia.md` (Draft); 3 output questions + 4 reason texts for batch 2.
+- Next: skeptic (fresh) on 02; then batch 2 (spec author's questions + reason texts + skeptic's); then spec author status/amendment; then test implementer.
+- Earlier: then continue the spec author (agent af00d9779b9b53a92 if warm, else fresh) with the quoted answers for the full draft, then the skeptic.
