@@ -58,7 +58,7 @@ behavior-change — the issue requests new behavior of an analyzer and its code 
 
 - Audited SHA: d50e2c6b49debd5b34d5331726d04f5581a0af32 (audit 10: block, 2 findings)
 - Repair rounds: 2 (round 1: audit 10 findings 1, 2; round 2: spec checker 30 finding 1, change doc batch-3 Decisions entry); audit 17 finding 3/4 handled as architecture finding (decision 17), no round used
-- Last audited SHA: f7b683a7548c821ef9b8ef2d0dcc2262e86d71c9 (audit 33: finding 7; decision 21)
+- Last audited SHA (passing): 1b229b54a6abc7056e3b096ce854ffd212c47a6b (audit 39)
 - Last step finished: skeptic 03 (7d44621): output question (shape) 1 — range variable alone in `select`/`group`, asked as batch 2 before the test implementer.
 - Batch 2 answered (1B). Spec author 04 done (ec9f55a), change doc Accepted.
 - Test implementer 05 done (01573a1): 34 RH3002 tests fail on unchanged code, as expected.
@@ -98,4 +98,5 @@ behavior-change — the issue requests new behavior of an analyzer and its code 
 - Cleaner 37 done (66c1a15): clean.
 - Spec checker 38 done (c32732c): consistent.
 - Merged origin/main dbf08c7 (2 commits, no overlap); Release build green.
-- Next step: auditor 39 → validator
+- Auditor 39 done (fcb3bfe): pass, no findings. Audited SHA 1b229b54a6abc7056e3b096ce854ffd212c47a6b.
+- Next step: validator 40, then publish (section 8).
