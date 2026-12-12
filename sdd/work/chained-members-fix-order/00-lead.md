@@ -37,4 +37,5 @@
 - Spec author full draft done (02-spec-author.md, d3bdcb6): change doc Draft; open output questions 1 (empty types, RH5412–RH5416/RH5418) and 2 (comment tail); item 3 lists further visible changes following answer 1B.
 - Skeptic done (03-skeptic.md, proceed). Batch 2 asked: Q1 empty types (02 Q1), Q2 comment tail (02 Q2 + skeptic's other side). O3 (RH5113 chained semicolons) open for the test implementer.
 - Batch 2 answered: Q1 A, Q2 A.
-- Next step: one fresh spec author pass (answers into Decisions, decisions 3–5 amendments, Status Accepted); then test implementer.
+- Spec author amendment done (04-spec-author.md, ea89da8): change doc Accepted, no open questions.
+- Next step: test implementer (matrix incl. order tests per path and O3).
