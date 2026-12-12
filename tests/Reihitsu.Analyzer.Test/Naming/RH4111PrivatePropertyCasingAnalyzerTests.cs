@@ -449,6 +449,97 @@ public class RH4111PrivatePropertyCasingAnalyzerTests : BatchCodeFixTestsBase<RH
         await Verify(testCode, fixedCode);
     }
 
+    /// <summary>
+    /// Verifies that a property without accessibility modifier belongs to the private group in a record struct
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-CASING-004")]
+    [Requirement("RH4111-001")]
+    public async Task PropertyWithoutAccessibilityModifierBelongsToThePrivateGroupInRecordStruct()
+    {
+        const string testCode = """
+                                public record struct R
+                                {
+                                    int {|RH4111:count|} { get; set; }
+                                    public int Total => 0;
+                                }
+                                """;
+
+        await Verify(testCode);
+    }
+
+    /// <summary>
+    /// Verifies that a property without accessibility modifier belongs to the private group in a class nested in an
+    /// interface, and in a class nested one level deeper, while a property of the interface itself does not
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-CASING-004")]
+    [Requirement("RH4111-001")]
+    public async Task PropertiesWithoutAccessibilityModifierBelongToThePrivateGroupInClassesNestedInInterfaces()
+    {
+        const string testCode = """
+                                public interface I
+                                {
+                                    int value { get; }
+
+                                    public class Nested
+                                    {
+                                        int {|RH4111:count|} => 0;
+
+                                        class Inner
+                                        {
+                                            int {|RH4111:total|} => 0;
+                                        }
+                                    }
+                                }
+                                """;
+
+        await Verify(testCode);
+    }
+
+    /// <summary>
+    /// Verifies that a property without accessibility modifier in a union body is reported as a member of the private
+    /// group
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task PropertyWithoutAccessibilityModifierInUnionIsReportedAsPrivate()
+    {
+        const string testCode = """
+                                public union U(int, string)
+                                {
+                                    int {|RH4111:count|} => 1;
+                                    public int Total => 1;
+                                }
+                                """;
+
+        await Verify(testCode);
+    }
+
+    /// <summary>
+    /// Verifies that a property without accessibility modifier in an extension block is reported as a member of the
+    /// private group
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task PropertyWithoutAccessibilityModifierInExtensionBlockIsReportedAsPrivate()
+    {
+        const string testCode = """
+                                public static class E
+                                {
+                                    extension(string s)
+                                    {
+                                        int {|RH4111:length|} => s.Length;
+                                        public int Size => s.Length;
+                                    }
+                                }
+                                """;
+
+        await Verify(testCode);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

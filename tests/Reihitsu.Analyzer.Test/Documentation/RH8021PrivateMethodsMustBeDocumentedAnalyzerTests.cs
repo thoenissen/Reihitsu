@@ -416,5 +416,36 @@ public class RH8021PrivateMethodsMustBeDocumentedAnalyzerTests : AnalyzerTestsBa
         await Verify(source);
     }
 
+    /// <summary>
+    /// Verifies a diagnostic is reported for an undocumented method without an access modifier in a class nested in an
+    /// interface, which belongs to the private group, while a method of the interface itself does not
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8021-001")]
+    [Requirement("SHARED-DOC-002")]
+    public async Task VerifyDiagnosticForImplicitlyPrivateMethodOfClassNestedInInterface()
+    {
+        const string source = """
+                              namespace TestNamespace;
+
+                              /// <summary>Contract.</summary>
+                              public interface IContract
+                              {
+                                  void Run();
+
+                                  /// <summary>Nested.</summary>
+                                  public class Nested
+                                  {
+                                      void {|#0:Execute|}()
+                                      {
+                                      }
+                                  }
+                              }
+                              """;
+
+        await Verify(source, Diagnostics(RH8021PrivateMethodsMustBeDocumentedAnalyzer.DiagnosticId, MessageFormat));
+    }
+
     #endregion // Tests
 }
