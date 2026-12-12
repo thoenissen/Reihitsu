@@ -62,4 +62,6 @@ Roles: spec author (clarification only: RH5107-003/-004 describe the hand-writte
 - 09-auditor: pass, text cleanup (7179aed). **Audited SHA: 67cdd35.** Findings: (1) `MayOfferFix` summary → cleaner; (2) rule page How-to-fix first sentence (+ change doc item 14) → spec author. Prove with verify-text-only --base 67cdd35.
 - 10-cleaner 872e77d, 11-spec-author 93e4e03: text-only proof vs 67cdd35 PASS.
 - 13-issue-manager: filed #2265 (RH5108 whole list), #2266 (shared guard helper), #2267 (Fix All cost), #2268 (fix title) — aa35536.
-- Next: validator (12) running; then note, delete sdd/work, trigger, publish.
+- 12-validator: FAIL (35ce9fd) — cost test ApplyingTheFixGrowsLinearlyWithTheNumberOfParameters ratio 20.56 > 20 (single fix, 400 vs 3200 params); later test projects not run.
+- Repair round 1 (PR-introduced, same requirement FC-046): worklist = that failure → implementer (14). Then cleaner, spec checker, auditor (repair only), validator.
+- Next: implementer repair (14).
