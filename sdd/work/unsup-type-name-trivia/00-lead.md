@@ -16,13 +16,19 @@ Input of the issue (comment between `int` and `Q`, accessor list over several li
 
 ## Maintainer answers
 
-Batch 1 (shape questions, asked 2026-12-12). Maintainer numbering → handover 01 numbering: 1→1, 2→3, 3→4, 4→5 (handover question 2 decided by pattern, decision 1). Answers: pending.
+Batch 1 (shape questions, asked 2026-12-12). Maintainer numbering → handover 01 numbering: 1→1, 2→3, 3→4, 4→5 (handover question 2 decided by pattern, decision 1). Answers (maintainer, 2026-12-12, summarized from German): **1A, 2A, 3B, 4B** — declare all of them unsupported in this change.
+  - 1A: a directive or disabled text between a declaration's type and its name is refused too (with comments).
+  - 2A: every declaration kind of the complete list (property, indexer, event with accessors, method, local function, delegate, operator, variable declaration, `foreach` variable, `catch` variable, `out`/deconstruction declaration, type or `var` pattern with a name, typed `from`/`join` variable). Reason given: these comments keep the source from being formatted properly; they are places for comments that are not wanted.
+  - 3B: a comment inside a declaration's type (`List<int // c⏎>`, `(int, // c⏎int)`) and a comment between an indexer's `this` and its `[` are declared unsupported in this change.
+  - 4B: a comment (directive, disabled text) behind a declaration-head keyword (`delegate`, `event`, `implicit`, `explicit`, `operator`, `checked`; the FMT-BREAK-057 gap) is declared unsupported in this change.
+  - Maintainer's stated reason for all: these are all places for comments that are not wanted / not supported positions.
 
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 1 | spec author (shape question) | Handover 01 question 2: a comment between the type and the name on one line (`public int /* c */ P { get; set; }`) — refuse or keep? | Refuse; not asked. | Answered pattern: the maintainer's answer recorded in `accessor-list-wrapped-declaration.md` says a comment between a declaration's type and its name is not supported *at that position*, with no line condition; the reason gives one output for the same position on one line. Listed in the PR's Review notes as a pattern-decided case. | Decided by the recorded maintainer answer (answered pattern). | (spec diff) |
+| 3 | spec author (after batch 1) | Continue or fresh spec author? | Fresh. | usage.sh: context growth 96.7k with a cold cache, above the ~50k cold threshold. | Process choice. | – |
 | 2 | spec author (shape question) | New FMT-UNSUP requirement or a row of FMT-UNSUP-017's table? | Row of FMT-UNSUP-017, as the spec author leans, unless the full draft shows a reason against it. | FMT-UNSUP-017 is the table of gaps the line-break phase joins; FMT-BREAK-056 is such a join. | Spec structure is internal. | (spec diff) |
 
 ## Follow-up candidates
@@ -36,4 +42,6 @@ Batch 1 (shape questions, asked 2026-12-12). Maintainer numbering → handover 0
 ## Worklist / next step
 
 - Spec author handed over `shape question` (01-spec-author.md, commit 5f9acaa).
-- Next: wait for batch 1 answers; then continue the spec author (agent af00d9779b9b53a92 if warm, else fresh) with the quoted answers for the full draft, then the skeptic.
+- Batch 1 answered (1A, 2A, 3B, 4B).
+- Decision 3: spec author agent was large (context growth ~97k, cache cold) → fresh spec author for the full draft.
+- Next (done after answers): then continue the spec author (agent af00d9779b9b53a92 if warm, else fresh) with the quoted answers for the full draft, then the skeptic.
