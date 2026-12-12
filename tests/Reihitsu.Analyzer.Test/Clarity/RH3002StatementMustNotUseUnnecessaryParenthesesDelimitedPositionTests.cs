@@ -296,13 +296,15 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesDelimitedPositionTes
     }
 
     /// <summary>
-    /// Verifies the specification example: a pair whose content starts with a method named <c>with</c> stays at the start
-    /// of an element, as the element and as a receiver or an operand there, while the same pair further inside the element
-    /// and another receiver at the start are reported and fixed
+    /// Verifies the specification example: a pair whose content starts with a method named <c>with</c>, written as is or
+    /// with a Unicode escape, stays at the start of an element, as the element, as a receiver or an operand there, and as a
+    /// pair around such a receiver, while the same pair further inside the element, a pair directly inside a kept pair,
+    /// another receiver at the start, and a pair around the verbatim name <c>@with</c> are reported and fixed
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH3002-013")]
+    [Requirement("RH3002-001")]
     [Requirement("RH3002-002")]
     public async Task ParenthesesThatKeepAnElementFromBecomingAWithElementAreNotReported()
     {
@@ -313,13 +315,18 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesDelimitedPositionTes
                                 {
                                     static int with(int x) => x;
 
-                                    void M(bool c)
+                                    void M(bool c, int r)
                                     {
                                         List<int> a = [(with(5))];
                                         List<string> b = [(with(5)).ToString()];
                                         List<int> d = [(with(5)) + 1];
                                         List<int> e = [1 + {|RH3002:(with(5))|}];
                                         List<string> f = [{|RH3002:(c)|}.ToString()];
+                                        List<string> g = [({|RH3002:(with(5))|}.ToString())];
+                                        List<int> h = [((..r).ToString()).Length];
+                                        List<int> i = [(\u0077ith(5))];
+                                        List<int> j = [{|RH3002:(@with(5))|}];
+                                        List<string> k = [{|RH3002:(@with(5))|}.ToString()];
                                     }
                                 }
                                 """;
@@ -331,13 +338,18 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesDelimitedPositionTes
                                  {
                                      static int with(int x) => x;
 
-                                     void M(bool c)
+                                     void M(bool c, int r)
                                      {
                                          List<int> a = [(with(5))];
                                          List<string> b = [(with(5)).ToString()];
                                          List<int> d = [(with(5)) + 1];
                                          List<int> e = [1 + with(5)];
                                          List<string> f = [c.ToString()];
+                                         List<string> g = [(with(5).ToString())];
+                                         List<int> h = [((..r).ToString()).Length];
+                                         List<int> i = [(\u0077ith(5))];
+                                         List<int> j = [@with(5)];
+                                         List<string> k = [@with(5).ToString()];
                                      }
                                  }
                                  """;
@@ -346,15 +358,15 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesDelimitedPositionTes
     }
 
     /// <summary>
-    /// Verifies a pair at the start of an element whose content starts with a kept pair, rather than with <c>..</c> or
-    /// <c>with (</c>, is reported, a pair directly inside a pair around <c>with(…)</c> is reported, and a pair around a range
-    /// without a left operand stays in the middle and at the end of the element list and in a nested collection expression
+    /// Verifies a pair that is an element whose content, read past the pair it starts with, starts with <c>..</c> stays, a
+    /// pair directly inside a pair around <c>with(…)</c> is reported, and a pair around a range without a left operand stays
+    /// in the middle and at the end of the element list and in a nested collection expression
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH3002-013")]
     [Requirement("RH3002-006")]
-    public async Task OnlyPairsWhoseContentStartsWithASpreadOrAWithElementAreKeptAtTheStartOfAnElement()
+    public async Task PairsWhoseContentStartsWithASpreadOrAWithElementThroughLeadingPairsAreKeptAtTheStartOfAnElement()
     {
         const string testCode = """
                                 using System;
@@ -366,7 +378,7 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesDelimitedPositionTes
 
                                     void M(int a, int b)
                                     {
-                                        List<string> s = [{|RH3002:((..a).ToString())|}, ({|RH3002:(with(5))|}.ToString())];
+                                        List<string> s = [((..a).ToString()), ({|RH3002:(with(5))|}.ToString())];
                                         List<int> w = [({|RH3002:(with(5))|})];
                                         Range[] r = [a..b, (..a), (..b)];
                                         Range[][] n = [[(..a)], [a..b, (..b)]];
@@ -384,7 +396,7 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesDelimitedPositionTes
 
                                      void M(int a, int b)
                                      {
-                                         List<string> s = [(..a).ToString(), (with(5).ToString())];
+                                         List<string> s = [((..a).ToString()), (with(5).ToString())];
                                          List<int> w = [(with(5))];
                                          Range[] r = [a..b, (..a), (..b)];
                                          Range[][] n = [[(..a)], [a..b, (..b)]];
@@ -397,14 +409,13 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesDelimitedPositionTes
 
     /// <summary>
     /// Verifies a pair that is an element of a collection expression, around a binary expression whose left operand is a kept
-    /// pair around a range without a left operand, is reported: the content starts with <c>(</c>, not with <c>..</c>, so
-    /// removing the pair leaves the element a binary expression
+    /// pair around a range without a left operand, is not reported: its content, read past the pair it starts with, starts
+    /// with <c>..</c>
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH3002-013")]
-    [Requirement("RH3002-001")]
-    public async Task PairAroundABinaryExpressionStartingWithAKeptPairAroundARangeIsReportedAsAnElement()
+    public async Task PairAroundABinaryExpressionStartingWithAKeptPairAroundARangeIsNotReportedAsAnElement()
     {
         const string testCode = """
                                 using System.Collections.Generic;
@@ -413,7 +424,62 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesDelimitedPositionTes
                                 {
                                     void M(int a, string b)
                                     {
-                                        List<string> s = [{|RH3002:((..a) + b)|}];
+                                        List<string> s = [((..a) + b)];
+                                    }
+                                }
+                                """;
+
+        await Verify(testCode);
+    }
+
+    /// <summary>
+    /// Verifies a pair at the start of an element around a receiver or a left operand that starts with a kept pair around a
+    /// range without a left operand or around a binary expression starting with a method named <c>with</c> is not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3002-013")]
+    public async Task PairAroundAReceiverOrAnOperandStartingWithAKeptPairAtTheStartOfAnElementIsNotReported()
+    {
+        const string testCode = """
+                                using System.Collections.Generic;
+
+                                class C
+                                {
+                                    static int with(int x) => x;
+
+                                    void M(int a)
+                                    {
+                                        List<int> t1 = [((..a).ToString()).Length];
+                                        List<int> t2 = [((with(5) + 1).ToString()).Length];
+                                        List<string> t3 = [((..a).ToString()) + "x"];
+                                    }
+                                }
+                                """;
+
+        await Verify(testCode);
+    }
+
+    /// <summary>
+    /// Verifies that of a pair around a pair around a method named <c>with</c> as the left operand at the start of an element,
+    /// the outer pair stays and the inner pair is reported and fixed, and the fixed element is not reported again
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3002-013")]
+    [Requirement("RH3002-002")]
+    public async Task PairAroundAnOperandAroundAWithInvocationAtTheStartOfAnElementStaysAndTheOperandPairIsReportedAndFixed()
+    {
+        const string testCode = """
+                                using System.Collections.Generic;
+
+                                class C
+                                {
+                                    static int with(int x) => x;
+
+                                    void M()
+                                    {
+                                        List<int> a = [({|RH3002:(with(5))|} + 1)];
                                     }
                                 }
                                 """;
@@ -423,9 +489,88 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesDelimitedPositionTes
 
                                  class C
                                  {
-                                     void M(int a, string b)
+                                     static int with(int x) => x;
+
+                                     void M()
                                      {
-                                         List<string> s = [(..a) + b];
+                                         List<int> a = [(with(5) + 1)];
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies a pair around a method named <c>with</c> written with a Unicode escape stays at the start of an element as the
+    /// element, as a receiver, and as a left operand, as the parser reads the escaped name as the keyword
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3002-013")]
+    public async Task PairAroundAWithInvocationWrittenWithAUnicodeEscapeAtTheStartOfAnElementIsNotReported()
+    {
+        const string testCode = """
+                                using System.Collections.Generic;
+
+                                class C
+                                {
+                                    static int with(int x) => x;
+
+                                    void M()
+                                    {
+                                        List<int> a = [(\u0077ith(5))];
+                                        List<string> b = [(\u0077ith(5)).ToString()];
+                                        List<int> d = [(\u0077ith(5)) + 1];
+                                    }
+                                }
+                                """;
+
+        await Verify(testCode);
+    }
+
+    /// <summary>
+    /// Verifies a pair around the verbatim name <c>@with</c> followed by <c>(</c> at the start of an element is reported and
+    /// fixed as the element, as a receiver, as a left operand, and as both pairs of a nested pair, as the parser never reads a
+    /// verbatim name as the keyword
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3002-013")]
+    [Requirement("RH3002-001")]
+    [Requirement("RH3002-002")]
+    public async Task PairAroundAVerbatimWithInvocationAtTheStartOfAnElementIsReportedAndFixed()
+    {
+        const string testCode = """
+                                using System.Collections.Generic;
+
+                                class C
+                                {
+                                    static int with(int x) => x;
+
+                                    void M()
+                                    {
+                                        List<int> a = [{|RH3002:(@with(5))|}];
+                                        List<string> b = [{|RH3002:(@with(5))|}.ToString()];
+                                        List<int> d = [{|RH3002:(@with(5))|} + 1];
+                                        List<int> e = [{|RH3002:({|RH3002:(@with(5))|})|}];
+                                    }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 using System.Collections.Generic;
+
+                                 class C
+                                 {
+                                     static int with(int x) => x;
+
+                                     void M()
+                                     {
+                                         List<int> a = [@with(5)];
+                                         List<string> b = [@with(5).ToString()];
+                                         List<int> d = [@with(5) + 1];
+                                         List<int> e = [@with(5)];
                                      }
                                  }
                                  """;
@@ -435,7 +580,8 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesDelimitedPositionTes
 
     /// <summary>
     /// Verifies the specification example: a pair in front of <c>into</c> whose content is a query, or ends in one behind
-    /// the false branch of a conditional expression, an assignment, or a lambda, is not reported
+    /// the false branch of a conditional expression, an assignment, or a lambda, or in a pair behind the false branch of a
+    /// conditional expression or the right operand of <c>??</c>, is not reported
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -456,6 +602,8 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesDelimitedPositionTes
                                         var q3 = from a in xs select (c ? xs : from b in ys select b) into g select g.Count();
                                         var q5 = from a in xs select (e = from b in ys select b) into g select g.Count();
                                         var q6 = from a in xs select (f = y => from b in ys select b) into g select g;
+                                        var q7 = from a in xs select (c ? xs : (from b in ys select b)) into g select g.Count();
+                                        var q8 = from a in xs select (e ?? (from b in ys select b)) into g select g.Count();
                                     }
                                 }
                                 """;
@@ -465,7 +613,8 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesDelimitedPositionTes
 
     /// <summary>
     /// Verifies a pair in front of <c>into</c> whose content ends in a query behind the right operand of <c>??</c> or
-    /// <c>+</c>, behind several such constructs, or in front of the <c>into</c> of a <c>join</c> clause is not reported
+    /// <c>+</c>, behind several such constructs, in a pair behind them, or in front of the <c>into</c> of a <c>join</c> clause
+    /// is not reported
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -484,6 +633,8 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesDelimitedPositionTes
                                         var q2 = from a in xs select ("x" + from b in ys select b) into g select g.Length;
                                         var q3 = from a in xs select (c ? xs : e ?? from b in ys select b) into g select g.Count();
                                         var q4 = from a in os join b in os on a equals (from d in ys select d) into g select g.Count();
+                                        var q5 = from a in xs select ("x" + (from b in ys select b)) into g select g.Length;
+                                        var q6 = from a in xs select (c ? xs : e ?? (from b in ys select b)) into g select g.Count();
                                     }
                                 }
                                 """;
@@ -492,41 +643,102 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesDelimitedPositionTes
     }
 
     /// <summary>
-    /// Verifies the specification example: a pair directly inside a pair in front of <c>into</c>, a pair in front of
-    /// <c>into</c> around other content, and a pair around a query that no <c>into</c> follows are reported and fixed
+    /// Verifies a pair in front of <c>into</c> whose content ends in a query behind a user-defined prefix <c>-</c> or
+    /// <c>!</c>, in a <c>select</c>, a <c>group</c>, and a <c>join</c> clause, or behind the <c>..</c> of a range is not
+    /// reported
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH3002-014")]
-    [Requirement("RH3002-006")]
-    public async Task OtherParenthesesInFrontOfIntoAreReportedAndFixed()
+    public async Task ParenthesesInFrontOfIntoAroundContentEndingInAQueryBehindAPrefixOperatorOrARangeAreNotReported()
     {
         const string testCode = """
+                                using System;
                                 using System.Linq;
+
+                                class Q
+                                {
+                                    public Q Select(Func<int, int> selector) => this;
+
+                                    public static Q operator -(Q q) => q;
+
+                                    public static Q operator !(Q q) => q;
+
+                                    public static implicit operator Index(Q q) => default;
+                                }
 
                                 class C
                                 {
-                                    void M(int[] xs, int[] ys, bool c)
+                                    void M(int[] xs, object[] os, Q ys)
                                     {
-                                        var q4 = from a in xs select ({|RH3002:(from b in ys select b)|}) into g select g.Count();
-                                        var r1 = from a in xs select {|RH3002:(a + 1)|} into g select g;
-                                        var r2 = from a in xs select {|RH3002:(c ? xs : ys)|} into g select g.Count();
-                                        var r3 = from a in xs select {|RH3002:(from b in ys select b)|};
+                                        var q1 = from p in xs select (-from q in ys select q) into g select g;
+                                        var q2 = from p in xs select (!from q in ys select q) into g select g;
+                                        var q3 = from p in xs group p by (-from q in ys select q) into g select g.Key;
+                                        var q4 = from p in os join r in os on p equals (-from q in ys select q) into g select g;
+                                        var q5 = from p in xs select (p..from q in ys select q) into g select g;
+                                    }
+                                }
+                                """;
+
+        await Verify(testCode);
+    }
+
+    /// <summary>
+    /// Verifies a pair in front of <c>into</c> around a prefix <c>-</c> or a range whose operand is a query closed by an
+    /// argument list is reported and fixed
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3002-014")]
+    [Requirement("RH3002-001")]
+    public async Task ParenthesesInFrontOfIntoAroundAPrefixOperatorOrARangeEndingInAnArgumentListAreReportedAndFixed()
+    {
+        const string testCode = """
+                                using System;
+                                using System.Linq;
+
+                                class Q
+                                {
+                                    public Q Select(Func<int, int> selector) => this;
+
+                                    public static Q operator -(Q q) => q;
+
+                                    public static implicit operator Index(Q q) => default;
+                                }
+
+                                class C
+                                {
+                                    static Q F(Q q) => q;
+
+                                    void M(int[] xs, Q ys)
+                                    {
+                                        var r1 = from p in xs select {|RH3002:(-F(from q in ys select q))|} into g select g;
+                                        var r2 = from p in xs select {|RH3002:(p..F(from q in ys select q))|} into g select g;
                                     }
                                 }
                                 """;
 
         const string fixedCode = """
+                                 using System;
                                  using System.Linq;
+
+                                 class Q
+                                 {
+                                     public Q Select(Func<int, int> selector) => this;
+
+                                     public static Q operator -(Q q) => q;
+
+                                     public static implicit operator Index(Q q) => default;
+                                 }
 
                                  class C
                                  {
-                                     void M(int[] xs, int[] ys, bool c)
+                                     static Q F(Q q) => q;
+
+                                     void M(int[] xs, Q ys)
                                      {
-                                         var q4 = from a in xs select (from b in ys select b) into g select g.Count();
-                                         var r1 = from a in xs select a + 1 into g select g;
-                                         var r2 = from a in xs select c ? xs : ys into g select g.Count();
-                                         var r3 = from a in xs select from b in ys select b;
+                                         var r1 = from p in xs select -F(from q in ys select q) into g select g;
+                                         var r2 = from p in xs select p..F(from q in ys select q) into g select g;
                                      }
                                  }
                                  """;
@@ -535,8 +747,59 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesDelimitedPositionTes
     }
 
     /// <summary>
-    /// Verifies a pair in front of <c>into</c> whose content closes a parenthesis or a brace after the query, and a pair
-    /// around a query in front of a clause keyword other than <c>into</c>, are reported and fixed
+    /// Verifies the specification example: a pair directly inside a pair in front of <c>into</c> and a pair around a query as
+    /// the right side of an assignment inside it, a pair in front of <c>into</c> around other content, a query closed by an
+    /// argument list included, and a pair around a query that no <c>into</c> follows are reported and fixed
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3002-014")]
+    [Requirement("RH3002-006")]
+    public async Task OtherParenthesesInFrontOfIntoAreReportedAndFixed()
+    {
+        const string testCode = """
+                                using System.Collections.Generic;
+                                using System.Linq;
+
+                                class C
+                                {
+                                    void M(int[] xs, int[] ys, bool c, IEnumerable<int> e)
+                                    {
+                                        var q4 = from a in xs select ({|RH3002:(from b in ys select b)|}) into g select g.Count();
+                                        var q9 = from a in xs select (e = {|RH3002:(from b in ys select b)|}) into g select g.Count();
+                                        var r1 = from a in xs select {|RH3002:(a + 1)|} into g select g;
+                                        var r2 = from a in xs select {|RH3002:(c ? xs : ys)|} into g select g.Count();
+                                        var r3 = from a in xs select {|RH3002:(from b in ys select b)|};
+                                        var r4 = from a in xs select {|RH3002:(xs.Concat(from b in ys select b))|} into g select g.Count();
+                                    }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 using System.Collections.Generic;
+                                 using System.Linq;
+
+                                 class C
+                                 {
+                                     void M(int[] xs, int[] ys, bool c, IEnumerable<int> e)
+                                     {
+                                         var q4 = from a in xs select (from b in ys select b) into g select g.Count();
+                                         var q9 = from a in xs select (e = from b in ys select b) into g select g.Count();
+                                         var r1 = from a in xs select a + 1 into g select g;
+                                         var r2 = from a in xs select c ? xs : ys into g select g.Count();
+                                         var r3 = from a in xs select from b in ys select b;
+                                         var r4 = from a in xs select xs.Concat(from b in ys select b) into g select g.Count();
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies a pair in front of <c>into</c> whose content closes an argument list or a brace after the query, also inside
+    /// a pair at the end of the content, which is reported too, and a pair around a query in front of a clause keyword other
+    /// than <c>into</c>, are reported and fixed
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -557,6 +820,7 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesDelimitedPositionTes
                                         var r1 = from a in xs select {|RH3002:(F(from b in ys select b))|} into g select g;
                                         var r2 = from a in xs select {|RH3002:(new[] { from b in ys select b })|} into g select g.Length;
                                         var r3 = from a in xs let q = {|RH3002:(from b in ys select b)|} where q.Any() select q.Count();
+                                        var r4 = from a in xs select {|RH3002:(1 + {|RH3002:(F(from b in ys select b))|})|} into g select g;
                                     }
                                 }
                                 """;
@@ -574,6 +838,7 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesDelimitedPositionTes
                                          var r1 = from a in xs select F(from b in ys select b) into g select g;
                                          var r2 = from a in xs select new[] { from b in ys select b } into g select g.Length;
                                          var r3 = from a in xs let q = from b in ys select b where q.Any() select q.Count();
+                                         var r4 = from a in xs select 1 + F(from b in ys select b) into g select g;
                                      }
                                  }
                                  """;
