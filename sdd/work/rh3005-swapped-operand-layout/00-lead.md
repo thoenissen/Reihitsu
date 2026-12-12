@@ -22,6 +22,7 @@
 | 2 | skeptic | Fix shifts later lines by its own computed amount vs. reading the formatter's result | Read the formatter's result (`FormatNodeInDocumentAsync`), no column prediction | FC-044; avoids rebuilding the moved-line classification | Internal mechanism | — |
 | 3 | skeptic | Formatting through the formatter makes SHARED-FIX-011 withhold every RH3005 fix in a document with a syntax error | Accept; name it in PR review notes | Unchanged SHARED-FIX-011 demands it | Demanded by an unchanged requirement | — |
 | 4 | skeptic | Withhold the fix for multi-line operands instead | No | Code people commonly write; refusing would be a maintainer question and the fix is cheap | Not taken | — |
+| 6 | spec author | Change doc for RH3005-009? | None: single-line output unchanged, multi-line output demanded by SHARED-FIX-007, construct/parts as answer OQ1 chose | 02-spec-author.md | Covered by OQ1 and SHARED-FIX-007 | bdbbce3 |
 | 5 | skeptic | Line break between operand and operator joined today (C01-C03) | Keep the join, pin with C02/C03 | Formatting keeps the joined line, so 007 holds there | Unchanged output | — |
 
 ## Follow-up candidates
@@ -32,4 +33,5 @@
 
 - Last step: skeptic (01-skeptic.md, verdict output question).
 - Answered: output question 1 = A. Was: output question 1 (A: operands keep their own code, layout-only mode + SHARED-FIX-013 in RH3005 spec; B: format the whole swapped comparison) asked to maintainer. Lane stays bug fix under B; A needs an RH3005 spec change (spec author clarification — lane-check decides).
-- Next: spec author (RH3005 spec clarification for answer A), then test implementer.
+- Spec author done (02, RH3005-009, bdbbce3). Waiting: OQ2 (F03, line break inside an operand the formatter joins: A join, B keep breaks). Tests except F03 may proceed after answer.
+- Next: test implementer (after OQ2).
