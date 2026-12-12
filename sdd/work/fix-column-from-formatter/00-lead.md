@@ -66,4 +66,5 @@
 - 13 cleaner: clean (a5bd84c). 14 spec checker: consistent (b24306d).
 - 15 auditor: pass, text cleanup (e1ff756), audited SHA **364425d**. Finding #3 → cleaner (16) comment sweep, text-only proof.
 - 16 cleaner: 3 summaries reworded (43a0b01), TEXT-ONLY PROOF PASS vs 364425d.
-- Next: validator (17), then publish.
+- 17 validator: PASS at 2e3c115 (e2a6fb8). Lane check confirmed on head.
+- Next: issue manager (18) with the 6 follow-up candidates, then note, delete sdd/work, trigger commit, PR.
