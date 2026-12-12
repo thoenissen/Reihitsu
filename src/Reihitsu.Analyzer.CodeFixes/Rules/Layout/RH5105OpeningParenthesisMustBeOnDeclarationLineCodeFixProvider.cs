@@ -19,8 +19,9 @@ namespace Reihitsu.Analyzer.CodeFixes.Rules.Layout;
 /// <summary>
 /// Code fix provider for <see cref="RH5105OpeningParenthesisMustBeOnDeclarationLineAnalyzer"/>. The fix moves
 /// the reported opening parenthesis behind the token in front of it and lays out the whole parameter list through the
-/// shared formatter (RH5105-003), and is withheld when a comment or a preprocessor directive sits anywhere in that list
-/// or in the gap in front of the parenthesis (RH5105-004)
+/// shared formatter (RH5105-003). It is withheld when a comment or a preprocessor directive sits anywhere in that list
+/// or in the gap in front of the parenthesis (RH5105-004), and when a parameter that starts on the parenthesis's line
+/// ends on a later line (RH5105-005)
 /// </summary>
 [Shared]
 [ExportCodeFixProvider(LanguageNames.CSharp, Name = nameof(RH5105OpeningParenthesisMustBeOnDeclarationLineCodeFixProvider))]
@@ -50,6 +51,34 @@ public class RH5105OpeningParenthesisMustBeOnDeclarationLineCodeFixProvider : Re
         }
 
         return await ConstructPartsCodeFixUtilities.FormatAroundPartsAsync(joinedDocument, joinedParameterList, ConstructPartsCodeFixUtilities.GetParameterParts, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Determines whether a parameter whose first token stands on the line of the opening parenthesis ends on a later line
+    /// (RH5105-005). Deleting the gap in front of the parenthesis shifts only the first line of such a parameter, so the
+    /// parameter would not move as one piece
+    /// </summary>
+    /// <param name="text">Text of the document</param>
+    /// <param name="parameterList">Parameter list whose opening parenthesis is reported</param>
+    /// <returns><see langword="true"/> if a parameter that starts on the parenthesis's line spans lines</returns>
+    private static bool HoldsParameterThatSpansLinesFromTheParenthesisLine(SourceText text, ParameterListSyntax parameterList)
+    {
+        var parenthesisLineNumber = text.Lines.GetLineFromPosition(parameterList.OpenParenToken.SpanStart).LineNumber;
+
+        foreach (var parameter in parameterList.Parameters)
+        {
+            if (text.Lines.GetLineFromPosition(parameter.SpanStart).LineNumber != parenthesisLineNumber)
+            {
+                return false;
+            }
+
+            if (text.Lines.GetLineFromPosition(parameter.Span.End).LineNumber != parenthesisLineNumber)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     #endregion // Methods
@@ -90,6 +119,7 @@ public class RH5105OpeningParenthesisMustBeOnDeclarationLineCodeFixProvider : Re
 
             if (parameterList == null
                 || SyntaxTriviaUtilities.WouldJoinAcrossUnjoinableTrivia(parameterList.OpenParenToken.GetPreviousToken(), parameterList.OpenParenToken)
+                || HoldsParameterThatSpansLinesFromTheParenthesisLine(text, parameterList)
                 || ConstructPartsCodeFixUtilities.MayLayOutParameterList(root, text, parameterList) == false)
             {
                 continue;
