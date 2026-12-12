@@ -16,12 +16,14 @@ Input of the issue (comment between `int` and `Q`, accessor list over several li
 
 ## Maintainer answers
 
-(none yet in this run)
+Batch 1 (shape questions, asked 2026-12-12). Maintainer numbering → handover 01 numbering: 1→1, 2→3, 3→4, 4→5 (handover question 2 decided by pattern, decision 1). Answers: pending.
 
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | spec author (shape question) | Handover 01 question 2: a comment between the type and the name on one line (`public int /* c */ P { get; set; }`) — refuse or keep? | Refuse; not asked. | Answered pattern: the maintainer's answer recorded in `accessor-list-wrapped-declaration.md` says a comment between a declaration's type and its name is not supported *at that position*, with no line condition; the reason gives one output for the same position on one line. Listed in the PR's Review notes as a pattern-decided case. | Decided by the recorded maintainer answer (answered pattern). | (spec diff) |
+| 2 | spec author (shape question) | New FMT-UNSUP requirement or a row of FMT-UNSUP-017's table? | Row of FMT-UNSUP-017, as the spec author leans, unless the full draft shows a reason against it. | FMT-UNSUP-017 is the table of gaps the line-break phase joins; FMT-BREAK-056 is such a join. | Spec structure is internal. | (spec diff) |
 
 ## Follow-up candidates
 
@@ -33,4 +35,5 @@ Input of the issue (comment between `int` and `Q`, accessor list over several li
 
 ## Worklist / next step
 
-- Next: spawn the spec author.
+- Spec author handed over `shape question` (01-spec-author.md, commit 5f9acaa).
+- Next: wait for batch 1 answers; then continue the spec author (agent af00d9779b9b53a92 if warm, else fresh) with the quoted answers for the full draft, then the skeptic.
