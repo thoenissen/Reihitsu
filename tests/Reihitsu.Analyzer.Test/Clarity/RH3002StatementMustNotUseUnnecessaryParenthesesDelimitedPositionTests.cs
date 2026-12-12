@@ -296,10 +296,10 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesDelimitedPositionTes
     }
 
     /// <summary>
-    /// Verifies the specification example: a pair whose content starts with a method named <c>with</c>, written as is or
-    /// with a Unicode escape, stays at the start of an element, as the element, as a receiver or an operand there, and as a
-    /// pair around such a receiver, while the same pair further inside the element, a pair directly inside a kept pair,
-    /// another receiver at the start, and a pair around the verbatim name <c>@with</c> are reported and fixed
+    /// Verifies the specification example: a pair whose content starts with a method named <c>with</c>, written exactly so,
+    /// stays at the start of an element, as the element, as a receiver or an operand there, and as a pair around such a
+    /// receiver, while the same pair further inside the element, a pair directly inside a kept pair, another receiver at the
+    /// start, and a pair around the verbatim name <c>@with</c> or the name written with a Unicode escape are reported and fixed
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -324,9 +324,10 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesDelimitedPositionTes
                                         List<string> f = [{|RH3002:(c)|}.ToString()];
                                         List<string> g = [({|RH3002:(with(5))|}.ToString())];
                                         List<int> h = [((..r).ToString()).Length];
-                                        List<int> i = [(\u0077ith(5))];
+                                        List<int> i = [{|RH3002:(\u0077ith(5))|}];
                                         List<int> j = [{|RH3002:(@with(5))|}];
                                         List<string> k = [{|RH3002:(@with(5))|}.ToString()];
+                                        List<string> l = [{|RH3002:(\u0077ith(5))|}.ToString()];
                                     }
                                 }
                                 """;
@@ -347,9 +348,10 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesDelimitedPositionTes
                                          List<string> f = [c.ToString()];
                                          List<string> g = [(with(5).ToString())];
                                          List<int> h = [((..r).ToString()).Length];
-                                         List<int> i = [(\u0077ith(5))];
+                                         List<int> i = [\u0077ith(5)];
                                          List<int> j = [@with(5)];
                                          List<string> k = [@with(5).ToString()];
+                                         List<string> l = [\u0077ith(5).ToString()];
                                      }
                                  }
                                  """;
@@ -502,13 +504,16 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesDelimitedPositionTes
     }
 
     /// <summary>
-    /// Verifies a pair around a method named <c>with</c> written with a Unicode escape stays at the start of an element as the
-    /// element, as a receiver, and as a left operand, as the parser reads the escaped name as the keyword
+    /// Verifies a pair around a method named <c>with</c> written with a Unicode escape is reported and fixed at the start of an
+    /// element as the element, as a receiver, as a left operand, as a pair around such a receiver or operand, and as both pairs
+    /// of a nested pair, as the parser reads only the name written exactly <c>with</c> as the keyword
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH3002-013")]
-    public async Task PairAroundAWithInvocationWrittenWithAUnicodeEscapeAtTheStartOfAnElementIsNotReported()
+    [Requirement("RH3002-001")]
+    [Requirement("RH3002-002")]
+    public async Task PairAroundAWithInvocationWrittenWithAUnicodeEscapeAtTheStartOfAnElementIsReportedAndFixed()
     {
         const string testCode = """
                                 using System.Collections.Generic;
@@ -519,14 +524,36 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesDelimitedPositionTes
 
                                     void M()
                                     {
-                                        List<int> a = [(\u0077ith(5))];
-                                        List<string> b = [(\u0077ith(5)).ToString()];
-                                        List<int> d = [(\u0077ith(5)) + 1];
+                                        List<int> a = [{|RH3002:(\u0077ith(5))|}];
+                                        List<string> b = [{|RH3002:(\u0077ith(5))|}.ToString()];
+                                        List<int> d = [{|RH3002:(\u0077ith(5))|} + 1];
+                                        List<string> e = [{|RH3002:({|RH3002:(\u0077ith(5))|}.ToString())|}];
+                                        List<int> f = [{|RH3002:({|RH3002:(\u0077ith(5))|} + 1)|}];
+                                        List<int> g = [{|RH3002:({|RH3002:(\u0077ith(5))|})|}];
                                     }
                                 }
                                 """;
 
-        await Verify(testCode);
+        const string fixedCode = """
+                                 using System.Collections.Generic;
+
+                                 class C
+                                 {
+                                     static int with(int x) => x;
+
+                                     void M()
+                                     {
+                                         List<int> a = [\u0077ith(5)];
+                                         List<string> b = [\u0077ith(5).ToString()];
+                                         List<int> d = [\u0077ith(5) + 1];
+                                         List<string> e = [\u0077ith(5).ToString()];
+                                         List<int> f = [\u0077ith(5) + 1];
+                                         List<int> g = [\u0077ith(5)];
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testCode, fixedCode);
     }
 
     /// <summary>

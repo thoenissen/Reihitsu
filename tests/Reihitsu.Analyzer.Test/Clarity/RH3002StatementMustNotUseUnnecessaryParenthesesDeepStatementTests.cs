@@ -239,8 +239,9 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesDeepStatementTests
 
     /// <summary>
     /// Verifies a pair whose content starts with a method named <c>with</c> written with a Unicode escape followed by
-    /// <c>(</c> is not reported at the start of a collection-expression element, as the element, as a receiver, and as a left
-    /// operand, at ordinary depth and in a statement too deep to read again without it
+    /// <c>(</c> is reported at the start of a collection-expression element, as the element, as a receiver, as a left
+    /// operand, and as a pair around such a receiver or operand together with the pair inside it, at ordinary depth and in a
+    /// statement too deep to read again without it
     /// </summary>
     /// <param name="length">Number of operands of the chain behind the expression</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -248,9 +249,18 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesDeepStatementTests
     [DataRow(2)]
     [DataRow(ChainLength)]
     [Requirement("RH3002-013")]
-    public async Task PairAroundAWithInvocationWrittenWithAUnicodeEscapeAtTheStartOfAnElementIsNotReportedAtAnyDepth(int length)
+    [Requirement("RH3002-001")]
+    [Requirement("RH3002-002")]
+    public async Task PairAroundAWithInvocationWrittenWithAUnicodeEscapeAtTheStartOfAnElementIsReportedAtAnyDepth(int length)
     {
-        await AssertReportedPairsAsync(Statement("F([(\\u0077ith(5)), (\\u0077ith(5)).ToString(), (\\u0077ith(5)) + 1])", length)).ConfigureAwait(false);
+        await AssertReportedPairsAsync(Statement("F([(\\u0077ith(5)), (\\u0077ith(5)).ToString(), (\\u0077ith(5)) + 1, ((\\u0077ith(5)).ToString()), ((\\u0077ith(5)) + 1)])", length),
+                                       "(\\u0077ith(5))",
+                                       "(\\u0077ith(5))",
+                                       "(\\u0077ith(5))",
+                                       "((\\u0077ith(5)).ToString())",
+                                       "(\\u0077ith(5))",
+                                       "((\\u0077ith(5)) + 1)",
+                                       "(\\u0077ith(5))").ConfigureAwait(false);
     }
 
     /// <summary>
