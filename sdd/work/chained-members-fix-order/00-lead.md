@@ -25,6 +25,8 @@
 | 3 | skeptic | Cases W2 (statement of a sibling's body), W3 (verbatim string's closing line), W6–W8, list kinds, and 02-spec-author.md block 3 (3a–3d) | Answered pattern of answer 1B (the line where the chain starts decides; exactly one output each); spec author adds W2/W3 to the change doc's *Visible output changes*; PR lists them under Review notes | Answer 1B's reason gives one output for each | Decided by answer 1B | — |
 | 4 | skeptic | Internal choices 1–3 of 03-skeptic.md (SHARED-EMPTY-011 refers to SHARED-FIX-007; RH5110-006 `Why:` stale phrases; SHARED-FIX-002 `Why:` narrowed) and 4 (spec's "token that reaches into the line" wording) | Take all four as recommended | Avoid two statements of one rule; correct Whys | Spec wording only | — |
 | 5 | skeptic | Issue goals (agent-filed): one test per caller; caller list | One order test per path (expression-body base, get-only base, empty-type base, one direct caller) plus O3; caller list corrected (drop RH3208, RH5505+; add RH2001, RH5404) | Every caller reaches the decision through one helper | Test layout and issue text only | — |
+| 6 | auditor | Finding #1 (PR-introduced) | Repair round 1: restore main's output (test implementer adds the cell, implementer repairs code and param doc); no change doc entry since the output returns to main's | Same requirement, PR-introduced | Output returns to main's | — |
+| 7 | auditor | Hint: SHARED-GETONLY-008 wording | Spec author rewords it in round 1 | Cheap, same run's text | Spec text only | — |
 
 ## Follow-up candidates
 
@@ -43,4 +45,5 @@
 - Cleaner done (07-cleaner.md, a2b430e): clean.
 - Spec checker done (08-spec-checker.md, b102d84): consistent, no findings.
 - Merged origin/main (3f39893, formatter header elements; no overlap). Release build green.
-- Next step: auditor.
+- Auditor (09-auditor.md, bb9142c) audited 3b64728 (base 3f39893): finding #1 medium PR-introduced — RH5412 empty-type fix, chain line not beginning with a member, whitespace then EOF behind the semicolon: `null` column leaves trailing whitespace line; main's output to be restored. Hint: SHARED-GETONLY-008 wording.
+- Repair round 1: test implementer (EOF cell), spec author (SHARED-GETONLY-008 wording, text only), then implementer; then cleaner, spec checker, auditor (repair only), validator.
