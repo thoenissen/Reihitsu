@@ -22,3 +22,6 @@ See the run note; none new.
 ## Worklist / next step
 
 - Test implementer 01: root cause and repair of the failing cost test.
+- Test implementer 01 (e9f35f6): the test's input was 8× the other cost tests; in the parallel suite under coverage it exceeded the budget. Repaired by `ParameterCount = 5000`; a quadratic walk still fails the budget by ~5×. Production unchanged.
+- Follow-up candidate: the FMT-UNSUP-024 check roughly doubles the node-level precheck time on a long parameter list (96 → 186 ms at 20k), a constant factor (01-test-implementer.md).
+- Next: cleaner 02, validator 03, issue manager 04, delete sdd/work, push with a commit without [skip ci].
