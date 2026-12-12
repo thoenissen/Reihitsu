@@ -123,7 +123,7 @@ class B; // note
 
 The code fix MUST NOT be offered for a declaration whose braces FMT-STRUCT-018 keeps. A declaration that SHARED-EMPTY-001 reports, such as one with a comment in those places, stays reported.
 
-Why: The braces are the only place a comment there can stay. Removing them would delete the comment the author wrote; moving it would change what it describes, which the fix cannot decide for the author.
+Why: The braces are the only place a comment there can stay. Removing them would delete the comment the author wrote; moving it would change what it describes, which the fix cannot decide for the author. Where FMT-STRUCT-018 keeps the braces because another build configuration can read a semicolon behind the closing brace, converting the declaration would give that build a second semicolon behind it, which does not compile.
 
 Example — RH5412:
 
@@ -141,6 +141,19 @@ class {|RH5412:C|}
 {
     // reserved
 }
+```
+
+is reported, and no code fix is offered.
+
+Example — RH5412, parsed without a symbol `X`: disabled text behind the closing brace, with no semicolon token behind it, keeps the braces (FMT-STRUCT-018):
+
+```csharp
+class {|RH5412:E|}
+{
+}
+#if X
+;
+#endif
 ```
 
 is reported, and no code fix is offered.

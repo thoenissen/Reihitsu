@@ -264,6 +264,21 @@ internal static class ReihitsuFormatterHelpers
         return lines.GetLineFromPosition(elseClause.ElseKeyword.SpanStart).LineNumber == lines.GetLineFromPosition(ifStatement.GetFirstToken().SpanStart).LineNumber;
     }
 
+    /// <summary>
+    /// Computes whether disabled text lies, in the document, in front of the token behind a node-level formatting root's last
+    /// token: in that token's leading trivia, the end of the file included. An empty type at the end of the root reads it
+    /// where its next token lies outside the root (FMT-STRUCT-018)
+    /// </summary>
+    /// <param name="root">The formatting root, in its document</param>
+    /// <returns><see langword="true"/> if disabled text lies in front of the token behind the root; otherwise, <see langword="false"/></returns>
+    internal static bool ComputeFollowedByDisabledText(SyntaxNode root)
+    {
+        return root.GetLastToken(includeZeroWidth: true)
+                   .GetNextToken(includeZeroWidth: true)
+                   .LeadingTrivia
+                   .Any(static trivia => trivia.IsKind(SyntaxKind.DisabledTextTrivia));
+    }
+
     #endregion // Methods
 
     #region Private methods

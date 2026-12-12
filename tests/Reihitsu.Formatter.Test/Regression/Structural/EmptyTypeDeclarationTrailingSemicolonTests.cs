@@ -1,4 +1,4 @@
-using Microsoft.CodeAnalysis;
+﻿using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
@@ -266,13 +266,13 @@ public class EmptyTypeDeclarationTrailingSemicolonTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that code a conditional directive excludes between the closing brace and the semicolon does not keep the
-    /// braces: the semicolon goes, and the disabled text stays as written behind the new semicolon
+    /// Verifies that code a conditional directive excludes between the closing brace and the semicolon keeps the semicolon
+    /// and the braces, since another build reads that code between them, so the input is left unchanged
     /// </summary>
     [TestMethod]
     [Requirement("FMT-STRUCT-018")]
     [Requirement("FMT-STRUCT-031")]
-    public void DisabledTextBetweenClosingBraceAndSemicolonStaysBehindTheNewSemicolon()
+    public void DisabledTextBetweenClosingBraceAndSemicolonKeepsTheBracesAndTheSemicolon()
     {
         const string input = """
                              class A
@@ -283,15 +283,8 @@ public class EmptyTypeDeclarationTrailingSemicolonTests : FormatterTestsBase
                              #endif
                              ;
                              """;
-        const string expected = """
-                                class A;
-                                #if X
-                                class B;
-                                #endif
 
-                                """;
-
-        AssertRuleResult(input, expected);
+        AssertRuleResult(input);
     }
 
     /// <summary>

@@ -26,6 +26,13 @@ internal sealed class EmptyTypeDeclarationSemicolonTransform : KeptPartSkippingR
     /// </summary>
     private readonly LanguageVersion _languageVersion;
 
+    /// <summary>
+    /// Whether disabled text lies, in the document, in front of the token behind the formatting root's last token; a
+    /// node-level entry point passes it, so an empty type whose next token lies outside the root keeps its braces where the
+    /// whole document keeps them (FMT-STRUCT-018)
+    /// </summary>
+    private readonly bool _isRootFollowedByDisabledText;
+
     #endregion // Fields
 
     #region Constructor
@@ -39,6 +46,7 @@ internal sealed class EmptyTypeDeclarationSemicolonTransform : KeptPartSkippingR
     {
         _cancellationToken = cancellationToken;
         _languageVersion = context.LanguageVersion;
+        _isRootFollowedByDisabledText = context.IsRootFollowedByDisabledText;
     }
 
     #endregion // Constructor
@@ -92,6 +100,19 @@ internal sealed class EmptyTypeDeclarationSemicolonTransform : KeptPartSkippingR
                                                .WithSemicolonToken(semicolonToken);
     }
 
+    /// <summary>
+    /// Determines whether a declaration is converted. The declaration is read as it stands in the tree this rewriter visits,
+    /// before its members are visited, so the tokens behind its closing brace are reached (FMT-STRUCT-018); converting its
+    /// members leaves what this check reads unchanged
+    /// </summary>
+    /// <param name="declaration">The declaration in the visited tree</param>
+    /// <param name="minimumLanguageVersion">The version from which the declaration's kind has a semicolon form</param>
+    /// <returns><see langword="true"/> if the declaration is converted; otherwise, <see langword="false"/></returns>
+    private bool CanConvert(TypeDeclarationSyntax declaration, LanguageVersion minimumLanguageVersion)
+    {
+        return EmptyTypeDeclarationSemicolonAnalysisUtilities.CanConvertSafely(declaration, declaration.Kind(), minimumLanguageVersion, _languageVersion, _isRootFollowedByDisabledText);
+    }
+
     #endregion // Methods
 
     #region CSharpSyntaxVisitor
@@ -101,14 +122,15 @@ internal sealed class EmptyTypeDeclarationSemicolonTransform : KeptPartSkippingR
     {
         _cancellationToken.ThrowIfCancellationRequested();
 
-        node = (ClassDeclarationSyntax)base.VisitClassDeclaration(node);
+        var canConvert = CanConvert(node, LanguageVersion.CSharp12);
+        var visitedNode = (ClassDeclarationSyntax)base.VisitClassDeclaration(node);
 
-        if (node == null || EmptyTypeDeclarationSemicolonAnalysisUtilities.CanConvertSafely(node, node.Kind(), LanguageVersion.CSharp12, _languageVersion) == false)
+        if (visitedNode == null || canConvert == false)
         {
-            return node;
+            return visitedNode;
         }
 
-        return ConvertToSemicolonDeclaration(node);
+        return ConvertToSemicolonDeclaration(visitedNode);
     }
 
     /// <inheritdoc/>
@@ -116,14 +138,15 @@ internal sealed class EmptyTypeDeclarationSemicolonTransform : KeptPartSkippingR
     {
         _cancellationToken.ThrowIfCancellationRequested();
 
-        node = (StructDeclarationSyntax)base.VisitStructDeclaration(node);
+        var canConvert = CanConvert(node, LanguageVersion.CSharp12);
+        var visitedNode = (StructDeclarationSyntax)base.VisitStructDeclaration(node);
 
-        if (node == null || EmptyTypeDeclarationSemicolonAnalysisUtilities.CanConvertSafely(node, node.Kind(), LanguageVersion.CSharp12, _languageVersion) == false)
+        if (visitedNode == null || canConvert == false)
         {
-            return node;
+            return visitedNode;
         }
 
-        return ConvertToSemicolonDeclaration(node);
+        return ConvertToSemicolonDeclaration(visitedNode);
     }
 
     /// <inheritdoc/>
@@ -131,14 +154,15 @@ internal sealed class EmptyTypeDeclarationSemicolonTransform : KeptPartSkippingR
     {
         _cancellationToken.ThrowIfCancellationRequested();
 
-        node = (InterfaceDeclarationSyntax)base.VisitInterfaceDeclaration(node);
+        var canConvert = CanConvert(node, LanguageVersion.CSharp12);
+        var visitedNode = (InterfaceDeclarationSyntax)base.VisitInterfaceDeclaration(node);
 
-        if (node == null || EmptyTypeDeclarationSemicolonAnalysisUtilities.CanConvertSafely(node, node.Kind(), LanguageVersion.CSharp12, _languageVersion) == false)
+        if (visitedNode == null || canConvert == false)
         {
-            return node;
+            return visitedNode;
         }
 
-        return ConvertToSemicolonDeclaration(node);
+        return ConvertToSemicolonDeclaration(visitedNode);
     }
 
     /// <inheritdoc/>
@@ -146,21 +170,16 @@ internal sealed class EmptyTypeDeclarationSemicolonTransform : KeptPartSkippingR
     {
         _cancellationToken.ThrowIfCancellationRequested();
 
-        node = (RecordDeclarationSyntax)base.VisitRecordDeclaration(node);
-
-        if (node == null)
-        {
-            return null;
-        }
-
         var minimumLanguageVersion = node.IsKind(SyntaxKind.RecordStructDeclaration) ? LanguageVersion.CSharp10 : LanguageVersion.CSharp9;
+        var canConvert = CanConvert(node, minimumLanguageVersion);
+        var visitedNode = (RecordDeclarationSyntax)base.VisitRecordDeclaration(node);
 
-        if (EmptyTypeDeclarationSemicolonAnalysisUtilities.CanConvertSafely(node, node.Kind(), minimumLanguageVersion, _languageVersion) == false)
+        if (visitedNode == null || canConvert == false)
         {
-            return node;
+            return visitedNode;
         }
 
-        return ConvertToSemicolonDeclaration(node);
+        return ConvertToSemicolonDeclaration(visitedNode);
     }
 
     /// <inheritdoc/>
@@ -168,14 +187,15 @@ internal sealed class EmptyTypeDeclarationSemicolonTransform : KeptPartSkippingR
     {
         _cancellationToken.ThrowIfCancellationRequested();
 
-        node = (UnionDeclarationSyntax)base.VisitUnionDeclaration(node);
+        var canConvert = CanConvert(node, LanguageVersion.CSharp15);
+        var visitedNode = (UnionDeclarationSyntax)base.VisitUnionDeclaration(node);
 
-        if (node == null || EmptyTypeDeclarationSemicolonAnalysisUtilities.CanConvertSafely(node, node.Kind(), LanguageVersion.CSharp15, _languageVersion) == false)
+        if (visitedNode == null || canConvert == false)
         {
-            return node;
+            return visitedNode;
         }
 
-        return ConvertToSemicolonDeclaration(node);
+        return ConvertToSemicolonDeclaration(visitedNode);
     }
 
     #endregion // CSharpSyntaxVisitor

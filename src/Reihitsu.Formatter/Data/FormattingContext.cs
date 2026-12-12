@@ -65,6 +65,9 @@ internal record FormattingContext
     /// Whether the formatting root is the <c>if</c> statement of an <c>else</c> clause whose <c>else</c> keyword stands on the
     /// line on which the root's first token stands (FMT-PIPE-036)
     /// </param>
+    /// <param name="isRootFollowedByDisabledText">
+    /// Whether disabled text lies, in the document, in front of the token behind the formatting root's last token (FMT-STRUCT-018)
+    /// </param>
     /// <param name="keptParts">
     /// The parts of the target that keep their code in the layout-only mode (FMT-PIPE-035), or <see langword="null"/> when the
     /// run lays out the whole root
@@ -82,6 +85,7 @@ internal record FormattingContext
                              int? targetFirstTokenColumn = null,
                              int? rootLineStartColumn = null,
                              bool rootElseIfLine = false,
+                             bool isRootFollowedByDisabledText = false,
                              KeptParts keptParts = null)
     {
         EndOfLine = endOfLine;
@@ -97,6 +101,7 @@ internal record FormattingContext
         TargetFirstTokenColumn = targetFirstTokenColumn;
         RootLineStartColumn = rootLineStartColumn;
         RootElseIfLine = rootElseIfLine;
+        IsRootFollowedByDisabledText = isRootFollowedByDisabledText;
         KeptParts = keptParts;
     }
 
@@ -202,6 +207,15 @@ internal record FormattingContext
     public bool RootElseIfLine { get; }
 
     /// <summary>
+    /// Whether disabled text lies, in the document, in front of the token behind the formatting root's last token. The empty-type
+    /// conversion reads it for an empty type whose next token lies outside the root, so such a type keeps its braces where the
+    /// whole document keeps them (FMT-STRUCT-018). Only <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Collections.Generic.IReadOnlyList{Microsoft.CodeAnalysis.Text.TextSpan}, System.Threading.CancellationToken)"/>,
+    /// for its target, and <see cref="ReihitsuFormatter.FormatNodeInDocumentWithContextAsync"/>, for its context, supply it;
+    /// every other entry point leaves it at <see langword="false"/>
+    /// </summary>
+    public bool IsRootFollowedByDisabledText { get; }
+
+    /// <summary>
     /// The parts of the target that keep their code in the layout-only mode of
     /// <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, SyntaxNode, IReadOnlyList{Microsoft.CodeAnalysis.Text.TextSpan}, CancellationToken)"/>
     /// (FMT-PIPE-035). The pipeline puts them back behind every phase that may change them, and the indentation phase moves
@@ -233,6 +247,7 @@ internal record FormattingContext
                                      TargetFirstTokenColumn,
                                      RootLineStartColumn,
                                      RootElseIfLine,
+                                     IsRootFollowedByDisabledText,
                                      keptParts);
     }
 

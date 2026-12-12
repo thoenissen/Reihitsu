@@ -110,8 +110,10 @@ internal sealed class ContinuationLineContributor : ILayoutContributor
     }
 
     /// <summary>
-    /// Determines whether a token is a brace of a scope that block indentation places, or the <c>while</c> of a <c>do</c>
-    /// statement
+    /// Determines whether a token is a brace of a scope that block indentation places, the <c>while</c> of a <c>do</c>
+    /// statement, or a semicolon kept behind the closing brace of a type declaration, an enum, an extension block, or a
+    /// block-scoped namespace, which block indentation places at the depth of that brace, so its line begins in the column
+    /// of the brace's line (FMT-INDENT-040). The structural phase removes every other such semicolon (FMT-STRUCT-031)
     /// </summary>
     /// <param name="token">The token</param>
     /// <returns><see langword="true"/> if the token is placed by its scope; otherwise, <see langword="false"/></returns>
@@ -125,6 +127,7 @@ internal sealed class ContinuationLineContributor : ILayoutContributor
                                                                                            or AccessorListSyntax
                                                                                            or SwitchStatementSyntax,
                    SyntaxKind.WhileKeyword => token.Parent is DoStatementSyntax,
+                   SyntaxKind.SemicolonToken => EmptyTypeDeclarationSemicolonAnalysisUtilities.IsSemicolonBehindClosingBrace(token),
                    _ => false
                };
     }

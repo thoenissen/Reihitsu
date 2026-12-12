@@ -469,6 +469,27 @@ public class RH5418EmptyUnionsShouldUseSemicolonDeclarationsAnalyzerTests : Batc
         await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies that disabled text behind the closing brace with no semicolon token behind it, parsed without a symbol
+    /// <c>X</c>, keeps the braces of an empty union (FMT-STRUCT-018): it is reported, and no code fix is offered
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-EMPTY-004")]
+    public async Task VerifyDisabledTextBehindTheBracesIsReportedWithoutCodeFix()
+    {
+        const string testData = """
+                                union {|RH5418:U|}(int, string)
+                                {
+                                }
+                                #if X
+                                ;
+                                #endif
+                                """;
+
+        await VerifyNoCodeFixIsOffered(testData);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase
