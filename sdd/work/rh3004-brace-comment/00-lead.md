@@ -45,4 +45,5 @@ _None yet._
 - Done: test implementer (05) — tests written (`61499d8`), 52 cases, 44 fail on unchanged code for the expected cause; all asserted outputs follow answer A (its position list was complete: every position where the fix adds no parentheses).
 - Done: implementer (06) — tests pass (`9363a88`), one method in the RH3004 code fix.
 - Done: cleaner (07) — clean, Release build 0 warnings.
-- Next: spec checker (08).
+- Done: spec checker (08) — consistent, no findings. `origin/main` not ahead; Release build green.
+- Next: auditor (09).
