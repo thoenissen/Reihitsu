@@ -53,8 +53,8 @@ public static class DeclarationModifierUtilities
     /// <param name="accessibility">Declared accessibility</param>
     /// <returns>
     /// The modifier keywords in declaration order, or an empty list for <see cref="Accessibility.NotApplicable"/>.
-    /// An empty result leaves the fallback to the caller, which knows whether a nested default
-    /// (<see langword="private"/>) or a namespace-level default (<see langword="internal"/>) applies
+    /// A caller that needs keywords for an empty result writes the language default of the declaration's container,
+    /// <see cref="GetDefaultAccessibility"/>, mapped through this method
     /// </returns>
     public static IReadOnlyList<SyntaxKind> GetAccessibilityModifierKinds(Accessibility accessibility)
     {
