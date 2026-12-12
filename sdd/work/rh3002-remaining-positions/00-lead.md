@@ -66,4 +66,5 @@ behavior-change — the issue requests new behavior of an analyzer and its code 
 - Test implementer 14 done (4b61c77): depth 100 000; full analyzer runs green (tiered and TC=0).
 - Cleaner 15 done (40abc9c): clean.
 - Spec checker 16 done (99b4908): consistent. main not ahead; build green.
-- Next step (repair round 1): → auditor 17 (repair only) → validator → implementer 13 (finding 1) → cleaner → spec checker → auditor (repair only) → validator.
+- Auditor 17 done (4352a11): findings 3 (architecture), 4.
+- Next step (decision 17): spec author 18 → test implementer 19 → implementer 20 → cleaner 21 → spec checker 22 → auditor 23 (repair only) → validator
