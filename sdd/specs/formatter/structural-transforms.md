@@ -919,10 +919,11 @@ The formatter MUST keep the braces of an empty type declaration when anything ot
 
 - **A kept semicolon.** FMT-STRUCT-031 keeps the semicolon that follows the closing brace.
 - **Disabled text behind the brace.** Disabled text lies between the closing brace and the next token that stays: in the brace's trailing trivia, in the leading trivia of that token, or in the trivia of a semicolon between them that FMT-STRUCT-031 removes. The next token that stays is the token behind the closing brace, or, where that token is a semicolon FMT-STRUCT-031 removes, the token behind that semicolon.
+- **Outside the formatted node.** At a node-level entry point, both cases MUST also be read where the semicolon, the next token that stays, or the disabled text lies outside the formatted node, as it does when the formatted node is the empty type itself. The braces stay in the node-level result wherever whole-document formatting keeps them.
 
 Anything else behind the closing brace — a comment or a directive, also between the brace and a semicolon that follows it — MUST NOT keep the braces: FMT-STRUCT-031 removes that semicolon, and FMT-STRUCT-017 converts the declaration as it converts it without the semicolon.
 
-Why: The braces are the only place such a comment or directive can stay; removing them would delete it. Behind a semicolon declaration, a semicolon that another build reads behind the closing brace — the semicolon FMT-STRUCT-031 keeps, or one in disabled text — would be a second one, and that build would no longer compile (FMT-PIPE-003). The formatter neither evaluates conditions nor reads disabled text, so any disabled text behind the closing brace keeps the braces, also where another build compiles a declaration there rather than a semicolon; an empty type followed by disabled text is rare, and it stays as written (`sdd/policy.md`, *Special cases do not grow the source*). A comment or a directive behind the closing brace is not inside the declaration: once the semicolon is gone it stands behind the declaration's end, where it stays when the braces become a semicolon, as behind an empty type written without the semicolon. The maintainer decided that the semicolon goes and the type is converted there too. The analyzer code fixes keep the braces in the same places, and they convert such a declaration too, leaving what lies between the closing brace and the semicolon behind it as written (SHARED-EMPTY-006), except where that gap holds a documentation comment, disabled text, a conditional directive of a group that reaches beyond it (SHARED-EMPTY-007, SHARED-EMPTY-008), or a region directive (SHARED-EMPTY-010), where removing the semicolon would put the containing declaration's closing brace at the start of a line (SHARED-EMPTY-009), where the declaration's line does not begin with a member and removing the semicolon would put what stands behind it at the start of a line (SHARED-EMPTY-011), or where a documentation comment stands behind the semicolon on its line (SHARED-EMPTY-012).
+Why: The braces are the only place such a comment or directive can stay; removing them would delete it. Behind a semicolon declaration, a semicolon that another build reads behind the closing brace — the semicolon FMT-STRUCT-031 keeps, or one in disabled text — would be a second one, and that build would no longer compile (FMT-PIPE-003). The formatter neither evaluates conditions nor reads disabled text, so any disabled text behind the closing brace keeps the braces, also where another build compiles a declaration there rather than a semicolon; an empty type followed by disabled text is rare, and it stays as written (`sdd/policy.md`, *Special cases do not grow the source*). A comment or a directive behind the closing brace is not inside the declaration: once the semicolon is gone it stands behind the declaration's end, where it stays when the braces become a semicolon, as behind an empty type written without the semicolon. The maintainer decided that the semicolon goes and the type is converted there too. The analyzer code fixes keep the braces in the same places, and they convert such a declaration too, leaving what lies between the closing brace and the semicolon behind it as written (SHARED-EMPTY-006), except where that gap holds a documentation comment, disabled text, a conditional directive of a group that reaches beyond it (SHARED-EMPTY-007, SHARED-EMPTY-008), or a region directive (SHARED-EMPTY-010), where removing the semicolon would put the containing declaration's closing brace at the start of a line (SHARED-EMPTY-009), where the declaration's line does not begin with a member and removing the semicolon would put what stands behind it at the start of a line (SHARED-EMPTY-011), or where a documentation comment stands behind the semicolon on its line (SHARED-EMPTY-012). A code fix that formats the empty type itself through the formatter, such as the RH5110 and RH5404 fixes, formats a node whose next token lies behind it in the document; reading that token there gives the fix the result whole-document formatting gives, and the fix still corrects what it was offered for. The maintainer decided that such a fix keeps the braces rather than being withheld.
 
 Example:
 
@@ -1039,6 +1040,27 @@ class B
 }
 #if !X
 #endif
+#if X
+;
+#endif
+```
+
+Example — the empty type `C` formatted alone at a node-level entry point, as the RH5110 code fix formats it, parsed without a symbol `X`. The disabled text behind the closing brace lies outside the formatted node and keeps the braces:
+
+```csharp
+class C<T> where T : class
+{
+}
+#if X
+;
+#endif
+```
+
+```csharp
+class C<T>
+    where T : class
+{
+}
 #if X
 ;
 #endif
