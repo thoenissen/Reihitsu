@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2026-12 |
 | Affected requirements | FMT-BREAK-065 (added), FMT-BREAK-038 (extended to the commas of an enum), RH5404-003 (enum members laid out), FMT-PIPE-017 (wording: an enum member behind another one) |
 
@@ -305,11 +305,24 @@ The rule page of RH5404, *How to fix it*: the sentence "The members of an enum m
 
 ### One member per line, always
 
-Every enum member starts its own line, whatever the line length. This is option A of thoenissen/Reihitsu#2178, proposed there by an agent comment; it awaits the maintainer's confirmation.
+Every enum member starts its own line, whatever the line length. This is option A of thoenissen/Reihitsu#2178, which the maintainer confirmed (2026-12, answer 1A). Putting a member on its own line adds no blank line.
 
 ### The comma stays behind its member
 
 The line break goes behind the comma and behind a comment that trails it, as it does between the arms of a switch expression and between the elements of every other list: a comma ends its element's line. A comma that starts a line moves behind the member in front of it (FMT-BREAK-038), because otherwise the member behind it could only start its line by leaving the comma alone on a line of its own.
+
+### The maintainer's answers
+
+The maintainer confirmed every entry under *Visible output changes* as this document proposes it (2026-12, answers 1A to 6A):
+
+1. Every enum member stands on its own line, always, and no blank line is added.
+2. The comma, and a comment that trails it, stay at the end of the member's line. An attribute list of a member behind a comma starts its own line in whole-document formatting.
+3. A comma that starts a line between two members moves behind the member in front of it.
+4. A member behind a multi-line comment gets its own line. A member behind a comment that starts its line keeps that line.
+5. The RH5404 and RH5110 fixes put each enum member on its own line. The RH5404 fix keeps an attribute list on its member's line.
+6. The RH5404 rule page sentence is replaced as proposed.
+
+A case that one of these answers' reasons covers is decided the same way and is not asked again.
 
 ### Line breaks counted as SHARED-BLANK-008 counts them
 
