@@ -21,7 +21,7 @@ public class RH5018LockStatementsShouldBePrecededByABlankLineCodeFixProvider : S
     /// Constructor
     /// </summary>
     public RH5018LockStatementsShouldBePrecededByABlankLineCodeFixProvider()
-        : base(RH5018LockStatementsShouldBePrecededByABlankLineAnalyzer.DiagnosticId, CodeFixResources.RH5018Title)
+        : base(RH5018LockStatementsShouldBePrecededByABlankLineAnalyzer.DiagnosticId, CodeFixResources.RH5018Title, new RH5018LockStatementsShouldBePrecededByABlankLineAnalyzer())
     {
     }
 

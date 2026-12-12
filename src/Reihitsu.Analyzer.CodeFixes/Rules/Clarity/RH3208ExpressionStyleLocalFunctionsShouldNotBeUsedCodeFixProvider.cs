@@ -4,7 +4,6 @@ using System.Threading.Tasks;
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CodeFixes;
-using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 using Reihitsu.Analyzer.CodeFixes.Base;
@@ -147,34 +146,13 @@ public class RH3208ExpressionStyleLocalFunctionsShouldNotBeUsedCodeFixProvider :
     /// <inheritdoc/>
     /// <remarks>
     /// The fix puts a blank line between the new closing brace and the next statement, and moves that statement below a
-    /// comment that holds every line break of the gap (SHARED-AFTERBRACE-002). It is withheld where that statement would be
-    /// moved and the owner of the blank line finds no column for it in the text. The local function keeps its first line
-    /// when it is converted, so the owner's decision is taken on the original text: the gap below the local function
-    /// already spans lines, the next statement is not the terminal <c>break</c> that needs no blank line behind a closing
-    /// brace, and the owner cannot place the statement. It is withheld as well for a local function inside an interpolation
-    /// that cannot hold a line break, where the block body's lines cannot be written (RH3208-004)
+    /// comment that holds every line break of the gap (SHARED-AFTERBRACE-002), indented as SHARED-STMT-007 states, which
+    /// gives every statement of a list a column. It is withheld for a local function inside an interpolation that cannot
+    /// hold a line break, where the block body's lines cannot be written (RH3208-004)
     /// </remarks>
     protected override bool CanRegisterCodeFix(SyntaxNode root, LocalFunctionStatementSyntax node)
     {
-        if (StringInterpolationUtilities.IsInsideSingleLineInterpolation(node))
-        {
-            return false;
-        }
-
-        var element = GetListElement(node);
-        var nextStatement = GetNextStatement(element);
-
-        if (nextStatement == null
-            || BlankLineSpacingPolicy.RequiresBlankLineBehindClosingBrace(SyntaxKind.CloseBraceToken, BlankLineSpacingPolicy.IsTerminalDirectSwitchSectionBreak(nextStatement)) == false)
-        {
-            return true;
-        }
-
-        var lastLine = element.GetLastToken().GetLocation().GetLineSpan().EndLinePosition.Line;
-        var nextLine = nextStatement.GetFirstToken().GetLocation().GetLineSpan().StartLinePosition.Line;
-
-        return lastLine == nextLine
-               || BlankLineCodeFixUtilities.CanInsertBlankLineBefore(root, nextStatement.GetFirstToken());
+        return StringInterpolationUtilities.IsInsideSingleLineInterpolation(node) == false;
     }
 
     /// <inheritdoc/>
@@ -225,10 +203,7 @@ public class RH3208ExpressionStyleLocalFunctionsShouldNotBeUsedCodeFixProvider :
             return formattedDocument;
         }
 
-        // Where the owner finds no column for the moved statement, CanRegisterCodeFix has already withheld the fix
-        return BlankLineCodeFixUtilities.TryInsertBlankLineBefore(formattedRoot, formattedNextStatement.GetFirstToken(), behindLeadingDirectives: true, out var updatedRoot)
-                   ? formattedDocument.WithSyntaxRoot(updatedRoot)
-                   : document;
+        return formattedDocument.WithSyntaxRoot(BlankLineCodeFixUtilities.InsertBlankLineBefore(formattedRoot, formattedNextStatement.GetFirstToken(), behindLeadingDirectives: true));
     }
 
     #endregion // ExpressionBodyToBlockCodeFixProviderBase

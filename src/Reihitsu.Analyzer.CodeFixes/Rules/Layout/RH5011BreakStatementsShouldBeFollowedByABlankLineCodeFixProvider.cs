@@ -12,6 +12,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Text;
 
 using Reihitsu.Analyzer.CodeFixes.Base;
+using Reihitsu.Analyzer.CodeFixes.Core;
 using Reihitsu.Analyzer.Rules.Layout;
 using Reihitsu.Core;
 using Reihitsu.Formatter.Utilities;
@@ -47,7 +48,9 @@ public class RH5011BreakStatementsShouldBeFollowedByABlankLineCodeFixProvider : 
     /// <summary>
     /// Applies the code fix. When a line break outside any comment follows the <c>break</c> statement, one empty line is
     /// inserted directly below the line that break ends, with the document's line ending (RH5011-004, RH5011-007, SHARED-FIX-008); when the next
-    /// statement starts on the <c>break</c> line, it is moved onto a line of its own below an empty line
+    /// statement starts on the <c>break</c> line, it is moved onto a line of its own below an empty line, indented as
+    /// SHARED-STMT-007 states (RH5011-005). Code behind the <c>break</c> line that does not start a statement of a block or
+    /// switch section, such as the label of the next switch section, is indented like the <c>break</c> line
     /// </summary>
     /// <param name="document">Document</param>
     /// <param name="breakStatement">Break statement to update</param>
@@ -97,7 +100,10 @@ public class RH5011BreakStatementsShouldBeFollowedByABlankLineCodeFixProvider : 
             return document;
         }
 
-        var indentation = FormattingTextAnalysisUtilities.GetLeadingWhitespace(FormattingTextAnalysisUtilities.GetLineText(sourceText, breakLine));
+        var indentation = nextStatement.GetFirstToken() == nextToken
+                          && nextStatement.Parent is BlockSyntax or SwitchSectionSyntax
+                              ? BlankLineCodeFixUtilities.GetMovedStatementIndentation(sourceText, nextStatement)
+                              : FormattingTextAnalysisUtilities.GetLeadingWhitespace(FormattingTextAnalysisUtilities.GetLineText(sourceText, breakLine));
         var gap = TextSpan.FromBounds(breakStatement.SemicolonToken.Span.End, nextToken.SpanStart);
 
         return document.WithText(sourceText.Replace(gap, $"{endOfLine}{endOfLine}{indentation}"));
@@ -148,7 +154,9 @@ public class RH5011BreakStatementsShouldBeFollowedByABlankLineCodeFixProvider : 
     /// <inheritdoc/>
     public sealed override FixAllProvider GetFixAllProvider()
     {
-        return WellKnownFixAllProviders.BatchFixer;
+        // A moved statement is indented from the line on which its list opens, which an earlier fix can move, so the fixes
+        // run one after another (SHARED-FIX-002, SHARED-STMT-007)
+        return DocumentOrderFixAllProvider.Create(new RH5011BreakStatementsShouldBeFollowedByABlankLineAnalyzer());
     }
 
     #endregion // CodeFixProvider

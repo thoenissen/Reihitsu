@@ -5,7 +5,7 @@
 | ID prefix | FMT-BREAK |
 | Status | Active |
 | Code owners | `LineBreakInitializerRewriter`, `LineBreakAssignmentRewriter`, `ListElementInteriorJoinRewriter`, `ListElementInteriorUtilities`, `PatternLineStartUtilities`, `LineBreakListRewriter`, `BinaryOperatorLineBreakRewriter`, `ChainLineBreakRewriter`, `TernaryLineBreakRewriter`, `ArrayInitializerBraceLineBreakRewriter` |
-| Uses | FMT-BLANK-001, FMT-BLANK-012, FMT-DOC-001, FMT-INDENT-012, FMT-INDENT-016, FMT-INDENT-019, FMT-INDENT-020, FMT-INDENT-022, FMT-INDENT-023, FMT-INDENT-026, FMT-INDENT-028, FMT-INDENT-034, FMT-INDENT-035, FMT-PIPE-001, FMT-PIPE-004, FMT-PIPE-014, FMT-PIPE-024, FMT-SPACE-026, FMT-STRUCT-029, FMT-UNSUP-008, FMT-UNSUP-009, FMT-UNSUP-011, FMT-UNSUP-015, FMT-UNSUP-016, FMT-UNSUP-017, FMT-UNSUP-020, FMT-UNSUP-022, RH5308-001, RH5419-003, RH5419-004, SHARED-BLANK-008, SHARED-CHAIN-001, SHARED-CHAIN-002, SHARED-CHAIN-003, SHARED-CHAIN-004, SHARED-CHAIN-005, SHARED-CHAIN-006, SHARED-COMMENT-012 |
+| Uses | FMT-BLANK-001, FMT-BLANK-012, FMT-DOC-001, FMT-INDENT-012, FMT-INDENT-016, FMT-INDENT-019, FMT-INDENT-020, FMT-INDENT-022, FMT-INDENT-023, FMT-INDENT-026, FMT-INDENT-028, FMT-INDENT-034, FMT-INDENT-035, FMT-PIPE-001, FMT-PIPE-004, FMT-PIPE-014, FMT-PIPE-024, FMT-SPACE-026, FMT-STRUCT-019, FMT-STRUCT-029, FMT-UNSUP-008, FMT-UNSUP-009, FMT-UNSUP-011, FMT-UNSUP-015, FMT-UNSUP-016, FMT-UNSUP-017, FMT-UNSUP-020, FMT-UNSUP-022, RH5308-001, RH5419-003, RH5419-004, SHARED-BLANK-008, SHARED-CHAIN-001, SHARED-CHAIN-002, SHARED-CHAIN-003, SHARED-CHAIN-004, SHARED-CHAIN-005, SHARED-CHAIN-006, SHARED-COMMENT-012 |
 
 This spec covers the line breaks of lists and expressions: argument, parameter, attribute, and type-argument lists, list elements, assignments, operators, conditionals, chains, initializers, collection expressions, patterns, the arms of switch expressions, base lists, and lambda return types. It is an area spec of `LineBreakPhase`: the requirements every area relies on and the non-goals of the phase are in [line-breaks.md](line-breaks.md).
 
@@ -2348,9 +2348,9 @@ class C
 }
 ```
 
-### FMT-BREAK-038 — A comma that starts a line in an initializer, a collection expression, a pattern, a switch expression, or a base list ends the element's line
+### FMT-BREAK-038 — A comma that starts a line in an initializer, a collection expression, a pattern, a switch expression, a base list, or an enum ends the element's line
 
-This requirement covers the commas of an object, collection, anonymous-object, or `with` initializer and of a collection initializer assigned to a member (FMT-BREAK-021), of an array initializer (`new int[] { … }`, `new[] { … }`, `int[] a = { … }`, `stackalloc int[] { … }`), of a collection expression, a list pattern, a property pattern clause, a positional pattern clause, and a complex element initializer (FMT-BREAK-022), of the arms of a switch expression (FMT-BREAK-060), and of the base list of a type — the commas between two elements and a trailing comma behind the last element; an arm of a switch expression is an element here. A comma **starts a line** when it stands on a later line of the text than the line on which the token in front of it ends: every line break in the text between the two counts, as FMT-UNSUP-009 counts them. `X = 3⏎, Y = 4` starts a line; `X = 3, Y = 4` and `X = 3,⏎Y = 4` do not. No comment, directive, or disabled text stands in that gap: the formatter refuses an input that holds one there (FMT-UNSUP-009), so no line break inside the text of a comment is ever counted, and the count is the one SHARED-BLANK-008 gives as well.
+This requirement covers the commas of an object, collection, anonymous-object, or `with` initializer and of a collection initializer assigned to a member (FMT-BREAK-021), of an array initializer (`new int[] { … }`, `new[] { … }`, `int[] a = { … }`, `stackalloc int[] { … }`), of a collection expression, a list pattern, a property pattern clause, a positional pattern clause, and a complex element initializer (FMT-BREAK-022), of the arms of a switch expression (FMT-BREAK-060), of the base list of a type, and of the members of an enum (FMT-BREAK-065) — the commas between two elements and a trailing comma behind the last element, which in an enum stays only where FMT-STRUCT-019 keeps it; an arm of a switch expression and an enum member are elements here. A comma **starts a line** when it stands on a later line of the text than the line on which the token in front of it ends: every line break in the text between the two counts, as FMT-UNSUP-009 counts them. `X = 3⏎, Y = 4` starts a line; `X = 3, Y = 4` and `X = 3,⏎Y = 4` do not. No comment, directive, or disabled text stands in that gap: the formatter refuses an input that holds one there (FMT-UNSUP-009), so no line break inside the text of a comment is ever counted, and the count is the one SHARED-BLANK-008 gives as well.
 
 A comma that starts a line MUST move to the end of the line of the token in front of it, and the line break that stood in front of it then stands behind it: the element behind the comma starts its own line, also in an array initializer, whose other line breaks stay as written (FMT-BREAK-021). A comma alone on its line leaves no line behind. A comment behind such a comma, on the comma's line, MUST move with the comma and stay behind it, as in an argument list (FMT-BREAK-012): a block comment followed by an element puts the line break behind the comment, and a `//` comment keeps ending the line. As in an argument list, this covers every comment the parser lets trail the comma — each `//` and `/* */` comment, and every comment in the documentation mode `None` (`X = 3⏎, /** c */ Y = 4` becomes `X = 3, /** c */⏎Y = 4`) — and not a documentation comment in the documentation modes `Parse` and `Diagnose`, which the documentation-comment phase places first (FMT-PIPE-001, FMT-DOC-001), as for the same code written comma-last: there `X = 3⏎, /** c */ Y = 4` becomes `X = 3,⏎⏎/** c */ Y = 4`, the comment in front of the element on a line of its own. A comma that does not start a line is not changed by this requirement.
 
@@ -2498,6 +2498,27 @@ class C : I1,
                         2
                     );
     }
+}
+```
+
+Example — between the members of an enum, a comma that starts a line moves behind the member in front of it, a comment behind it goes with it, and the member behind it starts its own line (FMT-BREAK-065):
+
+```csharp
+enum E
+{
+    A
+    , B
+    , // c
+    C
+}
+```
+
+```csharp
+enum E
+{
+    A,
+    B, // c
+    C
 }
 ```
 

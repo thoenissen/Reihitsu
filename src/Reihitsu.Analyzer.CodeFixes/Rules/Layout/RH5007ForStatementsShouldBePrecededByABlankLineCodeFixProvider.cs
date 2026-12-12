@@ -21,7 +21,7 @@ public class RH5007ForStatementsShouldBePrecededByABlankLineCodeFixProvider : St
     /// Constructor
     /// </summary>
     public RH5007ForStatementsShouldBePrecededByABlankLineCodeFixProvider()
-        : base(RH5007ForStatementsShouldBePrecededByABlankLineAnalyzer.DiagnosticId, CodeFixResources.RH5007Title)
+        : base(RH5007ForStatementsShouldBePrecededByABlankLineAnalyzer.DiagnosticId, CodeFixResources.RH5007Title, new RH5007ForStatementsShouldBePrecededByABlankLineAnalyzer())
     {
     }
 

@@ -20,30 +20,42 @@ namespace Reihitsu.Analyzer.CodeFixes.Core;
 /// Shared helpers for code fixes that insert blank lines or give a member lines of its own. It owns the blank line that the
 /// statement blank-line fixes, the RH3208 fix, and the RH5030 fix put in front of a statement (SHARED-STMT-004,
 /// SHARED-AFTERBRACE-001, SHARED-AFTERBRACE-002); the RH5011 fix still inserts its blank line below <c>break</c> with its
-/// own code
+/// own code. It also owns the indentation of a statement that these fixes, the RH5103 fix, and the RH5011 fix move to a
+/// line of its own (SHARED-STMT-007)
 /// </summary>
 internal static class BlankLineCodeFixUtilities
 {
     #region Methods
 
     /// <summary>
-    /// Determines whether <see cref="TryInsertBlankLineBefore"/> can give the statement that starts with the given token a
-    /// column. It cannot when the statement shares its line with the token before it, so it would be moved, it sits inside
-    /// an object initializer or anonymous object, and the line on which its preceding sibling starts is started by neither
-    /// a statement nor a label of its list, or is a label's continuation line with no other statement of its own section
-    /// starting its line: the text then holds no column of the list (SHARED-STMT-004, SHARED-AFTERBRACE-002), and a caller
-    /// withholds its fix when it registers
+    /// Gets the indentation of a statement of a block or of a switch section that a code fix moves to the start of a new
+    /// line (SHARED-STMT-007): the whitespace in front of the first character that is not whitespace on the line on which
+    /// the statement's list opens, as that line stands in the text and with a tab kept as written, followed by one
+    /// indentation level. That line is the line of the block's <c>{</c>, or the line of the first token of the section's
+    /// first label, its <c>case</c> or <c>default</c> keyword. The first character of that line counts whatever it belongs
+    /// to, so every statement list has a column. A statement that belongs to no block and no switch section, such as a
+    /// top-level statement, gets no indentation
     /// </summary>
-    /// <param name="root">Syntax root of a document that contains <paramref name="token"/></param>
-    /// <param name="token">First token of the statement that should be preceded by a blank line</param>
-    /// <returns><see langword="true"/> if the blank line can be inserted</returns>
-    public static bool CanInsertBlankLineBefore(SyntaxNode root, SyntaxToken token)
+    /// <param name="sourceText">Text of the document that contains <paramref name="statement"/></param>
+    /// <param name="statement">Statement that is moved</param>
+    /// <returns>The whitespace that starts the moved statement's line</returns>
+    public static string GetMovedStatementIndentation(SourceText sourceText, StatementSyntax statement)
     {
-        var previousToken = token.GetPreviousToken();
+        var openingToken = statement.Parent switch
+                           {
+                               BlockSyntax block => block.OpenBraceToken,
+                               SwitchSectionSyntax { Labels.Count: > 0 } switchSection => switchSection.Labels[0].GetFirstToken(),
+                               _ => default
+                           };
 
-        return previousToken.IsKind(SyntaxKind.None)
-               || SyntaxTriviaUtilities.AreSeparatedByEndOfLine(previousToken, token)
-               || TryGetIndentation(root, token, previousToken, out _);
+        if (openingToken.IsKind(SyntaxKind.None))
+        {
+            return string.Empty;
+        }
+
+        var openingLine = sourceText.Lines.GetLineFromPosition(openingToken.SpanStart);
+
+        return GetLineIndentation(sourceText, openingLine) + new string(' ', SyntaxIndentationUtilities.IndentSize);
     }
 
     /// <summary>
@@ -52,11 +64,9 @@ internal static class BlankLineCodeFixUtilities
     /// trivia: at its start, so every comment in front of the token stays with it below the new blank line, or, with
     /// <paramref name="behindLeadingDirectives"/>, behind the last preprocessor directive, so only the trivia behind that
     /// directive stays with the token and everything up to and including the directive stays above the new blank line.
-    /// Otherwise the token shares
-    /// a line with the token before it — directly, or behind a comment that holds every line break of the gap — and the
-    /// gap is rebuilt: the whitespace at the end of the previous line is removed, and the token moves onto a new line
-    /// below one blank line, indented like the statements of its block or switch section. Where the text holds no such
-    /// column (<see cref="CanInsertBlankLineBefore"/>), nothing is inserted and no column is guessed
+    /// Otherwise the token shares a line with the token before it — directly, or behind a comment that holds every line
+    /// break of the gap — and the gap is rebuilt: the whitespace at the end of the previous line is removed, and the token
+    /// moves onto a new line below one blank line, indented as <see cref="GetMovedStatementIndentation"/> gives
     /// </summary>
     /// <param name="root">Syntax root of a document that contains <paramref name="token"/></param>
     /// <param name="token">First token of the statement that should be preceded by a blank line</param>
@@ -64,9 +74,8 @@ internal static class BlankLineCodeFixUtilities
     /// Whether the inserted line break goes directly after the last preprocessor directive in the leading trivia
     /// (SHARED-AFTERBRACE-001, and SHARED-STMT-006 when a directive opens the gap) rather than at its start
     /// </param>
-    /// <param name="updatedRoot">The updated syntax root, or <paramref name="root"/> unchanged when nothing is inserted</param>
-    /// <returns><see langword="false"/> if the statement would be moved and the text holds no column for it</returns>
-    public static bool TryInsertBlankLineBefore(SyntaxNode root, SyntaxToken token, bool behindLeadingDirectives, out SyntaxNode updatedRoot)
+    /// <returns>The updated syntax root</returns>
+    public static SyntaxNode InsertBlankLineBefore(SyntaxNode root, SyntaxToken token, bool behindLeadingDirectives)
     {
         var endOfLine = ReihitsuFormatterHelpers.DetectEndOfLine(root);
         var previousToken = token.GetPreviousToken();
@@ -80,27 +89,20 @@ internal static class BlankLineCodeFixUtilities
                                   : 0;
             var newLeadingTrivia = leadingTrivia.Insert(insertIndex, SyntaxFactory.EndOfLine(endOfLine));
 
-            updatedRoot = root.ReplaceToken(token, token.WithLeadingTrivia(newLeadingTrivia));
-
-            return true;
+            return root.ReplaceToken(token, token.WithLeadingTrivia(newLeadingTrivia));
         }
 
-        if (TryGetIndentation(root, token, previousToken, out var indentation) == false)
-        {
-            updatedRoot = root;
-
-            return false;
-        }
-
+        var targetStatement = token.Parent?.FirstAncestorOrSelf<StatementSyntax>();
+        var indentation = targetStatement == null
+                              ? string.Empty
+                              : GetMovedStatementIndentation(root.SyntaxTree.GetText(), targetStatement);
         var newPreviousToken = previousToken.WithTrailingTrivia(TrimTrailingWhitespace(previousToken.TrailingTrivia));
         var updatedToken = token.WithLeadingTrivia(CreateBlankLineLeadingTrivia(token, indentation, endOfLine));
 
-        updatedRoot = root.ReplaceTokens([previousToken, token],
-                                         (originalToken, _) => originalToken == previousToken
-                                                                   ? newPreviousToken
-                                                                   : updatedToken);
-
-        return true;
+        return root.ReplaceTokens([previousToken, token],
+                                  (originalToken, _) => originalToken == previousToken
+                                                            ? newPreviousToken
+                                                            : updatedToken);
     }
 
     /// <summary>
@@ -428,115 +430,8 @@ internal static class BlankLineCodeFixUtilities
     }
 
     /// <summary>
-    /// Gets the indentation to apply after moving the target token onto its own line. Normally this is the target
-    /// statement's syntactic nesting depth, which is canonical: it self-corrects a stray extra space or tab on the previous
-    /// statement's line instead of propagating it. That canonical value does not exist when an object initializer or
-    /// anonymous object sits between the statement and its nearest brace scope, because neither is a level -
-    /// <see cref="SyntaxIndentationUtilities.ComputeStatementIndentLevel"/> has no way to turn "one more initializer" into
-    /// the anchor-derived column the formatter's own alignment contributors would place it at. In that situation the column
-    /// is read from the text as written (SHARED-STMT-004), from the line on which the target's own preceding sibling in its
-    /// statement list starts, since that line has not moved. The anchor has to be the target's actual preceding sibling
-    /// rather than merely the innermost statement enclosing <paramref name="previousToken"/>: when the preceding sibling
-    /// itself has an unbraced embedded body ("if (Check()) Baz();"), <paramref name="previousToken"/> sits inside that
-    /// embedded statement, one level deeper than the sibling whose column the target must actually match. Only a line that
-    /// a statement or a label of the target's list starts holds that column (see <see cref="TryGetListIndentation"/>)
-    /// </summary>
-    /// <param name="root">Syntax root</param>
-    /// <param name="token">Target token</param>
-    /// <param name="previousToken">Token before the target</param>
-    /// <param name="indentation">
-    /// Indentation to apply to the target after moving it to its own line; <see langword="null"/> when the text holds no
-    /// column of the target's statement list
-    /// </param>
-    /// <returns><see langword="false"/> if the text holds no column of the target's statement list</returns>
-    private static bool TryGetIndentation(SyntaxNode root, SyntaxToken token, SyntaxToken previousToken, out string indentation)
-    {
-        var targetStatement = token.Parent?.FirstAncestorOrSelf<StatementSyntax>();
-
-        if (targetStatement == null)
-        {
-            indentation = string.Empty;
-
-            return true;
-        }
-
-        if (SyntaxIndentationUtilities.HasAnchorScopeAncestor(targetStatement))
-        {
-            var sourceText = root.SyntaxTree.GetText();
-            var previousStatement = GetPrecedingSiblingStatement(targetStatement);
-            var anchorLine = sourceText.Lines.GetLineFromPosition(previousStatement?.SpanStart ?? previousToken.SpanStart);
-            var lineStartToken = GetLineStartToken(root, anchorLine);
-
-            return TryGetListIndentation(sourceText, targetStatement, lineStartToken, anchorLine, out indentation);
-        }
-
-        indentation = new string(' ', SyntaxIndentationUtilities.ComputeStatementIndentLevel(targetStatement) * SyntaxIndentationUtilities.IndentSize);
-
-        return true;
-    }
-
-    /// <summary>
-    /// Gets the column, as written, of the statements of the target's block or switch section inside an object initializer
-    /// or anonymous object, from what starts the anchor line (SHARED-STMT-004). When the first token of a statement of the
-    /// target's block, or of any section of the same switch, starts the line, that line's column is used; when the first
-    /// token of a label of the same switch starts it, the column one level deeper
-    /// (<see cref="SyntaxIndentationUtilities.ComputeAnchorDerivedIndentation"/>). When the line is a continuation line of
-    /// such a label, the column is read from another statement of the target's own section that starts its line, such as
-    /// the section's <c>break;</c>. Anything else - the tail of a comment that starts on an earlier line, a wrapped
-    /// continuation, a nested statement, a closing brace - is that construct's layout: the text then holds no column of
-    /// the list, and the method gives none
-    /// </summary>
-    /// <param name="sourceText">Source text</param>
-    /// <param name="targetStatement">Statement being moved</param>
-    /// <param name="lineStartToken">First token that starts on <paramref name="anchorLine"/> or behind it</param>
-    /// <param name="anchorLine">Line on which the target's preceding sibling starts</param>
-    /// <param name="indentation">Indentation to apply to the target; <see langword="null"/> when the text holds no column of the list</param>
-    /// <returns><see langword="false"/> if the text holds no column of the list</returns>
-    private static bool TryGetListIndentation(SourceText sourceText, StatementSyntax targetStatement, SyntaxToken lineStartToken, TextLine anchorLine, out string indentation)
-    {
-        var switchStatement = (targetStatement.Parent as SwitchSectionSyntax)?.Parent as SwitchStatementSyntax;
-        var label = lineStartToken.Parent?.FirstAncestorOrSelf<SwitchLabelSyntax>();
-        var isLabelOfSwitch = switchStatement != null && label?.Parent?.Parent == switchStatement;
-
-        indentation = null;
-
-        if (StartsLineBehindComments(sourceText, lineStartToken) == false)
-        {
-            return false;
-        }
-
-        if (isLabelOfSwitch
-            && label?.GetFirstToken() != lineStartToken)
-        {
-            var lineStartingStatement = ((SwitchSectionSyntax)targetStatement.Parent).Statements.FirstOrDefault(statement => statement != targetStatement
-                                                                                                                             && StartsLineBehindComments(sourceText, statement.GetFirstToken()));
-
-            if (lineStartingStatement != null)
-            {
-                indentation = GetLineIndentation(sourceText, sourceText.Lines.GetLineFromPosition(lineStartingStatement.SpanStart));
-            }
-
-            return indentation != null;
-        }
-
-        var startsListStatement = lineStartToken.Parent?.AncestorsAndSelf()
-                                                       .OfType<StatementSyntax>()
-                                                       .TakeWhile(statement => statement.GetFirstToken() == lineStartToken)
-                                                       .Any(statement => statement.Parent == targetStatement.Parent
-                                                                         || (switchStatement != null && statement.Parent?.Parent == switchStatement)) == true;
-
-        if (startsListStatement || isLabelOfSwitch)
-        {
-            indentation = SyntaxIndentationUtilities.ComputeAnchorDerivedIndentation(targetStatement, anchorLine, GetLineIndentation(sourceText, anchorLine));
-        }
-
-        return indentation != null;
-    }
-
-    /// <summary>
-    /// Determines whether a token starts its line in the sense of SHARED-STMT-004: no part of an earlier token reaches into
-    /// the line, and nothing stands in front of the token on that line but whitespace and comments whose text starts on that
-    /// same line. The tail of a comment that starts on an earlier line, or any other trivia, means it does not
+    /// Determines whether a token starts its line: no part of an earlier token reaches into the line, and nothing stands in
+    /// front of the token on that line but whitespace and comments whose text starts on that same line. The tail of a comment that starts on an earlier line, or any other trivia, means it does not
     /// </summary>
     /// <param name="sourceText">Source text</param>
     /// <param name="token">Token to check</param>
@@ -578,28 +473,6 @@ internal static class BlankLineCodeFixUtilities
     private static string GetLineIndentation(SourceText sourceText, TextLine line)
     {
         return FormattingTextAnalysisUtilities.GetLeadingWhitespace(FormattingTextAnalysisUtilities.GetLineText(sourceText, line));
-    }
-
-    /// <summary>
-    /// Gets the statement immediately preceding <paramref name="statement"/> in its own statement list
-    /// </summary>
-    /// <param name="statement">Statement whose preceding sibling should be found</param>
-    /// <returns>The preceding sibling statement, or <see langword="null"/> when there is none</returns>
-    private static StatementSyntax GetPrecedingSiblingStatement(StatementSyntax statement)
-    {
-        if (statement.Parent is BlockSyntax block)
-        {
-            return block.Statements.TakeWhile(currentStatement => currentStatement != statement)
-                                   .LastOrDefault();
-        }
-
-        if (statement.Parent is SwitchSectionSyntax switchSection)
-        {
-            return switchSection.Statements.TakeWhile(currentStatement => currentStatement != statement)
-                                           .LastOrDefault();
-        }
-
-        return null;
     }
 
     #endregion // Methods

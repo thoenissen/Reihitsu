@@ -439,13 +439,15 @@ public class RH5008ReturnStatementsShouldBePrecededByABlankLineAnalyzerTests : B
     }
 
     /// <summary>
-    /// Verifies that the shared code-fix base's switch-label indentation compensation applies to
-    /// every diagnostic derived from <c>StatementShouldBePrecededByABlankLineCodeFixProviderBase</c>, not only
-    /// RH5029, confirming the base's single call site rather than a per-rule copy
+    /// Verifies that a statement which the shared statement blank-line fix moves off the line of its section's <c>case</c>
+    /// label, which a preceding statement shares, takes the column one level below that label's line inside an object
+    /// initializer for RH5008 as for RH5029, so every rule of <c>StatementShouldBePrecededByABlankLineCodeFixProviderBase</c>
+    /// gives the same column
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task VerifyDiagnosticAnchorsOnLabelColumnPlusIndentSizeWhenPrecedingStatementSharesSwitchLabelLine()
+    [Requirement("SHARED-STMT-007")]
+    public async Task VerifyMovedStatementTakesColumnBelowLabelLineWhenPrecedingStatementSharesIt()
     {
         const string testCode = """
                                 internal class RH5008

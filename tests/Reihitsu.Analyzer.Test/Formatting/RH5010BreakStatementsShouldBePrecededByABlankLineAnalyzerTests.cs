@@ -747,12 +747,13 @@ public class RH5010BreakStatementsShouldBePrecededByABlankLineAnalyzerTests : Ba
     }
 
     /// <summary>
-    /// Verifies a same-line fix uses the target statement's syntax depth when its enclosing block starts after other
-    /// code on the physical line
+    /// Verifies a same-line fix moves the statement one level below the line of its block's opening brace when that brace
+    /// stands behind a case label on its line, whatever starts the line
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task VerifySameLineFixUsesNestedBlockIndentationInsideSwitchSection()
+    [Requirement("SHARED-STMT-007")]
+    public async Task VerifySameLineFixTakesColumnBelowOpeningBraceLineInsideSwitchSection()
     {
         const string testCode = """
                                 internal class RH5010
@@ -780,7 +781,7 @@ public class RH5010BreakStatementsShouldBePrecededByABlankLineAnalyzerTests : Ba
                                          {
                                              case 1: { Consume();
 
-                                                     break; }
+                                                 break; }
                                          }
                                      }
 
