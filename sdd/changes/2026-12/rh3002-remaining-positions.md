@@ -333,7 +333,7 @@ class C
 
 Before: the outer pair of each element is reported (RH3002-002), at every depth, and the fix gives `[(..a).ToString().Length]`, `[(with(5) + 1).ToString().Length]`, and `[(..a).ToString() + "x"]`, with the same meaning.
 
-After: none is reported. The content of each outer pair, read past the pair it starts with, starts with `..` or `with (`, so RH3002-013 keeps the outer pair, although the inner pair stays and removing the outer one would change nothing (*A collection-expression element that would start with `with (`*).
+After: none is reported. The content of each outer pair, read past the pair it starts with, starts with `..` or `with (`, so RH3002-013 keeps the outer pair, although the inner pair stays and removing the outer one would change nothing (*A collection-expression element that would start with `with (`*). The maintainer chose this output (*A pair around a receiver or an operand at the start of an element*, batch 3).
 
 ### RH3002 — a query in front of `into` (RH3002-014)
 
@@ -521,6 +521,10 @@ The maintainer answered the six shape questions as recommended:
 ### A simple name in `select` or the grouped element of `group` (maintainer, batch 2; RH3002-015)
 
 The maintainer answered the question about the range variable alone in `select` or `group` as recommended: a pair around a simple name as the expression of `select`, or around the grouped element of `group`, stays unreported — also with no clause in front, and for any other simple name — while `select (x.Name)`, `select (x + 1)`, and `group (x.Name) by` are reported, and so is the key after `by`. The list is complete. Without the pair, the compiler drops the `Select` call behind another clause and calls `GroupBy(k)` instead of `GroupBy(k, x => x)`; with a query source that has query methods of its own, the code then calls other methods or does not compile (CS1936, CS1501, `scripts/compile-fixture.sh`). The rule is drawn by the content alone, because telling the range variable behind another clause apart from every other name would take modelling the compiler's translation.
+
+### A pair around a receiver or an operand at the start of an element (maintainer, batch 3; RH3002-013)
+
+The maintainer answered the question about an outer pair around a receiver or an operand at the start of a collection-expression element, whose content starts with a pair that itself starts with `..` or `with (`, as recommended: the outer pairs of `[((..a).ToString()).Length]`, `[((with(5) + 1).ToString()).Length]`, and `[((..a).ToString()) + "x"]` are kept, at every depth, although `main` reports them. RH3002-013 reads the content past every pair it starts with, so its decision rests on the tokens of the content alone and is the same at every depth; reading past only the pairs the fix removes would make it depend on each inner pair's own decision. A content whose leading pairs do not lead to `..` or `with (` is decided as before: the outer pair of `[((a).ToString()).Length]` stays reported (RH3002-002).
 
 ### A collection-expression element that would start with `with (` (RH3002-013)
 
