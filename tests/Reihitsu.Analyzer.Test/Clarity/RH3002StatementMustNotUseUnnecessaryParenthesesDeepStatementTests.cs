@@ -14,9 +14,9 @@ namespace Reihitsu.Analyzer.Test.Clarity;
 
 /// <summary>
 /// Test methods for <see cref="RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer"/> on parentheses at the start of a
-/// collection-expression element and in front of <c>into</c> in a statement nested more deeply than the analyzer's stack
-/// allows reading the code again without a pair. Each pair stands at the deep end of a chain of binary operators, as its
-/// leftmost operand holds it
+/// collection-expression element and in front of <c>into</c>, each in a statement of ordinary depth and in one nested more
+/// deeply than the analyzer's stack allows reading the code again without a pair, which give the same result. Each pair
+/// stands at the deep end of a chain of binary operators, as its leftmost operand holds it
 /// </summary>
 [TestClass]
 public class RH3002StatementMustNotUseUnnecessaryParenthesesDeepStatementTests
@@ -124,121 +124,266 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesDeepStatementTests
     #region Tests
 
     /// <summary>
-    /// Verifies a pair around a method named <c>with</c> that is an element of a collection expression is not reported in a
+    /// Verifies a pair whose content starts with a method named <c>with</c> followed by <c>(</c> is not reported as an element
+    /// of a collection expression, as its first element and behind another one, at ordinary depth and in a statement too deep
+    /// to read again without it
+    /// </summary>
+    /// <param name="length">Number of operands of the chain behind the expression</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow(2)]
+    [DataRow(ChainLength)]
+    [Requirement("RH3002-013")]
+    public async Task PairAroundContentStartingWithAWithInvocationAsAnElementIsNotReportedAtAnyDepth(int length)
+    {
+        await AssertReportedPairsAsync(Statement("F([(with(5)), 1, (with(5).ToString()), (with(5) + 1)])", length)).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Verifies a pair around a range without a left operand that is an element of a collection expression is not reported,
+    /// at ordinary depth and in a statement too deep to read again without it
+    /// </summary>
+    /// <param name="length">Number of operands of the chain behind the expression</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow(2)]
+    [DataRow(ChainLength)]
+    [Requirement("RH3002-013")]
+    public async Task PairAroundARangeWithoutLeftOperandAsAnElementIsNotReportedAtAnyDepth(int length)
+    {
+        await AssertReportedPairsAsync(Statement("F([(..a)])", length)).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Verifies a pair around a method named <c>with</c> that is the receiver at the start of a collection-expression element,
+    /// directly and as the receiver of a receiver, is not reported, at ordinary depth and in a statement too deep to read again
+    /// without it
+    /// </summary>
+    /// <param name="length">Number of operands of the chain behind the expression</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow(2)]
+    [DataRow(ChainLength)]
+    [Requirement("RH3002-013")]
+    public async Task PairAroundAWithInvocationAsTheReceiverAtTheStartOfAnElementIsNotReportedAtAnyDepth(int length)
+    {
+        await AssertReportedPairsAsync(Statement("F([(with(5)).ToString(), (with(5)).ToString().Length])", length)).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Verifies a pair around a method named <c>with</c> that is the left operand at the start of a collection-expression
+    /// element, directly and in a longer chain, is not reported, at ordinary depth and in a statement too deep to read again
+    /// without it
+    /// </summary>
+    /// <param name="length">Number of operands of the chain behind the expression</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow(2)]
+    [DataRow(ChainLength)]
+    [Requirement("RH3002-013")]
+    public async Task PairAroundAWithInvocationAsTheOperandAtTheStartOfAnElementIsNotReportedAtAnyDepth(int length)
+    {
+        await AssertReportedPairsAsync(Statement("F([(with(5)) + 1, (with(5)) + 1 + 2])", length)).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Verifies that of nested pairs at the start of a collection-expression element, the outer pair is not reported when the
+    /// content through the inner pair starts with a <c>with</c> invocation or with <c>..</c>, and the inner pair is reported,
+    /// while around other content both are reported, at ordinary depth and in a statement too deep to read again without them
+    /// </summary>
+    /// <param name="length">Number of operands of the chain behind the expression</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow(2)]
+    [DataRow(ChainLength)]
+    [Requirement("RH3002-013")]
+    [Requirement("RH3002-001")]
+    public async Task PairDirectlyInsideAPairAtTheStartOfAnElementIsReportedAtAnyDepth(int length)
+    {
+        await AssertReportedPairsAsync(Statement("F([((with(5))).ToString(), ((..a)), ((a))])", length), "(with(5))", "(..a)", "((a))", "(a)").ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Verifies a pair that is an element of a collection expression is reported when its content starts neither with
+    /// <c>..</c> nor with <c>with</c> followed by <c>(</c>: a name, a binary expression, a range with a left operand, and a
+    /// name <c>with</c> that no <c>(</c> follows, at ordinary depth and in a statement too deep to read again without it
+    /// </summary>
+    /// <param name="length">Number of operands of the chain behind the expression</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow(2)]
+    [DataRow(ChainLength)]
+    [Requirement("RH3002-013")]
+    [Requirement("RH3002-001")]
+    public async Task PairThatIsAnElementIsReportedAtAnyDepthWhenItsContentStartsWithNeitherARangeNorAWithInvocation(int length)
+    {
+        await AssertReportedPairsAsync(Statement("F([(a), (a + b), (a..b), (with)])", length), "(a)", "(a + b)", "(a..b)", "(with)").ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Verifies a pair around primary content that is the receiver or the left operand at the start of a collection-expression
+    /// element is reported when its content does not start with <c>with</c> followed by <c>(</c>, at ordinary depth and in a
     /// statement too deep to read again without it
     /// </summary>
+    /// <param name="length">Number of operands of the chain behind the expression</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [DataRow(2)]
+    [DataRow(ChainLength)]
     [Requirement("RH3002-013")]
-    public async Task PairAroundAWithInvocationAsAnElementIsNotReportedInADeepStatement()
+    [Requirement("RH3002-002")]
+    public async Task PairAsTheReceiverOrOperandAtTheStartOfAnElementIsReportedAtAnyDepthWhenItsContentDoesNotStartWithAWithInvocation(int length)
     {
-        await AssertReportedPairsAsync(Statement("F([(with(5))])", ChainLength)).ConfigureAwait(false);
-    }
-
-    /// <summary>
-    /// Verifies a pair around a range without a left operand that is an element of a collection expression is not reported in
-    /// a statement too deep to read again without it
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("RH3002-013")]
-    public async Task PairAroundARangeWithoutLeftOperandAsAnElementIsNotReportedInADeepStatement()
-    {
-        await AssertReportedPairsAsync(Statement("F([(..a)])", ChainLength)).ConfigureAwait(false);
-    }
-
-    /// <summary>
-    /// Verifies a pair around a method named <c>with</c> that is the receiver at the start of a collection-expression element
-    /// is not reported in a statement too deep to read again without it
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("RH3002-013")]
-    public async Task PairAroundAWithInvocationAsTheReceiverAtTheStartOfAnElementIsNotReportedInADeepStatement()
-    {
-        await AssertReportedPairsAsync(Statement("F([(with(5)).ToString()])", ChainLength)).ConfigureAwait(false);
-    }
-
-    /// <summary>
-    /// Verifies a pair whose opening parenthesis is the first token of a collection-expression element is not reported in a
-    /// statement too deep to read again without it, whatever its content: a name, a binary expression, and a receiver
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("RH3002-013")]
-    public async Task PairAtTheStartOfAnElementIsNotReportedInADeepStatementWhateverItsContent()
-    {
-        await AssertReportedPairsAsync(Statement("F([(a), (a + b), (a).ToString()])", ChainLength)).ConfigureAwait(false);
+        await AssertReportedPairsAsync(Statement("F([(a).ToString(), (a) + b, (with).ToString()])", length), "(a)", "(a)", "(with)").ConfigureAwait(false);
     }
 
     /// <summary>
     /// Verifies a pair inside a collection-expression element whose opening parenthesis is not the element's first token, as
-    /// an argument, as an operand, and directly inside a pair at the start of the element, is still reported in a statement
-    /// too deep to read again without it
+    /// an argument and as an operand, is reported whatever its content starts with, at ordinary depth and in a statement too
+    /// deep to read again without it
     /// </summary>
+    /// <param name="length">Number of operands of the chain behind the expression</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [DataRow(2)]
+    [DataRow(ChainLength)]
     [Requirement("RH3002-013")]
     [Requirement("RH3002-001")]
     [Requirement("RH3002-002")]
-    public async Task PairThatDoesNotStartAnElementIsReportedInADeepStatement()
+    public async Task PairThatDoesNotStartAnElementIsReportedAtAnyDepth(int length)
     {
-        await AssertReportedPairsAsync(Statement("F([F((a)), 1 + (b), ((a))])", ChainLength), "(a)", "(b)", "(a)").ConfigureAwait(false);
+        await AssertReportedPairsAsync(Statement("F([F((a)), 1 + (b), 1 + (with(5)), F((..a))])", length), "(a)", "(b)", "(with(5))", "(..a)").ConfigureAwait(false);
     }
 
     /// <summary>
-    /// Verifies a pair in front of <c>into</c> around a query, and around an assignment of a lambda whose body is a query, is
-    /// not reported in a statement too deep to read again without it
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("RH3002-014")]
-    public async Task PairInFrontOfIntoAroundContentEndingInAQueryIsNotReportedInADeepStatement()
-    {
-        await AssertReportedPairsAsync(Statement("F(from p in xs select (from q in ys select q) into g select g) + F(from p in xs select (f = y => from q in ys select q) into g select g)", ChainLength)).ConfigureAwait(false);
-    }
-
-    /// <summary>
-    /// Verifies a pair in front of the <c>into</c> of a query continuation and of a <c>join</c> clause is not reported in a
-    /// statement too deep to read again without it, whatever its content
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("RH3002-014")]
-    public async Task PairInFrontOfIntoIsNotReportedInADeepStatementWhateverItsContent()
-    {
-        await AssertReportedPairsAsync(Statement("F(from p in xs select (p + 1) into g select g) + F(from p in xs join q in ys on p equals (q) into g select g)", ChainLength)).ConfigureAwait(false);
-    }
-
-    /// <summary>
-    /// Verifies a pair in a query clause that no <c>into</c> follows is still reported in a statement too deep to read again
+    /// Verifies a pair around a query in front of the <c>into</c> of a <c>select</c> continuation, a <c>group</c>
+    /// continuation, and a <c>join</c> clause is not reported, at ordinary depth and in a statement too deep to read again
     /// without it
     /// </summary>
+    /// <param name="length">Number of operands of the chain behind the expression</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [DataRow(2)]
+    [DataRow(ChainLength)]
     [Requirement("RH3002-014")]
-    [Requirement("RH3002-001")]
-    public async Task PairInAQueryClauseThatNoIntoFollowsIsReportedInADeepStatement()
+    public async Task PairInFrontOfIntoAroundAQueryIsNotReportedAtAnyDepth(int length)
     {
-        await AssertReportedPairsAsync(Statement("F(from p in xs where (p > 0) select (p + 1))", ChainLength), "(p > 0)", "(p + 1)").ConfigureAwait(false);
+        await AssertReportedPairsAsync(Statement("F(from p in xs select (from q in ys select q) into g select g) + F(from p in xs group p by (from q in ys select q) into g select g) + F(from p in xs join q in ys on p equals (from r in ys select r) into g select g)", length)).ConfigureAwait(false);
     }
 
     /// <summary>
-    /// Verifies the pairs that a statement too deep to read again keeps at the start of an element and in front of
-    /// <c>into</c> are reported in a statement of ordinary depth, where their content decides them
+    /// Verifies a pair in front of <c>into</c> is not reported when a query ends at the last token of its content along the
+    /// right edge: the right operand of a binary operator, the false branch of a conditional expression, the right side of an
+    /// assignment, and the expression body of a lambda behind an assignment and behind a conditional expression, at ordinary
+    /// depth and in a statement too deep to read again without it
     /// </summary>
+    /// <param name="length">Number of operands of the chain behind the expression</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH3002-001")]
-    [Requirement("RH3002-013")]
+    [DataRow(2)]
+    [DataRow(ChainLength)]
     [Requirement("RH3002-014")]
-    public async Task PairsAtTheStartOfAnElementAndInFrontOfIntoAreReportedInAShallowStatement()
+    public async Task PairInFrontOfIntoAroundContentEndingInAQueryAlongTheRightEdgeIsNotReportedAtAnyDepth(int length)
     {
-        await AssertReportedPairsAsync(Statement("F([(a), (a + b)]) + F(from p in xs select (p + 1) into g select g) + F(from p in xs join q in ys on p equals (q) into g select g)", 2),
-                                       "(a)",
-                                       "(a + b)",
+        await AssertReportedPairsAsync(Statement("F(from p in xs select (e ?? from q in ys select q) into g select g) + F(from p in xs select (c ? xs : from q in ys select q) into g select g) + F(from p in xs select (e = from q in ys select q) into g select g) + F(from p in xs select (f = y => from q in ys select q) into g select g) + F(from p in xs select (c ? xs : y => from q in ys select q) into g select g)", length)).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Verifies that of nested pairs around a query in front of <c>into</c> the outer pair is not reported and the inner pair
+    /// is, at ordinary depth and in a statement too deep to read again without them
+    /// </summary>
+    /// <param name="length">Number of operands of the chain behind the expression</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow(2)]
+    [DataRow(ChainLength)]
+    [Requirement("RH3002-014")]
+    [Requirement("RH3002-001")]
+    public async Task PairDirectlyInsideAPairInFrontOfIntoAroundAQueryIsReportedAtAnyDepth(int length)
+    {
+        await AssertReportedPairsAsync(Statement("F(from p in xs select ((from q in ys select q)) into g select g)", length), "(from q in ys select q)").ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Verifies a pair that is the whole expression in front of <c>into</c> is reported when no query ends at the last token
+    /// of its content: content without a query, in a <c>select</c>, a <c>group</c>, and a <c>join</c> clause, a query in the
+    /// true branch of a conditional expression, and a query that a parenthesis, an argument list, or a block closes, at
+    /// ordinary depth and in a statement too deep to read again without it
+    /// </summary>
+    /// <param name="length">Number of operands of the chain behind the expression</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow(2)]
+    [DataRow(ChainLength)]
+    [Requirement("RH3002-014")]
+    [Requirement("RH3002-001")]
+    public async Task PairInFrontOfIntoIsReportedAtAnyDepthWhenNoQueryEndsAtTheLastTokenOfItsContent(int length)
+    {
+        await AssertReportedPairsAsync(Statement("F(from p in xs select (p + 1) into g select g) + F(from p in xs group p by (p % 2) into g select g) + F(from p in xs join q in ys on p equals (q) into g select g) + F(from p in xs select (c ? from q in ys select q : xs) into g select g) + F(from p in xs select (a + (from q in ys select q)) into g select g) + F(from p in xs select (a + F(from q in ys select q)) into g select g) + F(from p in xs select (f = y => { return from q in ys select q; }) into g select g)", length),
                                        "(p + 1)",
-                                       "(q)").ConfigureAwait(false);
+                                       "(p % 2)",
+                                       "(q)",
+                                       "(c ? from q in ys select q : xs)",
+                                       "(a + (from q in ys select q))",
+                                       "(a + F(from q in ys select q))",
+                                       "(f = y => { return from q in ys select q; })").ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Verifies a pair around primary content that is an operand at the end of the expression in front of <c>into</c> is
+    /// reported: the right operand of a binary operator in a <c>select</c>, a <c>group</c>, and a <c>join</c> clause, the
+    /// operand of a prefix operator, the outer and the inner pair of a nested operand, and the right operand of a range, at
+    /// ordinary depth and in a statement too deep to read again without them
+    /// </summary>
+    /// <param name="length">Number of operands of the chain behind the expression</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow(2)]
+    [DataRow(ChainLength)]
+    [Requirement("RH3002-014")]
+    [Requirement("RH3002-002")]
+    public async Task PairAroundPrimaryContentAsAnOperandInFrontOfIntoIsReportedAtAnyDepth(int length)
+    {
+        await AssertReportedPairsAsync(Statement("F(from p in xs select a + (p) into g select g) + F(from p in xs group p by b + (p) into g select g) + F(from p in xs join q in ys on p equals b + (q) into g select g) + F(from p in xs select -(p) into g select g) + F(from p in xs select a * ((p)) into g select g) + F(from p in xs select a..(p) into g select g)", length),
+                                       "(p)",
+                                       "(p)",
+                                       "(q)",
+                                       "(p)",
+                                       "((p))",
+                                       "(p)",
+                                       "(p)").ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Verifies a pair around non-primary content that is an operand at the end of the expression in front of <c>into</c> is
+    /// not reported, at ordinary depth and in a statement too deep to read again without it
+    /// </summary>
+    /// <param name="length">Number of operands of the chain behind the expression</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow(2)]
+    [DataRow(ChainLength)]
+    [Requirement("RH3002-014")]
+    [Requirement("RH3002-002")]
+    public async Task PairAroundNonPrimaryContentAsAnOperandInFrontOfIntoIsNotReportedAtAnyDepth(int length)
+    {
+        await AssertReportedPairsAsync(Statement("F(from p in xs select a * (p + b) into g select g)", length)).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Verifies a pair in a query clause that no <c>into</c> follows is reported, at ordinary depth and in a statement too
+    /// deep to read again without it
+    /// </summary>
+    /// <param name="length">Number of operands of the chain behind the expression</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow(2)]
+    [DataRow(ChainLength)]
+    [Requirement("RH3002-014")]
+    [Requirement("RH3002-001")]
+    public async Task PairInAQueryClauseThatNoIntoFollowsIsReportedAtAnyDepth(int length)
+    {
+        await AssertReportedPairsAsync(Statement("F(from p in xs where (p > 0) select (p + 1))", length), "(p > 0)", "(p + 1)").ConfigureAwait(false);
     }
 
     #endregion // Tests
