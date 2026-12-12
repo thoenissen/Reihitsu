@@ -16,6 +16,10 @@
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | spec author | Placement where the issue's table and the implementing type disagree (039, 040, 059 → joins; 060, 020, 042, 045 → lists-expressions; 063 stays in core) | Place by implementing type; 063 stays in core | The issue asks that each code owner sit in exactly one file and allows moves where the text shows it belongs elsewhere | Spec placement is internal; no requirement wording changes | b5977a1 |
+| 2 | spec author | `ArrayInitializerBraceLineBreakRewriter` implements 046 but was missing from the old header | List it as a code owner of the lists-expressions spec | Adjacent record fix in the file the run rewrites; owner checks pass | Spec header only | b5977a1 |
+| 3 | spec author | Shared non-goal bullet spans three areas | Split it by area, each area file pointing to the core non-goals | Removes the shared-bullet collision the issue names | Non-goal text only, meaning unchanged | b5977a1 |
+| 4 | spec author | How IDs work when several files share a prefix | New bullet in `sdd/README.md`, *Requirement IDs* | The rulebook must state the shared-prefix case the split creates | Rulebook text only | b5977a1 |
 
 ## Follow-up candidates
 
@@ -24,4 +28,5 @@
 ## Worklist / next step
 
 - Claim done (empty commit pushed, draft PR #2276, `scripts/prepare.sh` green).
-- Next: spec author writes the split (`01-spec-author.md`).
+- Spec author: text written (b5977a1, handover c1590ec); lane check docs confirmed; architecture tests 295/295.
+- Next: spec checker (`02-spec-checker.md`).
