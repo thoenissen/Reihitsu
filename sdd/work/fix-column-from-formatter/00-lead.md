@@ -27,6 +27,7 @@
 | 5 | 03 | RH5011-005 (statement moved off a `break` line) | Taken in as answered-pattern case of Q1-B (Q1 named RH5001–RH5021; its reason gives one column); removed from follow-up candidates | Avoids a third owner and a contradiction with SHARED-STMT-007 | Covered by Q1-B answer; listed in PR Review notes | — |
 | 6 | 03 | Issue goal "fixes no longer compute a column themselves" | Dropped; PR keeps `Closes` | Node-level entry points never choose the target's first-token column (FMT-PIPE-017/018); formatting the list would move siblings (SHARED-FIX-006). Purpose (no prediction, no refusal) met | Output fixed by Q1-B | — |
 | 7 | 03 | Spec internals: scope SHARED-STMT-007's first sentence to listed fixes (+RH5011); fix its `Why:`; SHARED-FIX-007 names SHARED-STMT-007 as departure; change doc claim narrowed and list completed; one helper for RH5103 and BlankLineCodeFixUtilities; dead Core helpers deleted | Accept all; route to spec author after batch 2 answers; one owner to implementer | Skeptic recommendations checked against handovers | Internal wording/structure | — |
+| 8 | 04 | RH5103 rule page hint about a `case` label spanning several lines is obsolete | Drop that half; spec author 04 checks other rule pages likewise | Documentation must match the spec | Follows the answered outputs (Q1-B, Q3-A) | — |
 | 1 | Claim | Lane | behavior-change, not the issue's proposed bug-fix | Removing the refusal changes where a code fix is offered; needs a change doc | The lane is internal; visible changes are asked as output questions | claim |
 
 ## Follow-up candidates
@@ -43,4 +44,5 @@
 - 02 spec author: spec written (0d00d24), change doc `sdd/changes/2026-12/moved-statement-column.md` Draft, SHARED-STMT-007 new.
 - 03 skeptic: output question (3 questions), handover `03-skeptic.md`.
 - Batch 2 answered 3A, 4A, 5A; Q6 answered 6a A, 6b A (follow-up).
-- Next: fresh spec author (04) with answers + decisions 5 and 7; then change doc Accepted; then test implementer (05).
+- 04 spec author: spec written, change doc Accepted (d04edef); continued once for rule-page correction (decision 8).
+- Next: test implementer (05).
