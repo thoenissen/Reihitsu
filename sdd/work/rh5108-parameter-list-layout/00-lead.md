@@ -33,5 +33,5 @@ Result: the goal does not hold yet; the run goes on. RH5105 and RH5106 show the 
 
 ## State
 
-- Last step: claim, intake check, lane claimed.
-- Next: spec author (01).
+- Last step: spec author 01 handed over `shape question` (3 output questions: 1 RH5108 rest of list, 2 RH5105/RH5106 extension, 3 comment elsewhere in the list). Lead verified Q1 boundary outputs with format.sh/apply-fix.sh.
+- Next: first batch of output questions asked to the maintainer; on answer, continue spec author for the full draft.
