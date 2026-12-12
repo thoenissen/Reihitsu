@@ -149,7 +149,10 @@ public class RH3005UseReadableConditionsCodeFixProvider : ReihitsuCodeFixProvide
     /// Writes the code of both operands of the comparison as they stand once the operands are swapped (RH3005-009): the right
     /// operand's first token moves to where the comparison starts, and the left operand's first token behind the mirrored
     /// operator, written with one space on each side, on the line on which the right operand ends. Each operand's later lines
-    /// move with its first token (<see cref="TryMoveOperand"/>)
+    /// move with its first token (<see cref="TryMoveOperand"/>). The fix is offered only where at most one operand spans
+    /// lines (RH3005-011), so a left operand that spans lines stands behind a right operand on one line, and the column of
+    /// its first token follows from the right operand's length; behind a right operand that spans lines, the left operand
+    /// is on one line and keeps its code as written
     /// </summary>
     /// <param name="root">Root of the document</param>
     /// <param name="text">Text of the document</param>
@@ -170,13 +173,15 @@ public class RH3005UseReadableConditionsCodeFixProvider : ReihitsuCodeFixProvide
             return false;
         }
 
-        var rightOperandText = rightOperand.ToString();
-        var lastLineBreak = rightOperandText.LastIndexOf('\n');
-        var rightEndColumn = lastLineBreak >= 0
-                                 ? rightOperandText.Length - lastLineBreak - 1
-                                 : comparisonColumn + rightOperandText.Length;
+        if (SyntaxNodeUtilities.IsSingleLine(binaryExpression.Right) == false)
+        {
+            leftOperand = binaryExpression.Left;
+
+            return true;
+        }
+
         var operatorText = SyntaxFacts.GetText(GetMirroredKinds(binaryExpression.Kind()).OperatorTokenKind);
-        var leftColumn = rightEndColumn + operatorText.Length + 2;
+        var leftColumn = comparisonColumn + binaryExpression.Right.Span.Length + operatorText.Length + 2;
 
         return TryMoveOperand(root, text, binaryExpression.Left, leftColumn - text.Lines.GetLinePosition(binaryExpression.Left.SpanStart).Character, indentation, out leftOperand);
     }
@@ -251,7 +256,8 @@ public class RH3005UseReadableConditionsCodeFixProvider : ReihitsuCodeFixProvide
     /// Applying the code fix. The comparison is replaced by the swapped comparison, in which each operand's later lines have
     /// moved with its first token (<see cref="TryMoveOperands"/>), and the swapped comparison is laid out in its document
     /// around its operands, so each operand keeps its own code and its later lines stand where the formatter lays them out
-    /// (RH3005-009). The fix is registered only for a comparison whose operands both keep their lines (RH3005-010)
+    /// (RH3005-009). The fix is registered only for a comparison whose operands both keep their lines (RH3005-010) and
+    /// of which at most one operand spans lines (RH3005-011)
     /// </summary>
     /// <param name="document">Document</param>
     /// <param name="binaryExpression">Binary expression</param>
@@ -337,8 +343,11 @@ public class RH3005UseReadableConditionsCodeFixProvider : ReihitsuCodeFixProvide
                 // group differently on the other side, and a mirrored < or > can read as part of a type argument list.
                 // The formatter lays the swapped comparison out around its operands, so an operand that spans lines with
                 // a tab in front of one of its lines withholds the fix (SHARED-FIX-013), and so does a swapped comparison
-                // the formatter refuses (SHARED-FIX-010), and so does an operand that cannot keep its lines (RH3005-010)
+                // the formatter refuses (SHARED-FIX-010), and so does an operand that cannot keep its lines (RH3005-010).
+                // Where both operands span lines, the left operand's later lines would follow where the formatter ends
+                // the right operand, which the fix cannot read before it formats, so that withholds the fix too (RH3005-011)
                 if (SyntaxNodeUtilities.InteriorContainsCommentOrDirective(binaryExpression) == false
+                    && (SyntaxNodeUtilities.IsSingleLine(binaryExpression.Left) || SyntaxNodeUtilities.IsSingleLine(binaryExpression.Right))
                     && ConstructPartsCodeFixUtilities.HoldsTabInFrontOfALineOfAPart(root, text, GetParts(binaryExpression)) == false
                     && TryMoveOperands(root, text, binaryExpression, out _, out _)
                     && ReihitsuFormatter.FindUnsupportedSyntax(swappedExpression) == null
