@@ -42,6 +42,8 @@ The maintainer added that no further questions should be needed; cases an answer
 | 1 | Skeptic | Take the skeptic's two boundary cases into the change doc | Yes, fresh spec-author agent for the amendment | Unchanged requirements decide them; recording them keeps the doc's claims exact | Outputs follow from unchanged requirements (RH5404-003, documentation/blank-line phases) | `50f68d5` |
 | 2 | Implementer | Disputed CRLF row of `VerifyFixPutsEachEnumMemberOnItsOwnLineAndKeepsTheCommentBehindTheComma` (input without any line break) | Test is wrong; route to a fresh test implementer to give the input a line break as the other RH5404 tests do | FMT-PIPE-007 falls back to `Environment.NewLine` for input without a line break, so LF and CRLF rows cannot both pass | The asserted line ending follows from the unchanged FMT-PIPE-007; the layout asserted is unchanged | `10da333` |
 | 3 | Spec checker | Finding 1: RH5404 page's corner-case sentence "Enum members that share a line ... are not reported by this rule." | Keep it | The maintainer approved this exact sentence in answer 6A; removing it would overrule an answer on a rule page | Kept exactly as the maintainer answered | `6a2a653` |
+| 4 | Auditor (round 1) | Finding #1: FMT-BREAK-065 sentence and change-doc bullet read as breaking `A,⏎/* x⏎y */ B` behind `*/`; the code keeps `y */ B` | Answered pattern of answer 4: the comment starts its line, so `B` keeps that line (same as `main`). Repair round 1: spec author narrows the sentence and the change-doc bullet to a comment that starts on the comma's line; test implementer pins the keep side | Answer 4's reason gives exactly one output | Covered by answer 4 as a pattern; output equals `main`; listed in the PR | (repair 1) |
+| 5 | Auditor (round 1) | Hints: `StartLineOfToken` name; duplicate end-of-line field in `MemberLineStartRewriter` | Not taken | Non-blocking naming/style hints; no defect | Internal | – |
 
 ## Follow-up candidates
 
@@ -64,4 +66,5 @@ The maintainer added that no further questions should be needed; cases an answer
 - Done: test implementer (07, `10da333`): disputed row fixed, RH5404 tests 198/198.
 - Done: cleaner (08, `b88295f`): clean, Release build 0 warnings.
 - Done: spec checker (09, `6a2a653`): one finding, decided (decision 3); no repair.
-- Next: merge main if behind, build, auditor (10), validator.
+- Done: main not behind; build green; auditor (10, `27d41bf`) on base `dc12bb47`: one medium finding (decision 4).
+- Now: repair round 1 — spec author (11), test implementer (12), then cleaner, spec checker, auditor (repair only), validator.
