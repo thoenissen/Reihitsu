@@ -38,6 +38,7 @@ Batch 1 (shape questions, asked 2026-12-12). Maintainer numbering → handover 0
 | 10 | implementer | New `JoinedGapUtilities.GetDeclaredType` (public member of an internal static class) shared by the join and FMT-UNSUP-024 | Accept. | One owner for which declaration owns which type (FC-015) instead of a copy; component already changed by the run; no new type. | Internal API. | d2a03c7 |
 | 11 | repair round 1 | Run the cleaner after a change-doc-only repair? | No. | The repair changes only Markdown; nothing to format or build. | Process choice. | – |
 | 12 | section 6 merge | Run the cleaner after the merge? | No. | Conflicts were Markdown only (resolved by spec author 13); C# merged cleanly; Release build green, 0 warnings. | Process choice. | d2ae17b |
+| 13 | auditor 14 | Pre-existing hint: `ListElementInteriorJoinRewriter` remarks and `IsOwnedGap` comment omit FMT-BREAK-057 from ContinuationJoinRewriter's joins | Adjacent fix: cleaner corrects the comments (text-only, proven). | Comment in a file the run changes; a few words. | Comment only. | (cleaner 16) |
 | 2 | spec author (shape question) | New FMT-UNSUP requirement or a row of FMT-UNSUP-017's table? | Row of FMT-UNSUP-017, as the spec author leans, unless the full draft shows a reason against it. | FMT-UNSUP-017 is the table of gaps the line-break phase joins; FMT-BREAK-056 is such a join. | Spec structure is internal. | (spec diff) |
 
 ## Follow-up candidates
@@ -49,7 +50,7 @@ Batch 1 (shape questions, asked 2026-12-12). Maintainer numbering → handover 0
 
 ## Audited SHA
 
-(none yet)
+930cb25 (auditor 14, pass with a documentation finding).
 
 ## Worklist / next step
 
@@ -76,7 +77,8 @@ Batch 1 (shape questions, asked 2026-12-12). Maintainer numbering → handover 0
 - Spec author 11 done (29f6458): section 8 corrected (RH5107 and RH5109 already withhold).
 - Spec checker 12 (09eb729): consistent.
 - Merged origin/main (851157a) as d2ae17b; conflicts resolved by spec author 13 (9364164). Release build green.
-- Next: auditor 14, with the RH5109 item routed to the spec author together with the spec checker's findings.
+- Auditor 14 (b3e5440): pass, one doc finding (formatter-architecture.md PrecheckPhase row).
+- Next: spec author 15 (doc finding), cleaner 16 (comment hint), verify-text-only vs 930cb25, then validator 17, then publish., with the RH5109 item routed to the spec author together with the spec checker's findings.
 - Earlier: fresh spec author: batch-3 answer + 05 wording defects 1–4 + Status Accepted; then test implementer.
 - Earlier: fresh skeptic on the amendment (05); then status-only spec author follow-up (Accepted); then test implementer.
 - Earlier: fresh spec author (amendment with batch 2 answers + skeptic defects 1–3, Status Accepted), then fresh skeptic? No — the skeptic already ran; the amendment widens the declared places, so a fresh skeptic re-runs on the amendment (decision 6). Then test implementer.
