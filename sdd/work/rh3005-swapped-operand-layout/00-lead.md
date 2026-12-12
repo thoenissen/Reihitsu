@@ -59,5 +59,6 @@
 - Cleaner 09 done (clean, no changes).
 - Spec checker 10: consistent. main up to date (dc12bb4), build green.
 - Auditor 11 (9af9980, audited 6468f71): findings #1 (decision 14), #2 (decision 15).
+- Audit 22 (528260e): PASS. Audited SHA: dc15f694c857cb17b2f36aab64645685d98375d6. Next: validator + issue manager → note → publish.
 - Audit 17 (ff591f0, audited 34132a7): #1, #2 closed; #3, #4 open → repair round 2: spec author 19 (b3cd989), test implementer 18 (40fcd82) done → cleaner → spec checker → auditor (repair only) → validator.
 - Repair round 1: spec author 12 done (f7c69f6, RH3005-011; f3 also withheld since both operands span lines) → test implementer 13 done (20ea932; 10 tests fail only for RH3005-011) → implementer 14 done (3ea20cb; 199/199) → cleaner 15 done (426acdc, clean, #2 fixed) → spec checker 16 consistent → auditor (repair only) → validator.
