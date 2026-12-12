@@ -25,10 +25,14 @@
 | 3 | skeptic | Formatting through the formatter makes SHARED-FIX-011 withhold every RH3005 fix in a document with a syntax error | Accept; name it in PR review notes | Unchanged SHARED-FIX-011 demands it | Demanded by an unchanged requirement | — |
 | 4 | skeptic | Withhold the fix for multi-line operands instead | No | Code people commonly write; refusing would be a maintainer question and the fix is cheap | Not taken | — |
 | 6 | spec author | Change doc for RH3005-009? | None: single-line output unchanged, multi-line output demanded by SHARED-FIX-007, construct/parts as answer OQ1 chose | 02-spec-author.md | Covered by OQ1 and SHARED-FIX-007 | bdbbce3 |
+| 7 | implementer | Architecture finding (04): two classifiers of which lines of moved code move — Core `TryShiftWrappedLines` (the fix's pre-shift) and the formatter's layout-only `KeptPartLayout` walk | Fix narrowly (keep the pre-shift), no structural change in this run; file the structural change (layout-only mode accepts a part's original first-token column so fixes need not pre-shift) as a follow-up. Settle the one untested candidate cell (non-raw hole line nested inside a raw string in a multi-line operand) with a test; if the two disagree there, withhold the fix for that rare class | No disagreement shown (string cells A09–A11, J01, B02, B03 pass); structural fix needs a new formatter public member outside the run's components; the candidate class is rare | Internal structure; a rare-class withholding puts nothing in question | — |
+| 8 | implementer | Fallback for an operand whose later line would start left of column 0 has no test | Route to test implementer (fresh) together with decision 7's cell | Coverage gap of shipped behavior | Behavior follows FMT-PIPE-035 | — |
 | 5 | skeptic | Line break between operand and operator joined today (C01-C03) | Keep the join, pin with C02/C03 | Formatting keeps the joined line, so 007 holds there | Unchanged output | — |
 
 ## Follow-up candidates
 
+- Structural: the layout-only mode (FMT-PIPE-035) measures a part's shift from where its first token stands in the document it receives, so RH3005 pre-shifts operand lines with Core `TryShiftWrappedLines`, a second classifier of moving lines beside `KeptPartLayout`. Candidate: let the layout-only mode take a part's original first-token column. (04-implementer.md)
+- RH3004 keeps a private one-line `GetColumn` (cosmetic duplicate). (04-implementer.md)
 - Same SHARED-FIX-007 class in other fixes that call no formatter: RH3105 (removing `this.`), RH3001 (`!(…)` → `(…) == false`), RH3002 (removing parentheses) observed on main; RH3101, RH3104, RH3106, RH3204, RH3006 likely. One agent-filed bug issue. (01-skeptic.md)
 
 ## State
@@ -37,4 +41,5 @@
 - Answered: output question 1 = A. Was: output question 1 (A: operands keep their own code, layout-only mode + SHARED-FIX-013 in RH3005 spec; B: format the whole swapped comparison) asked to maintainer. Lane stays bug fix under B; A needs an RH3005 spec change (spec author clarification — lane-check decides).
 - Spec author done (02, RH3005-009, bdbbce3). OQ2 answered A.
 - Test implementer done (03, d49a652): reproduced; 61 failing runs for intended reasons.
-- Next: implementer.
+- Implementer done (04, 84496e4): all tests pass.
+- Next: test implementer (fresh) for decisions 7 and 8, then implementer if needed, then cleaner.
