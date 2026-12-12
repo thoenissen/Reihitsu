@@ -630,8 +630,9 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer : Diagnosti
         }
 
         // Parentheses stay whenever the parser would read the code around them differently once they are gone: as a cast,
-        // as a local declaration, as a member initializer, or as a generic name. These checks apply to every parent,
-        // because the reading depends on the tokens before and after the parentheses rather than on the parent alone.
+        // as a local declaration, as a member initializer, as a generic name, as a spread or a with element, or as a query
+        // that takes in a following into. These checks apply to every parent, because the reading depends on the tokens
+        // before and after the parentheses rather than on the parent alone.
         // Operands around a < and a later >, and pairs between them, stay as well, because removing several of them
         // together, as Fix All does, could join the two operators into a type argument list even when each pair can go alone.
         // Those pairs, and the pairs that could leave a cast, are decided before any other pair of the tree, because one
@@ -639,7 +640,9 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer : Diagnosti
         if (WouldStartDeclaration(parenthesizedExpression, decisions)
             || WouldStartMemberInitializer(parenthesizedExpression, decisions)
             || RH3002TypeArgumentListUtilities.WouldDetachTypeArgumentList(parenthesizedExpression, decisions)
-            || RH3002TypeArgumentListUtilities.WouldJoinTypeArgumentListAcrossArguments(parenthesizedExpression))
+            || RH3002TypeArgumentListUtilities.WouldJoinTypeArgumentListAcrossArguments(parenthesizedExpression)
+            || RH3002ReadingChangeUtilities.StartsElementAsSpreadOrWithElement(parenthesizedExpression)
+            || RH3002ReadingChangeUtilities.KeepsQueryFromTakingInInto(parenthesizedExpression))
         {
             return false;
         }
@@ -666,8 +669,14 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer : Diagnosti
     /// side of an assignment, the condition of an <see langword="if"/>, <see langword="while"/>, <see langword="do"/>, or
     /// <see langword="for"/> statement, the expression of a <see langword="switch"/>, <see langword="lock"/>, or
     /// <see langword="yield return"/> statement, the collection of a <see langword="foreach"/> statement, the body of a
-    /// lambda, the expression of a switch-expression arm, and the condition of a <see langword="when"/> clause or a catch
-    /// filter
+    /// lambda, the expression of a switch-expression arm, the condition of a <see langword="when"/> clause or a catch
+    /// filter, the resource of a <see langword="using"/> statement, the content of <see langword="checked"/> or
+    /// <see langword="unchecked"/>, the expression of a query clause other than a simple name in <see langword="select"/>
+    /// or in front of the <see langword="by"/> of <see langword="group"/>, an element of a collection expression and the
+    /// operand of a spread in it, a size of an array creation or a <see langword="stackalloc"/>, the expression of a
+    /// <c>goto case</c> statement, and the value of a named member of an anonymous object creation. A pair that
+    /// keeps an element from starting with <c>..</c> or <c>with (</c>, or a query from taking in an <see langword="into"/>,
+    /// is kept by <see cref="IsUnnecessary"/> before this position is asked
     /// </summary>
     /// <param name="parenthesizedExpression">Parenthesized expression</param>
     /// <returns><see langword="true"/> if the parentheses surround a whole expression</returns>
@@ -696,16 +705,47 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer : Diagnosti
                    SwitchExpressionArmSyntax switchExpressionArm => switchExpressionArm.Expression == parenthesizedExpression,
                    WhenClauseSyntax => true,
                    CatchFilterClauseSyntax => true,
+                   UsingStatementSyntax usingStatement => usingStatement.Expression == parenthesizedExpression,
+                   CheckedExpressionSyntax => true,
+                   FromClauseSyntax => true,
+                   JoinClauseSyntax => true,
+                   LetClauseSyntax => true,
+                   WhereClauseSyntax => true,
+                   OrderingSyntax => true,
+                   SelectClauseSyntax => IsSimpleNameContent(parenthesizedExpression.Expression) == false,
+                   GroupClauseSyntax groupClause => groupClause.ByExpression == parenthesizedExpression
+                                                    || IsSimpleNameContent(parenthesizedExpression.Expression) == false,
+                   ExpressionElementSyntax => true,
+                   SpreadElementSyntax => true,
+                   ArrayRankSpecifierSyntax => true,
+                   GotoStatementSyntax gotoStatement => gotoStatement.IsKind(SyntaxKind.GotoCaseStatement),
+                   AnonymousObjectMemberDeclaratorSyntax anonymousObjectMemberDeclarator => anonymousObjectMemberDeclarator.NameEquals != null,
                    _ => false
                };
+    }
+
+    /// <summary>
+    /// Determine whether the content of parentheses, through the pairs inside it, is a simple name: an identifier without
+    /// type arguments. As the expression of a <see langword="select"/> clause or the grouped element of a
+    /// <see langword="group"/> clause, such a pair keeps the query method call that the compiler drops or replaces once the
+    /// pair is gone, a <c>Select</c> behind another clause or <c>GroupBy(k, x => x)</c>
+    /// </summary>
+    /// <param name="expressionSyntax">Content of the parentheses</param>
+    /// <returns><see langword="true"/> if the content is a simple name</returns>
+    private static bool IsSimpleNameContent(ExpressionSyntax expressionSyntax)
+    {
+        return GetUnparenthesizedExpression(expressionSyntax) is IdentifierNameSyntax;
     }
 
     /// <summary>
     /// Determine whether the parentheses are a receiver or an operand, where only a primary expression keeps its meaning
     /// without them: the receiver of a member access, an invocation, an element access, or a conditional access, the
     /// operand of <see langword="await"/>, either operand of a binary operator, the left operand of
-    /// <see langword="is"/> or <see langword="as"/>, and the operand of a prefix <c>!</c>, <c>-</c>, <c>+</c>, <c>~</c>,
-    /// <c>++</c>, or <c>--</c>. The operands of a preprocessor directive's condition are such operands as well.
+    /// <see langword="is"/> or <see langword="as"/>, the operand of a prefix <c>!</c>, <c>-</c>, <c>+</c>, <c>~</c>,
+    /// <c>++</c>, <c>--</c>, <c>&amp;</c>, <c>*</c>, or <c>^</c>, the operand of a postfix <c>++</c>, <c>--</c>, or
+    /// <c>!</c>, either operand of a range, the condition of a conditional expression, and the expression in front of
+    /// <see langword="switch"/> or <see langword="with"/>. The operands of a preprocessor directive's condition are such
+    /// operands as well.
     /// </summary>
     /// <param name="parenthesizedExpression">Parenthesized expression</param>
     /// <returns><see langword="true"/> if the parentheses are a receiver or an operand</returns>
@@ -726,7 +766,15 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer : Diagnosti
                                                                                                      or SyntaxKind.UnaryPlusExpression
                                                                                                      or SyntaxKind.BitwiseNotExpression
                                                                                                      or SyntaxKind.PreIncrementExpression
-                                                                                                     or SyntaxKind.PreDecrementExpression,
+                                                                                                     or SyntaxKind.PreDecrementExpression
+                                                                                                     or SyntaxKind.AddressOfExpression
+                                                                                                     or SyntaxKind.PointerIndirectionExpression
+                                                                                                     or SyntaxKind.IndexExpression,
+                   PostfixUnaryExpressionSyntax => true,
+                   RangeExpressionSyntax => true,
+                   ConditionalExpressionSyntax conditionalExpression => conditionalExpression.Condition == parenthesizedExpression,
+                   SwitchExpressionSyntax switchExpression => switchExpression.GoverningExpression == parenthesizedExpression,
+                   WithExpressionSyntax withExpression => withExpression.Expression == parenthesizedExpression,
                    _ => false
                };
     }
@@ -760,13 +808,17 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer : Diagnosti
     /// pair inside them that the code fix removes, as a Fix All writes it. The guards model the parser's readings; this
     /// check asks the parser, so a reading the guards do not model keeps the parentheses as well. Building the rewritten
     /// root recurses once per level from the root down to the pair; for a pair nested deeper than the execution stack
-    /// allows, Roslyn's stack guard throws, and the check is refused for that pair: the guards' decision stands.
+    /// allows, Roslyn's stack guard throws, and the check is refused for that pair: the guards' decision stands. The
+    /// guards read the conditions of an element that would become a spread or a <see langword="with"/> element and of a
+    /// query that would take in an <see langword="into"/> from the content's tokens, so those hold at any depth.
     /// </summary>
     /// <param name="root">Syntax root</param>
     /// <param name="parenthesizedExpression">Parenthesized expression the guards report</param>
     /// <param name="reportedExpressions">Parenthesized expressions inside it that are already reported</param>
     /// <param name="cancellationToken">Cancellation token</param>
-    /// <returns><see langword="true"/> if the removal parses as written, or if the pair is nested too deeply to check</returns>
+    /// <returns>
+    /// <see langword="true"/> if the removal parses as written, or if the pair is nested too deeply to check
+    /// </returns>
     private static bool ParsesAsWrittenWithoutParentheses(SyntaxNode root, ParenthesizedExpressionSyntax parenthesizedExpression, HashSet<ParenthesizedExpressionSyntax> reportedExpressions, CancellationToken cancellationToken)
     {
         var removedExpressions = parenthesizedExpression.DescendantNodes()
