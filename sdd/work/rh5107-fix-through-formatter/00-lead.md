@@ -16,7 +16,7 @@ Roles: spec author (clarification only: RH5107-003/-004 describe the hand-writte
 
 ## Maintainer answers
 
-(none yet)
+- Batch 1 (shape question from `01-spec-author.md`, Q1, inputs a–h; plus Q2 on withholding for comments/directives anywhere in the list): asked, waiting.
 
 ## Decisions taken
 
@@ -25,9 +25,9 @@ Roles: spec author (clarification only: RH5107-003/-004 describe the hand-writte
 
 ## Follow-up candidates
 
-(none yet)
+- RH5105, RH5106, RH5108 fixes are hand-written text edits on the same parameter list (duplicate layout decision with the formatter); divergence unchecked — `01-spec-author.md`.
 
 ## State
 
-- Last step finished: claim, lane claimed.
-- Next: spawn spec author.
+- Last step finished: spec author handed over `shape question` (01-spec-author.md, commit 04acb53).
+- Next: on the answer, continue the spec author for the full draft (with change doc if option A; lane widens to behavior change), then skeptic.
