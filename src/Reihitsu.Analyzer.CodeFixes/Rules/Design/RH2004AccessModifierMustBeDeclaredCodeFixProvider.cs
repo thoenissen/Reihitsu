@@ -55,16 +55,11 @@ public class RH2004AccessModifierMustBeDeclaredCodeFixProvider : ReihitsuCodeFix
     /// <returns>The updated declaration</returns>
     private static MemberDeclarationSyntax CreateUpdatedDeclaration(MemberDeclarationSyntax memberDeclaration)
     {
-        var modifier = memberDeclaration is OperatorDeclarationSyntax or ConversionOperatorDeclarationSyntax
-                           ? SyntaxKind.PublicKeyword
-                           : memberDeclaration.Parent switch
-                             {
-                                 CompilationUnitSyntax or BaseNamespaceDeclarationSyntax => SyntaxKind.InternalKeyword,
-                                 InterfaceDeclarationSyntax => SyntaxKind.PublicKeyword,
-                                 _ => SyntaxKind.PrivateKeyword
-                             };
+        var accessibility = memberDeclaration is OperatorDeclarationSyntax or ConversionOperatorDeclarationSyntax
+                                ? Accessibility.Public
+                                : DeclarationModifierUtilities.GetDefaultAccessibility(memberDeclaration);
 
-        return DeclarationModifierUtilities.AddAccessibilityModifier(memberDeclaration, modifier);
+        return DeclarationModifierUtilities.AddAccessibilityModifiers(memberDeclaration, DeclarationModifierUtilities.GetAccessibilityModifierKinds(accessibility));
     }
 
     /// <summary>

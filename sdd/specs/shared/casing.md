@@ -105,18 +105,20 @@ public class C
 
 ### SHARED-CASING-004 — Accessibility groups of fields and properties
 
-A field or property declaration MUST belong to exactly one accessibility group, decided by its accessibility modifiers alone:
+A field or property declaration MUST belong to exactly one accessibility group, decided by its accessibility modifiers and, when it has none, by the kind of type declaration that directly contains it:
 
 - `public` — the public group;
 - `protected internal` — the internal group;
 - `protected` or `private protected` — the protected group;
 - `internal` — the internal group;
 - `private` — the private group;
-- no accessibility modifier — the public group in an interface, and the private group in a class, struct, or record.
+- no accessibility modifier — the public group when the directly containing type declaration is an interface, and the private group when it is a class, struct, record, record struct, union, or extension block.
+
+"Directly contains" means the declaration's parent node: a property of a class nested in an interface is contained directly by the class, not by the interface, so it belongs to the private group, while a property declared in the interface itself belongs to the public group.
 
 An explicit interface implementation of a property MUST belong to no group. The accessibility of the containing type MUST NOT change the group.
 
-Why: Each group has one naming rule, so every field and every property is checked against exactly one style. A `private protected` member is visible only to derived types, like a `protected` one; a `protected internal` member is visible to the whole assembly, like an `internal` one. An explicit interface implementation takes its name from the interface. The modifier is what the author wrote at the declaration; deriving the group from the containing types would change a member's style whenever its type is nested or changes its own accessibility.
+Why: Each group has one naming rule, so every field and every property is checked against exactly one style. A `private protected` member is visible only to derived types, like a `protected` one; a `protected internal` member is visible to the whole assembly, like an `internal` one. An explicit interface implementation takes its name from the interface. Without a modifier, C# makes a member of a class, struct, record, record struct, union, or extension block private and a member of an interface public; a type nested in an interface is an ordinary type declaration whose own members default to private. The modifier is what the author wrote at the declaration; deriving the group from the containing types would change a member's style whenever its type is nested or changes its own accessibility.
 
 Example — RH4108, which checks the internal group:
 
@@ -188,6 +190,41 @@ public class C : I
     private int {|RH4111:count|} { get; set; }
 
     int I.value => 0;
+}
+```
+
+Example — RH4111, a property without an accessibility modifier in a record struct, a union, an extension block, and a class nested in an interface:
+
+```csharp
+public record struct R
+{
+    int {|RH4111:count|} { get; set; }
+    public int Total => 0;
+}
+
+public union U(int, string)
+{
+    int {|RH4111:count|} => 1;
+    public int Total => 1;
+}
+
+public static class E
+{
+    extension(string s)
+    {
+        int {|RH4111:length|} => s.Length;
+        public int Size => s.Length;
+    }
+}
+
+public interface I
+{
+    int value { get; }
+
+    public class Nested
+    {
+        int {|RH4111:count|} => 0;
+    }
 }
 ```
 
