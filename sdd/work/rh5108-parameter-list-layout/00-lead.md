@@ -70,4 +70,5 @@ Batch 2, answered "as recommended, also for follow ups questions":
 - Spec author 10 (6cd4ced): RH5105-005 added (withhold when a parameter starting on the `(` line spans lines, first or later; examples N, O, P, Q withheld, R kept).
 - Test implementer 11 (886b566): RH5105-005 tests, 10 fail as intended, kept side passes.
 - Implementer 12 (1da5784, handover 45eef7a): RH5105-005 implemented; analyzer 16136/16136, architecture 295/295.
-- Next: cleaner (13), spec checker (14), auditor on the repair (15), validator (16).
+- Cleaner 13 (b0bab28): clean.
+- Next: spec checker (14), auditor on the repair (15), validator (16).
