@@ -26,9 +26,16 @@ public class DeclarationTypePrecheckCostTests : FormatterTestsBase
     #region Constants
 
     /// <summary>
-    /// The number of elements of a long tuple type and of a long parameter list
+    /// The number of elements of a long tuple type
     /// </summary>
     private const int ElementCount = 20000;
+
+    /// <summary>
+    /// The number of parameters of a long parameter list. Each parameter holds a nested generic type of about twenty nodes and
+    /// tokens, so the list is kept shorter than the tuple type: a walk linear in its size stays far within the budget also on a
+    /// loaded machine, while a walk of the whole list from each parameter takes several hundred million steps
+    /// </summary>
+    private const int ParameterCount = 5000;
 
     /// <summary>
     /// The number of nested lambdas, each in the body of the one before. The depth is kept small because the checks of the other
@@ -87,7 +94,7 @@ public class DeclarationTypePrecheckCostTests : FormatterTestsBase
     [Requirement("FMT-UNSUP-024")]
     public void LongParameterListOfGenericTypesIsCheckedWithinBudget()
     {
-        var parameters = string.Join(", ", Enumerable.Range(0, ElementCount).Select(index => $"List<List<Dictionary<int, string>>> p{index}"));
+        var parameters = string.Join(", ", Enumerable.Range(0, ParameterCount).Select(index => $"List<List<Dictionary<int, string>>> p{index}"));
 
         AssertCheckedWithinBudget($"void M({parameters}, List<int> last)\n    {{\n    }}", $"void M({parameters}, List<int {ShapeComment}> last)\n    {{\n    }}", "a long parameter list of generic types");
     }
