@@ -40,7 +40,7 @@ behavior-change — the issue requests new behavior of an analyzer and its code 
 | 13 | Auditor 10, finding 2 (same requirement) | `using ((a * b))`, `await using ((a * b))`, `using ((a.b * b))`, `using ((a * b.b))` not reported although RH3002-001 + RH3002-004 require it | Refuse the class in the spec text (the declaration-shape guard keeps it); no code change | Rare input (user-defined `*` returning a disposable); output equals `main` | Output equals `main`; refusal for a rare class | a22e307 |
 | 14 | Auditor 10, follow-up candidate | RH3002 code-fix run aborts with "Insufficient stack" at ~20 000-term depth (unconfirmed, maybe on `main`) | Dropped, not filed | Only serves a rare input class (sdd/policy.md, Code-fix coverage; lead.md Follow-ups) | — | — |
 | 15 | Spec author 11 | Spec text for decision 12's stack-depth refusal (RH3002-013/014 paragraphs, keep any pair starting an element or before `into` when the re-parse cannot run) | Kept as written | Decision 12 is drawn by position (cheap check), so the spec must state it or a refusal test would contradict the spec; keeps the parse-safety decision with one owner | Rare input class; output for normal-depth code unchanged | a22e307 |
-| 16 | Implementer 13 | Three deep-statement tests fail in full runs: 20 000 operands do not always exhaust the stack with optimized JIT frames, so the refusal is not reached | The tests' input depth is wrong (internal); fresh test implementer makes the deep-statement tests reach the refusal under tiered and fully optimized JIT alike | Asserted outputs follow the spec; only the harness depth is unreliable | No asserted output changes | pending |
+| 16 | Implementer 13 | Three deep-statement tests fail in full runs: 20 000 operands do not always exhaust the stack with optimized JIT frames, so the refusal is not reached | The tests' input depth is wrong (internal); fresh test implementer makes the deep-statement tests reach the refusal under tiered and fully optimized JIT alike | Asserted outputs follow the spec; only the harness depth is unreliable | No asserted output changes | 4b61c77 |
 
 ## Follow-up candidates
 
@@ -61,4 +61,5 @@ behavior-change — the issue requests new behavior of an analyzer and its code 
 - Spec author 11 done (a22e307).
 - Test implementer 12 done (a896d3c): 11 tests, 7 failing as expected.
 - Implementer 13 done (0c42dea, d7c4d31): test disputed (deep-test depth).
-- Next step (repair round 1): test implementer 14 (depth) → re-check → implementer 13 (finding 1) → cleaner → spec checker → auditor (repair only) → validator.
+- Test implementer 14 done (4b61c77): depth 100 000; full analyzer runs green (tiered and TC=0).
+- Next step (repair round 1): cleaner 15 → spec checker 16 → auditor 17 (repair only) → validator → implementer 13 (finding 1) → cleaner → spec checker → auditor (repair only) → validator.
