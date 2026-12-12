@@ -96,4 +96,6 @@ behavior-change — the issue requests new behavior of an analyzer and its code 
 - Test implementer 35 done (5390d57): 4 cases fail as expected.
 - Implementer 36 done (9a0c060): 576 RH3002, 15509 analyzer pass.
 - Cleaner 37 done (66c1a15): clean.
-- Next step (decision 21): spec checker 38 → auditor 39 → validator
+- Spec checker 38 done (c32732c): consistent.
+- Merged origin/main dbf08c7 (2 commits, no overlap); Release build green.
+- Next step: auditor 39 → validator
