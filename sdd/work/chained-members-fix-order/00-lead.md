@@ -40,4 +40,5 @@
 - Spec author amendment done (04-spec-author.md, ea89da8): change doc Accepted, no open questions.
 - Test implementer done (05-test-implementer.md, 3004ef9): 86 cases failing as intended; O3 asserted inside the claim (RH5113 orders bca/cba and RH5408 QP fail today).
 - Implementer done (06-implementer.md; production 4629c68): tests pass; decision 2 carried out (`TryGetMemberColumn`).
-- Next step: cleaner, then spec checker.
+- Cleaner done (07-cleaner.md, a2b430e): clean.
+- Next step: spec checker.
