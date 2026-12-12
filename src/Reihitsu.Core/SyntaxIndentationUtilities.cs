@@ -253,9 +253,9 @@ public static class SyntaxIndentationUtilities
     }
 
     /// <summary>
-    /// Writes the lines of the statements the RH7004 fix wraps into a new block, or of the block the RH3004 fix keeps as
-    /// the lambda's block body, moved by a number of columns (SHARED-FIX-007, <i>Moved code</i>), as
-    /// <see cref="TryShiftMovedLines"/> writes moved code, except that a line that starts inside a string or a comment
+    /// Writes the lines of the statements the RH7004 fix wraps into a new block, of the block the RH3004 fix keeps as the
+    /// lambda's block body, or of an operand the RH3005 fix swaps, moved by a number of columns (SHARED-FIX-007,
+    /// <i>Moved code</i>), as <see cref="TryShiftMovedLines"/> writes moved code, except that a line that starts inside a string or a comment
     /// that spans lines is classified by what it starts inside (<see cref="MovesWithWrappedCode"/>) instead of refusing
     /// the shift: a line that keeps its column is written as it stands, and a line inside a raw string literal whose
     /// opening quotes move moves with them, a content line that holds only whitespace losing at most the whitespace it has
@@ -346,8 +346,8 @@ public static class SyntaxIndentationUtilities
     }
 
     /// <summary>
-    /// Determines whether a line of the statements the RH7004 fix wraps into a new block, or of the block the RH3004 fix
-    /// keeps as the lambda's block body, moves with them (SHARED-FIX-007, <i>Moved code</i>). A line that starts inside
+    /// Determines whether a line of the statements the RH7004 fix wraps into a new block, of the block the RH3004 fix
+    /// keeps as the lambda's block body, or of an operand the RH3005 fix swaps, moves with them (SHARED-FIX-007, <i>Moved code</i>). A line that starts inside
     /// the text of a string literal that is not a raw string literal or inside a delimited comment, which began on an
     /// earlier line, keeps its column (<see cref="RawStringLiteralUtilities.StartsInsideNestedText"/>). A line that starts
     /// inside a raw string literal, also in one of its holes at any depth, moves exactly as the line of the innermost such
