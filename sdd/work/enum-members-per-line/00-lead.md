@@ -39,7 +39,8 @@ The maintainer added that no further questions should be needed; cases an answer
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
-| 1 | Skeptic | Take the skeptic's two boundary cases into the change doc | Yes, fresh spec-author agent for the amendment | Unchanged requirements decide them; recording them keeps the doc's claims exact | Outputs follow from unchanged requirements (RH5404-003, documentation/blank-line phases) | (amendment) |
+| 1 | Skeptic | Take the skeptic's two boundary cases into the change doc | Yes, fresh spec-author agent for the amendment | Unchanged requirements decide them; recording them keeps the doc's claims exact | Outputs follow from unchanged requirements (RH5404-003, documentation/blank-line phases) | `50f68d5` |
+| 2 | Implementer | Disputed CRLF row of `VerifyFixPutsEachEnumMemberOnItsOwnLineAndKeepsTheCommentBehindTheComma` (input without any line break) | Test is wrong; route to a fresh test implementer to give the input a line break as the other RH5404 tests do | FMT-PIPE-007 falls back to `Environment.NewLine` for input without a line break, so LF and CRLF rows cannot both pass | The asserted line ending follows from the unchanged FMT-PIPE-007; the layout asserted is unchanged | (repair) |
 
 ## Follow-up candidates
 
@@ -47,6 +48,7 @@ The maintainer added that no further questions should be needed; cases an answer
 2. New-rule candidate (P11): no analyzer reports enum members sharing a line (01-spec-author.md; skeptic agrees).
    - Item 1 also names the structural cause the skeptic found: two line-start helpers in the line-break phase count a line break inside a comment differently (02-skeptic.md).
 3. RH5517 fix on `A, [X] B, C` leaves `B, C` together (SHARED-FIX-007: the enum comma belongs to no member); carries an output question, skeptic recommends keeping the output (02-skeptic.md).
+5. `LineBreakInitializerRewriter.VisitSwitchExpression` calls `EnsureTokenStartsLine` (a `ReplaceToken`) once per arm; cost likely quadratic in the arm count, unmeasured; could reuse `StartLineOfToken` in one walk (06-implementer.md).
 4. RH5404 fix treats a delimited doc comment behind a member differently by member kind (enum: blank line; class: none), contradicting RH5404-003's "no blank line" sentence; exists on `main`; carries an output question (03-spec-author.md).
 
 ## Worklist / next step
@@ -57,4 +59,5 @@ The maintainer added that no further questions should be needed; cases an answer
 - Done: output-question batch 1 answered (all A).
 - Done: spec author (04, `9c41d9d`): answers recorded, change doc Accepted.
 - Done: test implementer (05, `9700b87`): 23 formatter test methods in EnumMemberLineStartTests plus cost, RH5404, RH5110 tests; existing enum tests rewritten; new-output tests fail on unchanged code only on enum member line starts.
-- Next: implementer (06), cleaner, spec checker, auditor, validator.
+- Done: implementer (06, `a626b43`): FMT-BREAK-065 in `MemberLineStartRewriter`, `TokenGapNormalizer.StartLineOfToken` extracted; all tests pass except one disputed CRLF row.
+- Next: fresh test implementer (07) for the disputed row; then cleaner, spec checker, auditor, validator.
