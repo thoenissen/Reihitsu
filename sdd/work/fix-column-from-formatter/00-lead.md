@@ -12,7 +12,7 @@
 
 - Q1 (column of a statement a fix moves to its own line; statement blank-line fixes RH5001–RH5021/RH5029, RH3208, RH5103): **B** — one indentation level more than the line on which the list opens (line of the block's `{`, or of the switch section's first label), as it stands in the document; neighbours unchanged; fix offered in every case withheld today for lack of a column. Examples E1–E4 of `01-spec-author.md` with outputs B.
 - Batch 2 (asked as Q3–Q5, from `03-skeptic.md` Q1–Q3): maintainer accepted the recommendations "for now": **Q3 = A** (opening line starting with code of another nesting level: one level below the opening line, whatever starts it); **Q4 = A** (tabs: the opening line's whitespace as written, then four spaces); **Q5 = A** (opening line starting inside a multi-line comment or string: one level below the line's first character, spec as written).
-- Maintainer raised a possible general rule: withhold code fixes generally when tabs are present, since the tab question keeps coming back and the code would get simpler. Asked back (Q6): scope/boundary and whether in this run or a separate change. Waiting.
+- Maintainer raised a possible general rule: withhold code fixes generally when tabs are present, since the tab question keeps coming back and the code would get simpler. Asked back (Q6). Answer: **6a = A** — a separate change; this run keeps Q4 = A; a follow-up issue carries the general rule. **6b = A** — any tab in the document that RH5601 reports (outside literals and comments) withholds every code fix in that document; tabs only inside strings or comments do not; user runs the RH5601 fix first. That change then removes tab handling from every fix, including this run's.
 - Q2 (RH5103, block whose `{` stands on the preceding statement's line, e.g. `Action a = () => { M(); M(); };`): **A** — unchanged, no fix offered; RH5103-005 stays as written.
 
 ## Decisions taken
@@ -30,6 +30,7 @@
 
 ## Follow-up candidates
 
+- **Maintainer-answered (Q6):** general rule — every code fix is withheld when the document holds a tab RH5601 reports (outside string/char/interpolated/raw/UTF-8 literals and comments); tabs only inside literals or comments do not block; the user runs the RH5601 fix first. Separate change; it deletes the tab handling in every fix (about 19 files under `src/Reihitsu.Analyzer.CodeFixes` and `src/Reihitsu.Core` today), including SHARED-STMT-007's tab sentence from this run. Inputs 1–3 of Q6b with outcomes: tab in touched line → no fix; tab elsewhere in document → no fix; tab only inside a string/comment → fix offered. Source: maintainer answer in chat.
 - (RH5011-005 taken into the run, decision 5.)
 - RH5103 withholds (RH5103-005) while RH5002 moves to column 12 on a block whose `{` stands on the preceding statement's line (`Action<int> f = value => { value++; …; };`). Question: should RH5002 withhold too, or RH5103 give 12? Source: `03-skeptic.md`.
 
@@ -39,5 +40,5 @@
 - Asked as first batch: Q1 with neighbour Q2 (RH5103-005 lambda block on the preceding statement's line). Answered 1B, 2A.
 - 02 spec author: spec written (0d00d24), change doc `sdd/changes/2026-12/moved-statement-column.md` Draft, SHARED-STMT-007 new.
 - 03 skeptic: output question (3 questions), handover `03-skeptic.md`.
-- Batch 2 answered 3A, 4A, 5A. Q6 (general tab rule) asked; waiting.
-- Next: fresh spec author (04) with answers + decision 7 worklist; then test implementer.
+- Batch 2 answered 3A, 4A, 5A; Q6 answered 6a A, 6b A (follow-up).
+- Next: fresh spec author (04) with answers + decisions 5 and 7; then change doc Accepted; then test implementer (05).
