@@ -18,7 +18,7 @@ What RH5107 reports does not change. The rule page's *How to fix it* describes t
 
 thoenissen/Reihitsu#1758 found that the fix computed a column of its own: it replaced the comma's line prefix with spaces up to the column of the list's first parameter, or removed a line that held only the comma and left the next parameter in whatever column it had. The formatter's line-break and indentation phases own the same decision (FMT-BREAK-011, FMT-BREAK-012, FMT-INDENT-012), so the fix and the formatter laid out one list twice, and on several inputs the two differed: formatting a fixed file still changed the parameter list.
 
-Laying the list out through the formatter removes the fix's own layout decision. Formatting the result changes the list no further, and the RH5107 and RH5109 fixes give the same layout for the same list.
+Laying the list out through the formatter removes the fix's own layout decision. Formatting the result changes the list no further, and the RH5107 and RH5109 fixes give the same layout for the same list. The fix result is still not the whole-document formatting of the same code: each parameter keeps its own code apart from the joins inside it, an opening parenthesis that starts a line stays on it, and code outside the parameter list is not formatted. What holds is that formatting the fixed document changes the layout of the parameter list no further — where its parameters start, its commas, and its parentheses.
 
 The maintainer decided (thoenissen/Reihitsu#1758, squad run batch 1): the fix lays out the whole parameter list through the formatter, as the RH5109 fix does, and a comment or a directive anywhere in the parameter list withholds the fix, as it does for RH5109; a comment right behind the comma stays withheld.
 
@@ -238,15 +238,42 @@ class C
 }
 ```
 
-**7. A line break between a parameter's type and its name is joined** (FMT-BREAK-015, FMT-PIPE-035 *Joins inside a part*)
+**7. The line breaks inside a parameter that formatting joins are joined** (FMT-PIPE-035 *Joins inside a part*): between a parameter's type and its name (`N`, FMT-BREAK-015), behind a parameter's attribute list (`M`, FMT-BREAK-062), around the `=` of a default value (`P`, FMT-BREAK-015, FMT-BREAK-016), and inside a member access in a default value (`Q`, FMT-BREAK-061)
 
 ```csharp
 // input
+using System;
+
+class AAttribute : Attribute
+{
+}
+
 class C
 {
+    const int K = 1;
+
     void N(int
                a
            , int b)
+    {
+    }
+
+    void M([A]
+           int a
+           , int b)
+    {
+    }
+
+    void P(int a
+           , int b
+           =
+           1)
+    {
+    }
+
+    void Q(int a
+           , int b = C
+               .K)
     {
     }
 }
@@ -254,11 +281,38 @@ class C
 
 ```csharp
 // before
+using System;
+
+class AAttribute : Attribute
+{
+}
+
 class C
 {
+    const int K = 1;
+
     void N(int
                a,
            int b)
+    {
+    }
+
+    void M([A]
+           int a,
+           int b)
+    {
+    }
+
+    void P(int a,
+           int b
+           =
+           1)
+    {
+    }
+
+    void Q(int a,
+           int b = C
+               .K)
     {
     }
 }
@@ -266,10 +320,33 @@ class C
 
 ```csharp
 // after
+using System;
+
+class AAttribute : Attribute
+{
+}
+
 class C
 {
+    const int K = 1;
+
     void N(int a,
            int b)
+    {
+    }
+
+    void M([A] int a,
+           int b)
+    {
+    }
+
+    void P(int a,
+           int b = 1)
+    {
+    }
+
+    void Q(int a,
+           int b = C.K)
     {
     }
 }
@@ -308,6 +385,62 @@ class C
     void O(int a,
            int b = 1 +
                    2)
+    {
+    }
+}
+```
+
+**8b. A parameter that spans lines and would move left of the indentation of the opening parenthesis's line is laid out with the list** (FMT-PIPE-035, *A part that cannot keep its lines*)
+
+```csharp
+// input
+class C
+{
+    void K(int a
+               , int b = 1 +
+          2)
+    {
+    }
+
+    void L(int a
+               , int b = 1 +
+         2)
+    {
+    }
+}
+```
+
+```csharp
+// before: `int b` moves six columns to the left, `2` stays in its column
+class C
+{
+    void K(int a,
+           int b = 1 +
+          2)
+    {
+    }
+
+    void L(int a,
+           int b = 1 +
+         2)
+    {
+    }
+}
+```
+
+```csharp
+// after: in `K` the line of `2` moves with `int b` and lands exactly in the column of `void`, keeping its code; in `L` it would land left of `void`, so the parameter is laid out as the formatter lays it out
+class C
+{
+    void K(int a,
+           int b = 1 +
+    2)
+    {
+    }
+
+    void L(int a,
+           int b = 1
+                   + 2)
     {
     }
 }
@@ -524,7 +657,7 @@ Unchanged: what RH5107 reports; the result for a list whose parameters are alrea
 
 ### The fix lays out the whole parameter list
 
-The maintainer chose to lay out the whole parameter list through the formatter, with the parameters as the parts (changes 1 to 5). It is the only way the fix result equals the formatter's layout of the node the fix formats; keeping today's results would need the fix's own column and line decision, which is what thoenissen/Reihitsu#1758 removes. Changes 6 to 9, 12, and 13 follow from that construct and its parts: SHARED-FIX-013 and FMT-PIPE-035 state how the parts keep their code, when a tab withholds the fix, and SHARED-FIX-011 when a fix that formats through the formatter is offered.
+The maintainer chose to lay out the whole parameter list through the formatter, with the parameters as the parts (changes 1 to 5). It is the only way the fix result equals the formatter's layout of the node the fix formats; keeping today's results would need the fix's own column and line decision, which is what thoenissen/Reihitsu#1758 removes. Changes 6 to 9 (8b included), 12, and 13 follow from that construct and its parts: SHARED-FIX-013 and FMT-PIPE-035 state how the parts keep their code, when a tab withholds the fix, and SHARED-FIX-011 when a fix that formats through the formatter is offered.
 
 ### A comment or directive anywhere in the list withholds the fix
 
