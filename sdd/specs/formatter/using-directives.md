@@ -5,7 +5,7 @@
 | ID prefix | FMT-USING |
 | Status | Active |
 | Code owners | `UsingDirectiveOrderingPhase`, `UsingDirectiveOrderingRewriter`, `UsingGrouping`, `UsingLeadingTriviaBuilder`, `UsingTrailingTriviaBuilder` |
-| Uses | SHARED-USING-001, SHARED-USING-004, SHARED-USING-007, SHARED-USING-008, SHARED-USING-009, SHARED-USING-010, SHARED-USING-011, SHARED-BLANK-001, FMT-PIPE-003, FMT-PIPE-030, FMT-BLANK-011, FMT-BLANK-013, FMT-CLEAN-001, SHARED-FIX-006, SHARED-FIX-007 |
+| Uses | SHARED-USING-001, SHARED-USING-004, SHARED-USING-007, SHARED-USING-008, SHARED-USING-009, SHARED-USING-010, SHARED-USING-011, SHARED-BLANK-001, FMT-PIPE-003, FMT-PIPE-030, FMT-BREAK-064, FMT-BLANK-011, FMT-BLANK-013, FMT-CLEAN-001, SHARED-FIX-006, SHARED-FIX-007 |
 
 This spec covers what the `UsingDirectiveOrderingPhase` decides on its own: how a using block is rebuilt once its canonical order is known — blank lines between groups, one directive per line, and where header, leading, and trailing comments end up. The order itself and the safety guard are the shared policy in SHARED-USING. The code fixes of RH7201–RH7207 organize the one block they fix through `ReihitsuFormatter.OrganizeUsingDirectivesInDocumentAsync`, which runs this phase alone on the block's scope (FMT-PIPE-030), so its output is also their output.
 
@@ -86,9 +86,11 @@ class C
 
 ### FMT-USING-003 — One directive per line
 
-The formatter MUST place every using directive on a line of its own. A directive that shares a line with its predecessor MUST get a line break before it — replacing the whitespace that separated the two — and MUST be placed at the scope's indentation (SHARED-USING-010). When the two directives belong to different groups, the blank line of FMT-USING-002 is added as well.
+The formatter MUST place every using directive that follows another using directive of its block on a line of its own. A directive that shares a line with the directive in front of it MUST get a line break before it — replacing the whitespace that separated the two — and MUST be placed at the scope's indentation (SHARED-USING-010). When the two directives belong to different groups, the blank line of FMT-USING-002 is added as well.
 
-Why: One directive per line is what RH5114 requires, and it is the only layout in which the group structure and the per-directive comments of this phase are well defined.
+This requirement decides only the gap between two using directives. The line start of the block's first directive behind an extern alias directive or a file-scoped namespace's head, and of a file attribute list behind the block, is FMT-BREAK-064's, which the line-break phase applies. The output of FMT-PIPE-030 keeps both gaps as written, for two different reasons. The gap in front of the block is made of the trailing trivia of the token in front of the block and the first directive's leading trivia: that entry point changes nothing outside the block (FMT-PIPE-030), and the first directive's leading trivia stays at the top of the block (FMT-USING-009, FMT-USING-012). The gap behind the block is the block's ending, which the block keeps (FMT-USING-007).
+
+Why: One directive per line is what RH5114 requires, and it is the only layout in which the group structure and the per-directive comments of this phase are well defined. RH5114 checks only a using directive behind another one, and the gaps at the block's edges are not part of the block this phase rebuilds.
 
 Example:
 
@@ -127,6 +129,26 @@ using System;
 
 using Microsoft.CodeAnalysis;
 
+class C
+{
+    int x;
+}
+```
+
+and the output of FMT-PIPE-030, which the RH7201–RH7207 code fixes write, keeps the attribute list behind the block's ending; in the formatter's output, it starts its own line (FMT-BREAK-064):
+
+```csharp
+using System.Text;
+using System;[assembly: CLSCompliant(true)]
+class C
+{
+    int x;
+}
+```
+
+```csharp
+using System;
+using System.Text;[assembly: CLSCompliant(true)]
 class C
 {
     int x;
