@@ -24,12 +24,15 @@ _None._
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | implementer | `sdd/README.md` *Open questions* repeats the C#-only rule; the issue does not name it | Take in (adjacent fix) | Same rule in another place; leaving it would keep two statements that drift (one rule, several places) | Process text only; no visible surface | 01bddd2 |
+| 2 | implementer | Follow-up candidate: `sdd/templates/follow-up-issue.md` *Spec bug* / *Clarification* forms hold only `csharp` blocks | Take in (adjacent fix), routed to the implementer | Same rule, a few lines of text in the run's component (the output-question form) and cheaper here than in its own run | Process text only; no visible surface | (pending) |
+| 3 | implementer | The CLI example's option A departs from the current CLI spec | Keep | An option of an example question proposes a change by nature, like the RH3202 example | Example text only | 01bddd2 |
 
 ## Follow-up candidates
 
-_None._
+_None._ (The implementer's candidate, the follow-up-issue template, was taken in as decision 2.)
 
 ## State
 
-- Last step: claim, lane claimed.
-- Next: implementer.
+- Last step: implementer (01-implementer.md, verdict tests pass); lane check confirmed tooling.
+- Next: implementer follow-up for decision 2, then spec checker.
