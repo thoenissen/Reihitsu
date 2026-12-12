@@ -5,14 +5,14 @@
 | ID prefix | FMT-BREAK |
 | Status | Active |
 | Code owners | `GenericConstraintLineBreakRewriter`, `DeclarationBraceLineBreakRewriter`, `MemberLineStartRewriter` |
-| Uses | FMT-INDENT-012, FMT-INDENT-032, FMT-INDENT-034, FMT-PIPE-030, FMT-UNSUP-009, FMT-USING-003, SHARED-BLANK-008 |
+| Uses | FMT-BLANK-012, FMT-DOC-001, FMT-INDENT-012, FMT-INDENT-032, FMT-INDENT-034, FMT-PIPE-001, FMT-PIPE-030, FMT-UNSUP-009, FMT-USING-003, SHARED-BLANK-008 |
 
 This spec covers the line breaks of declarations: one member per line, one enum member per line, the line starts of extern alias directives, using directives, and file attribute lists, constructor initializers, and generic constraints. It is an area spec of `LineBreakPhase`: the requirements every area relies on and the non-goals of the phase are in [line-breaks.md](line-breaks.md).
 
 ## Non-goals
 
 - The non-goals of [line-breaks.md](line-breaks.md), which hold for every area spec of the phase.
-- Blank lines between enum members — FMT-BLANK. Inserting a line break between two members writes no blank line (FMT-BREAK-065).
+- Blank lines between enum members — FMT-BLANK. The line break FMT-BREAK-065 inserts between two members writes no blank line; the blank line above a documentation comment moved in front of a member is FMT-BLANK-012's.
 
 ## Requirements
 
@@ -884,7 +884,7 @@ Every member of an enum MUST start its own line: the gap between the first token
 
 The comma behind a member that stands on the line on which the member ends MUST stay there, and the line break goes behind the comma and behind every comment that trails the comma on its line (FMT-BREAK-001): `A, /* c */ B` becomes `A, /* c */⏎B`. A comment in front of the comma on the member's line stays in front of it: `A /* c */, B` becomes `A /* c */,⏎B`. A line break inside the text of a multi-line comment does not count, so a member behind the `*/` of a comment that starts on an earlier line gets a line break behind that comment. A comma that starts a line between two members is moved behind the member in front of it by FMT-BREAK-038.
 
-A member whose gap already holds such a line break keeps its line, also behind a comment that starts the line in front of it (`/* c */ B`). The line breaks inside a member are not this requirement's: an attribute list's own line is FMT-BREAK-027's, and the value behind `=` is FMT-BREAK-016's. Inserting a line break writes no blank line, and the blank lines between members stay as written (FMT-BREAK-030). The text of an inactive conditional branch is disabled text, not members, and stays as written; only the members of the code the input is parsed into are laid out.
+A member whose gap already holds such a line break keeps its line, also behind a comment that starts the line in front of it (`/* c */ B`). The line breaks inside a member are not this requirement's: an attribute list's own line is FMT-BREAK-027's, and the value behind `=` is FMT-BREAK-016's. The line break this requirement inserts writes no blank line, and the blank lines between members stay as written (FMT-BREAK-030). A blank line another phase writes between members is not this requirement's: in the documentation modes `Parse` and `Diagnose`, a documentation comment written behind the comma in front of a member is a documentation comment written behind code, which the documentation-comment phase moves onto a new line before this phase runs (FMT-PIPE-001, FMT-DOC-001), and the blank line above it is FMT-BLANK-012's. The member behind that comment on its line then already starts behind a line break and keeps its line. The text of an inactive conditional branch is disabled text, not members, and stays as written; only the members of the code the input is parsed into are laid out.
 
 Why: The braces of an enum already start their own lines (FMT-BREAK-002), and the other lists laid out between braces on lines of their own — the members of a type (FMT-BREAK-007) and the arms of a switch expression (FMT-BREAK-060) — get one element per line. A member behind another one is hidden at the end of a line, and adding, removing, or documenting one member rewrites a line that holds others. The formatter decides the gap itself instead of keeping what the author wrote, so code written without line breaks, such as `enum E{A,B,C}`, is formatted completely ([*Formatter completeness*](../../policy.md#formatter-completeness)). No rule reports enum members that share a line; the formatter may do more than the rules ([P11](../../README.md#the-formatter-may-do-more-than-the-analyzers-p11)).
 
@@ -968,6 +968,24 @@ enum E
     y */
     B,
     /* c */ C
+}
+```
+
+Example — the other side: in the documentation mode `Parse`, the documentation comment behind the comma is moved onto a line of its own with a blank line above it (FMT-DOC-001, FMT-BLANK-012), and `B` behind it keeps its line:
+
+```csharp
+enum E
+{
+    A, /** d */ B
+}
+```
+
+```csharp
+enum E
+{
+    A,
+
+    /** d */ B
 }
 ```
 

@@ -13,12 +13,12 @@ The formatter puts every enum member on a line of its own, however short the mem
 - The comma behind a member stays at the end of that member's line, and a comment behind the comma stays behind it; the line break comes after them.
 - A comma that starts a line between two members (comma-first style) moves behind the member in front of it, as it already does in initializers, collection expressions, patterns, switch expressions, and base lists (FMT-BREAK-038).
 - A line break inside the text of a multi-line comment does not count as the line break in front of a member, as for the arms of a switch expression (FMT-BREAK-060); a member behind the `*/` of such a comment gets a line break behind it.
-- No blank line is inserted between members, and the blank lines the author wrote stay.
+- Putting a member on its own line inserts no blank line, and the blank lines the author wrote stay. A blank line another phase writes is unchanged: a documentation comment written behind the comma in front of a member, which the documentation-comment phase already moves onto a line of its own in front of that member (FMT-DOC-001), keeps the blank line above it (FMT-BLANK-012).
 - Members inside an inactive `#if` branch are disabled text and stay as written.
 
 An attribute list in front of a member that is not the first one no longer stays behind the comma of the member in front of it: it starts its own line, as FMT-BREAK-027 already demands for every member's attribute lists.
 
-The RH5404 code fix formats the enum it reports through the formatter, so its result now puts each enum member on a line of its own as well; RH5404-003 and the rule page say so. The rule itself reports what it reported before: enum members that share a line between braces on lines of their own stay unreported. The RH5110 fix formats the whole generic type it reports, so an enum nested in that type gets one member per line too. The RH5111 fix of an enum member does not change: it writes back only the member, which keeps its line and column in the document (FMT-PIPE-017), and FMT-PIPE-017 now names an enum member behind another one among the targets in front of which the context's layout breaks the line.
+The RH5404 code fix formats the enum it reports through the formatter, so its result now puts each enum member on a line of its own as well; RH5404-003 and the rule page say so. The fix keeps an attribute list on its member's line (RH5404-003), so a member with an attribute list behind a comma starts its line with that list, where whole-document formatting puts the list on a line of its own. The rule itself reports what it reported before: enum members that share a line between braces on lines of their own stay unreported. The RH5110 fix formats the whole generic type it reports, so an enum nested in that type gets one member per line too. The RH5111 fix of an enum member does not change: it writes back only the member, which keeps its line and column in the document (FMT-PIPE-017), and FMT-PIPE-017 now names an enum member behind another one among the targets in front of which the context's layout breaks the line.
 
 ## Why
 
@@ -209,6 +209,57 @@ enum E
 {
     One,
     Two
+}
+```
+
+The RH5404 code fix on an attribute list behind a comma; the list stays on its member's line (RH5404-003), unlike whole-document formatting, which gives `[Obsolete]` and `B` a line each (the second example above):
+
+```csharp
+using System;
+
+enum E { A, [Obsolete] B }
+```
+
+Before:
+
+```csharp
+using System;
+
+enum E
+{
+    A, [Obsolete] B
+}
+```
+
+After:
+
+```csharp
+using System;
+
+enum E
+{
+    A,
+    [Obsolete] B
+}
+```
+
+A documented member written behind a comma, in whole-document formatting and the CLI, where documentation comments are parsed. The documentation-comment phase already moves the comment onto a line of its own, with a blank line above it (FMT-DOC-001, FMT-BLANK-012), and the member behind it on its line then already starts behind a line break, so nothing changes:
+
+```csharp
+enum E
+{
+    A, /** d */ B
+}
+```
+
+Before and after:
+
+```csharp
+enum E
+{
+    A,
+
+    /** d */ B
 }
 ```
 
