@@ -101,7 +101,7 @@ Start from [`templates/change.md`](templates/change.md).
 
 - Written **before** implementation and checked in with the PR that implements it.
 - Records **what** changes in intended behavior and **why**, the visible output changes, the decisions taken, and the alternatives rejected.
-- `Visible output changes` lists every change of what an end user sees — the formatter's output, a diagnostic, a code-fix result, a rule page, CLI behavior — as an input with its output before and after, or states that none changes. Each listed change is the maintainer's to decide, and the answer is recorded in the doc's `Decisions` section; everything else in the doc is decided by its author.
+- `Visible output changes` lists every change of what an end user sees — on a visible surface that [`squad/maintainer.md`](../squad/maintainer.md#what-reaches-the-maintainer) lists — as an input with its output before and after, or states that none changes. Each listed change is the maintainer's to decide, and the answer is recorded in the doc's `Decisions` section; everything else in the doc is decided by its author.
 - Header: `Status`, `Date`, `Affected requirements` (IDs, the specs a new surface creates, or `none — process change`), and `Depends on` when it builds on another change doc.
 - Status is `Draft` while under discussion and `Accepted` once every visible output change it lists has the maintainer's answer; a change doc needs no approval of its own. In a squad run, the lead sets `Accepted`. Set it before the PR is marked ready for review.
 - File: `changes/yyyy-mm/<slug>.md`, by the month the change is merged.
