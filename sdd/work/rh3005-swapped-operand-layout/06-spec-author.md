@@ -60,3 +60,49 @@ _None._
 ## Follow-up candidates
 
 _None._ This depends on the open point above: under (a), decision 10's formatter follow-up is reachable again.
+
+## Addendum — decision 11 (option b)
+
+RH3005-010 has been amended as decision 11 asks. Its new title is "An operand that cannot keep its lines withholds the fix".
+
+**The condition.** The fix is withheld, and the diagnostic still reported, when a later line of an operand that moves with it would start left of the indentation of the line the comparison starts on. That indentation is the column of the first token or comment on that line. This is FMT-PIPE-035's own condition, and it is moved by the operand's first-token shift.
+- Only lines that move count, as FMT-PIPE-035 classifies them.
+- A whitespace-only raw content line counts. It starts where its whitespace ends after the move.
+- A later line that lands exactly in the indentation column leaves the fix offered.
+
+**Examples.**
+- Withheld:
+  - `b1`: a block that would land in column -1.
+  - `b2`: a 2-space raw content line that would land in column -2.
+  - `b3`: a block that would land in column 7, left of the statement's column 8.
+- Offered:
+  - `b4`: a block that lands exactly in column 8. The operand is kept, and `{`, `return x;`, `})` move ten columns left with `Run`.
+  - `b5`: a verbatim line kept in column 2.
+- The earlier offered column-0 example and its other-mode output are gone. RH3005 no longer reaches the FMT-PIPE-035 other mode, so decision 10 holds.
+
+**Examples checked.**
+- Both inputs and the output compile (`scripts/compile-fixture.sh`).
+- `--diagnostics-only` gives three diagnostics in the withheld block, matching the markup.
+- `apply-fix.sh RH3005` under LF and CRLF gives exactly the example's output for `b4` and `b5`.
+- Today it still fixes `b1` to `b3`. That is the withholding not yet built.
+- `b4`'s output is the part kept as SHARED-FIX-013 keeps it. Whole-document formatting would lay the lambda block out differently, so a test of `b4` uses the plain helper, not `VerifyCodeFixLaysOutAsFormatter`.
+- Fixtures are in `/tmp/sa3005c/in3` and `/tmp/sa3005c/out3`.
+
+**Resulting test expectations** (RH3005 test class):
+
+| Test | Under decision 11 |
+|---|---|
+| `FixLaysOutARightOperandAsFormattingDoesWhenALaterLineWouldStartLeftOfTheStatement` | no fix offered (withheld) |
+| `FixLaysOutARightOperandAsFormattingDoesWhenALaterLineWouldStartLeftOfColumnZero` | no fix offered |
+| `FixLaysOutARightOperandAsFormattingDoesWhenALaterLineWouldStartInColumnZero` | no fix offered |
+| `FixLaysOutALeftOperandFromItsOpeningParenthesisBehindTheKeptRightOperandWhenALaterLineWouldStartLeftOfColumnZero` | no fix offered |
+| `FixLaysOutALeftOperandFromItsOpeningParenthesisBehindTheKeptRightOperandWhenALaterLineWouldStartInColumnZero` | no fix offered |
+| `FixLaysOutARightOperandAsFormattingDoesWhenAWhitespaceOnlyRawStringLineWouldStartLeftOfColumnZero` | no fix offered |
+| `FixLaysOutARightOperandAsFormattingDoesWhenAWhitespaceOnlyRawStringLineWouldStartLeftOfTheStatement` | no fix offered |
+| `FixMovesALineInANonRawInterpolationHoleNestedInARawStringOfTheRightOperandWithTheRawString` | unchanged (offered) |
+
+**What the test implementer must still check.**
+- Every other existing test whose operand has a moving later line left of its statement's indentation also turns into a no-fix test. The test implementer has to sweep for these; I did not run every row.
+- Boundary tests that need writing: a moving line landing exactly in the indentation column, which stays offered (`b4`), and one column left of it, which is withheld.
+- The kept side for the left operand also needs a test. The existing left-operand fixture with the right operand's block landing in column 8 can serve, with `+ Two` landing at or right of column 8.
+- The RH2111 build failure of the test class (3189 lines > 3000) still blocks every build, as stated above.
