@@ -28,6 +28,6 @@
 
 ## State
 
-- Last step finished: implementer (876fa10, +59/−83 production, all tests green).
-- Next: cleaner.
+- Last step finished: cleaner (clean, 244441e).
+- Next: spec checker.
 - Audited SHA: —
