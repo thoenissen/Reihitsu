@@ -304,7 +304,7 @@ public class LongExpressionLayoutTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that enum members with irregular indentation, a comment line, and several blank lines are indented, get a blank
-    /// line in front of the comment, and lose the extra blank lines
+    /// line in front of the comment, lose the extra blank lines, and each start their own line
     /// </summary>
     [TestMethod]
     public void EnumMembersWithCommentAndBlankLinesAreNormalized()
@@ -333,7 +333,8 @@ public class LongExpressionLayoutTests : FormatterTestsBase
                                     // one
                                     V1,
 
-                                    V2, V3
+                                    V2,
+                                    V3
                                 }
                                 """;
 

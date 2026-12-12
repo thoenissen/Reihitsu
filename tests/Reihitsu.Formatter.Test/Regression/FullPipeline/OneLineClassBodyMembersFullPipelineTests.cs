@@ -595,17 +595,19 @@ public class OneLineClassBodyMembersFullPipelineTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that enum members, which form a comma-separated list rather than a member declaration list, keep sharing a line
+    /// Verifies that enum members that share a line each start their own line
     /// </summary>
     [TestMethod]
-    public void KeepsEnumMembersOnSharedLine()
+    [Requirement("FMT-BREAK-065")]
+    public void PutsEachEnumMemberOnItsOwnLine()
     {
         // Arrange
         const string input = "enum E { A, B }";
         const string expected = """
                                 enum E
                                 {
-                                    A, B
+                                    A,
+                                    B
                                 }
                                 """;
 
