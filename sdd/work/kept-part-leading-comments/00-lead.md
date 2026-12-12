@@ -83,4 +83,5 @@
 - Implementer 23: one predicate `LinesAboveStayWithPart` (3dc2731); all green.
 - Test implementer 24: row 22 pinned (409614a, handover 44ea581).
 - Cleaner 25: clean (5f54f46).
-- Next: spec checker (26), auditor on repair + merge (27), validator.
+- Spec checker 26: consistent (d401518). main not ahead; build.sh green.
+- Next: auditor (27) on repair round 1 + merge (base audit c8c9d3ac), validator.
