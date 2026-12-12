@@ -19,7 +19,7 @@ This spec covers the line breaks of lists and expressions: argument, parameter, 
 
 ### FMT-BREAK-011 — Parameter lists hug their declaration
 
-A comma between parameters MUST stay at the end of the previous parameter's line, and the closing parenthesis MUST stay on the line of the last parameter. This holds for every parameter list — methods, constructors, operators, delegates, local functions, records, primary constructors, the case-type list of a union declaration (`union U(int, string)`), anonymous methods, parenthesized lambdas, and indexers, whose bracketed parameter list (`this[int a, int b]`) has its brackets in place of the parentheses (FMT-PIPE-014). The opening parenthesis MUST stay on the declaration line for every one of these parameter lists except a parenthesized lambda's; the opening bracket of an indexer's parameter list stays on the line of `this`. FMT-BREAK-058 joins a wrapped parameter list of an indexer onto one line; the commas and the closing bracket of one that stays on several lines are placed by this requirement.
+A comma between parameters MUST stay at the end of the previous parameter's line, and the closing parenthesis MUST stay on the line of the last parameter. This holds for every parameter list — methods, constructors, operators, delegates, local functions, records, primary constructors, the case-type list of a union declaration (`union U(int, string)`), anonymous methods, parenthesized lambdas, and indexers, whose bracketed parameter list (`this[int a, int b]`) has its brackets in place of the parentheses (FMT-PIPE-014). The opening parenthesis MUST stay on the declaration line for every one of these parameter lists except a parenthesized lambda's; the opening bracket of an indexer's parameter list stays on the line of `this`, and a comment, a directive, or disabled text between `this` and the `[` refuses the input (FMT-UNSUP-017). FMT-BREAK-058 joins a wrapped parameter list of an indexer onto one line; the commas and the closing bracket of one that stays on several lines are placed by this requirement.
 
 The opening parenthesis of a parenthesized lambda is the lambda's first token unless a modifier or a return type stands in front of it, and this requirement does not move it: the requirement that owns the gap in front of the lambda decides it — inside a list element FMT-BREAK-015 joins it, as the first element of a list FMT-BREAK-012 does, and as an assignment's value FMT-BREAK-016 does — and where no requirement joins that gap, the phase leaves its line break and its blank lines as written (FMT-BREAK-030). When a modifier or a return type stands in front of the opening parenthesis, the gap in front of the parenthesis lies inside the lambda: behind a modifier FMT-BREAK-041 joins it, and behind a return type FMT-BREAK-045 does. A line break that another requirement inserts in front of the lambda — in front of an element of an initializer (FMT-BREAK-021) or of a collection expression (FMT-BREAK-022), or of a list element (FMT-BREAK-012) — stays, as in front of any other expression.
 
@@ -3118,7 +3118,7 @@ The bracketed parameter list of an indexer whose `[` and `]` are on different li
 Two conditions keep the list from being joined. A list that either of them holds is laid out as every other parameter list is, with one parameter per line (FMT-BREAK-011, FMT-BREAK-012, FMT-BREAK-013):
 
 - **A parameter that spans several lines.** Whether a parameter spans several lines is judged on the parameter as this phase leaves it: every line break inside it that a join of this phase removes does not count (FMT-BREAK-063), and every line break the phase keeps inside it does. The joins that do not count are not only those of FMT-BREAK-015 and FMT-BREAK-016: they include, for example, a member-access link the phase joins (`byte b = byte⏎.MaxValue`, FMT-BREAK-019) and a line break behind a parameter's attribute lists, which stay on the parameter's line (`[A]⏎ushort a`, FMT-BREAK-027). The line breaks that count include, for example, those of a multi-line raw string, of a binary operator wrap the phase keeps (`short b = 1 +⏎2`, FMT-BREAK-017), and of a tuple type or an attribute list inside the parameter that the phase keeps over several lines. A list is therefore decided in one pass (FMT-PIPE-004): a list joined only on a second pass, after the first pass had joined its parameters, would not be stable. A multi-line raw string as a default value keeps the list on several lines; a line break between a parameter's type and its name (`uint⏎a`), which FMT-BREAK-015 joins, does not.
-- **A comment, a directive, or disabled text inside the list** — in the trivia of a token from the `[` through the `]`, other than the leading trivia of the `[` and the trailing trivia of the `]`. It keeps the whole list from being joined, wherever in the list it stands, also when it is a block comment on one line in a gap the join would not cross (`short a /* a */,⏎short b`). A comment in front of the `[`, such as `this /* c */ [`, is outside the list and does not keep it from being joined.
+- **A comment, a directive, or disabled text inside the list** — in the trivia of a token from the `[` through the `]`, other than the leading trivia of the `[` and the trailing trivia of the `]`. It keeps the whole list from being joined, wherever in the list it stands, also when it is a block comment on one line in a gap the join would not cross (`short a /* a */,⏎short b`). A comment, a directive, or disabled text in front of the `[`, between `this` and the `[`, is outside the list; the formatter refuses it (FMT-UNSUP-017).
 
 Why: An indexer's signature is short and reads like the index it takes, which the formatter already always joins in an element access (FMT-BREAK-014); the maintainer decided that every indexer gets one line for its parameter list, whatever its body, while methods and the other parameter lists keep one parameter per line. RH5419 asks for an expression-bodied indexer on one line, its parameter list included; formatting now gives that layout for every list without a comment, a directive, or a parameter that spans lines. A parameter that spans lines cannot be put on one line with the others, and continuing the list on its last line would hide the parameters behind it (FMT-BREAK-013), the same boundary FMT-BREAK-014 draws for an index list. A join must not cross a comment, a directive, or disabled text (FMT-BREAK-001); refusing the whole list for one inside it is the cheap check FMT-BREAK-014 applies to an index list. A list that a comment keeps from being joined is rare: RH5035 reports a comment inside a parameter list. RH5419's fix formats the indexer through the formatter alone and removes no line break of its own (RH5419-003), and it is offered only where the formatted indexer stands on one line (RH5419-004), so the fix puts no list on one line that the formatter keeps on several lines. A list the fix puts on one line is not only one this requirement joins: a list that a block comment keeps from being joined still ends on one line where every line break in it is one the formatter removes — behind the `[` (FMT-BREAK-012), in front of the `]` (FMT-BREAK-013), or inside a parameter (FMT-BREAK-015, FMT-BREAK-019) — as in `int this[⏎int a, /* c */ int b] => a;`, and the fix gives that result.
 
@@ -3223,7 +3223,7 @@ class C : I
 
 The accessor lists of the interface indexers join the line the joined declaration ends on (FMT-BREAK-024).
 
-Example — a parameter that spans lines, a comment, and a directive inside the list keep it on several lines, one parameter per line; a wrap inside a parameter that FMT-BREAK-015 joins, and a comment in front of the `[`, do not:
+Example — a parameter that spans lines, a comment, and a directive inside the list keep it on several lines, one parameter per line; a wrap inside a parameter that FMT-BREAK-015 joins does not:
 
 ```csharp
 class C
@@ -3250,9 +3250,6 @@ class C
     int this[uint
                  a,
              uint b = 1] => 1;
-
-    int this /* c */ [ulong a,
-                      ulong b] => 1;
 }
 ```
 
@@ -3279,8 +3276,6 @@ class C
              ] => 1;
 
     int this[uint a, uint b = 1] => 1;
-
-    int this /* c */ [ulong a, ulong b] => 1;
 }
 ```
 

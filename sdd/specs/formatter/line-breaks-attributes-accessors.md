@@ -101,22 +101,9 @@ abstract class C
 }
 ```
 
-Example — a declaration that stays over several lines: a comment between the type and the name keeps its line break (FMT-BREAK-001, FMT-BREAK-056), and an indexer's parameter list that a comment keeps from being joined keeps one parameter per line (FMT-BREAK-012, FMT-BREAK-058); the list stays on, or joins, the line the declaration ends on:
+Example — a declaration that stays over several lines: an indexer's parameter list that a comment keeps from being joined keeps one parameter per line (FMT-BREAK-012, FMT-BREAK-058); the list stays on, or joins, the line the declaration ends on:
 
 ```csharp
-class C
-{
-    public int // c
-        P { get; set; }
-
-    public int // c
-        Q
-    {
-        get;
-        set;
-    } = 5;
-}
-
 interface I
 {
     int this[int a, // a
@@ -132,15 +119,6 @@ interface I
 ```
 
 ```csharp
-class C
-{
-    public int // c
-        P { get; set; }
-
-    public int // c
-        Q { get; set; } = 5;
-}
-
 interface I
 {
     int this[int a, // a
