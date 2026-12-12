@@ -30,6 +30,7 @@ None on the issue. The only comment is a triage note (agent text): milestone 1.8
 | 2 | skeptic | Wording: RH3004-003 states the trailing trivia is written as written, with the whitespace in front of the comment; the non-goal's list of following tokens becomes an open "such as" list | Take both | Matches today's output of both carriers; a closed list misses `:` and `}` | Spec wording only; output unchanged | (spec amendment) |
 | 3 | skeptic | `02-spec-author.md` claimed `format.sh` leaves the positive output unchanged; the CLI refuses it (FMT-UNSUP-017) | Spec author corrects the claim in its handover | Evidence must be accurate; spec content is unaffected (non-goal covers the `)`) | No output change | (spec amendment) |
 | 4 | skeptic | Spec author continued once more for the amendment and the `Accepted` status | Continue (once in this stage for a correction) | Small correction in the area it just worked on | Internal | — |
+| 5 | auditor (09) | Outputs for `/** c */` and `/// c` behind `}` in DocumentationMode.None (`p = () => 1 /** c */;`; `N(() => 1 /// c` with `);` unchanged) | Answered-pattern case of answer A; pinned by tests in repair round 1 | Answer A's reason: the comment behind `}` stands behind the lambda; exactly one output | Covered by answer A, listed in the PR's Review notes | (repair round 1) |
 
 ## Follow-up candidates
 
@@ -46,4 +47,5 @@ _None yet._
 - Done: implementer (06) — tests pass (`9363a88`), one method in the RH3004 code fix.
 - Done: cleaner (07) — clean, Release build 0 warnings.
 - Done: spec checker (08) — consistent, no findings. `origin/main` not ahead; Release build green.
-- Next: auditor (09).
+- Done: auditor (09) on audited SHA `e6af4d4` (base `dc12bb4`) — findings: #1 medium, same requirement, tests only (`/** */` test does not exercise the change; add DocumentationMode.None rows for `/** c */` and `/// c`, correct the Parse-mode test's summary).
+- Repair round 1 (of 3): worklist #1 → test implementer (fresh, 10). Then cleaner (11), spec checker (12), auditor on the repair (13), validator (14).
