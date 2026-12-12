@@ -32,7 +32,7 @@ Runs on this tree (4 cores):
 - Under 6 busy shell loops, `--no-build`: 21/21 pass. Largest formatter min ratio 16.8 (growth; would have failed the old bound of 16), 3.4 (control). Known-cost quadratic work 64.1 / 63.8, control time work 16.3 / 16.5: both still rejected.
 
 ## Scenarios (bug fix)
-Not a bug-fix reproduction: the flake is load-dependent and the skeptic showed busy loops do not trip it on demand (01-skeptic.md). The loaded run above did push one formatter case (`ConditionalChainInFieldInitializer…` or a neighbor, min ratio 16.8) over the old bound, which the new bound absorbs.
+Not a bug-fix reproduction: the flake is load-dependent and the skeptic showed busy loops do not trip it on demand (01-skeptic.md). The loaded run above did push one formatter case (`ConditionalChainInFalseBranchOnOneLineGrowsLinearly`, CRLF: processor ratio 16.8, wall-clock ratio 19.2) over the old bound, which the new bound absorbs.
 
 ## Not covered, and why
 - A test that a linear cost passes the helpers: pinned by the 17 existing formatter cases, which are linear by construction (allocation ratios 7.8-9.4).
