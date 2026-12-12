@@ -55,4 +55,5 @@
 - 05 test implementer: tests written (0bf095e); 55 failing on ed191f1 as expected; architecture tests green.
 - 06 implementer: tests pass (193f331, handover dde0503). analyzer 15776/15776, core 1007/1007, architecture 295/295. src +105 −352.
 - 07 cleaner: clean (da1e5dd).
-- Next: spec checker (08).
+- 08 spec checker: findings (1): RH5103 rule page line 24 corner-case note must go (create-rule-doc). Repair round 1 → spec author (09).
+- Next: spec author repair (09), then spec checker again (10).
