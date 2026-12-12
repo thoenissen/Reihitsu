@@ -2117,12 +2117,13 @@ public class RH3208ExpressionStyleLocalFunctionsShouldNotBeUsedAnalyzerTests : B
 
     /// <summary>
     /// Verifies that inside an object initializer, the statement behind a comment that holds every line break, on the
-    /// continuation line of a multi-line case label, moves to the column of the section's statement that starts its own line
+    /// continuation line of a multi-line case label, moves to the column one level below the line on which that label starts
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("SHARED-AFTERBRACE-002")]
-    public async Task VerifyStatementBehindCommentOnLabelContinuationLineTakesColumnOfLineStartingStatement()
+    [Requirement("SHARED-STMT-007")]
+    public async Task VerifyStatementBehindCommentOnLabelContinuationLineTakesColumnBelowLabelLine()
     {
         const string testCode = """
                                 internal class RH3208
@@ -2195,12 +2196,13 @@ public class RH3208ExpressionStyleLocalFunctionsShouldNotBeUsedAnalyzerTests : B
 
     /// <summary>
     /// Verifies that inside an object initializer, the statement behind a comment that holds every line break moves to the
-    /// column of the local function in front of it when that local function starts its own line
+    /// column one level below the line of the block's opening brace when the local function in front of it starts its own line
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("SHARED-AFTERBRACE-002")]
-    public async Task VerifyStatementBehindCommentTakesColumnOfLocalFunctionStartingItsLineInsideObjectInitializer()
+    [Requirement("SHARED-STMT-007")]
+    public async Task VerifyStatementBehindCommentTakesColumnBelowOpeningBraceLineWhenLocalFunctionStartsItsLineInsideObjectInitializer()
     {
         const string testCode = """
                                 internal class RH3208
@@ -2265,12 +2267,14 @@ public class RH3208ExpressionStyleLocalFunctionsShouldNotBeUsedAnalyzerTests : B
 
     /// <summary>
     /// Verifies that inside an object initializer, the statement behind a comment that holds every line break moves to the
-    /// column of an earlier statement of the block when the local function in front of it shares that statement's line
+    /// column one level below the line of the block's opening brace when the local function in front of it shares the line of
+    /// an earlier statement, not to the column of the local function
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("SHARED-AFTERBRACE-002")]
-    public async Task VerifyStatementBehindCommentTakesColumnOfEarlierStatementStartingItsLineInsideObjectInitializer()
+    [Requirement("SHARED-STMT-007")]
+    public async Task VerifyStatementBehindCommentTakesColumnBelowOpeningBraceLineWhenLocalFunctionSharesEarlierStatementsLineInsideObjectInitializer()
     {
         const string testCode = """
                                 internal class RH3208

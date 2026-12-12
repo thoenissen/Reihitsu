@@ -2502,6 +2502,47 @@ public class RH5011BreakStatementsShouldBeFollowedByABlankLineAnalyzerTests : Ba
         await VerifyCodeFixWithEndOfLine(testCode, fixedCode, "\n");
     }
 
+    /// <summary>
+    /// Verifies that Fix All gives the result of the single fixes applied one after another in document order when the
+    /// first fix moves the line on which the second statement's block opens: the second statement takes the column one level
+    /// below that line where the first fix left it, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH5011-005")]
+    [Requirement("SHARED-FIX-002")]
+    [Requirement("SHARED-STMT-007")]
+    public async Task FixAllFollowsOpeningLineThatAnEarlierFixOfTheSameApplicationMoves(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(int a)
+                                    {
+                                        while (true) { {|RH5011:break|}; while (true) { {|RH5011:break|}; a++; } }
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void M(int a)
+                                     {
+                                         while (true) { break;
+
+                                             while (true) { break;
+
+                                                 a++; } }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyFixAllInOneIterationWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

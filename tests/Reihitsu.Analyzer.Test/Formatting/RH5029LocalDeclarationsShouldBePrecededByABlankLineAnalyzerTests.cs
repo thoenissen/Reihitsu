@@ -266,14 +266,14 @@ public class RH5029LocalDeclarationsShouldBePrecededByABlankLineAnalyzerTests : 
     }
 
     /// <summary>
-    /// Verifies that, when the target statement's anchor is inside an object initializer and the preceding
-    /// statement shares its switch-section <c>case</c> label's own line, the inserted blank line's indentation is
-    /// the label's column plus one <see cref="Reihitsu.Core.SyntaxIndentationUtilities.IndentSize"/> - matching
-    /// where the section's own <c>break;</c> already sits - rather than the label's own column.
+    /// Verifies that, inside an object initializer, a declaration moved off the line of its section's <c>case</c> label,
+    /// which a preceding statement shares, takes the column one level below that label's line as written, where the
+    /// label stands off its depth, rather than the label's own column
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task VerifyDiagnosticAnchorsOnLabelColumnPlusIndentSizeWhenPrecedingStatementSharesSwitchLabelLine()
+    [Requirement("SHARED-STMT-007")]
+    public async Task VerifyMovedStatementTakesColumnBelowLabelLineWhenPrecedingStatementSharesIt()
     {
         const string testCode = """
                                 internal class RH5029
@@ -331,12 +331,13 @@ public class RH5029LocalDeclarationsShouldBePrecededByABlankLineAnalyzerTests : 
     }
 
     /// <summary>
-    /// Verifies that no extra indentation level is added when the anchor line's own leading content is an earlier
-    /// sibling statement rather than the section's own label. That sibling's column is already correct, so adding
-    /// a level would place the target one level too deep.
+    /// Verifies that a declaration moved off a line that starts with an earlier statement of its section takes the column
+    /// one level below the line of the section's label, which is that statement's column, not one level below the line
+    /// it leaves
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [Requirement("SHARED-STMT-007")]
     public async Task VerifyDiagnosticKeepsSiblingColumnWhenPrecedingLineStartsWithEarlierSibling()
     {
         const string testCode = """
@@ -397,11 +398,12 @@ public class RH5029LocalDeclarationsShouldBePrecededByABlankLineAnalyzerTests : 
     }
 
     /// <summary>
-    /// Verifies that no extra indentation level is added when the anchor line's own leading content is a comment
-    /// rather than the section's own label.
+    /// Verifies that a declaration moved off a line that starts with a comment takes the column one level below the line
+    /// of the section's label, not one level below the comment-led line it leaves
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [Requirement("SHARED-STMT-007")]
     public async Task VerifyDiagnosticKeepsSiblingColumnWhenPrecedingLineStartsWithComment()
     {
         const string testCode = """
@@ -638,14 +640,13 @@ public class RH5029LocalDeclarationsShouldBePrecededByABlankLineAnalyzerTests : 
     }
 
     /// <summary>
-    /// Verifies that, when the physical line's own leading content is an earlier sibling switch section's label,
-    /// the inserted blank line is compensated exactly like a line led by the target's own section's label:
-    /// sibling sections of one <c>switch</c> statement share the same nesting depth, so their labels share the
-    /// same one-level relationship to this section's statements.
+    /// Verifies that, when the line on which the section's label starts begins with the label of an earlier section, the
+    /// moved declaration takes the column one level below that line, whatever starts it
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task VerifyDiagnosticAnchorsOnLabelColumnPlusIndentSizeWhenLineStartsWithAnotherSectionsLabel()
+    [Requirement("SHARED-STMT-007")]
+    public async Task VerifyMovedStatementTakesColumnBelowLabelLineThatStartsWithAnotherSectionsLabel()
     {
         const string testCode = """
                                 internal class RH5029
@@ -703,13 +704,13 @@ public class RH5029LocalDeclarationsShouldBePrecededByABlankLineAnalyzerTests : 
     }
 
     /// <summary>
-    /// Verifies that, when a comment precedes the target's own section's label on that label's shared line, the
-    /// inserted blank line is still compensated: the comment is attached to the label, not to a statement, so the
-    /// line is still a label line.
+    /// Verifies that, when a comment precedes the section's label on the line on which the label starts, the
+    /// moved declaration takes the column one level below that line, whose first character is the comment's
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task VerifyDiagnosticAnchorsOnLabelColumnPlusIndentSizeWhenCommentPrecedesTheLabelOnItsLine()
+    [Requirement("SHARED-STMT-007")]
+    public async Task VerifyMovedStatementTakesColumnBelowLabelLineThatStartsWithAComment()
     {
         const string testCode = """
                                 internal class RH5029
@@ -833,13 +834,13 @@ public class RH5029LocalDeclarationsShouldBePrecededByABlankLineAnalyzerTests : 
     }
 
     /// <summary>
-    /// Verifies that a tab-indented anchor line is compensated by appending four spaces, matching
-    /// <see cref="Reihitsu.Analyzer.CodeFixes.Rules.Layout.RH5103CodeMustNotContainMultipleStatementsOnOneLineCodeFixProvider"/>'s
-    /// own behavior for the identical shape, rather than repeating the line's own indentation character.
+    /// Verifies that a declaration moved off a tab-indented label line keeps that line's tabs and adds four spaces, rather
+    /// than one more tab
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task VerifyDiagnosticCompensatesTabIndentedLabelLineByAppendingFourSpaces()
+    [Requirement("SHARED-STMT-007")]
+    public async Task VerifyMovedStatementKeepsTabsOfLabelLineAndAddsFourSpaces()
     {
         const string testCode = "internal class RH5029\n{\n\tprivate readonly Config _config = new Config\n\t{\n\t\tHandler = value =>\n\t\t{\n\t\t\tswitch (value)\n\t\t\t{\n\t\t\t\tcase 0: Method(1); {|#0:var|} y = 1;\n\t\t\t\t\tbreak;\n\t\t\t}\n\t\t}\n\t};\n\n\tprivate static void Method(int value)\n\t{\n\t}\n}\ninternal sealed class Config\n{\n\tpublic System.Action<int> Handler { get; set; }\n}";
         const string fixedCode = "internal class RH5029\n{\n\tprivate readonly Config _config = new Config\n\t{\n\t\tHandler = value =>\n\t\t{\n\t\t\tswitch (value)\n\t\t\t{\n\t\t\t\tcase 0: Method(1);\n\n\t\t\t\t    var y = 1;\n\t\t\t\t\tbreak;\n\t\t\t}\n\t\t}\n\t};\n\n\tprivate static void Method(int value)\n\t{\n\t}\n}\ninternal sealed class Config\n{\n\tpublic System.Action<int> Handler { get; set; }\n}";
@@ -848,13 +849,14 @@ public class RH5029LocalDeclarationsShouldBePrecededByABlankLineAnalyzerTests : 
     }
 
     /// <summary>
-    /// Verifies that Fix All computes each target's indentation against the unmodified document, so a second
-    /// diagnostic sharing the same label line is not compensated twice once the first has conceptually moved to
-    /// its own line.
+    /// Verifies that Fix All moves both declarations that share the line of their section's label to the column one level
+    /// below that line, as the single fixes applied in document order give: the first fix does not move the label's line, so
+    /// the second declaration takes the same column
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task VerifyFixAllCompensatesBothDiagnosticsOnSharedLabelLineWithoutDoubleCompensation()
+    [Requirement("SHARED-STMT-007")]
+    public async Task VerifyFixAllMovesBothStatementsOnSharedLabelLineOneLevelBelowThatLine()
     {
         const string testCode = """
                                 internal class RH5029

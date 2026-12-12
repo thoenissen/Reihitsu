@@ -184,14 +184,14 @@ public class RH5103CodeMustNotContainMultipleStatementsOnOneLineAnalyzerTests : 
     }
 
     /// <summary>
-    /// Verifies that a switch-section statement chain sharing its case label's line lands on the label's own
-    /// column plus one indentation level, even when that label's column is anchored to an object initializer
-    /// rather than derived from brace-scope nesting depth. Under Roslyn's batch fix-all provider both actions are
-    /// computed against the unmodified document, so neither previous statement is first on its own line and the
-    /// anchor-derived fallback this test exercises cannot be bypassed by iterative reformatting.
+    /// Verifies that a switch-section statement chain sharing its case label's line inside an object initializer moves each
+    /// statement one level below that label's line as written, where the label stands off its depth, under Fix All in one
+    /// iteration as under the single fixes
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [Requirement("RH5103-003")]
+    [Requirement("SHARED-STMT-007")]
     public async Task SwitchSectionChainInsideObjectInitializerFixAllKeepsLabelRelativeIndentation()
     {
         const string testData = """
@@ -293,13 +293,13 @@ public class RH5103CodeMustNotContainMultipleStatementsOnOneLineAnalyzerTests : 
     }
 
     /// <summary>
-    /// Verifies that no extra indentation level is added when the anchor line's own leading content is a comment
-    /// rather than the section's own label: the moved statement keeps its sibling's column instead of gaining a
-    /// spurious level.
+    /// Verifies that a statement split off a line that starts with a comment takes the column one level below the line of the
+    /// section's label, not one level below the comment-led line it leaves
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5103-003")]
+    [Requirement("SHARED-STMT-007")]
     public async Task VerifySplitStatementKeepsSiblingColumnWhenPrecedingLineStartsWithComment()
     {
         const string testData = """
@@ -358,12 +358,13 @@ public class RH5103CodeMustNotContainMultipleStatementsOnOneLineAnalyzerTests : 
     }
 
     /// <summary>
-    /// Verifies the same non-compensation under Fix All, where every split statement's indentation is computed
-    /// against the unmodified document.
+    /// Verifies the same column under Fix All in one iteration: every statement split off the comment-led line takes the
+    /// column one level below the line of the section's label
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5103-003")]
+    [Requirement("SHARED-STMT-007")]
     public async Task FixAllKeepsSiblingColumnWhenPrecedingLineStartsWithComment()
     {
         const string testData = """
@@ -483,15 +484,14 @@ public class RH5103CodeMustNotContainMultipleStatementsOnOneLineAnalyzerTests : 
     }
 
     /// <summary>
-    /// Verifies that, when the physical line's own leading content is an earlier sibling switch section's label,
-    /// the split statement is compensated exactly like a line led by the target's own section's label: sibling
-    /// sections of one <c>switch</c> statement share the same nesting depth, so their labels share the same
-    /// one-level relationship to this section's statements.
+    /// Verifies that, when the line on which the section's label starts begins with the label of an earlier section, the
+    /// split statement takes the column one level below that line, whatever starts it
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5103-003")]
-    public async Task VerifySplitStatementCompensatesWhenLineStartsWithAnotherSectionsLabel()
+    [Requirement("SHARED-STMT-007")]
+    public async Task VerifySplitStatementTakesColumnBelowLabelLineThatStartsWithAnotherSectionsLabel()
     {
         const string testData = """
                                 internal class TestClass
@@ -547,14 +547,14 @@ public class RH5103CodeMustNotContainMultipleStatementsOnOneLineAnalyzerTests : 
     }
 
     /// <summary>
-    /// Verifies that, when a comment precedes the target's own section's label on that label's shared line, the
-    /// split statement is still compensated: the comment is attached to the label, not to a statement, so the
-    /// line is still a label line.
+    /// Verifies that, when a comment precedes the section's label on the line on which the label starts, the split statement
+    /// takes the column one level below that line, whose first character is the comment's
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5103-003")]
-    public async Task VerifySplitStatementCompensatesWhenCommentPrecedesTheLabelOnItsLine()
+    [Requirement("SHARED-STMT-007")]
+    public async Task VerifySplitStatementTakesColumnBelowLabelLineThatStartsWithAComment()
     {
         const string testData = """
                                 internal class TestClass
