@@ -23,14 +23,17 @@
 | 2 | Spec author | A type with members whose gap holds disabled text | Keep the semicolon | Telling disabled `;` from disabled code needs reading disabled text; FMT-PIPE-003 leaves unprovable rewrites unchanged; rare class refused by its cause | Leaving a construct as written for a rare class (`maintainer.md`) | pending |
 | 3 | Spec author | FMT-STRUCT-017 breaks the `X` build with no semicolon removed (`class E⏎{⏎}⏎#if X⏎;⏎#endif` → `class E;⏎#if X⏎;⏎#endif`) | Adjacent fix, taken into the run | Same mechanism, same component, small, gets a test, the CLI reaches it | Brings the output back to FMT-PIPE-003; the output equals the input | pending |
 | 4 | Spec author | Change doc | A change doc is written: answer 1A adds a new FMT-INDENT requirement (new column rule), recorded as the doc's decision; lane widens to behavior-change if the lane check requires it | A new requirement with its own column rule is new behavior | The visible output is decided by answer 1A | pending |
+| 6 | Spec author | Lane | Widened bug-fix → behavior-change | The change doc (decision 4); lane check confirms behavior-change | Internal | 9f44da4 |
+| 7 | Spec author | Keep condition 3 though not needed for safety | Keep | Every shape with an `#else` group comes out unchanged; dropping it gives an empty type a mixed result | Leaves a rare shape as written | 9f44da4 |
+| 8 | Spec author | Visible output changes in the change doc: an open question? | None in question: each restores a build FMT-PIPE-003 requires, or leaves a rare shape as written / withholds a fix for a rare class (decisions 1, 2) | — | `maintainer.md`: restoring an unchanged requirement and refusing a rare class put nothing in question | 9f44da4 |
 | 5 | Lead | Continue the spec author or spawn fresh | Fresh | Its context growth 72.5k with a cold cache, above the 50k mark | Internal | — |
 
 ## Follow-up candidates
 
-(none yet)
+- RH5404 fix removes a nested type's semicolon (`class H { class I⏎{…}⏎;⏎}`) while RH5404-003 says a member's body stays as written; spec author recommends rewording the spec to match the code. Source: 02-spec-author.md.
 
 ## State
 
 - Last step: spec author handed over `shape question` (01-spec-author.md); batch 1 asked.
-- Last step: answer 1A recorded.
-- Next: fresh spec author for the full draft (change doc, FMT-STRUCT-031/017/018, new FMT-INDENT requirement); then lane check, then the skeptic.
+- Last step: 02-spec-author.md, change doc written (Draft); lane behavior-change.
+- Next: skeptic (03); then accept the change doc (status follow-up), then test implementer.
