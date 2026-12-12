@@ -32,6 +32,7 @@
 | 11 | Skeptic | Issue's wrong spec path and empty-type-only scope | Ignore; nothing visible | — | Internal | — |
 | 12 | Implementer | FMT-STRUCT-018 node-level reach vs `FormatNode`'s contract (pipeline.md:503, FMT-PIPE-024) | `FormatNode` keeps its contract (reads nothing behind the node); FMT-STRUCT-018's *Outside the formatted node* bullet is narrowed to the entry points that see the document (`FormatNodeInDocumentAsync`, `FormatNodeInDocumentWithContextAsync`); FMT-PIPE-024 gets a row for the new fact; the `FormatNode` leg of the disputed test is kept with the converted output the spec's counter-example states (`class C<T>⏎    where T : class;`), so it pins the boundary (amended after 07-spec-author.md) | Answer 2A concerns the code fixes, which format through `FormatNodeInDocumentAsync`; `FormatNode` has no document | Answer 2A's outputs unchanged; no caller passes such a node through `FormatNode` | pending |
 | 13 | Implementer | Scope: two public Core members, one internal helper, node-level flag (+283/−48, no new type) | Accept | Part of the issue's own fix; below escalation 9 | Internal | dc5ec82 |
+| 14 | Test implementer | The FMT-PIPE-024 "context" cell for `FormatNodeInDocumentWithContextAsync` has no test | Accept as not covered | 08-test-implementer.md shows no output can depend on it (only the target is written back) | Internal | d21306a |
 | 5 | Lead | Continue the spec author or spawn fresh | Fresh | Its context growth 72.5k with a cold cache, above the 50k mark | Internal | — |
 
 ## Follow-up candidates
@@ -48,4 +49,5 @@
 - Last step: 05-test-implementer.md — tests written (9794e14); 41 formatter + 19 analyzer tests red as expected.
 - Last step: 06-implementer.md — test disputed (FormatNode leg); decision 12.
 - Last step: 07-spec-author.md — spec part of decision 12 done (d2d6a11).
-- Next: test implementer (08) for the test part; then cleaner (09).
+- Last step: 08-test-implementer.md — test part of decision 12 done (d21306a).
+- Next: cleaner (09), then spec checker (10), then auditor.
