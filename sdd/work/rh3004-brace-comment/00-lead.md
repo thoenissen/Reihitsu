@@ -35,4 +35,5 @@ _None yet._
 
 - Done: spec author (01) — verdict `shape question`; output question 1 (six positions, A recommended, neighbours: `//` comment, comment in front of `}`, operand positions) asked as the run's first batch.
 - Maintainer answered A.
-- Next: continue the spec author (01) for the full draft, then the skeptic.
+- Done: spec author (02) — spec written (`721c0ef`): RH3004-003 changed, RH3004-012 clarified, change doc `sdd/changes/2026-12/rh3004-brace-comment-behind-lambda.md` (Draft); rule page unchanged. Lane check: confirmed behavior-change.
+- Next: skeptic (03) running; then accept the change doc (status follow-up to the spec author), then test implementer.
