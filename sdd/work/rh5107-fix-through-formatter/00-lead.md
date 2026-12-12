@@ -71,4 +71,5 @@ Roles: spec author (clarification only: RH5107-003/-004 describe the hand-writte
 - 14-implementer: tests pass (9f4bf73); cause quadratic formatter helper, fixed there (decision 15).
 - 15-test-implementer: 3 formatter cost tests (796658d), fail before fix, pass on head. 16-issue-manager: filed #2272 (aae31aa).
 - 17-cleaner clean; 18-spec-checker consistent (fe15732).
-- Next: auditor on repair (19, previous audited SHA 67cdd35), validator (20).
+- 19-auditor: pass, no findings (cbe3eaa). **Audited SHA: 014a765.**
+- Next: validator (20) on final tree.
