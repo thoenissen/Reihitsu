@@ -32,5 +32,5 @@
 ## State
 
 - Audited SHA: —
-- Last step: claim, intake check.
-- Next: spec author (01).
+- Last step: spec author 01 — verdict shape question (two output questions: 1 comment lines above a part, text and column, A/B/C; 2 directive lines above a member, A/B).
+- Next: shape questions 1 and 2 asked to the maintainer (first batch); on answer, continue/spawn spec author for the full draft, then skeptic.
