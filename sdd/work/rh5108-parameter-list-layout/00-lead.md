@@ -67,4 +67,5 @@ Batch 2, answered "as recommended, also for follow ups questions":
 - Spec checker 08 (5e9ce7d): consistent, no findings.
 - Merged origin/main (8a963c3, process docs only, no conflict); build green.
 - Auditor 09 (716178c), audited SHA f8d11ad097e878bc1ef6d46ef520db8266259079, base 8a963c3: findings #1 (architecture, refuse class, decision 7) and #2 (decision 8, follow-up).
-- Next: spec author (10) for the RH5105 refusal, then test implementer (11), implementer (12), cleaner, spec checker, auditor on the repair, validator.
+- Spec author 10 (6cd4ced): RH5105-005 added (withhold when a parameter starting on the `(` line spans lines, first or later; examples N, O, P, Q withheld, R kept).
+- Next: test implementer (11), implementer (12), cleaner, spec checker, auditor on the repair, validator.
