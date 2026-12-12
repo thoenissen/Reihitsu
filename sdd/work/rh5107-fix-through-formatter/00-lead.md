@@ -54,4 +54,6 @@ Roles: spec author (clarification only: RH5107-003/-004 describe the hand-writte
 - Next (was: spec author amendment (decision 8) running; then accept change doc) → 05-test-implementer: tests written (0f586f3), 61 of 142 RH5107 tests fail on f82c82b for the spec's reasons; Fix All cost test holds the catalog's non-quadratic bound (old code ratio 75 vs 20). FC-022 string-literal defaults left to the auditor.
 - 06-implementer: tests pass (94662b8); guard verdict cached per list (ConditionalWeakTable); DocumentOrderFixAllProvider.
 - 07-cleaner: clean (977a7f7), Release build 0 warnings.
-- Next: spec checker (08).
+- 08-spec-checker: consistent (07011a4). Rule-page sentence length note not acted on (create-rule-doc conform).
+- Merged origin/main (4 commits, no conflict); Release build green.
+- Next: auditor (09).
