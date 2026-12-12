@@ -47,4 +47,5 @@ Roles: spec author (clarification only: RH5107-003/-004 describe the hand-writte
 - 03-skeptic: proceed (3068614).
 - Escalation 10 answered A.
 - 04-spec-author: amendment ef5bc71; change doc Accepted 3c747b9. No open output questions before the test implementer.
-- Next (was: spec author amendment (decision 8) running; then accept change doc) → now: test implementer (05).
+- Next (was: spec author amendment (decision 8) running; then accept change doc) → 05-test-implementer: tests written (0f586f3), 61 of 142 RH5107 tests fail on f82c82b for the spec's reasons; Fix All cost test holds the catalog's non-quadratic bound (old code ratio 75 vs 20). FC-022 string-literal defaults left to the auditor.
+- Next: implementer (06).
