@@ -30,6 +30,8 @@
 | 9 | Skeptic | Condition 3 | Keep (confirms 7); spec author adds `}⏎#if X⏎#else⏎;⏎#endif` to the change doc's *Rare shapes left as written* | Same output whichever build parses the input | Rare shape left as written | pending |
 | 10 | Skeptic | One statement of the rule | The keep condition is stated relative to SHARED-EMPTY-007's and built on its existing helpers; the FMT-STRUCT-018 clause sits in the helper formatter and fixes share | `findings.md`: one rule in one place | Internal | pending |
 | 11 | Skeptic | Issue's wrong spec path and empty-type-only scope | Ignore; nothing visible | — | Internal | — |
+| 12 | Implementer | FMT-STRUCT-018 node-level reach vs `FormatNode`'s contract (pipeline.md:503, FMT-PIPE-024) | `FormatNode` keeps its contract (reads nothing behind the node); FMT-STRUCT-018's *Outside the formatted node* bullet is narrowed to the entry points that see the document (`FormatNodeInDocumentAsync`, `FormatNodeInDocumentWithContextAsync`); FMT-PIPE-024 gets a row for the new fact; the `FormatNode` leg of the disputed test is dropped | Answer 2A concerns the code fixes, which format through `FormatNodeInDocumentAsync`; `FormatNode` has no document | Answer 2A's outputs unchanged; no caller passes such a node through `FormatNode` | pending |
+| 13 | Implementer | Scope: two public Core members, one internal helper, node-level flag (+283/−48, no new type) | Accept | Part of the issue's own fix; below escalation 9 | Internal | dc5ec82 |
 | 5 | Lead | Continue the spec author or spawn fresh | Fresh | Its context growth 72.5k with a cold cache, above the 50k mark | Internal | — |
 
 ## Follow-up candidates
@@ -44,4 +46,5 @@
 - Last step: batch 2 answered.
 - Last step: 04-spec-author.md — answers carried out, change doc accepted by the lead (Status: Accepted, 5bd3f6c).
 - Last step: 05-test-implementer.md — tests written (9794e14); 41 formatter + 19 analyzer tests red as expected.
-- Next: implementer (06), then cleaner (07).
+- Last step: 06-implementer.md — test disputed (FormatNode leg); decision 12.
+- Next: spec author (07) for decision 12's spec part, then test implementer (08) for the test part; then implementer only if anything stays red; then cleaner.
