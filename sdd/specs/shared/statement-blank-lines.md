@@ -5,9 +5,9 @@
 | ID prefix | SHARED-STMT |
 | Status | Active |
 | Code owners | `StatementShouldBePrecededByABlankLineAnalyzerBase<TStatement>`, `StatementShouldBePrecededByABlankLineCodeFixProviderBase`, `BlankLineCodeFixUtilities` |
-| Uses | SHARED-BLANK-001, FMT-BLANK-001, FMT-BLANK-011, FMT-BLANK-016, FMT-INDENT-003, SHARED-AFTERBRACE-001, SHARED-DIAG-011, SHARED-FIX-008 |
+| Uses | SHARED-BLANK-001, FMT-BLANK-001, FMT-BLANK-011, FMT-BLANK-016, FMT-INDENT-001, FMT-INDENT-002, FMT-INDENT-003, FMT-INDENT-028, SHARED-AFTERBRACE-001, SHARED-DIAG-011, SHARED-FIX-006, SHARED-FIX-008 |
 
-This spec covers the rules that ask for a blank line in front of one kind of statement: when such a statement is reported, which statements are never checked, and what the code fix inserts. Each rule that uses this spec names its statement kind, where its diagnostic is located, and any exception of its own. The formatter's counterpart is FMT-BLANK-001.
+This spec covers the rules that ask for a blank line in front of one kind of statement: when such a statement is reported, which statements are never checked, and what the code fix inserts. It also states the column the statement blank-line fixes give a statement of a block or switch section that they move to a line of its own (SHARED-STMT-007), which the RH3208, RH5103, and RH5011 fixes use as well. Each rule that uses this spec names its statement kind, where its diagnostic is located, and any exception of its own. The formatter's counterpart is FMT-BLANK-001.
 
 ## Non-goals
 
@@ -119,22 +119,9 @@ The code fix MUST make exactly one blank line appear in front of the reported st
 - When a comment that ends on the statement's line in front of the statement starts a line — the statement's own line, or an earlier line when the comment spans several lines — the blank line MUST go above the line on which that comment starts, and the comment stays in front of the statement. This holds for a block comment too.
 - When a comment that ends on the statement's line in front of the statement starts behind the statement before it, so that every line break between the two statements lies inside that comment, the fix MUST move the statement to a new line below the comment's last line, with the blank line above it. The comment keeps its text and its place, and no whitespace stays at the end of its last line.
 
-When the statement shares its line with the statement before it, the fix MUST move it to a new line. A statement the fix moves MUST be indented like the statements of its block or switch section:
+When the statement shares its line with the statement before it, the fix MUST move it to a new line. A statement the fix moves, here or below a comment as the last bullet states, is indented as SHARED-STMT-007 states. Inserted line breaks MUST use the line ending SHARED-FIX-008 specifies.
 
-- Outside an object initializer or anonymous object, it takes the column of its nesting depth, the column in which the formatter puts the statements of its block or switch section (FMT-INDENT-003).
-- Inside an object initializer or anonymous object, it takes the column at which the statements of its block or switch section start their lines as written. The fix reads that column from the text and does not predict how the formatter lays out the initializer.
-
-Both hold whether the statement it follows starts its line or not — also when the statement it follows stands behind a `case` label on the last line of that label, such as a label whose `when` clause continues on a second line: the moved statement then takes the column of the section's statements, such as the column of the `break;` below it, not a column read from the label's continuation line. Inserted line breaks MUST use the line ending SHARED-FIX-008 specifies.
-
-Inside an object initializer or anonymous object, the fix reads that column from the line on which the statement it follows — the statement before it in the same block or switch section — starts. A token starts a line when nothing stands in front of it on that line but whitespace and comments whose text starts on that same line; a line's column is the column of its first character that is not whitespace. The fix gives a column only when one of these starts that line:
-
-- the first token of a statement of the same block, or of a statement of any section of the same switch — the statement it follows or an earlier one: the moved statement takes that line's column;
-- the first token of a label of any section of the same switch: the moved statement takes the column one indentation level deeper than that line's;
-- a token inside a label of any section of the same switch behind the label's first token, so that the line is a continuation line of the label: the moved statement takes the column of another statement of its own switch section that starts its line, such as a `break;` below.
-
-A statement counts here only when it is a statement of the block's or section's own list, not a statement nested inside one of them. In every other case the fix MUST NOT be offered for a statement it would move, and the diagnostic is still reported: when that line starts with the rest of a comment whose text starts on an earlier line, such as the last line of a multi-line block comment, with a wrapped continuation of an earlier statement, with a statement nested inside an earlier one such as the unbraced body of an `if`, or with the closing brace of an earlier block, and when it is a continuation line of a label and no statement of the reported statement's own section other than the reported one starts its line — a statement of another section does not count. A statement the fix does not move keeps the fix wherever it stands.
-
-Why: A comment directly above the statement describes it, so it stays with the statement; putting the blank line between them would leave the comment describing the code above. A comment that starts behind the statement before it belongs to that statement's line, so the statement moves out from behind it, as the formatter does. The fix changes only the gap in front of the statement. The statement belongs to the same list as the one it follows, so it takes that list's column; a column read from a line that a label's continuation leads is the label's, not the list's. Inside an initializer, the formatter's column depends on how it anchors the whole initializer, which a fix of one gap cannot know without predicting the indentation phase; the column of the list as written is the one the reader sees next to the moved statement. Only a line that a statement or a label of the list starts holds the list's column as written — a comment that starts on that line in front of it belongs to that line and does not move it, and the sections of one switch share one column for their statements and one for their labels; the whitespace in front of anything else — the tail of a comment that starts on an earlier line, a wrapped argument, a nested statement, a closing brace, a label's continuation — is that construct's layout, and any column the fix derived from it would be a prediction. When the section's statements stand only behind a label that spans lines, the text holds no column of the section at all. The class is rare — the statement the fix would move shares its line with another statement, an RH5103 violation already — so the fix is withheld for the whole class, keyed on what starts the line, rather than taught to predict the formatter construct by construct (`sdd/policy.md`, *Code-fix coverage*).
+Why: A comment directly above the statement describes it, so it stays with the statement; putting the blank line between them would leave the comment describing the code above. A comment that starts behind the statement before it belongs to that statement's line, so the statement moves out from behind it, as the formatter does. The fix changes only the gap in front of the statement.
 
 Example — RH5002:
 
@@ -223,214 +210,6 @@ class C
 
         if (a > 3) { }
     }
-}
-```
-
-Example — inside an object initializer, the statement follows a statement that stands behind a `case` label spanning two lines, for RH5029:
-
-```csharp
-class Holder
-{
-    public System.Action<int> A { get; set; }
-}
-
-class C
-{
-    Holder Create()
-    {
-        return new Holder
-        {
-            A = value =>
-            {
-                switch (value)
-                {
-                    case 1 when
-                        Check(value): Method(1); {|RH5029:var|} y = 1;
-                        break;
-                }
-            },
-        };
-    }
-
-    static bool Check(int value)
-    {
-        return value > 0;
-    }
-
-    static void Method(int value)
-    {
-    }
-}
-```
-
-```csharp
-class Holder
-{
-    public System.Action<int> A { get; set; }
-}
-
-class C
-{
-    Holder Create()
-    {
-        return new Holder
-        {
-            A = value =>
-            {
-                switch (value)
-                {
-                    case 1 when
-                        Check(value): Method(1);
-
-                        var y = 1;
-                        break;
-                }
-            },
-        };
-    }
-
-    static bool Check(int value)
-    {
-        return value > 0;
-    }
-
-    static void Method(int value)
-    {
-    }
-}
-```
-
-`var y = 1;` takes the column of the section's statements as written, the column of `break;`, not one level deeper than the label's continuation line. The same input in a method body, outside an initializer, gives the same column, there as the column of the statement's nesting depth.
-
-Example — inside an object initializer, the statement follows a statement behind a `case` label's continuation line, and no other statement of the section starts its own line; the continuation is one level deeper than the label in the first section and in the label's column in the second. RH5029 reports both, and no code fix is offered:
-
-```csharp
-class Holder
-{
-    public System.Func<int, int> F { get; set; }
-}
-
-class C
-{
-    Holder Create()
-    {
-        return new Holder
-        {
-            F = value =>
-            {
-                switch (value)
-                {
-                    case 1 when
-                        Check(value): Method(1); {|RH5029:var|} y = 1; return y;
-                    case 2 when
-                    Check(value): Method(2); {|RH5029:var|} z = 2; return z;
-                    default:
-                        return 0;
-                }
-            },
-        };
-    }
-
-    static bool Check(int value)
-    {
-        return value > 0;
-    }
-
-    static void Method(int value)
-    {
-    }
-}
-```
-
-Example — inside an object initializer, the statement follows a statement that starts on the last line of a block comment, so no statement or label starts that line. RH5002 reports the `if`, and no code fix is offered:
-
-```csharp
-class Holder
-{
-    public System.Action<int> A { get; set; }
-}
-
-class C
-{
-    Holder Create()
-    {
-        return new Holder
-        {
-            A = value =>
-            {
-                value++; /* x
-                        y */ value++; {|RH5002:if|} (value > 2) { }
-            },
-        };
-    }
-}
-```
-
-Had `value++; value++; if (value > 2) { }` stood on one line that `value++;` starts, or `/* x */ value++; value++; if (value > 2) { }` with a block comment that starts on that line, the fix would be offered and the `if` would take the column of that line.
-
-Example — inside an object initializer, the statement follows a statement that starts a line behind a comment that starts on that line, and the line holds a label and a statement of another section. RH5029 reports the declaration, and the fix moves it to the column of the line on which `Method(1);` starts, one level deeper for a line that a label starts:
-
-```csharp
-internal class C
-{
-    private readonly Config _config = new Config
-    {
-        Handler = value =>
-        {
-            switch (value)
-            {
-                case 0:
-                    /* note */ Method(1); {|RH5029:var|} y = 1;
-                    break;
-                case 1: break; case 2: Method(1); {|RH5029:var|} z = 1;
-                    break;
-            }
-        }
-    };
-
-    private static void Method(int value)
-    {
-    }
-}
-
-internal sealed class Config
-{
-    public System.Action<int> Handler { get; set; }
-}
-```
-
-After the fix:
-
-```csharp
-internal class C
-{
-    private readonly Config _config = new Config
-    {
-        Handler = value =>
-        {
-            switch (value)
-            {
-                case 0:
-                    /* note */ Method(1);
-
-                    var y = 1;
-                    break;
-                case 1: break; case 2: Method(1);
-
-                    var z = 1;
-                    break;
-            }
-        }
-    };
-
-    private static void Method(int value)
-    {
-    }
-}
-
-internal sealed class Config
-{
-    public System.Action<int> Handler { get; set; }
 }
 ```
 
@@ -668,3 +447,320 @@ class C
     }
 }
 ```
+
+### SHARED-STMT-007 — A moved statement takes the column one level below the line its list opens on
+
+The statement blank-line fixes (SHARED-STMT-004), the RH3208 fix where it moves the statement behind the converted local function, the RH5103 fix, and the RH5011 fix where it moves the statement off the `break` line MUST indent a statement of a block or of a switch section that they move to the start of a new line with the whitespace that stands in front of the first character of the line on which the statement's list opens that is not whitespace, as that line stands in the document, followed by one indentation level, four spaces (FMT-INDENT-001). Where that whitespace holds only spaces, the moved statement starts four columns right of that line's first character that is not whitespace. Where it holds a tab, the tab stays as written and the four spaces follow it. The line on which the list opens is:
+
+- for a statement of a block, the line on which the block's `{` stands, whatever stands in front of the `{` on that line: the header of the `if` whose body the block is, a lambda's parameters and `=>`, a sibling of the block's owner, or a `case` label in front of the owner;
+- for a statement of a switch section, the line on which the section's first label starts — the line of its `case` or `default` keyword — also when that label continues on further lines, and whatever stands in front of that keyword on its line: a label or a statement of another section, or the `switch` statement's `{`.
+
+The first character of a line that is not whitespace is taken whatever it belongs to: code of the list's own nesting level, code of another nesting level — the `case` label in front of a block's owner, a statement of another section, the `switch` statement in front of its `{` —, a comment that starts on that line, the rest of a comment that starts on an earlier line, or the rest of a verbatim, raw, or interpolated string literal that starts on an earlier line. The column depends on nothing else — not on the line on which the statement in front of the moved one starts, not on the columns of the list's other statements, and not on whether the list lies inside an object initializer or an anonymous object — so these fixes are never withheld for lack of a column. The fix moves no other line (SHARED-FIX-006): a statement of the list that stands in another column keeps it. Each rule's spec states when its fix moves a statement and when it is withheld. Other fixes that put a statement on a line of its own, such as those that lay a block out through the formatter, are not covered here; their specs state the column.
+
+Why: Every statement list opens on a line, and a fix that moves one statement changes only the gap in front of it, never that line, so the column exists for every input. Where that line starts with the block's `{`, the block's owner, or the section's first label, laid out as the formatter lays them out, one level below it is where the formatter puts the list's statements (FMT-INDENT-002, FMT-INDENT-003). Where it starts with code of another nesting level, or inside a comment or a string literal that started on an earlier line, the formatter's column for the list differs; the moved statement still follows the line as written, whatever starts it, because finding the list's column from that code would count nesting levels as the formatter does and repeat its indentation in the fix, and these lines are rare: a `{` or a label behind other code on its line is already reported by RH5402 and RH5103, and a block that opens behind the end of a multi-line comment or string needs both on one line. The maintainer decided this. The line on which the statement in front of the moved one starts holds no column of the list: it may start with the embedded statement of an `if`, the rest of a comment, a wrapped argument, a nested statement, a closing brace, or a label's continuation, each with a layout of its own, and a statement of the list that stands off the list's column would pass its error on to the moved one. The line is read as it stands rather than as formatting the document would place it, because the fix does not move it, and the moved statement stays next to the code the reader sees. The whitespace is repeated as written, a tab included, because one mechanism serves every line; a tab in front of code is reported by RH5601, whose fix replaces it, and at a tab width of four the moved statement stands one level right of the line either way. The maintainer decided this.
+
+Example — inside an object initializer, behind the rest of a block comment and next to a statement that stands two columns right of the list's column, for RH5002:
+
+```csharp
+class Holder
+{
+    public System.Action<int> A { get; set; }
+
+    public System.Action<int> B { get; set; }
+}
+
+class C
+{
+    Holder Create()
+    {
+        return new Holder
+        {
+            A = value =>
+            {
+                value++; /* x
+                        y */ value++; {|RH5002:if|} (value > 2) { }
+            },
+            B = value =>
+            {
+                  value++; {|RH5002:if|} (value > 2) { }
+            },
+        };
+    }
+}
+```
+
+```csharp
+class Holder
+{
+    public System.Action<int> A { get; set; }
+
+    public System.Action<int> B { get; set; }
+}
+
+class C
+{
+    Holder Create()
+    {
+        return new Holder
+        {
+            A = value =>
+            {
+                value++; /* x
+                        y */ value++;
+
+                if (value > 2) { }
+            },
+            B = value =>
+            {
+                  value++;
+
+                if (value > 2) { }
+            },
+        };
+    }
+}
+```
+
+Both `if` statements take column 16, one level below the line of their block's `{`.
+
+Example — a lambda's block laid out under the lambda (FMT-INDENT-028), a block whose `{` stands behind the `if` that owns it, a section whose first label stands behind another section's label, and a section whose first label stands behind the `switch` statement's `{`, for RH5002:
+
+```csharp
+using System;
+
+class C
+{
+    void M(int a)
+    {
+        Action<int> f = value =>
+                        {
+                            value++; {|RH5002:if|} (value > 0) { }
+                        };
+
+        if (a > 0) {
+            a++; {|RH5002:if|} (a > 1) { }
+        }
+
+        switch (a)
+        {
+            case 1: break; case 2: a++; {|RH5002:if|} (a > 2) { }
+                break;
+        }
+
+        switch (a) { case 3: a++; {|RH5002:if|} (a > 3) { } break; }
+    }
+}
+```
+
+```csharp
+using System;
+
+class C
+{
+    void M(int a)
+    {
+        Action<int> f = value =>
+                        {
+                            value++;
+
+                            if (value > 0) { }
+                        };
+
+        if (a > 0) {
+            a++;
+
+            if (a > 1) { }
+        }
+
+        switch (a)
+        {
+            case 1: break; case 2: a++;
+
+                if (a > 2) { }
+                break;
+        }
+
+        switch (a) { case 3: a++;
+
+            if (a > 3) { } break; }
+    }
+}
+```
+
+Example — inside an object initializer, statements that stand behind a `case` label that continues on a second line, with the continuation one level deeper than the label in the first section and in the label's column in the second; the column follows the line on which each label starts, for RH5029:
+
+```csharp
+class Holder
+{
+    public System.Func<int, int> F { get; set; }
+}
+
+class C
+{
+    Holder Create()
+    {
+        return new Holder
+        {
+            F = value =>
+            {
+                switch (value)
+                {
+                    case 1 when
+                        Check(value): Method(1); {|RH5029:var|} y = 1; return y;
+                    case 2 when
+                    Check(value): Method(2); {|RH5029:var|} z = 2; return z;
+                    default:
+                        return 0;
+                }
+            },
+        };
+    }
+
+    static bool Check(int value)
+    {
+        return value > 0;
+    }
+
+    static void Method(int value)
+    {
+    }
+}
+```
+
+```csharp
+class Holder
+{
+    public System.Func<int, int> F { get; set; }
+}
+
+class C
+{
+    Holder Create()
+    {
+        return new Holder
+        {
+            F = value =>
+            {
+                switch (value)
+                {
+                    case 1 when
+                        Check(value): Method(1);
+
+                        var y = 1; return y;
+                    case 2 when
+                    Check(value): Method(2);
+
+                        var z = 2; return z;
+                    default:
+                        return 0;
+                }
+            },
+        };
+    }
+
+    static bool Check(int value)
+    {
+        return value > 0;
+    }
+
+    static void Method(int value)
+    {
+    }
+}
+```
+
+Example — lines on which a list opens that start with code of another nesting level, with the rest of a block comment, and with the rest of a verbatim string, for RH5002:
+
+```csharp
+using System;
+
+class C
+{
+    void M(int a)
+    {
+        switch (a)
+        {
+            case 1: if (a > 0) {
+                a++; {|RH5002:if|} (a > 1) { }
+            }
+                break;
+        }
+
+        /* note
+  end */ if (a > 0) {
+            a++; {|RH5002:if|} (a > 2) { }
+        }
+
+        var s = @"abc
+  def" + F(() => {
+            int value = 1; {|RH5002:if|} (value > 0) { }
+        });
+    }
+
+    static string F(Action a) => "";
+}
+```
+
+```csharp
+using System;
+
+class C
+{
+    void M(int a)
+    {
+        switch (a)
+        {
+            case 1: if (a > 0) {
+                a++;
+
+                if (a > 1) { }
+            }
+                break;
+        }
+
+        /* note
+  end */ if (a > 0) {
+            a++;
+
+      if (a > 2) { }
+        }
+
+        var s = @"abc
+  def" + F(() => {
+            int value = 1;
+
+      if (value > 0) { }
+        });
+    }
+
+    static string F(Action a) => "";
+}
+```
+
+The first `if` takes column 16, one level below the column of `case` (12), whatever stands behind the label on that line. The second and third take column 6, one level below the column of `end` and of `def` (2), the first characters of their lines that are not whitespace.
+
+Example — `→` marks a tab. A line on which the list opens that is indented with a tab, for RH5002:
+
+```csharp
+class C
+{
+→void M(int a)
+→{
+→→a++; {|RH5002:if|} (a > 0) { }
+→}
+}
+```
+
+```csharp
+class C
+{
+→void M(int a)
+→{
+→→a++;
+
+→    if (a > 0) { }
+→}
+}
+```
+
+The moved `if` starts with the tab in front of the block's `{`, followed by four spaces.

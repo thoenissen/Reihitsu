@@ -165,15 +165,17 @@ public class RH5103CodeMustNotContainMultipleStatementsOnOneLineAnalyzerTests : 
     }
 
     /// <summary>
-    /// Verifies a block statement chain preserves the source line's exact tab indentation
+    /// Verifies a block statement chain moves each statement to the tab in front of the line of the block's opening brace,
+    /// followed by four spaces
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5103-003")]
-    public async Task TabIndentedBlockChainFixAllPreservesExactIndentation()
+    [Requirement("SHARED-STMT-007")]
+    public async Task TabIndentedBlockChainFixAllKeepsTabOfOpeningBraceLineAndAddsFourSpaces()
     {
         const string testData = "internal class TestClass\n{\n\tvoid Method()\n\t{\n\t\tint first = 1; {|#0:int second = 2;|} {|#1:int third = 3;|}\n\t}\n}";
-        const string fixedData = "internal class TestClass\n{\n\tvoid Method()\n\t{\n\t\tint first = 1;\n\t\tint second = 2;\n\t\tint third = 3;\n\t}\n}";
+        const string fixedData = "internal class TestClass\n{\n\tvoid Method()\n\t{\n\t\tint first = 1;\n\t    int second = 2;\n\t    int third = 3;\n\t}\n}";
 
         await Verify(testData,
                      fixedData,
@@ -182,14 +184,14 @@ public class RH5103CodeMustNotContainMultipleStatementsOnOneLineAnalyzerTests : 
     }
 
     /// <summary>
-    /// Verifies that a switch-section statement chain sharing its case label's line lands on the label's own
-    /// column plus one indentation level, even when that label's column is anchored to an object initializer
-    /// rather than derived from brace-scope nesting depth. Under Roslyn's batch fix-all provider both actions are
-    /// computed against the unmodified document, so neither previous statement is first on its own line and the
-    /// anchor-derived fallback this test exercises cannot be bypassed by iterative reformatting.
+    /// Verifies that a switch-section statement chain sharing its case label's line inside an object initializer moves each
+    /// statement one level below that label's line as written, where the label stands off its depth, under Fix All in one
+    /// iteration as under the single fixes
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [Requirement("RH5103-003")]
+    [Requirement("SHARED-STMT-007")]
     public async Task SwitchSectionChainInsideObjectInitializerFixAllKeepsLabelRelativeIndentation()
     {
         const string testData = """
@@ -248,14 +250,14 @@ public class RH5103CodeMustNotContainMultipleStatementsOnOneLineAnalyzerTests : 
     }
 
     /// <summary>
-    /// Verifies that a switch-section statement chain sharing a mis-indented case label's line still lands at the
-    /// canonical, level-derived column rather than propagating the label's own miskeyed indentation, because no
-    /// object initializer or anonymous object sits between the section and its nearest brace scope here. Only when
-    /// such an anchor scope is present does the label's own column become the correct source of truth.
+    /// Verifies that a switch-section statement chain sharing a case label's line that stands off its depth moves each statement
+    /// one level below that label's line as written, also outside an object initializer
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task SwitchSectionChainWithoutAnchorScopeUsesCanonicalIndentationRegardlessOfLabelsOwnColumn()
+    [Requirement("RH5103-003")]
+    [Requirement("SHARED-STMT-007")]
+    public async Task SwitchSectionChainFollowsMisindentedLabelLineOutsideObjectInitializer()
     {
         const string testData = """
                                 internal class TestClass
@@ -277,8 +279,8 @@ public class RH5103CodeMustNotContainMultipleStatementsOnOneLineAnalyzerTests : 
                                          switch (value)
                                          {
                                                      case 0: Method(1);
-                                                 Method(2);
-                                                 break;
+                                                         Method(2);
+                                                         break;
                                          }
                                      }
                                  }
@@ -291,13 +293,13 @@ public class RH5103CodeMustNotContainMultipleStatementsOnOneLineAnalyzerTests : 
     }
 
     /// <summary>
-    /// Verifies that no extra indentation level is added when the anchor line's own leading content is a comment
-    /// rather than the section's own label: the moved statement keeps its sibling's column instead of gaining a
-    /// spurious level.
+    /// Verifies that a statement split off a line that starts with a comment takes the column one level below the line of the
+    /// section's label, not one level below the comment-led line it leaves
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5103-003")]
+    [Requirement("SHARED-STMT-007")]
     public async Task VerifySplitStatementKeepsSiblingColumnWhenPrecedingLineStartsWithComment()
     {
         const string testData = """
@@ -356,12 +358,13 @@ public class RH5103CodeMustNotContainMultipleStatementsOnOneLineAnalyzerTests : 
     }
 
     /// <summary>
-    /// Verifies the same non-compensation under Fix All, where every split statement's indentation is computed
-    /// against the unmodified document.
+    /// Verifies the same column under Fix All in one iteration: every statement split off the comment-led line takes the
+    /// column one level below the line of the section's label
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5103-003")]
+    [Requirement("SHARED-STMT-007")]
     public async Task FixAllKeepsSiblingColumnWhenPrecedingLineStartsWithComment()
     {
         const string testData = """
@@ -424,15 +427,14 @@ public class RH5103CodeMustNotContainMultipleStatementsOnOneLineAnalyzerTests : 
     }
 
     /// <summary>
-    /// Verifies that, when the switch-section label itself is not first on its own line - the whole
-    /// <c>switch</c> statement written on one physical line - the split statement is not compensated: no
-    /// whitespace run on that line equals the label's column, so the line's own leading whitespace is used
-    /// unchanged. This is a deliberate behavior change from the label-relative column this provider used to add
-    /// unconditionally for any anchor-scope target that was not first on its own line.
+    /// Verifies that, when the switch-section label is not first on its line - the switch statement's opening brace stands
+    /// in front of it - the split statement takes the column one level below that line, which the <c>switch</c> keyword starts
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task VerifySplitStatementDoesNotCompensateWhenSwitchLabelIsNotFirstOnItsLine()
+    [Requirement("RH5103-003")]
+    [Requirement("SHARED-STMT-007")]
+    public async Task VerifySplitStatementTakesColumnBelowSwitchLineWhenSwitchLabelIsNotFirstOnItsLine()
     {
         const string testData = """
                                 internal class TestClass
@@ -463,7 +465,7 @@ public class RH5103CodeMustNotContainMultipleStatementsOnOneLineAnalyzerTests : 
                                          Handler = value =>
                                          {
                                              switch (value) { case 0: Method(1);
-                                             Method(2);
+                                                 Method(2);
                                                  break; }
                                          }
                                      };
@@ -482,15 +484,14 @@ public class RH5103CodeMustNotContainMultipleStatementsOnOneLineAnalyzerTests : 
     }
 
     /// <summary>
-    /// Verifies that, when the physical line's own leading content is an earlier sibling switch section's label,
-    /// the split statement is compensated exactly like a line led by the target's own section's label: sibling
-    /// sections of one <c>switch</c> statement share the same nesting depth, so their labels share the same
-    /// one-level relationship to this section's statements.
+    /// Verifies that, when the line on which the section's label starts begins with the label of an earlier section, the
+    /// split statement takes the column one level below that line, whatever starts it
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5103-003")]
-    public async Task VerifySplitStatementCompensatesWhenLineStartsWithAnotherSectionsLabel()
+    [Requirement("SHARED-STMT-007")]
+    public async Task VerifySplitStatementTakesColumnBelowLabelLineThatStartsWithAnotherSectionsLabel()
     {
         const string testData = """
                                 internal class TestClass
@@ -546,14 +547,14 @@ public class RH5103CodeMustNotContainMultipleStatementsOnOneLineAnalyzerTests : 
     }
 
     /// <summary>
-    /// Verifies that, when a comment precedes the target's own section's label on that label's shared line, the
-    /// split statement is still compensated: the comment is attached to the label, not to a statement, so the
-    /// line is still a label line.
+    /// Verifies that, when a comment precedes the section's label on the line on which the label starts, the split statement
+    /// takes the column one level below that line, whose first character is the comment's
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5103-003")]
-    public async Task VerifySplitStatementCompensatesWhenCommentPrecedesTheLabelOnItsLine()
+    [Requirement("SHARED-STMT-007")]
+    public async Task VerifySplitStatementTakesColumnBelowLabelLineThatStartsWithAComment()
     {
         const string testData = """
                                 internal class TestClass
@@ -609,16 +610,14 @@ public class RH5103CodeMustNotContainMultipleStatementsOnOneLineAnalyzerTests : 
     }
 
     /// <summary>
-    /// Verifies that, when the physical line's own leading content is an earlier sibling section's own
-    /// statement rather than that section's label, the split statement is not compensated: a statement sharing
-    /// the textual stretch between two labels is not itself a label, so it carries no one-level relationship,
-    /// even though it lies between the enclosing switch statement's opening brace and this section's own last
-    /// label.
+    /// Verifies that, when the line on which the section's label starts begins with a statement of an earlier section, the
+    /// split statement takes the column one level below that line, whatever starts it
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5103-003")]
-    public async Task VerifySplitStatementDoesNotCompensateWhenLineStartsWithAnEarlierSiblingSectionsStatement()
+    [Requirement("SHARED-STMT-007")]
+    public async Task VerifySplitStatementTakesColumnBelowLabelLineThatStartsWithAnEarlierSiblingSectionsStatement()
     {
         const string testData = """
                                 internal class TestClass
@@ -656,7 +655,7 @@ public class RH5103CodeMustNotContainMultipleStatementsOnOneLineAnalyzerTests : 
                                              {
                                                  case 1:
                                                      break; case 0: Method(1);
-                                                     Method(2);
+                                                         Method(2);
                                                      break;
                                              }
                                          }
@@ -676,16 +675,15 @@ public class RH5103CodeMustNotContainMultipleStatementsOnOneLineAnalyzerTests : 
     }
 
     /// <summary>
-    /// Characterizes the documented limitation for a switch label that itself spans multiple physical lines,
-    /// such as a <c>case</c> pattern with a <c>when</c> clause: the split statement shares a physical line with
-    /// the label's own continuation line rather than with a preceding sibling statement, so the anchor column
-    /// read from that line is the continuation's own column, not the label's first-line column, and the fix adds
-    /// one indentation level too many. This is a known, documented limitation (see RH5103.md), not a defect this
-    /// test expects to be fixed - it pins today's accepted behavior so a future change to it is deliberate.
+    /// Verifies that, for a switch label that spans several lines, such as a <c>case</c> pattern with a <c>when</c> clause, a
+    /// statement split off the label's continuation line takes the column one level below the line on which the label starts,
+    /// not one level below the continuation line
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task VerifySplitStatementOverIndentsWhenLabelSpansMultipleLinesAndStatementSharesItsContinuationLine()
+    [Requirement("RH5103-003")]
+    [Requirement("SHARED-STMT-007")]
+    public async Task VerifySplitStatementOnLabelContinuationLineTakesColumnBelowLabelLine()
     {
         const string testData = """
                                 internal class TestClass
@@ -728,7 +726,7 @@ public class RH5103CodeMustNotContainMultipleStatementsOnOneLineAnalyzerTests : 
                                              {
                                                  case 1 when
                                                      Check(value): Method(1);
-                                                         Method(2);
+                                                     Method(2);
                                                      break;
                                              }
                                          }
@@ -986,15 +984,17 @@ public class RH5103CodeMustNotContainMultipleStatementsOnOneLineAnalyzerTests : 
     }
 
     /// <summary>
-    /// Verifies that statements split off a line in a switch section outside an anchor scope get the section's
-    /// statement column, whether the preceding statement starts its line, shares the line of its own label, or shares
-    /// a line that starts with a comment, with another section's label, or with another section's statement
+    /// Verifies that statements split off a line in a switch section take the column one level below the line on which the
+    /// section's first label starts, whether the preceding statement starts its line, shares the line of its own label, or
+    /// shares a line that starts with a comment or with another section's label; where that line starts with another
+    /// section's statement, the column follows that line
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5103-001")]
     [Requirement("RH5103-003")]
-    public async Task VerifyStatementsInSwitchSectionsAreFixedToTheSectionStatementColumn()
+    [Requirement("SHARED-STMT-007")]
+    public async Task VerifyStatementsInSwitchSectionsAreFixedOneLevelBelowTheLineOnWhichTheirLabelStarts()
     {
         const string testData = """
                                 internal class TestClass
@@ -1035,7 +1035,7 @@ public class RH5103CodeMustNotContainMultipleStatementsOnOneLineAnalyzerTests : 
                                                  break;
                                              case 6:
                                                  break; case 7: Method(value);
-                                                 break;
+                                                     break;
                                          }
                                      }
                                  }
@@ -1605,7 +1605,7 @@ public class RH5103CodeMustNotContainMultipleStatementsOnOneLineAnalyzerTests : 
 
     /// <summary>
     /// Verifies that in a block whose opening brace stands on an earlier line, at the end of the line of its owner, the fix
-    /// is offered and moves the statement into the column of the preceding statement, under LF and CRLF
+    /// is offered and moves the statement one level below the line on which the list opens, under LF and CRLF
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -1723,6 +1723,177 @@ public class RH5103CodeMustNotContainMultipleStatementsOnOneLineAnalyzerTests : 
                                 """;
 
         await Verify(testCode, test => test.SolutionTransforms.Add(CreateLanguageVersionTransform(LanguageVersion.CSharp10)));
+    }
+
+    /// <summary>
+    /// Verifies the RH5103-003 example: every moved statement takes the column one level below the line on which its list
+    /// opens, also behind the embedded statement of an unbraced if statement, behind a statement of another section, and
+    /// next to a statement that stands off the list's column
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5103-003")]
+    [Requirement("SHARED-STMT-007")]
+    public async Task SpecExampleMovedStatementsTakeColumnBelowTheLineOnWhichTheirListOpens()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void N(int x)
+                                    {
+                                        M(); {|RH5103:M();|}
+                                        M(); {|RH5103:M();|} {|RH5103:M();|}
+                                        if (x > 0) M(); {|RH5103:M();|}
+                                        if (x > 1)
+                                            M(); M(); {|RH5103:M();|}
+                                        foreach (var c in "ab") { } {|RH5103:M();|}
+                                        L: M(); {|RH5103:M();|}
+                                        switch (x)
+                                        {
+                                            case 1: M(); {|RH5103:break;|}
+                                            case 2:
+                                                M(); {|RH5103:break;|}
+                                            /* three */ case 3: M(); {|RH5103:break;|}
+                                            case 4: break; case 5: M(); {|RH5103:break;|}
+                                            case 6:
+                                                break; case 7: M(); {|RH5103:break;|}
+                                        }
+                                    }
+
+                                    void O()
+                                    {
+                                          M(); {|RH5103:M();|}
+                                    }
+
+                                    void M()
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void N(int x)
+                                     {
+                                         M();
+                                         M();
+                                         M();
+                                         M();
+                                         M();
+                                         if (x > 0) M();
+                                         M();
+                                         if (x > 1)
+                                             M(); M();
+                                         M();
+                                         foreach (var c in "ab") { }
+                                         M();
+                                         L: M();
+                                         M();
+                                         switch (x)
+                                         {
+                                             case 1: M();
+                                                 break;
+                                             case 2:
+                                                 M();
+                                                 break;
+                                             /* three */ case 3: M();
+                                                 break;
+                                             case 4: break; case 5: M();
+                                                 break;
+                                             case 6:
+                                                 break; case 7: M();
+                                                     break;
+                                         }
+                                     }
+
+                                     void O()
+                                     {
+                                           M();
+                                         M();
+                                     }
+
+                                     void M()
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testData, fixedData);
+    }
+
+    /// <summary>
+    /// Verifies that in a switch statement written on one line outside an object initializer, the moved statement takes
+    /// the column one level below that line, which the <c>switch</c> keyword starts, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH5103-003")]
+    [Requirement("SHARED-STMT-007")]
+    public async Task MovedStatementTakesColumnBelowTheLineOfASwitchWrittenOnOneLine(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M(int a)
+                                    {
+                                        switch (a) { case 1: a++; {|RH5103:break;|} }
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void M(int a)
+                                     {
+                                         switch (a) { case 1: a++;
+                                             break; }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that Fix All gives the result of the single fixes applied one after another in document order when the
+    /// first fix moves the line on which the second statement's block opens: the second statement takes the column one level
+    /// below that line where the first fix left it
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-002")]
+    [Requirement("SHARED-STMT-007")]
+    public async Task FixAllFollowsOpeningLineThatAnEarlierFixOfTheSameApplicationMoves()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M(int a)
+                                    {
+                                      a++; {|RH5103:if (a > 0) {
+                                            a--; {|RH5103:a -= 2;|}
+                                        }|}
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void M(int a)
+                                     {
+                                       a++;
+                                         if (a > 0) {
+                                             a--;
+                                             a -= 2;
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyFixAllInOneIterationWithEndOfLine(testData, fixedData, "\n");
     }
 
     /// <summary>
