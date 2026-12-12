@@ -84,4 +84,5 @@
 - Test implementer 24: row 22 pinned (409614a, handover 44ea581).
 - Cleaner 25: clean (5f54f46).
 - Spec checker 26: consistent (d401518). main not ahead; build.sh green.
-- Next: auditor (27) on repair round 1 + merge (base audit c8c9d3ac), validator.
+- Auditor 27: pass, text cleanup (0db0ba0). **Audited SHA: ff22f36b135101840b0384a60fc353fdc9eefdf1.** Finding #4 (low, comment only, RH3005 provider ~line 342).
+- Next: cleaner (28) fixes comment; lead proves with verify-text-only --base ff22f36; validator (29); publish.
