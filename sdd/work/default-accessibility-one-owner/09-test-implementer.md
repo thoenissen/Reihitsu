@@ -1,5 +1,5 @@
 Role: test implementer
-Commit: <set below>
+Commit: d6e320d
 Verdict: tests written
 
 Repair round 1, finding #2 of 06-auditor.md, decision 7 of 00-lead.md, after the spec author's clarification of SHARED-CASING-004 (08-spec-author.md, 6008e8c). Tags only; no assertion changed, no test added. My prompt carried no intended fix, suspected cause, or hoped-for verdict.
