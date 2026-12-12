@@ -2855,6 +2855,30 @@ public class RH5412EmptyClassesShouldUseSemicolonDeclarationsAnalyzerTests : Bat
     }
 
     /// <summary>
+    /// Verifies that only whitespace behind the semicolon at the end of the file, behind a line comment of the gap, keeps
+    /// the fix where the declaration's line does not begin with a member — behind a using directive, or behind the tail of
+    /// a multi-line comment —, and that the whitespace goes with the semicolon's text, so no line of whitespace is left
+    /// behind the comment's line break, under LF and CRLF
+    /// </summary>
+    /// <param name="prefix">What stands in front of the declaration on the lines up to and including its own</param>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-EMPTY-006")]
+    [Requirement("SHARED-EMPTY-011")]
+    [DataRow("using System; ", "\n", DisplayName = "Using directive LF")]
+    [DataRow("using System; ", "\r\n", DisplayName = "Using directive CRLF")]
+    [DataRow("/* x\n */ ", "\n", DisplayName = "Comment tail LF")]
+    [DataRow("/* x\n */ ", "\r\n", DisplayName = "Comment tail CRLF")]
+    public async Task VerifyWhitespaceBehindTheSemicolonAtTheEndOfTheFileGoesWithItWhereTheLineDoesNotBeginWithAMember(string prefix, string endOfLine)
+    {
+        var testData = prefix + "class {|RH5412:A|}\n{\n} // note\n;   ";
+        var fixedData = prefix + "class A; // note\n";
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
     /// Verifies the specification example of the other side: a declaration behind the closing brace of a sibling whose chain
     /// starts on the header of a namespace written on one line is reported, and no code fix is offered, under LF and CRLF
     /// </summary>
