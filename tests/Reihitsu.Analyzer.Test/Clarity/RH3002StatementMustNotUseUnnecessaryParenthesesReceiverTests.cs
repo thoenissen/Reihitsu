@@ -963,10 +963,12 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesReceiverTests : Batc
     }
 
     /// <summary>
-    /// Verifying the inner pair around a this member access followed by a null-forgiving operator is still reported and fixed
+    /// Verifying both pairs around a this member access followed by a null-forgiving operator are reported and removed in one
+    /// Fix All iteration
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [Requirement("RH3002-002")]
     public async Task NestedParenthesesAroundThisMemberBeforeSuppressionAreReportedAndFixed()
     {
         const string testCode = """
@@ -976,7 +978,7 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesReceiverTests : Batc
 
                                     public int Run()
                                     {
-                                        return ({|#0:(this._s)|})!.Length;
+                                        return {|#1:({|#0:(this._s)|})|}!.Length;
                                     }
                                 }
                                 """;
@@ -988,12 +990,12 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesReceiverTests : Batc
 
                                      public int Run()
                                      {
-                                         return (this._s)!.Length;
+                                         return this._s!.Length;
                                      }
                                  }
                                  """;
 
-        await Verify(testCode, fixedCode, Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(testCode, fixedCode, static config => config.NumberOfFixAllIterations = 1, Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat, 2));
     }
 
     /// <summary>
@@ -1031,10 +1033,12 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesReceiverTests : Batc
     }
 
     /// <summary>
-    /// Verifying the inner pair before a query keyword is still reported and fixed
+    /// Verifying both pairs after in of a from clause, in front of a query keyword, are reported and removed in one Fix All
+    /// iteration
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [Requirement("RH3002-001")]
     public async Task NestedParenthesesBeforeQueryKeywordAreReportedAndFixed()
     {
         const string testCode = """
@@ -1046,7 +1050,7 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesReceiverTests : Batc
 
                                     public int[] Run()
                                     {
-                                        return (from x in ({|#0:(_seq)|}) select x).ToArray();
+                                        return (from x in {|#1:({|#0:(_seq)|})|} select x).ToArray();
                                     }
                                 }
                                 """;
@@ -1060,19 +1064,20 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesReceiverTests : Batc
 
                                      public int[] Run()
                                      {
-                                         return (from x in (_seq) select x).ToArray();
+                                         return (from x in _seq select x).ToArray();
                                      }
                                  }
                                  """;
 
-        await Verify(testCode, fixedCode, Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(testCode, fixedCode, static config => config.NumberOfFixAllIterations = 1, Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat, 2));
     }
 
     /// <summary>
-    /// Verifying the inner pair before a switch expression is still reported and fixed
+    /// Verifying both pairs in front of a switch expression are reported and removed in one Fix All iteration
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [Requirement("RH3002-002")]
     public async Task NestedParenthesesBeforeSwitchExpressionAreReportedAndFixed()
     {
         const string testCode = """
@@ -1082,7 +1087,7 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesReceiverTests : Batc
 
                                     public int Run()
                                     {
-                                        return ({|#0:(_i)|}) switch { _ => 0 };
+                                        return {|#1:({|#0:(_i)|})|} switch { _ => 0 };
                                     }
                                 }
                                 """;
@@ -1094,20 +1099,23 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesReceiverTests : Batc
 
                                      public int Run()
                                      {
-                                         return (_i) switch { _ => 0 };
+                                         return _i switch { _ => 0 };
                                      }
                                  }
                                  """;
 
-        await Verify(testCode, fixedCode, Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(testCode, fixedCode, static config => config.NumberOfFixAllIterations = 1, Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat, 2));
     }
 
     /// <summary>
-    /// Verifying parentheses inside a parenthesized member access followed by a null-forgiving operator are not reported, because removing them leaves a cast
+    /// Verifying that of the parentheses around a parenthesized member access followed by a null-forgiving operator, the outer
+    /// pair is reported first, while the inner pair, whose removal would leave a cast, is reported once the outer pair is gone
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task InnerParenthesesInsideSuppressedReceiverChainAreNotReported()
+    [Requirement("RH3002-002")]
+    [Requirement("RH3002-004")]
+    public async Task InnerParenthesesInsideSuppressedReceiverChainAreReportedAfterTheOuterPair()
     {
         const string testCode = """
                                 public class Test
@@ -1120,7 +1128,7 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesReceiverTests : Batc
 
                                     public object Run()
                                     {
-                                        return ((_t)._s)!.Length;
+                                        return {|#0:((_t)._s)|}!.Length;
                                     }
                                 }
 
@@ -1130,15 +1138,46 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesReceiverTests : Batc
                                 }
                                 """;
 
-        await Verify(testCode);
+        const string fixedCode = """
+                                 public class Test
+                                 {
+                                     private Test _t;
+                                     private Value _v;
+                                     private string _s;
+                                     private int _i;
+                                     private System.Func<int> _d;
+
+                                     public object Run()
+                                     {
+                                         return _t._s!.Length;
+                                     }
+                                 }
+
+                                 public struct Value
+                                 {
+                                     public int P;
+                                 }
+                                 """;
+
+        await Verify(testCode,
+                     fixedCode,
+                     static config =>
+                            {
+                                config.NumberOfIncrementalIterations = 2;
+                                config.NumberOfFixAllIterations = 2;
+                            },
+                     Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
-    /// Verifying parentheses inside a parenthesized member access followed by a with expression are not reported
+    /// Verifying that of the parentheses around a parenthesized member access followed by a with expression, the outer pair is
+    /// reported first, while the inner pair, whose removal would leave a cast, is reported once the outer pair is gone
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task InnerParenthesesInsideWithExpressionReceiverChainAreNotReported()
+    [Requirement("RH3002-002")]
+    [Requirement("RH3002-004")]
+    public async Task InnerParenthesesInsideWithExpressionReceiverChainAreReportedAfterTheOuterPair()
     {
         const string testCode = """
                                 public class Test
@@ -1151,7 +1190,7 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesReceiverTests : Batc
 
                                     public object Run()
                                     {
-                                        return ((_t)._v) with { P = 1 };
+                                        return {|#0:((_t)._v)|} with { P = 1 };
                                     }
                                 }
 
@@ -1161,7 +1200,35 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesReceiverTests : Batc
                                 }
                                 """;
 
-        await Verify(testCode);
+        const string fixedCode = """
+                                 public class Test
+                                 {
+                                     private Test _t;
+                                     private Value _v;
+                                     private string _s;
+                                     private int _i;
+                                     private System.Func<int> _d;
+
+                                     public object Run()
+                                     {
+                                         return _t._v with { P = 1 };
+                                     }
+                                 }
+
+                                 public struct Value
+                                 {
+                                     public int P;
+                                 }
+                                 """;
+
+        await Verify(testCode,
+                     fixedCode,
+                     static config =>
+                            {
+                                config.NumberOfIncrementalIterations = 2;
+                                config.NumberOfFixAllIterations = 2;
+                            },
+                     Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>

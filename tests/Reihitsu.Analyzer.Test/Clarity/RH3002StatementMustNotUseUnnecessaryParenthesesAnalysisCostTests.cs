@@ -454,6 +454,52 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAnalysisCostTests
                                                static _ => 0).ConfigureAwait(false);
     }
 
+    /// <summary>
+    /// Verifies that a pair in front of <c>into</c> whose content ends in a query behind a chain of nested right operands,
+    /// each a kept pair, is analyzed in time proportional to the nesting depth
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task KeptPairInFrontOfIntoAroundAQueryBehindNestedRightOperandsIsAnalyzedInLinearTime()
+    {
+        await AssertAnalysisGrowsLinearlyAsync(static size => $$"""
+                                                                using System.Linq;
+
+                                                                class C
+                                                                {
+                                                                    void M(int[] xs, int[] ys, string s)
+                                                                    {
+                                                                        var q = from a in xs select (s + {{Repeat(size, static _ => "(s + ")}}from b in ys select b{{new string(')', size)}}) into g select g;
+                                                                    }
+                                                                }
+                                                                """,
+                                               100,
+                                               static _ => 0).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Verifies that a pair in front of <c>into</c> whose content ends in a query behind a chain of assignments and lambda
+    /// bodies is analyzed in time proportional to the length of the chain
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task KeptPairInFrontOfIntoAroundAQueryBehindAChainOfAssignmentsAndLambdasIsAnalyzedInLinearTime()
+    {
+        await AssertAnalysisGrowsLinearlyAsync(static size => $$"""
+                                                                using System.Linq;
+
+                                                                class C
+                                                                {
+                                                                    void M(int[] xs, int[] ys, dynamic f)
+                                                                    {
+                                                                        var q = from a in xs select ({{Repeat(size, static _ => "f = y => ")}}from b in ys select b) into g select g;
+                                                                    }
+                                                                }
+                                                                """,
+                                               100,
+                                               static _ => 0).ConfigureAwait(false);
+    }
+
     #endregion // Tests
 
     #region Methods
