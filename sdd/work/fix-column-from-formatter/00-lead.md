@@ -20,15 +20,22 @@
 | 2 | 01 | How the fix obtains the column (formatter call vs. reading the line) | Left out of the spec; skeptic checks the premise, implementer chooses | Mechanism is internal | Output is fixed by the Q1 answer | — |
 | 3 | 02 | Switch section whose first label does not start its own line (`case 6:` / `    break; case 7: M(); break;` → moved `break;` at 20, today 16; `switch (a) { case 3: a++; if (…) { } break; }` → 12, today 16) | Follows the Q1 answer as written (line on which the first label starts, as it stands); not re-asked | Answered pattern: Q1-B's reason gives exactly one output | Covered by Q1 answer; rare input (several statements on a line, already an RH5103 violation); listed in PR Review notes | 0d00d24 |
 | 4 | 02 | Issue goal "fixes no longer compute a column themselves" (mechanism) | Deferred to after skeptic/implementer; spec states output only | agent-filed goal; mechanism internal | Output fixed by Q1 | — |
+| 3a | 03 | Decision 3 contested by skeptic (letter vs. reason of Q1-B differ for opening lines that start with code of another nesting level) | Decision 3 withdrawn; asked as output question (batch 2, Q3) | Skeptic shows reason and letter give different outputs | Asked | — |
+| 5 | 03 | RH5011-005 (statement moved off a `break` line) | Taken in as answered-pattern case of Q1-B (Q1 named RH5001–RH5021; its reason gives one column); removed from follow-up candidates | Avoids a third owner and a contradiction with SHARED-STMT-007 | Covered by Q1-B answer; listed in PR Review notes | — |
+| 6 | 03 | Issue goal "fixes no longer compute a column themselves" | Dropped; PR keeps `Closes` | Node-level entry points never choose the target's first-token column (FMT-PIPE-017/018); formatting the list would move siblings (SHARED-FIX-006). Purpose (no prediction, no refusal) met | Output fixed by Q1-B | — |
+| 7 | 03 | Spec internals: scope SHARED-STMT-007's first sentence to listed fixes (+RH5011); fix its `Why:`; SHARED-FIX-007 names SHARED-STMT-007 as departure; change doc claim narrowed and list completed; one helper for RH5103 and BlankLineCodeFixUtilities; dead Core helpers deleted | Accept all; route to spec author after batch 2 answers; one owner to implementer | Skeptic recommendations checked against handovers | Internal wording/structure | — |
 | 1 | Claim | Lane | behavior-change, not the issue's proposed bug-fix | Removing the refusal changes where a code fix is offered; needs a change doc | The lane is internal; visible changes are asked as output questions | claim |
 
 ## Follow-up candidates
 
-- RH5011-005 fix indents the statement it moves off a `break` line like that line (`case 1: a++; break; a--;` → `a--;` at the label's column 12); proposed: SHARED-STMT-007 column (16). Source: `02-spec-author.md`.
+- (RH5011-005 taken into the run, decision 5.)
+- RH5103 withholds (RH5103-005) while RH5002 moves to column 12 on a block whose `{` stands on the preceding statement's line (`Action<int> f = value => { value++; …; };`). Question: should RH5002 withhold too, or RH5103 give 12? Source: `03-skeptic.md`.
 
 ## Worklist / next step
 
 - 01 spec author: verdict `shape question` (Q1: column of a moved statement, readings A today / B one level below the list's opening line / C whole-document column). Handover `01-spec-author.md`.
 - Asked as first batch: Q1 with neighbour Q2 (RH5103-005 lambda block on the preceding statement's line). Answered 1B, 2A.
 - 02 spec author: spec written (0d00d24), change doc `sdd/changes/2026-12/moved-statement-column.md` Draft, SHARED-STMT-007 new.
-- Next: skeptic (03).
+- 03 skeptic: output question (3 questions), handover `03-skeptic.md`.
+- Batch 2 asked (before test implementer): Q3 nesting-level opening line, Q4 tabs, Q5 comment/string-led opening line. Waiting.
+- Next: fresh spec author (04) with answers + decision 7 worklist; then test implementer.
