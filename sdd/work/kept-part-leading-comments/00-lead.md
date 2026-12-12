@@ -70,4 +70,5 @@
 - Implementer 14: tests pass (943a1be, handover c568f5c); all projects green Debug.
 - Cleaner 15: clean (dc439e3).
 - Spec checker 16: consistent (344c841).
-- Next: auditor on the repair (17), validator.
+- Merge of origin/main 851157a in progress (uncommitted, conflicts in sdd/specs/analyzer/RH5404.md, sdd/specs/shared/code-fixes.md, src/Reihitsu.Core/SyntaxIndentationUtilities.cs, tests/.../RH5404ElementMustNotBeOnSingleLineAnalyzerTests.cs).
+- Next: spec author (17) resolves specs, test implementer (18) tests, implementer (19) src + merge commit, cleaner (20); then auditor (repair + merge), validator.

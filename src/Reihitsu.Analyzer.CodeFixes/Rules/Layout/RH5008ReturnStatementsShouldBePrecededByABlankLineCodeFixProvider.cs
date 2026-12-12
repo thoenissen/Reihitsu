@@ -21,7 +21,7 @@ public class RH5008ReturnStatementsShouldBePrecededByABlankLineCodeFixProvider :
     /// Constructor
     /// </summary>
     public RH5008ReturnStatementsShouldBePrecededByABlankLineCodeFixProvider()
-        : base(RH5008ReturnStatementsShouldBePrecededByABlankLineAnalyzer.DiagnosticId, CodeFixResources.RH5008Title)
+        : base(RH5008ReturnStatementsShouldBePrecededByABlankLineAnalyzer.DiagnosticId, CodeFixResources.RH5008Title, new RH5008ReturnStatementsShouldBePrecededByABlankLineAnalyzer())
     {
     }
 

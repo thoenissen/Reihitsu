@@ -55,9 +55,7 @@ public class RH5030BlankLineAfterClosingBraceCodeFixProvider : ReihitsuCodeFixPr
             return document;
         }
 
-        return BlankLineCodeFixUtilities.TryInsertBlankLineBefore(root, nextToken, behindLeadingDirectives: true, out var updatedRoot)
-                   ? document.WithSyntaxRoot(updatedRoot)
-                   : document;
+        return document.WithSyntaxRoot(BlankLineCodeFixUtilities.InsertBlankLineBefore(root, nextToken, behindLeadingDirectives: true));
     }
 
     /// <summary>

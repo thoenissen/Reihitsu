@@ -2116,93 +2116,14 @@ public class RH3208ExpressionStyleLocalFunctionsShouldNotBeUsedAnalyzerTests : B
     }
 
     /// <summary>
-    /// Verifies that inside an object initializer, an expression-bodied local function on the continuation line of a
-    /// multi-line case label is still reported but not fixed when the next statement stands behind a comment that holds
-    /// every line break, no other statement of the section starts its own line, and the continuation line starts in the column of the label
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("SHARED-AFTERBRACE-002")]
-    public async Task VerifyNoCodeFixWhenStatementBehindCommentSharesLabelContinuationLineAtLabelColumn()
-    {
-        const string testCode = """
-                                internal class RH3208
-                                {
-                                    private readonly Config _config = new Config
-                                    {
-                                        Handler = value =>
-                                        {
-                                            switch (value)
-                                            {
-                                                case 2 when
-                                                Check(value): int M() {|RH3208:=> 1|}; /* a
-                                                b */ M(); return;
-                                            }
-                                        }
-                                    };
-
-                                    private static bool Check(int value)
-                                    {
-                                        return true;
-                                    }
-                                }
-                                internal sealed class Config
-                                {
-                                    public System.Action<int> Handler { get; set; }
-                                }
-                                """;
-
-        await VerifyNoCodeFixIsOffered(testCode);
-    }
-
-    /// <summary>
-    /// Verifies that inside an object initializer, an expression-bodied local function on the continuation line of a
-    /// multi-line case label is still reported but not fixed when the next statement stands behind a comment that holds
-    /// every line break, no other statement of the section starts its own line, and the continuation line is indented deeper than the label
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("SHARED-AFTERBRACE-002")]
-    public async Task VerifyNoCodeFixWhenStatementBehindCommentSharesLabelContinuationLineDeeperThanLabel()
-    {
-        const string testCode = """
-                                internal class RH3208
-                                {
-                                    private readonly Config _config = new Config
-                                    {
-                                        Handler = value =>
-                                        {
-                                            switch (value)
-                                            {
-                                                case 2 when
-                                                    Check(value): int M() {|RH3208:=> 1|}; /* a
-                                                    b */ M(); return;
-                                            }
-                                        }
-                                    };
-
-                                    private static bool Check(int value)
-                                    {
-                                        return true;
-                                    }
-                                }
-                                internal sealed class Config
-                                {
-                                    public System.Action<int> Handler { get; set; }
-                                }
-                                """;
-
-        await VerifyNoCodeFixIsOffered(testCode);
-    }
-
-    /// <summary>
     /// Verifies that inside an object initializer, the statement behind a comment that holds every line break, on the
-    /// continuation line of a multi-line case label, moves to the column of the section's statement that starts its own line
+    /// continuation line of a multi-line case label, moves to the column one level below the line on which that label starts
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("SHARED-AFTERBRACE-002")]
-    public async Task VerifyStatementBehindCommentOnLabelContinuationLineTakesColumnOfLineStartingStatement()
+    [Requirement("SHARED-STMT-007")]
+    public async Task VerifyStatementBehindCommentOnLabelContinuationLineTakesColumnBelowLabelLine()
     {
         const string testCode = """
                                 internal class RH3208
@@ -2274,290 +2195,14 @@ public class RH3208ExpressionStyleLocalFunctionsShouldNotBeUsedAnalyzerTests : B
     }
 
     /// <summary>
-    /// Verifies that inside an object initializer, the statement behind a comment that holds every line break is still
-    /// reported but not fixed when the local function in front of it starts on a line that begins with the last line of a
-    /// multi-line comment, so that line holds no column of the block's statements
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("SHARED-AFTERBRACE-002")]
-    public async Task VerifyNoCodeFixWhenLocalFunctionStartsOnLastLineOfMultiLineCommentInsideObjectInitializer()
-    {
-        const string testCode = """
-                                internal class RH3208
-                                {
-                                    private readonly Config _config = new Config
-                                    {
-                                        Handler = value =>
-                                        {
-                                            var a = value; /* x
-                                                    y */ int M() {|RH3208:=> 1|}; /* a
-                                            b */ M();
-                                        }
-                                    };
-
-                                    private static int Add(int left, int right)
-                                    {
-                                        return left + right;
-                                    }
-                                }
-                                internal sealed class Config
-                                {
-                                    public System.Action<int> Handler { get; set; }
-                                }
-                                """;
-
-        await VerifyNoCodeFixIsOffered(testCode);
-    }
-
-    /// <summary>
-    /// Verifies that inside an object initializer, the statement behind a comment that holds every line break is still
-    /// reported but not fixed when the local function in front of it starts on a line that begins with the wrapped argument
-    /// of an earlier statement, so that line holds no column of the block's statements
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("SHARED-AFTERBRACE-002")]
-    public async Task VerifyNoCodeFixWhenLocalFunctionStartsOnWrappedArgumentLineInsideObjectInitializer()
-    {
-        const string testCode = """
-                                internal class RH3208
-                                {
-                                    private readonly Config _config = new Config
-                                    {
-                                        Handler = value =>
-                                        {
-                                            var a = Add(value,
-                                                        1); int M() {|RH3208:=> 1|}; /* a
-                                            b */ M();
-                                        }
-                                    };
-
-                                    private static int Add(int left, int right)
-                                    {
-                                        return left + right;
-                                    }
-                                }
-                                internal sealed class Config
-                                {
-                                    public System.Action<int> Handler { get; set; }
-                                }
-                                """;
-
-        await VerifyNoCodeFixIsOffered(testCode);
-    }
-
-    /// <summary>
-    /// Verifies that inside an object initializer, the statement behind a comment that holds every line break is still
-    /// reported but not fixed when the local function in front of it starts on a line that begins with the unbraced
-    /// embedded statement of an earlier if statement, so that line holds no column of the block's statements
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("SHARED-AFTERBRACE-002")]
-    public async Task VerifyNoCodeFixWhenLocalFunctionStartsOnLineOfNestedUnbracedStatementInsideObjectInitializer()
-    {
-        const string testCode = """
-                                internal class RH3208
-                                {
-                                    private readonly Config _config = new Config
-                                    {
-                                        Handler = value =>
-                                        {
-                                            var a = value;
-                                            if (a > 2)
-                                                a--; int M() {|RH3208:=> 1|}; /* a
-                                            b */ M();
-                                        }
-                                    };
-
-                                    private static int Add(int left, int right)
-                                    {
-                                        return left + right;
-                                    }
-                                }
-                                internal sealed class Config
-                                {
-                                    public System.Action<int> Handler { get; set; }
-                                }
-                                """;
-
-        await VerifyNoCodeFixIsOffered(testCode);
-    }
-
-    /// <summary>
-    /// Verifies that inside an object initializer, the statement behind a comment that holds every line break is still
-    /// reported but not fixed when the local function in front of it starts on a line of a switch section that begins with
-    /// the last line of a multi-line comment behind the case label
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("SHARED-AFTERBRACE-002")]
-    public async Task VerifyNoCodeFixWhenLocalFunctionStartsOnLastLineOfMultiLineCommentInSwitchSectionInsideObjectInitializer()
-    {
-        const string testCode = """
-                                internal class RH3208
-                                {
-                                    private readonly Config _config = new Config
-                                    {
-                                        Handler = value =>
-                                        {
-                                            switch (value)
-                                            {
-                                                case 1: /* x
-                                                        y */ int M() {|RH3208:=> 1|}; /* a
-                                                b */ M(); return;
-                                            }
-                                        }
-                                    };
-
-                                    private static int Add(int left, int right)
-                                    {
-                                        return left + right;
-                                    }
-                                }
-                                internal sealed class Config
-                                {
-                                    public System.Action<int> Handler { get; set; }
-                                }
-                                """;
-
-        await VerifyNoCodeFixIsOffered(testCode);
-    }
-
-    /// <summary>
-    /// Verifies that inside an object initializer, the statement behind a comment that holds every line break is still
-    /// reported but not fixed when the local function in front of it starts on a line that begins with the closing brace of
-    /// an earlier block statement
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("SHARED-AFTERBRACE-002")]
-    public async Task VerifyNoCodeFixWhenLocalFunctionStartsOnLineOfClosingBraceOfEarlierBlockInsideObjectInitializer()
-    {
-        const string testCode = """
-                                internal class RH3208
-                                {
-                                    private readonly Config _config = new Config
-                                    {
-                                        Handler = value =>
-                                        {
-                                            if (value > 2)
-                                            {
-                                                value--;
-                                            } int M() {|RH3208:=> 1|}; /* a
-                                            b */ M();
-                                        }
-                                    };
-                                }
-                                internal sealed class Config
-                                {
-                                    public System.Action<int> Handler { get; set; }
-                                }
-                                """;
-
-        await VerifyNoCodeFixIsOffered(testCode);
-    }
-
-    /// <summary>
-    /// Verifies the SHARED-AFTERBRACE-002 example: inside an object initializer, the local function starts on the
-    /// continuation line of a wrapped argument list, so no statement or label starts that line; the diagnostic is reported
-    /// and no code fix is offered
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("SHARED-AFTERBRACE-002")]
-    public async Task VerifyNoCodeFixForSpecExampleWhereLocalFunctionStartsOnWrappedArgumentLine()
-    {
-        const string testCode = """
-                                class Holder
-                                {
-                                    public System.Func<int, int> F { get; set; }
-                                }
-
-                                class C
-                                {
-                                    Holder Create()
-                                    {
-                                        return new Holder
-                                        {
-                                            F = value =>
-                                            {
-                                                var a = Add(value,
-                                                            1); int M() {|RH3208:=> 1|}; /* a
-                                                b */ M();
-                                                return a;
-                                            },
-                                        };
-                                    }
-
-                                    static int Add(int left, int right)
-                                    {
-                                        return left + right;
-                                    }
-                                }
-                                """;
-
-        await VerifyNoCodeFixIsOffered(testCode);
-    }
-
-    /// <summary>
-    /// Verifies the SHARED-AFTERBRACE-002 example: inside an object initializer, both local functions behind a case label's
-    /// continuation line are reported and not fixed, although the statement of the default section starts its own line,
-    /// because only a statement of the moved statement's own section counts
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("SHARED-AFTERBRACE-002")]
-    public async Task VerifyNoCodeFixForSpecExampleWhereOnlyAnotherSectionsStatementStartsItsOwnLine()
-    {
-        const string testCode = """
-                                class Holder
-                                {
-                                    public System.Func<int, int> F { get; set; }
-                                }
-
-                                class C
-                                {
-                                    Holder Create()
-                                    {
-                                        return new Holder
-                                        {
-                                            F = value =>
-                                            {
-                                                switch (value)
-                                                {
-                                                    case 1 when
-                                                        Check(value): int One() {|RH3208:=> 1|}; /* a
-                                                        b */ One(); return 1;
-                                                    case 2 when
-                                                    Check(value): int Two() {|RH3208:=> 2|}; /* a
-                                                    b */ Two(); return 2;
-                                                    default:
-                                                        return 0;
-                                                }
-                                            },
-                                        };
-                                    }
-
-                                    static bool Check(int value)
-                                    {
-                                        return value > 0;
-                                    }
-                                }
-                                """;
-
-        await VerifyNoCodeFixIsOffered(testCode);
-    }
-
-    /// <summary>
     /// Verifies that inside an object initializer, the statement behind a comment that holds every line break moves to the
-    /// column of the local function in front of it when that local function starts its own line
+    /// column one level below the line of the block's opening brace when the local function in front of it starts its own line
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("SHARED-AFTERBRACE-002")]
-    public async Task VerifyStatementBehindCommentTakesColumnOfLocalFunctionStartingItsLineInsideObjectInitializer()
+    [Requirement("SHARED-STMT-007")]
+    public async Task VerifyStatementBehindCommentTakesColumnBelowOpeningBraceLineWhenLocalFunctionStartsItsLineInsideObjectInitializer()
     {
         const string testCode = """
                                 internal class RH3208
@@ -2622,12 +2267,14 @@ public class RH3208ExpressionStyleLocalFunctionsShouldNotBeUsedAnalyzerTests : B
 
     /// <summary>
     /// Verifies that inside an object initializer, the statement behind a comment that holds every line break moves to the
-    /// column of an earlier statement of the block when the local function in front of it shares that statement's line
+    /// column one level below the line of the block's opening brace when the local function in front of it shares the line of
+    /// an earlier statement, not to the column of the local function
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("SHARED-AFTERBRACE-002")]
-    public async Task VerifyStatementBehindCommentTakesColumnOfEarlierStatementStartingItsLineInsideObjectInitializer()
+    [Requirement("SHARED-STMT-007")]
+    public async Task VerifyStatementBehindCommentTakesColumnBelowOpeningBraceLineWhenLocalFunctionSharesEarlierStatementsLineInsideObjectInitializer()
     {
         const string testCode = """
                                 internal class RH3208

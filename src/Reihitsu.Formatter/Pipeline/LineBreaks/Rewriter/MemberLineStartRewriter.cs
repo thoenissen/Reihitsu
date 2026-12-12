@@ -1,8 +1,11 @@
-﻿using Microsoft.CodeAnalysis;
+﻿using System.Collections.Generic;
+
+using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 using Reihitsu.Core;
+using Reihitsu.Formatter.Pipeline.Core.Rewriter;
 using Reihitsu.Formatter.Pipeline.Core.Utilities;
 using Reihitsu.Formatter.Pipeline.LineBreaks.Utilities;
 
@@ -12,7 +15,8 @@ namespace Reihitsu.Formatter.Pipeline.LineBreaks.Rewriter;
 /// Ensures every member of a member declaration list (compilation unit, namespace, file-scoped namespace, and type
 /// bodies) starts its own line instead of sharing a line with the token that precedes it, and that every extern alias
 /// directive, using directive, and file attribute list of a header starts its own line behind the <c>;</c> of the
-/// directive or file-scoped namespace head in front of it (FMT-BREAK-064)
+/// directive or file-scoped namespace head in front of it (FMT-BREAK-064), and that every enum member starts its own line
+/// behind the comma of the member in front of it (FMT-BREAK-065)
 /// </summary>
 internal sealed class MemberLineStartRewriter : CSharpSyntaxRewriter
 {
@@ -22,6 +26,11 @@ internal sealed class MemberLineStartRewriter : CSharpSyntaxRewriter
     /// The cancellation token
     /// </summary>
     private readonly CancellationToken _cancellationToken;
+
+    /// <summary>
+    /// The end-of-line sequence to emit when inserting line breaks
+    /// </summary>
+    private readonly string _endOfLine;
 
     /// <summary>
     /// The token gap normalizer
@@ -36,11 +45,14 @@ internal sealed class MemberLineStartRewriter : CSharpSyntaxRewriter
     /// Constructor
     /// </summary>
     /// <param name="gapNormalizer">The token gap normalizer</param>
+    /// <param name="endOfLine">The end-of-line sequence to emit when inserting line breaks</param>
     /// <param name="cancellationToken">Cancellation token</param>
     public MemberLineStartRewriter(TokenGapNormalizer gapNormalizer,
+                                   string endOfLine,
                                    CancellationToken cancellationToken)
     {
         _cancellationToken = cancellationToken;
+        _endOfLine = endOfLine;
         _gapNormalizer = gapNormalizer;
     }
 
@@ -217,9 +229,61 @@ internal sealed class MemberLineStartRewriter : CSharpSyntaxRewriter
                    : node;
     }
 
+    /// <summary>
+    /// Moves every enum member behind the first one onto a line of its own (FMT-BREAK-065)
+    /// </summary>
+    /// <param name="node">The enum declaration</param>
+    /// <returns>The updated enum declaration</returns>
+    /// <remarks>
+    /// A comma that starts a line between two members, or behind the last member, first moves behind the member in front of
+    /// it (FMT-BREAK-038). Then each member whose first token — the <c>[</c> of its first attribute list, or its name — does
+    /// not start its line, counted as SHARED-BLANK-008 counts line breaks, gets a line break in front of the first content of
+    /// its line (<see cref="TokenGapNormalizer.StartLineOfToken"/>): the comma and every comment that trails it stay on the
+    /// line of the member in front of it, and a member behind the <c>*/</c> of a multi-line comment starts a new line. The
+    /// inserted line break carries no blank line. The first member follows the opening brace, which the brace placement
+    /// puts on a line of its own (FMT-BREAK-002). Every member is placed in one rewrite of the enum, so the cost grows in
+    /// proportion to the number of members
+    /// </remarks>
+    private EnumDeclarationSyntax EnsureEnumMembersStartOnSeparateLines(EnumDeclarationSyntax node)
+    {
+        node = LineBreakTriviaUtilities.CollapseSeparatorsToPreviousElementLine(node, static enumDeclaration => enumDeclaration.Members, _endOfLine);
+
+        var replacements = new Dictionary<SyntaxToken, SyntaxToken>();
+
+        // Each placement reads the member's first token and the trailing trivia of the comma in front of it, and writes only
+        // the leading trivia of that first token, so every placement is computed from the same tree
+        for (var memberIndex = 1; memberIndex < node.Members.Count; memberIndex++)
+        {
+            var firstToken = node.Members[memberIndex].GetFirstToken();
+            var placedToken = _gapNormalizer.StartLineOfToken(firstToken);
+
+            if (placedToken != firstToken)
+            {
+                replacements[firstToken] = placedToken;
+            }
+        }
+
+        if (replacements.Count == 0)
+        {
+            return node;
+        }
+
+        return (EnumDeclarationSyntax)TokenRewriter.RewriteTokens(node, token => replacements.TryGetValue(token, out var replacement) ? replacement : token);
+    }
+
     #endregion // Methods
 
     #region CSharpSyntaxVisitor
+
+    /// <inheritdoc/>
+    public override SyntaxNode VisitEnumDeclaration(EnumDeclarationSyntax node)
+    {
+        _cancellationToken.ThrowIfCancellationRequested();
+
+        node = (EnumDeclarationSyntax)base.VisitEnumDeclaration(node);
+
+        return EnsureEnumMembersStartOnSeparateLines(node);
+    }
 
     /// <inheritdoc/>
     public override SyntaxNode VisitCompilationUnit(CompilationUnitSyntax node)

@@ -169,7 +169,8 @@ public class RH5404ElementMustNotBeOnSingleLineFormatterTests : FormatterTestsBa
 
                                  enum F
                                  {
-                                     A, B
+                                     A,
+                                     B
                                  }
 
                                  static class X
