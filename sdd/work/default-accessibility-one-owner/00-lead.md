@@ -16,13 +16,17 @@
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Skeptic | Route every copy through `OrderingDeclarationUtilities.GetOrderingAccessibilityGroup` as the issue prescribes? | No: take the skeptic's narrower shape — share only the two underlying decisions (default accessibility by container; explicit-interface-specifier check) in `Reihitsu.Core`; each rule keeps its spec'd exceptions; the ordering helper calls the shared decisions too | The ordering group differs from documentation/RH2004 on top-level types, static constructors, and nested partial types (01-skeptic.md); a literal reading would change pinned output | Existing tests pin all three differences and stay unchanged; the issue requires no output change | — |
+| 2 | Skeptic | Widen the ordering group to keep `protected internal` apart? | Drop that goal | Its premise is stale: the group already keeps them apart (01-skeptic.md) | Internal API only | — |
+| 3 | Skeptic | Where the shared decisions live | Implementer's choice: an existing Core type such as `DeclarationModifierUtilities` when the diff is smaller, no new type; default decision returns Roslyn's `Accessibility` | Skeptic recommendation; issue's own fix, not escalation 9 | Internal | — |
+| 4 | Skeptic | Candidate: one shared spec statement of the language default referenced by four specs | Dropped | Low value per skeptic; spec wording only | Internal | — |
 
 ## Follow-up candidates
 
-(none yet)
+- SHARED-CASING-004 names "class, struct, or record" for the private default but not record struct, union, extension block, or a type nested in an interface; behavior is private in all of them (spec wording only) — 01-skeptic.md.
 
 ## State
 
-- Last step finished: claim, `00-lead.md`.
-- Next: skeptic.
+- Last step finished: skeptic (proceed narrower, no output questions).
+- Next: test implementer (cover the untested cases 01-skeptic.md lists).
 - Audited SHA: —
