@@ -31,5 +31,5 @@
 ## State
 
 - Last step finished: auditor (findings, 06-auditor.md); audited SHA 2e2349651c7cdd01c95d350222aa6f6c6670d46b against base 5d87933.
-- Repair round 1: implementer 451122f (07), spec author 6008e8c (08), test implementer d6e320d (09) done. Next: cleaner, spec checker, auditor (repair only), validator.
+- Repair round 1: owners done; cleaner clean (3b0dacc); spec checker consistent (547fbde). Next: auditor on the repair, base audited SHA 2e23496.
 - Repair rounds used: 1 of 3.
