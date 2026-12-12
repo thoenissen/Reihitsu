@@ -63,4 +63,5 @@ behavior-change — the issue requests new behavior of an analyzer and its code 
 - Implementer 13 done (0c42dea, d7c4d31): test disputed (deep-test depth).
 - Test implementer 14 done (4b61c77): depth 100 000; full analyzer runs green (tiered and TC=0).
 - Cleaner 15 done (40abc9c): clean.
-- Next step (repair round 1): spec checker 16 → auditor 17 (repair only) → validator → implementer 13 (finding 1) → cleaner → spec checker → auditor (repair only) → validator.
+- Spec checker 16 done (99b4908): consistent. main not ahead; build green.
+- Next step (repair round 1): → auditor 17 (repair only) → validator → implementer 13 (finding 1) → cleaner → spec checker → auditor (repair only) → validator.
