@@ -26,14 +26,15 @@ _None._
 |---|---|---|---|---|---|---|
 | 1 | implementer | `sdd/README.md` *Open questions* repeats the C#-only rule; the issue does not name it | Take in (adjacent fix) | Same rule in another place; leaving it would keep two statements that drift (one rule, several places) | Process text only; no visible surface | 01bddd2 |
 | 2 | implementer | Follow-up candidate: `sdd/templates/follow-up-issue.md` *Spec bug* / *Clarification* forms hold only `csharp` blocks | Take in (adjacent fix), routed to the implementer | Same rule, a few lines of text in the run's component (the output-question form) and cheaper here than in its own run | Process text only; no visible surface | f5364e4 |
+| 4 | auditor | Audit 05 passes with one Markdown-only finding (#1: C# input/output of a non-code case) and a wording hint (example 2's Before) | Route both to a fresh implementer as text cleanup; prove with verify-text-only against the audited SHA, no second audit | lead.md section 7: comment or documentation findings only | Process text only | (pending) |
 | 3 | implementer | The CLI example's option A departs from the current CLI spec | Keep | An option of an example question proposes a change by nature, like the RH3202 example | Example text only | 01bddd2 |
 
 ## Follow-up candidates
 
-_None._ (The implementer's candidate, the follow-up-issue template, was taken in as decision 2.)
+- The rule for spec `Example:` blocks still says C# only (`sdd/README.md:55`, `squad/roles/spec-author.md:42`, `sdd/templates/spec.md:24`), while the CLI and Playground specs already use `shell` and `text` blocks — 05-auditor.md.
+- (The implementer's candidate, the follow-up-issue template, was taken in as decision 2.)
 
 ## State
 
-- Last step: implementer (01-implementer.md, verdict tests pass); lane check confirmed tooling.
-- Last: spec checker 02 (findings: 1, list split in asking-the-maintainer.md).
-- Next: repair round 1 (implementer, fresh), then spec checker, auditor.
+- Audited SHA: 7d5d4558e018da41177e4d93aba8f94fcb420556 (audit 05: pass with text finding).
+- Next: implementer text cleanup (06), verify-text-only vs audited SHA, validator, issue manager, publish.
