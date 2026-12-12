@@ -46,4 +46,4 @@
 - Spec checker done (08-spec-checker.md, b102d84): consistent, no findings.
 - Merged origin/main (3f39893, formatter header elements; no overlap). Release build green.
 - Auditor (09-auditor.md, bb9142c) audited 3b64728 (base 3f39893): finding #1 medium PR-introduced — RH5412 empty-type fix, chain line not beginning with a member, whitespace then EOF behind the semicolon: `null` column leaves trailing whitespace line; main's output to be restored. Hint: SHARED-GETONLY-008 wording.
-- Repair round 1: test implementer done (10, 53f4c82: EOF cell, 4 cases fail at head, pass on main); spec author done (11: SHARED-GETONLY-008 and RH5417-003 reworded, 110d4d4, 8204678). Implementer done (12, cdb87d3). Cleaner done (13, clean). Next: spec checker, auditor (repair only, audited base 3b64728), validator.
+- Repair round 1: test implementer done (10, 53f4c82: EOF cell, 4 cases fail at head, pass on main); spec author done (11: SHARED-GETONLY-008 and RH5417-003 reworded, 110d4d4, 8204678). Implementer done (12, cdb87d3). Cleaner done (13, clean). Spec checker done (14, consistent). Next: auditor (repair only, audited base 3b64728), validator.
