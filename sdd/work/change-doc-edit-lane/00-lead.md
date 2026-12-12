@@ -26,6 +26,7 @@ None.
 | 3 | Test implementer | Decision 1 read two ways for a `behavior-change` claim whose only change doc is deleted (01-test-implementer.md). | Decision 1 is corrected: added and deleted change docs keep today's category and rules unchanged, so that claim passes as it does on `main`. Only a modified change doc changes category. | One rule with one exception (modified) is simpler to state and test; deleting a change doc is rare and stays as it is. | Lanes are internal. | — |
 | 4 | Implementer | `ClassifyChange` public on `LaneClassifier` without a direct unit test (02-implementer.md) | Keep as is. | The classifier owns the categories; the status rule beside `ClassifyPath` keeps one owner. `LaneCheckCommandTests` reach it through `Execute`, which is the only caller. | Internal tooling API. | 9290ac6 |
 | 5 | Implementer | Status `T` (type change) treated as modified, untested | Keep, no test. | A type change of a Markdown change doc (file ↔ symlink) is a shape no run produces; it exists at base and head, which is the rule. | Internal. | 9290ac6 |
+| 6 | Auditor (05) | Repair round 1 worklist | Findings 1 (claim-check message, PR-introduced) and 2 (FC-031 doc comments) go to one fresh implementer; the `paths` naming nit is included. No new test assertion for the message line: the existing test pins the mismatch verdict, and a message wording is no lane outcome. Hint on `T`: decision 5 stands. Hint that no check tells a record correction from a new decision in a merged change doc: accepted — `sdd/README.md` already forbids editing merged change docs to record later decisions, and the spec checker reads every docs-lane diff. | Smallest repair that closes both findings. | Internal tooling text. | — |
 | 2 | Claim | Change doc for this run? | None. | The run touches no spec; `sdd/README.md`, *When a change doc is required*. The rule lives in the lane-check table and `squad/lanes.md`. | Process-only. | — |
 
 ## Follow-up candidates
@@ -38,4 +39,5 @@ None yet.
 - Done: implementer (02, 9290ac6 + 0b8d758, tests pass, 351/351 tooling).
 - Done: cleaner (03, 08f9b78, clean).
 - Done: spec checker (04, 43240e5, consistent).
-- Next: auditor.
+- Done: merge of origin/main (9ef1b15, build green); auditor (05, 234ddb1, findings: 2 low).
+- Next: repair round 1 — implementer, then cleaner, spec checker, auditor on the repair, validator.
