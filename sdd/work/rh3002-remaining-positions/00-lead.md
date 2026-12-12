@@ -95,4 +95,5 @@ behavior-change — the issue requests new behavior of an analyzer and its code 
 - Spec author 34 done (24eddcc).
 - Test implementer 35 done (5390d57): 4 cases fail as expected.
 - Implementer 36 done (9a0c060): 576 RH3002, 15509 analyzer pass.
-- Next step (decision 21): → cleaner 37 → spec checker 38 → auditor 39 → validator
+- Cleaner 37 done (66c1a15): clean.
+- Next step (decision 21): spec checker 38 → auditor 39 → validator
