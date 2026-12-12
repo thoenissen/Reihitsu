@@ -59,4 +59,5 @@ Batch 2, answered "as recommended, also for follow ups questions":
 - Spec author 04 (ce0ccc9): spec written, change doc Accepted. Rule-page text is change doc section 6 now. Notes for next roles: `CollapseTokenGapCodeFixProviderBase` loses all users (code owner in whitespace-removal-fixes.md); SHARED-FIX-010 may have no reachable cell.
 - Test implementer 05 (8da1cf5, handover 64ab0b8): tests written, 133 of 279 focused fail as expected (layout + withholding). SHARED-FIX-010 has no reachable cell (comment/directive withholds first). Changed existing RH5105 test now expects alignment (answer 2A).
 - Implementer 06 (b1460a8, handover 5eb07ce): tests pass (analyzer 16122/16122, architecture 295/295).
-- Next: cleaner (07).
+- Cleaner 07 (064b5eb): clean, 0 warnings.
+- Next: spec checker (08).
