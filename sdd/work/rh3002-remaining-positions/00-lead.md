@@ -44,4 +44,5 @@ behavior-change — the issue requests new behavior of an analyzer and its code 
 - Repair rounds: 0
 - Last step finished: skeptic 03 (7d44621): output question (shape) 1 — range variable alone in `select`/`group`, asked as batch 2 before the test implementer.
 - Batch 2 answered (1B). Spec author 04 done (ec9f55a), change doc Accepted.
-- Next step: test implementer 05.
+- Test implementer 05 done (01573a1): 34 RH3002 tests fail on unchanged code, as expected.
+- Next step: implementer 06.
