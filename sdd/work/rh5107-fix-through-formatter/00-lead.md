@@ -17,6 +17,7 @@ Roles: spec author (clarification only: RH5107-003/-004 describe the hand-writte
 ## Maintainer answers
 
 - Batch 1, Q1 (shape, `01-spec-author.md` Q1, inputs a, b, c, d, h; aligned case and code inside a parameter unchanged): maintainer chose **A** — the fix lays out the whole parameter list through the formatter, as the RH5109 fix does; inputs a, b, c, d, h get the formatter's layout.
+- Batch 2, escalation 10 (`03-skeptic.md` Output questions, input W: declare comment/directive/disabled text in a parameter list unsupported?): asked, waiting.
 - Batch 1, Q2: maintainer chose **A** — a comment or directive anywhere in the parameter list withholds the fix (as RH5109 does); a comment right behind the comma stays withheld (RH5107-004).
 
 ## Decisions taken
@@ -30,13 +31,18 @@ Roles: spec author (clarification only: RH5107-003/-004 describe the hand-writte
 | 5 | after 02-spec-author | Items 10–11 (comment starting the line after the comma, spec examples T/V, now withholds; comment/directive elsewhere in the list withholds) | Covered by answered pattern Q2-A | Q2-A: a comment or directive anywhere in the list withholds the fix | Decided by maintainer answer Q2 (pattern) | 920df59 |
 | 6 | after 02-spec-author | Items 12–13 (tab before a line of a multi-line parameter withholds; syntax error in document withholds) | Not in question | Unchanged shared requirements SHARED-FIX-013 / SHARED-FIX-011 demand them; rare input class | Unchanged requirement demands the output | 920df59 |
 | 7 | after 02-spec-author | Rule page How-to-fix text | Accept the change (overrides decision 2) | Old text described the removed comma-line edit and the old alignment rule | Text follows Q1-A | 920df59 |
+| 8 | after 03-skeptic | Spec gaps 1–2 (part that cannot keep its lines, column-4 boundary; joins inside a part: attribute list, default value; `Uses` FMT-BREAK-016/061/062; change doc item 7 widened) | Route to spec author as amendment; covered by answered pattern Q1-A | Q1-A: list laid out as the RH5109 fix does — one output each | Decided by maintainer answer Q1 (pattern) | |
+| 9 | after 03-skeptic | Provider check of its own for "never a single line" | Nothing to route; auditor to watch for a prediction of the line-break phase | Skeptic note 3 | Internal | |
+| 10 | after 03-skeptic | Issue goal "no input differs from whole-document formatting" | Replace with "formatting the fixed document changes the layout of the parameter list no further"; PR states the departure | Original cannot hold under SHARED-FIX-006/013, FMT-PIPE-017/018 | Every such output is decided by unchanged shared requirements or Q1 | |
+| 11 | after 03-skeptic | Fix All provider (BatchFixer merges overlapping whole-list edits) | Implementer follows the provider the other formatter-delegating list fixes use; test implementer covers a list with three or more reported commas under Fix All | Skeptic Fix All risk | Fix All output follows Q1-A | |
 
 ## Follow-up candidates
 
-- RH5105, RH5106, RH5108 fixes are hand-written text edits on the same parameter list (duplicate layout decision with the formatter); divergence unchecked — `01-spec-author.md`.
+- (refined by `03-skeptic.md`) RH5108 fix (and RH5105/RH5106 via `CollapseTokenGapCodeFixProviderBase`) collapses one gap and leaves later parameters unaligned vs the formatter; carries output question whether RH5108 lays out the whole list. Original: RH5105, RH5106, RH5108 fixes are hand-written text edits on the same parameter list (duplicate layout decision with the formatter); divergence unchecked — `01-spec-author.md`.
 
 ## State
 
 - Last step finished: spec author handed over `shape question` (01-spec-author.md, commit 04acb53).
 - 02-spec-author: change doc written (920df59). Batch before the test implementer: every visible output change is covered by Q1/Q2 or an unchanged requirement — no stop unless the skeptic raises new ones.
-- Next: skeptic on the spec diff; then accept change doc, spec author sets Status: Accepted.
+- 03-skeptic: proceed (3068614).
+- Next: spec author amendment (decision 8) running; escalation 10 asked; then accept change doc (Status: Accepted in spec author follow-up after the answer), then test implementer.
