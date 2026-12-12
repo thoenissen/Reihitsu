@@ -19,7 +19,7 @@ This spec covers the line breaks of lists and expressions: argument, parameter, 
 
 ### FMT-BREAK-011 — Parameter lists hug their declaration
 
-A comma between parameters MUST stay at the end of the previous parameter's line, and the closing parenthesis MUST stay on the line of the last parameter. This holds for every parameter list — methods, constructors, operators, delegates, local functions, records, primary constructors, the case-type list of a union declaration (`union U(int, string)`), anonymous methods, parenthesized lambdas, and indexers, whose bracketed parameter list (`this[int a, int b]`) has its brackets in place of the parentheses (FMT-PIPE-014). The opening parenthesis MUST stay on the declaration line for every one of these parameter lists except a parenthesized lambda's; the opening bracket of an indexer's parameter list stays on the line of `this`, and a comment, a directive, or disabled text between `this` and the `[` refuses the input (FMT-UNSUP-017). FMT-BREAK-058 joins a wrapped parameter list of an indexer onto one line; the commas and the closing bracket of one that stays on several lines are placed by this requirement.
+A comma between parameters MUST stay at the end of the previous parameter's line, and the closing parenthesis MUST stay on the line of the last parameter. This holds for every parameter list — methods, constructors, operators, delegates, local functions, records, primary constructors, the case-type list of a union declaration (`union U(int, string)`), anonymous methods, parenthesized lambdas, and indexers, whose bracketed parameter list (`this[int a, int b]`) has its brackets in place of the parentheses (FMT-PIPE-014). The opening parenthesis MUST stay on the declaration line for every one of these parameter lists except a parenthesized lambda's; the opening bracket of an indexer's parameter list stays on the line of `this`. A comment, a directive, or disabled text between the opening parenthesis and the token of the declaration in front of it — the name, the `>` of a type parameter list, the operator's token, the last token of a conversion operator's type, the `delegate` of an anonymous method, or the `extension` keyword — refuses the input, and so does one between `this` and the `[` (FMT-UNSUP-017), on a line of its own and on one line alike, so the join of the opening parenthesis or bracket never meets one. FMT-BREAK-058 joins a wrapped parameter list of an indexer onto one line; the commas and the closing bracket of one that stays on several lines are placed by this requirement.
 
 The opening parenthesis of a parenthesized lambda is the lambda's first token unless a modifier or a return type stands in front of it, and this requirement does not move it: the requirement that owns the gap in front of the lambda decides it — inside a list element FMT-BREAK-015 joins it, as the first element of a list FMT-BREAK-012 does, and as an assignment's value FMT-BREAK-016 does — and where no requirement joins that gap, the phase leaves its line break and its blank lines as written (FMT-BREAK-030). When a modifier or a return type stands in front of the opening parenthesis, the gap in front of the parenthesis lies inside the lambda: behind a modifier FMT-BREAK-041 joins it, and behind a return type FMT-BREAK-045 does. A line break that another requirement inserts in front of the lambda — in front of an element of an initializer (FMT-BREAK-021) or of a collection expression (FMT-BREAK-022), or of a list element (FMT-BREAK-012) — stays, as in front of any other expression.
 
@@ -2672,7 +2672,7 @@ class C
 
 ### FMT-BREAK-045 — A lambda's explicit return type joins its parameter list
 
-The formatter MUST remove the line breaks, and the blank lines with them, from the gap between the last token of a parenthesized lambda's explicit return type (`ParenthesizedLambdaExpressionSyntax.ReturnType`) and the `(` of its parameter list, so that the `(` stands on the line of the return type's last token. This holds wherever the lambda stands — as the value of a declaration, an assignment, or a return statement, as a conditional branch, as an expression body, and as a list element — and in a node-level root as in a whole document. This requirement is the one owner of that gap; FMT-BREAK-015 leaves it to it inside a list element. A comment, a directive, or disabled text in the gap keeps the gap's line breaks as written (FMT-BREAK-001). The join writes the minimal separator (FMT-BREAK-031); the space between the return type and the `(` is FMT-SPACE-026's.
+The formatter MUST remove the line breaks, and the blank lines with them, from the gap between the last token of a parenthesized lambda's explicit return type (`ParenthesizedLambdaExpressionSyntax.ReturnType`) and the `(` of its parameter list, so that the `(` stands on the line of the return type's last token. This holds wherever the lambda stands — as the value of a declaration, an assignment, or a return statement, as a conditional branch, as an expression body, and as a list element — and in a node-level root as in a whole document. This requirement is the one owner of that gap; FMT-BREAK-015 leaves it to it inside a list element. A comment, a directive, or disabled text in the gap refuses the input (FMT-UNSUP-017), on a line of its own and on one line alike, so the join never meets one. The join writes the minimal separator (FMT-BREAK-031); the space between the return type and the `(` is FMT-SPACE-026's.
 
 The gap is the one between the return type and the parameter list, and only that one. The gap between a lambda's modifier and its return type is FMT-BREAK-041's, which joins it as the gap behind every modifier; the gap in front of the lambda's first token belongs to the code around the lambda (FMT-BREAK-011). A parenthesized lambda without a return type has no such gap: behind a modifier its `(` is joined by FMT-BREAK-041, and as its first token it is placed as FMT-BREAK-011 states.
 
@@ -2733,7 +2733,7 @@ class C
 }
 ```
 
-Example — a comment in the gap keeps the line break, and a lambda without a return type has no such gap:
+Example — a lambda without a return type has no such gap, and its parameter list is left where it is:
 
 ```csharp
 using System;
@@ -2742,8 +2742,6 @@ class C
 {
     void M()
     {
-        Func<int, int> i = int // c
-            (int x) => x;
         Func<int, int> j = (int x) => x;
     }
 }
