@@ -18,7 +18,7 @@
 
 ## Maintainer answers
 
-(none yet)
+- Q1 (RH5102 rule page, `How to fix it`): the maintainer chose A — the new paragraph as written in 68ad3a9.
 
 ## Decisions taken
 
@@ -36,4 +36,5 @@
 ## State
 
 - Last step: spec author done (68ad3a9, handover 01), lane check confirms docs.
-- Next: output question 1 (rule-page text) to the maintainer; then spec author sets status if needed, then spec checker.
+- Q1 answered (A). No change doc, so no status follow-up.
+- Next: spec checker.
