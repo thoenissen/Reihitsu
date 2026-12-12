@@ -680,7 +680,7 @@ class C
 }
 ```
 
-Before: the fix is offered on both and converts the expression body into a block (`int Get /* c */ (int a)⏎{⏎return a;⏎}`, `int Count(List<int /* c */> a)⏎{⏎return a.Count;⏎}`). After: no fix offered on either. A fix that formats only a parameter list, such as RH5107's and RH5109's, keeps its fix for a comment in front of the list's `(`, which its input does not hold (FMT-UNSUP-003), and loses it for a comment inside a parameter's type.
+Before: the fix is offered on both and converts the expression body into a block (`int Get /* c */ (int a)⏎{⏎return a;⏎}`, `int Count(List<int /* c */> a)⏎{⏎return a.Count;⏎}`). After: no fix offered on either. A fix that formats only a parameter list, such as RH5107's and RH5109's, keeps its fix for a comment behind the token in front of the list's `(`, on that token's line, which its input does not hold (FMT-UNSUP-003). For a comment or a directive inside a parameter's type nothing changes for these two fixes: each already withholds its fix for a comment or a directive anywhere inside the list (RH5107-004, RH5109-004).
 
 The same holds for every other fix that formats through the formatter, wherever the node it formats holds the shape. No rule page changes: the rules lose their fix only for the refused shape, which `documentation/rules/general-notes.md` covers ("A diagnostic without a code fix").
 
