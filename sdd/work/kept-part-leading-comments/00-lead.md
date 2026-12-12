@@ -35,6 +35,11 @@
 | 8 | implementer | Production size 682+/193- in 20 files with a new type `KeptLinesAbove` — escalation 9? | No escalation: it is the code implementing the issue's own fix (maintainer.md esc. 9 exempts it); ~160 lines are moves | issue's own fix | — | fbc3782 |
 | 9 | implementer | Rules whose fix never reaches the case (RH5101, RH5102, RH5107, RH5109, RH5306–RH5308) pass `true` | Accept, as the spec states | follows SHARED-FIX-013 as written; one argument each | their fixes are withheld/unreached, output unchanged | fbc3782 |
 | 10 | implementer | Blank lines between kept lines above if a phase changed the count of text lines | No action, no follow-up | no phase does this; no caller reaches it | unreachable | — |
+| 11 | audit 1 | Finding #1 (high) + architecture finding: a parsed multi-line `///` comment above a part whose markers are not all in one column — later lines are aligned by the indentation rewriter, not by FMT-PIPE-037 | Refuse the class first (rare input): cheap check "the `///` lines of one documentation comment above a part do not all start in one column" → that part's lines above are laid out by the phases as today, the part keeps its code (same outcome as the answered land-left case, batch 2 Q2). Spec author states it in FMT-PIPE-037; test implementer covers cells (a)–(d) parsed and not parsed; implementer builds the check | rare class; refuse by cause, no modelling of the rewriter's column | output equals `main` for that class (refusal for a rare class; batch 2 Q2 pattern) | — |
+| 12 | audit 1 | Escalation 10 for that shape? | Not an option: declaring it would delete no special case (`sdd/policy.md`: a shape that deletes nothing is not declared) | policy | — | — |
+| 13 | audit 1 | Auditor follow-up candidate: misaligned multi-line `///` inside a part (FMT-PIPE-035, pre-existing) | Dropped, not a follow-up | serves only a rare input class (misaligned doc-comment markers) | pre-existing, unchanged | — |
+| 14 | audit 1 | Findings #2 (FC-015 private EndsWithLineBreak copy) and #3 (ToValues/Matches copies) | Route to implementer: reuse Core `SyntaxTriviaUtilities` and the existing `KeptParts` helpers | PR-introduced duplication | internal | — |
+| 15 | audit 1 | Hint: cleanup strips trailing whitespace behind a comment line above a part | Spec author states in FMT-PIPE-037 that trailing whitespace is not kept text, as for the part's own lines (if that is how the part's own lines behave; otherwise report) | matches today's output | output equals today | — |
 
 ## Follow-up candidates
 
@@ -55,3 +60,5 @@
 - Cleaner 07: clean, no changes (6da8766); Release build 0 warnings.
 - Spec checker 08: consistent, no findings (3bdc691).
 - Before auditor: main not ahead; no open output questions; build.sh green.
+- Audit 1 at c8c9d3ac (base dc12bb47): findings (c34e4e1) — #1 high, #2 medium, #3 low.
+- Repair round 1 of 3: spec author (10) → test implementer (11) → implementer (12) → cleaner → spec checker → auditor (repair only) → validator.
