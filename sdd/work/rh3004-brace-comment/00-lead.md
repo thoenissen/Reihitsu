@@ -42,4 +42,5 @@ _None yet._
 - Done: spec author (02) — spec written (`721c0ef`): RH3004-003 changed, RH3004-012 clarified, change doc `sdd/changes/2026-12/rh3004-brace-comment-behind-lambda.md` (Draft); rule page unchanged. Lane check: confirmed behavior-change.
 - Done: skeptic (03) — proceed; no output question, no escalation.
 - Done: spec author (04) — amendment written, change doc `Status: Accepted` (`2d9c887`).
-- Next: test implementer (05).
+- Done: test implementer (05) — tests written (`61499d8`), 52 cases, 44 fail on unchanged code for the expected cause; all asserted outputs follow answer A (its position list was complete: every position where the fix adds no parentheses).
+- Next: implementer (06).
