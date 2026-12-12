@@ -32,5 +32,7 @@ None yet.
 
 ## State
 
-- Last step: spec checker (consistent).
-- Next: validator; issue manager with the two follow-up candidates.
+- Merged origin/main at f1c2115.
+- Issue manager: extended #2206 (cost-measurement copies), created #2271 (test.sh stops at first failing project); #2270 was filed in error for the dropped candidate (decision 4) and closed as not planned.
+- Last step: issue manager done.
+- Next: validator result, then publish.
