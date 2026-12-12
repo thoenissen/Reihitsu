@@ -12,7 +12,7 @@ The formatter puts every enum member on a line of its own, however short the mem
 
 - The comma behind a member stays at the end of that member's line, and a comment behind the comma stays behind it; the line break comes after them.
 - A comma that starts a line between two members (comma-first style) moves behind the member in front of it, as it already does in initializers, collection expressions, patterns, switch expressions, and base lists (FMT-BREAK-038).
-- A line break inside the text of a multi-line comment does not count as the line break in front of a member, as for the arms of a switch expression (FMT-BREAK-060); a member behind the `*/` of such a comment gets a line break behind it.
+- A line break inside the text of a multi-line comment does not count as the line break in front of a member, as for the arms of a switch expression (FMT-BREAK-060): a member behind the `*/` of a multi-line comment that starts on the line of the comma in front of the member gets a line break behind that comment. A member behind the `*/` of a multi-line comment that starts its own line already starts behind the line break in front of the comment and keeps its line, as it does today.
 - Putting a member on its own line inserts no blank line, and the blank lines the author wrote stay. A blank line another phase writes is unchanged: a documentation comment written behind the comma in front of a member, which the documentation-comment phase already moves onto a line of its own in front of that member (FMT-DOC-001), keeps the blank line above it (FMT-BLANK-012).
 - Members inside an inactive `#if` branch are disabled text and stay as written.
 
@@ -322,11 +322,22 @@ The maintainer confirmed every entry under *Visible output changes* as this docu
 5. The RH5404 and RH5110 fixes put each enum member on its own line. The RH5404 fix keeps an attribute list on its member's line.
 6. The RH5404 rule page sentence is replaced as proposed.
 
-A case that one of these answers' reasons covers is decided the same way and is not asked again.
+A case that one of these answers' reasons covers is decided the same way and is not asked again. One such case is decided by answer 4 (2026-12, repair round 1 of the run): a member behind a multi-line comment that starts its own line keeps that line, because the comment starts its line, as `/* c */ C` does. The output equals today's:
+
+```csharp
+enum E
+{
+    A,
+    /* x
+    y */ B
+}
+```
+
+Before and after: unchanged.
 
 ### Line breaks counted as SHARED-BLANK-008 counts them
 
-A line break inside the text of a multi-line comment does not count, as for the arms of a switch expression (FMT-BREAK-060), so a member behind `*/` gets a line break of its own.
+A line break inside the text of a multi-line comment does not count, as for the arms of a switch expression (FMT-BREAK-060), so a member behind the `*/` of a multi-line comment that starts on the comma's line gets a line break of its own. A multi-line comment that starts its own line stands behind a line break that does count, so the member behind its `*/` keeps its line.
 
 ### No analyzer rule changes
 
@@ -337,4 +348,4 @@ RH5404 keeps not reporting enum members that share a line between braces on line
 - **One member per line only past a line-length limit (option B)** — rejected: the formatter has no line-length limit; the line-break phase only normalizes wraps the author made, apart from the shapes it always lays out over several lines, and an enum would join those shapes.
 - **Keep the author's line breaks (option C)** — rejected: it leaves trivia-free code unformatted, which the measurement counts as a gap of ordinary syntax.
 - **Keep a comma-first layout as written** — rejected: the member behind such a comma does not start its line, so the requirement could only hold by leaving the comma alone on a line.
-- **Count a line break inside a multi-line comment, as the one-member-per-line rule of a type's members does in the code today** — rejected: a member behind `*/` does not start its line by SHARED-BLANK-008, which every phase and analyzer shares, and the arms of a switch expression already follow it.
+- **Count a line break inside a multi-line comment, as the one-member-per-line rule of a type's members does in the code today** — rejected: a member behind the `*/` of a multi-line comment that starts on the comma's line does not start its line by SHARED-BLANK-008, which every phase and analyzer shares, and the arms of a switch expression already follow it.
