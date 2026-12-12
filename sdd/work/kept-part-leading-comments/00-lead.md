@@ -67,4 +67,5 @@
 - Test implementer 11: tests written (7947388, handover 9333c55); 24 rows fail on head; extra failing member → row 16.
 - Spec author 12: spec written (8f968c6), condition widened by cause.
 - Test implementer 13: tests written (a249e80, handover 5d377ba); 34 rows fail on head.
-- Next: implementer (14) for rows 11, 14, 16.
+- Implementer 14: tests pass (943a1be, handover c568f5c); all projects green Debug.
+- Next: cleaner (15), spec checker (16), auditor on the repair (17), validator.
