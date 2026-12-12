@@ -3645,4 +3645,74 @@ Status: Retired in the change that added it — a line that a comment keeps insi
 
 ### FMT-INDENT-039 — A semicolon kept behind a declaration's closing brace takes the brace's column
 
-Status: Retired in the change that added it — no semicolon stays behind the closing brace of a type declaration, an enum, an extension block, or a block-scoped namespace: FMT-STRUCT-031 removes it whatever lies between the brace and the semicolon, so no such line is left to place.
+Status: Retired in the change that added it — no semicolon stays behind the closing brace of a type declaration, an enum, an extension block, or a block-scoped namespace: FMT-STRUCT-031 removes it whatever lies between the brace and the semicolon, so no such line is left to place. A later change keeps the semicolon where another build configuration can read it differently (FMT-STRUCT-031), and FMT-INDENT-040 places that line.
+
+### FMT-INDENT-040 — A semicolon kept behind a declaration's closing brace starts its line in the brace's column
+
+The formatter MUST begin the line of a semicolon that FMT-STRUCT-031 keeps behind the closing brace of a type declaration, an enum, an extension block, or a block-scoped namespace at the column at which the line of that closing brace begins. This holds whether the semicolon starts its line or a comment in front of it on its line does: that comment starts the line in that column, and the semicolon keeps its place behind it. Such a semicolon never stands on the brace's line, since the directive or disabled text that keeps it lies on the lines between them.
+
+Why: The semicolon ends the declaration in front of it in every build that compiles it — this declaration, or the one that disabled text or another branch puts there — so it belongs in that declaration's column, the column of the closing brace. Placed one level deeper, as FMT-INDENT-034 places a continuation line, it would read like an empty statement inside a block. The maintainer chose the brace's column over that continuation indent.
+
+Example — nested in a namespace and a class, parsed without a symbol `X`:
+
+```csharp
+namespace N
+{
+    class C
+    {
+#if X
+        int _x = 1
+#else
+        class E
+        {
+            int _y;
+        }
+#endif
+        ;
+    }
+}
+```
+
+is left unchanged.
+
+Example — a kept semicolon, and a comment in front of one, written one or two levels deeper than the brace:
+
+```csharp
+class A
+{
+    int _x;
+}
+#if X
+class D
+#endif
+    ;
+
+class B
+{
+    int _x;
+}
+#if X
+class E
+#endif
+        /* c */ ;
+```
+
+```csharp
+class A
+{
+    int _x;
+}
+#if X
+class D
+#endif
+;
+
+class B
+{
+    int _x;
+}
+#if X
+class E
+#endif
+/* c */ ;
+```
