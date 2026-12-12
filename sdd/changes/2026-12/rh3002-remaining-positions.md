@@ -14,8 +14,8 @@ RH3002 reports unnecessary parentheses in the positions its two coverage sentenc
 - **RH3002-001** — a pair around a whole expression is reported, around any content, also in these positions: the resource of a `using` statement, `await using` included; the content of `checked(…)` and `unchecked(…)`; the expression of every query clause — after `in` of `from` and `join`, the value of `let`, the condition of `where`, an ordering of `orderby`, the expression of `select`, the expression of `group` and its key after `by`, and either side of `equals`; an element of a collection expression and the operand of a spread `..` in it; every size of an array creation or a `stackalloc`; the expression of `goto case`; and the value of a member of an anonymous object creation. The coverage sentence keeps every other whole-expression position unspecified, naming the value of a `case` label and the operand of `ref`. An element of a collection or array initializer, `{ (a) }`, stays unreported.
 - **RH3002-002** — the content check of receivers and operands also decides the condition of a conditional expression, the operand of a prefix `&`, `*`, or `^`, either operand of a range, the expression in front of `switch` and `with`, and the operand of a postfix `++`, `--`, or `!`. A pair there is reported around a primary expression and stays around any other content. The coverage sentence keeps every other operator position unspecified. A receiver or an operand at the start of a collection-expression element is also decided by RH3002-013, and a new example shows a pair around a member access whose receiver is a pair, in front of `with` and `!`.
 - **RH3002-006** — of nested pairs around content that needs a pair, the outermost stays also for the three new exceptions below.
-- **RH3002-013** (new) — a pair whose `(` is the first token of a collection-expression element stays when its content, through the pairs inside it, starts with `..` or with `with (`: `[(..a)]` holds a range, and `[..a]` would spread `a`; `[(with(5))]` holds the value of a method `with`, and `[with(5)]` would be a `with` element.
-- **RH3002-014** (new) — a pair directly in front of the `into` of a query continuation or a `join` clause stays when a query expression ends at the last token of its content: without it, the inner query would take the continuation in.
+- **RH3002-013** (new) — a pair whose `(` is the first token of a collection-expression element stays when its content, read past every pair it starts with, starts with `..` or with the keyword `with` and `(`: `[(..a)]` holds a range, and `[..a]` would spread `a`; `[(with(5))]` holds the value of a method `with`, and `[with(5)]` would be a `with` element.
+- **RH3002-014** (new) — a pair directly in front of the `into` of a query continuation or a `join` clause stays when its content, read past every pair it ends with, ends at the last token of a query expression, whatever construct holds the query: without it, the inner query would take the continuation in.
 - **RH3002-015** (new) — a pair around a simple name as the expression of `select`, or as the grouped element of `group`, stays: without it, the compiler drops the `Select` call or calls another `GroupBy`.
 
 The code fix does not change: it removes every newly reported pair as it removes the others (RH3002-008, RH3002-009). The rule page does not change (*Decisions*).
@@ -297,13 +297,43 @@ class C
         List<int> d = [(with(5)) + 1];
         List<int> e = [1 + (with(5))];
         List<string> f = [(c).ToString()];
+        List<string> g = [((with(5)).ToString())];
+        List<int> i = [(\u0077ith(5))];
+        List<int> j = [(@with(5))];
+        List<string> k = [(@with(5)).ToString()];
     }
 }
 ```
 
-Before and after: `(with(5))` in `e` and `(c)` are reported; the pairs of `a`, `b`, and `d` stay. Nothing changes for this input: `a` is a newly decided position that stays, and the code already keeps the pairs of `b` and `d`, which RH3002-002 as written on `main` asked to report.
+Before: `(with(5))` in `e`, `(c)`, the inner pair of `g`, and the pair of `k` are reported; the pairs of `a`, `b`, `d`, `i`, and `j` and the outer pair of `g` stay.
+
+After: the same, and the pair of `j` is reported, a newly decided position whose content starts with a name written with `@`, which the parser never reads as the keyword. The fix gives `[1 + with(5)]`, `[c.ToString()]`, `[(with(5).ToString())]`, `[@with(5)]`, and `[@with(5).ToString()]`. The pairs of `b` and `d`, which RH3002-002 as written on `main` asked to report, stay as the code on `main` keeps them, and so does the pair of `i`: the parser reads `\u0077ith` as the keyword `with`.
 
 In a statement nested so deeply that the analyzer cannot read it again without a pair — one of thousands of binary operators, such as `var s = F([(with(5)).ToString(), (with(5)) + 1]) + a + a + …` with 100 000 terms — `main` reports the pairs of `b` and `d`, and the outer pair of `[((with(5))).ToString()]`, although removing them changes what the element means or breaks the parse. They now stay, as at every other depth (*A statement too deep to read again*).
+
+### RH3002 — a pair around a receiver or an operand at the start of an element (RH3002-013)
+
+Input:
+
+```csharp
+using System.Collections.Generic;
+
+class C
+{
+    static int with(int x) => x;
+
+    void M(int a)
+    {
+        List<int> t1 = [((..a).ToString()).Length];
+        List<int> t2 = [((with(5) + 1).ToString()).Length];
+        List<string> t3 = [((..a).ToString()) + "x"];
+    }
+}
+```
+
+Before: the outer pair of each element is reported (RH3002-002), at every depth, and the fix gives `[(..a).ToString().Length]`, `[(with(5) + 1).ToString().Length]`, and `[(..a).ToString() + "x"]`, with the same meaning.
+
+After: none is reported. The content of each outer pair, read past the pair it starts with, starts with `..` or `with (`, so RH3002-013 keeps the outer pair, although the inner pair stays and removing the outer one would change nothing (*A collection-expression element that would start with `with (`*).
 
 ### RH3002 — a query in front of `into` (RH3002-014)
 
@@ -324,16 +354,20 @@ class C
         var q4 = from a in xs select ((from b in ys select b)) into g select g.Count();
         var q5 = from a in xs select (e = from b in ys select b) into g select g.Count();
         var q6 = from a in xs select (f = y => from b in ys select b) into g select g;
+        var q7 = from a in xs select (c ? xs : (from b in ys select b)) into g select g.Count();
+        var q8 = from a in xs select (e ?? (from b in ys select b)) into g select g.Count();
+        var q9 = from a in xs select (e = (from b in ys select b)) into g select g.Count();
         var r1 = from a in xs select (a + 1) into g select g;
         var r2 = from a in xs select (c ? xs : ys) into g select g.Count();
         var r3 = from a in xs select (from b in ys select b);
+        var r4 = from a in xs select (xs.Concat(from b in ys select b)) into g select g.Count();
     }
 }
 ```
 
-Before: only the inner pair of `q4` is reported (RH3002-001).
+Before: only the inner pairs of `q4` and `q9` are reported (RH3002-001).
 
-After: the pairs of `q1`, `q2`, `q3`, `q5`, and `q6` and the outer pair of `q4` stay; the inner pair of `q4` and the pairs of `r1`, `r2`, and `r3` are reported, and the fix gives:
+After: the pairs of `q1`, `q2`, `q3`, `q5`, `q6`, `q7`, and `q8` and the outer pairs of `q4` and `q9` stay; the inner pairs of `q4` and `q9` and the pairs of `r1`, `r2`, `r3`, and `r4` are reported, and the fix gives:
 
 ```csharp
 using System;
@@ -350,9 +384,13 @@ class C
         var q4 = from a in xs select (from b in ys select b) into g select g.Count();
         var q5 = from a in xs select (e = from b in ys select b) into g select g.Count();
         var q6 = from a in xs select (f = y => from b in ys select b) into g select g;
+        var q7 = from a in xs select (c ? xs : (from b in ys select b)) into g select g.Count();
+        var q8 = from a in xs select (e ?? (from b in ys select b)) into g select g.Count();
+        var q9 = from a in xs select (e = from b in ys select b) into g select g.Count();
         var r1 = from a in xs select a + 1 into g select g;
         var r2 = from a in xs select c ? xs : ys into g select g.Count();
         var r3 = from a in xs select from b in ys select b;
+        var r4 = from a in xs select xs.Concat(from b in ys select b) into g select g.Count();
     }
 }
 ```
@@ -486,11 +524,15 @@ The maintainer answered the question about the range variable alone in `select` 
 
 ### A collection-expression element that would start with `with (` (RH3002-013)
 
-The parser reads a collection-expression element that starts with `with (` as a `with` element, at every language version (before C# 15 it reports the feature as unavailable, `scripts/compile-fixture.sh --lang-version 12`), so `[(with(5))]` holds the value of a method named `with` and `[with(5)]` is an empty collection created with the argument `5`. The answer to question 1 keeps `[(..a)]` because the element changes meaning without its pair, and that reason gives one output here: the pair stays. RH3002-013 is drawn by this cause — the `(` of the pair is the element's first token, and the content, through the pairs inside it, starts with `..` or with `with (` — so it covers the element itself and a receiver or an operand at its start, `[(with(5)).ToString()]` and `[(with(5)) + 1]`. Those two are existing receiver and operand positions that RH3002-002 as written on `main` asked to report, while the code keeps them, because their removal changes the parse; the requirement closes that gap with the code's output, so nothing visible changes.
+The parser reads a collection-expression element that starts with `with (` as a `with` element, at every language version (before C# 15 it reports the feature as unavailable, `scripts/compile-fixture.sh --lang-version 12`), so `[(with(5))]` holds the value of a method named `with` and `[with(5)]` is an empty collection created with the argument `5`. The answer to question 1 keeps `[(..a)]` because the element changes meaning without its pair, and that reason gives one output here: the pair stays. RH3002-013 is drawn by this cause — the `(` of the pair is the element's first token, and the content starts with `..` or with `with (` — so it covers the element itself and a receiver or an operand at its start, `[(with(5)).ToString()]` and `[(with(5)) + 1]`. Those two are existing receiver and operand positions that RH3002-002 as written on `main` asked to report, while the code keeps them, because their removal changes the parse; the requirement closes that gap with the code's output.
+
+The parser takes `with` for the keyword by the identifier's value, unless it is written with `@`: `[\u0077ith(5)]` is a `with` element and `[@with(5)]` an invocation (`scripts/compile-fixture.sh`: CS9355 for `int[] b = [\u0077ith(5)];`, none for `[@with(5)]`). The requirement follows the parser, so `[(\u0077ith(5))]` stays and `[(@with(5))]` is reported.
+
+The fix removes the pairs it reports together, so the content is read past every pair it starts with: in `[((with(5)).ToString())]` the inner pair is a receiver around an invocation and is reported, and only the outer pair is left to keep the element from starting with `with (`. Reading past only the pairs the fix removes would make RH3002-013 depend on the decision of every inner pair, which itself depends on other requirements; reading past every pair keeps the decision to the tokens of the content, so it is the same at every depth. It also keeps an outer pair whose inner pair stays, such as `[((..a) + b)]` and the receivers and operands of *A pair around a receiver or an operand at the start of an element*, which `main` reports; that shape stacks two pairs at the start of an element, so the requirement keeps the outer pair rather than modelling which inner pairs the fix removes.
 
 ### How far a query in front of `into` reaches (RH3002-014)
 
-RH3002-014 first followed the content as RH3002-005 does, which stops at a conditional expression and an assignment and does not enter a lambda, so its text did not give its own example `select (c ? xs : from b in ys select b) into g`. It is now drawn by its cause: a query expression ends at the last token of the content, through the pairs inside it. That covers the right operand of a binary operator, the false branch of a conditional, the right side of an assignment, and the expression body of a lambda, at any depth; without the pair, each of these compiles with the continuation in another place or does not compile (CS0411 for the assignment, `scripts/compile-fixture.sh`). The code already keeps these pairs, so the output equals `main`.
+RH3002-014 first followed the content as RH3002-005 does, which stops at a conditional expression and an assignment and does not enter a lambda, so its text did not give its own example `select (c ? xs : from b in ys select b) into g`, and later listed the constructs a query can end — the right operand of a binary operator, the false branch of a conditional, the right side of an assignment, the expression body of a lambda — which missed others, such as a prefix `-` and the right operand of a range. It is now drawn by its cause: the last token of the content, read past every pair the content ends with, is the last token of a query expression, whatever construct holds the query. Without the pair, each such content compiles with the continuation in another place or does not compile (CS0411 for the assignment, `scripts/compile-fixture.sh`). The fix removes the pairs it reports together, and a pair at the end of the content may be one of them, as the right side of `select (e = (from b in ys select b)) into g` is, so the content is read past every pair it ends with, as RH3002-013 reads past every pair an element starts with. That also keeps an outer pair whose inner pair stays, such as `select (c ? xs : (from b in ys select b)) into g` and `select (a + (from b in ys select b)) into g`; `main` does not report these either. A query that the `)` of an argument list, a `]`, or a `}` closes ends there, so `select (xs.Concat(from b in ys select b)) into g` is reported.
 
 ### Nested pairs around a member access in front of `with` and `!`
 
@@ -506,13 +548,13 @@ The resource of a `using` statement is a new whole-expression position, and the 
 
 ### A statement too deep to read again (RH3002-013, RH3002-014)
 
-Where the code around a pair is nested more deeply than the analyzer's stack allows, as in a statement of thousands of binary operators, the analyzer cannot read the code again without the pair. RH3002-013 and RH3002-014 still decide such a pair by their own conditions, which are syntactic: a pair at the start of a collection-expression element stays when its content, through the pairs inside it, starts with `..` or with `with (`, and a pair in front of `into` stays when a query ends at the last token of its content, along the right edge the requirement names. Every other pair in these two positions is decided by the requirement of its position, as at any other depth.
+Where the code around a pair is nested more deeply than the analyzer's stack allows, as in a statement of thousands of binary operators, the analyzer cannot read the code again without the pair. RH3002-013 and RH3002-014 are read from the tokens of the content alone — the first token past the pairs the content starts with, and the last token past the pairs it ends with — so they give the same answer at that depth as at any other. Every other pair in these two positions is decided by the requirement of its position, as at any other depth.
 
 The outputs against `main`, observed with `scripts/apply-fix.sh --diagnostics-only RH3002` on `main` 268afcf for a statement of 100 000 terms and for one of 2:
 
-- A pair `main` reports, such as `(a)` in `[(a).ToString()]` and `[(a) + b]`, or `(p)` in `select a + (p) into g`, `select -(p) into g`, and `join … equals b + (q) into g`, is reported at every depth, as on `main`.
-- A pair in a position new in this change, such as `[(a)]`, `select (p + 1) into g`, or `(p)` in `select a..(p) into g`, is reported at every depth, as listed in the sections above.
-- A pair the two requirements keep stays at every depth. On `main` it is not reported either, except a receiver or an operand at the start of an element whose content starts with `with (`, which `main` keeps in a statement of ordinary depth and reports in a deep one (the section on `with (` elements above). Removing it changes what the element means or breaks the parse, so that difference from `main` is the fix of a defect, not a choice.
+- A pair `main` reports at both depths, such as `(a)` in `[(a).ToString()]` and `[(a) + b]`, `(@with(5))` in `[(@with(5)).ToString()]`, or `(p)` in `select a + (p) into g`, `select -(p) into g`, and `join … equals b + (q) into g`, is reported at every depth, except the outer receivers and operands of *A pair around a receiver or an operand at the start of an element*, which now stay at every depth.
+- A pair in a position new in this change, such as `[(a)]`, `[(@with(5))]`, `select (p + 1) into g`, or `(p)` in `select a..(p) into g`, is reported at every depth, as listed in the sections above.
+- A pair the two requirements keep stays at every depth, such as `[(\u0077ith(5))]`, the outer pair of `[((with(5)).ToString())]`, and `select (-from q in ys select q) into g` with a user-defined `-`. On `main` it is not reported either, except a receiver or an operand at the start of an element whose content starts with `with (`, which `main` keeps in a statement of ordinary depth and reports in a deep one (the section on `with (` elements above). Removing it changes what the element means or breaks the parse, so that difference from `main` is the fix of a defect, not a choice.
 
 ### Three requirements for the three exceptions
 
@@ -538,3 +580,6 @@ The rule page describes RH3002 as removing "parentheses that do not change meani
 - **RH3002-014 following the content as RH3002-005 does** — rejected: it contradicts the requirement's own example, and RH3002-005's terminal kinds answer another question, which operator an assignment would join.
 - **In a statement too deep to read again, keep every pair at the start of an element or in front of `into`, whatever its content** — rejected: it hides receivers and operands that `main` reports, such as `(a)` in `[(a).ToString()]` and `(p)` in `select a + (p) into g`.
 - **In a statement too deep to read again, keep every pair, in every position** — rejected: it changes outputs that `main` reports in deep statements of any shape.
+- **RH3002-013 and RH3002-014 decided by the analyzer reading the code again without the pairs, with a syntactic stand-in where the statement is too deep** — rejected: the stand-in listed the constructs and spellings the re-reading covers and missed some, so a deep statement and a shallow one gave different outputs; the two requirements are now syntactic at every depth.
+- **Reading past only the pairs at the start or end of the content that are reported themselves** — rejected: the decision would depend on the decision of every inner pair, and through it on the other requirements, while the wider reading keeps only outer pairs in shapes that stack two pairs at the start of an element or the end of a query.
+- **`with` by its written spelling** — rejected: the parser reads `\u0077ith` as the keyword, so `[(\u0077ith(5))]` would lose a pair it needs.
