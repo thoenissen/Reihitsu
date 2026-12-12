@@ -85,4 +85,6 @@ behavior-change — the issue requests new behavior of an analyzer and its code 
 - Implementer 26 done (3f2c7db, 743d262): all tests pass; one guard per requirement at every depth; catch back to `main`'s behaviour.
 - Spec author 27 done (9d00178).
 - Test implementer 28 done (7847e27): 576 pass.
-- Next step: cleaner 29 → spec checker 30 → auditor 31 → validator
+- Cleaner 29 done (b079427): clean.
+- Merged origin/main c20d397 (4 commits; only shared file requirement-ids.txt, merged cleanly, sorted); Release build green.
+- Next step: spec checker 30 → auditor 31 → validator
