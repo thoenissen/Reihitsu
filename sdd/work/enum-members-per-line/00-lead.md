@@ -56,4 +56,5 @@ The maintainer added that no further questions should be needed; cases an answer
 - Done: spec author amendment (03, `50f68d5`): two boundary cases added; doc stays Draft.
 - Done: output-question batch 1 answered (all A).
 - Done: spec author (04, `9c41d9d`): answers recorded, change doc Accepted.
-- Next: test implementer (05), implementer, cleaner, spec checker, auditor, validator.
+- Done: test implementer (05, `9700b87`): 23 formatter test methods in EnumMemberLineStartTests plus cost, RH5404, RH5110 tests; existing enum tests rewritten; new-output tests fail on unchanged code only on enum member line starts.
+- Next: implementer (06), cleaner, spec checker, auditor, validator.
