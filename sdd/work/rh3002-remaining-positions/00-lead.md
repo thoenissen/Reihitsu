@@ -74,4 +74,5 @@ behavior-change — the issue requests new behavior of an analyzer and its code 
 - Implementer 20 done (f2b476f, e7990ee): all tests pass; added new type `RH3002ReadingChangeUtilities` (86 lines) serving only the stack-depth case.
 - Escalation 9 answered: A (keep the type).
 - Cleaner 21 done (0cb6f6b): clean.
-- Next step: spec checker 22 → auditor 23 (repair only) → validator
+- Spec checker 22 done (f02414d): consistent; build green.
+- Next step: → auditor 23 (repair only) → validator
