@@ -60,4 +60,6 @@ Batch 2, answered "as recommended, also for follow ups questions":
 - Test implementer 05 (8da1cf5, handover 64ab0b8): tests written, 133 of 279 focused fail as expected (layout + withholding). SHARED-FIX-010 has no reachable cell (comment/directive withholds first). Changed existing RH5105 test now expects alignment (answer 2A).
 - Implementer 06 (b1460a8, handover 5eb07ce): tests pass (analyzer 16122/16122, architecture 295/295).
 - Cleaner 07 (064b5eb): clean, 0 warnings.
-- Next: spec checker (08).
+- Spec checker 08 (5e9ce7d): consistent, no findings.
+- Merged origin/main (8a963c3, process docs only, no conflict); build green.
+- Next: auditor (09).
