@@ -43,4 +43,5 @@ _None yet._
 - Done: skeptic (03) — proceed; no output question, no escalation.
 - Done: spec author (04) — amendment written, change doc `Status: Accepted` (`2d9c887`).
 - Done: test implementer (05) — tests written (`61499d8`), 52 cases, 44 fail on unchanged code for the expected cause; all asserted outputs follow answer A (its position list was complete: every position where the fix adds no parentheses).
-- Next: implementer (06).
+- Done: implementer (06) — tests pass (`9363a88`), one method in the RH3004 code fix.
+- Next: cleaner (07).
