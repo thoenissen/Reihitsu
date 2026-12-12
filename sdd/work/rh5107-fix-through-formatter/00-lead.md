@@ -17,7 +17,7 @@ Roles: spec author (clarification only: RH5107-003/-004 describe the hand-writte
 ## Maintainer answers
 
 - Batch 1, Q1 (shape, `01-spec-author.md` Q1, inputs a, b, c, d, h; aligned case and code inside a parameter unchanged): maintainer chose **A** — the fix lays out the whole parameter list through the formatter, as the RH5109 fix does; inputs a, b, c, d, h get the formatter's layout.
-- Batch 2, escalation 10 (`03-skeptic.md` Output questions, input W: declare comment/directive/disabled text in a parameter list unsupported?): asked, waiting.
+- Batch 2, escalation 10 (`03-skeptic.md` Output questions, input W: declare comment/directive/disabled text in a parameter list unsupported?): maintainer chose **A** — do not declare; the fix stays withheld locally (RH5107-004). Not a follow-up.
 - Batch 1, Q2: maintainer chose **A** — a comment or directive anywhere in the parameter list withholds the fix (as RH5109 does); a comment right behind the comma stays withheld (RH5107-004).
 
 ## Decisions taken
@@ -45,4 +45,5 @@ Roles: spec author (clarification only: RH5107-003/-004 describe the hand-writte
 - Last step finished: spec author handed over `shape question` (01-spec-author.md, commit 04acb53).
 - 02-spec-author: change doc written (920df59). Batch before the test implementer: every visible output change is covered by Q1/Q2 or an unchanged requirement — no stop unless the skeptic raises new ones.
 - 03-skeptic: proceed (3068614).
-- Next: spec author amendment (decision 8) running; escalation 10 asked; then accept change doc (Status: Accepted in spec author follow-up after the answer), then test implementer.
+- Escalation 10 answered A.
+- Next: spec author amendment (decision 8) running; then accept change doc (Status: Accepted in spec author follow-up after the answer), then test implementer.
