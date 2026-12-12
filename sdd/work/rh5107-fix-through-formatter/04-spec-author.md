@@ -61,3 +61,5 @@ _None._ Decision 8 routes both gaps under Q1-A. Escalation 10 stays open with th
 ## Follow-up candidates
 
 _None_ new. The RH5108, RH5105, and RH5106 candidate in `00-lead.md` is unchanged.
+
+Status follow-up: the change doc is set to `Status: Accepted`. The lead accepted it, and the maintainer answered escalation 10 with A.
