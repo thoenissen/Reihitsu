@@ -21,7 +21,7 @@ public class RH5012ContinueStatementsShouldBePrecededByABlankLineCodeFixProvider
     /// Constructor
     /// </summary>
     public RH5012ContinueStatementsShouldBePrecededByABlankLineCodeFixProvider()
-        : base(RH5012ContinueStatementsShouldBePrecededByABlankLineAnalyzer.DiagnosticId, CodeFixResources.RH5012Title)
+        : base(RH5012ContinueStatementsShouldBePrecededByABlankLineAnalyzer.DiagnosticId, CodeFixResources.RH5012Title, new RH5012ContinueStatementsShouldBePrecededByABlankLineAnalyzer())
     {
     }
 

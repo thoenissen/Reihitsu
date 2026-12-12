@@ -21,7 +21,7 @@ public class RH5019YieldStatementsShouldBePrecededByABlankLineCodeFixProvider : 
     /// Constructor
     /// </summary>
     public RH5019YieldStatementsShouldBePrecededByABlankLineCodeFixProvider()
-        : base(RH5019YieldStatementsShouldBePrecededByABlankLineAnalyzer.DiagnosticId, CodeFixResources.RH5019Title)
+        : base(RH5019YieldStatementsShouldBePrecededByABlankLineAnalyzer.DiagnosticId, CodeFixResources.RH5019Title, new RH5019YieldStatementsShouldBePrecededByABlankLineAnalyzer())
     {
     }
 

@@ -21,7 +21,7 @@ public class RH5014SwitchStatementsShouldBePrecededByABlankLineCodeFixProvider :
     /// Constructor
     /// </summary>
     public RH5014SwitchStatementsShouldBePrecededByABlankLineCodeFixProvider()
-        : base(RH5014SwitchStatementsShouldBePrecededByABlankLineAnalyzer.DiagnosticId, CodeFixResources.RH5014Title)
+        : base(RH5014SwitchStatementsShouldBePrecededByABlankLineAnalyzer.DiagnosticId, CodeFixResources.RH5014Title, new RH5014SwitchStatementsShouldBePrecededByABlankLineAnalyzer())
     {
     }
 
