@@ -417,9 +417,9 @@ public static class SyntaxIndentationUtilities
     /// nearest brace scope. The formatter does not use this count: its node-level entry points take the depth the
     /// indentation phase gives a node through <see cref="GetChildIndentLevel"/>. The approximation this produces for an
     /// initializer-nested node is deliberately inexact: it undercounts the anchor-derived column by not accounting for
-    /// the initializer's own alignment. A caller that instead needs the exact anchor-derived column - as the code fixes in
-    /// <c>Reihitsu.Analyzer.CodeFixes</c> do - must check <see cref="HasAnchorScopeAncestor"/> and read the
-    /// column from source text when it returns <see langword="true"/>, the same way those code fixes do
+    /// the initializer's own alignment. A caller that instead needs the exact anchor-derived column - as the attribute-placement
+    /// code fixes in <c>Reihitsu.Analyzer.CodeFixes</c> do - must check <see cref="HasAnchorScopeAncestor"/> and
+    /// read the column from source text when it returns <see langword="true"/>, the same way those code fixes do
     /// </summary>
     /// <param name="node">Ancestor to inspect</param>
     /// <param name="spanStart">Position of the nested node</param>
