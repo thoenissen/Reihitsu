@@ -33,6 +33,7 @@
 | 11 | 06 | RH5011: a `case`/`default` label following `break;` on the same line keeps today's column (break line's indentation); no spec states it | Keep today's output; follow-up candidate | Outside SHARED-STMT-007 (moves statements only); unchanged output | Output unchanged from main | 193f331 |
 | 12 | 06 | `ComputeStatementIndentLevel` has no production caller left | Follow-up (delete with its two Core tests) rather than adjacent fix | Keeps run diff focused; deletion of tests belongs to its own small change | No output | — |
 | 13 | 06 | `IsIndentingAncestor` summary partly stale | Route to cleaner (comment only) | Comment correctness | Comment only | — |
+| 14 | 15 | Audit finding #3 (stale test summaries) repeats #2's class | Not a structural/architecture finding (wording, no shared decision); handled by cause: cleaner sweeps every summary in the run's changed test files for wording of the deleted rules (anchor line, nesting/depth computation, copy of preceding line, compensation, batch Fix All), summaries only, no renames, proven text-only against audited 364425d; no second audit | `lead.md` §7 pass-with-comment route; refuse by cause, not cells | Comments only | — |
 | 1 | Claim | Lane | behavior-change, not the issue's proposed bug-fix | Removing the refusal changes where a code fix is offered; needs a change doc | The lane is internal; visible changes are asked as output questions | claim |
 
 ## Follow-up candidates
@@ -63,4 +64,5 @@
 - 11 auditor: findings (2) at audited head 75bb4f0: (1) medium, PR-introduced — no test pins RH5011 document-order Fix All; (2) low — stale test summaries/names describing the deleted mechanism. Repair round 2 → test implementer (12), one worklist.
 - 12 test implementer: repair written (067f2e4).
 - 13 cleaner: clean (a5bd84c). 14 spec checker: consistent (b24306d).
-- Next: auditor on repair (15), validator (16).
+- 15 auditor: pass, text cleanup (e1ff756), audited SHA **364425d**. Finding #3 → cleaner (16) comment sweep, text-only proof.
+- Next: cleaner (16), validator (17), then publish.
