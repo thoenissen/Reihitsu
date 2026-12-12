@@ -42,4 +42,5 @@ None yet.
 - Repair round 2 done (06-implementer.md, 529b70d). The Playground entry includes styling and the loading and error screens (the spec's non-goals); kept, and named in Review notes so the maintainer can narrow it.
 - Spec checker consistent (07-spec-checker.md). Merged origin/main dbf08c7 (no overlap); build green.
 - Audit 2 (08-auditor.md) PASS. Audited SHA: b4bcdb61e101ac5383a2cfdf23746d2574494bc9.
-- Next: validator and issue manager (parallel), then publish.
+- Issue manager: follow-up filed as thoenissen/Reihitsu#2264 (10-issue-manager.md).
+- Next: validator result, then publish.
