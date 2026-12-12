@@ -647,7 +647,7 @@ class C
 
 after:
 
-> Move the comma to the end of the preceding line, so that every parameter starts its own line, aligned under the first parameter of the list. The code fix applies this change automatically to the whole parameter list: it moves every comma that starts a line, puts the first parameter directly behind the opening parenthesis and each further parameter on its own line, and puts the closing parenthesis on the line of the last parameter.
+> Move the comma to the end of the line of the parameter in front of it. The code fix applies this change automatically to the whole parameter list: it moves every comma that starts a line, puts the first parameter directly behind the opening parenthesis and each further parameter on its own line, and puts the closing parenthesis on the line of the last parameter.
 
 The page's example does not change.
 
