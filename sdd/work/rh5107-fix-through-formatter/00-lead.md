@@ -37,12 +37,14 @@ Roles: spec author (clarification only: RH5107-003/-004 describe the hand-writte
 | 11 | after 03-skeptic | Fix All provider (BatchFixer merges overlapping whole-list edits) | Implementer follows the provider the other formatter-delegating list fixes use; test implementer covers a list with three or more reported commas under Fix All | Skeptic Fix All risk | Fix All output follows Q1-A | |
 | 12 | after 06-implementer | Shared guard + parts composition now identical in RH5107 and RH5109 fixes | Follow-up, not in this run | Both call shared helpers (no private copy of a helper); merging touches RH5109, outside the issue; keeps the run small | Internal structure | 94662b8 |
 | 13 | after 06-implementer | Quadratic Fix All cost in other formatter-delegating fixes without a cached guard | Follow-up candidate | Unchecked; other rules, outside the issue | Internal (cost) | — |
+| 14 | after 09-auditor | Fix title "Move comma" now that the fix lays out the whole list | Leave unchanged; follow-up candidate carrying the output question | Still true (the comma moves); a title change is visible wording outside the issue's goal | Unchanged output | — |
 
 ## Follow-up candidates
 
 - (refined by `03-skeptic.md`) RH5108 fix (and RH5105/RH5106 via `CollapseTokenGapCodeFixProviderBase`) collapses one gap and leaves later parameters unaligned vs the formatter; carries output question whether RH5108 lays out the whole list. Original: RH5105, RH5106, RH5108 fixes are hand-written text edits on the same parameter list (duplicate layout decision with the formatter); divergence unchecked — `01-spec-author.md`.
 - Shared guard and `GetParts` of the RH5107 and RH5109 parameter-list fixes into one helper — `06-implementer.md`.
 - Other formatter-delegating fixes with `DocumentOrderFixAllProvider` and an uncached per-construct guard may have quadratic Fix All cost when several diagnostics fall in one construct; unchecked — `06-implementer.md`.
+- RH5107 code-fix title `RH5107Title` "Move comma" vs RH5109's "Normalize parameter layout" now that the fix lays out the whole list — output question for the maintainer — `09-auditor.md`.
 
 ## State
 
@@ -56,4 +58,6 @@ Roles: spec author (clarification only: RH5107-003/-004 describe the hand-writte
 - 07-cleaner: clean (977a7f7), Release build 0 warnings.
 - 08-spec-checker: consistent (07011a4). Rule-page sentence length note not acted on (create-rule-doc conform).
 - Merged origin/main (4 commits, no conflict); Release build green.
-- Next: auditor (09).
+- Merged origin/main again (dbf08c7); build green; pushed 67cdd35.
+- 09-auditor: pass, text cleanup (7179aed). **Audited SHA: 67cdd35.** Findings: (1) `MayOfferFix` summary → cleaner; (2) rule page How-to-fix first sentence (+ change doc item 14) → spec author. Prove with verify-text-only --base 67cdd35.
+- Next: cleaner 10 + spec author 11 (parallel), then validator.
