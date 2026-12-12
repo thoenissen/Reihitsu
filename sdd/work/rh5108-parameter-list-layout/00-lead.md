@@ -71,4 +71,5 @@ Batch 2, answered "as recommended, also for follow ups questions":
 - Test implementer 11 (886b566): RH5105-005 tests, 10 fail as intended, kept side passes.
 - Implementer 12 (1da5784, handover 45eef7a): RH5105-005 implemented; analyzer 16136/16136, architecture 295/295.
 - Cleaner 13 (b0bab28): clean.
-- Next: spec checker (14), auditor on the repair (15), validator (16).
+- Spec checker 14 (07c9c06): consistent.
+- Next: auditor on the repair (15), validator (16).
