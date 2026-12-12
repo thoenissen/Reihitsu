@@ -40,7 +40,7 @@ The maintainer added that no further questions should be needed; cases an answer
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 1 | Skeptic | Take the skeptic's two boundary cases into the change doc | Yes, fresh spec-author agent for the amendment | Unchanged requirements decide them; recording them keeps the doc's claims exact | Outputs follow from unchanged requirements (RH5404-003, documentation/blank-line phases) | `50f68d5` |
-| 2 | Implementer | Disputed CRLF row of `VerifyFixPutsEachEnumMemberOnItsOwnLineAndKeepsTheCommentBehindTheComma` (input without any line break) | Test is wrong; route to a fresh test implementer to give the input a line break as the other RH5404 tests do | FMT-PIPE-007 falls back to `Environment.NewLine` for input without a line break, so LF and CRLF rows cannot both pass | The asserted line ending follows from the unchanged FMT-PIPE-007; the layout asserted is unchanged | (repair) |
+| 2 | Implementer | Disputed CRLF row of `VerifyFixPutsEachEnumMemberOnItsOwnLineAndKeepsTheCommentBehindTheComma` (input without any line break) | Test is wrong; route to a fresh test implementer to give the input a line break as the other RH5404 tests do | FMT-PIPE-007 falls back to `Environment.NewLine` for input without a line break, so LF and CRLF rows cannot both pass | The asserted line ending follows from the unchanged FMT-PIPE-007; the layout asserted is unchanged | `10da333` |
 
 ## Follow-up candidates
 
@@ -60,4 +60,5 @@ The maintainer added that no further questions should be needed; cases an answer
 - Done: spec author (04, `9c41d9d`): answers recorded, change doc Accepted.
 - Done: test implementer (05, `9700b87`): 23 formatter test methods in EnumMemberLineStartTests plus cost, RH5404, RH5110 tests; existing enum tests rewritten; new-output tests fail on unchanged code only on enum member line starts.
 - Done: implementer (06, `a626b43`): FMT-BREAK-065 in `MemberLineStartRewriter`, `TokenGapNormalizer.StartLineOfToken` extracted; all tests pass except one disputed CRLF row.
-- Next: fresh test implementer (07) for the disputed row; then cleaner, spec checker, auditor, validator.
+- Done: test implementer (07, `10da333`): disputed row fixed, RH5404 tests 198/198.
+- Next: cleaner (08), spec checker, auditor, validator.
