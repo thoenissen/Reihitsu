@@ -2096,6 +2096,113 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzerTests : 
     }
 
     /// <summary>
+    /// Verifies that a comment above a statement of the set accessor, which the fix lays out as a part, keeps its text and
+    /// moves with the statement, which does not move, so the comment keeps its column
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("SHARED-FIX-013")]
+    [Requirement("FMT-PIPE-037")]
+    public async Task FixMovesACommentAboveAStatementOfTheOtherAccessorWithTheStatement(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int _x;
+
+                                    int P
+                                    {
+                                        get {|RH5417:{|} return _x; }
+                                        set
+                                        {
+                                                // c
+                                            _x = value;
+                                        }
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     int _x;
+
+                                     int P
+                                     {
+                                         get
+                                         {
+                                             return _x;
+                                         }
+                                         set
+                                         {
+                                                 // c
+                                             _x = value;
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a comment above the set accessor, in front of a token of the construct the fix lays out, is laid out as
+    /// before, while a comment above a statement of the set accessor stays with that statement and keeps its column
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("SHARED-FIX-013")]
+    [Requirement("FMT-PIPE-037")]
+    public async Task FixLaysOutACommentAboveTheSetAccessorAndMovesACommentAboveItsStatementWithTheStatement(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int _x;
+
+                                    int P
+                                    {
+                                        get {|RH5417:{|} return _x; }
+                                            // c
+                                        set
+                                        {
+                                                // d
+                                            _x = value;
+                                        }
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     int _x;
+
+                                     int P
+                                     {
+                                         get
+                                         {
+                                             return _x;
+                                         }
+
+                                         // c
+                                         set
+                                         {
+                                                 // d
+                                             _x = value;
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
     /// Verifies the diagnostics marked in the source and the fix result under LF and under CRLF
     /// </summary>
     /// <param name="testCode">The source with markup and LF line endings</param>
