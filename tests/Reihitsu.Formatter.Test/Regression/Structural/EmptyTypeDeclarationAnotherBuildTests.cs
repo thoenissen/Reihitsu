@@ -238,6 +238,29 @@ public class EmptyTypeDeclarationAnotherBuildTests : FormatterTestsBase
     }
 
     /// <summary>
+    /// Verifies the example of FMT-STRUCT-018 for a conditional group between the attribute lists, parsed without a symbol
+    /// <c>X</c>: the group stands inside the declaration, so FMT-STRUCT-031 keeps the semicolon, and the braces stay although
+    /// nothing in the body keeps them; the input is left unchanged
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-STRUCT-018")]
+    public void SpecificationExampleOfAConditionalGroupBetweenTheAttributeListsKeepsTheBraces()
+    {
+        const string input = """
+                             [System.Obsolete]
+                             #if !X
+                             [System.Serializable]
+                             #endif
+                             class E
+                             {
+                             }
+                             ;
+                             """;
+
+        AssertRuleResult(input);
+    }
+
+    /// <summary>
     /// Verifies the other side of the disabled-text case of FMT-STRUCT-018: a conditional group without disabled text behind
     /// the closing brace, with no semicolon behind it, does not keep the braces, and the empty class is converted
     /// </summary>

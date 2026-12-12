@@ -88,6 +88,39 @@ public class RH5404ElementMustNotBeOnSingleLineAnotherBuildTests : BatchCodeFixT
         await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies that the fix keeps the formatted class's own semicolon on its closing brace's line where the class's body holds
+    /// a conditional directive and only the brace stands in front of the semicolon, parsed without a symbol <c>DEBUG</c>
+    /// (FMT-STRUCT-031)
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-STRUCT-031")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyOwnSemicolonOfAClassWithADirectiveInsideStaysInTheFix(string endOfLine)
+    {
+        const string testData = """
+                                class {|RH5404:C|} { int _y;
+                                #if DEBUG
+                                    int _x;
+                                #endif
+                                };
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     int _y;
+                                 #if DEBUG
+                                     int _x;
+                                 #endif
+                                 };
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

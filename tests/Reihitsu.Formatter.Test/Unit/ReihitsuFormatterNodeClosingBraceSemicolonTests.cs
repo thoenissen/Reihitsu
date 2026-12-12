@@ -100,6 +100,38 @@ public class ReihitsuFormatterNodeClosingBraceSemicolonTests : FormatterTestsBas
     }
 
     /// <summary>
+    /// Verifies that a semicolon kept by a conditional directive inside a nested class stays, in the column of that class's
+    /// closing brace, where the target is the enclosing class, through both node-level entry points
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-STRUCT-031")]
+    public async Task SemicolonKeptByADirectiveInsideANestedClassInsideTheTargetStays()
+    {
+        const string input = "class O\n{\n    class A\n    {\n#if !X\n        int _x;\n#endif\n    }\n            ;\n}";
+        const string expectedDocument = "class O\n{\n    class A\n    {\n#if !X\n        int _x;\n#endif\n    }\n    ;\n}";
+
+        await AssertFormatsTarget(input, "O", expectedDocument);
+        await AssertFormatsNode(input, "O", expectedDocument);
+    }
+
+    /// <summary>
+    /// Verifies that a nested class given as target to
+    /// <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken)"/>
+    /// keeps its own semicolon, the target's last token, where a conditional directive stands inside it and only a line break
+    /// lies between the closing brace and the semicolon
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-STRUCT-031")]
+    public async Task NestedClassTargetWithADirectiveInsideKeepsItsOwnSemicolon()
+    {
+        const string input = "class O\n{\n    class A\n    {\n#if !X\n        int _x;\n#endif\n    }\n    ;\n}";
+
+        await AssertFormatsTarget(input, "A", input);
+    }
+
+    /// <summary>
     /// Verifies the example of FMT-STRUCT-018 for an empty class given as target to
     /// <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken)"/>, parsed without a symbol <c>X</c>: the
     /// disabled text behind its closing brace lies outside the target and keeps the braces

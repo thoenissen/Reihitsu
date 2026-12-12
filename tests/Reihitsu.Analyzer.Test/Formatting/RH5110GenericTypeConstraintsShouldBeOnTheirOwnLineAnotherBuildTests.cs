@@ -134,6 +134,81 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnotherBuildTests
         await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies that the fix keeps the semicolon of a nested class whose body holds a conditional directive, parsed without a
+    /// symbol <c>DEBUG</c>, in the column of the nested class's closing brace (FMT-STRUCT-031)
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-STRUCT-031")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifySemicolonOfANestedClassWithADirectiveInsideStaysInTheFix(string endOfLine)
+    {
+        const string testData = """
+                                class C<T> {|RH5110:where|} T : class
+                                {
+                                    class A
+                                    {
+                                #if DEBUG
+                                        int _x;
+                                #endif
+                                    }
+                                    ;
+                                }
+                                """;
+        const string fixedData = """
+                                 class C<T>
+                                     where T : class
+                                 {
+                                     class A
+                                     {
+                                 #if DEBUG
+                                         int _x;
+                                 #endif
+                                     }
+                                     ;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix keeps the formatted class's own semicolon on its closing brace's line where the class's body holds
+    /// a conditional directive and only the brace stands in front of the semicolon, parsed without a symbol <c>DEBUG</c>
+    /// (FMT-STRUCT-031)
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-STRUCT-031")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyOwnSemicolonOfAClassWithADirectiveInsideStaysInTheFix(string endOfLine)
+    {
+        const string testData = """
+                                class C<T> {|RH5110:where|} T : class
+                                {
+                                #if DEBUG
+                                    T _x;
+                                #endif
+                                };
+                                """;
+        const string fixedData = """
+                                 class C<T>
+                                     where T : class
+                                 {
+                                 #if DEBUG
+                                     T _x;
+                                 #endif
+                                 };
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

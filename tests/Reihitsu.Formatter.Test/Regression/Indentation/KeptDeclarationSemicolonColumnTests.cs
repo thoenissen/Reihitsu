@@ -132,6 +132,42 @@ public class KeptDeclarationSemicolonColumnTests : FormatterTestsBase
     }
 
     /// <summary>
+    /// Verifies that a semicolon kept by a conditional directive inside a nested class, written deeper, moves to the column of
+    /// that class's closing brace
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-INDENT-040")]
+    public void SemicolonKeptByADirectiveInsideTheDeclarationWrittenDeeperMovesToTheBracesColumn()
+    {
+        const string input = """
+                             class O
+                             {
+                                 class A
+                                 {
+                             #if !X
+                                     int _x;
+                             #endif
+                                 }
+                                         ;
+                             }
+                             """;
+        const string expected = """
+                                class O
+                                {
+                                    class A
+                                    {
+                                #if !X
+                                        int _x;
+                                #endif
+                                    }
+                                    ;
+                                }
+                                """;
+
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
     /// Verifies that a kept semicolon behind the closing brace of an extension block, written deeper, moves to the column of
     /// that brace
     /// </summary>

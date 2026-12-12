@@ -3156,6 +3156,30 @@ public class RH5412EmptyClassesShouldUseSemicolonDeclarationsAnalyzerTests : Bat
         await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies that a conditional group between the attribute lists of an empty class followed by a semicolon withholds the
+    /// fix, parsed without a symbol <c>X</c>: the group stands inside the declaration, so the formatter keeps the semicolon and
+    /// the braces (FMT-STRUCT-031, FMT-STRUCT-018), and the class is reported without a code fix
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-EMPTY-004")]
+    public async Task VerifyConditionalGroupBetweenTheAttributeListsInFrontOfASemicolonIsReportedWithoutCodeFix()
+    {
+        const string testData = """
+                                [System.Obsolete]
+                                #if !X
+                                [System.Serializable]
+                                #endif
+                                class {|RH5412:F|}
+                                {
+                                }
+                                ;
+                                """;
+
+        await VerifyNoCodeFixIsOffered(testData);
+    }
+
     #endregion // Tests
 
     #region Methods
