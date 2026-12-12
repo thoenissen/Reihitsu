@@ -37,6 +37,7 @@
 
 ## Follow-up candidates
 
+- Rule-page sweep: `documentation/rules/RH5103.md` still says "No code fix is offered when a stray semicolon separates the statements" (on main, untouched by this run); `create-rule-doc` keeps rule-specific limitations off rule pages. Sweep the rule pages for such notes (docs lane). Source: `09-spec-author.md`.
 - `SyntaxIndentationUtilities.ComputeStatementIndentLevel` has no production caller after this run; delete it with its two Core tests. Source: `06-implementer.md`.
 - RH5011: when a `case`/`default` label follows `break;` on the same line, the fix moves the label too and gives it the `break` line's indentation; no spec states this column (RH5011-005 / SHARED-STMT-007 cover statements only) and no test applies the fix to such a line. Specify and test it. Source: `06-implementer.md`.
 - **Maintainer-answered (Q7a):** general rule — code fixes are withheld where a comment shares a line with code (what RH5104 "Comments must be on their own line" reports; it already exists with a fix, so no new rule); the user runs the RH5104 fix first. Separate change; it deletes the comment special cases in the fixes, including the comment cases of this run's statement fixes. Scope deliberately open, to be specified in that issue: proposal A — only an RH5104-reported comment on the lines the fix changes blocks that fix (inputs: `a++; /* note */ if (a > 0) { }` RH5002 → no fix; `a++; a += 2; // sum` RH5103 → no fix; trailing `// number of items` on a field elsewhere → fix offered); alternative B — any such comment in the document blocks every fix (cost: end-of-line comments are common). Source: maintainer answer in chat.
@@ -56,4 +57,5 @@
 - 06 implementer: tests pass (193f331, handover dde0503). analyzer 15776/15776, core 1007/1007, architecture 295/295. src +105 −352.
 - 07 cleaner: clean (da1e5dd).
 - 08 spec checker: findings (1): RH5103 rule page line 24 corner-case note must go (create-rule-doc). Repair round 1 → spec author (09).
-- Next: spec author repair (09), then spec checker again (10).
+- 09 spec author: hint removed (382cc55).
+- Next: spec checker again (10), then auditor.
