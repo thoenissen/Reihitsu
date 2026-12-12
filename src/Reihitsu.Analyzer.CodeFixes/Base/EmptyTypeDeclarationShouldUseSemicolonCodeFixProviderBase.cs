@@ -56,8 +56,9 @@ public abstract class EmptyTypeDeclarationShouldUseSemicolonCodeFixProviderBase 
 
     /// <summary>
     /// Applies the code fix. A semicolon behind the closing brace is removed first, with what lies between the brace and the
-    /// semicolon kept behind the declaration as written (SHARED-EMPTY-005, SHARED-EMPTY-006,
-    /// <see cref="RemoveSemicolonBehindClosingBrace"/>). A type declaration that then shares its line with another member is
+    /// semicolon kept behind the declaration as written, and what the removal puts at the start of a line in the column of the
+    /// line where the declaration's chain starts (SHARED-EMPTY-005, SHARED-EMPTY-006, <see cref="RemoveSemicolonBehindClosingBrace"/>,
+    /// <see cref="BlankLineCodeFixUtilities.TryGetMemberColumn"/>). A type declaration that then shares its line with another member is
     /// separated from it, so that both stand on lines of their own (SHARED-FIX-007); then the declaration is formatted
     /// through the formatter
     /// </summary>
@@ -70,9 +71,12 @@ public abstract class EmptyTypeDeclarationShouldUseSemicolonCodeFixProviderBase 
         if (EmptyTypeDeclarationSemicolonAnalysisUtilities.IsSemicolonBehindClosingBrace(typeDeclaration.SemicolonToken))
         {
             var sourceText = await document.GetTextAsync(cancellationToken).ConfigureAwait(false);
+            var originalRoot = await typeDeclaration.SyntaxTree.GetRootAsync(cancellationToken).ConfigureAwait(false);
             var annotation = new SyntaxAnnotation();
 
-            document = RemoveSemicolonBehindClosingBrace(document, sourceText, typeDeclaration, annotation);
+            BlankLineCodeFixUtilities.TryGetMemberColumn(sourceText, originalRoot, typeDeclaration, out var memberColumn);
+
+            document = RemoveSemicolonBehindClosingBrace(document, typeDeclaration, memberColumn ?? string.Empty, annotation);
 
             var root = await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
 
@@ -154,9 +158,8 @@ public abstract class EmptyTypeDeclarationShouldUseSemicolonCodeFixProviderBase 
     /// <summary>
     /// Determines whether the semicolon's text removal puts what stood behind the semicolon on its line at the start of a
     /// line (<see cref="EmptyTypeDeclarationSemicolonAnalysisUtilities.PutsWhatFollowsSemicolonAtLineStart"/>) while the line
-    /// on which the declaration starts does not begin with a member
-    /// (<see cref="BlankLineCodeFixUtilities.LineBeginsWithMember"/>), so that its whitespace is no member column to start
-    /// that line with (SHARED-EMPTY-011)
+    /// where the declaration's chain starts does not begin with a member (<see cref="BlankLineCodeFixUtilities.TryGetMemberColumn"/>),
+    /// so that the text holds no member column to start that line with (SHARED-EMPTY-011)
     /// </summary>
     /// <param name="sourceText">Text of the document</param>
     /// <param name="root">Syntax root of the document</param>
@@ -165,28 +168,32 @@ public abstract class EmptyTypeDeclarationShouldUseSemicolonCodeFixProviderBase 
     private static bool PutsWhatFollowsSemicolonAtLineStartOutsideMemberColumn(SourceText sourceText, SyntaxNode root, TypeDeclarationSyntax typeDeclaration)
     {
         return EmptyTypeDeclarationSemicolonAnalysisUtilities.PutsWhatFollowsSemicolonAtLineStart(typeDeclaration)
-               && BlankLineCodeFixUtilities.LineBeginsWithMember(sourceText, root, typeDeclaration) == false;
+               && BlankLineCodeFixUtilities.TryGetMemberColumn(sourceText, root, typeDeclaration, out _) == false;
     }
 
     /// <summary>
     /// Removes the semicolon behind the declaration's closing brace as FMT-STRUCT-031 removes its text, and leaves the braces
     /// for the formatter to convert: the brace and the token behind the semicolon get the trivia a parse of the text without
     /// the semicolon gives them, so every comment, directive, and disabled text of the gap keeps its order, line, and column.
-    /// What the removal puts at the start of a line starts with the indentation of the line on which the declaration starts
-    /// (SHARED-EMPTY-006)
+    /// What the removal puts at the start of a line starts with the given member column (SHARED-EMPTY-006)
     /// </summary>
     /// <param name="document">Document</param>
-    /// <param name="sourceText">Text of <paramref name="document"/></param>
     /// <param name="typeDeclaration">Type declaration that owns a semicolon behind its closing brace</param>
+    /// <param name="memberColumn">
+    /// Whitespace of the line where the declaration's chain starts, or an empty string when that line does not begin with a
+    /// member. The column is never <see langword="null"/>, so the whitespace behind the semicolon always goes where the
+    /// removal puts what stood behind it at the start of a line. Without a member column, the fix is withheld wherever that
+    /// start of a line holds a comment or a token (SHARED-EMPTY-011); what is left is whitespace at the end of the file,
+    /// which goes, and nothing is written in its place
+    /// </param>
     /// <param name="annotation">Annotation the declaration carries in the result</param>
     /// <returns>The updated document</returns>
-    private static Document RemoveSemicolonBehindClosingBrace(Document document, SourceText sourceText, TypeDeclarationSyntax typeDeclaration, SyntaxAnnotation annotation)
+    private static Document RemoveSemicolonBehindClosingBrace(Document document, TypeDeclarationSyntax typeDeclaration, string memberColumn, SyntaxAnnotation annotation)
     {
         var root = typeDeclaration.SyntaxTree.GetRoot();
         var semicolon = typeDeclaration.SemicolonToken;
         var nextToken = semicolon.GetNextToken(includeZeroWidth: true);
-        var lineIndentation = FormattingTextAnalysisUtilities.GetLeadingWhitespace(FormattingTextAnalysisUtilities.GetLineText(sourceText, sourceText.Lines.GetLineFromPosition(typeDeclaration.SpanStart)));
-        var (closeBraceTrailingTrivia, nextTokenLeadingTrivia) = EmptyTypeDeclarationSemicolonAnalysisUtilities.SplitTriviaAroundRemovedSemicolon(typeDeclaration.CloseBraceToken, semicolon, lineIndentation);
+        var (closeBraceTrailingTrivia, nextTokenLeadingTrivia) = EmptyTypeDeclarationSemicolonAnalysisUtilities.SplitTriviaAroundRemovedSemicolon(typeDeclaration.CloseBraceToken, semicolon, memberColumn);
 
         var newDeclaration = typeDeclaration.WithCloseBraceToken(typeDeclaration.CloseBraceToken.WithTrailingTrivia(closeBraceTrailingTrivia))
                                             .WithSemicolonToken(default)

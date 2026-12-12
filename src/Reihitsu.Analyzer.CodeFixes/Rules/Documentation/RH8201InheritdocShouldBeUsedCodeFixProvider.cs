@@ -12,7 +12,6 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 using Reihitsu.Analyzer.CodeFixes.Base;
-using Reihitsu.Analyzer.Core;
 using Reihitsu.Analyzer.Rules.Documentation;
 using Reihitsu.Core;
 using Reihitsu.Formatter.Utilities;
@@ -73,7 +72,7 @@ public class RH8201InheritdocShouldBeUsedCodeFixProvider : ReihitsuCodeFixProvid
     private static bool IsImplicitImplementationWithConditionalInterfaces(MemberDeclarationSyntax declaration, SemanticModel semanticModel, CancellationToken cancellationToken)
     {
         if (declaration.Modifiers.Any(SyntaxKind.OverrideKeyword)
-            || DocumentationAnalysisUtilities.IsExplicitInterfaceImplementation(declaration))
+            || DeclarationModifierUtilities.IsExplicitInterfaceImplementation(declaration))
         {
             return false;
         }

@@ -84,9 +84,10 @@ public static class OrderingDeclarationUtilities
 
     /// <summary>
     /// Gets the accessibility group in which the ordering rules compare the declaration. A stated accessibility decides
-    /// the group (SHARED-ORDACC-001). A declaration without one counts as <see cref="OrderingAccessibilityGroup.Public"/>
-    /// when an interface declaration directly contains it, and as <see cref="OrderingAccessibilityGroup.Private"/>
-    /// otherwise (SHARED-ORDACC-002). Every explicit interface implementation is in
+    /// the group (SHARED-ORDACC-001). A declaration without one counts in the group of its default accessibility
+    /// (<see cref="DeclarationModifierUtilities.GetDefaultAccessibility"/>): <see cref="OrderingAccessibilityGroup.Public"/>
+    /// when an interface declaration directly contains it, and <see cref="OrderingAccessibilityGroup.Private"/> as a
+    /// member of any other type (SHARED-ORDACC-002). Every explicit interface implementation is in
     /// <see cref="OrderingAccessibilityGroup.ExplicitInterfaceImplementation"/> (SHARED-ORDACC-004). A static
     /// constructor, an extension block, and a <see langword="partial"/> type declaration without a stated accessibility
     /// are in no group and return <see cref="OrderingAccessibilityGroup.None"/> (SHARED-ORDACC-003, SHARED-ORDACC-005,
@@ -96,7 +97,7 @@ public static class OrderingDeclarationUtilities
     /// <returns>The accessibility group, or <see cref="OrderingAccessibilityGroup.None"/> when the declaration is in no group</returns>
     public static OrderingAccessibilityGroup GetOrderingAccessibilityGroup(MemberDeclarationSyntax memberDeclaration)
     {
-        if (IsExplicitInterfaceImplementation(memberDeclaration))
+        if (DeclarationModifierUtilities.IsExplicitInterfaceImplementation(memberDeclaration))
         {
             return OrderingAccessibilityGroup.ExplicitInterfaceImplementation;
         }
@@ -115,9 +116,12 @@ public static class OrderingDeclarationUtilities
             return OrderingAccessibilityGroup.None;
         }
 
-        return memberDeclaration.Parent is InterfaceDeclarationSyntax
-                   ? OrderingAccessibilityGroup.Public
-                   : OrderingAccessibilityGroup.Private;
+        return DeclarationModifierUtilities.GetDefaultAccessibility(memberDeclaration) switch
+               {
+                   Accessibility.Public => OrderingAccessibilityGroup.Public,
+                   Accessibility.Internal => OrderingAccessibilityGroup.Internal,
+                   _ => OrderingAccessibilityGroup.Private
+               };
     }
 
     /// <summary>
@@ -470,23 +474,6 @@ public static class OrderingDeclarationUtilities
                              : (int?)null;
 
         return layoutKind is not ((int)LayoutKind.Auto or (int)LayoutKind.Explicit);
-    }
-
-    /// <summary>
-    /// Determines whether the declaration explicitly implements an interface member
-    /// </summary>
-    /// <param name="memberDeclaration">Declaration</param>
-    /// <returns><see langword="true"/> if the declaration names an explicit interface specifier</returns>
-    private static bool IsExplicitInterfaceImplementation(MemberDeclarationSyntax memberDeclaration)
-    {
-        return memberDeclaration switch
-               {
-                   MethodDeclarationSyntax methodDeclaration => methodDeclaration.ExplicitInterfaceSpecifier != null,
-                   BasePropertyDeclarationSyntax propertyDeclaration => propertyDeclaration.ExplicitInterfaceSpecifier != null,
-                   OperatorDeclarationSyntax operatorDeclaration => operatorDeclaration.ExplicitInterfaceSpecifier != null,
-                   ConversionOperatorDeclarationSyntax conversionOperatorDeclaration => conversionOperatorDeclaration.ExplicitInterfaceSpecifier != null,
-                   _ => false,
-               };
     }
 
     /// <summary>

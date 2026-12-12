@@ -20,7 +20,7 @@ internal static class NamingAccessibilityClassifier
     /// <returns>The effective accessibility owner, or <see cref="Accessibility.NotApplicable"/> when no rule owns it</returns>
     internal static Accessibility GetEffectiveAccessibility(MemberDeclarationSyntax declaration)
     {
-        if (declaration is PropertyDeclarationSyntax { ExplicitInterfaceSpecifier: not null })
+        if (DeclarationModifierUtilities.IsExplicitInterfaceImplementation(declaration))
         {
             return Accessibility.NotApplicable;
         }
@@ -49,9 +49,7 @@ internal static class NamingAccessibilityClassifier
             return Accessibility.Private;
         }
 
-        return declaration.Parent is InterfaceDeclarationSyntax
-                   ? Accessibility.Public
-                   : Accessibility.Private;
+        return DeclarationModifierUtilities.GetDefaultAccessibility(declaration);
     }
 
     #endregion // Methods

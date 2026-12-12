@@ -1,6 +1,8 @@
-﻿using System.Linq;
+﻿using System;
+using System.Linq;
 using System.Threading.Tasks;
 
+using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
@@ -2374,6 +2376,57 @@ public class RH5408SimpleAutoPropertiesShouldBeSingleLinedAnalyzerTests : BatchC
                                  """;
 
         await VerifyFixAllInOneIterationWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the single fixes of two reported properties, the second starting on the last line of the first and a
+    /// third member starting on the last line of the second, give the result of Fix All in either order: the second
+    /// property's chain starts on the line of the first, which begins with a member, under LF and CRLF
+    /// </summary>
+    /// <param name="order">The names of the properties in the order their fixes are applied</param>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("PQ", "\n")]
+    [DataRow("PQ", "\r\n")]
+    [DataRow("QP", "\n")]
+    [DataRow("QP", "\r\n")]
+    [Requirement("SHARED-FIX-002")]
+    [Requirement("SHARED-FIX-007")]
+    public async Task EveryOrderOfTheSingleFixesOfTwoPropertiesChainedAcrossLinesGivesTheResultOfFixAll(string order, string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int P
+                                    {
+                                        get;
+                                    } int Q
+                                    {
+                                        get;
+                                    } int R { get; }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     int P { get; }
+                                     int Q { get; }
+                                     int R { get; }
+                                 }
+                                 """;
+
+        var actual = await ApplyCodeFixesAtInOrderAsync(ConvertEndOfLine(testData, endOfLine),
+                                                        RH5408SimpleAutoPropertiesShouldBeSingleLinedAnalyzer.DiagnosticId,
+                                                        order.Select(name => (Func<SyntaxNode, Location>)(root => root.DescendantNodes()
+                                                                                                                      .OfType<PropertyDeclarationSyntax>()
+                                                                                                                      .Single(property => property.Identifier.ValueText == name.ToString())
+                                                                                                                      .GetLocation()))
+                                                             .ToArray());
+
+        Assert.AreEqual(ConvertEndOfLine(fixedData, endOfLine), actual, $"The fixes applied in the order {order} must give the result of Fix All.");
+
+        await Verify(actual);
     }
 
     #endregion // Tests

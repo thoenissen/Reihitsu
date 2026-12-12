@@ -370,6 +370,31 @@ public abstract class AnalyzerTestsBase<TAnalyzer, TCodeFix> : AnalyzerTestsBase
     }
 
     /// <summary>
+    /// Applies the code fix at each location the callbacks select, one after another in the order given, each time to the
+    /// raw result of the previous fix, and returns the resulting raw source text. Used where a test chooses the order in
+    /// which a user applies the single fixes, rather than document order, and fails when a fix is not offered at a location
+    /// </summary>
+    /// <param name="source">Source text without markup</param>
+    /// <param name="diagnosticId">Diagnostic ID</param>
+    /// <param name="locationProviders">Callbacks that select, on the current text, the diagnostic location of each fix in turn</param>
+    /// <returns>The source text after applying every fix</returns>
+    protected static async Task<string> ApplyCodeFixesAtInOrderAsync(string source, string diagnosticId, params Func<SyntaxNode, Location>[] locationProviders)
+    {
+        var currentSource = source;
+
+        for (var fixIndex = 0; fixIndex < locationProviders.Length; fixIndex++)
+        {
+            var fixedSource = await TryApplyCodeFixAtAsync(currentSource, diagnosticId, locationProviders[fixIndex]).ConfigureAwait(false);
+
+            Assert.IsNotNull(fixedSource, $"Fix {fixIndex + 1} of the chosen order must be offered on:{Environment.NewLine}{currentSource}");
+
+            currentSource = fixedSource;
+        }
+
+        return currentSource;
+    }
+
+    /// <summary>
     /// Verifies that the analyzer reports exactly the diagnostics marked in the source, and that the code fix for the
     /// first diagnostic is either withheld, where <paramref name="mayBeWithheld"/> allows it, or produces exactly one
     /// of the accepted texts, line endings included, on which the analyzer reports nothing and which compiles. Used
