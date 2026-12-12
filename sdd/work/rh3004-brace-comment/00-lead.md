@@ -48,4 +48,4 @@ _None yet._
 - Done: cleaner (07) — clean, Release build 0 warnings.
 - Done: spec checker (08) — consistent, no findings. `origin/main` not ahead; Release build green.
 - Done: auditor (09) on audited SHA `e6af4d4` (base `dc12bb4`) — findings: #1 medium, same requirement, tests only (`/** */` test does not exercise the change; add DocumentationMode.None rows for `/** c */` and `/// c`, correct the Parse-mode test's summary).
-- Repair round 1 (of 3): worklist #1 → test implementer (fresh, 10). Then cleaner (11), spec checker (12), auditor on the repair (13), validator (14).
+- Repair round 1 (of 3): worklist #1 → test implementer (fresh, 10) — done, `ba43324`, tests only. Then cleaner (11), spec checker (12), auditor on the repair (13), validator (14).
