@@ -62,4 +62,5 @@ behavior-change — the issue requests new behavior of an analyzer and its code 
 - Test implementer 12 done (a896d3c): 11 tests, 7 failing as expected.
 - Implementer 13 done (0c42dea, d7c4d31): test disputed (deep-test depth).
 - Test implementer 14 done (4b61c77): depth 100 000; full analyzer runs green (tiered and TC=0).
-- Next step (repair round 1): cleaner 15 → spec checker 16 → auditor 17 (repair only) → validator → implementer 13 (finding 1) → cleaner → spec checker → auditor (repair only) → validator.
+- Cleaner 15 done (40abc9c): clean.
+- Next step (repair round 1): spec checker 16 → auditor 17 (repair only) → validator → implementer 13 (finding 1) → cleaner → spec checker → auditor (repair only) → validator.
