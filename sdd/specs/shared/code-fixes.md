@@ -5,7 +5,7 @@
 | ID prefix | SHARED-FIX |
 | Status | Active |
 | Code owners | `ConstructPartsCodeFixUtilities` |
-| Uses | FMT-PIPE-005, FMT-PIPE-007, FMT-PIPE-017, FMT-PIPE-018, FMT-PIPE-030, FMT-PIPE-031, FMT-PIPE-032, FMT-PIPE-033, FMT-PIPE-035, FMT-STRUCT-003, FMT-STRUCT-030, FMT-UNSUP-001, FMT-UNSUP-002, FMT-UNSUP-003, FMT-UNSUP-004, FMT-UNSUP-007, FMT-UNSUP-020, FMT-USING-009, FMT-USING-012, RH2001-009, RH2001-010, RH3004-006, RH3004-008, RH3004-009, RH5111-004, RH5303-005, RH5308-004, RH7004-004, RH7004-007, RH7309-006, RH7309-007, SHARED-ATTR-026, SHARED-BRACE-002, SHARED-BRACE-003, SHARED-CASING-014, SHARED-DIAG-008, SHARED-DIAG-010, SHARED-DIAG-011, SHARED-DOC-004, SHARED-GETONLY-008, SHARED-JOIN-001, SHARED-ORDER-002, SHARED-ORDER-006, SHARED-ORDER-008, SHARED-ORDER-009, SHARED-ORDER-010 |
+| Uses | FMT-PIPE-005, FMT-PIPE-007, FMT-PIPE-017, FMT-PIPE-018, FMT-PIPE-030, FMT-PIPE-031, FMT-PIPE-032, FMT-PIPE-033, FMT-PIPE-035, FMT-PIPE-037, FMT-STRUCT-003, FMT-STRUCT-030, FMT-UNSUP-001, FMT-UNSUP-002, FMT-UNSUP-003, FMT-UNSUP-004, FMT-UNSUP-007, FMT-UNSUP-020, FMT-USING-009, FMT-USING-012, RH2001-009, RH2001-010, RH3004-006, RH3004-008, RH3004-009, RH5111-004, RH5303-005, RH5304-004, RH5308-004, RH7004-004, RH7004-007, RH7309-006, RH7309-007, SHARED-ATTR-026, SHARED-BRACE-002, SHARED-BRACE-003, SHARED-CASING-014, SHARED-DIAG-008, SHARED-DIAG-010, SHARED-DIAG-011, SHARED-DOC-004, SHARED-GETONLY-008, SHARED-JOIN-001, SHARED-ORDER-002, SHARED-ORDER-006, SHARED-ORDER-008, SHARED-ORDER-009, SHARED-ORDER-010 |
 
 This spec covers what holds for every code fix of an analyzer rule, so a rule spec states only what its own fix produces and when it is withheld. It applies to every rule whose header names a code fix, without being listed under `Uses`; SHARED-FIX-002 applies to the rules whose header says `Fix All`.
 
@@ -1597,15 +1597,15 @@ class C
 
 ### SHARED-FIX-013 — The parts of a construct a fix lays out keep their own code
 
-Where a rule's spec names the construct its fix lays out and that construct's parts under this requirement, the fix MUST lay out the construct as `FormatNodeInDocumentAsync` lays it out in its layout-only mode, with the construct as the target and those parts as its parts (FMT-PIPE-035). Each part then keeps its own code, apart from the line breaks a join removes inside it, and moves as one piece with its first token, apart from a later line laid out from a token that a join moves, which keeps its offset to that token (FMT-PIPE-035), and the construct's own tokens and the gaps around the parts are laid out as the formatter lays out the construct around the parts as they are kept. In particular:
+Where a rule's spec names the construct its fix lays out and that construct's parts under this requirement, the fix MUST lay out the construct as `FormatNodeInDocumentAsync` lays it out in its layout-only mode, with the construct as the target and those parts as its parts (FMT-PIPE-035). Each part then keeps its own code, apart from the line breaks a join removes inside it, and moves as one piece with its first token, apart from a later line laid out from a token that a join moves, which keeps its offset to that token (FMT-PIPE-035), and the construct's own tokens and the gaps around the parts are laid out as the formatter lays out the construct around the parts as they are kept. The lines above each part — the comment, documentation-comment, and directive lines on their own lines between the line in front of the part and the part's first line — stay with the part: they keep their text and move with it (FMT-PIPE-037), unless the rule's spec states that the formatter lays them out, as RH5303-005 and RH5304-004 do. In particular:
 
-- **Withholding.** The fix MUST NOT be offered when a part that spans several lines has a tab in the whitespace in front of one of its lines that moves, its first line included where the part starts that line. A line that moves here is every line of the part that holds text, other than a line that keeps its column as SHARED-FIX-007 (*Moved code*) classifies it: a comment line in column 0 and the line of a directive other than `#region` and `#endregion`. A tab in front of a line that keeps its column, or on a blank line, withholds nothing, because the layout-only mode keeps that line's column and its whitespace as written (FMT-PIPE-035): a `#pragma` line indented with a tab inside a statement of a block RH5403 reports leaves the fix offered, and the line keeps its tab. The diagnostic is still reported. A tab between two tokens of a part is the part's code and withholds nothing.
+- **Withholding.** The fix MUST NOT be offered when a part that spans several lines has a tab in the whitespace in front of one of its lines that moves, its first line included where the part starts that line. A line that moves here is every line of the part that holds text, other than a line that keeps its column as SHARED-FIX-007 (*Moved code*) classifies it: a comment line in column 0 and the line of a directive other than `#region` and `#endregion`. A tab in front of a line that keeps its column, or on a blank line, withholds nothing, because the layout-only mode keeps that line's column and its whitespace as written (FMT-PIPE-035): a `#pragma` line indented with a tab inside a statement of a block RH5403 reports leaves the fix offered, and the line keeps its tab. The diagnostic is still reported. A tab between two tokens of a part is the part's code and withholds nothing. Where the lines above the parts stay with them, the fix MUST NOT be offered either when a line above a part that moves has a tab in the whitespace in front of it, whether or not the part spans lines; a line above a part moves unless it keeps its column as FMT-PIPE-037 (*Columns*) classifies it, and a tab in front of a line above a part that keeps its column, or on a blank line above it, withholds nothing, and the line keeps its tab.
 - **Line endings.** A line break a part keeps gets the document's line ending, as SHARED-FIX-008 states for a line break a fix keeps in the code it changes.
 - **Nested constructs.** A construct inside a part that the same rule reports keeps its code with the part, apart from the line breaks a join removes inside it (FMT-PIPE-035). Where it is still reported after one application of the fix to the outer construct, it stays as written until its own fix runs; a Fix All corrects both in one application (SHARED-FIX-002).
 
 Each rule spec that uses this requirement names its construct and its parts; this requirement specifies the outcome only for those.
 
-Why: The diagnostic of these rules is about the layout of a construct — where its parts start and where its delimiters go — and not about the code inside a part; formatting the parts as well would change code the diagnostic is not about (SHARED-FIX-006). The decisions that depend on the parts belong to the formatter's phases, so the fix leaves them to the formatter's layout-only mode instead of predicting them (FMT-PIPE-035). A tab in front of a line of a part that spans lines is rare — RH5601 reports a tab — and withholding the fix is a cheap check, where moving such a line would have to decide how many columns the tab counts; a line that keeps its column does not move, so its tab needs no count.
+Why: The diagnostic of these rules is about the layout of a construct — where its parts start and where its delimiters go — and not about the code inside a part; formatting the parts as well would change code the diagnostic is not about (SHARED-FIX-006). The decisions that depend on the parts belong to the formatter's phases, so the fix leaves them to the formatter's layout-only mode instead of predicting them (FMT-PIPE-035). A tab in front of a line of a part that spans lines is rare — RH5601 reports a tab — and withholding the fix is a cheap check, where moving such a line would have to decide how many columns the tab counts; a line that keeps its column does not move, so its tab needs no count. The same holds for a line above a part, which moves with the part. The comment and directive lines above a part go with that part, not with the construct around it, so they keep their text and move with it, as the part's own lines do (FMT-PIPE-037); a rule whose diagnostic judges the column of a comment above an element, as RH5303 and RH5304 do, has that comment's line laid out instead, because its fix has to correct what it reports (SHARED-FIX-001).
 
 Example — the RH5101 fix keeps the spacing inside an argument:
 
@@ -1811,6 +1811,57 @@ class C
             }
         }
     }
+}
+```
+
+Example — the comment above an element of a collection expression moves with the element, for RH5305. The element `2` moves thirteen columns to the right, and `// c` with it; the blank line in front of `// c`, between the comma and the element, is the formatter's:
+
+```csharp
+class C
+{
+    int[] M() => {|RH5305:[1,
+            // c
+        2]|};
+}
+```
+
+```csharp
+class C
+{
+    int[] M() => [
+                     1,
+
+                         // c
+                     2
+                 ];
+}
+```
+
+Formatting the document would put `// c` in the column of `2`.
+
+Example — a tab in front of a comment line above a member that moves withholds the fix, for RH5404; the whitespace in front of `// c` is one tab:
+
+```csharp
+class {|RH5404:K|}
+{
+	// c
+    int _a; }
+```
+
+is reported, and no code fix is offered. The other side: a tab in front of a `#pragma` line above the member, which keeps its column, leaves the fix offered, and the line keeps its tab:
+
+```csharp
+class {|RH5404:K|}
+{
+	#pragma warning disable CS0169
+    int _a; }
+```
+
+```csharp
+class K
+{
+	#pragma warning disable CS0169
+    int _a;
 }
 ```
 

@@ -1,0 +1,454 @@
+# The lines above a kept part stay with the part
+
+| | |
+|---|---|
+| Status | Draft |
+| Date | 2026-12 |
+| Affected requirements | FMT-PIPE-035, FMT-PIPE-037, SHARED-FIX-013, FMT-INDENT-009, FMT-INDENT-010, RH5303-005, RH5304-004, RH5404-003 |
+| Depends on | [Layout fixes keep the code of the parts inside the construct they lay out](layout-fix-parts-keep-their-code.md) |
+
+## What
+
+- **The lines above a part stay with the part.** The layout fixes that keep the code of a construct's parts (SHARED-FIX-013) now also keep the lines above each part: the comment lines, the documentation comments, and the directive lines on their own lines between the line in front of the part and the part's first line. They keep their text as written, so a one-line `/// <summary>x</summary>` stays on one line, and they move with the part by the part's shift, so they keep their columns relative to the part. As for the part's own lines, a comment line in column 0, the line of a directive other than `#region` and `#endregion`, a later line of a comment that spans lines, and a line of disabled text keep their column; a `#region` or `#endregion` line moves with the part (FMT-PIPE-037).
+- **The boundary is the trivia the part's first token owns.** The lines above a part are the lines of that token's leading trivia in front of its own line, where that trivia starts at the start of a line. A `///` comment written behind the code in front of the part, which the compiler also gives to the part's first token, is above no part: the formatter still moves it onto a line of its own and lays it out, and so it does every line of the trivia behind it.
+- **A line above a part that would land left of the construct's line.** Where a line above a part that moves would, by the part's shift, start left of the indentation of the line the construct starts on, the lines above that part are laid out as before, and the part keeps its code.
+- **RH5303 and RH5304 keep laying out the lines above an element.** Both rules report a comment above an element that does not start in the element's column (SHARED-INIT-001), so their fixes lay those lines out as before, to correct what they report.
+- **New withholding for a rare class.** Where the lines above the parts stay with them, the fix is withheld when a line above a part that moves has a tab in the whitespace in front of it. A tab in front of a line above a part that keeps its column, such as an indented `#pragma` line, withholds nothing; that line keeps its column and its tab.
+- **The layout-only mode of `FormatNodeInDocumentAsync`** keeps the lines above the parts where its caller asks for it (FMT-PIPE-037); every fix that lays out its construct under SHARED-FIX-013 asks for it, apart from those of RH5303 and RH5304.
+
+The rules that reach the change are RH5305, RH5403, RH5404, and RH5417. RH5101 and RH5102 withhold their fix for a comment or a directive inside the argument list (RH5101-004, RH5102-004), RH5306 and RH5307 do not report a list that holds a comment or a directive, and RH5308 withholds its fix for a comment between an operator and its branch (RH5308-005); a comment above a conditional's condition is the leading trivia of the construct itself, which stays as written already (FMT-PIPE-017).
+
+What stays:
+
+- The blank lines above a part: between two parts they stay as written, and between a brace or a comma and the part the formatter decides them, as before.
+- A comment or a directive in front of a token of the construct, such as one in front of the closing brace of a type body, and the `#endregion` there.
+- A comment behind a part on its line, and a comment that stands on the part's first line in front of its first token.
+- The leading trivia of the construct itself (FMT-PIPE-017).
+- Whole-document formatting: the formatter's own output does not change.
+
+The callers that reach the change are the code fixes alone, applied in the IDE through the analyzer package (`sdd/policy.md`, *Supported inputs*).
+
+## Why
+
+A comment, a documentation comment, or a directive on its own lines above a part goes with that part: it describes or controls the code below it. The diagnostics of these rules are about where the construct's braces, delimiters, and parts start, not about those lines, yet the fixes rewrote them: a one-line documentation summary above a member of a reported type body was spread over three lines, and a comment written at another offset than its member was re-indented. The earlier change kept those lines out of its scope; this change applies the rule a part's own lines follow to the lines above it, so the piece the author wrote — the lines above and the part — keeps its code and moves as one.
+
+## Visible output changes
+
+Every change is a code-fix result. The "before" outputs were measured on this branch, which carries the earlier change, with `scripts/apply-fix.sh`, under LF and CRLF alike. The "after" outputs are derived from the requirements, because the change is not built yet; each was checked to compile and not to be reported again by its rule.
+
+### 1. RH5404 · a documentation comment above a member
+
+```csharp
+// input
+class K
+{
+    /// <summary>x</summary>
+    int _a; }
+```
+
+```csharp
+// before
+class K
+{
+    /// <summary>
+    /// x
+    /// </summary>
+    int _a;
+}
+```
+
+```csharp
+// after
+class K
+{
+    /// <summary>x</summary>
+    int _a;
+}
+```
+
+### 2. RH5404 · the lines above a member that moves
+
+```csharp
+// input
+class K { int _a;
+            // c
+          /// <summary>x</summary>
+//  int _old;
+          #region R
+          #pragma warning disable CS0169
+          int _b;
+          #endregion
+}
+```
+
+```csharp
+// before
+class K
+{
+    int _a;
+    // c
+    /// <summary>
+    /// x
+    /// </summary>
+    //  int _old;
+    #region R
+#pragma warning disable CS0169
+    int _b;
+
+    #endregion
+}
+```
+
+```csharp
+// after
+class K
+{
+    int _a;
+      // c
+    /// <summary>x</summary>
+//  int _old;
+    #region R
+          #pragma warning disable CS0169
+    int _b;
+
+    #endregion
+}
+```
+
+### 3. RH5404 · a comment that spans lines above a member
+
+```csharp
+// input
+class K { int _a;
+            /* c
+               d */
+        int _b; }
+```
+
+```csharp
+// before
+class K
+{
+    int _a;
+    /* c
+               d */
+    int _b;
+}
+```
+
+```csharp
+// after
+class K
+{
+    int _a;
+        /* c
+               d */
+    int _b;
+}
+```
+
+### 4. RH5404 · a line above a member that would land left of the declaration's line
+
+```csharp
+// input
+namespace N
+{
+    class K { int _a;
+  // c
+        int _b = 1+2;
+    // d
+        int _c = 3+4; }
+}
+```
+
+```csharp
+// before
+namespace N
+{
+    class K
+    {
+        int _a;
+        // c
+        int _b = 1+2;
+        // d
+        int _c = 3+4;
+    }
+}
+```
+
+```csharp
+// after
+namespace N
+{
+    class K
+    {
+        int _a;
+        // c
+        int _b = 1+2;
+    // d
+        int _c = 3+4;
+    }
+}
+```
+
+`// c` would start in column 2, left of the declaration's line, so it is laid out as before; `// d` starts in column 4, the indentation of that line, and stays.
+
+### 5. RH5305 · a comment above an element
+
+```csharp
+// input
+class C
+{
+    int[] M() => [1,
+            // c
+        2];
+}
+```
+
+```csharp
+// before
+class C
+{
+    int[] M() => [
+                     1,
+
+                     // c
+                     2
+                 ];
+}
+```
+
+```csharp
+// after
+class C
+{
+    int[] M() => [
+                     1,
+
+                         // c
+                     2
+                 ];
+}
+```
+
+### 6. RH5403 · a comment above a statement of the other block
+
+```csharp
+// input
+class C
+{
+    void M(bool b, int x)
+    {
+        if (b) { x++; }
+        else
+        {
+                // c
+            x--;
+        }
+    }
+}
+```
+
+```csharp
+// before
+class C
+{
+    void M(bool b, int x)
+    {
+        if (b)
+        {
+            x++;
+        }
+        else
+        {
+            // c
+            x--;
+        }
+    }
+}
+```
+
+```csharp
+// after
+class C
+{
+    void M(bool b, int x)
+    {
+        if (b)
+        {
+            x++;
+        }
+        else
+        {
+                // c
+            x--;
+        }
+    }
+}
+```
+
+### 7. RH5417 · a comment above a statement of the other accessor
+
+```csharp
+// input
+class C
+{
+    int _x;
+
+    int P
+    {
+        get { return _x; }
+        set
+        {
+                // c
+            _x = value;
+        }
+    }
+}
+```
+
+```csharp
+// before
+class C
+{
+    int _x;
+
+    int P
+    {
+        get
+        {
+            return _x;
+        }
+        set
+        {
+            // c
+            _x = value;
+        }
+    }
+}
+```
+
+```csharp
+// after
+class C
+{
+    int _x;
+
+    int P
+    {
+        get
+        {
+            return _x;
+        }
+        set
+        {
+                // c
+            _x = value;
+        }
+    }
+}
+```
+
+### 8. RH5404 · a tab in front of a line above a member
+
+The whitespace in front of `// c` and of `#pragma` is one tab.
+
+```csharp
+// input
+class K
+{
+	// c
+    int _a; }
+```
+
+```csharp
+// before
+class K
+{
+    // c
+    int _a;
+}
+```
+
+After: the diagnostic is reported, and no code fix is offered.
+
+```csharp
+// input
+class K
+{
+	#pragma warning disable CS0169
+    int _a; }
+```
+
+```csharp
+// before
+class K
+{
+#pragma warning disable CS0169
+    int _a;
+}
+```
+
+```csharp
+// after
+class K
+{
+	#pragma warning disable CS0169
+    int _a;
+}
+```
+
+### Unchanged
+
+A `///` comment written behind the code in front of a member, and a comment in front of the closing brace:
+
+```csharp
+// input
+class K { int _a; /// <summary>x</summary>
+    int _b;
+        // c
+}
+```
+
+```csharp
+// before and after
+class K
+{
+    int _a;
+    /// <summary>
+    /// x
+    /// </summary>
+    int _b;
+
+    // c
+}
+```
+
+RH5303 and RH5304: a comment above an element is laid out as before, in the element's column (RH5303-005, RH5304-004).
+
+## Decisions
+
+### The lines above a part keep their text and move with the part
+
+The maintainer chose that the comment lines above a part stay as written, like the part's own code: they move with the part by its shift, and a line in column 0 stays in column 0. The comment in front of a closing brace, a `///` written behind code, a trailing comment, and the blank lines stay as before.
+
+### Directive lines above a member follow the same rule
+
+The maintainer chose that a directive line above a member stays as written, as it does inside a member: a `#region` line moves with the member, and every other directive keeps its column. An `#endregion` in front of the closing brace is laid out as before.
+
+### The boundary is the leading trivia that starts a line
+
+The lines above a part are the lines of the part's first token's leading trivia in front of its line, where that trivia starts at the start of a line. A `///` comment written behind code, which the compiler hands to the next token, is left to the formatter, which relocates that shape; keeping it would leave it behind the code in front.
+
+### A tab in front of a moving line above a part withholds the fix
+
+The withholding SHARED-FIX-013 states for a part's own lines extends to the lines above it, because the same lines move. A tab in front of a line is rare — RH5601 reports it — and withholding is a cheap check.
+
+## Alternatives considered
+
+- **Keep the text of the lines above a part, but indent them to the part's column** — rejected by the maintainer's choice: it rewrites the author's columns, which the part's own lines keep.
+- **Leave the lines above a part to the formatter, as before** — rejected by the maintainer's choice.
+- **Lay out the directive lines above a member as before, and keep only the comment lines** — rejected by the maintainer's choice: a directive and a comment next to it would follow two rules.
+- **Treat the whole leading trivia of the part's first token as lines above it** — rejected: a `///` comment written behind the code in front of the part would stay behind that code, a shape the formatter relocates.
+- **Lay out the part in the formatter's other mode where a line above it would land left of the construct's line** — rejected: a comment would then decide whether the part keeps its code, which the diagnostic is not about.
+- **Keep the lines above the elements of RH5303 and RH5304 too** — rejected: both rules report a comment above an element that does not start in the element's column, so the fix would leave its own diagnostic in place (SHARED-FIX-001).
