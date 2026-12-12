@@ -429,16 +429,20 @@ public class RH5404ElementMustNotBeOnSingleLineLinesAboveMembersTests : BatchCod
 
     /// <summary>
     /// Verifies that every line of a documentation comment that spans lines above a member moves with the member, six columns
-    /// to the left, and keeps its text
+    /// to the left, and keeps its text, whether the documentation comment is parsed or not, because all of its markers start in
+    /// one column
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
+    /// <param name="documentationMode">Documentation mode of the syntax tree</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [DataRow("\n", DisplayName = "LF")]
-    [DataRow("\r\n", DisplayName = "CRLF")]
+    [DataRow("\n", DocumentationMode.Diagnose, DisplayName = "LF, parsed")]
+    [DataRow("\r\n", DocumentationMode.Diagnose, DisplayName = "CRLF, parsed")]
+    [DataRow("\n", DocumentationMode.None, DisplayName = "LF, not parsed")]
+    [DataRow("\r\n", DocumentationMode.None, DisplayName = "CRLF, not parsed")]
     [Requirement("FMT-PIPE-037")]
     [Requirement("RH5404-003")]
-    public async Task FixMovesEveryLineOfADocumentationCommentThatSpansLinesWithTheMember(string endOfLine)
+    public async Task FixMovesEveryLineOfADocumentationCommentThatSpansLinesWithTheMember(string endOfLine, DocumentationMode documentationMode)
     {
         const string testData = """
                                 class {|RH5404:K|} { int _a;
@@ -458,7 +462,445 @@ public class RH5404ElementMustNotBeOnSingleLineLinesAboveMembersTests : BatchCod
                                  }
                                  """;
 
-        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+        await VerifyCodeFixWithEndOfLineAndDocumentationMode(testData, fixedData, endOfLine, documentationMode);
+    }
+
+    /// <summary>
+    /// Verifies the FMT-PIPE-037 example of a documentation comment whose markers start in different columns, 12, 10, and 14:
+    /// the lines above the member are laid out as the phases lay them out, and the member keeps its code, whether the
+    /// documentation comment is parsed or not
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <param name="documentationMode">Documentation mode of the syntax tree</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DocumentationMode.Diagnose, DisplayName = "LF, parsed")]
+    [DataRow("\r\n", DocumentationMode.Diagnose, DisplayName = "CRLF, parsed")]
+    [DataRow("\n", DocumentationMode.None, DisplayName = "LF, not parsed")]
+    [DataRow("\r\n", DocumentationMode.None, DisplayName = "CRLF, not parsed")]
+    [Requirement("FMT-PIPE-037")]
+    [Requirement("RH5404-003")]
+    public async Task FixLaysOutTheLinesAboveAMemberWhoseDocumentationCommentMarkersStartInDifferentColumns(string endOfLine, DocumentationMode documentationMode)
+    {
+        const string testData = """
+                                class {|RH5404:K|} { int _a;
+                                            /// <summary>
+                                          /// x
+                                              /// </summary>
+                                          int _b = 1+2; }
+                                """;
+        const string fixedData = """
+                                 class K
+                                 {
+                                     int _a;
+                                     /// <summary>
+                                     /// x
+                                     /// </summary>
+                                     int _b = 1+2;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLineAndDocumentationMode(testData, fixedData, endOfLine, documentationMode);
+    }
+
+    /// <summary>
+    /// Verifies that the lines above a member are laid out as the phases lay them out, and the member keeps its code, where a
+    /// later line of a documentation comment starts its marker in column 0 and the other lines start theirs in column 12,
+    /// whether the documentation comment is parsed or not
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <param name="documentationMode">Documentation mode of the syntax tree</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DocumentationMode.Diagnose, DisplayName = "LF, parsed")]
+    [DataRow("\r\n", DocumentationMode.Diagnose, DisplayName = "CRLF, parsed")]
+    [DataRow("\n", DocumentationMode.None, DisplayName = "LF, not parsed")]
+    [DataRow("\r\n", DocumentationMode.None, DisplayName = "CRLF, not parsed")]
+    [Requirement("FMT-PIPE-037")]
+    [Requirement("RH5404-003")]
+    public async Task FixLaysOutTheLinesAboveAMemberWhereALaterDocumentationCommentMarkerStartsInColumnZero(string endOfLine, DocumentationMode documentationMode)
+    {
+        const string testData = """
+                                class {|RH5404:K|} { int _a;
+                                            /// <summary>
+                                /// x
+                                            /// </summary>
+                                          int _b = 1+2; }
+                                """;
+        const string fixedData = """
+                                 class K
+                                 {
+                                     int _a;
+                                     /// <summary>
+                                     /// x
+                                     /// </summary>
+                                     int _b = 1+2;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLineAndDocumentationMode(testData, fixedData, endOfLine, documentationMode);
+    }
+
+    /// <summary>
+    /// Verifies that the lines above a member are laid out as the phases lay them out, and the member keeps its code, where
+    /// the first line of a documentation comment starts its marker in column 0 and the later lines start theirs in column 12,
+    /// whether the documentation comment is parsed or not
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <param name="documentationMode">Documentation mode of the syntax tree</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DocumentationMode.Diagnose, DisplayName = "LF, parsed")]
+    [DataRow("\r\n", DocumentationMode.Diagnose, DisplayName = "CRLF, parsed")]
+    [DataRow("\n", DocumentationMode.None, DisplayName = "LF, not parsed")]
+    [DataRow("\r\n", DocumentationMode.None, DisplayName = "CRLF, not parsed")]
+    [Requirement("FMT-PIPE-037")]
+    [Requirement("RH5404-003")]
+    public async Task FixLaysOutTheLinesAboveAMemberWhereOnlyTheFirstDocumentationCommentMarkerStartsInColumnZero(string endOfLine, DocumentationMode documentationMode)
+    {
+        const string testData = """
+                                class {|RH5404:K|} { int _a;
+                                /// <summary>
+                                            /// x
+                                            /// </summary>
+                                          int _b = 1+2; }
+                                """;
+        const string fixedData = """
+                                 class K
+                                 {
+                                     int _a;
+                                     /// <summary>
+                                     /// x
+                                     /// </summary>
+                                     int _b = 1+2;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLineAndDocumentationMode(testData, fixedData, endOfLine, documentationMode);
+    }
+
+    /// <summary>
+    /// Verifies that the lines above a member whose documentation comment markers start in columns 6, 5, and 6, where the member
+    /// moves two columns to the left and the later line would start left of the declaration's line, are laid out as the phases
+    /// lay them out, and the member keeps its code, whether the documentation comment is parsed or not
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <param name="documentationMode">Documentation mode of the syntax tree</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DocumentationMode.Diagnose, DisplayName = "LF, parsed")]
+    [DataRow("\r\n", DocumentationMode.Diagnose, DisplayName = "CRLF, parsed")]
+    [DataRow("\n", DocumentationMode.None, DisplayName = "LF, not parsed")]
+    [DataRow("\r\n", DocumentationMode.None, DisplayName = "CRLF, not parsed")]
+    [Requirement("FMT-PIPE-037")]
+    [Requirement("RH5404-003")]
+    public async Task FixLaysOutTheLinesAboveAMemberWhoseDocumentationCommentMarkersStartInDifferentColumnsAndWouldLandLeftOfTheDeclarationsLine(string endOfLine, DocumentationMode documentationMode)
+    {
+        const string testData = """
+                                namespace N
+                                {
+                                    class {|RH5404:K|} { int _a;
+                                      /// <summary>
+                                     /// x
+                                      /// </summary>
+                                          int _b = 1+2; }
+                                }
+                                """;
+        const string fixedData = """
+                                 namespace N
+                                 {
+                                     class K
+                                     {
+                                         int _a;
+                                         /// <summary>
+                                         /// x
+                                         /// </summary>
+                                         int _b = 1+2;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLineAndDocumentationMode(testData, fixedData, endOfLine, documentationMode);
+    }
+
+    /// <summary>
+    /// Verifies that a documentation comment that spans lines with every marker in column 0 above a member that moves keeps
+    /// column 0 on every line, whether the documentation comment is parsed or not, because all of its markers start in one
+    /// column
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <param name="documentationMode">Documentation mode of the syntax tree</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DocumentationMode.Diagnose, DisplayName = "LF, parsed")]
+    [DataRow("\r\n", DocumentationMode.Diagnose, DisplayName = "CRLF, parsed")]
+    [DataRow("\n", DocumentationMode.None, DisplayName = "LF, not parsed")]
+    [DataRow("\r\n", DocumentationMode.None, DisplayName = "CRLF, not parsed")]
+    [Requirement("FMT-PIPE-037")]
+    [Requirement("RH5404-003")]
+    public async Task FixKeepsADocumentationCommentThatSpansLinesInColumnZeroAboveAMemberThatMoves(string endOfLine, DocumentationMode documentationMode)
+    {
+        const string testData = """
+                                class {|RH5404:K|} { int _a;
+                                /// <summary>
+                                /// x
+                                /// </summary>
+                                          int _b = 1+2; }
+                                """;
+        const string fixedData = """
+                                 class K
+                                 {
+                                     int _a;
+                                 /// <summary>
+                                 /// x
+                                 /// </summary>
+                                     int _b = 1+2;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLineAndDocumentationMode(testData, fixedData, endOfLine, documentationMode);
+    }
+
+    /// <summary>
+    /// Verifies that two documentation comments in different columns with a comment line between them are not compared with
+    /// each other: every line above the member moves with it, six columns to the left, whether the documentation comments are
+    /// parsed or not
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <param name="documentationMode">Documentation mode of the syntax tree</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DocumentationMode.Diagnose, DisplayName = "LF, parsed")]
+    [DataRow("\r\n", DocumentationMode.Diagnose, DisplayName = "CRLF, parsed")]
+    [DataRow("\n", DocumentationMode.None, DisplayName = "LF, not parsed")]
+    [DataRow("\r\n", DocumentationMode.None, DisplayName = "CRLF, not parsed")]
+    [Requirement("FMT-PIPE-037")]
+    [Requirement("RH5404-003")]
+    public async Task FixMovesTwoDocumentationCommentsInDifferentColumnsWithACommentLineBetweenThemWithTheMember(string endOfLine, DocumentationMode documentationMode)
+    {
+        const string testData = """
+                                class {|RH5404:K|} { int _a;
+                                            /// <summary>x</summary>
+                                            // c
+                                              /// <remarks>y</remarks>
+                                          int _b = 1+2; }
+                                """;
+        const string fixedData = """
+                                 class K
+                                 {
+                                     int _a;
+                                       /// <summary>x</summary>
+                                       // c
+                                         /// <remarks>y</remarks>
+                                     int _b = 1+2;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLineAndDocumentationMode(testData, fixedData, endOfLine, documentationMode);
+    }
+
+    /// <summary>
+    /// Verifies that two documentation comments in different columns with a blank line between them are not compared with each
+    /// other: every line above the member moves with it, six columns to the left, and the blank line between the members
+    /// stays, whether the documentation comments are parsed or not
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <param name="documentationMode">Documentation mode of the syntax tree</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DocumentationMode.Diagnose, DisplayName = "LF, parsed")]
+    [DataRow("\r\n", DocumentationMode.Diagnose, DisplayName = "CRLF, parsed")]
+    [DataRow("\n", DocumentationMode.None, DisplayName = "LF, not parsed")]
+    [DataRow("\r\n", DocumentationMode.None, DisplayName = "CRLF, not parsed")]
+    [Requirement("FMT-PIPE-037")]
+    [Requirement("RH5404-003")]
+    public async Task FixMovesTwoDocumentationCommentsInDifferentColumnsWithABlankLineBetweenThemWithTheMember(string endOfLine, DocumentationMode documentationMode)
+    {
+        const string testData = """
+                                class {|RH5404:K|} { int _a;
+                                            /// <summary>x</summary>
+
+                                              /// <remarks>y</remarks>
+                                          int _b = 1+2; }
+                                """;
+        const string fixedData = """
+                                 class K
+                                 {
+                                     int _a;
+                                       /// <summary>x</summary>
+
+                                         /// <remarks>y</remarks>
+                                     int _b = 1+2;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLineAndDocumentationMode(testData, fixedData, endOfLine, documentationMode);
+    }
+
+    /// <summary>
+    /// Verifies that the marker of a documentation comment behind a block comment on its line counts with its own column: where
+    /// it starts in column 18 and the markers of the next lines in column 12, the lines above the member are laid out as the
+    /// phases lay them out, and the member keeps its code, whether the documentation comment is parsed or not. Where it is
+    /// parsed, the phases move the documentation comment onto a line of its own behind the block comment (FMT-DOC-001)
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <param name="documentationMode">Documentation mode of the syntax tree</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DocumentationMode.Diagnose, DisplayName = "LF, parsed")]
+    [DataRow("\r\n", DocumentationMode.Diagnose, DisplayName = "CRLF, parsed")]
+    [DataRow("\n", DocumentationMode.None, DisplayName = "LF, not parsed")]
+    [DataRow("\r\n", DocumentationMode.None, DisplayName = "CRLF, not parsed")]
+    [Requirement("FMT-PIPE-037")]
+    [Requirement("RH5404-003")]
+    public async Task FixLaysOutTheLinesAboveAMemberWhereADocumentationCommentMarkerBehindABlockCommentStartsInAnotherColumnThanTheNextMarkers(string endOfLine, DocumentationMode documentationMode)
+    {
+        const string testData = """
+                                class {|RH5404:K|} { int _a;
+                                          /* a */ /// <summary>
+                                            /// x
+                                            /// </summary>
+                                          int _b = 1+2; }
+                                """;
+        const string parsedFixedData = """
+                                       class K
+                                       {
+                                           int _a;
+                                           /* a */
+                                           /// <summary>
+                                           /// x
+                                           /// </summary>
+                                           int _b = 1+2;
+                                       }
+                                       """;
+        const string notParsedFixedData = """
+                                          class K
+                                          {
+                                              int _a;
+                                              /* a */ /// <summary>
+                                              /// x
+                                              /// </summary>
+                                              int _b = 1+2;
+                                          }
+                                          """;
+
+        var fixedData = documentationMode == DocumentationMode.None ? notParsedFixedData : parsedFixedData;
+
+        await VerifyCodeFixWithEndOfLineAndDocumentationMode(testData, fixedData, endOfLine, documentationMode);
+    }
+
+    /// <summary>
+    /// Verifies that the marker of a documentation comment behind a block comment on its line counts with its own column: where
+    /// it starts in column 18 as the markers of the next lines do, every line above the member moves with it, six columns to the
+    /// left, whether the documentation comment is parsed or not
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <param name="documentationMode">Documentation mode of the syntax tree</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DocumentationMode.Diagnose, DisplayName = "LF, parsed")]
+    [DataRow("\r\n", DocumentationMode.Diagnose, DisplayName = "CRLF, parsed")]
+    [DataRow("\n", DocumentationMode.None, DisplayName = "LF, not parsed")]
+    [DataRow("\r\n", DocumentationMode.None, DisplayName = "CRLF, not parsed")]
+    [Requirement("FMT-PIPE-037")]
+    [Requirement("RH5404-003")]
+    public async Task FixMovesADocumentationCommentWhoseFirstMarkerStandsBehindABlockCommentInTheColumnOfTheNextMarkersWithTheMember(string endOfLine, DocumentationMode documentationMode)
+    {
+        const string testData = """
+                                class {|RH5404:K|} { int _a;
+                                          /* a */ /// <summary>
+                                                  /// x
+                                                  /// </summary>
+                                          int _b = 1+2; }
+                                """;
+        const string fixedData = """
+                                 class K
+                                 {
+                                     int _a;
+                                     /* a */ /// <summary>
+                                             /// x
+                                             /// </summary>
+                                     int _b = 1+2;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLineAndDocumentationMode(testData, fixedData, endOfLine, documentationMode);
+    }
+
+    /// <summary>
+    /// Verifies that the refusal for documentation comment markers in different columns covers every line above that member, a
+    /// comment line in front of the documentation comment included, and no line above another member: the comment above the next
+    /// member still moves with it, six columns to the left, whether the documentation comment is parsed or not
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <param name="documentationMode">Documentation mode of the syntax tree</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DocumentationMode.Diagnose, DisplayName = "LF, parsed")]
+    [DataRow("\r\n", DocumentationMode.Diagnose, DisplayName = "CRLF, parsed")]
+    [DataRow("\n", DocumentationMode.None, DisplayName = "LF, not parsed")]
+    [DataRow("\r\n", DocumentationMode.None, DisplayName = "CRLF, not parsed")]
+    [Requirement("FMT-PIPE-037")]
+    [Requirement("RH5404-003")]
+    public async Task FixLaysOutOnlyTheLinesAboveTheMemberWhoseDocumentationCommentMarkersStartInDifferentColumns(string endOfLine, DocumentationMode documentationMode)
+    {
+        const string testData = """
+                                class {|RH5404:K|} { int _a;
+                                            // c
+                                            /// <summary>
+                                          /// x
+                                            /// </summary>
+                                          int _b = 1+2;
+                                            // d
+                                          int _c = 3+4; }
+                                """;
+        const string fixedData = """
+                                 class K
+                                 {
+                                     int _a;
+                                     // c
+                                     /// <summary>
+                                     /// x
+                                     /// </summary>
+                                     int _b = 1+2;
+                                       // d
+                                     int _c = 3+4;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLineAndDocumentationMode(testData, fixedData, endOfLine, documentationMode);
+    }
+
+    /// <summary>
+    /// Verifies that the whitespace behind a block comment at the end of a line above a member is removed, as behind the member's
+    /// own lines, while the whitespace at the end of a single-line comment above the member is part of its text and stays
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("FMT-PIPE-037")]
+    [Requirement("RH5404-003")]
+    public async Task FixRemovesTheWhitespaceBehindABlockCommentAboveAMemberAndKeepsTheWhitespaceAtTheEndOfACommentLine(string endOfLine)
+    {
+        const string testData = """
+                                class {|RH5404:K|} { int _a;
+                                            /* c */···
+                                            // d···
+                                          int _b; }
+                                """;
+        const string fixedData = """
+                                 class K
+                                 {
+                                     int _a;
+                                       /* c */
+                                       // d···
+                                     int _b;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(testData), ExpandWhitespaceMarkers(fixedData), endOfLine);
     }
 
     /// <summary>
