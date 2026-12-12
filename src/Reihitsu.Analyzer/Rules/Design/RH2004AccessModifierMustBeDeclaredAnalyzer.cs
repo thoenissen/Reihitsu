@@ -65,13 +65,7 @@ public class RH2004AccessModifierMustBeDeclaredAnalyzer : DiagnosticAnalyzerBase
                {
                    MethodDeclarationSyntax methodDeclaration when methodDeclaration.Modifiers.Any(SyntaxKind.PartialKeyword) => true,
                    ConstructorDeclarationSyntax constructorDeclaration when constructorDeclaration.Modifiers.Any(SyntaxKind.StaticKeyword) => true,
-                   MethodDeclarationSyntax { ExplicitInterfaceSpecifier: not null } => true,
-                   PropertyDeclarationSyntax { ExplicitInterfaceSpecifier: not null } => true,
-                   IndexerDeclarationSyntax { ExplicitInterfaceSpecifier: not null } => true,
-                   EventDeclarationSyntax { ExplicitInterfaceSpecifier: not null } => true,
-                   OperatorDeclarationSyntax { ExplicitInterfaceSpecifier: not null } => true,
-                   ConversionOperatorDeclarationSyntax { ExplicitInterfaceSpecifier: not null } => true,
-                   _ => false
+                   _ => DeclarationModifierUtilities.IsExplicitInterfaceImplementation(memberDeclaration)
                };
     }
 

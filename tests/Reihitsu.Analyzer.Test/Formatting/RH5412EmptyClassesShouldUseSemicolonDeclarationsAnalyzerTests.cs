@@ -1,4 +1,5 @@
-﻿using System.Linq;
+﻿using System;
+using System.Linq;
 using System.Threading.Tasks;
 
 using Microsoft.CodeAnalysis;
@@ -2751,6 +2752,293 @@ public class RH5412EmptyClassesShouldUseSemicolonDeclarationsAnalyzerTests : Bat
                                  """;
 
         await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the specification example of declarations behind the closing brace of a sibling on its last line, with a
+    /// member behind the semicolon and without a semicolon: the chain starts on the line of the sibling, which begins with a
+    /// member, so both fixes are offered and each declaration gets a line of its own in that line's column, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-EMPTY-011")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifySpecificationExampleOfDeclarationsBehindTheClosingBraceOfASiblingKeepTheFix(string endOfLine)
+    {
+        const string testData = """
+                                namespace N
+                                {
+                                    class B
+                                    {
+                                        int _x;
+                                    } class {|RH5412:A|}
+                                    {
+                                    } // note
+                                    ; class E;
+
+                                    class F
+                                    {
+                                        int _y;
+                                    } class {|RH5412:G|}
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 namespace N
+                                 {
+                                     class B
+                                     {
+                                         int _x;
+                                     }
+                                     class A; // note
+                                     class E;
+
+                                     class F
+                                     {
+                                         int _y;
+                                     }
+                                     class G;
+                                 }
+                                 """;
+
+        await VerifyEachCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the specification example of a declaration behind the continuation of a sibling's wrapped initializer: the
+    /// chain starts on the line of the sibling, so the declaration and the member behind its semicolon start in the column of
+    /// that line, not in the column of the declaration's own line, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-EMPTY-006")]
+    [Requirement("SHARED-EMPTY-011")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifySpecificationExampleOfDeclarationBehindTheContinuationOfASiblingsInitializerTakesTheColumnOfTheSiblingsLine(string endOfLine)
+    {
+        const string testData = """
+                                namespace N
+                                {
+                                    class B
+                                    {
+                                        static int Compute(int a, int b) => a;
+
+                                        int _a = Compute(1,
+                                                         2); class {|RH5412:A|}
+                                        {
+                                        } // note
+                                        ; class E;
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 namespace N
+                                 {
+                                     class B
+                                     {
+                                         static int Compute(int a, int b) => a;
+
+                                         int _a = Compute(1,
+                                                          2);
+                                         class A; // note
+                                         class E;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that only whitespace behind the semicolon at the end of the file, behind a line comment of the gap, keeps
+    /// the fix where the declaration's line does not begin with a member — behind a using directive, or behind the tail of
+    /// a multi-line comment —, and that the whitespace goes with the semicolon's text, so no line of whitespace is left
+    /// behind the comment's line break, under LF and CRLF
+    /// </summary>
+    /// <param name="prefix">What stands in front of the declaration on the lines up to and including its own</param>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-EMPTY-006")]
+    [Requirement("SHARED-EMPTY-011")]
+    [DataRow("using System; ", "\n", DisplayName = "Using directive LF")]
+    [DataRow("using System; ", "\r\n", DisplayName = "Using directive CRLF")]
+    [DataRow("/* x\n */ ", "\n", DisplayName = "Comment tail LF")]
+    [DataRow("/* x\n */ ", "\r\n", DisplayName = "Comment tail CRLF")]
+    public async Task VerifyWhitespaceBehindTheSemicolonAtTheEndOfTheFileGoesWithItWhereTheLineDoesNotBeginWithAMember(string prefix, string endOfLine)
+    {
+        var testData = prefix + "class {|RH5412:A|}\n{\n} // note\n;   ";
+        var fixedData = prefix + "class A; // note\n";
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the specification example of the other side: a declaration behind the closing brace of a sibling whose chain
+    /// starts on the header of a namespace written on one line is reported, and no code fix is offered, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-EMPTY-011")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifySpecificationExampleOfDeclarationWhoseChainStartsOnANamespacesHeaderWithholdsTheFix(string endOfLine)
+    {
+        const string testData = """
+                                namespace N { class B
+                                    {
+                                        int _x;
+                                    } class {|RH5412:A|}
+                                    {
+                                    } // note
+                                    ; class E;
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(testData.ReplaceLineEndings(endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that every order of the single fixes of three empty classes, each starting behind the semicolon of the one in
+    /// front of it, with a comment between its braces and its semicolon, gives the result of Fix All: each class's chain
+    /// starts on the line of the first class, which begins with a member, under LF and CRLF
+    /// </summary>
+    /// <param name="order">The names of the classes in the order their fixes are applied</param>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("PQR", "\n")]
+    [DataRow("PQR", "\r\n")]
+    [DataRow("PRQ", "\n")]
+    [DataRow("PRQ", "\r\n")]
+    [DataRow("QPR", "\n")]
+    [DataRow("QPR", "\r\n")]
+    [DataRow("QRP", "\n")]
+    [DataRow("QRP", "\r\n")]
+    [DataRow("RPQ", "\n")]
+    [DataRow("RPQ", "\r\n")]
+    [DataRow("RQP", "\n")]
+    [DataRow("RQP", "\r\n")]
+    [Requirement("SHARED-FIX-002")]
+    [Requirement("SHARED-FIX-007")]
+    [Requirement("SHARED-EMPTY-006")]
+    public async Task EveryOrderOfTheSingleFixesOfChainedEmptyClassesGivesTheResultOfFixAll(string order, string endOfLine)
+    {
+        const string testData = """
+                                namespace N
+                                {
+                                    class P
+                                    {
+                                    } // p
+                                    ; class Q
+                                    {
+                                    } // q
+                                    ; class R
+                                    {
+                                    } // r
+                                    ; class S;
+                                }
+                                """;
+        const string fixedData = """
+                                 namespace N
+                                 {
+                                     class P; // p
+                                     class Q; // q
+                                     class R; // r
+                                     class S;
+                                 }
+                                 """;
+
+        var actual = await ApplyCodeFixesAtInOrderAsync(ConvertEndOfLine(testData, endOfLine),
+                                                        RH5412EmptyClassesShouldUseSemicolonDeclarationsAnalyzer.DiagnosticId,
+                                                        order.Select(name => (Func<SyntaxNode, Location>)(root => root.DescendantNodes()
+                                                                                                                      .OfType<ClassDeclarationSyntax>()
+                                                                                                                      .Single(declaration => declaration.Identifier.ValueText == name.ToString())
+                                                                                                                      .Identifier
+                                                                                                                      .GetLocation()))
+                                                             .ToArray());
+
+        Assert.AreEqual(ConvertEndOfLine(fixedData, endOfLine), actual, $"The fixes applied in the order {order} must give the result of Fix All.");
+
+        await Verify(actual);
+    }
+
+    /// <summary>
+    /// Verifies that a declaration behind the closing brace of a sibling in a file-scoped namespace gets a line of its own in
+    /// the column of the sibling's line, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-007")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyDeclarationBehindTheClosingBraceOfASiblingInAFileScopedNamespaceGetsALineOfItsOwn(string endOfLine)
+    {
+        const string testData = """
+                                namespace N;
+
+                                class B
+                                {
+                                    int _x;
+                                } class {|RH5412:A|}
+                                {
+                                }
+                                """;
+        const string fixedData = """
+                                 namespace N;
+
+                                 class B
+                                 {
+                                     int _x;
+                                 }
+                                 class A;
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a declaration behind the continuation of a top-level statement gets a line of its own in the column of the
+    /// statement's line: the statement is a member of the file's list, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-007")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyDeclarationBehindTheContinuationOfATopLevelStatementGetsALineOfItsOwn(string endOfLine)
+    {
+        const string testData = """
+                                static void Foo(int a, int b)
+                                {
+                                }
+
+                                Foo(1,
+                                    2); class {|RH5412:A|}
+                                {
+                                }
+                                """;
+        const string fixedData = """
+                                 static void Foo(int a, int b)
+                                 {
+                                 }
+
+                                 Foo(1,
+                                     2);
+                                 class A;
+                                 """;
+
+        await Verify(ConvertEndOfLine(testData, endOfLine),
+                     ConvertEndOfLine(fixedData, endOfLine),
+                     test => test.SolutionTransforms.Add((solution, projectId) => solution.WithProjectCompilationOptions(projectId, solution.GetProject(projectId).CompilationOptions.WithOutputKind(OutputKind.ConsoleApplication))));
     }
 
     /// <summary>

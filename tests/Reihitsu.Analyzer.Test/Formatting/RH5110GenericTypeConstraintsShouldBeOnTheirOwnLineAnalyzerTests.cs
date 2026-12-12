@@ -1012,6 +1012,44 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzerTests : B
     }
 
     /// <summary>
+    /// Verifies that a generic method behind the continuation of a sibling's initializer, whose chain starts on the line of
+    /// that sibling, which begins with a member, gets lines of its own in that line's column, with its constraint clause one
+    /// level deeper, and is not reported again, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH5110-006")]
+    [Requirement("SHARED-FIX-007")]
+    public async Task VerifyFixGivesAMethodBehindTheContinuationOfASiblingsInitializerLinesOfItsOwn(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int _a = 1
+                                        + 2; void P<U>() {|RH5110:where|} U : struct
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     int _a = 1
+                                         + 2;
+                                     void P<U>()
+                                         where U : struct
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
     /// Verifies the change doc's example: a nested class whose constraint clause the fix moves, and which shares its line
     /// with a field in front of it and, across a comment, with a field behind it, gets lines of its own; the comment stays
     /// behind the closing brace, under LF and CRLF

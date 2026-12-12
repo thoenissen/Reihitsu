@@ -175,7 +175,7 @@ internal static class DocumentationAnalysisUtilities
     /// <returns><see langword="true"/> if documentation is required</returns>
     internal static bool NeedsDocumentation(MemberDeclarationSyntax declaration)
     {
-        return IsExplicitInterfaceImplementation(declaration) == false;
+        return DeclarationModifierUtilities.IsExplicitInterfaceImplementation(declaration) == false;
     }
 
     /// <summary>
@@ -394,25 +394,6 @@ internal static class DocumentationAnalysisUtilities
                    IMethodSymbol methodSymbol => methodSymbol.OverriddenMethod != null || ImplementsInterfaceMember(methodSymbol, methodSymbol.PartialDefinitionPart ?? methodSymbol.PartialImplementationPart),
                    IPropertySymbol propertySymbol => propertySymbol.OverriddenProperty != null || ImplementsInterfaceMember(propertySymbol, propertySymbol.PartialDefinitionPart ?? propertySymbol.PartialImplementationPart),
                    IEventSymbol eventSymbol => eventSymbol.OverriddenEvent != null || ImplementsInterfaceMember(eventSymbol, eventSymbol.PartialDefinitionPart ?? eventSymbol.PartialImplementationPart),
-                   _ => false
-               };
-    }
-
-    /// <summary>
-    /// Determines whether the declaration is an explicit interface implementation
-    /// </summary>
-    /// <param name="declaration">Declaration</param>
-    /// <returns><see langword="true"/> if the declaration explicitly implements an interface member</returns>
-    internal static bool IsExplicitInterfaceImplementation(MemberDeclarationSyntax declaration)
-    {
-        return declaration switch
-               {
-                   MethodDeclarationSyntax { ExplicitInterfaceSpecifier: not null } => true,
-                   PropertyDeclarationSyntax { ExplicitInterfaceSpecifier: not null } => true,
-                   IndexerDeclarationSyntax { ExplicitInterfaceSpecifier: not null } => true,
-                   EventDeclarationSyntax { ExplicitInterfaceSpecifier: not null } => true,
-                   OperatorDeclarationSyntax { ExplicitInterfaceSpecifier: not null } => true,
-                   ConversionOperatorDeclarationSyntax { ExplicitInterfaceSpecifier: not null } => true,
                    _ => false
                };
     }
@@ -742,22 +723,7 @@ internal static class DocumentationAnalysisUtilities
                    && hasNonPrivateModifier == false;
         }
 
-        return HasImplicitPrivateAccessibility(declaration);
-    }
-
-    /// <summary>
-    /// Determines whether a declaration without explicit accessibility modifiers defaults to <c>private</c>
-    /// </summary>
-    /// <param name="declaration">Declaration</param>
-    /// <returns><see langword="true"/> if the implicit default accessibility is private</returns>
-    private static bool HasImplicitPrivateAccessibility(MemberDeclarationSyntax declaration)
-    {
-        return declaration.Parent switch
-               {
-                   InterfaceDeclarationSyntax => false,
-                   TypeDeclarationSyntax => true,
-                   _ => false
-               };
+        return DeclarationModifierUtilities.GetDefaultAccessibility(declaration) == Accessibility.Private;
     }
 
     #endregion // Methods

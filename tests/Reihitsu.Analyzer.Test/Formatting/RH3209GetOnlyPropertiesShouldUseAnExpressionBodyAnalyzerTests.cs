@@ -1,7 +1,10 @@
-﻿using System.Threading.Tasks;
+﻿using System;
+using System.Linq;
+using System.Threading.Tasks;
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using Reihitsu.Analyzer.CodeFixes.Rules.Clarity;
@@ -16,6 +19,38 @@ namespace Reihitsu.Analyzer.Test.Formatting;
 [TestClass]
 public class RH3209GetOnlyPropertiesShouldUseAnExpressionBodyAnalyzerTests : BatchCodeFixTestsBase<RH3209GetOnlyPropertiesShouldUseAnExpressionBodyAnalyzer, RH3209GetOnlyPropertiesShouldUseAnExpressionBodyCodeFixProvider>
 {
+    #region Constants
+
+    /// <summary>
+    /// Three get-only properties, each starting on the last line of the one in front of it
+    /// </summary>
+    private const string ChainedProperties = """
+                                             class C
+                                             {
+                                                 int P
+                                                 {
+                                                     get => 1;
+                                                 } int Q
+                                                 {
+                                                     get => 2;
+                                                 } int R { get => 3; }
+                                             }
+                                             """;
+
+    /// <summary>
+    /// The result of every order of the single fixes of <see cref="ChainedProperties"/>, and of Fix All
+    /// </summary>
+    private const string ChainedPropertiesFixed = """
+                                                  class C
+                                                  {
+                                                      int P => 1;
+                                                      int Q => 2;
+                                                      int R => 3;
+                                                  }
+                                                  """;
+
+    #endregion // Constants
+
     #region Tests
 
     /// <summary>
@@ -2544,9 +2579,84 @@ public class RH3209GetOnlyPropertiesShouldUseAnExpressionBodyAnalyzerTests : Bat
         await Verify(ConvertEndOfLine(source, endOfLine), ConvertEndOfLine(fixedSource, endOfLine));
     }
 
+    /// <summary>
+    /// Verifying that every order of the single fixes of three get-only properties, each starting on the last line of the one
+    /// in front of it, gives the result of the single fixes in document order: each property's chain starts on the line of
+    /// the first property, which begins with a member, under LF and CRLF
+    /// </summary>
+    /// <param name="order">The names of the properties in the order their fixes are applied</param>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("PQR", "\n")]
+    [DataRow("PQR", "\r\n")]
+    [DataRow("PRQ", "\n")]
+    [DataRow("PRQ", "\r\n")]
+    [DataRow("QPR", "\n")]
+    [DataRow("QPR", "\r\n")]
+    [DataRow("QRP", "\n")]
+    [DataRow("QRP", "\r\n")]
+    [DataRow("RPQ", "\n")]
+    [DataRow("RPQ", "\r\n")]
+    [DataRow("RQP", "\n")]
+    [DataRow("RQP", "\r\n")]
+    [Requirement("SHARED-FIX-002")]
+    [Requirement("SHARED-FIX-007")]
+    [Requirement("SHARED-GETONLY-008")]
+    public async Task EveryOrderOfTheSingleFixesOfChainedPropertiesGivesTheResultOfFixAll(string order, string endOfLine)
+    {
+        var actual = await ApplyCodeFixesAtInOrderAsync(ConvertEndOfLine(ChainedProperties, endOfLine),
+                                                        RH3209GetOnlyPropertiesShouldUseAnExpressionBodyAnalyzer.DiagnosticId,
+                                                        order.Select(name => (Func<SyntaxNode, Location>)(root => FindAccessorList(root, name.ToString()).GetLocation())).ToArray());
+
+        Assert.AreEqual(ConvertEndOfLine(ChainedPropertiesFixed, endOfLine), actual, $"The fixes applied in the order {order} must give the result of Fix All.");
+
+        await Verify(actual);
+    }
+
+    /// <summary>
+    /// Verifying that Fix All of three get-only properties, each starting on the last line of the one in front of it, gives
+    /// the result of the single fixes in document order, in one iteration, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-002")]
+    [Requirement("SHARED-FIX-007")]
+    public async Task FixAllOfThreeChainedPropertiesEqualsTheSingleFixesInOneIteration(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  int P
+                                  {|RH3209:{
+                                      get => 1;
+                                  }|} int Q
+                                  {|RH3209:{
+                                      get => 2;
+                                  }|} int R {|RH3209:{ get => 3; }|}
+                              }
+                              """;
+
+        await VerifyFixAllInOneIterationWithEndOfLine(source, ChainedPropertiesFixed, endOfLine);
+    }
+
     #endregion // Tests
 
     #region Methods
+
+    /// <summary>
+    /// Finds the accessor list of the property with the given name
+    /// </summary>
+    /// <param name="root">The root to search</param>
+    /// <param name="name">The property's name</param>
+    /// <returns>The accessor list</returns>
+    private static AccessorListSyntax FindAccessorList(SyntaxNode root, string name)
+    {
+        return root.DescendantNodes().OfType<PropertyDeclarationSyntax>().Single(property => property.Identifier.ValueText == name).AccessorList;
+    }
 
     /// <summary>
     /// Sets the language version of the test project

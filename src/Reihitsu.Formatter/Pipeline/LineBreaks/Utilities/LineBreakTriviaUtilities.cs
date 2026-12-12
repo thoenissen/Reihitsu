@@ -5,6 +5,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 
 using Reihitsu.Core;
+using Reihitsu.Formatter.Pipeline.Core.Rewriter;
 using Reihitsu.Formatter.Pipeline.Core.Utilities;
 
 namespace Reihitsu.Formatter.Pipeline.LineBreaks.Utilities;
@@ -153,12 +154,13 @@ internal static class LineBreakTriviaUtilities
     /// moved comma from the token behind it, a line break is appended to the comma's trailing trivia
     /// (<see cref="EndLineInFrontOf"/>), so a comment behind the comma moves with it and stays in front of the line break;
     /// the comma's trailing trivia is otherwise kept as written, whitespace at its end included, which the cleanup phase
-    /// removes (FMT-CLEAN-001)
+    /// removes (FMT-CLEAN-001). Every comma is moved in one rewrite of the list, so the cost grows in proportion to the
+    /// length of the list
     /// </summary>
     /// <typeparam name="TNode">The list node type</typeparam>
     /// <typeparam name="TElement">The type of the elements in the list</typeparam>
     /// <param name="node">The list node</param>
-    /// <param name="getElements">Reads the current elements from the (possibly already updated) node</param>
+    /// <param name="getElements">Reads the elements of the list node</param>
     /// <param name="endOfLine">The end-of-line sequence to keep after a moved separator</param>
     /// <returns>The updated list</returns>
     public static TNode CollapseSeparatorsToPreviousElementLine<TNode, TElement>(TNode node,
@@ -167,9 +169,14 @@ internal static class LineBreakTriviaUtilities
         where TNode : SyntaxNode
         where TElement : SyntaxNode
     {
-        for (var separatorIndex = 0; separatorIndex < getElements(node).SeparatorCount; separatorIndex++)
+        var elements = getElements(node);
+        var replacements = new Dictionary<SyntaxToken, SyntaxToken>();
+
+        // Each comma's edit touches only the comma and the last token of the element in front of it, and reads only the
+        // trivia of those two tokens and the leading trivia of the token behind the comma, which no edit writes, so every
+        // edit is computed from the original tokens and the list is rewritten once
+        for (var separatorIndex = 0; separatorIndex < elements.SeparatorCount; separatorIndex++)
         {
-            var elements = getElements(node);
             var previousToken = elements[separatorIndex].GetLastToken();
             var separator = elements.GetSeparator(separatorIndex);
             var nextToken = separatorIndex + 1 < elements.Count
@@ -181,18 +188,20 @@ internal static class LineBreakTriviaUtilities
                 continue;
             }
 
-            var newPreviousToken = previousToken.WithTrailingTrivia(CreateJoinedTrailingTrivia(previousToken, separator));
             var newSeparator = RemoveLeadingEndOfLineAndWhitespace(separator);
 
-            newSeparator = newSeparator.WithTrailingTrivia(EndLineInFrontOf(newSeparator, nextToken, endOfLine));
-
-            node = node.ReplaceTokens([previousToken, separator],
-                                      (original, _) => original == previousToken
-                                                           ? newPreviousToken
-                                                           : newSeparator);
+            replacements[previousToken] = previousToken.WithTrailingTrivia(CreateJoinedTrailingTrivia(previousToken, separator));
+            replacements[separator] = newSeparator.WithTrailingTrivia(EndLineInFrontOf(newSeparator, nextToken, endOfLine));
         }
 
-        return node;
+        if (replacements.Count == 0)
+        {
+            return node;
+        }
+
+        // One walk with a lookup per token: the replacer behind ReplaceTokens tests every visited node against the span of
+        // every replaced token, which would make the rewrite quadratic in the length of the list again
+        return (TNode)TokenRewriter.RewriteTokens(node, token => replacements.TryGetValue(token, out var replacement) ? replacement : token);
     }
 
     /// <summary>

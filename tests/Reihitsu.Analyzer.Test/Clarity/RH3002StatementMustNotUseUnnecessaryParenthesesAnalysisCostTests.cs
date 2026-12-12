@@ -454,6 +454,103 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAnalysisCostTests
                                                static _ => 0).ConfigureAwait(false);
     }
 
+    /// <summary>
+    /// Verifies that a pair in front of <c>into</c> whose content ends in a query behind a chain of nested right operands of
+    /// <c>??</c>, without a pair between them, is kept and analyzed in time proportional to the length of the chain
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task KeptPairInFrontOfIntoAroundAQueryBehindNestedRightOperandsIsAnalyzedInLinearTime()
+    {
+        await AssertAnalysisGrowsLinearlyAsync(static size => $$"""
+                                                                using System.Collections.Generic;
+                                                                using System.Linq;
+
+                                                                class C
+                                                                {
+                                                                    void M(int[] xs, int[] ys, IEnumerable<int> e)
+                                                                    {
+                                                                        var q = from a in xs select ({{Repeat(size, static _ => "e ?? ")}}from b in ys select b) into g select g;
+                                                                    }
+                                                                }
+                                                                """,
+                                               100,
+                                               static _ => 0).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Verifies that a pair in front of <c>into</c> whose content ends with the <c>)</c> of a chain of nested kept pairs, each the
+    /// right operand of <c>+</c>, the innermost around a query, is kept and analyzed in time proportional to the nesting depth
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task KeptPairInFrontOfIntoAroundAQueryInsideNestedKeptPairsIsAnalyzedInLinearTime()
+    {
+        await AssertAnalysisGrowsLinearlyAsync(static size => $$"""
+                                                                using System.Linq;
+
+                                                                class C
+                                                                {
+                                                                    void M(int[] xs, int[] ys, string s)
+                                                                    {
+                                                                        var q = from a in xs select (s + {{Repeat(size, static _ => "(s + ")}}from b in ys select b{{new string(')', size)}}) into g select g;
+                                                                    }
+                                                                }
+                                                                """,
+                                               100,
+                                               static _ => 0).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Verifies that a pair in front of <c>into</c> whose content ends with the <c>)</c> of a chain of nested kept pairs, each the
+    /// right operand of <c>+</c>, the innermost around a query that an argument list closes, is reported and analyzed in time
+    /// proportional to the nesting depth
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task PairInFrontOfIntoAroundAQueryClosedByAnArgumentListInsideNestedKeptPairsIsReportedInLinearTime()
+    {
+        await AssertAnalysisGrowsLinearlyAsync(static size => $$"""
+                                                                using System.Collections.Generic;
+                                                                using System.Linq;
+
+                                                                class C
+                                                                {
+                                                                    static string F(IEnumerable<int> e) => string.Empty;
+
+                                                                    void M(int[] xs, int[] ys, string s)
+                                                                    {
+                                                                        var q = from a in xs select (s + {{Repeat(size, static _ => "(s + ")}}F(from b in ys select b){{new string(')', size)}}) into g select g;
+                                                                    }
+                                                                }
+                                                                """,
+                                               100,
+                                               static _ => 1).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Verifies that a pair in front of <c>into</c> whose content ends in a query behind a chain of assignments and lambda
+    /// bodies is analyzed in time proportional to the length of the chain
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task KeptPairInFrontOfIntoAroundAQueryBehindAChainOfAssignmentsAndLambdasIsAnalyzedInLinearTime()
+    {
+        await AssertAnalysisGrowsLinearlyAsync(static size => $$"""
+                                                                using System.Linq;
+
+                                                                class C
+                                                                {
+                                                                    void M(int[] xs, int[] ys, dynamic f)
+                                                                    {
+                                                                        var q = from a in xs select ({{Repeat(size, static _ => "f = y => ")}}from b in ys select b) into g select g;
+                                                                    }
+                                                                }
+                                                                """,
+                                               100,
+                                               static _ => 0).ConfigureAwait(false);
+    }
+
     #endregion // Tests
 
     #region Methods

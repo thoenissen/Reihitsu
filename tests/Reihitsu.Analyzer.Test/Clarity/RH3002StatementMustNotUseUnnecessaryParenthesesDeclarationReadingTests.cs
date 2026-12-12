@@ -823,6 +823,173 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesDeclarationReadingTe
                      Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat));
     }
 
+    /// <summary>
+    /// Verifies the specification example: a pair that opens a <c>using</c> or <c>await using</c> resource which starts with
+    /// a name, <c>*</c>, and an identifier is not reported, although the resource is a multiplication without it, while a
+    /// pair further inside the resource and a pair around a resource of another shape are reported and fixed
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3002-004")]
+    public async Task ParenthesesOpeningAUsingResourceShapedLikeAPointerDeclarationAreNotReported()
+    {
+        const string testCode = """
+                                using System;
+                                using System.Threading.Tasks;
+
+                                class D : IDisposable, IAsyncDisposable
+                                {
+                                    public D b;
+
+                                    public static D operator *(D l, D r) => l;
+
+                                    public static D operator +(D l, D r) => l;
+
+                                    public void Dispose()
+                                    {
+                                    }
+
+                                    public ValueTask DisposeAsync() => default;
+                                }
+
+                                class C
+                                {
+                                    async Task M(D a, D b)
+                                    {
+                                        using ((a * b))
+                                        {
+                                        }
+
+                                        await using ((a * b))
+                                        {
+                                        }
+
+                                        using ((a.b * b))
+                                        {
+                                        }
+
+                                        using ((a * b.b))
+                                        {
+                                        }
+
+                                        using ((a) * b)
+                                        {
+                                        }
+
+                                        using ({|RH3002:(a + b)|})
+                                        {
+                                        }
+
+                                        using (a * {|RH3002:(b)|})
+                                        {
+                                        }
+                                    }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 using System;
+                                 using System.Threading.Tasks;
+
+                                 class D : IDisposable, IAsyncDisposable
+                                 {
+                                     public D b;
+
+                                     public static D operator *(D l, D r) => l;
+
+                                     public static D operator +(D l, D r) => l;
+
+                                     public void Dispose()
+                                     {
+                                     }
+
+                                     public ValueTask DisposeAsync() => default;
+                                 }
+
+                                 class C
+                                 {
+                                     async Task M(D a, D b)
+                                     {
+                                         using ((a * b))
+                                         {
+                                         }
+
+                                         await using ((a * b))
+                                         {
+                                         }
+
+                                         using ((a.b * b))
+                                         {
+                                         }
+
+                                         using ((a * b.b))
+                                         {
+                                         }
+
+                                         using ((a) * b)
+                                         {
+                                         }
+
+                                         using (a + b)
+                                         {
+                                         }
+
+                                         using (a * b)
+                                         {
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies a pair that opens a <c>using</c> resource which starts with a name, <c>*</c>, and an identifier is not
+    /// reported whatever follows the identifier, and neither is a pair that opens a resource which starts with a name with
+    /// type arguments and an identifier, although each resource is an expression of user-defined operators without it
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3002-004")]
+    public async Task ParenthesesOpeningAUsingResourceShapedLikeADeclarationAreNotReportedWhateverFollowsTheName()
+    {
+        const string testCode = """
+                                using System;
+
+                                class D : IDisposable
+                                {
+                                    public static D operator *(D l, D r) => l;
+
+                                    public static D operator +(D l, D r) => l;
+
+                                    public static D operator <(D l, D r) => l;
+
+                                    public static D operator >(D l, D r) => l;
+
+                                    public void Dispose()
+                                    {
+                                    }
+                                }
+
+                                class C
+                                {
+                                    void M(D a, D b, D c)
+                                    {
+                                        using ((a * b + c))
+                                        {
+                                        }
+
+                                        using ((a < b > c))
+                                        {
+                                        }
+                                    }
+                                }
+                                """;
+
+        await Verify(testCode);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

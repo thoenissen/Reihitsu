@@ -1678,14 +1678,15 @@ public class RH3202ExpressionStyleMethodsShouldNotBeUsedAnalyzerTests : BatchCod
     }
 
     /// <summary>
-    /// Verifies that when the line of the converted method begins with the continuation of a sibling's wrapped
-    /// initializer, the fix does not separate the method from the sibling, and lays out the block from the method's
-    /// column, under LF and CRLF
+    /// Verifies the specification example: when the line of the converted method begins with the continuation of a
+    /// sibling's wrapped initializer, the chain starts on the line of that sibling, which begins with a member, so the fix
+    /// gives the method lines of its own in that line's column, under LF and CRLF
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH3202-002")]
-    public async Task FixLeavesTheMethodOnALineThatBeginsWithTheContinuationOfASiblingsInitializer()
+    [Requirement("SHARED-FIX-007")]
+    public async Task FixSeparatesTheMethodOnALineThatBeginsWithTheContinuationOfASiblingsInitializer()
     {
         const string testCode = """
                                 class C
@@ -1703,10 +1704,11 @@ public class RH3202ExpressionStyleMethodsShouldNotBeUsedAnalyzerTests : BatchCod
                                  class C
                                  {
                                      int _a = Compute(1,
-                                                      2); int Get()
-                                                          {
-                                                              return _a;
-                                                          }
+                                                      2);
+                                     int Get()
+                                     {
+                                         return _a;
+                                     }
 
                                      static int Compute(int a, int b)
                                      {
@@ -1719,14 +1721,15 @@ public class RH3202ExpressionStyleMethodsShouldNotBeUsedAnalyzerTests : BatchCod
     }
 
     /// <summary>
-    /// Verifies that when the line of the converted method begins with a statement inside a sibling's body, the fix does
-    /// not separate the method from the sibling's closing brace, and lays out the block from the method's column, under
-    /// LF and CRLF
+    /// Verifies that when the line of the converted method begins with a statement inside a sibling's body, the chain starts
+    /// on the line of that sibling, which begins with a member, so the fix gives the method lines of its own in that line's
+    /// column, under LF and CRLF
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH3202-002")]
-    public async Task FixLeavesTheMethodOnALineThatBeginsWithAStatementOfASiblingsBody()
+    [Requirement("SHARED-FIX-007")]
+    public async Task FixSeparatesTheMethodOnALineThatBeginsWithAStatementOfASiblingsBody()
     {
         const string testCode = """
                                 class C
@@ -1745,10 +1748,11 @@ public class RH3202ExpressionStyleMethodsShouldNotBeUsedAnalyzerTests : BatchCod
 
                                      void A()
                                      {
-                                         A(); } int Get()
-                                                {
-                                                    return _a;
-                                                }
+                                         A(); }
+                                     int Get()
+                                     {
+                                         return _a;
+                                     }
                                  }
                                  """;
 
@@ -1756,14 +1760,15 @@ public class RH3202ExpressionStyleMethodsShouldNotBeUsedAnalyzerTests : BatchCod
     }
 
     /// <summary>
-    /// Verifies that when the line of the converted method begins with the closing line of a sibling's verbatim string,
-    /// the fix does not separate the method from the sibling, and the result is the one the fix gave before the
-    /// shared-line separation existed, under LF and CRLF
+    /// Verifies that when the line of the converted method begins with the closing line of a sibling's verbatim string in
+    /// column 0, the chain starts on the line of that sibling, which begins with a member, so the fix gives the method lines
+    /// of its own in that line's column, not in column 0, under LF and CRLF
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH3202-002")]
-    public async Task FixLeavesTheMethodOnALineThatBeginsWithTheClosingLineOfASiblingsVerbatimString()
+    [Requirement("SHARED-FIX-007")]
+    public async Task FixSeparatesTheMethodOnALineThatBeginsWithTheClosingLineOfASiblingsVerbatimString()
     {
         const string testCode = """
                                 class C
@@ -1776,7 +1781,8 @@ public class RH3202ExpressionStyleMethodsShouldNotBeUsedAnalyzerTests : BatchCod
                                  class C
                                  {
                                      string _s = @"a
-                                 b"; int Get()
+                                 b";
+                                     int Get()
                                      {
                                          return 1;
                                      }

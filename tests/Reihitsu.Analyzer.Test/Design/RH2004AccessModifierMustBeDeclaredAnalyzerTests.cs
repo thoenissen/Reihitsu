@@ -890,6 +890,72 @@ public class RH2004AccessModifierMustBeDeclaredAnalyzerTests : BatchCodeFixTests
     }
 
     /// <summary>
+    /// Verifies that the fix adds <see langword="internal"/> to every kind of type declared directly in a file-scoped
+    /// namespace, and <see langword="private"/> to a member of such a type
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH2004-006")]
+    public async Task VerifyFixAddsInternalToTypesInFileScopedNamespace()
+    {
+        const string testData = """
+                                namespace N;
+
+                                class {|#0:C|}
+                                {
+                                    int {|#1:_value|};
+                                }
+
+                                struct {|#2:S|}
+                                {
+                                }
+
+                                interface {|#3:I|}
+                                {
+                                }
+
+                                enum {|#4:E|}
+                                {
+                                }
+
+                                record {|#5:R|};
+
+                                record struct {|#6:P|};
+
+                                delegate void {|#7:Handler|}();
+                                """;
+
+        const string resultData = """
+                                  namespace N;
+
+                                  internal class C
+                                  {
+                                      private int _value;
+                                  }
+
+                                  internal struct S
+                                  {
+                                  }
+
+                                  internal interface I
+                                  {
+                                  }
+
+                                  internal enum E
+                                  {
+                                  }
+
+                                  internal record R;
+
+                                  internal record struct P;
+
+                                  internal delegate void Handler();
+                                  """;
+
+        await Verify(testData, resultData, Diagnostics(RH2004AccessModifierMustBeDeclaredAnalyzer.DiagnosticId, MessageFormat, 8));
+    }
+
+    /// <summary>
     /// Verifies the specification example of an operator and two conversion operators in a struct: the fix adds <see
     /// langword="public"/> to each of them
     /// </summary>

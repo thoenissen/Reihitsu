@@ -139,13 +139,10 @@ internal static class BlankLineCodeFixUtilities
     /// <summary>
     /// Gives a member lines of its own (SHARED-FIX-007, shared line) and then hands it to the caller to format: a gap on one
     /// line of the text to a sibling member on the member's first or last line gets a line break, and the code behind that
-    /// line break starts with the whitespace of the line on which the member starts. That whitespace is a member column
-    /// only when the line begins with a member of the same list, the member itself or one in front of it: the line's first
-    /// token starts the line behind nothing but whitespace and comments whose text starts on that line, and it is the first
-    /// token of such a member. On any other line, such as one that begins with the header of a type written on one line,
-    /// the continuation of a sibling's initializer, a statement of a sibling's body, the tail of a multi-line literal, or
-    /// the tail of a comment that starts on an earlier line, no gap is broken, and the separators around the member stay as
-    /// written. How a gap is broken is <see cref="BreakGaps"/>'s
+    /// line break starts with the whitespace of the line where the member's chain starts. Gaps are broken only when that line
+    /// begins with a member of the same list (<see cref="TryGetMemberColumn"/>); on any other line, such as one that begins
+    /// with the header of a type written on one line or with the tail of a comment that starts on an earlier line, no gap is
+    /// broken, and the separators around the member stay as written. How a gap is broken is <see cref="BreakGaps"/>'s
     /// </summary>
     /// <param name="document">Document</param>
     /// <param name="member">Member</param>
@@ -165,8 +162,8 @@ internal static class BlankLineCodeFixUtilities
             return document;
         }
 
-        var memberLine = sourceText.Lines.GetLineFromPosition(member.SpanStart);
-        var newDocument = BreakGaps(document, root, member, GetLineIndentation(sourceText, memberLine), LineBeginsWithMember(sourceText, root, member), out var annotation);
+        var separates = TryGetMemberColumn(sourceText, root, member, out var indentation);
+        var newDocument = BreakGaps(document, root, member, indentation ?? string.Empty, separates, out var annotation);
         var node = (await newDocument.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false))?.GetAnnotatedNodes(annotation).FirstOrDefault();
 
         return node == null
@@ -175,24 +172,53 @@ internal static class BlankLineCodeFixUtilities
     }
 
     /// <summary>
-    /// Determines whether the line on which a member starts begins with a member of the same list, the member itself or one
-    /// in front of it (SHARED-FIX-007, <i>The line begins with a member</i>): the line's first token starts the line behind
-    /// nothing but whitespace and comments whose text starts on that line, and it is the first token of such a member. Only
-    /// then is the whitespace in front of that token a member column
+    /// Gets the column in which a member separated from the members on its lines starts, as SHARED-FIX-007 states under
+    /// <i>The line begins with a member</i> and <i>Where the separated code starts</i>: the whitespace of the line where
+    /// the member's chain starts, when that line begins with a member of the same list. The chain is followed from the line
+    /// on which the member starts: while a line does not begin with a member and its first token lies inside another member
+    /// of the same list that starts on an earlier line, the line on which that member starts takes its place. A line begins
+    /// with a member when its first token starts the line behind nothing but whitespace and comments whose text starts on
+    /// that line, and is the first token of a member of the same list. The line's first token is the first token that
+    /// starts on it; a token that reaches into the line from an earlier line, such as a multi-line string literal, is
+    /// followed by a token of the same member, because a member ends with <c>;</c> or <c>}</c>, so both lead to the same
+    /// line
     /// </summary>
     /// <param name="sourceText">Text of the document that contains <paramref name="member"/></param>
     /// <param name="root">Syntax root that contains <paramref name="member"/></param>
     /// <param name="member">Member</param>
-    /// <returns><see langword="true"/> if the member's line begins with a member of the same list; otherwise, <see langword="false"/></returns>
-    public static bool LineBeginsWithMember(SourceText sourceText, SyntaxNode root, MemberDeclarationSyntax member)
+    /// <param name="indentation">Whitespace at the start of the line where the chain starts; <see langword="null"/> when that line does not begin with a member</param>
+    /// <returns><see langword="true"/> if the line where the member's chain starts begins with a member of the same list; otherwise, <see langword="false"/></returns>
+    public static bool TryGetMemberColumn(SourceText sourceText, SyntaxNode root, MemberDeclarationSyntax member, out string indentation)
     {
-        var lineStartToken = GetLineStartToken(root, sourceText.Lines.GetLineFromPosition(member.SpanStart));
+        var line = sourceText.Lines.GetLineFromPosition(member.SpanStart);
 
-        return StartsLineBehindComments(sourceText, lineStartToken)
-               && lineStartToken.Parent?.AncestorsAndSelf()
-                                       .OfType<MemberDeclarationSyntax>()
-                                       .TakeWhile(obj => obj.GetFirstToken() == lineStartToken)
-                                       .Any(obj => obj.Parent == member.Parent) == true;
+        while (true)
+        {
+            var lineStartToken = GetLineStartToken(root, line);
+
+            if (StartsLineBehindComments(sourceText, lineStartToken)
+                && lineStartToken.Parent?.AncestorsAndSelf()
+                                        .OfType<MemberDeclarationSyntax>()
+                                        .TakeWhile(obj => obj.GetFirstToken() == lineStartToken)
+                                        .Any(obj => obj.Parent == member.Parent) == true)
+            {
+                indentation = GetLineIndentation(sourceText, line);
+
+                return true;
+            }
+
+            var enclosingMember = lineStartToken.Parent?.FirstAncestorOrSelf<MemberDeclarationSyntax>(obj => obj.Parent == member.Parent);
+
+            if (enclosingMember == null
+                || enclosingMember.SpanStart >= line.Start)
+            {
+                indentation = null;
+
+                return false;
+            }
+
+            line = sourceText.Lines.GetLineFromPosition(enclosingMember.SpanStart);
+        }
     }
 
     /// <summary>

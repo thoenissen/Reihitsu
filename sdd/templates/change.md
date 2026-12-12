@@ -17,7 +17,7 @@
 
 ## Visible output changes
 
-<Every change of what an end user sees — the formatter's output, a diagnostic, a code-fix result, a rule page, CLI behavior — as an input with its output before and after:>
+<Every change of what an end user sees — on a visible surface that `squad/maintainer.md` (*What reaches the maintainer*) lists — as an input with its output before and after:>
 
 ```csharp
 // input

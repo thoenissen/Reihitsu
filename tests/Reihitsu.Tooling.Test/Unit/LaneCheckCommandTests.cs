@@ -493,6 +493,171 @@ public sealed class LaneCheckCommandTests
     }
 
     /// <summary>
+    /// Verifies that a diff that only modifies an existing change doc fits the docs lane, and the change doc is listed
+    /// as text, whatever the proof found, because a modified change doc is a record correction
+    /// </summary>
+    /// <param name="textOnly">Verdict of the text-only proof</param>
+    [TestMethod]
+    [DataRow("pass")]
+    [DataRow("fail")]
+    public void ExecuteConfirmsTheDocsLaneForAModifiedChangeDoc(string textOnly)
+    {
+        // Act
+        var (exitCode, output, _) = Run("M\tsdd/changes/2026-10/doc-comment-move-owner.md\n", "--lane", "docs", "--text-only", textOnly);
+
+        // Assert
+        Assert.AreEqual(ExitCodes.Success, exitCode);
+        Assert.Contains("Text       sdd/changes/2026-10/doc-comment-move-owner.md", output);
+        Assert.DoesNotContain("ChangeDoc", output);
+        Assert.Contains("LANE CHECK: confirmed — claimed docs, diff needs docs", output);
+    }
+
+    /// <summary>
+    /// Verifies that a modified change doc next to other text, as a record correction usually comes with its spec,
+    /// still fits the docs lane
+    /// </summary>
+    [TestMethod]
+    public void ExecuteConfirmsTheDocsLaneForAModifiedChangeDocWithOtherText()
+    {
+        // Arrange
+        var changes = "M\tsdd/changes/2026-10/doc-comment-move-owner.md\n"
+                      + "M\tsdd/specs/formatter/documentation-comments.md\n"
+                      + "M\tdocumentation/rules/RH5201.md\n";
+
+        // Act
+        var (exitCode, output, _) = Run(changes, "--lane", "docs", "--text-only", "pass");
+
+        // Assert
+        Assert.AreEqual(ExitCodes.Success, exitCode);
+        Assert.Contains("LANE CHECK: confirmed — claimed docs, diff needs docs", output);
+    }
+
+    /// <summary>
+    /// Verifies that a change doc the diff adds or deletes keeps the change-doc category, so a docs claim is a mismatch
+    /// that names the behavior-change lane
+    /// </summary>
+    /// <param name="status">Name-status letter of the change doc</param>
+    [TestMethod]
+    [DataRow("A")]
+    [DataRow("D")]
+    public void ExecuteRejectsADocsClaimForAnAddedOrDeletedChangeDoc(string status)
+    {
+        // Act
+        var (exitCode, output, _) = Run($"{status}\tsdd/changes/2026-10/doc-comment-move-owner.md\n", "--lane", "docs", "--text-only", "pass");
+
+        // Assert
+        Assert.AreEqual(ExitCodes.LaneMismatch, exitCode);
+        Assert.Contains("ChangeDoc  sdd/changes/2026-10/doc-comment-move-owner.md", output);
+        Assert.Contains("LANE CHECK: mismatch — claimed docs, diff needs behavior-change", output);
+    }
+
+    /// <summary>
+    /// Verifies that a renamed change doc, which the name-status lines show as a deletion and an addition, keeps the
+    /// change-doc category and needs the behavior-change lane
+    /// </summary>
+    [TestMethod]
+    public void ExecuteRejectsADocsClaimForARenamedChangeDoc()
+    {
+        // Arrange
+        var changes = "D\tsdd/changes/2026-10/doc-comment-move-owner.md\n"
+                      + "A\tsdd/changes/2026-10/doc-comment-owner.md\n";
+
+        // Act
+        var (exitCode, output, _) = Run(changes, "--lane", "docs", "--text-only", "pass");
+
+        // Assert
+        Assert.AreEqual(ExitCodes.LaneMismatch, exitCode);
+        Assert.Contains("ChangeDoc  sdd/changes/2026-10/doc-comment-move-owner.md", output);
+        Assert.Contains("ChangeDoc  sdd/changes/2026-10/doc-comment-owner.md", output);
+        Assert.Contains("LANE CHECK: mismatch — claimed docs, diff needs behavior-change", output);
+    }
+
+    /// <summary>
+    /// Verifies that an added change doc next to a modified one keeps the diff in the behavior-change lane: the
+    /// modified change doc is text, the added one is a change doc
+    /// </summary>
+    [TestMethod]
+    public void ExecuteRequiresTheBehaviorChangeLaneForAnAddedChangeDocNextToAModifiedOne()
+    {
+        // Arrange
+        var changes = "M\tsdd/changes/2026-10/doc-comment-move-owner.md\n"
+                      + "A\tsdd/changes/2026-12/doc-comment-owner-correction.md\n";
+
+        // Act
+        var (docsExitCode, docsOutput, _) = Run(changes, "--lane", "docs", "--text-only", "pass");
+        var (behaviorChangeExitCode, behaviorChangeOutput, _) = Run(changes, "--lane", "behavior-change", "--text-only", "pass");
+
+        // Assert
+        Assert.AreEqual(ExitCodes.LaneMismatch, docsExitCode);
+        Assert.Contains("Text       sdd/changes/2026-10/doc-comment-move-owner.md", docsOutput);
+        Assert.Contains("ChangeDoc  sdd/changes/2026-12/doc-comment-owner-correction.md", docsOutput);
+        Assert.Contains("LANE CHECK: mismatch — claimed docs, diff needs behavior-change", docsOutput);
+        Assert.AreEqual(ExitCodes.Success, behaviorChangeExitCode);
+        Assert.Contains("LANE CHECK: confirmed — claimed behavior-change, diff needs behavior-change", behaviorChangeOutput);
+    }
+
+    /// <summary>
+    /// Verifies that a behavior-change claim is a mismatch when the only change doc of the diff is modified rather
+    /// than added, because a modified change doc records no new decision
+    /// </summary>
+    [TestMethod]
+    public void ExecuteRejectsABehaviorChangeClaimWhoseOnlyChangeDocIsModified()
+    {
+        // Arrange
+        var changes = "M\tsdd/changes/2026-10/doc-comment-move-owner.md\n"
+                      + "M\tsrc/Reihitsu.Formatter/Pipeline/FormattingPipeline.cs\n";
+
+        // Act
+        var (exitCode, output, _) = Run(changes, "--lane", "behavior-change", "--text-only", "fail");
+
+        // Assert
+        Assert.AreEqual(ExitCodes.LaneMismatch, exitCode);
+        Assert.Contains("LANE CHECK: mismatch — claimed behavior-change", output);
+        Assert.Contains("it needs bug-fix", output);
+    }
+
+    /// <summary>
+    /// Verifies that a modified change doc counts as no change doc in every lane rule that asks for one, so the diff
+    /// needs the lane it would need without the change doc
+    /// </summary>
+    /// <param name="otherChanges">Name-status lines of the rest of the diff</param>
+    /// <param name="textOnly">Verdict of the text-only proof</param>
+    /// <param name="lane">Lane the diff needs, which the claim names</param>
+    [TestMethod]
+    [DataRow("M\tsrc/Reihitsu.Formatter/Pipeline/FormattingPipeline.cs\n", "fail", "bug-fix")]
+    [DataRow("A\ttests/Reihitsu.Formatter.Test/Unit/SampleTests.cs\n", "fail", "tests")]
+    [DataRow("M\tsrc/Reihitsu.Analyzer/AnalyzerResources.resx\nA\ttests/Reihitsu.Formatter.Test/Unit/SampleTests.cs\n", "fail", "tests")]
+    [DataRow("M\tsrc/Reihitsu.Analyzer/AnalyzerResources.resx\n", "pass", "wording")]
+    [DataRow("M\tscripts/lane-check.sh\n", "pass", "tooling")]
+    public void ExecuteTreatsAModifiedChangeDocAsNoChangeDoc(string otherChanges, string textOnly, string lane)
+    {
+        // Act
+        var (exitCode, output, _) = Run("M\tsdd/changes/2026-10/doc-comment-move-owner.md\n" + otherChanges, "--lane", lane, "--text-only", textOnly);
+
+        // Assert
+        Assert.AreEqual(ExitCodes.Success, exitCode);
+        Assert.Contains($"LANE CHECK: confirmed — claimed {lane}, diff needs {lane}", output);
+    }
+
+    /// <summary>
+    /// Verifies that a modified change doc does not supply the change doc that wording or production next to tooling
+    /// needs, so no lane admits the diff
+    /// </summary>
+    /// <param name="otherChanges">Name-status lines of the rest of the diff</param>
+    [TestMethod]
+    [DataRow("M\tsrc/Reihitsu.Analyzer/AnalyzerResources.resx\nM\tscripts/lane-check.sh\n")]
+    [DataRow("M\tsrc/Reihitsu.Formatter/Pipeline/FormattingPipeline.cs\nM\tscripts/lane-check.sh\n")]
+    public void ExecuteReportsNoLaneWhenOnlyAModifiedChangeDocStandsNextToTooling(string otherChanges)
+    {
+        // Act
+        var (exitCode, output, _) = Run("M\tsdd/changes/2026-10/doc-comment-move-owner.md\n" + otherChanges, "--lane", "behavior-change", "--text-only", "fail");
+
+        // Assert
+        Assert.AreEqual(ExitCodes.NoLane, exitCode);
+        Assert.Contains("LANE CHECK: no lane — claimed behavior-change", output);
+    }
+
+    /// <summary>
     /// Runs the lane check over the provided name-status lines
     /// </summary>
     /// <param name="changes">Name-status lines of the diff</param>

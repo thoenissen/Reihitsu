@@ -1466,14 +1466,15 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzerTests : 
     }
 
     /// <summary>
-    /// Verifies that when the line of the fixed member begins with the continuation of a sibling's wrapped initializer,
-    /// the fix does not separate the member from the sibling, and lays out the body from the member's column, under LF
-    /// and CRLF
+    /// Verifies the specification example: when the line of the fixed member begins with the continuation of a sibling's
+    /// wrapped initializer, the chain starts on the line of that sibling, which begins with a member, so the fix gives the
+    /// member lines of its own in that line's column, under LF and CRLF
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5417-003")]
-    public async Task FixLeavesTheMemberOnALineThatBeginsWithTheContinuationOfASiblingsInitializer()
+    [Requirement("SHARED-FIX-007")]
+    public async Task FixSeparatesTheMemberOnALineThatBeginsWithTheContinuationOfASiblingsInitializer()
     {
         const string testCode = """
                                 class C
@@ -1488,9 +1489,10 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzerTests : 
                                  class C
                                  {
                                      int _a = Compute(1,
-                                                      2); void M()
-                                                          {
-                                                          }
+                                                      2);
+                                     void M()
+                                     {
+                                     }
 
                                      static int Compute(int a, int b) => a;
                                  }
@@ -1500,14 +1502,15 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzerTests : 
     }
 
     /// <summary>
-    /// Verifies that when the line of the fixed member begins with a statement inside a sibling's body, the fix does not
-    /// separate the member from the sibling's closing brace, and lays out the body from the member's column, under LF
-    /// and CRLF
+    /// Verifies that when the line of the fixed member begins with a statement inside a sibling's body, the chain starts on
+    /// the line of that sibling, which begins with a member, so the fix gives the member lines of its own in that line's
+    /// column, under LF and CRLF
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5417-003")]
-    public async Task FixLeavesTheMemberOnALineThatBeginsWithAStatementOfASiblingsBody()
+    [Requirement("SHARED-FIX-007")]
+    public async Task FixSeparatesTheMemberOnALineThatBeginsWithAStatementOfASiblingsBody()
     {
         const string testCode = """
                                 class C
@@ -1522,9 +1525,10 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzerTests : 
                                  {
                                      void A()
                                      {
-                                         A(); } void M()
-                                                {
-                                                }
+                                         A(); }
+                                     void M()
+                                     {
+                                     }
                                  }
                                  """;
 
@@ -1532,14 +1536,15 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzerTests : 
     }
 
     /// <summary>
-    /// Verifies that when the line of the fixed member begins with the closing line of a sibling's verbatim string, the
-    /// fix does not separate the member from the sibling, and the result is the one the fix gave before the shared-line
-    /// separation existed, under LF and CRLF
+    /// Verifies that when the line of the fixed member begins with the closing line of a sibling's verbatim string in column
+    /// 0, the chain starts on the line of that sibling, which begins with a member, so the fix gives the member lines of its
+    /// own in that line's column, not in column 0, under LF and CRLF
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5417-003")]
-    public async Task FixLeavesTheMemberOnALineThatBeginsWithTheClosingLineOfASiblingsVerbatimString()
+    [Requirement("SHARED-FIX-007")]
+    public async Task FixSeparatesTheMemberOnALineThatBeginsWithTheClosingLineOfASiblingsVerbatimString()
     {
         const string testCode = """
                                 class C
@@ -1552,7 +1557,8 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzerTests : 
                                  class C
                                  {
                                      string _s = @"a
-                                 b"; void M()
+                                 b";
+                                     void M()
                                      {
                                      }
                                  }
