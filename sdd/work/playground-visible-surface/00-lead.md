@@ -40,4 +40,6 @@ None yet.
 - Audit 1 (05-auditor.md, at 2e6db02): findings — #1 high, same requirement: `squad/maintainer.md:10` qualifies the Playground entry with a list that reads as complete and leaves out page text, controls, layout (the issue's own example). Plus architecture finding (decision 3).
 - Repair round 2: finding #1 and decision 3 to a fresh implementer.
 - Repair round 2 done (06-implementer.md, 529b70d). The Playground entry includes styling and the loading and error screens (the spec's non-goals); kept, and named in Review notes so the maintainer can narrow it.
-- Next: spec checker, auditor on the repair, validator.
+- Spec checker consistent (07-spec-checker.md). Merged origin/main dbf08c7 (no overlap); build green.
+- Audit 2 (08-auditor.md) PASS. Audited SHA: b4bcdb61e101ac5383a2cfdf23746d2574494bc9.
+- Next: validator and issue manager (parallel), then publish.
