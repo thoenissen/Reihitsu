@@ -41,4 +41,5 @@ None yet.
 - Done: spec checker (04, 43240e5, consistent).
 - Done: merge of origin/main (9ef1b15, build green); auditor (05, 234ddb1, findings: 2 low).
 - Done: repair round 1 implementer (06, 4660632), cleaner (07, e463ada), spec checker (08, 0b80b59, consistent).
-- Next: auditor on the repair, then validator.
+- Done: auditor on repair (09, dd885bf, pass). Audited SHA: 0ed57a3.
+- Next: validator, then publish.
