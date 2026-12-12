@@ -19,7 +19,8 @@ None on the issue. The only comment is a triage note (agent text): milestone 1.8
 
 ## Maintainer answers
 
-_None yet._
+- **Output question 1** (shape question, 01-spec-author.md): **A** — a comment behind the anonymous method's closing brace stands behind the lambda, and the body becomes an expression body, in every position where the fix adds no parentheses; the neighbours as shown under A (a `//` comment behind `}` gives `N(() => 1 // c` with the `);` line unchanged; a comment in front of `}` keeps the block body; operand positions unchanged). Summary of the answer (given in German): the recommendations suit the maintainer; take them as proposed.
+- **Standing instruction** (same message): ask the maintainer no further questions in this run. Every later output question or escalation is decided by the lead on the role's or its own recommendation, recorded under *Decisions taken* naming this instruction, and listed in the PR's `Review notes` with its input and output so the maintainer can overrule it. Safety rails still hold: a defect that drops or alters user code is never shipped; it is refused (fix withheld) instead.
 
 ## Decisions taken
 
@@ -33,4 +34,5 @@ _None yet._
 ## Worklist / next step
 
 - Done: spec author (01) — verdict `shape question`; output question 1 (six positions, A recommended, neighbours: `//` comment, comment in front of `}`, operand positions) asked as the run's first batch.
-- Next: wait for the maintainer's answer; then continue the spec author (01) for the full draft, then the skeptic.
+- Maintainer answered A.
+- Next: continue the spec author (01) for the full draft, then the skeptic.
