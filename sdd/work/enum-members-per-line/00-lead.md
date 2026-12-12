@@ -73,4 +73,5 @@ The maintainer added that no further questions should be needed; cases an answer
 - Done: cleaner (13, `6fd5ca6`): clean.
 - Done: spec checker (14, `748112c`): consistent.
 - Done: auditor (15, `a67f8a9`): pass. **Audited SHA: `f9da316`** (base `dc12bb47`).
-- Next: validator (16), then publish (lane check, issue manager with follow-ups 1–5, note, delete sdd/work, trigger commit, PR body, ready).
+- Done: validator (16, `8158111`): pass (full default set, line-count rows).
+- Next: publish (lane check, issue manager with follow-ups 1–5, note, delete sdd/work, trigger commit, PR body, ready).
