@@ -41,10 +41,12 @@ Batch 2, answered "as recommended, also for follow ups questions":
 | 2 | spec | RH5108-005: withhold the RH5108 fix in a document with a syntax error | Accept (skeptic recommends) | SHARED-FIX-011; one condition for the fix | Rare class (document does not compile); withholding a fix for a rare class is not in question | 6281365 |
 | 3 | spec | RH5105 edits the gap before `(` itself, then formats | Accept (skeptic recommends) | FMT-PIPE-017: the rule's own correction, not a prediction | Internal mechanism; output answered in 2A | 6281365 |
 | 4 | spec | Spec author also updated SHARED-WS-003 example, token-gap-fixes non-goal, RH5115/RH5116 `Why` (stale once RH5105 leaves SHARED-WS-003) | Accept | Keeps specs true; spec wording only | Spec text, no output change | ce0ccc9 |
+| 5 | impl | RH5107/RH5109 fixes switched to the new shared parameter-part helpers in `ConstructPartsCodeFixUtilities` | Keep (adjacent cleanup) | One owner for the parameter-list guard (FC-015); ~10 lines each, same component, tests pass unchanged | No behavior change; RH5107/RH5109 tests unchanged | b1460a8 |
+| 6 | impl | Delete `CollapseTokenGapCodeFixProviderBase` and its code-owner entries in specs | Keep | No users left | Internal type and spec header | b1460a8 |
 
 ## Follow-up candidates
 
-(none yet)
+- RH5101 and RH5102 fixes keep private copies of the argument-list parts and guard; move them to shared helpers in `ConstructPartsCodeFixUtilities` for one owner (no behavior change). — 06-implementer.md
 
 ## State
 
@@ -56,4 +58,5 @@ Batch 2, answered "as recommended, also for follow ups questions":
 - Batch 2 answered: 1A, 2B, 3A (4 moot).
 - Spec author 04 (ce0ccc9): spec written, change doc Accepted. Rule-page text is change doc section 6 now. Notes for next roles: `CollapseTokenGapCodeFixProviderBase` loses all users (code owner in whitespace-removal-fixes.md); SHARED-FIX-010 may have no reachable cell.
 - Test implementer 05 (8da1cf5, handover 64ab0b8): tests written, 133 of 279 focused fail as expected (layout + withholding). SHARED-FIX-010 has no reachable cell (comment/directive withholds first). Changed existing RH5105 test now expects alignment (answer 2A).
-- Next: implementer (06).
+- Implementer 06 (b1460a8, handover 5eb07ce): tests pass (analyzer 16122/16122, architecture 295/295).
+- Next: cleaner (07).
