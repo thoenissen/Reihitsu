@@ -16,6 +16,9 @@ None yet.
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Spec author | Name both compiler errors or drop the numbers? | Name CS9308 and CS0558, each with its case | Issue allows either; matches the existing rh2004-operator-public change doc; verified by compiling | Spec rationale text only | 5664670 |
+| 2 | Spec author | Widen "another accessibility modifier" to "not `public`" (covers a declaration without modifier) | Accept | Old wording missed the implicit `private` case, which also fails to compile; within the sentence the issue names | Spec rationale text only | 5664670 |
+| 3 | Spec author | Output questions in the docs lane | None: only a spec rationale changes, no rule page, diagnostic, or fix text | — | Specs are internal | — |
 
 ## Follow-up candidates
 
@@ -23,4 +26,5 @@ None yet.
 
 ## Worklist
 
-- Next: spawn spec author.
+- Spec author done: text written (01-spec-author.md, 5664670), lane check docs confirmed.
+- Next: spawn spec checker.
