@@ -10,13 +10,13 @@
 ## What
 
 - **The lines above a part stay with the part.** The layout fixes that keep the code of a construct's parts (SHARED-FIX-013) now also keep the lines above each part: the comment lines, the documentation comments, and the directive lines on their own lines between the line in front of the part and the part's first line. They keep their text as written, so a one-line `/// <summary>x</summary>` stays on one line, and they move with the part by the part's shift, so they keep their columns relative to the part. As for the part's own lines, a comment line in column 0, the line of a directive other than `#region` and `#endregion`, a later line of a comment that spans lines, and a line of disabled text keep their column; a `#region` or `#endregion` line moves with the part (FMT-PIPE-037).
-- **The boundary is the trivia the part's first token owns.** The lines above a part are the lines of that token's leading trivia in front of its own line, where that trivia starts at the start of a line. A `///` comment written behind the code in front of the part, which the compiler also gives to the part's first token, is above no part: the formatter still moves it onto a line of its own and lays it out, and so it does every line of the trivia behind it.
+- **The boundary is the trivia the part's first token owns.** The lines above a part are the lines of that token's leading trivia in front of its own line, where that trivia starts at the start of a line. A `///` comment written behind the code in front of the part, which the compiler also gives to the part's first token, is above no part, because it stands on the line of that code: the formatter still moves it onto a line of its own and lays it out, and so it does every line of the trivia behind it. A comment in front of the part's first token on the part's first line is no line above it either; the phases lay out that line, and the lines above the part move by the part's shift, the columns its first token moves.
 - **A line above a part that would land left of the construct's line.** Where a line above a part that moves would, by the part's shift, start left of the indentation of the line the construct starts on, the lines above that part are laid out as before, and the part keeps its code.
 - **RH5303 and RH5304 keep laying out the lines above an element.** Both rules report a comment above an element that does not start in the element's column (SHARED-INIT-001), so their fixes lay those lines out as before, to correct what they report.
 - **New withholding for a rare class.** Where the lines above the parts stay with them, the fix is withheld when a line above a part that moves has a tab in the whitespace in front of it. A tab in front of a line above a part that keeps its column, such as an indented `#pragma` line, withholds nothing; that line keeps its column and its tab.
 - **The layout-only mode of `FormatNodeInDocumentAsync`** keeps the lines above the parts where its caller asks for it (FMT-PIPE-037); every fix that lays out its construct under SHARED-FIX-013 asks for it, apart from those of RH5303 and RH5304.
 
-The rules that reach the change are RH5305, RH5403, RH5404, and RH5417. RH5101 and RH5102 withhold their fix for a comment or a directive inside the argument list (RH5101-004, RH5102-004), RH5306 and RH5307 do not report a list that holds a comment or a directive, and RH5308 withholds its fix for a comment between an operator and its branch (RH5308-005); a comment above a conditional's condition is the leading trivia of the construct itself, which stays as written already (FMT-PIPE-017).
+The rules that reach the change are RH5305, RH5403, RH5404, and RH5417. RH5101 and RH5102 withhold their fix for a comment or a directive inside the argument list (RH5101-004, RH5102-004), RH5107 and RH5109 withhold theirs for a comment or a directive inside the parameter list, one in front of a parameter included (RH5107-004, RH5109-004), RH5306 and RH5307 do not report a list that holds a comment or a directive, and RH5308 withholds its fix for a comment between an operator and its branch (RH5308-005); a comment above a conditional's condition is the leading trivia of the construct itself, which stays as written already (FMT-PIPE-017).
 
 What stays:
 
@@ -398,6 +398,105 @@ class K
 }
 ```
 
+### 9. RH5404 · a comment in the member's column above a member written off its column
+
+Today's fix leaves `// c` in column 4. Now it moves with the member by two columns to the left, and RH5204 then reports the comment line instead of the member, which it reported before the fix. The RH5204 fix moves the comment back to column 4.
+
+```csharp
+// input
+class K
+{
+    // c
+      private int _a; }
+```
+
+```csharp
+// before
+class K
+{
+    // c
+    private int _a;
+}
+```
+
+```csharp
+// after
+class K
+{
+  // c
+    private int _a;
+}
+```
+
+### 10. RH5404 · a `#region` in the member's column above a member written off its column
+
+The `#region` line moves with `int _a;` by two columns to the left; RH5204 and RH7304 then report it. `#endregion` stands above `int _b;`, which does not move, so it keeps its column. The blank line between `#region R` and `int _a;` lies between the opening brace and the first member, where the formatter decides it, as before.
+
+```csharp
+// input
+class K
+{
+    #region R
+      int _a;
+    #endregion
+    int _b; }
+```
+
+```csharp
+// before
+class K
+{
+    #region R
+
+    int _a;
+    #endregion
+    int _b;
+}
+```
+
+```csharp
+// after
+class K
+{
+  #region R
+
+    int _a;
+    #endregion
+    int _b;
+}
+```
+
+### 11. RH5404 · a comment in front of the member's first token on its line
+
+`/* d */` is laid out with its line, as before; `int` moves six columns to the left, and `// c` moves with it by those six columns.
+
+```csharp
+// input
+class K { int _a;
+            // c
+          /* d */ int _b; }
+```
+
+```csharp
+// before
+class K
+{
+    int _a;
+    // c
+    /* d */ int _b;
+}
+```
+
+```csharp
+// after
+class K
+{
+    int _a;
+      // c
+    /* d */ int _b;
+}
+```
+
 ### Unchanged
 
 A `///` comment written behind the code in front of a member, and a comment in front of the closing brace:
@@ -438,7 +537,11 @@ The maintainer chose that a directive line above a member stays as written, as i
 
 ### The boundary is the leading trivia that starts a line
 
-The lines above a part are the lines of the part's first token's leading trivia in front of its line, where that trivia starts at the start of a line. A `///` comment written behind code, which the compiler hands to the next token, is left to the formatter, which relocates that shape; keeping it would leave it behind the code in front.
+The lines above a part are the lines of the part's first token's leading trivia in front of its line, where that trivia starts at the start of a line. A `///` comment written behind code, which the compiler hands to the next token, stands on the line of that code and not above the part, so it is left to the formatter, which moves it onto a line of its own; keeping it with the part would leave it behind the code in front. The boundary rests on where a line stands, not on what it holds: a line above a part that holds a `/* */` comment in front of a `///` comment stays with the part like any other.
+
+### A comment in front of the part's first token does not decide the shift
+
+Where a comment stands in front of the part's first token on the part's first line, the phases lay out that line, and the lines above the part move by the columns the part's first token moves. This follows the maintainer's choice that the lines above move with the part by its shift; it needs no case of its own, because the shift is the part's.
 
 ### A tab in front of a moving line above a part withholds the fix
 
@@ -449,6 +552,6 @@ The withholding SHARED-FIX-013 states for a part's own lines extends to the line
 - **Keep the text of the lines above a part, but indent them to the part's column** — rejected by the maintainer's choice: it rewrites the author's columns, which the part's own lines keep.
 - **Leave the lines above a part to the formatter, as before** — rejected by the maintainer's choice.
 - **Lay out the directive lines above a member as before, and keep only the comment lines** — rejected by the maintainer's choice: a directive and a comment next to it would follow two rules.
-- **Treat the whole leading trivia of the part's first token as lines above it** — rejected: a `///` comment written behind the code in front of the part would stay behind that code, a shape the formatter relocates.
+- **Treat the whole leading trivia of the part's first token as lines above it** — rejected: a `///` comment written behind the code in front of the part stands on that code's line, not above the part, and would stay behind that code.
 - **Lay out the part in the formatter's other mode where a line above it would land left of the construct's line** — rejected: a comment would then decide whether the part keeps its code, which the diagnostic is not about.
 - **Keep the lines above the elements of RH5303 and RH5304 too** — rejected: both rules report a comment above an element that does not start in the element's column, so the fix would leave its own diagnostic in place (SHARED-FIX-001).
