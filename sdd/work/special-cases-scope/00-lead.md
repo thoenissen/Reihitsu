@@ -17,6 +17,7 @@ None.
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | implementer | Does escalation 9 still apply to a structural change in analyzer analysis code? | No: escalation 9 is scoped to code fixes and the formatter; analysis code gets the ordinary design review | The issue's Done when states the rule's scope is code fixes and the formatter, not analysis code; the triggering case was a new type in analysis code | Agent instructions only; no visible surface changes | 2f3e729 |
 
 ## Follow-up candidates
 
@@ -24,5 +25,5 @@ None.
 
 ## State
 
-- Last step: claim, prepare, 00-lead.md.
-- Next: implementer.
+- Last step: implementer (01-implementer.md, verdict tests pass).
+- Next: spec checker.
