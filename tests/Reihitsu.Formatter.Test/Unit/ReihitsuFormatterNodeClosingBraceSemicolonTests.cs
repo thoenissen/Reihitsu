@@ -100,19 +100,35 @@ public class ReihitsuFormatterNodeClosingBraceSemicolonTests : FormatterTestsBas
     }
 
     /// <summary>
-    /// Verifies the example of FMT-STRUCT-018 for an empty class formatted alone, parsed without a symbol <c>X</c>: the
-    /// disabled text behind its closing brace lies outside the target and keeps the braces, through both node-level entry
-    /// points
+    /// Verifies the example of FMT-STRUCT-018 for an empty class given as target to
+    /// <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken)"/>, parsed without a symbol <c>X</c>: the
+    /// disabled text behind its closing brace lies outside the target and keeps the braces
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
     [TestMethod]
     [Requirement("FMT-STRUCT-018")]
+    [Requirement("FMT-PIPE-024")]
     public async Task EmptyClassTargetKeepsItsBracesWhereDisabledTextBehindItLiesOutsideTheTarget()
     {
         const string input = "class C<T> where T : class\n{\n}\n#if X\n;\n#endif";
 
         await AssertFormatsTarget(input, "C", "class C<T>\n    where T : class\n{\n}\n#if X\n;\n#endif");
-        await AssertFormatsNode(input, "C", "class C<T>\n    where T : class\n{\n}");
+    }
+
+    /// <summary>
+    /// Verifies the counter-example of FMT-STRUCT-018: <see cref="ReihitsuFormatter.FormatNode"/> on the same empty class,
+    /// attached to the same document, reads nothing behind the node, so the disabled text behind its closing brace does not
+    /// keep the braces and the class is converted as at the end of a file
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-STRUCT-018")]
+    [Requirement("FMT-PIPE-024")]
+    public async Task FormatNodeConvertsAnEmptyClassWhereDisabledTextBehindItLiesOutsideTheNode()
+    {
+        const string input = "class C<T> where T : class\n{\n}\n#if X\n;\n#endif";
+
+        await AssertFormatsNode(input, "C", "class C<T>\n    where T : class;");
     }
 
     /// <summary>
