@@ -22,6 +22,7 @@ None.
 | 3 | audit 1 | Finding #2: analysis code is sent to a size review that does not exist | Keep decision 1 (escalation 9 and its new-type trigger do not apply to analysis code), but name the reviews that exist: auditor check 7 and the growth report the lead decides under `findings.md` *Scope* | The triggering case was a new type in analysis code the maintainer found fine; a dangling reference is a defect | Agent instructions only | 68c5c10 |
 | 4 | audit 1 | Finding #3: shared `Reihitsu.Core` owner used by analysis and a fix | Code a code fix or the formatter runs stays in scope; only code that only an analyzer's analysis runs is outside | Escalation 9 names shared owners; a fix depends on them | Agent instructions only | 68c5c10 |
 | 5 | audit 1 | Finding #4: duplicated scope sentence in `sdd/policy.md` | Repair | Low cleanup in a touched paragraph | Agent instructions only | 68c5c10 |
+| 6 | audit 2 | Three non-blocking hints (shared helper only for reporting; repeated class in analysis-only code; skeptic question 7 has no analysis-only refuse option) | No follow-ups; the PR states the shared-code boundary | The hints describe deliberate limits or behavior already on `main`, which the issue did not ask to change | Agent instructions only | — |
 
 ## Follow-up candidates
 
@@ -32,4 +33,5 @@ None.
 - Spec checker 02: consistent. Audit 1 (03-auditor.md, audited 2c8cf6c, base 851157a): findings #1 high, #2-#3 medium, #4 low, one architecture finding.
 - Repair round 1: worklist #1-#4 to a fresh implementer (decisions 2-5).
 - Repair 04-implementer.md done (68c5c10).
-- Next: spec checker, auditor (repair only), validator.
+- Spec checker 05: consistent. Audit 2 (06-auditor.md): pass, audited SHA 6c728b4d76c8f2ea7d3f04268be333e762770f32. Hints not taken as follow-ups (decision 6).
+- Next: validator, then publish.
