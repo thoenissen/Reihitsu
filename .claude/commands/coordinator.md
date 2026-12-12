@@ -160,7 +160,7 @@ These are decided; do not reopen them.
 
 - P11 (`sdd/README.md`): the formatter may do more than the analyzers.
 - Declaring a shape unsupported is the maintainer's output decision, each shape in a change of its own.
-- A case no caller reaches is not a defect; a rare input class gets a refusal, not machinery.
+- A case no caller reaches is not a defect; a rare input class gets a refusal, not machinery, in code within the scope of `sdd/policy.md`, *Special cases do not grow the source*.
 - The goals of an `agent-filed` issue are proposals; an issue without the label is binding. The maintainer's scope corrections on an issue are binding.
 
 ### Language
