@@ -1,4 +1,5 @@
-﻿using System.Linq;
+﻿using System;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -22,6 +23,23 @@ namespace Reihitsu.Analyzer.Test.Formatting;
 [TestClass]
 public class RH5113DeclarationSemicolonMustStayOnDeclarationLineAnalyzerTests : BatchCodeFixTestsBase<RH5113DeclarationSemicolonMustStayOnDeclarationLineAnalyzer, RH5113DeclarationSemicolonMustStayOnDeclarationLineCodeFixProvider>
 {
+    #region Constants
+
+    /// <summary>
+    /// The result of every order of the single fixes of three fields whose semicolons each begin the next line, and of Fix
+    /// All
+    /// </summary>
+    private const string FieldsChainedBehindTheirSemicolonsFixed = """
+                                                                   class C
+                                                                   {
+                                                                       int _a = 1;
+                                                                       int _b = 2;
+                                                                       int _c = 3;
+                                                                   }
+                                                                   """;
+
+    #endregion // Constants
+
     #region Tests
 
     /// <summary>
@@ -1284,6 +1302,81 @@ public class RH5113DeclarationSemicolonMustStayOnDeclarationLineAnalyzerTests : 
                                  """;
 
         await VerifyFixAllInOneIterationWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that every order of the single fixes of three fields whose semicolons each begin the next line, the next
+    /// field starting behind the semicolon, gives the result of Fix All: each field's chain starts on the line of the first
+    /// field, which begins with a member, under LF and CRLF
+    /// </summary>
+    /// <param name="order">The names of the fields in the order their fixes are applied</param>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("abc", "\n")]
+    [DataRow("abc", "\r\n")]
+    [DataRow("acb", "\n")]
+    [DataRow("acb", "\r\n")]
+    [DataRow("bac", "\n")]
+    [DataRow("bac", "\r\n")]
+    [DataRow("bca", "\n")]
+    [DataRow("bca", "\r\n")]
+    [DataRow("cab", "\n")]
+    [DataRow("cab", "\r\n")]
+    [DataRow("cba", "\n")]
+    [DataRow("cba", "\r\n")]
+    [Requirement("SHARED-FIX-002")]
+    [Requirement("SHARED-FIX-007")]
+    public async Task EveryOrderOfTheSingleFixesOfFieldsChainedBehindTheirSemicolonsGivesTheResultOfFixAll(string order, string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int _a = 1
+                                        ; int _b = 2
+                                        ; int _c = 3
+                                        ;
+                                }
+                                """;
+
+        var actual = await ApplyCodeFixesAtInOrderAsync(ConvertEndOfLine(testData, endOfLine),
+                                                        RH5113DeclarationSemicolonMustStayOnDeclarationLineAnalyzer.DiagnosticId,
+                                                        order.Select(name => (Func<SyntaxNode, Location>)(root => root.DescendantNodes()
+                                                                                                                      .OfType<FieldDeclarationSyntax>()
+                                                                                                                      .Single(field => field.Declaration.Variables.Single().Identifier.ValueText == "_" + name)
+                                                                                                                      .SemicolonToken
+                                                                                                                      .GetLocation()))
+                                                             .ToArray());
+
+        Assert.AreEqual(ConvertEndOfLine(FieldsChainedBehindTheirSemicolonsFixed, endOfLine), actual, $"The fixes applied in the order {order} must give the result of Fix All.");
+
+        await Verify(actual);
+    }
+
+    /// <summary>
+    /// Verifies that Fix All of three fields whose semicolons each begin the next line, the next field starting behind the
+    /// semicolon, gives the result of the single fixes in document order, in one iteration, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-002")]
+    [Requirement("SHARED-FIX-007")]
+    public async Task FixAllOfThreeFieldsChainedBehindTheirSemicolonsEqualsTheSingleFixesInOneIteration(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int _a = 1
+                                        {|RH5113:;|} int _b = 2
+                                        {|RH5113:;|} int _c = 3
+                                        {|RH5113:;|}
+                                }
+                                """;
+
+        await VerifyFixAllInOneIterationWithEndOfLine(testData, FieldsChainedBehindTheirSemicolonsFixed, endOfLine);
     }
 
     #endregion // Tests
