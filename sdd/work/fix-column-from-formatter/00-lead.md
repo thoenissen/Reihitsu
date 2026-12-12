@@ -16,6 +16,7 @@
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 2 | 01 | How the fix obtains the column (formatter call vs. reading the line) | Left out of the spec; skeptic checks the premise, implementer chooses | Mechanism is internal | Output is fixed by the Q1 answer | — |
 | 1 | Claim | Lane | behavior-change, not the issue's proposed bug-fix | Removing the refusal changes where a code fix is offered; needs a change doc | The lane is internal; visible changes are asked as output questions | claim |
 
 ## Follow-up candidates
@@ -24,4 +25,6 @@
 
 ## Worklist / next step
 
-- Next: spawn spec author (01).
+- 01 spec author: verdict `shape question` (Q1: column of a moved statement, readings A today / B one level below the list's opening line / C whole-document column). Handover `01-spec-author.md`.
+- Asked as first batch: Q1 with neighbour Q2 (RH5103-005 lambda block on the preceding statement's line). Waiting for the maintainer.
+- Next: continue spec author with the answers for the full draft.
