@@ -1,6 +1,4 @@
-﻿using System;
-
-using Microsoft.CodeAnalysis;
+﻿using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
@@ -21,8 +19,8 @@ internal static class RH3002ReadingChangeUtilities
     /// <summary>
     /// Determine whether the <c>(</c> of the parentheses is the first token of a collection-expression element and the first
     /// token of their content, read past the <c>(</c> of every parenthesized expression the content starts with, is
-    /// <c>..</c> or the identifier <see langword="with"/>, written without <c>@</c>, followed by <c>(</c>, so that the
-    /// element would be read as a spread or a <see langword="with"/> element once the pairs are gone
+    /// <c>..</c> or the identifier <see langword="with"/>, written exactly so, followed by <c>(</c>, so that the element
+    /// would be read as a spread or a <see langword="with"/> element once the pairs are gone
     /// </summary>
     /// <param name="parenthesizedExpression">Parenthesized expression</param>
     /// <returns><see langword="true"/> if the parentheses keep the element from becoming a spread or a <see langword="with"/> element</returns>
@@ -40,12 +38,11 @@ internal static class RH3002ReadingChangeUtilities
             firstToken = SyntaxTokenNavigationUtilities.GetNextToken(firstToken);
         }
 
-        // The parser takes an identifier for the keyword by its value, so an escaped spelling counts, but never one
-        // written with @
+        // The parser reads the with element only where the identifier is written exactly so; a name written with @ or
+        // with a Unicode escape is an invocation of a method named with, so the written text decides
         return firstToken.IsKind(SyntaxKind.DotDotToken)
                || (firstToken.IsKind(SyntaxKind.IdentifierToken)
-                   && firstToken.ValueText == "with"
-                   && firstToken.Text.StartsWith("@", StringComparison.Ordinal) == false
+                   && firstToken.Text == "with"
                    && SyntaxTokenNavigationUtilities.GetNextToken(firstToken).IsKind(SyntaxKind.OpenParenToken));
     }
 
