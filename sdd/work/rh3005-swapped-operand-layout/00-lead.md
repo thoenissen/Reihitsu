@@ -36,4 +36,5 @@
 - Last step: skeptic (01-skeptic.md, verdict output question).
 - Answered: output question 1 = A. Was: output question 1 (A: operands keep their own code, layout-only mode + SHARED-FIX-013 in RH3005 spec; B: format the whole swapped comparison) asked to maintainer. Lane stays bug fix under B; A needs an RH3005 spec change (spec author clarification — lane-check decides).
 - Spec author done (02, RH3005-009, bdbbce3). OQ2 answered A.
-- Next: test implementer (reproduction + matrix).
+- Test implementer done (03, d49a652): reproduced; 61 failing runs for intended reasons.
+- Next: implementer.
