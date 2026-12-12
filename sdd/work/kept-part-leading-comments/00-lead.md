@@ -53,4 +53,5 @@
 - Test implementer 05: tests written (1589d43, handover c25f379); 81 failing before production change; new classes RH5404…LinesAboveMembersTests, RH5403…LinesAboveStatementsTests, RH5404…CodeFixCostTests (FC-046 ratio bound 20).
 - Implementer 06: tests pass (fbc3782, handover 894d7e2); all projects green in Debug.
 - Cleaner 07: clean, no changes (6da8766); Release build 0 warnings.
-- Next: spec checker (08).
+- Spec checker 08: consistent, no findings (3bdc691).
+- Before auditor: main not ahead; no open output questions; build.sh green.
