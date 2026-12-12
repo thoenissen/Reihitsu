@@ -41,4 +41,5 @@ _None yet._
 - Maintainer answered A.
 - Done: spec author (02) — spec written (`721c0ef`): RH3004-003 changed, RH3004-012 clarified, change doc `sdd/changes/2026-12/rh3004-brace-comment-behind-lambda.md` (Draft); rule page unchanged. Lane check: confirmed behavior-change.
 - Done: skeptic (03) — proceed; no output question, no escalation.
-- Next: spec author amendment (decisions 1–3) + `Status: Accepted`; then test implementer.
+- Done: spec author (04) — amendment written, change doc `Status: Accepted` (`2d9c887`).
+- Next: test implementer (05).
