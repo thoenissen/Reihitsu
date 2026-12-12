@@ -58,4 +58,6 @@
 - 07 cleaner: clean (da1e5dd).
 - 08 spec checker: findings (1): RH5103 rule page line 24 corner-case note must go (create-rule-doc). Repair round 1 → spec author (09).
 - 09 spec author: hint removed (382cc55).
-- Next: spec checker again (10), then auditor.
+- 10 spec checker: consistent (4e34673).
+- Before auditor: main up to date, build green, no open output questions. Audit head 4e34673, main dc12bb4.
+- Next: auditor (11).
