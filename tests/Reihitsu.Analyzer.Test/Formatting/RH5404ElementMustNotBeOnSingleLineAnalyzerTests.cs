@@ -3349,7 +3349,8 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
 
     /// <summary>
     /// Verifies that the fix of a one-line enum with three members and a block comment behind the first comma puts each member
-    /// on its own line, keeps the comment behind its comma, and keeps the end-of-line comment behind the closing brace
+    /// on its own line, keeps the comment behind its comma, and keeps the end-of-line comment behind the closing brace; the
+    /// source holds a line break so that its line ending decides the line ending of the result
     /// </summary>
     /// <param name="endOfLine">Line break of the source and the expected result</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -3360,9 +3361,13 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
     public async Task VerifyFixPutsEachEnumMemberOnItsOwnLineAndKeepsTheCommentBehindTheComma(string endOfLine)
     {
         const string testData = """
+                                using System;
+
                                 enum {|RH5404:E|} { A, /* c */ B, C } // tail
                                 """;
         const string fixedData = """
+                                 using System;
+
                                  enum E
                                  {
                                      A, /* c */
