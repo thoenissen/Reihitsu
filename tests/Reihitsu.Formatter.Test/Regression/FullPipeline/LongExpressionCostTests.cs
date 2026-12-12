@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Diagnostics;
 using System.Linq;
+using System.Runtime.CompilerServices;
 
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -13,12 +14,17 @@ namespace Reihitsu.Formatter.Test.Regression.FullPipeline;
 /// Regression tests for the cost of whole-document formatting, as the CLI runs it, on a long chain of directly nested conditional
 /// expressions and on a parent with many children: the cost must grow about in proportion to the length of the input, not with
 /// its square. Each test formats one input of a base size and one eight times as large, and compares the memory the formatting
-/// thread allocates and the time it takes. The comparison is a ratio, never an absolute budget: the allocated memory is exact
-/// for a given input, and the time is the cheapest of several alternating samples of about equal length, measured both as
-/// processor time and as wall-clock time, so a loaded machine slows both sizes alike and does not move the ratio far. A cost in
-/// proportion to the length gives a ratio of about eight, a cost with the square of the length about sixty-four, and the bound
-/// lies between them. Where the cost of an input already grows faster than its length, a test compares it instead with a control
-/// input of the same size whose output has the same lines, so the cost of one judgment is held to the cost of another
+/// thread allocates and the time it takes. The comparison is a ratio, never an absolute budget. The allocated memory is exact
+/// for a given input and does not depend on the machine, so its ratio is the same in every run. The time is the cheapest of
+/// several alternating samples of about equal length, measured both as processor time and as wall-clock time; even so, a
+/// machine loaded by other processes slows the two sizes unequally and raises the time ratio, by up to about twice its value on
+/// an idle machine. A cost in proportion to the length gives a ratio of about eight and a cost with the square of the length
+/// about sixty-four. The bound on the memory is twice the expected ratio, and the bound on the time twice the bound on the
+/// memory, so that load does not reach it and a cost with the square of the length still exceeds it twice over. Where the cost
+/// of an input already grows faster than its length, a test compares it instead with a control input of the same size whose
+/// output has the same lines, so the cost of one judgment is held to the cost of another, with the same distance between the
+/// bound on the memory and the bound on the time. Further tests feed the two assertions work of a known cost instead of the
+/// formatter, to show that each bound still rejects the cost it guards against
 /// </summary>
 [TestClass]
 [DoNotParallelize]
@@ -32,10 +38,19 @@ public class LongExpressionCostTests : FormatterTestsBase
     private const int GrowthFactor = 8;
 
     /// <summary>
-    /// The largest accepted ratio between the cost of the large input and the cost of the base input. A cost in proportion to
-    /// the length gives about <see cref="GrowthFactor"/>, a cost with the square of the length about the square of it
+    /// The largest accepted ratio between the memory allocated for the large input and for the base input. A cost in proportion
+    /// to the length gives about <see cref="GrowthFactor"/>, a cost with the square of the length about the square of it. The
+    /// allocated memory does not depend on the load of the machine, so the bound lies close above the expected ratio
     /// </summary>
-    private const double MaximumCostRatio = 16;
+    private const double MaximumAllocationRatio = 16;
+
+    /// <summary>
+    /// The largest accepted ratio between the time taken for the large input and for the base input. It lies twice as far above
+    /// <see cref="MaximumAllocationRatio"/> because a loaded machine raises a time ratio by up to about twice its value on an
+    /// idle machine, while a cost with the square of the length, about the square of <see cref="GrowthFactor"/>, still exceeds it
+    /// twice over
+    /// </summary>
+    private const double MaximumTimeRatio = 32;
 
     /// <summary>
     /// The number of rounds that always run; a round takes one sample of each size, the base input formatted
@@ -82,9 +97,22 @@ public class LongExpressionCostTests : FormatterTestsBase
     private const int IndexNestingDepth = 200;
 
     /// <summary>
-    /// The largest accepted ratio between the cost of an input and the cost of its control input of the same size
+    /// The largest accepted ratio between the memory allocated for an input and for its control input of the same size
     /// </summary>
-    private const double MaximumControlCostRatio = 4;
+    private const double MaximumControlAllocationRatio = 4;
+
+    /// <summary>
+    /// The largest accepted ratio between the time taken for an input and for its control input of the same size. It lies twice
+    /// as far above <see cref="MaximumControlAllocationRatio"/> because a loaded machine raises a time ratio by up to about twice
+    /// its value on an idle machine
+    /// </summary>
+    private const double MaximumControlTimeRatio = 8;
+
+    /// <summary>
+    /// The number of iterations of <see cref="Spin"/> per unit of work of the known-cost work, about ten microseconds on a
+    /// current machine
+    /// </summary>
+    private const int SpinIterationsPerUnit = 10_000;
 
     #endregion // Constants
 
@@ -299,6 +327,71 @@ public class LongExpressionCostTests : FormatterTestsBase
     }
 
     /// <summary>
+    /// Verifies that the growth assertion rejects work whose time grows with the square of the length while it allocates nothing,
+    /// so the time guard still catches a cost the memory guard cannot see
+    /// </summary>
+    [TestMethod]
+    public void GrowthAssertionRejectsTimeGrowingWithTheSquareOfTheLength()
+    {
+        const int baseLength = 100;
+        const int largeLength = baseLength * GrowthFactor;
+
+        // About two milliseconds for the base length, and sixty-four times as much for eight times the length
+        var exception = Assert.ThrowsExactly<AssertFailedException>(() => AssertGrowthWithinBounds("Work whose time grows with the square of the length",
+                                                                                                   () => () => Spin(baseLength * baseLength / 50),
+                                                                                                   () => () => Spin(largeLength * largeLength / 50)));
+
+        Assert.Contains("must take time in proportion to the length", exception.Message);
+    }
+
+    /// <summary>
+    /// Verifies that the growth assertion rejects work whose allocated memory grows above <see cref="MaximumAllocationRatio"/> but
+    /// below <see cref="MaximumTimeRatio"/>, so the memory guard keeps its own, closer bound
+    /// </summary>
+    [TestMethod]
+    public void GrowthAssertionRejectsAllocationGrowingFasterThanItsBound()
+    {
+        const int baseLength = 100;
+        const int largeLength = baseLength * GrowthFactor;
+
+        // The length to the power of one and a half: about twenty-two times as much memory for eight times the length
+        var exception = Assert.ThrowsExactly<AssertFailedException>(() => AssertGrowthWithinBounds("Work whose memory grows with the length to the power of one and a half",
+                                                                                                   () => () => Allocate(baseLength * (int)Math.Sqrt(baseLength)),
+                                                                                                   () => () => Allocate(largeLength * (int)Math.Sqrt(largeLength))));
+
+        Assert.Contains("must allocate memory in proportion to the length", exception.Message);
+    }
+
+    /// <summary>
+    /// Verifies that the control assertion rejects work that takes twice <see cref="MaximumControlTimeRatio"/> times the time of
+    /// its control while it allocates nothing
+    /// </summary>
+    [TestMethod]
+    public void ControlAssertionRejectsTimeManyTimesTheControls()
+    {
+        var exception = Assert.ThrowsExactly<AssertFailedException>(() => AssertCostWithinControlBounds("Work that takes sixteen times as long as its control",
+                                                                                                        () => () => Spin(16 * 500),
+                                                                                                        () => () => Spin(500)));
+
+        Assert.Contains("must take about as much time as its control", exception.Message);
+    }
+
+    /// <summary>
+    /// Verifies that the control assertion rejects work whose allocated memory exceeds its control's by more than
+    /// <see cref="MaximumControlAllocationRatio"/> but less than <see cref="MaximumControlTimeRatio"/>, so the memory guard keeps
+    /// its own, closer bound
+    /// </summary>
+    [TestMethod]
+    public void ControlAssertionRejectsAllocationAboveItsBound()
+    {
+        var exception = Assert.ThrowsExactly<AssertFailedException>(() => AssertCostWithinControlBounds("Work that allocates six times as much memory as its control",
+                                                                                                        () => () => Allocate(6 * 10_000),
+                                                                                                        () => () => Allocate(10_000)));
+
+        Assert.Contains("must allocate about as much memory as its control", exception.Message);
+    }
+
+    /// <summary>
     /// Creates a document whose class has a wrapped type parameter list, one element per line, every element of which holds an
     /// attribute with the given argument
     /// </summary>
@@ -496,27 +589,50 @@ public class LongExpressionCostTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Formats the document the given number of times in a row and returns, per formatting, the memory the formatting thread
+    /// Spins the processor for the given number of units of work without allocating memory
+    /// </summary>
+    /// <param name="units">The number of units of <see cref="SpinIterationsPerUnit"/> iterations each</param>
+    /// <returns>The value computed, returned from a method that is never inlined so the compiler cannot drop the work</returns>
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static long Spin(int units)
+    {
+        var value = 0L;
+        var iterations = (long)units * SpinIterationsPerUnit;
+
+        for (var iteration = 0L; iteration < iterations; iteration++)
+        {
+            value = (value * 31) + iteration;
+        }
+
+        return value;
+    }
+
+    /// <summary>
+    /// Allocates an array of the given number of bytes
+    /// </summary>
+    /// <param name="length">The number of bytes</param>
+    private static void Allocate(int length)
+    {
+        GC.KeepAlive(new byte[length]);
+    }
+
+    /// <summary>
+    /// Prepares the work and runs it the given number of times in a row, and returns, per run, the memory the running thread
     /// allocated, the processor time the process used, and the wall-clock time that passed
     /// </summary>
-    /// <param name="text">The source text</param>
-    /// <param name="repetitions">How often the document is formatted</param>
-    /// <returns>The cost of one formatting</returns>
-    private (long AllocatedBytes, TimeSpan ProcessorTime, TimeSpan Elapsed) Measure(string text, int repetitions)
+    /// <param name="prepare">Prepares the work outside the measurement and returns it</param>
+    /// <param name="repetitions">How often the work runs</param>
+    /// <returns>The cost of one run</returns>
+    private static (long AllocatedBytes, TimeSpan ProcessorTime, TimeSpan Elapsed) Measure(Func<Action> prepare, int repetitions)
     {
-        var tree = CSharpSyntaxTree.ParseText(text, cancellationToken: TestContext.CancellationToken);
-
-        tree.GetRoot(TestContext.CancellationToken);
-
+        var work = prepare();
         var allocatedBefore = GC.GetAllocatedBytesForCurrentThread();
         var processorTimeBefore = Environment.CpuUsage.TotalTime;
         var stopwatch = Stopwatch.StartNew();
 
         for (var repetition = 0; repetition < repetitions; repetition++)
         {
-            var result = ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken);
-
-            Assert.IsNull(result.Unsupported, $"The input must not be refused: {result.Unsupported?.Reason}");
+            work();
         }
 
         stopwatch.Stop();
@@ -525,6 +641,29 @@ public class LongExpressionCostTests : FormatterTestsBase
         var allocated = GC.GetAllocatedBytesForCurrentThread() - allocatedBefore;
 
         return (allocated / repetitions, processorTime / repetitions, stopwatch.Elapsed / repetitions);
+    }
+
+    /// <summary>
+    /// Creates the preparation of a formatting of the document: it parses the document outside the measurement and returns the
+    /// formatting of the parsed tree
+    /// </summary>
+    /// <param name="text">The source text</param>
+    /// <returns>The preparation</returns>
+    private Func<Action> PrepareFormatting(string text)
+    {
+        return () =>
+               {
+                   var tree = CSharpSyntaxTree.ParseText(text, cancellationToken: TestContext.CancellationToken);
+
+                   tree.GetRoot(TestContext.CancellationToken);
+
+                   return () =>
+                          {
+                              var result = ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken);
+
+                              Assert.IsNull(result.Unsupported, $"The input must not be refused: {result.Unsupported?.Reason}");
+                          };
+               };
     }
 
     /// <summary>
@@ -555,12 +694,7 @@ public class LongExpressionCostTests : FormatterTestsBase
 
     /// <summary>
     /// Formats the document of the base size and the document <see cref="GrowthFactor"/> times as large, under LF and CRLF line
-    /// endings, and asserts that neither the allocated memory nor the time grows by more than <see cref="MaximumCostRatio"/>.
-    /// Each sample of the base size formats it <see cref="GrowthFactor"/> times in a row, so a sample of either size lasts about
-    /// as long when the cost is in proportion to the length, and a pause of the machine weighs on both alike. The samples of the
-    /// two sizes alternate, and the cheapest of each size counts. The time counts as grown only when both the processor time and
-    /// the wall-clock time have grown: the processor time ignores the time other processes take from the machine, the wall-clock
-    /// time ignores work the runtime does on other threads, and a cost with the square of the length raises both
+    /// endings, and asserts their cost with <see cref="AssertGrowthWithinBounds"/>
     /// </summary>
     /// <param name="description">What the input holds, for the message</param>
     /// <param name="createDocument">Creates the document, with LF line endings, for a given length</param>
@@ -569,60 +703,77 @@ public class LongExpressionCostTests : FormatterTestsBase
     {
         foreach (var endOfLine in _lineEndings)
         {
-            var endingName = DescribeLineEnding(endOfLine);
             var baseText = NormalizeLineEndings(createDocument(baseLength), endOfLine);
             var largeText = NormalizeLineEndings(createDocument(baseLength * GrowthFactor), endOfLine);
 
-            Measure(baseText, GrowthFactor);
-
-            var baseBytes = long.MaxValue;
-            var largeBytes = long.MaxValue;
-            var baseProcessorTime = TimeSpan.MaxValue;
-            var largeProcessorTime = TimeSpan.MaxValue;
-            var baseElapsed = TimeSpan.MaxValue;
-            var largeElapsed = TimeSpan.MaxValue;
-            var byteRatio = double.MaxValue;
-            var processorTimeRatio = double.MaxValue;
-            var elapsedRatio = double.MaxValue;
-
-            for (var round = 1; round <= MaximumRounds; round++)
-            {
-                var baseCost = Measure(baseText, GrowthFactor);
-                var largeCost = Measure(largeText, 1);
-
-                baseBytes = Math.Min(baseBytes, baseCost.AllocatedBytes);
-                largeBytes = Math.Min(largeBytes, largeCost.AllocatedBytes);
-                baseProcessorTime = Min(baseProcessorTime, baseCost.ProcessorTime);
-                largeProcessorTime = Min(largeProcessorTime, largeCost.ProcessorTime);
-                baseElapsed = Min(baseElapsed, baseCost.Elapsed);
-                largeElapsed = Min(largeElapsed, largeCost.Elapsed);
-                byteRatio = (double)largeBytes / Math.Max(1, baseBytes);
-                processorTimeRatio = (double)largeProcessorTime.Ticks / Math.Max(1, baseProcessorTime.Ticks);
-                elapsedRatio = (double)largeElapsed.Ticks / Math.Max(1, baseElapsed.Ticks);
-
-                if (round >= MinimumRounds
-                    && byteRatio <= MaximumCostRatio
-                    && Math.Min(processorTimeRatio, elapsedRatio) <= MaximumCostRatio)
-                {
-                    break;
-                }
-            }
-
-            var lengths = $"{baseLength} and {baseLength * GrowthFactor}";
-            var times = $"processor time {baseProcessorTime.TotalMilliseconds:F1} ms and {largeProcessorTime.TotalMilliseconds:F1} ms (ratio {processorTimeRatio:F1}), wall-clock time {baseElapsed.TotalMilliseconds:F1} ms and {largeElapsed.TotalMilliseconds:F1} ms (ratio {elapsedRatio:F1})";
-
-            TestContext.WriteLine($"{description}, {endingName}: allocated {baseBytes / 1e6:F1} MB and {largeBytes / 1e6:F1} MB (ratio {byteRatio:F1}), {times}");
-
-            Assert.IsLessThanOrEqualTo(MaximumCostRatio, byteRatio, $"Formatting {description} of lengths {lengths} under {endingName} line endings must allocate memory in proportion to the length: {baseBytes / 1e6:F1} MB and {largeBytes / 1e6:F1} MB, a ratio of {byteRatio:F1}.");
-            Assert.IsLessThanOrEqualTo(MaximumCostRatio, Math.Min(processorTimeRatio, elapsedRatio), $"Formatting {description} of lengths {lengths} under {endingName} line endings must take time in proportion to the length: {times}.");
+            AssertGrowthWithinBounds($"Formatting {description} of lengths {baseLength} and {baseLength * GrowthFactor} under {DescribeLineEnding(endOfLine)} line endings",
+                                     PrepareFormatting(baseText),
+                                     PrepareFormatting(largeText));
         }
     }
 
     /// <summary>
-    /// Formats the document and its control document, under LF and CRLF line endings, and asserts that neither the allocated
-    /// memory nor the time of the document exceeds the control's by more than <see cref="MaximumControlCostRatio"/>. The samples
-    /// of the two documents alternate, and the cheapest of each counts; the time counts as exceeded only when both the processor
-    /// time and the wall-clock time are
+    /// Measures the work of the base size and the work <see cref="GrowthFactor"/> times as large, and asserts that the allocated
+    /// memory grows by no more than <see cref="MaximumAllocationRatio"/> and the time by no more than
+    /// <see cref="MaximumTimeRatio"/>. Each sample of the base size runs its work <see cref="GrowthFactor"/> times in a row, so a
+    /// sample of either size lasts about as long when the cost is in proportion to the length, and a pause of the machine weighs
+    /// on both alike. The samples of the two sizes alternate, and the cheapest of each size counts. The time counts as grown only
+    /// when both the processor time and the wall-clock time have grown: the processor time ignores the time other processes take
+    /// from the machine, the wall-clock time ignores work the runtime does on other threads, and a cost with the square of the
+    /// length raises both. Neither shields the ratio from load entirely, which is why the bound on the time lies above the bound
+    /// on the memory
+    /// </summary>
+    /// <param name="subject">What is measured, for the message</param>
+    /// <param name="prepareBase">Prepares the work of the base size</param>
+    /// <param name="prepareLarge">Prepares the work <see cref="GrowthFactor"/> times as large</param>
+    private void AssertGrowthWithinBounds(string subject, Func<Action> prepareBase, Func<Action> prepareLarge)
+    {
+        Measure(prepareBase, GrowthFactor);
+
+        var baseBytes = long.MaxValue;
+        var largeBytes = long.MaxValue;
+        var baseProcessorTime = TimeSpan.MaxValue;
+        var largeProcessorTime = TimeSpan.MaxValue;
+        var baseElapsed = TimeSpan.MaxValue;
+        var largeElapsed = TimeSpan.MaxValue;
+        var byteRatio = double.MaxValue;
+        var processorTimeRatio = double.MaxValue;
+        var elapsedRatio = double.MaxValue;
+
+        for (var round = 1; round <= MaximumRounds; round++)
+        {
+            var baseCost = Measure(prepareBase, GrowthFactor);
+            var largeCost = Measure(prepareLarge, 1);
+
+            baseBytes = Math.Min(baseBytes, baseCost.AllocatedBytes);
+            largeBytes = Math.Min(largeBytes, largeCost.AllocatedBytes);
+            baseProcessorTime = Min(baseProcessorTime, baseCost.ProcessorTime);
+            largeProcessorTime = Min(largeProcessorTime, largeCost.ProcessorTime);
+            baseElapsed = Min(baseElapsed, baseCost.Elapsed);
+            largeElapsed = Min(largeElapsed, largeCost.Elapsed);
+            byteRatio = (double)largeBytes / Math.Max(1, baseBytes);
+            processorTimeRatio = (double)largeProcessorTime.Ticks / Math.Max(1, baseProcessorTime.Ticks);
+            elapsedRatio = (double)largeElapsed.Ticks / Math.Max(1, baseElapsed.Ticks);
+
+            if (round >= MinimumRounds
+                && byteRatio <= MaximumAllocationRatio
+                && Math.Min(processorTimeRatio, elapsedRatio) <= MaximumTimeRatio)
+            {
+                break;
+            }
+        }
+
+        var times = $"processor time {baseProcessorTime.TotalMilliseconds:F1} ms and {largeProcessorTime.TotalMilliseconds:F1} ms (ratio {processorTimeRatio:F1}), wall-clock time {baseElapsed.TotalMilliseconds:F1} ms and {largeElapsed.TotalMilliseconds:F1} ms (ratio {elapsedRatio:F1})";
+
+        TestContext.WriteLine($"{subject}: allocated {baseBytes / 1e6:F1} MB and {largeBytes / 1e6:F1} MB (ratio {byteRatio:F1}), {times}");
+
+        Assert.IsLessThanOrEqualTo(MaximumAllocationRatio, byteRatio, $"{subject} must allocate memory in proportion to the length: {baseBytes / 1e6:F1} MB and {largeBytes / 1e6:F1} MB, a ratio of {byteRatio:F1}.");
+        Assert.IsLessThanOrEqualTo(MaximumTimeRatio, Math.Min(processorTimeRatio, elapsedRatio), $"{subject} must take time in proportion to the length: {times}.");
+    }
+
+    /// <summary>
+    /// Formats the document and its control document, under LF and CRLF line endings, and asserts their cost with
+    /// <see cref="AssertCostWithinControlBounds"/>
     /// </summary>
     /// <param name="description">What the input holds, for the message</param>
     /// <param name="text">The document, with LF line endings</param>
@@ -631,53 +782,65 @@ public class LongExpressionCostTests : FormatterTestsBase
     {
         foreach (var endOfLine in _lineEndings)
         {
-            var endingName = DescribeLineEnding(endOfLine);
-            var document = NormalizeLineEndings(text, endOfLine);
-            var control = NormalizeLineEndings(controlText, endOfLine);
-
-            Measure(document, 1);
-            Measure(control, 1);
-
-            var bytes = long.MaxValue;
-            var controlBytes = long.MaxValue;
-            var processorTime = TimeSpan.MaxValue;
-            var controlProcessorTime = TimeSpan.MaxValue;
-            var elapsed = TimeSpan.MaxValue;
-            var controlElapsed = TimeSpan.MaxValue;
-            var byteRatio = double.MaxValue;
-            var processorTimeRatio = double.MaxValue;
-            var elapsedRatio = double.MaxValue;
-
-            for (var round = 1; round <= MaximumRounds; round++)
-            {
-                var cost = Measure(document, 1);
-                var controlCost = Measure(control, 1);
-
-                bytes = Math.Min(bytes, cost.AllocatedBytes);
-                controlBytes = Math.Min(controlBytes, controlCost.AllocatedBytes);
-                processorTime = Min(processorTime, cost.ProcessorTime);
-                controlProcessorTime = Min(controlProcessorTime, controlCost.ProcessorTime);
-                elapsed = Min(elapsed, cost.Elapsed);
-                controlElapsed = Min(controlElapsed, controlCost.Elapsed);
-                byteRatio = (double)bytes / Math.Max(1, controlBytes);
-                processorTimeRatio = (double)processorTime.Ticks / Math.Max(1, controlProcessorTime.Ticks);
-                elapsedRatio = (double)elapsed.Ticks / Math.Max(1, controlElapsed.Ticks);
-
-                if (round >= MinimumRounds
-                    && byteRatio <= MaximumControlCostRatio
-                    && Math.Min(processorTimeRatio, elapsedRatio) <= MaximumControlCostRatio)
-                {
-                    break;
-                }
-            }
-
-            var times = $"processor time {processorTime.TotalMilliseconds:F1} ms against {controlProcessorTime.TotalMilliseconds:F1} ms (ratio {processorTimeRatio:F1}), wall-clock time {elapsed.TotalMilliseconds:F1} ms against {controlElapsed.TotalMilliseconds:F1} ms (ratio {elapsedRatio:F1})";
-
-            TestContext.WriteLine($"{description}, {endingName}: allocated {bytes / 1e6:F1} MB against {controlBytes / 1e6:F1} MB (ratio {byteRatio:F1}), {times}");
-
-            Assert.IsLessThanOrEqualTo(MaximumControlCostRatio, byteRatio, $"Formatting {description} under {endingName} line endings must allocate about as much memory as its control: {bytes / 1e6:F1} MB against {controlBytes / 1e6:F1} MB, a ratio of {byteRatio:F1}.");
-            Assert.IsLessThanOrEqualTo(MaximumControlCostRatio, Math.Min(processorTimeRatio, elapsedRatio), $"Formatting {description} under {endingName} line endings must take about as much time as its control: {times}.");
+            AssertCostWithinControlBounds($"Formatting {description} under {DescribeLineEnding(endOfLine)} line endings",
+                                          PrepareFormatting(NormalizeLineEndings(text, endOfLine)),
+                                          PrepareFormatting(NormalizeLineEndings(controlText, endOfLine)));
         }
+    }
+
+    /// <summary>
+    /// Measures the work and its control work, and asserts that the allocated memory of the work exceeds the control's by no
+    /// more than <see cref="MaximumControlAllocationRatio"/> and its time by no more than <see cref="MaximumControlTimeRatio"/>.
+    /// The samples of the two alternate, and the cheapest of each counts; the time counts as exceeded only when both the
+    /// processor time and the wall-clock time are
+    /// </summary>
+    /// <param name="subject">What is measured, for the message</param>
+    /// <param name="prepare">Prepares the work</param>
+    /// <param name="prepareControl">Prepares the control work</param>
+    private void AssertCostWithinControlBounds(string subject, Func<Action> prepare, Func<Action> prepareControl)
+    {
+        Measure(prepare, 1);
+        Measure(prepareControl, 1);
+
+        var bytes = long.MaxValue;
+        var controlBytes = long.MaxValue;
+        var processorTime = TimeSpan.MaxValue;
+        var controlProcessorTime = TimeSpan.MaxValue;
+        var elapsed = TimeSpan.MaxValue;
+        var controlElapsed = TimeSpan.MaxValue;
+        var byteRatio = double.MaxValue;
+        var processorTimeRatio = double.MaxValue;
+        var elapsedRatio = double.MaxValue;
+
+        for (var round = 1; round <= MaximumRounds; round++)
+        {
+            var cost = Measure(prepare, 1);
+            var controlCost = Measure(prepareControl, 1);
+
+            bytes = Math.Min(bytes, cost.AllocatedBytes);
+            controlBytes = Math.Min(controlBytes, controlCost.AllocatedBytes);
+            processorTime = Min(processorTime, cost.ProcessorTime);
+            controlProcessorTime = Min(controlProcessorTime, controlCost.ProcessorTime);
+            elapsed = Min(elapsed, cost.Elapsed);
+            controlElapsed = Min(controlElapsed, controlCost.Elapsed);
+            byteRatio = (double)bytes / Math.Max(1, controlBytes);
+            processorTimeRatio = (double)processorTime.Ticks / Math.Max(1, controlProcessorTime.Ticks);
+            elapsedRatio = (double)elapsed.Ticks / Math.Max(1, controlElapsed.Ticks);
+
+            if (round >= MinimumRounds
+                && byteRatio <= MaximumControlAllocationRatio
+                && Math.Min(processorTimeRatio, elapsedRatio) <= MaximumControlTimeRatio)
+            {
+                break;
+            }
+        }
+
+        var times = $"processor time {processorTime.TotalMilliseconds:F1} ms against {controlProcessorTime.TotalMilliseconds:F1} ms (ratio {processorTimeRatio:F1}), wall-clock time {elapsed.TotalMilliseconds:F1} ms against {controlElapsed.TotalMilliseconds:F1} ms (ratio {elapsedRatio:F1})";
+
+        TestContext.WriteLine($"{subject}: allocated {bytes / 1e6:F1} MB against {controlBytes / 1e6:F1} MB (ratio {byteRatio:F1}), {times}");
+
+        Assert.IsLessThanOrEqualTo(MaximumControlAllocationRatio, byteRatio, $"{subject} must allocate about as much memory as its control: {bytes / 1e6:F1} MB against {controlBytes / 1e6:F1} MB, a ratio of {byteRatio:F1}.");
+        Assert.IsLessThanOrEqualTo(MaximumControlTimeRatio, Math.Min(processorTimeRatio, elapsedRatio), $"{subject} must take about as much time as its control: {times}.");
     }
 
     #endregion // Methods

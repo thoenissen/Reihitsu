@@ -52,7 +52,31 @@ public static class LaneClassifier
     #region Methods
 
     /// <summary>
-    /// Classifies one changed path
+    /// Classifies one changed path with the name-status letter of its change. A change doc the diff modifies — present
+    /// at the base and at the head, status <c>M</c> or <c>T</c> — is a record correction and counts as text; a change
+    /// doc the diff adds or deletes keeps the change-doc category, and a rename reaches here as a deletion and an addition
+    /// </summary>
+    /// <param name="status">Name-status letter of the change, as <c>git diff --name-status --no-renames</c> writes it</param>
+    /// <param name="path">Repository-relative path with forward slashes</param>
+    /// <param name="isTextOnlyProven">Whether <c>verify-text-only</c> proved the whole diff apart from the wording paths text-only, which turns every changed C# file into text</param>
+    /// <returns>The category of the change</returns>
+    public static PathCategory ClassifyChange(string status, string path, bool isTextOnlyProven)
+    {
+        var category = ClassifyPath(path, isTextOnlyProven);
+
+        if (category == PathCategory.ChangeDoc
+            && status is "M" or "T")
+        {
+            return PathCategory.Text;
+        }
+
+        return category;
+    }
+
+    /// <summary>
+    /// Classifies one changed path without regard to the status of its change, so a change doc under
+    /// <c>sdd/changes/</c> is <see cref="PathCategory.ChangeDoc"/> here; <see cref="ClassifyChange"/> decides that a
+    /// modified one counts as text
     /// </summary>
     /// <param name="path">Repository-relative path with forward slashes</param>
     /// <param name="isTextOnlyProven">Whether <c>verify-text-only</c> proved the whole diff apart from the wording paths text-only, which turns every changed C# file into text</param>

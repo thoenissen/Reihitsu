@@ -101,7 +101,7 @@ Start from [`templates/change.md`](templates/change.md).
 
 - Written **before** implementation and checked in with the PR that implements it.
 - Records **what** changes in intended behavior and **why**, the visible output changes, the decisions taken, and the alternatives rejected.
-- `Visible output changes` lists every change of what an end user sees — the formatter's output, a diagnostic, a code-fix result, a rule page, CLI behavior — as an input with its output before and after, or states that none changes. Each listed change is the maintainer's to decide, and the answer is recorded in the doc's `Decisions` section; everything else in the doc is decided by its author.
+- `Visible output changes` lists every change of what an end user sees — on a visible surface that [`squad/maintainer.md`](../squad/maintainer.md#what-reaches-the-maintainer) lists — as an input with its output before and after, or states that none changes. Each listed change is the maintainer's to decide, and the answer is recorded in the doc's `Decisions` section; everything else in the doc is decided by its author.
 - Header: `Status`, `Date`, `Affected requirements` (IDs, the specs a new surface creates, or `none — process change`), and `Depends on` when it builds on another change doc.
 - Status is `Draft` while under discussion and `Accepted` once every visible output change it lists has the maintainer's answer; a change doc needs no approval of its own. In a squad run, the lead sets `Accepted`. Set it before the PR is marked ready for review.
 - File: `changes/yyyy-mm/<slug>.md`, by the month the change is merged.
@@ -147,6 +147,7 @@ This section settles only the direction in which the formatter does more than th
 - Plans, task lists, handovers, and working notes for a run live under `work/<slug>/` on the PR branch.
 - Commit them to the branch: sessions are disposable, and a later step may run in a different session.
 - Delete `work/<slug>/` before the PR is marked ready. A PR that still contains `sdd/work/` is not mergeable.
+- A change doc or spec keeps the facts a run found, never a pointer to where they were written: no path into a concrete run's `work/<slug>/`, and no handover named by its number, such as `handover 05`. Both point at nothing once the folder is deleted. Describing the folder in general, with placeholders such as `sdd/work/<slug>/<nn>-<role>.md`, stays allowed.
 
 ## Checks
 
@@ -174,6 +175,13 @@ The CI workflow also fails a pull request that removes a line from the ledger, s
 - an exemption names no spec file, or states no reason.
 
 For each exempted spec, it also writes the spec's uncovered requirements to the test output; that report never fails the build, so an uncovered requirement of an exempted spec fails only through the `Uses` case above. It does not check that every test carries a tag, since untagged tests are allowed; that the tests a run derives from a requirement carry its tag is checked by the squad's spec checker.
+
+`WorkFolderPointerTests` in the same project reads every Markdown file below `changes/` and `specs/` and fails the build, naming file and line, when one holds a pointer into a run's working folder (see [Temporary working docs](#temporary-working-docs)):
+
+- a path into a run's folder, `sdd/work/<name>` with or without a file after it, or a relative link whose target runs through `../` into `work/<name>`, where `<name>` starts with a letter or a digit;
+- the word `handover` or `handovers`, in any case, followed by spaces or tabs and a number, such as `handover 05` or `Handovers 3`.
+
+A placeholder in place of the run's name that starts with another character, such as `<slug>`, the folder `sdd/work/` alone, and the word handover without a number directly after it pass. A made-up name that starts with a letter or a digit, such as `sdd/work/example-run/`, is flagged like a real run's, so an example uses a placeholder in angle brackets.
 
 ## Keeping specs true
 

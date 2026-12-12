@@ -39,7 +39,7 @@ public static class LaneCheckCommand
             return ExitCodes.Success;
         }
 
-        if (TryReadPaths(changes, out var paths, out var readError) == false)
+        if (TryReadChanges(changes, out var nameStatusEntries, out var readError) == false)
         {
             error.WriteLine($"lane-check: {readError}");
 
@@ -49,7 +49,7 @@ public static class LaneCheckCommand
         if (listWordingPaths)
         {
             // Whether a path is wording does not depend on the proof, which has not run yet when the script asks
-            foreach (var path in paths.Where(path => LaneClassifier.ClassifyPath(path, false) == PathCategory.Wording))
+            foreach (var (_, path) in nameStatusEntries.Where(change => LaneClassifier.ClassifyPath(change.Path, false) == PathCategory.Wording))
             {
                 output.WriteLine(path);
             }
@@ -59,15 +59,15 @@ public static class LaneCheckCommand
 
         var categories = new List<PathCategory>();
 
-        foreach (var path in paths)
+        foreach (var (status, path) in nameStatusEntries)
         {
-            var category = LaneClassifier.ClassifyPath(path, isTextOnlyProven);
+            var category = LaneClassifier.ClassifyChange(status, path, isTextOnlyProven);
 
             categories.Add(category);
             output.WriteLine($"{category,-10} {path}");
         }
 
-        if (paths.Count == 0)
+        if (nameStatusEntries.Count == 0)
         {
             output.WriteLine("no changed files");
         }
@@ -95,10 +95,11 @@ public static class LaneCheckCommand
 
         var requiredName = LaneClassifier.GetName(required);
 
-        // A behavior change is defined by its change doc, so a claim of that lane without one is not merely wide
+        // A behavior change is defined by the change doc it adds or deletes, so a claim of that lane without one is not
+        // merely wide; a modified change doc was already classified as text
         if (claimed == Lane.BehaviorChange && categories.Contains(PathCategory.ChangeDoc) == false)
         {
-            output.WriteLine($"LANE CHECK: mismatch — claimed {claimedName}, but the diff contains no change doc under sdd/changes/; it needs {requiredName}");
+            output.WriteLine($"LANE CHECK: mismatch — claimed {claimedName}, but the diff adds or deletes no change doc under sdd/changes/; it needs {requiredName}");
 
             return ExitCodes.LaneMismatch;
         }
@@ -118,15 +119,15 @@ public static class LaneCheckCommand
     }
 
     /// <summary>
-    /// Reads the changed paths from <c>git diff --name-status --no-renames</c> lines
+    /// Reads the changes from <c>git diff --name-status --no-renames</c> lines
     /// </summary>
     /// <param name="changes">Reader that supplies the lines</param>
-    /// <param name="paths">Changed paths, with forward slashes</param>
+    /// <param name="nameStatusEntries">Name-status letter and changed path of every change, the path with forward slashes</param>
     /// <param name="error">Error when a line cannot be read</param>
     /// <returns><see langword="true"/> when every line was read; otherwise, <see langword="false"/></returns>
-    private static bool TryReadPaths(TextReader changes, out List<string> paths, out string error)
+    private static bool TryReadChanges(TextReader changes, out List<(string Status, string Path)> nameStatusEntries, out string error)
     {
-        paths = [];
+        nameStatusEntries = [];
         error = null;
 
         var line = changes.ReadLine();
@@ -144,7 +145,7 @@ public static class LaneCheckCommand
                     return false;
                 }
 
-                paths.Add(fields[1].Replace('\\', '/'));
+                nameStatusEntries.Add((fields[0], fields[1].Replace('\\', '/')));
             }
 
             line = changes.ReadLine();
