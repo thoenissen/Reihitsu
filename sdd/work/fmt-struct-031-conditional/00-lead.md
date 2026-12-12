@@ -43,4 +43,5 @@
 - Last step: 03-skeptic.md (output question); batch 2 asked.
 - Last step: batch 2 answered.
 - Last step: 04-spec-author.md — answers carried out, change doc accepted by the lead (Status: Accepted, 5bd3f6c).
-- Next: test implementer (05), then implementer (06).
+- Last step: 05-test-implementer.md — tests written (9794e14); 41 formatter + 19 analyzer tests red as expected.
+- Next: implementer (06), then cleaner (07).
