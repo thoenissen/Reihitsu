@@ -1,5 +1,7 @@
-﻿using System.Collections.Immutable;
+﻿using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Composition;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -8,11 +10,13 @@ using Microsoft.CodeAnalysis.CodeActions;
 using Microsoft.CodeAnalysis.CodeFixes;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.CodeAnalysis.Text;
 
 using Reihitsu.Analyzer.CodeFixes.Base;
 using Reihitsu.Analyzer.CodeFixes.Core;
 using Reihitsu.Analyzer.Rules.Clarity;
 using Reihitsu.Core;
+using Reihitsu.Formatter;
 
 namespace Reihitsu.Analyzer.CodeFixes.Rules.Clarity;
 
@@ -52,12 +56,61 @@ public class RH3005UseReadableConditionsCodeFixProvider : ReihitsuCodeFixProvide
     /// <returns>The swapped comparison expression</returns>
     private static ExpressionSyntax BuildSwappedExpression(BinaryExpressionSyntax binaryExpression)
     {
+        return BuildSwappedExpression(binaryExpression, binaryExpression.Right, binaryExpression.Left);
+    }
+
+    /// <summary>
+    /// Build the comparison expression with the operands swapped from the code of its two operands: the operand that stood
+    /// on the right first, then the mirrored operator with one space on each side, then the operand that stood on the left
+    /// </summary>
+    /// <param name="binaryExpression">Binary expression</param>
+    /// <param name="rightOperand">The code of the operand that stood on the right</param>
+    /// <param name="leftOperand">The code of the operand that stood on the left</param>
+    /// <returns>The swapped comparison expression</returns>
+    private static ExpressionSyntax BuildSwappedExpression(BinaryExpressionSyntax binaryExpression, ExpressionSyntax rightOperand, ExpressionSyntax leftOperand)
+    {
         var (expressionKind, operatorTokenKind) = GetMirroredKinds(binaryExpression.Kind());
 
         return SyntaxFactory.BinaryExpression(expressionKind,
-                                              binaryExpression.Right.WithoutTrivia().WithTrailingTrivia(SyntaxFactory.Space),
+                                              rightOperand.WithoutTrivia().WithTrailingTrivia(SyntaxFactory.Space),
                                               SyntaxFactory.Token(operatorTokenKind).WithTrailingTrivia(SyntaxFactory.Space),
-                                              binaryExpression.Left.WithoutTrivia());
+                                              leftOperand.WithoutTrivia());
+    }
+
+    /// <summary>
+    /// Writes the code of an operand as it stands once its first token has moved by a number of columns: its first line as
+    /// written, and its later lines moved with it as moved code moves (SHARED-FIX-007, <i>Moved code</i>), so that the
+    /// operand's lines stand to each other as they are written, which the formatter's layout-only mode reads to move the
+    /// operand as one piece (FMT-PIPE-035). A later line inside a string or a comment that spans lines keeps its column, and a
+    /// line of a raw string literal moves with its opening quotes
+    /// </summary>
+    /// <param name="root">Root of the document</param>
+    /// <param name="text">Text of the document</param>
+    /// <param name="operand">The operand</param>
+    /// <param name="shift">Number of columns the operand's first token moves; negative to the left</param>
+    /// <param name="movedOperand">The operand with its later lines moved, or as written when they cannot move</param>
+    /// <returns><see langword="true"/> if every later line could move; <see langword="false"/> if a later line would have to start left of column 0</returns>
+    private static bool TryMoveOperand(SyntaxNode root, SourceText text, ExpressionSyntax operand, int shift, out ExpressionSyntax movedOperand)
+    {
+        movedOperand = operand;
+
+        var firstLine = text.Lines.GetLineFromPosition(operand.SpanStart);
+
+        if (operand.Span.End <= firstLine.End)
+        {
+            return true;
+        }
+
+        if (SyntaxIndentationUtilities.TryShiftWrappedLines(root, text, TextSpan.FromBounds(firstLine.EndIncludingLineBreak, operand.Span.End), shift, out var laterLines) == false)
+        {
+            return false;
+        }
+
+        var operandText = text.ToString(TextSpan.FromBounds(operand.SpanStart, firstLine.EndIncludingLineBreak)) + laterLines;
+
+        movedOperand = SyntaxFactory.ParseExpression(operandText, options: operand.SyntaxTree.Options);
+
+        return true;
     }
 
     /// <summary>
@@ -115,7 +168,24 @@ public class RH3005UseReadableConditionsCodeFixProvider : ReihitsuCodeFixProvide
     }
 
     /// <summary>
-    /// Applying the code fix
+    /// Gets the parts of the comparison the fix lays out, its two operands (RH3005-009, SHARED-FIX-013)
+    /// </summary>
+    /// <param name="binaryExpression">The comparison</param>
+    /// <returns>The spans of the parts</returns>
+    private static IEnumerable<TextSpan> GetParts(SyntaxNode binaryExpression)
+    {
+        var comparison = (BinaryExpressionSyntax)binaryExpression;
+
+        return [comparison.Left.Span, comparison.Right.Span];
+    }
+
+    /// <summary>
+    /// Applying the code fix. The comparison is replaced by the swapped comparison, in which each operand's later lines have
+    /// moved with its first token, and the swapped comparison is laid out in its document around its operands, so each operand
+    /// keeps its own code and its later lines stand where the formatter lays them out (RH3005-009). The right operand's first
+    /// token moves to where the comparison starts, and the left operand's first token behind the mirrored operator on the line
+    /// on which the right operand ends. An operand whose later line would have to start left of column 0 stands left of
+    /// every line, so the formatter would not keep its code; it is laid out as no part (FMT-PIPE-035)
     /// </summary>
     /// <param name="document">Document</param>
     /// <param name="binaryExpression">Binary expression</param>
@@ -130,10 +200,43 @@ public class RH3005UseReadableConditionsCodeFixProvider : ReihitsuCodeFixProvide
             return document;
         }
 
-        var replacementExpression = BuildSwappedExpression(binaryExpression).WithTriviaFrom(binaryExpression);
-        var updatedRoot = root.ReplaceNode(binaryExpression, replacementExpression);
+        var text = await document.GetTextAsync(cancellationToken).ConfigureAwait(false);
+        var comparisonColumn = text.Lines.GetLinePosition(binaryExpression.SpanStart).Character;
+        var keepsRight = TryMoveOperand(root, text, binaryExpression.Right, comparisonColumn - text.Lines.GetLinePosition(binaryExpression.Right.SpanStart).Character, out var rightOperand);
 
-        return document.WithSyntaxRoot(updatedRoot);
+        var rightOperandText = rightOperand.ToString();
+        var lastLineBreak = rightOperandText.LastIndexOf('\n');
+        var rightEndColumn = lastLineBreak >= 0
+                                 ? rightOperandText.Length - lastLineBreak - 1
+                                 : comparisonColumn + rightOperandText.Length;
+        var operatorText = SyntaxFacts.GetText(GetMirroredKinds(binaryExpression.Kind()).OperatorTokenKind);
+        var leftColumn = rightEndColumn + operatorText.Length + 2;
+        var keepsLeft = TryMoveOperand(root, text, binaryExpression.Left, leftColumn - text.Lines.GetLinePosition(binaryExpression.Left.SpanStart).Character, out var leftOperand);
+
+        var annotation = new SyntaxAnnotation();
+        var replacementExpression = BuildSwappedExpression(binaryExpression, rightOperand, leftOperand).WithTriviaFrom(binaryExpression)
+                                                                                                       .WithAdditionalAnnotations(annotation);
+        var updatedDocument = document.WithSyntaxRoot(root.ReplaceNode(binaryExpression, replacementExpression));
+        var updatedRoot = await updatedDocument.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
+
+        if (updatedRoot?.GetAnnotatedNodes(annotation).FirstOrDefault() is not BinaryExpressionSyntax swappedExpression)
+        {
+            return updatedDocument;
+        }
+
+        var parts = new List<TextSpan>();
+
+        if (keepsRight)
+        {
+            parts.Add(swappedExpression.Left.Span);
+        }
+
+        if (keepsLeft)
+        {
+            parts.Add(swappedExpression.Right.Span);
+        }
+
+        return await ConstructPartsCodeFixUtilities.FormatAroundPartsAsync(updatedDocument, swappedExpression, _ => parts, cancellationToken).ConfigureAwait(false);
     }
 
     #endregion // Methods
@@ -159,10 +262,14 @@ public class RH3005UseReadableConditionsCodeFixProvider : ReihitsuCodeFixProvide
     #region ReihitsuCodeFixProviderBase
 
     /// <inheritdoc/>
+    protected override bool FormatsThroughFormatter => true;
+
+    /// <inheritdoc/>
     protected sealed override async Task RegisterCodeFixesCoreAsync(CodeFixContext context)
     {
         var root = await context.Document.GetSyntaxRootAsync(context.CancellationToken).ConfigureAwait(false);
         var semanticModel = await context.Document.GetSemanticModelAsync(context.CancellationToken).ConfigureAwait(false);
+        var text = await context.Document.GetTextAsync(context.CancellationToken).ConfigureAwait(false);
 
         if (root != null
             && semanticModel != null)
@@ -171,12 +278,23 @@ public class RH3005UseReadableConditionsCodeFixProvider : ReihitsuCodeFixProvide
             {
                 var binaryExpression = root.FindToken(diagnostic.Location.SourceSpan.Start).Parent?.AncestorsAndSelf().OfType<BinaryExpressionSyntax>().FirstOrDefault();
 
+                if (binaryExpression == null)
+                {
+                    continue;
+                }
+
+                var swappedExpression = BuildSwappedExpression(binaryExpression).WithTriviaFrom(binaryExpression);
+
                 // The swapped comparison must also parse as it is built: an operand that is itself a comparison can
-                // group differently on the other side, and a mirrored < or > can read as part of a type argument list
-                if (binaryExpression != null
-                    && SyntaxNodeUtilities.InteriorContainsCommentOrDirective(binaryExpression) == false
+                // group differently on the other side, and a mirrored < or > can read as part of a type argument list.
+                // The formatter lays the swapped comparison out around its operands, so an operand that spans lines with
+                // a tab in front of one of its lines withholds the fix (SHARED-FIX-013), and so does a swapped comparison
+                // the formatter refuses (SHARED-FIX-010)
+                if (SyntaxNodeUtilities.InteriorContainsCommentOrDirective(binaryExpression) == false
+                    && ConstructPartsCodeFixUtilities.HoldsTabInFrontOfALineOfAPart(root, text, GetParts(binaryExpression)) == false
+                    && ReihitsuFormatter.FindUnsupportedSyntax(swappedExpression) == null
                     && IsSwapSemanticsPreserving(semanticModel, binaryExpression, context.CancellationToken)
-                    && RewriteParseUtilities.ParsesAsWritten(root, root.ReplaceNode(binaryExpression, BuildSwappedExpression(binaryExpression).WithTriviaFrom(binaryExpression)), context.CancellationToken))
+                    && RewriteParseUtilities.ParsesAsWritten(root, root.ReplaceNode(binaryExpression, swappedExpression), context.CancellationToken))
                 {
                     context.RegisterCodeFix(CodeAction.Create(CodeFixResources.RH3005Title,
                                                               token => ApplyCodeFixAsync(context.Document, binaryExpression, token),
