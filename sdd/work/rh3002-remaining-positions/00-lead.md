@@ -58,4 +58,5 @@ behavior-change — the issue requests new behavior of an analyzer and its code 
 - Spec checker 09 done (1a2797d): consistent. main not ahead; build green.
 - Auditor 10 done (08c61fd): block, findings 1 (high) and 2 (medium).
 - Spec author 11 done (a22e307).
-- Next step (repair round 1): test implementer 12 (tests for findings 1 and 2) → implementer 13 (finding 1) → cleaner → spec checker → auditor (repair only) → validator.
+- Test implementer 12 done (a896d3c): 11 tests, 7 failing as expected.
+- Next step (repair round 1): implementer 13 → implementer 13 (finding 1) → cleaner → spec checker → auditor (repair only) → validator.
