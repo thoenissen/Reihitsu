@@ -37,4 +37,5 @@ None yet.
 - Done: test implementer (01, ef3a073, tests written; 10 new tests fail on their lane verdicts).
 - Done: implementer (02, 9290ac6 + 0b8d758, tests pass, 351/351 tooling).
 - Done: cleaner (03, 08f9b78, clean).
-- Next: spec checker.
+- Done: spec checker (04, 43240e5, consistent).
+- Next: auditor.
