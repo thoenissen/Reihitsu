@@ -34,4 +34,11 @@ _N/A._
 _None._
 
 ## Follow-up candidates
-- `sdd/templates/follow-up-issue.md` *Spec bug* and *Clarification* forms hold only `csharp` blocks for input/today's/required output; a CLI or Playground spec bug has no shape there either. Small text change.
+_None._ (The one candidate, `sdd/templates/follow-up-issue.md`, was taken in as decision 2; see below.)
+
+## Adjacent fix: follow-up-issue template (decision 2)
+Commit: f5364e4a1b69bc639206f06e35ad727d856d808e
+
+- `sdd/templates/follow-up-issue.md`: the intro of *Spec bug* and of *Clarification* each gains one sentence: the `csharp` blocks are for code; for a surface that is not code (CLI option, exit code, or message; Playground control or display state) the input and outputs take the shape *Surfaces that are not code* in `sdd/asking-the-maintainer.md` gives, linked by anchor. The skeletons themselves are unchanged. `sdd/README.md` kept as changed (decision 1).
+- `scripts/lane-check.sh tooling --head worktree` → `LANE CHECK: confirmed — claimed tooling, diff needs tooling`
+- `scripts/test.sh --project architecture` → `Passed! - Failed: 0, Passed: 295`
