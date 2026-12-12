@@ -18,6 +18,8 @@ None: the docs lane touched no visible surface.
 No stops, no repair rounds. Docs lane: spec author and spec checker, each spawned once; skeptic, test implementer, implementer, cleaner, auditor skipped by the lane, validator skipped because no compiled file changed. The spec author was the expensive spawn (about 84k context growth), as it scripted a byte-exact split of a 9.3k-line file.
 
 
+## Usage
+
 Session `3c2ff899-c468-5c48-b92b-61c70a71b08f`. Responses counted once per message id. Models are named by tier (large, medium, small), as `.claude/agents/README.md` assigns them. Prices are not applied; compute a cost from the tokens and the tier.
 
 | Agent | Spawn | Agent ID | Description | Tier | Effort | Prompts | Responses | Input | Output | of which thinking | Cache read | Cache write | Cache write 5m | Cache write 1h | First context | Context growth |
