@@ -58,4 +58,5 @@
 - Last step: 10 spec checker consistent; merged main 4350724 (68b9798, conflict resolved by 11-spec-author); 12-cleaner clean; build green.
 - Last step: 13-auditor.md — findings #1 (high), #2 (low). Audited SHA e8608472.
 - 14-spec-author.md done (89bfc8c). 15-test-implementer.md done (dc88216): 26 formatter + 7 analyzer red as expected.
+- 16-implementer.md done (26a7e04): all projects green.
 - Repair round 1 worklist: spec author (14) — FMT-STRUCT-031 *Another build* + change doc *Why* for decision 15; test implementer (15) — tests for the auditor's fixtures a1, a2, c1, c2, c3 and the holding side; implementer (16) — decisions 15, 16; cleaner (17); spec checker (18); auditor on the repair (19); validator (20).
