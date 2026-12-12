@@ -54,6 +54,8 @@ behavior-change — the issue requests new behavior of an analyzer and its code 
 - Process/policy clarification from the maintainer's escalation-9 answer: `sdd/policy.md` *Special cases do not grow the source* and `squad/maintainer.md` escalation 9 read as if they limit analyzer analysis code too; the maintainer states the rule targets mainly the formatter (and code fixes), not analysis. Candidate: state that scope in the policy and escalation 9. Source: 00-lead.md Maintainer answers.
 - FC-046 on `main`: RH3002 analysis time grows superlinearly with the number of reported pairs in one statement (`M((a), (a), …)`: 1 001 pairs 10.4 s, 8 001 pairs 471.8 s, diag LF+CRLF); the run's new positions make the same shape reachable in collection expressions, anonymous objects, and queries. Source: 03-skeptic.md.
 
+- Issue manager 41 (7da10a2): policy scope → created #2269; FC-046 → extended #2209 (comment).
+
 ## State
 
 - Audited SHA: d50e2c6b49debd5b34d5331726d04f5581a0af32 (audit 10: block, 2 findings)
