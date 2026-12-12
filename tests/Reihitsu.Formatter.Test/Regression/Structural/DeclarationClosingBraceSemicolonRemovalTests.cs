@@ -224,9 +224,10 @@ public class DeclarationClosingBraceSemicolonRemovalTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the example of FMT-STRUCT-031 for a comment, a directive, or disabled text between the closing brace and the
-    /// semicolon: each stays where it was written and the semicolon goes, an emptied conditional group stays, and a comment on
-    /// a line of its own then stands in front of the next declaration
+    /// Verifies the example of FMT-STRUCT-031 for a comment or a directive between the closing brace and the semicolon: each
+    /// stays where it was written and the semicolon goes, a group that opens and closes in the gap and a group of one branch
+    /// that the gap opens let no other build read the semicolon differently, an emptied conditional group stays, and a comment
+    /// on a line of its own then stands in front of the next declaration
     /// </summary>
     [TestMethod]
     [Requirement("FMT-STRUCT-031")]
@@ -409,7 +410,7 @@ public class DeclarationClosingBraceSemicolonRemovalTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the example of FMT-STRUCT-031 for empty types with a comment, a directive, or disabled text between the closing
+    /// Verifies the example of FMT-STRUCT-031 for empty types with a comment or a directive between the closing
     /// brace and the semicolon: each loses the semicolon and is converted as it is without it
     /// </summary>
     [TestMethod]
@@ -889,45 +890,6 @@ public class DeclarationClosingBraceSemicolonRemovalTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that code a conditional directive excludes between the closing brace and the semicolon stays as written and the
-    /// semicolon goes
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-STRUCT-031")]
-    public void DisabledTextBetweenClosingBraceAndSemicolonStaysAndTheSemicolonGoes()
-    {
-        const string input = """
-                             class C
-                             {
-                                 int _x;
-                             }
-                             #if false
-                                 int _y;
-                             #endif
-                             ;
-                             class D
-                             {
-                                 int _y;
-                             }
-                             """;
-        const string expected = """
-                                class C
-                                {
-                                    int _x;
-                                }
-                                #if false
-                                    int _y;
-                                #endif
-                                class D
-                                {
-                                    int _y;
-                                }
-                                """;
-
-        AssertRuleResult(input, expected);
-    }
-
-    /// <summary>
     /// Verifies that a block comment on a line of its own between the closing brace and the semicolon stays and gets the blank
     /// line above it, and the semicolon goes
     /// </summary>
@@ -1296,9 +1258,6 @@ public class DeclarationClosingBraceSemicolonRemovalTests : FormatterTestsBase
     [DataRow("class C\n{\n    int _x;\n}\n#pragma warning disable CS0169\n; class D\n{\n    int _y;\n}",
              "class C\n{\n    int _x;\n}\n#pragma warning disable CS0169\nclass D\n{\n    int _y;\n}",
              DisplayName = "class behind a pragma directive")]
-    [DataRow("class C\n{\n    int _x;\n}\n#if X\nclass E { }\n#endif\n; class D\n{\n    int _y;\n}",
-             "class C\n{\n    int _x;\n}\n#if X\nclass E { }\n#endif\nclass D\n{\n    int _y;\n}",
-             DisplayName = "class behind disabled text and its directive")]
     [DataRow("class C\n{\n    int _x;\n}\n// c\n; // d\nclass D\n{\n    int _y;\n}",
              "class C\n{\n    int _x;\n}\n\n// c\n// d\nclass D\n{\n    int _y;\n}",
              DisplayName = "line comment behind a line comment")]
@@ -1376,9 +1335,6 @@ public class DeclarationClosingBraceSemicolonRemovalTests : FormatterTestsBase
     [DataRow("class A\n{\n    int _x;\n}\n#if X\n#endif\n;\n",
              "class A\n{\n    int _x;\n}\n#if X\n#endif\n",
              DisplayName = "directive, with a final line break")]
-    [DataRow("class A\n{\n    int _x;\n}\n#if X\nclass B { }\n#endif\n;",
-             "class A\n{\n    int _x;\n}\n#if X\nclass B { }\n#endif\n",
-             DisplayName = "disabled text, without a final line break")]
     [DataRow("class A\n{\n    int _x;\n}\n#pragma warning disable CS0169\n;",
              "class A\n{\n    int _x;\n}\n#pragma warning disable CS0169\n",
              DisplayName = "pragma, without a final line break")]

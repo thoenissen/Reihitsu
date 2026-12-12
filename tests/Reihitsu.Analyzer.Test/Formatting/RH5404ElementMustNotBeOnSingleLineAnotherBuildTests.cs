@@ -1,0 +1,130 @@
+using System.Threading.Tasks;
+
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+
+using Reihitsu.Analyzer.CodeFixes.Rules.Layout;
+using Reihitsu.Analyzer.Rules.Layout;
+using Reihitsu.Analyzer.Test.Base;
+
+namespace Reihitsu.Analyzer.Test.Formatting;
+
+/// <summary>
+/// Test methods for <see cref="RH5404ElementMustNotBeOnSingleLineAnalyzer"/> and <see cref="RH5404ElementMustNotBeOnSingleLineCodeFixProvider"/>
+/// /// where another build configuration can read a semicolon behind a closing brace in the declaration the fix formats or behind it
+/// </summary>
+[TestClass]
+public class RH5404ElementMustNotBeOnSingleLineAnotherBuildTests : BatchCodeFixTestsBase<RH5404ElementMustNotBeOnSingleLineAnalyzer, RH5404ElementMustNotBeOnSingleLineCodeFixProvider>
+{
+    #region Tests
+
+    /// <summary>
+    /// Verifies that the fix of an empty class followed by disabled text that holds a semicolon keeps the braces, parsed
+    /// without a symbol <c>X</c>: the disabled text lies outside the formatted class, and the braces stay as formatting the
+    /// whole document keeps them (FMT-STRUCT-018)
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-STRUCT-018")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyEmptyClassFollowedByDisabledTextKeepsItsBracesInTheFix(string endOfLine)
+    {
+        const string testData = """
+                                class {|RH5404:E|} { }
+                                #if X
+                                ;
+                                #endif
+                                """;
+        const string fixedData = """
+                                 class E
+                                 {
+                                 }
+                                 #if X
+                                 ;
+                                 #endif
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix keeps the semicolon of a nested class that another build reads as the end of the declaration in
+    /// disabled text, parsed without a symbol <c>X</c>, in the column of the nested class's closing brace (FMT-STRUCT-031)
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-STRUCT-031")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyKeptSemicolonOfANestedClassStaysInTheFix(string endOfLine)
+    {
+        const string testData = """
+                                class {|RH5404:C|} { class A
+                                    {
+                                        int _x;
+                                    }
+                                #if X
+                                    class D
+                                #endif
+                                    ;
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     class A
+                                     {
+                                         int _x;
+                                     }
+                                 #if X
+                                     class D
+                                 #endif
+                                     ;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    #endregion // Tests
+
+    #region BatchCodeFixTestsBase
+
+    /// <inheritdoc/>
+    protected override FixAllScenario GetFixAllScenario()
+    {
+        const string testCode = """
+                                class {|#0:A|} { }
+                                #if X
+                                ;
+                                #endif
+                                class {|#1:B|} { }
+                                #if X
+                                ;
+                                #endif
+                                """;
+        const string fixedCode = """
+                                 class A
+                                 {
+                                 }
+                                 #if X
+                                 ;
+                                 #endif
+                                 class B
+                                 {
+                                 }
+                                 #if X
+                                 ;
+                                 #endif
+                                 """;
+
+        // Each empty class is followed by disabled text that holds a semicolon, so each fix keeps the braces it formats
+        return new FixAllScenario(testCode,
+                                  fixedCode,
+                                  Diagnostics(RH5404ElementMustNotBeOnSingleLineAnalyzer.DiagnosticId, MessageFormat, 2));
+    }
+
+    #endregion // BatchCodeFixTestsBase
+}

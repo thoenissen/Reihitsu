@@ -2792,6 +2792,82 @@ public class RH5412EmptyClassesShouldUseSemicolonDeclarationsAnalyzerTests : Bat
                      Diagnostics(RH5412EmptyClassesShouldUseSemicolonDeclarationsAnalyzer.DiagnosticId, MessageFormat));
     }
 
+    /// <summary>
+    /// Verifies the specification example of SHARED-EMPTY-004 for disabled text behind the closing brace with no semicolon
+    /// token behind it, parsed without a symbol <c>X</c>: FMT-STRUCT-018 keeps the braces, so the class is reported and no
+    /// code fix is offered
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-EMPTY-004")]
+    public async Task VerifySpecificationExampleOfDisabledTextBehindTheBracesIsReportedWithoutCodeFix()
+    {
+        const string testData = """
+                                class {|RH5412:E|}
+                                {
+                                }
+                                #if X
+                                ;
+                                #endif
+                                """;
+
+        await VerifyNoCodeFixIsOffered(testData);
+    }
+
+    /// <summary>
+    /// Verifies that disabled text behind the closing brace that holds a declaration rather than a semicolon withholds the fix
+    /// too, since no disabled text is read: the class is reported and no code fix is offered
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-EMPTY-004")]
+    public async Task VerifyDisabledDeclarationBehindTheBracesIsReportedWithoutCodeFix()
+    {
+        const string testData = """
+                                class {|RH5412:E|}
+                                {
+                                }
+                                #if DEBUG
+                                class F
+                                {
+                                    int _x;
+                                }
+                                #endif
+                                """;
+
+        await VerifyNoCodeFixIsOffered(testData);
+    }
+
+    /// <summary>
+    /// Verifies the other side of the disabled-text case: a conditional group without disabled text behind the closing brace,
+    /// with no semicolon behind it, keeps the fix, which converts the class and leaves the group behind it
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-EMPTY-004")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyGroupWithoutDisabledTextBehindTheBracesKeepsTheFix(string endOfLine)
+    {
+        const string testData = """
+                                class {|RH5412:E|}
+                                {
+                                }
+                                #if X
+                                #endif
+                                class G;
+                                """;
+        const string fixedData = """
+                                 class E;
+                                 #if X
+                                 #endif
+                                 class G;
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
     #endregion // Tests
 
     #region Methods
