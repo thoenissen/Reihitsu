@@ -67,4 +67,5 @@ The maintainer added that no further questions should be needed; cases an answer
 - Done: cleaner (08, `b88295f`): clean, Release build 0 warnings.
 - Done: spec checker (09, `6a2a653`): one finding, decided (decision 3); no repair.
 - Done: main not behind; build green; auditor (10, `27d41bf`) on base `dc12bb47`: one medium finding (decision 4).
-- Now: repair round 1 — spec author (11), test implementer (12), then cleaner, spec checker, auditor (repair only), validator.
+- Done: spec author (11, `1542189`): FMT-BREAK-065 and change doc narrowed; example gains member D.
+- Now: repair round 1 — test implementer (12), then cleaner, spec checker, auditor (repair only), validator.
