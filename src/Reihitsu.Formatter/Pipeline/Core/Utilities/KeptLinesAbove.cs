@@ -1,5 +1,4 @@
-using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Linq;
 
 using Microsoft.CodeAnalysis;
@@ -17,7 +16,8 @@ namespace Reihitsu.Formatter.Pipeline.Core.Utilities;
 /// stay the phases', and so do the blank lines between them, where a phase left as many lines that hold text as were kept.
 /// The columns of these lines are the indentation phase's
 /// (<see cref="Reihitsu.Formatter.Pipeline.Indentation.Utilities.KeptPartLayout"/>). Lines above whose <c>///</c> comments do
-/// not line up are not kept (<see cref="MarkersLineUp"/>)
+/// not line up are not kept; <see cref="SyntaxIndentationUtilities.LinesAboveStayWithPart"/> decides which lines above stay
+/// with a part
 /// </summary>
 internal static class KeptLinesAbove
 {
@@ -36,50 +36,6 @@ internal static class KeptLinesAbove
         return firstTextLine < 0
                    ? []
                    : [.. lines.Skip(firstTextLine).Select(line => KeptParts.ToValues(triviaList, line.Start, line.End))];
-    }
-
-    /// <summary>
-    /// Determines whether the <c>///</c> comments above a token line up, so that the lines above it can stay with it
-    /// (FMT-PIPE-037, <i>A <c>///</c> comment whose markers do not line up</i>): of every two lines in its leading trivia that
-    /// follow each other and each hold a <c>///</c> marker, both markers are the first text on their lines and start in the
-    /// same column. The markers are read from the text, so a <c>///</c> comment that spans lines, which is one trivia where
-    /// documentation comments are parsed and one comment for each line where they are not, gives the same result either way
-    /// </summary>
-    /// <param name="token">The token, in its syntax tree</param>
-    /// <param name="text">Text of the token's syntax tree</param>
-    /// <returns><see langword="true"/> if the markers line up</returns>
-    public static bool MarkersLineUp(SyntaxToken token, SourceText text)
-    {
-        var previousLineNumber = -2;
-        var previousColumn = 0;
-        var previousStartsLine = false;
-
-        foreach (var marker in GetMarkers(token.LeadingTrivia))
-        {
-            var line = text.Lines.GetLineFromPosition(marker);
-
-            if (line.LineNumber == previousLineNumber)
-            {
-                continue;
-            }
-
-            var column = marker - line.Start;
-            var startsLine = string.IsNullOrWhiteSpace(text.ToString(TextSpan.FromBounds(line.Start, marker)));
-
-            if (line.LineNumber == previousLineNumber + 1
-                && (startsLine == false
-                    || previousStartsLine == false
-                    || column != previousColumn))
-            {
-                return false;
-            }
-
-            previousLineNumber = line.LineNumber;
-            previousColumn = column;
-            previousStartsLine = startsLine;
-        }
-
-        return true;
     }
 
     /// <summary>
@@ -158,56 +114,6 @@ internal static class KeptLinesAbove
         }
 
         return lines;
-    }
-
-    /// <summary>
-    /// Gets the positions of the <c>///</c> markers in a trivia list, in order: the start of each single-line comment that is
-    /// written as a <c>///</c> comment, and the <c>///</c> of each exterior of a single-line documentation comment
-    /// </summary>
-    /// <param name="triviaList">The trivia list</param>
-    /// <returns>The position of each marker</returns>
-    private static IEnumerable<int> GetMarkers(SyntaxTriviaList triviaList)
-    {
-        foreach (var trivia in triviaList)
-        {
-            if (trivia.IsKind(SyntaxKind.SingleLineCommentTrivia))
-            {
-                if (DocumentationCommentUtilities.IsDocumentationLine(trivia.ToString()))
-                {
-                    yield return trivia.SpanStart;
-                }
-            }
-            else if (trivia.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia))
-            {
-                foreach (var marker in GetExteriorMarkers(trivia))
-                {
-                    yield return marker;
-                }
-            }
-        }
-    }
-
-    /// <summary>
-    /// Gets the positions of the <c>///</c> of each exterior of a single-line documentation comment, in order
-    /// </summary>
-    /// <param name="trivia">The single-line documentation comment</param>
-    /// <returns>The position of each marker</returns>
-    private static IEnumerable<int> GetExteriorMarkers(SyntaxTrivia trivia)
-    {
-        if (trivia.GetStructure() is not { } structure)
-        {
-            yield break;
-        }
-
-        foreach (var exterior in structure.DescendantTrivia().Where(static descendant => descendant.IsKind(SyntaxKind.DocumentationCommentExteriorTrivia)))
-        {
-            var index = exterior.ToString().IndexOf(DocumentationCommentUtilities.DocumentationExterior, StringComparison.Ordinal);
-
-            if (index >= 0)
-            {
-                yield return exterior.SpanStart + index;
-            }
-        }
     }
 
     /// <summary>

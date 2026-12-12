@@ -44,9 +44,11 @@ internal static class ConstructPartsCodeFixUtilities
     /// Determines whether the fix is withheld for a construct (SHARED-FIX-013, <i>Withholding</i>): a part that spans several
     /// lines has a tab in the whitespace in front of one of its lines, its first line included where the part starts that
     /// line, or, where the lines above the parts stay with them, a line above a part that moves has a tab in front of it,
-    /// whether or not the part spans lines. The leading trivia of the construct's first token is the construct's and holds no
-    /// line above a part, also where that token is a part's first token, so a tab there withholds nothing (FMT-PIPE-037). A
-    /// tab between two tokens of a part, and a tab in front of a line that keeps its column, withhold nothing
+    /// whether or not the part spans lines. Which lines above a part stay with it is the formatter's decision
+    /// (<see cref="SyntaxIndentationUtilities.LinesAboveStayWithPart"/>): the construct's first token's leading trivia is the construct's, also
+    /// where that token is a part's first token, and lines whose <c>///</c> markers do not line up are laid out by the
+    /// formatter, so a tab in front of either withholds nothing (FMT-PIPE-037). A tab between two tokens of a part, and a tab
+    /// in front of a line that keeps its column, withhold nothing
     /// (<see cref="SyntaxIndentationUtilities.HoldsTabInFrontOfMovingLine"/>,
     /// <see cref="SyntaxIndentationUtilities.HoldsTabInFrontOfMovingLineAbove"/>)
     /// </summary>
@@ -70,7 +72,7 @@ internal static class ConstructPartsCodeFixUtilities
             var partFirstToken = root.FindToken(part.Start);
 
             if (keepsLinesAboveParts
-                && partFirstToken != constructFirstToken
+                && SyntaxIndentationUtilities.LinesAboveStayWithPart(partFirstToken, constructFirstToken, text)
                 && SyntaxIndentationUtilities.HoldsTabInFrontOfMovingLineAbove(root, text, partFirstToken))
             {
                 return true;

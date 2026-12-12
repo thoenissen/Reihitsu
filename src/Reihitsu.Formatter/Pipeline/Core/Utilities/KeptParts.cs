@@ -100,10 +100,8 @@ internal sealed class KeptParts
     /// Marks the parts of a target, which still stands in its document. Each part is the run of the target's tokens whose
     /// spans lie inside one of the given spans; a span that holds no token is no part. For every token of a part, the column
     /// it has in the document and whether it starts its line there are recorded, which the indentation phase reads to move
-    /// the part's later lines. A part whose span is one of the spans whose lines above stay with the part keeps them where its
-    /// first token, other than the target's first token, has lines above it in the document
-    /// (<see cref="SyntaxIndentationUtilities.TryGetLinesAbove"/>) and the <c>///</c> comments in them line up
-    /// (<see cref="KeptLinesAbove.MarkersLineUp"/>); otherwise the phases lay those lines out. The tokens and the outermost
+    /// the part's later lines. A part whose span is one of the spans whose lines above stay with the part keeps them where
+    /// <see cref="SyntaxIndentationUtilities.LinesAboveStayWithPart"/> holds for its first token; otherwise the phases lay those lines out. The tokens and the outermost
     /// nodes of the parts are found and marked in single walks of the target, so the cost grows with the size of the target,
     /// not with the product of its size and the number of parts
     /// </summary>
@@ -132,9 +130,7 @@ internal sealed class KeptParts
 
             var partIndex = parts.Count;
             var keepsLinesAbove = linesAboveSpans.Contains(spans[index])
-                                  && partTokens[0] != targetFirstToken
-                                  && SyntaxIndentationUtilities.TryGetLinesAbove(partTokens[0], text, out _)
-                                  && KeptLinesAbove.MarkersLineUp(partTokens[0], text);
+                                  && SyntaxIndentationUtilities.LinesAboveStayWithPart(partTokens[0], targetFirstToken, text);
             var part = new KeptPart(partTokens.Count, spans[index], keepsLinesAbove);
 
             for (var tokenIndex = 0; tokenIndex < partTokens.Count; tokenIndex++)
