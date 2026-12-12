@@ -40,4 +40,5 @@ None yet.
 - Done: cleaner (03, 08f9b78, clean).
 - Done: spec checker (04, 43240e5, consistent).
 - Done: merge of origin/main (9ef1b15, build green); auditor (05, 234ddb1, findings: 2 low).
-- Next: repair round 1 — implementer, then cleaner, spec checker, auditor on the repair, validator.
+- Done: repair round 1 implementer (06, 4660632), cleaner (07, e463ada), spec checker (08, 0b80b59, consistent).
+- Next: auditor on the repair, then validator.
