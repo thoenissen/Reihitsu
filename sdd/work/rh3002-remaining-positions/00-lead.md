@@ -68,4 +68,5 @@ behavior-change — the issue requests new behavior of an analyzer and its code 
 - Spec checker 16 done (99b4908): consistent. main not ahead; build green.
 - Auditor 17 done (4352a11): findings 3 (architecture), 4.
 - Spec author 18 done (d6096ba).
-- Next step (decision 17): test implementer 19 → implementer 20 → cleaner 21 → spec checker 22 → auditor 23 (repair only) → validator
+- Test implementer 19 done (3dbb8c3): 5 deep rows fail as expected.
+- Next step (decision 17): → implementer 20 → cleaner 21 → spec checker 22 → auditor 23 (repair only) → validator
