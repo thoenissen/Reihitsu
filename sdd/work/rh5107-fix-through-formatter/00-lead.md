@@ -69,4 +69,5 @@ Roles: spec author (clarification only: RH5107-003/-004 describe the hand-writte
 - 12-validator: FAIL (35ce9fd) — cost test ApplyingTheFixGrowsLinearlyWithTheNumberOfParameters ratio 20.56 > 20 (single fix, 400 vs 3200 params); later test projects not run.
 - Repair round 1 (PR-introduced, same requirement FC-046): worklist = that failure → implementer (14). Then cleaner, spec checker, auditor (repair only), validator.
 - 14-implementer: tests pass (9f4bf73); cause quadratic formatter helper, fixed there (decision 15).
-- Next: test implementer formatter cost test (15) + issue manager (16) in parallel; then cleaner, spec checker, auditor on repair, validator.
+- 15-test-implementer: 3 formatter cost tests (796658d), fail before fix, pass on head. 16-issue-manager: filed #2272 (aae31aa).
+- Next: cleaner (17), spec checker (18), auditor on repair (19, base audited SHA 67cdd35), validator (20).
