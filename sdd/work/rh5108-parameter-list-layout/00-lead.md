@@ -24,7 +24,7 @@ Batch 1 (shape questions from 01-spec-author.md), answered "as recommended":
 
 - Q1 (RH5108, rest of the list): **A** — the fix lays out the whole parameter list as the formatter and the RH5107/RH5109 fixes do; shared-line lists like `N(\n int a, int b,\n int c)` are split one per line aligned under the first parameter.
 - Q2 (RH5105, RH5106): **A** — both fixes lay out the whole parameter list too (RH5106 including lambdas, anonymous methods, primary constructors it reports).
-- Q3 (comment elsewhere in the list): the maintainer asked why 1 and 3 should differ, since the comment only trails. Lead offered a new option **C**, confirmed: a `//` or `/* */` comment at the end of a parameter's line (end-of-line trailing comment) gets the whole-list layout as in 1A, the comment stays in place (`void M(int a, // first` / `       int b)`). A comment on its own line between parameters, a comment between two parameters on the same line (`int a, /* x */ int b`), or a directive keeps today's single-gap output: only the first parameter (RH5108) / the parenthesis (RH5105/RH5106) moves.
+- Q3 (comment elsewhere in the list): the maintainer asked why 1 and 3 should differ, since the comment only trails. Lead offered a new option **C**, confirmed: a `//` or `/* */` comment at the end of a parameter's line (end-of-line trailing comment) gets the whole-list layout as in 1A, the comment stays in place (`void M(int a, // first` / `int b)` aligned under `int a`, as asked with the formatter's output). A comment on its own line between parameters, a comment between two parameters on the same line (`int a, /* x */ int b`), or a directive keeps today's single-gap output: only the first parameter (RH5108) / the parenthesis (RH5105/RH5106) moves.
 
 ## Decisions taken
 
@@ -39,4 +39,5 @@ Batch 1 (shape questions from 01-spec-author.md), answered "as recommended":
 
 - Last step: spec author 01 handed over `shape question` (3 output questions: 1 RH5108 rest of list, 2 RH5105/RH5106 extension, 3 comment elsewhere in the list). Lead verified Q1 boundary outputs with format.sh/apply-fix.sh.
 - Batch 1 answered: 1A, 2A, 3C.
-- Next: spec author continued for the full draft (01 amended or 02).
+- Spec author 02: spec written (6281365). Change doc `sdd/changes/2026-12/parameter-list-fixes-lay-out-list.md` (Draft). Open output questions for batch 2: (a) comment at end of a line inside a parameter, rec. B; (b) multi-line `/* */` ending a line, rec. B; (c) new *How to fix it* texts, rec. adopt; (d) comment trailing `(` for RH5105/RH5106 (`void Q( // all`), written on layout side — lead asks it as a question (the answer named a parameter's line).
+- Next: skeptic (03), then batch 2 of output questions, then accept change doc.
