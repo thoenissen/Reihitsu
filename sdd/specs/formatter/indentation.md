@@ -3649,9 +3649,9 @@ Status: Retired in the change that added it — no semicolon stays behind the cl
 
 ### FMT-INDENT-040 — A semicolon kept behind a declaration's closing brace starts its line in the brace's column
 
-The formatter MUST begin the line of a semicolon that FMT-STRUCT-031 keeps behind the closing brace of a type declaration, an enum, an extension block, or a block-scoped namespace at the column at which the line of that closing brace begins. This holds whether the semicolon starts its line or a comment in front of it on its line does: that comment starts the line in that column, and the semicolon keeps its place behind it. Such a semicolon never stands on the brace's line, since the directive or disabled text that keeps it lies on the lines between them.
+The formatter MUST begin the line of a semicolon that FMT-STRUCT-031 keeps behind the closing brace of a type declaration, an enum, an extension block, or a block-scoped namespace at the column at which the line of that closing brace begins. This holds whether the semicolon starts its line or a comment in front of it on its line does: that comment starts the line in that column, and the semicolon keeps its place behind it. A kept semicolon on the brace's line, which only a conditional directive inside the declaration keeps (`{⏎#if DEBUG⏎    int _x;⏎#endif⏎};`), begins no line, and this requirement does not place it.
 
-Why: The semicolon ends the declaration in front of it in every build that compiles it — this declaration, or the one that disabled text or another branch puts there — so it belongs in that declaration's column, the column of the closing brace. Placed one level deeper, as FMT-INDENT-034 places a continuation line, it would read like an empty statement inside a block. The maintainer chose the brace's column over that continuation indent.
+Why: The semicolon ends the code in front of it in every build that compiles it — this declaration, or the code that disabled text or another branch puts there, which may end with this closing brace — so it belongs in the column of the closing brace. Placed one level deeper, as FMT-INDENT-034 places a continuation line, it would read like an empty statement inside a block. The maintainer chose the brace's column over that continuation indent.
 
 Example — nested in a namespace and a class, parsed without a symbol `X`:
 
