@@ -806,8 +806,9 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer : Diagnosti
     /// check asks the parser, so a reading the guards do not model keeps the parentheses as well. Building the rewritten
     /// root recurses once per level from the root down to the pair; for a pair nested deeper than the execution stack
     /// allows, Roslyn's stack guard throws, and the check is refused for that pair: the guards' decision stands, except for
-    /// the two positions whose removal only the parser can judge — a pair that starts an element of a collection
-    /// expression, and a pair directly in front of <see langword="into"/> — which are kept whatever their content.
+    /// a pair that starts a collection-expression element around content the element would be read differently without,
+    /// or that stands in front of <see langword="into"/> around content a query ends in, which is kept, because both
+    /// conditions are read from the content's tokens and so hold at any depth.
     /// </summary>
     /// <param name="root">Syntax root</param>
     /// <param name="parenthesizedExpression">Parenthesized expression the guards report</param>
@@ -815,7 +816,8 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer : Diagnosti
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>
     /// <see langword="true"/> if the removal parses as written, or if the pair is nested too deeply to check and
-    /// neither starts a collection-expression element nor stands in front of <see langword="into"/>
+    /// neither <see cref="RH3002ReadingChangeUtilities.StartsElementAsSpreadOrWithElement"/> nor
+    /// <see cref="RH3002ReadingChangeUtilities.KeepsQueryFromTakingInInto"/> holds for it
     /// </returns>
     private static bool ParsesAsWrittenWithoutParentheses(SyntaxNode root, ParenthesizedExpressionSyntax parenthesizedExpression, HashSet<ParenthesizedExpressionSyntax> reportedExpressions, CancellationToken cancellationToken)
     {
@@ -832,9 +834,8 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer : Diagnosti
         }
         catch (InsufficientExecutionStackException)
         {
-            // Without the re-parse, a pair that starts a collection-expression element or stands in front of an into is kept
-            return parenthesizedExpression.OpenParenToken.GetPreviousToken() is not { RawKind: (int)SyntaxKind.OpenBracketToken or (int)SyntaxKind.CommaToken, Parent: CollectionExpressionSyntax }
-                   && parenthesizedExpression.CloseParenToken.GetNextToken() is not { RawKind: (int)SyntaxKind.IntoKeyword, Parent: QueryContinuationSyntax or JoinIntoClauseSyntax };
+            return RH3002ReadingChangeUtilities.StartsElementAsSpreadOrWithElement(parenthesizedExpression) == false
+                   && RH3002ReadingChangeUtilities.KeepsQueryFromTakingInInto(parenthesizedExpression) == false;
         }
     }
 
