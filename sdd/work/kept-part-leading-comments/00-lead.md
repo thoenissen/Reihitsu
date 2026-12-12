@@ -18,12 +18,13 @@
 
 ## Maintainer answers
 
-(none yet)
+- Shape batch (questions 1 and 2 of `01-spec-author.md`): **1A, 2A** ("as recommended"). 1A: comment lines above a part stay as written like the part's own code, move with the part by its shift, a column-0 line stays in column 0; neighbours (comment before closing brace, `///` written behind code, trailing comment, blank lines) stay as today. 2A: directive lines above a member stay as written as inside a member; `#region` moves with the member, other directives keep their column; `#endregion` before `}` as today.
 
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | spec author | Continue the spec author for the full draft? | Fresh agent | context growth 101k, cache cold (>5 min), above the 50k threshold | process only | — |
 
 ## Follow-up candidates
 
@@ -33,4 +34,5 @@
 
 - Audited SHA: —
 - Last step: spec author 01 — verdict shape question (two output questions: 1 comment lines above a part, text and column, A/B/C; 2 directive lines above a member, A/B).
-- Next: shape questions 1 and 2 asked to the maintainer (first batch); on answer, continue/spawn spec author for the full draft, then skeptic.
+- Shape answers recorded (1A, 2A).
+- Next: fresh spec author for the full draft (02), then skeptic.
