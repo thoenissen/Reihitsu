@@ -14,6 +14,8 @@
 
 - OQ1 (RH3005, code inside swapped operands): **A** — each operand keeps its own code and moves as one piece; only its later lines' columns follow its first token (e.g. `0 < Get( x,_a )` → `Get( x,_a ) > 0`, `0 < Run(() => { return 1; })` → `Run(() => { return 1; }) > 0` unchanged inside; multi-line `1 < Get(x,⏎ _a)` → `Get(x,⏎ _a) > 1` with `_a` aligned under `x`).
 
+- OQ2 (RH3005, F03: line break inside an operand that formatting joins, `0 < Get(⏎x,⏎_a)`): **A** — join as SHARED-FIX-013 / layout-only mode does: `Get(x,⏎_a) > 0` with `_a` under `x`. RH3005-009 as committed (bdbbce3) stands.
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -33,5 +35,5 @@
 
 - Last step: skeptic (01-skeptic.md, verdict output question).
 - Answered: output question 1 = A. Was: output question 1 (A: operands keep their own code, layout-only mode + SHARED-FIX-013 in RH3005 spec; B: format the whole swapped comparison) asked to maintainer. Lane stays bug fix under B; A needs an RH3005 spec change (spec author clarification — lane-check decides).
-- Spec author done (02, RH3005-009, bdbbce3). Waiting: OQ2 (F03, line break inside an operand the formatter joins: A join, B keep breaks). Tests except F03 may proceed after answer.
-- Next: test implementer (after OQ2).
+- Spec author done (02, RH3005-009, bdbbce3). OQ2 answered A.
+- Next: test implementer (reproduction + matrix).
