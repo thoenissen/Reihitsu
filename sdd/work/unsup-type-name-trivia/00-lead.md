@@ -31,13 +31,14 @@ Batch 1 (shape questions, asked 2026-12-12). Maintainer numbering → handover 0
 | 3 | spec author (after batch 1) | Continue or fresh spec author? | Fresh. | usage.sh: context growth 96.7k with a cold cache, above the ~50k cold threshold. | Process choice. | – |
 | 4 | skeptic | Skeptic spec defects 2 (FMT-UNSUP-024 meeting list misses function-pointer parameter modifier) and 3 (FMT-UNSUP-017 precedence paragraph names only field/event field/local) | Route to spec author: name the missing meetings or state the lists are examples. | General precedence sentences already decide the outputs. | Output decided by unchanged general precedence rule. | (amendment) |
 | 5 | skeptic | Skeptic spec defect 1: FMT-UNSUP-024 vs FMT-UNSUP-023 for `#region` | Unchanged FMT-UNSUP-023 ("listed after every other") decides: the new place's reason wins; FMT-UNSUP-024's precedence sentence excepts FMT-UNSUP-023. The resulting message change for already-refused files is listed in the change doc and asked with the message texts in batch 2 (Q5). | Unchanged requirement decides the precedence. | Message text asked in batch 2. | (amendment) |
+| 6 | after batch 2 | Re-run the skeptic after the amendment? | Yes, a fresh skeptic on the amendment only. | Answers 2B, 3B, 4B add declared places (name-to-`(` covers many owners) the skeptic has not challenged; lead.md accepts the change doc only once the skeptic has run and any amendment it caused is written. | Process choice. | – |
 | 2 | spec author (shape question) | New FMT-UNSUP requirement or a row of FMT-UNSUP-017's table? | Row of FMT-UNSUP-017, as the spec author leans, unless the full draft shows a reason against it. | FMT-UNSUP-017 is the table of gaps the line-break phase joins; FMT-BREAK-056 is such a join. | Spec structure is internal. | (spec diff) |
 
 ## Follow-up candidates
 - A bare line break between a member's name and its type parameter list is not joined (`T N⏎<T>(T a)`) — core formatter work (03-skeptic.md).
 - Off-position `/** */` comments produce blank lines (`int P3 /** d3 */ { get; set; }` → `int P3⏎⏎/** d3 */ {…}`) — open question for the documentation-comment phase (03-skeptic.md).
 
-- Declare a comment between a member's name and its `(` unsupported in a change of its own — pending batch 2 question 3 (02-spec-author.md).
+- ~~Declare a comment between a member's name and its `(`~~ — dropped: maintainer answered Q4B, declared in this run.
 
 ## Audited SHA
 
@@ -50,7 +51,13 @@ Batch 1 (shape questions, asked 2026-12-12). Maintainer numbering → handover 0
 - Decision 3: spec author agent was large (context growth ~97k, cache cold) → fresh spec author for the full draft.
 - Spec author full draft done (02-spec-author.md, 18cab49): change doc `sdd/changes/2026-12/unsupported-declaration-head-trivia.md` (Draft); 3 output questions + 4 reason texts for batch 2.
 - Skeptic done (03-skeptic.md, 5584d82): verdict output question; 3 spec defects (decisions 4, 5); 2 follow-up candidates.
-- Batch 2 asked 2026-12-12: maintainer Q1 = 02 Q1; Q2 = 02 Q2; Q3 = 03 Q1 (explicit interface name); Q4 = 02 Q3 (escalation 10, name-to-`(`); Q5 = the four reason texts + `#region` reason change. Answers pending.
-- After answers: fresh spec author with answers + skeptic defects 1–3 + stale `JoinedGap`/`JoinedGapUtilities` comments are code → implementer later; set Status Accepted; then test implementer.
+- Batch 2 asked 2026-12-12: maintainer Q1 = 02 Q1; Q2 = 02 Q2; Q3 = 03 Q1 (explicit interface name); Q4 = 02 Q3 (escalation 10, name-to-`(`); Q5 = the four reason texts + `#region` reason change. Answers pending → **answered 2026-12-12: 1A, 2B, 3B, 4B, 5A** (summarized from German; the maintainer wrote "Nummer 8" for the texts question, read as question 5 since it was followed by "the texts fit as they are; I rely on you completely").
+  - Q1A: directives and disabled text inside a declaration's type and between an indexer's `this` and `[` are refused too.
+  - Q2B: parameter types, lambda return types, and conversion-operator types count as "inside a declaration's type" too. Reason: those places cannot be formatted sensibly. Types inside expressions (`new`, cast, `typeof`) were stated as formatted either way.
+  - Q3B: a comment inside a member's explicit interface name is declared too.
+  - Q4B: a comment (directive, disabled text) between a member's name and its `(` — in front of the `(` of a parameter list — is declared in this change. Reason: such code should not exist; rules report it.
+  - Q5A: the reason texts as proposed, including Q4B's `a comment or directive in front of the ( of a parameter list`, and the `#region` reason change.
+- Next: fresh spec author (amendment with batch 2 answers + skeptic defects 1–3, Status Accepted), then fresh skeptic? No — the skeptic already ran; the amendment widens the declared places, so a fresh skeptic re-runs on the amendment (decision 6). Then test implementer.
+- Earlier plan: fresh spec author with answers + skeptic defects 1–3 + stale `JoinedGap`/`JoinedGapUtilities` comments are code → implementer later; set Status Accepted; then test implementer.
 - Earlier: skeptic (fresh) on 02; then batch 2 (spec author's questions + reason texts + skeptic's); then spec author status/amendment; then test implementer.
 - Earlier: then continue the spec author (agent af00d9779b9b53a92 if warm, else fresh) with the quoted answers for the full draft, then the skeptic.
