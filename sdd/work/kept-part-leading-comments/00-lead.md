@@ -41,6 +41,10 @@
 | 14 | audit 1 | Findings #2 (FC-015 private EndsWithLineBreak copy) and #3 (ToValues/Matches copies) | Route to implementer: reuse Core `SyntaxTriviaUtilities` and the existing `KeptParts` helpers | PR-introduced duplication | internal | — |
 | 15 | audit 1 | Hint: cleanup strips trailing whitespace behind a comment line above a part | Spec author states in FMT-PIPE-037 that trailing whitespace is not kept text, as for the part's own lines (if that is how the part's own lines behave; otherwise report) | matches today's output | output equals today | — |
 | 16 | repair 1 tests | Test implementer found a further failing member of the row-11 class: `/* a */ /// …` multi-line comment with markers all in one column, parsed mode, later markers left at col 18 instead of 12 (same two-owner cause) | Refuse by the cause, not the cells: a `///` comment spanning several lines above a part stays with the part only when every `///` marker is the first text on its line and all markers start in one column; otherwise that part's lines above are laid out by the phases (as on `main`). Spec author widens the FMT-PIPE-037 condition; test implementer changes the `/* a */` same-column test's expectation to `main`'s output; implementer builds one check | `findings.md` refuse by cause; the two components agree only under that precondition | refusal for a rare class, output equals `main` | — |
+| 17 | repair 1 impl | Tab guard still withholds the fix for a tab before a moving line above a part whose markers do not line up | Accept | rare class (tab plus misaligned markers); withholding is the safe refusal | withholding for a rare class | 943a1be |
+| 18 | repair 1 impl | Move `IsDocumentationLine` from the analyzer to Core (public) to avoid a third copy | Accept | removes duplication; no assembly is a public API | internal | 943a1be |
+| 19 | before audit 2 | `origin/main` moved 4 commits (851157a) | Merge (no rebase); conflicts resolved by owners: spec author 17, test implementer 18, implementer 19 (commits the merge) | lead.md section 6 | merge keeps both sides | f2741da |
+| 20 | merge | main's new RH3005 fix calls the kept-parts utilities; implementer passed `keepsLinesAboveParts: true` | First decided: `false` plus an exception. Revised on `20-spec-author.md`: keep `true` — RH3005's output equals `main` for every reachable input except a tab before a comment line above the construct's first token, where the head's tab guard newly withholds the fix; RH5308 has the same PR-introduced regression. Spec author clarified SHARED-FIX-013/RH3005-009 (4397d5e); test implementer pins both examples; implementer repairs the guard by its cause (the construct's first-token leading trivia holds no line above a part) | refuse/repair by cause, not one rule; no special case | output equals `main` | 4397d5e |
 
 ## Follow-up candidates
 
@@ -71,4 +75,5 @@
 - Cleaner 15: clean (dc439e3).
 - Spec checker 16: consistent (344c841).
 - Merge committed f2741da (spec author 17, test implementer 18, implementer 19); all projects green Debug.
-- Next: row 20 — spec author (20), test implementer (21), implementer (22), cleaner (23), spec checker (24), auditor on repair + merge (25), validator.
+- Spec author 20: spec written (4397d5e) — RH3005 keeps `true`; tab-guard regression for RH3005 and RH5308 found (PR-introduced).
+- Next: test implementer (21), implementer (22), cleaner (23), spec checker (24), auditor on repair + merge (25), validator.
