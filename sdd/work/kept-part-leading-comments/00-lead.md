@@ -82,4 +82,5 @@
 - Implementer 22: tests pass (f419610); architecture finding → row 21.
 - Implementer 23: one predicate `LinesAboveStayWithPart` (3dc2731); all green.
 - Test implementer 24: row 22 pinned (409614a, handover 44ea581).
-- Next: cleaner (25), spec checker (26), auditor on repair + merge (27), validator.
+- Cleaner 25: clean (5f54f46).
+- Next: spec checker (26), auditor on repair + merge (27), validator.
