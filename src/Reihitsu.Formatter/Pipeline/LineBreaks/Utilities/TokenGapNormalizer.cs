@@ -105,6 +105,25 @@ internal sealed class TokenGapNormalizer
             return node;
         }
 
+        var newToken = StartLineOfToken(token);
+
+        return newToken == token
+                   ? node
+                   : node.ReplaceToken(token, newToken);
+    }
+
+    /// <summary>
+    /// Creates a token whose line starts with it, or with the comments glued to it, as
+    /// <see cref="EnsureTokenStartsLine{TNode}(TNode, SyntaxToken)"/> places it: a token whose line already starts behind
+    /// a line break outside the text of a comment (SHARED-BLANK-008) is returned unchanged; otherwise a line break is
+    /// inserted in front of the first content of the token's line in its leading trivia. The token is read with its
+    /// previous token in the tree it belongs to, so the caller passes a token of the tree it rewrites and replaces it
+    /// there, which lets a caller place several tokens in one rewrite
+    /// </summary>
+    /// <param name="token">The token that should start its own line; it must have a previous token</param>
+    /// <returns>The placed token, or <paramref name="token"/> when its line already starts with it</returns>
+    public SyntaxToken StartLineOfToken(SyntaxToken token)
+    {
         var leadingTrivia = token.LeadingTrivia;
         var lineStartIndex = TriviaListUtilities.FindFirstContentIndexOnLine(leadingTrivia, leadingTrivia.Count);
 
@@ -115,7 +134,7 @@ internal sealed class TokenGapNormalizer
 
         if (TokenGapAnalysis.StartsLineAtLeadingTriviaIndex(token, lineStartIndex))
         {
-            return node;
+            return token;
         }
 
         while (lineStartIndex > 0
@@ -124,9 +143,7 @@ internal sealed class TokenGapNormalizer
             lineStartIndex--;
         }
 
-        var newToken = token.WithLeadingTrivia(leadingTrivia.Insert(lineStartIndex, SyntaxFactory.EndOfLine(_endOfLine)));
-
-        return node.ReplaceToken(token, newToken);
+        return token.WithLeadingTrivia(leadingTrivia.Insert(lineStartIndex, SyntaxFactory.EndOfLine(_endOfLine)));
     }
 
     /// <summary>

@@ -980,7 +980,8 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
 
     /// <summary>
     /// Verifies that the fix puts the braces on their own lines and every member of a class or interface on its own
-    /// line, turns an empty struct into a semicolon declaration, and keeps the member layout and the braces of an enum
+    /// line, turns an empty struct into a semicolon declaration, puts every member of an enum on its own line, and keeps the
+    /// braces of an empty enum
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -1013,7 +1014,8 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
 
                                  enum E
                                  {
-                                     One, Two
+                                     One,
+                                     Two
                                  }
 
                                  enum F
@@ -1026,8 +1028,8 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
 
     /// <summary>
     /// Verifies that the fix puts the braces on their own lines and every member of a class or interface on its own
-    /// line, turns an empty struct into a semicolon declaration, and keeps the member layout and the braces of an enum,
-    /// with CRLF line endings
+    /// line, turns an empty struct into a semicolon declaration, puts every member of an enum on its own line, and keeps the
+    /// braces of an empty enum, with CRLF line endings
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -1060,7 +1062,8 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
 
                                  enum E
                                  {
-                                     One, Two
+                                     One,
+                                     Two
                                  }
 
                                  enum F
@@ -1408,7 +1411,8 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
                                  {
                                      enum E
                                      {
-                                         A, B
+                                         A,
+                                         B
                                      }
                                  }
                                  """;
@@ -1441,7 +1445,8 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
                                  {
                                      enum E
                                      {
-                                         A, B
+                                         A,
+                                         B
                                      } // note
                                  }
                                  """;
@@ -1478,7 +1483,8 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
                                  {
                                      enum E
                                      {
-                                         A, B
+                                         A,
+                                         B
                                      }
                                  }
 
@@ -1486,7 +1492,8 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
                                  {
                                      enum E
                                      {
-                                         A, B
+                                         A,
+                                         B
                                      } // note
                                  }
                                  """;
@@ -1764,7 +1771,8 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
 
                                  enum F
                                  {
-                                     A, B
+                                     A,
+                                     B
                                  }
                                  """;
 
@@ -2006,7 +2014,8 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
 
                                  enum E
                                  {
-                                     A, B
+                                     A,
+                                     B
                                  }
                                  """;
 
@@ -2366,7 +2375,8 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
         const string fixedData = """
                                  enum F
                                  {
-                                     A, B
+                                     A,
+                                     B
                                  }
                                  """;
 
@@ -3279,8 +3289,8 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
     }
 
     /// <summary>
-    /// Verifies that the members of an enum move between the braces and keep their code. The document ends with a line break, so the line ending
-    /// the fix detects and writes is the one of the variant (FMT-PIPE-007)
+    /// Verifies that the members of an enum move between the braces, each on its own line, and keep their code. The document
+    /// ends with a line break, so the line ending the fix detects and writes is the one of the variant (FMT-PIPE-007)
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -3298,9 +3308,72 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
         const string fixedData = """
                                  enum E
                                  {
-                                     A=1, B
+                                     A=1,
+                                     B
                                  }
 
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the specification example of an attribute list behind the comma in front of an enum member: the list stays on
+    /// its member's line, and that line starts with it
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5404-003")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifySpecificationExampleOfAnAttributeListBehindAnEnumCommaIsFixed(string endOfLine)
+    {
+        const string testData = """
+                                using System;
+
+                                enum {|RH5404:E|} { A, [Obsolete] B }
+                                """;
+        const string fixedData = """
+                                 using System;
+
+                                 enum E
+                                 {
+                                     A,
+                                     [Obsolete] B
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix of a one-line enum with three members and a block comment behind the first comma puts each member
+    /// on its own line, keeps the comment behind its comma, and keeps the end-of-line comment behind the closing brace; the
+    /// source holds a line break so that its line ending decides the line ending of the result
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5404-003")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyFixPutsEachEnumMemberOnItsOwnLineAndKeepsTheCommentBehindTheComma(string endOfLine)
+    {
+        const string testData = """
+                                using System;
+
+                                enum {|RH5404:E|} { A, /* c */ B, C } // tail
+                                """;
+        const string fixedData = """
+                                 using System;
+
+                                 enum E
+                                 {
+                                     A, /* c */
+                                     B,
+                                     C
+                                 } // tail
                                  """;
 
         await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
