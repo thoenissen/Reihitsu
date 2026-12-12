@@ -37,6 +37,10 @@ Batch 2, answered "as recommended, also for follow ups questions":
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | spec | Accept the change doc | Accepted (Status set by spec author 04) | Skeptic ran, its amendment written, maintainer answers carried out | Visible changes are the ones the maintainer answered | ce0ccc9 |
+| 2 | spec | RH5108-005: withhold the RH5108 fix in a document with a syntax error | Accept (skeptic recommends) | SHARED-FIX-011; one condition for the fix | Rare class (document does not compile); withholding a fix for a rare class is not in question | 6281365 |
+| 3 | spec | RH5105 edits the gap before `(` itself, then formats | Accept (skeptic recommends) | FMT-PIPE-017: the rule's own correction, not a prediction | Internal mechanism; output answered in 2A | 6281365 |
+| 4 | spec | Spec author also updated SHARED-WS-003 example, token-gap-fixes non-goal, RH5115/RH5116 `Why` (stale once RH5105 leaves SHARED-WS-003) | Accept | Keeps specs true; spec wording only | Spec text, no output change | ce0ccc9 |
 
 ## Follow-up candidates
 
@@ -50,4 +54,5 @@ Batch 2, answered "as recommended, also for follow ups questions":
 - Skeptic 03 (0837008): output question. Answer 3C rested on a wrong premise from batch-1 Q3 ("common code"); lead verified RH5035 reports a trailing comment in a parameter list (`scripts/apply-fix.sh --diagnostics-only RH5035`). 1A/2A stand. Escalation 10 raised (declare comment/directive in parameter list unsupported, rec. not declare).
 - Batch 2 asked: Q1 re-ask 3 (A withhold for any comment/directive, rec.; C as answered); Q2 escalation 10 (rec. B not declare); Q3 How-to-fix texts (rec. adopt); Q4 only if C stays: 4a comment inside a parameter, 4b multi-line /* */, 4c comment trailing `(` (rec. A layout for all three, skeptic's recommendation over spec author's B).
 - Batch 2 answered: 1A, 2B, 3A (4 moot).
-- Next: spec author fresh (04) to rewrite the comment boundary per batch-2 Q1 A; then accept change doc (status-only via spec author), then test implementer.
+- Spec author 04 (ce0ccc9): spec written, change doc Accepted. Rule-page text is change doc section 6 now. Notes for next roles: `CollapseTokenGapCodeFixProviderBase` loses all users (code owner in whitespace-removal-fixes.md); SHARED-FIX-010 may have no reachable cell.
+- Next: test implementer (05).
