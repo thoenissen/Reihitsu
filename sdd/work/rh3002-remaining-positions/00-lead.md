@@ -20,6 +20,7 @@ behavior-change — the issue requests new behavior of an analyzer and its code 
 - Batch 1 (shape questions 1-6 of 01-spec-author.md): the maintainer answered "as recommended", i.e. 1A (delimited positions incl. siblings spread operand, stackalloc size, multi-dim sizes, goto case: report around any content; `[(..a)]` and initializer elements `{ (a) }` stay unreported; list complete), 2A (`?:` condition: primary content only), 3A (prefix `&`, `*`, `^`: primary content), 4A (range operands: primary content), 5A (in front of `switch`/`with`: primary content), 6B (postfix `++`, `--`, `!` operand: primary content — departs from the issue's proposal).
 
 - Batch 2 (skeptic 03, question 1, range variable alone in `select`/`group`): the maintainer answered "as recommended", i.e. 1B — a pair around a bare name as the expression of `select`, or around the grouped element of `group`, stays unreported (also with no clause in front and for any other bare name); `select (x.Name)`, `select (x + 1)`, `group (x.Name) by` are reported. List complete.
+- Escalation 9 (new type `RH3002ReadingChangeUtilities`, 86 lines, only for the stack-depth fallback): the maintainer sees no problem with a new type for the analysis; the rule against growing the source for rare cases was meant mainly for the formatter, not for analysis. Answer = option A (keep the type).
 
 ## Decisions taken
 
@@ -45,6 +46,7 @@ behavior-change — the issue requests new behavior of an analyzer and its code 
 
 ## Follow-up candidates
 
+- Process/policy clarification from the maintainer's escalation-9 answer: `sdd/policy.md` *Special cases do not grow the source* and `squad/maintainer.md` escalation 9 read as if they limit analyzer analysis code too; the maintainer states the rule targets mainly the formatter (and code fixes), not analysis. Candidate: state that scope in the policy and escalation 9. Source: 00-lead.md Maintainer answers.
 - FC-046 on `main`: RH3002 analysis time grows superlinearly with the number of reported pairs in one statement (`M((a), (a), …)`: 1 001 pairs 10.4 s, 8 001 pairs 471.8 s, diag LF+CRLF); the run's new positions make the same shape reachable in collection expressions, anonymous objects, and queries. Source: 03-skeptic.md.
 
 ## State
@@ -70,5 +72,5 @@ behavior-change — the issue requests new behavior of an analyzer and its code 
 - Spec author 18 done (d6096ba).
 - Test implementer 19 done (3dbb8c3): 5 deep rows fail as expected.
 - Implementer 20 done (f2b476f, e7990ee): all tests pass; added new type `RH3002ReadingChangeUtilities` (86 lines) serving only the stack-depth case.
-- Escalation 9 asked (new type that only a rare input class needs): A keep the type / B position-based keep on refused re-parse / C main's fallback. Waiting.
-- Next step after the answer: route per answer, then cleaner 21 → spec checker 22 → auditor 23 (repair only) → validator
+- Escalation 9 answered: A (keep the type).
+- Next step: cleaner 21 → spec checker 22 → auditor 23 (repair only) → validator
