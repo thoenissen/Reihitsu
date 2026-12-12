@@ -1,5 +1,5 @@
 Role: implementer
-Commit: <see git log; this handover is committed with the repair>
+Commit: f3618bf78220dba0bde10e48749fad932c4de06e
 Verdict: tests pass
 
 Repair round 1. Inputs: `00-lead.md` (Decisions 5 and 6), `02-implementer.md`, `05-auditor.md`. The prompt carried no intended fix or verdict; the auditor's suggested change was read as a suggestion and the repair derived from the owner's existing shape (`NotesFolderName`/`NotesFolder`).
