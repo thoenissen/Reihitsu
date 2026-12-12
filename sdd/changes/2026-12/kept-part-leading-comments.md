@@ -12,7 +12,7 @@
 - **The lines above a part stay with the part.** The layout fixes that keep the code of a construct's parts (SHARED-FIX-013) now also keep the lines above each part: the comment lines, the documentation comments, and the directive lines on their own lines between the line in front of the part and the part's first line. They keep their text as written, so a one-line `/// <summary>x</summary>` stays on one line, and they move with the part by the part's shift, so they keep their columns relative to the part. As for the part's own lines, a comment line in column 0, the line of a directive other than `#region` and `#endregion`, a later line of a comment that spans lines, and a line of disabled text keep their column; a `#region` or `#endregion` line moves with the part (FMT-PIPE-037).
 - **The boundary is the trivia the part's first token owns.** The lines above a part are the lines of that token's leading trivia in front of its own line, where that trivia starts at the start of a line. A `///` comment written behind the code in front of the part, which the compiler also gives to the part's first token, is above no part, because it stands on the line of that code: the formatter still moves it onto a line of its own and lays it out, and so it does every line of the trivia behind it. A comment in front of the part's first token on the part's first line is no line above it either; the phases lay out that line, and the lines above the part move by the part's shift, the columns its first token moves.
 - **A line above a part that would land left of the construct's line.** Where a line above a part that moves would, by the part's shift, start left of the indentation of the line the construct starts on, the lines above that part are laid out as before, and the part keeps its code.
-- **A `///` comment whose lines start in different columns.** Where two consecutive lines above a part each hold a `///` comment and their `///` markers start in different columns, the lines above that part are laid out as before, and the part keeps its code, whether or not documentation comments are parsed.
+- **A `///` comment whose markers do not line up.** Where two consecutive lines above a part each hold a `///` comment, the lines above that part stay with it only when each of the two markers is the first text on its line and both start in the same column. Where the markers start in different columns, or a comment such as `/* a */` stands in front of either marker, the lines above that part are laid out as before, and the part keeps its code, whether or not documentation comments are parsed.
 - **RH5303 and RH5304 keep laying out the lines above an element.** Both rules report a comment above an element that does not start in the element's column (SHARED-INIT-001), so their fixes lay those lines out as before, to correct what they report.
 - **New withholding for a rare class.** Where the lines above the parts stay with them, the fix is withheld when a line above a part that moves has a tab in the whitespace in front of it. A tab in front of a line above a part that keeps its column, such as an indented `#pragma` line, withholds nothing; that line keeps its column and its tab.
 - **The layout-only mode of `FormatNodeInDocumentAsync`** keeps the lines above the parts where its caller asks for it (FMT-PIPE-037); every fix that lays out its construct under SHARED-FIX-013 asks for it, apart from those of RH5303 and RH5304.
@@ -548,6 +548,30 @@ class K
 }
 ```
 
+A `///` comment above a member whose first marker stands behind a `/* */` comment, with all markers in one column, where documentation comments are parsed:
+
+```csharp
+// input
+class K { int _a;
+          /* a */ /// <summary>
+                  /// x
+                  /// </summary>
+          int _b = 1+2; }
+```
+
+```csharp
+// before and after
+class K
+{
+    int _a;
+    /* a */
+    /// <summary>
+    /// x
+    /// </summary>
+    int _b = 1+2;
+}
+```
+
 RH5303 and RH5304: a comment above an element is laid out as before, in the element's column (RH5303-005, RH5304-004).
 
 ## Decisions
@@ -562,7 +586,7 @@ The maintainer chose that a directive line above a member stays as written, as i
 
 ### The boundary is the leading trivia that starts a line
 
-The lines above a part are the lines of the part's first token's leading trivia in front of its line, where that trivia starts at the start of a line. A `///` comment written behind code, which the compiler hands to the next token, stands on the line of that code and not above the part, so it is left to the formatter, which moves it onto a line of its own; keeping it with the part would leave it behind the code in front. The boundary rests on where a line stands, not on what it holds: a line above a part that holds a `/* */` comment in front of a `///` comment stays with the part like any other.
+The lines above a part are the lines of the part's first token's leading trivia in front of its line, where that trivia starts at the start of a line. A `///` comment written behind code, which the compiler hands to the next token, stands on the line of that code and not above the part, so it is left to the formatter, which moves it onto a line of its own; keeping it with the part would leave it behind the code in front. The boundary rests on where a line stands, not on what it holds: a line above a part that holds a `/* */` comment in front of a `///` comment stays with the part like any other, where no `///` line stands directly above or below it.
 
 ### A comment in front of the part's first token does not decide the shift
 
@@ -576,9 +600,9 @@ The maintainer chose that the fixes of RH5303 and RH5304 keep laying out the com
 
 The maintainer chose that where a line above a part that moves would start left of the indentation of the construct's line, only the lines above that part are laid out as before, and the part keeps its code. A comment above a part does not decide whether the part's own code is formatted.
 
-### A `///` comment whose lines start in different columns is laid out as before
+### A `///` comment whose markers do not line up is laid out as before
 
-Where the `///` markers of consecutive lines above a part start in different columns, the lines above that part are laid out as before, and the part keeps its code, as where a line above a part would land left of the construct's line. Where documentation comments are parsed, such a comment is one piece of trivia whose later lines the formatter aligns under its first line, so keeping each line in its own column would mean taking that alignment apart. The input is rare, and the condition reads the marker columns on the lines, so the result does not depend on whether documentation comments are parsed.
+Where the `///` markers of consecutive lines above a part start in different columns, or a comment stands in front of one of them on its line, the lines above that part are laid out as before, and the part keeps its code, as where a line above a part would land left of the construct's line. Where documentation comments are parsed, such a comment is one piece of trivia that starts at its first marker, and the formatter places its later markers from that start, while the lines above a part move by the part's shift; the two agree only where every marker is the first text on its line and all markers start in one column, so keeping the lines with the part otherwise would mean taking the formatter's placement apart. The input is rare, and the condition reads the markers on the lines, so the result does not depend on whether documentation comments are parsed.
 
 ### A tab in front of a moving line above a part withholds the fix
 
@@ -591,6 +615,6 @@ The withholding SHARED-FIX-013 states for a part's own lines extends to the line
 - **Lay out the directive lines above a member as before, and keep only the comment lines** — rejected by the maintainer's choice: a directive and a comment next to it would follow two rules.
 - **Treat the whole leading trivia of the part's first token as lines above it** — rejected: a `///` comment written behind the code in front of the part stands on that code's line, not above the part, and would stay behind that code.
 - **Lay out the part in the formatter's other mode where a line above it would land left of the construct's line** — rejected: a comment would then decide whether the part keeps its code, which the diagnostic is not about.
-- **Place each line of a `///` comment above a part by its own marker** — rejected: the formatter aligns the later lines of a parsed `///` comment under its first line, and taking that apart for a rare input would add a case of its own.
-- **Withhold the fix where the `///` markers above a part start in different columns** — rejected: as for a line that would land left, a comment above a part does not decide whether the fix is offered or whether the part keeps its code.
+- **Place each line of a `///` comment above a part by its own marker** — rejected: the formatter places the later markers of a parsed `///` comment from its first marker, and taking that apart for a rare input would add a case of its own.
+- **Withhold the fix where the `///` markers above a part do not line up** — rejected: as for a line that would land left, a comment above a part does not decide whether the fix is offered or whether the part keeps its code.
 - **Keep the lines above the elements of RH5303 and RH5304 too** — rejected: both rules report a comment above an element that does not start in the element's column, so the fix would leave its own diagnostic in place (SHARED-FIX-001).
