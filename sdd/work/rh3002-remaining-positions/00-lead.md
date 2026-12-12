@@ -27,11 +27,12 @@ behavior-change — the issue requests new behavior of an analyzer and its code 
 |---|---|---|---|---|---|---|
 | 1 | Spec author 02 | `select (from b in ys select b) into g select g`: is the pair in front of `into` kept although 1A reports query-clause pairs around any content? | Kept (RH3002-014); decided as a case covered by the answered pattern of batch 1 | The reason behind keeping `[(..a)]` under 1A — a pair whose removal makes the code mean something else is not redundant — gives exactly one output here; removing it would also change executable meaning (safety rail) | Output equals `main` (not reported there); covered by the answer's pattern; listed in PR Review notes as Before/After | a174e51 |
 | 2 | Spec author 02 | Rule page unchanged, two new requirements (013, 014) rather than extending RH3002-004 | Accepted | Spec structure is internal; rule page wording already covers the positions | Spec wording only | a174e51 |
-| 3 | Skeptic 03 | Class 2: pair whose removal makes a collection element start with `with (` | Extend RH3002-013 by its cause (element would start with `..` or `with (`); decided as answered-pattern case of batch 1 (pair whose removal changes meaning is not redundant) | One output by the pattern's reason; closes the pre-existing spec/code gap in RH3002-002 the skeptic found | Output equals `main` (parse check already keeps these) | pending (spec author 04) |
-| 4 | Skeptic 03 | Class 3: RH3002-014 wording contradicts its example q3 | Reword the follow to include conditional false branch, assignment right side, lambda expression body | Wording; example and Why already give this output | Output equals `main` | pending (spec author 04) |
-| 5 | Skeptic 03 | Class 4: receiver-chain cases `((_t)._v) with {…}`, `((_t)._s)!.Length` | List in change doc *Visible output changes* with two-pass result | Follows from answers 5A/6B and unchanged RH3002-004, so resolved, not asked | Decided by answers 5A/6B + RH3002-004 | pending (spec author 04) |
+| 3 | Skeptic 03 | Class 2: pair whose removal makes a collection element start with `with (` | Extend RH3002-013 by its cause (element would start with `..` or `with (`); decided as answered-pattern case of batch 1 (pair whose removal changes meaning is not redundant) | One output by the pattern's reason; closes the pre-existing spec/code gap in RH3002-002 the skeptic found | Output equals `main` (parse check already keeps these) | ec9f55a |
+| 4 | Skeptic 03 | Class 3: RH3002-014 wording contradicts its example q3 | Reword the follow to include conditional false branch, assignment right side, lambda expression body | Wording; example and Why already give this output | Output equals `main` | ec9f55a |
+| 5 | Skeptic 03 | Class 4: receiver-chain cases `((_t)._v) with {…}`, `((_t)._s)!.Length` | List in change doc *Visible output changes* with two-pass result | Follows from answers 5A/6B and unchanged RH3002-004, so resolved, not asked | Decided by answers 5A/6B + RH3002-004 | ec9f55a |
 | 6 | Skeptic 03 | Issue goals "same parse-safety check per position" and "fix inside directive condition out of scope" | Dropped (agent-filed) | Parse check already runs for every pair; no new position occurs in a directive condition | Neither changes output | — |
 | 7 | Skeptic 03 | FC-046 analysis-time growth with many reported pairs in one statement | Follow-up, not adjacent fix | Pre-existing on `main`, not a few-line fix | Performance only | — |
+| 8 | Spec author 04 | Extra nested-pair visible changes (`((this._s))!.Length`, `from x in ((_seq)) select x`, `((_i)) switch`) whose existing test values change | Accepted as resolved, not asked | Follow from answers 1A/5A/6B with unchanged RH3002-006 nesting rules | Decided by answers + unchanged requirement | ec9f55a |
 
 ## Follow-up candidates
 
@@ -42,5 +43,5 @@ behavior-change — the issue requests new behavior of an analyzer and its code 
 - Audited SHA: —
 - Repair rounds: 0
 - Last step finished: skeptic 03 (7d44621): output question (shape) 1 — range variable alone in `select`/`group`, asked as batch 2 before the test implementer.
-- Batch 2 answered (1B).
-- Next step: fresh spec author 04 with the answer + decisions 3–5 (amendments), status Accepted; then test implementer 05.
+- Batch 2 answered (1B). Spec author 04 done (ec9f55a), change doc Accepted.
+- Next step: test implementer 05.
