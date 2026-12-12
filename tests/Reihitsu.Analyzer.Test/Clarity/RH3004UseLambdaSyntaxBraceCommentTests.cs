@@ -653,7 +653,9 @@ public class RH3004UseLambdaSyntaxBraceCommentTests : BatchCodeFixTestsBase<RH30
     }
 
     /// <summary>
-    /// Verifies a <c>/** */</c> comment behind the closing brace stands behind the expression body
+    /// Verifies that where documentation comments are parsed, a <c>/** */</c> comment written behind the closing brace is
+    /// not the brace's trailing trivia but the leading trivia of the next token, so the block still only returns a value,
+    /// becomes an expression body, and the comment stays in front of the next token
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -661,7 +663,7 @@ public class RH3004UseLambdaSyntaxBraceCommentTests : BatchCodeFixTestsBase<RH30
     [DataRow("\n")]
     [DataRow("\r\n")]
     [Requirement("RH3004-003")]
-    public async Task DocumentationStyleCommentBehindTheClosingBraceStandsBehindTheExpressionBody(string endOfLine)
+    public async Task ParsedDocumentationStyleCommentBehindTheClosingBraceBelongsToTheNextTokenAndStaysInFrontOfIt(string endOfLine)
     {
         const string testCode = """
                                 using System;
@@ -683,6 +685,148 @@ public class RH3004UseLambdaSyntaxBraceCommentTests : BatchCodeFixTestsBase<RH30
                                      void M(Func<int> p)
                                      {
                                          p = () => 1 /** c */;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that where documentation comments are not parsed, a <c>/** */</c> comment behind the closing brace is the
+    /// brace's trailing trivia and stands behind the expression body
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH3004-003")]
+    public async Task UnparsedDelimitedDocumentationStyleCommentBehindTheClosingBraceStandsBehindTheExpressionBody(string endOfLine)
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    void M(Func<int> p)
+                                    {
+                                        p = {|RH3004:delegate|} () { return 1; } /** c */;
+                                    }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     void M(Func<int> p)
+                                     {
+                                         p = () => 1 /** c */;
+                                     }
+                                 }
+                                 """;
+
+        await Verify(ConvertEndOfLine(testCode, endOfLine),
+                     ConvertEndOfLine(fixedCode, endOfLine),
+                     test => test.SolutionTransforms.Add(ApplyDocumentationModeNoneToTestProject));
+    }
+
+    /// <summary>
+    /// Verifies that where documentation comments are not parsed, a <c>///</c> comment behind the closing brace is the
+    /// brace's trailing trivia and stands behind the expression body, and the next line stays where it stood
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH3004-003")]
+    public async Task UnparsedSingleLineDocumentationStyleCommentBehindTheClosingBraceStandsBehindTheExpressionBody(string endOfLine)
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    void N(Func<int> f)
+                                    {
+                                    }
+
+                                    void M()
+                                    {
+                                        N({|RH3004:delegate|} () { return 1; } /// c
+                                        );
+                                    }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     void N(Func<int> f)
+                                     {
+                                     }
+
+                                     void M()
+                                     {
+                                         N(() => 1 /// c
+                                         );
+                                     }
+                                 }
+                                 """;
+
+        await Verify(ConvertEndOfLine(testCode, endOfLine),
+                     ConvertEndOfLine(fixedCode, endOfLine),
+                     test => test.SolutionTransforms.Add(ApplyDocumentationModeNoneToTestProject));
+    }
+
+    /// <summary>
+    /// Verifies that where documentation comments are parsed, a <c>///</c> comment written behind the closing brace is not
+    /// the brace's trailing trivia but the leading trivia of the next token, so the block still only returns a value,
+    /// becomes an expression body, and the comment and the next line stay where they stood
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH3004-003")]
+    public async Task ParsedSingleLineDocumentationStyleCommentBehindTheClosingBraceBelongsToTheNextTokenAndStaysInFrontOfIt(string endOfLine)
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    void N(Func<int> f)
+                                    {
+                                    }
+
+                                    void M()
+                                    {
+                                        N({|RH3004:delegate|} () { return 1; } /// c
+                                        );
+                                    }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     void N(Func<int> f)
+                                     {
+                                     }
+
+                                     void M()
+                                     {
+                                         N(() => 1 /// c
+                                         );
                                      }
                                  }
                                  """;
