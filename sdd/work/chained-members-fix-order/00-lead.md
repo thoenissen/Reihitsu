@@ -41,4 +41,6 @@
 - Test implementer done (05-test-implementer.md, 3004ef9): 86 cases failing as intended; O3 asserted inside the claim (RH5113 orders bca/cba and RH5408 QP fail today).
 - Implementer done (06-implementer.md; production 4629c68): tests pass; decision 2 carried out (`TryGetMemberColumn`).
 - Cleaner done (07-cleaner.md, a2b430e): clean.
-- Next step: spec checker.
+- Spec checker done (08-spec-checker.md, b102d84): consistent, no findings.
+- Merged origin/main (3f39893, formatter header elements; no overlap). Release build green.
+- Next step: auditor.
