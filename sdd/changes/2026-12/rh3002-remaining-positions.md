@@ -4,7 +4,7 @@
 |---|---|
 | Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | RH3002-001, RH3002-002, RH3002-006, RH3002-013 (new), RH3002-014 (new), RH3002-015 (new) |
+| Affected requirements | RH3002-001, RH3002-002, RH3002-004, RH3002-006, RH3002-013 (new), RH3002-014 (new), RH3002-015 (new) |
 | Depends on | [RH3002 and RH3003 report the constructs they name](rh3002-rh3003-named-constructs.md) |
 
 ## What
@@ -497,6 +497,14 @@ RH3002-014 first followed the content as RH3002-005 does, which stops at a condi
 ### A query in front of `into` (RH3002-014)
 
 The answer to question 1 reports a query clause's pair around any content and keeps `[(..a)]` because the element changes meaning without its pair. The same reason gives one output for `select (from b in ys select b) into g`: without the pair, the inner query takes in `into g …`, and the code compiles with another meaning (`scripts/compile-fixture.sh`), so the pair stays. RH3002 names parentheses that change neither meaning nor parsing, as RH3002-005 keeps the pair in front of an assignment operator for the same cause. Only `into` can continue a query that ends in a `select` or `group` clause, so the exception is drawn by that token: a pair in front of any other clause keyword, or a query that no `into` follows, is reported. Nothing changes from `main` for these pairs, which are not reported there.
+
+### A `using` resource that starts like a declaration (RH3002-004)
+
+The resource of a `using` statement is a new whole-expression position, and the declaration reading of RH3002-004 decides it from the same token shape as at the start of a statement: a name, any number of `*` tokens, and an identifier. In a resource, the parser reads a local declaration of a type that starts with a name only when an `=` follows the identifier, so `using (a * b)`, `using (a.b * b)`, `using (a * b.b)`, and `using (a < b > c)` compile as expressions when a user-defined `*`, `<`, or `>` returns a disposable (`scripts/compile-fixture.sh`). That is a rare input class (`sdd/policy.md`, *Code-fix coverage*), so RH3002-004 now states that the pair whose `(` is the first token of such a resource stays, whatever follows the identifier, instead of the check modelling the parser's lookahead for the `=`. The output equals `main`, where no pair in a `using` resource is reported.
+
+### A statement too deep to read again (RH3002-013, RH3002-014)
+
+RH3002-013 and RH3002-014 are decided by reading the code without the pair, not by a check of their own. Where the code around the pair is nested more deeply than the analyzer's stack allows, as in a statement of thousands of binary operators, that reading cannot run, and every pair whose `(` is the first token of a collection-expression element, or whose `)` stands directly in front of `into`, stays, whatever its content. That is a rare input class (`sdd/policy.md`, *Code-fix coverage*); the pairs the two requirements keep stay, and for these positions the output equals `main`, where they are not reported.
 
 ### Three requirements for the three exceptions
 
