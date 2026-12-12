@@ -30,6 +30,6 @@
 
 ## State
 
-- Last step finished: auditor (findings, 06-auditor.md); audited SHA 2e2349651c7cdd01c95d350222aa6f6c6670d46b against base 5d87933.
-- Repair round 1: owners done; cleaner clean (3b0dacc); spec checker consistent (547fbde). Next: auditor on the repair, base audited SHA 2e23496.
-- Repair rounds used: 1 of 3.
+- Last step finished: repair audit pass (12-auditor.md). Audited SHA: 7ed22980f773bb35cd91e55e8d2c60498e9dd50d (origin/main c20d397).
+- Repair rounds used: 1 of 3. No open follow-up candidates (the only one was taken in by decision 7), so no issue manager.
+- Next: validator on the final tree, then publish.
