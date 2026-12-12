@@ -60,4 +60,5 @@ Roles: spec author (clarification only: RH5107-003/-004 describe the hand-writte
 - Merged origin/main (4 commits, no conflict); Release build green.
 - Merged origin/main again (dbf08c7); build green; pushed 67cdd35.
 - 09-auditor: pass, text cleanup (7179aed). **Audited SHA: 67cdd35.** Findings: (1) `MayOfferFix` summary → cleaner; (2) rule page How-to-fix first sentence (+ change doc item 14) → spec author. Prove with verify-text-only --base 67cdd35.
-- Next: cleaner 10 + spec author 11 (parallel), then validator.
+- 10-cleaner 872e77d, 11-spec-author 93e4e03: text-only proof vs 67cdd35 PASS.
+- Next: validator (12).
