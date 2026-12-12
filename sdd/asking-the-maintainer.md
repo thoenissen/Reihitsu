@@ -30,7 +30,7 @@ Moving the comment into the block changes its position relative to `return`.
 
 ## Output questions
 
-A question whose answer decides what an end user sees — the formatter's output, a diagnostic, a code-fix result, a rule page, or CLI behavior — is an **output question**, and it is asked as outputs, not as reasoning. It shows nothing but what the maintainer needs to pick an output:
+A question whose answer decides what an end user sees — the formatter's output, a diagnostic, a code-fix result, a rule page, CLI behavior, or the Playground page — is an **output question**, and it is asked as outputs, not as reasoning. It shows nothing but what the maintainer needs to pick an output:
 
 1. **Heading** — the surface and the case in a few words. For an analyzer rule, the rule's ID and its title, so the maintainer need not look the ID up: `RH3202 · Expression-style methods should not be used`.
 2. **Input** — the code the case starts from, in a `csharp` block.

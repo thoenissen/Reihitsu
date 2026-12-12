@@ -6,7 +6,8 @@ The maintainer decides what an end user sees; the lead decides everything else. 
 - analyzer diagnostics — whether a diagnostic is reported, its location, message, and severity;
 - code-fix results — whether a fix is offered or withheld, and what it writes;
 - rule pages under `documentation/rules/`;
-- CLI behavior — options, exit codes, and messages.
+- CLI behavior — options, exit codes, and messages;
+- the Playground page — what it shows for an input: the formatted output, the highlighting, the error marks, and the messages.
 
 Everything else is internal: spec wording, requirement IDs and spec ownership, which input facts or which component carries a decision, structure, tests, tooling, scope, lanes, change-doc text, and the text of follow-up issues. No assembly of this repository is used as a library, so its API is internal too, and a component only has to work for the inputs the repository's own callers pass (`sdd/policy.md`, [*Supported inputs*](../sdd/policy.md#supported-inputs)): an output no such caller reaches is never in question.
 

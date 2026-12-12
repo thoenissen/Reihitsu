@@ -17,7 +17,7 @@
 
 ## Visible output changes
 
-<Every change of what an end user sees — the formatter's output, a diagnostic, a code-fix result, a rule page, CLI behavior — as an input with its output before and after:>
+<Every change of what an end user sees — the formatter's output, a diagnostic, a code-fix result, a rule page, CLI behavior, the Playground page — as an input with its output before and after:>
 
 ```csharp
 // input
