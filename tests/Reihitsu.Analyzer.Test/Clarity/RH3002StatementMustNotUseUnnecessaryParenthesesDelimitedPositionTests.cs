@@ -767,6 +767,7 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesDelimitedPositionTes
                                     {
                                         var q4 = from a in xs select ({|RH3002:(from b in ys select b)|}) into g select g.Count();
                                         var q9 = from a in xs select (e = {|RH3002:(from b in ys select b)|}) into g select g.Count();
+                                        var q10 = from a in xs select (from b in ys select {|RH3002:(b + 1)|}) into g select g.Count();
                                         var r1 = from a in xs select {|RH3002:(a + 1)|} into g select g;
                                         var r2 = from a in xs select {|RH3002:(c ? xs : ys)|} into g select g.Count();
                                         var r3 = from a in xs select {|RH3002:(from b in ys select b)|};
@@ -785,6 +786,7 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesDelimitedPositionTes
                                      {
                                          var q4 = from a in xs select (from b in ys select b) into g select g.Count();
                                          var q9 = from a in xs select (e = from b in ys select b) into g select g.Count();
+                                         var q10 = from a in xs select (from b in ys select b + 1) into g select g.Count();
                                          var r1 = from a in xs select a + 1 into g select g;
                                          var r2 = from a in xs select c ? xs : ys into g select g.Count();
                                          var r3 = from a in xs select from b in ys select b;

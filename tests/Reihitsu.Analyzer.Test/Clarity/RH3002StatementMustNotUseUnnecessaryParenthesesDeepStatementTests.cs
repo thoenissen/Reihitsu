@@ -443,6 +443,39 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesDeepStatementTests
     }
 
     /// <summary>
+    /// Verifies that of a pair in front of <c>into</c> around a query that itself ends with a pair, the outer pair is not
+    /// reported and the query's own trailing pair is, at ordinary depth and in a statement too deep to read again without them
+    /// </summary>
+    /// <param name="length">Number of operands of the chain behind the expression</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow(2)]
+    [DataRow(ChainLength)]
+    [Requirement("RH3002-014")]
+    [Requirement("RH3002-001")]
+    public async Task PairInFrontOfIntoAroundAQueryEndingWithAPairIsNotReportedAtAnyDepthWhileTheQuerysTrailingPairIs(int length)
+    {
+        await AssertReportedPairsAsync(Statement("F(from p in xs select (from q in ys select (q + 1)) into g select g)", length), "(q + 1)").ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Verifies that of a pair in front of <c>into</c> around a pair around a query that itself ends with a pair, the outer
+    /// pair is not reported, because the query ends at the token reached by reading past the inner pair, and the inner pair
+    /// and the query's own trailing pair are, at ordinary depth and in a statement too deep to read again without them
+    /// </summary>
+    /// <param name="length">Number of operands of the chain behind the expression</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow(2)]
+    [DataRow(ChainLength)]
+    [Requirement("RH3002-014")]
+    [Requirement("RH3002-001")]
+    public async Task PairInFrontOfIntoAroundAPairAroundAQueryEndingWithAPairIsNotReportedAtAnyDepthWhileTheInnerPairsAre(int length)
+    {
+        await AssertReportedPairsAsync(Statement("F(from p in xs select ((from q in ys select (q + 1))) into g select g)", length), "(from q in ys select (q + 1))", "(q + 1)").ConfigureAwait(false);
+    }
+
+    /// <summary>
     /// Verifies a pair that is the whole expression in front of <c>into</c> is reported when no query ends at the last token
     /// of its content: content without a query, in a <c>select</c>, a <c>group</c>, and a <c>join</c> clause, a query in the
     /// true branch of a conditional expression, a query that an argument list or a block closes, behind a binary operator, a
