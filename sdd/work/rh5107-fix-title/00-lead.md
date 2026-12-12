@@ -16,7 +16,7 @@
 
 ## Maintainer answers
 
-(open) Output question 1 — RH5107 code-fix title: A keep "Move comma" / B "Normalize parameter layout".
+1. RH5107 code-fix title — the maintainer chose A, as recommended: the title stays "Move comma".
 
 ## Decisions taken
 
@@ -30,4 +30,4 @@ None.
 
 ## Next step
 
-Wait for the maintainer's answer to output question 1. A: escalation 4-style close question is moot — the maintainer closes the issue; drop it from the run and close draft PR #2297. B: spawn the spec author for the wording change.
+Run ended: answer A leaves nothing to change. Draft PR #2297 closed; the maintainer closes #2268. The branch stays.
