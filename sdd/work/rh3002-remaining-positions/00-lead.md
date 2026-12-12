@@ -76,4 +76,5 @@ behavior-change — the issue requests new behavior of an analyzer and its code 
 - Escalation 9 answered: A (keep the type).
 - Cleaner 21 done (0cb6f6b): clean.
 - Spec checker 22 done (f02414d): consistent; build green.
-- Next step: → auditor 23 (repair only) → validator
+- Auditor 23 done (8fcef2a): findings 5 (architecture, repeat) and 6.
+- Next step (decision 18): spec author 24 → test implementer 25 → implementer 26 → cleaner 27 → spec checker 28 → auditor 29 → validator
