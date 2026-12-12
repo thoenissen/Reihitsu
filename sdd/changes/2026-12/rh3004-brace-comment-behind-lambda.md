@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2026-12 |
 | Affected requirements | RH3004-003, RH3004-012 |
 | Depends on | [rh3004-parenthesizes-operands.md](rh3004-parenthesizes-operands.md) |
@@ -77,6 +77,23 @@ Func<int> x = (() => 5 /* g */);
 return () => 6 /* h */;
 N(() => 7 // i
 );
+```
+
+The fix is now also offered where only a condition of the block-body path withheld it and the comment behind the closing brace was what chose that path: a tab in front of a line the block body would move (RH3004-006), a comment over several lines in the parameter list, or a block over several lines inside an interpolation hole (RH3004-008, second and third conditions). Each gets the expression body that the same input without the comment already gets, with the comment behind it. For example, with tabs as `→`:
+
+```csharp
+        p = delegate ()
+→{
+→    return 1;
+→} /* c */;
+```
+
+Before: no fix offered; the diagnostic stays.
+
+After:
+
+```csharp
+        p = () => 1 /* c */;
 ```
 
 Unchanged:
