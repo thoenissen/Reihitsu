@@ -61,4 +61,5 @@ The maintainer added that no further questions should be needed; cases an answer
 - Done: test implementer (05, `9700b87`): 23 formatter test methods in EnumMemberLineStartTests plus cost, RH5404, RH5110 tests; existing enum tests rewritten; new-output tests fail on unchanged code only on enum member line starts.
 - Done: implementer (06, `a626b43`): FMT-BREAK-065 in `MemberLineStartRewriter`, `TokenGapNormalizer.StartLineOfToken` extracted; all tests pass except one disputed CRLF row.
 - Done: test implementer (07, `10da333`): disputed row fixed, RH5404 tests 198/198.
-- Next: cleaner (08), spec checker, auditor, validator.
+- Done: cleaner (08, `b88295f`): clean, Release build 0 warnings.
+- Next: spec checker (09), auditor, validator.
