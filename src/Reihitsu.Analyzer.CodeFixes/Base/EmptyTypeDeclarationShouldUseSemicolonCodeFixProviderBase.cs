@@ -76,7 +76,7 @@ public abstract class EmptyTypeDeclarationShouldUseSemicolonCodeFixProviderBase 
 
             BlankLineCodeFixUtilities.TryGetMemberColumn(sourceText, originalRoot, typeDeclaration, out var memberColumn);
 
-            document = RemoveSemicolonBehindClosingBrace(document, typeDeclaration, memberColumn, annotation);
+            document = RemoveSemicolonBehindClosingBrace(document, typeDeclaration, memberColumn ?? string.Empty, annotation);
 
             var root = await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
 
@@ -180,9 +180,11 @@ public abstract class EmptyTypeDeclarationShouldUseSemicolonCodeFixProviderBase 
     /// <param name="document">Document</param>
     /// <param name="typeDeclaration">Type declaration that owns a semicolon behind its closing brace</param>
     /// <param name="memberColumn">
-    /// Whitespace of the line where the declaration's chain starts, or <see langword="null"/> when that line does not begin
-    /// with a member; the fix is then withheld wherever the removal puts something at the start of a line (SHARED-EMPTY-011),
-    /// so nothing needs the column
+    /// Whitespace of the line where the declaration's chain starts, or an empty string when that line does not begin with a
+    /// member. The column is never <see langword="null"/>, so the whitespace behind the semicolon always goes where the
+    /// removal puts what stood behind it at the start of a line. Without a member column, the fix is withheld wherever that
+    /// start of a line holds a comment or a token (SHARED-EMPTY-011); what is left is whitespace at the end of the file,
+    /// which goes, and nothing is written in its place
     /// </param>
     /// <param name="annotation">Annotation the declaration carries in the result</param>
     /// <returns>The updated document</returns>
