@@ -505,6 +505,8 @@ public class RH4111PrivatePropertyCasingAnalyzerTests : BatchCodeFixTestsBase<RH
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [Requirement("SHARED-CASING-004")]
+    [Requirement("RH4111-001")]
     public async Task PropertyWithoutAccessibilityModifierInUnionIsReportedAsPrivate()
     {
         const string testCode = """
@@ -524,6 +526,8 @@ public class RH4111PrivatePropertyCasingAnalyzerTests : BatchCodeFixTestsBase<RH
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [Requirement("SHARED-CASING-004")]
+    [Requirement("RH4111-001")]
     public async Task PropertyWithoutAccessibilityModifierInExtensionBlockIsReportedAsPrivate()
     {
         const string testCode = """
