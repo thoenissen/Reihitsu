@@ -65,4 +65,5 @@
 - Repair round 1 of 3: spec author (10) → test implementer (11) → implementer (12) → cleaner → spec checker → auditor (repair only) → validator.
 - Spec author 10: spec written (638c9a1).
 - Test implementer 11: tests written (7947388, handover 9333c55); 24 rows fail on head; extra failing member → row 16.
-- Next: fresh spec author (12) for row 16, fresh test implementer (13), implementer (14).
+- Spec author 12: spec written (8f968c6), condition widened by cause.
+- Next: fresh test implementer (13), then implementer (14).
