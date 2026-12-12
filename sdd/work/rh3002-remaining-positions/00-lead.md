@@ -50,4 +50,5 @@ behavior-change — the issue requests new behavior of an analyzer and its code 
 - Test implementer 05 done (01573a1): 34 RH3002 tests fail on unchanged code, as expected.
 - Implementer 06 done (1256364, handover 568e2eb): verdict test disputed; 1 cost test fails.
 - Test implementer 07 done (f3556a9): 517 RH3002 tests pass.
-- Next step: cleaner 08, then spec checker 09.
+- Cleaner 08 done (e3273fb): clean, Release 0 warnings.
+- Next step: spec checker 09.
