@@ -36,6 +36,7 @@ Batch 1 (shape questions, asked 2026-12-12). Maintainer numbering → handover 0
 | 8 | spec author amendment (04) | 2B: every parameter list's parameter types; a lambda's parameters and return type wherever the lambda stands; 3B explicit interface name takes FMT-UNSUP-024's reason | Accepted as drafted (answered pattern; reason text covered by 5A). | Answer 2B's reason: those places cannot be formatted sensibly — same place in every parameter list. | Answered patterns of 2B/3B/5A. | 9bb4eb8 |
 | 9 | spec author amendment (04) | **Withdrawn after 05-skeptic** (its premise was measured false: the line break behind a lambda's attribute list is written with or without the comment; RH5033 reports four identical layouts). Asked as batch 3 instead. Open question: a comment between a lambda's attribute list and its `(` (`[A] /* c */ (int x) => x`) | Declared (option B), not asked. | Answer 4B covers a comment in front of the `(` of a parameter list with the reason that rules report it; RH5035 reports this one; one output. List in PR Review notes. | Answered pattern of 4B. | 9bb4eb8 |
 | 10 | implementer | New `JoinedGapUtilities.GetDeclaredType` (public member of an internal static class) shared by the join and FMT-UNSUP-024 | Accept. | One owner for which declaration owns which type (FC-015) instead of a copy; component already changed by the run; no new type. | Internal API. | d2a03c7 |
+| 11 | repair round 1 | Run the cleaner after a change-doc-only repair? | No. | The repair changes only Markdown; nothing to format or build. | Process choice. | – |
 | 2 | spec author (shape question) | New FMT-UNSUP requirement or a row of FMT-UNSUP-017's table? | Row of FMT-UNSUP-017, as the spec author leans, unless the full draft shows a reason against it. | FMT-UNSUP-017 is the table of gaps the line-break phase joins; FMT-BREAK-056 is such a join. | Spec structure is internal. | (spec diff) |
 
 ## Follow-up candidates
@@ -70,7 +71,8 @@ Batch 1 (shape questions, asked 2026-12-12). Maintainer numbering → handover 0
 - Open worklist for the spec author (with the spec checker's findings): change doc section 8 says RH5109 newly loses its fix for a comment inside a parameter's type; on main RH5109 already withholds it (07 *For the lead*).
 - Implementer done (08, d2a03c7 + 4f5752d): all suites pass in Debug.
 - Cleaner done (09, aadf1e3): clean.
-- Next: spec checker (10), with the RH5109 item routed to the spec author together with the spec checker's findings.
+- Spec checker done (10, 31e3701): 1 finding (RH5109 sentence, change doc section 8) → repair round 1 (spec author 11). Cleaner skipped for the repair: Markdown only (decision 11).
+- Next: spec author 11, then spec checker 12, then auditor, with the RH5109 item routed to the spec author together with the spec checker's findings.
 - Earlier: fresh spec author: batch-3 answer + 05 wording defects 1–4 + Status Accepted; then test implementer.
 - Earlier: fresh skeptic on the amendment (05); then status-only spec author follow-up (Accepted); then test implementer.
 - Earlier: fresh spec author (amendment with batch 2 answers + skeptic defects 1–3, Status Accepted), then fresh skeptic? No — the skeptic already ran; the amendment widens the declared places, so a fresh skeptic re-runs on the amendment (decision 6). Then test implementer.
