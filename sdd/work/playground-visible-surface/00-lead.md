@@ -34,4 +34,5 @@ None yet.
 ## Worklist / next step
 
 - Implementer done (01-implementer.md, verdict tests pass). LANE CHECK: confirmed — claimed tooling, diff needs tooling.
-- Next: spec checker.
+- Spec checker: findings (1) — 02-spec-checker.md. Repair round 1: finding 1 (same requirement) to the implementer, fresh agent.
+- Next: implementer repair, then spec checker and auditor.
