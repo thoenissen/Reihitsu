@@ -74,4 +74,5 @@ Batch 2, answered "as recommended, also for follow ups questions":
 - Cleaner 13 (b0bab28): clean.
 - Spec checker 14 (07c9c06): consistent.
 - Auditor 15 (943d81d): pass, no findings. **Audited SHA: 35b75158a62b4033f104ac62b7651d7739b149c7.**
-- Next: validator (16), then publish (section 8).
+- Issue manager 17 (40cf1fd): created #2305 (RH5101/RH5102 shared helpers), #2306 (Fix All quadratic cost).
+- Next: validator (16) running, then publish (section 8).
