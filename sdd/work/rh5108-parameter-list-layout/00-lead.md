@@ -55,4 +55,5 @@ Batch 2, answered "as recommended, also for follow ups questions":
 - Batch 2 asked: Q1 re-ask 3 (A withhold for any comment/directive, rec.; C as answered); Q2 escalation 10 (rec. B not declare); Q3 How-to-fix texts (rec. adopt); Q4 only if C stays: 4a comment inside a parameter, 4b multi-line /* */, 4c comment trailing `(` (rec. A layout for all three, skeptic's recommendation over spec author's B).
 - Batch 2 answered: 1A, 2B, 3A (4 moot).
 - Spec author 04 (ce0ccc9): spec written, change doc Accepted. Rule-page text is change doc section 6 now. Notes for next roles: `CollapseTokenGapCodeFixProviderBase` loses all users (code owner in whitespace-removal-fixes.md); SHARED-FIX-010 may have no reachable cell.
-- Next: test implementer (05).
+- Test implementer 05 (8da1cf5, handover 64ab0b8): tests written, 133 of 279 focused fail as expected (layout + withholding). SHARED-FIX-010 has no reachable cell (comment/directive withholds first). Changed existing RH5105 test now expects alignment (answer 2A).
+- Next: implementer (06).
