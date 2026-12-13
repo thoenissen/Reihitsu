@@ -702,6 +702,7 @@ using System;
 class C
 {
     int P => 1 /** x */;
+
     int Q => 1 /** y */;
 
     [Obsolete /** why */]
@@ -1111,7 +1112,9 @@ using System.IO;
 unsafe struct C
 {
     private int? _f;
+
     private event Action? E;
+
     private fixed int _buf[4];
 
     void M(int[] xs)
