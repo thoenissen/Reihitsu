@@ -70,15 +70,17 @@ class D;
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 2 | Skeptic | File the extern-alias / file-attribute-list blank lines as a follow-up? | Drop | The question as asked in the 1.9.0 round stated its list of places is complete, so the maintainer's answer already decides these gaps stay as written (02-skeptic.md) | Decided by the maintainer's answer; nothing changes | — |
 | 1 | Intake | Do the recorded decision comments (agent footer) count as maintainer answers? | Yes | The coordinator's `state.md` Decisions line of 2026-12-11 records the same answer as the maintainer's, from the 1.9.0 question round; the comments only copy it onto the issues | Internal: which record holds the answer | — |
 
 ## Follow-up candidates
 
-- Blank lines behind extern alias directives and behind file-level attribute lists (01-spec-author.md; carries an output question).
+- ~~Blank lines behind extern alias directives and behind file-level attribute lists (01-spec-author.md)~~ — dropped, decision 2.
+- F1: RH5020 reports a `/* */` comment that starts its line with code behind it, while the formatter removes the blank line above it in front of a statement — formatter/analyzer disagreement already on `main` (02-skeptic.md).
 
 ## Worklist / next step
 
 - Done: claim, intake check, spec author (01, spec written; change doc Draft; output questions Q1–Q6 for the batch before the test implementer).
-- Running: skeptic (02).
+- Done: skeptic (02): #2065 proceeds; #2177 needs output questions. Batch = Q1, Q2, Q3, Q5, Q6 (01-spec-author.md) + S1–S6 (02-skeptic.md; S5 replaces Q4). Skeptic's internal spec recommendations go to the spec author with the answers.
 - PAUSED by the maintainer (2026-12-13): after the skeptic's handover, push and start no further role until the maintainer says to resume.
 - Next on resume: ask Q1–Q6 plus the skeptic's output questions as one batch, before the test implementer.
