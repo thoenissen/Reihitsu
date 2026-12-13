@@ -74,9 +74,9 @@ class D;
 
 ## Follow-up candidates
 
-(none yet)
+- Blank lines behind extern alias directives and behind file-level attribute lists (01-spec-author.md; carries an output question).
 
 ## Worklist / next step
 
-- Done: claim, intake check.
-- Next: spawn spec author.
+- Done: claim, intake check, spec author (01, spec written; change doc Draft; output questions Q1–Q6 for the batch before the test implementer).
+- Next: skeptic (fresh), then ask Q1–Q6 plus skeptic questions as one batch.
