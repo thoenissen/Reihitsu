@@ -22,31 +22,25 @@ Milestone numbers: Backlog = 20 (parked rare cases, unplanned), 1.8.0 = 16, 1.9.
 - 2026-12-07 · coordinator command changes: 1A — pull request #2154 opened with the five collected changes.
 ## Plan
 
-Open issues: 29 on milestone 16 (2026-12-12 evening, origin/main dc12bb47f). Merged since 12-11 evening: #2180 (#2246), #2194 (#2247), #2191 (#2257), #2204 #2205 (#2258), #2192 (#2245), #2027 (#2256), #2219 (#2263), #2221 (#2261), #2218 (#2259), #2217 (#2260), #2076 (#2249), #1758 (#2255), #2239 (#2262), #2275 (#2276, spec split). #1474 closed.
+Open issues: 18 on milestone 16 (2026-12-13, origin/main 035a71bff). Merged since 12-12 evening: #2178 (#2281), #2208 (#2280), #1684 (#2279), #2253 (#2282), #2269 (#2299), #2264 (#2298), #2265 (#2296), #2122 (#2278), #2181 (#2277), #2311 #2313 (#2312), deferred move (#2314). Closed not planned by the maintainer's cleanup: #2195, #1583, #2268.
 
-Runs in progress: none with an open PR.
+Runs in progress (claim PRs, 1.9.0, on hold until the v1.8.0 tag — they finish but do not merge): #2307 (`#1440 #2179 #2153`), #2308 (#2227), #2309 (`#2177 #2065`), #2310 (#2231).
 
-Start-now set (corrected 2026-12-13, 1.8.0 only): #2181 · #2122 · #1684 · #2208 · #2253 · #2265 · #2268 · #2264 · #2269
-On hold until the v1.8.0 tag (decision 2026-12-13): all 1.9.0 runs, incl. the handed-out `#2177 #2065` · `#1440 #2179 #2153` · #2227 · #2231
+Start-now set (given 2026-12-13): #1140 · `#1773 #1443` · #2136 · `#2117 #2118`
 
 After-merge list:
-- #2181 → #1140; #2181 → #2274 (never alongside #1140); #2181 → #1835 (`code-fixes.md`, never alongside `#1773 #1443`)
-- #2181 → #1773 #1443
-- #2181 → (1.9.0) #2232 (RH5403 spec and fix) → #2250
-- #2192 ✓, `#1773 #1443`, #1684, #1835 → #2195 → #1583 (last)
-- #2271 after #2231, which is 1.9.0 and on hold: #2271 runs after the v1.8.0 tag unless it is planned without `scripts/README.md`; re-check at the next batch
-- #2039 only when no other analyzer run is open
-- line breaks after the split (#2275 ✓):
-  - attribute/accessor chain: #2122 → #2136 → `#1552 #2059` → `#1549 #2237` → `#1557 #1131` → #2063
-  - join chain: #2122 → `#2117 #2118` → (1.9.0) `#2103 #2104 #2108` → `#2097 #2105 #2106`
-  - `#1549 #2237` → #2234; (1.9.0) after `#1549 #2237` and #2234 → #2236
-  - (1.9.0) both chains, `#1559 #1550` (after `#1440 #2179 #2153`) → `#2098 #2172 #1550` → #2228 (also after #2227) → #2229 → #2230; #2232 #2250 not alongside `#2098 #2172 #1550` or #2228 (`indentation.md`)
-- 1.9.0 other runs: roadmap 1.9.0 section (R2 → `#1518 #950` → `#1659 #1538`; R2 → #1095)
+- #1140 → #2274 (RH5404, never alongside)
+- `#1773 #1443` → #1835 (`code-fixes.md`)
+- attribute/accessor chain: #2136 → `#1552 #2059` → `#1549 #2237` → `#1557 #1131` → #2063; `#1549 #2237` → #2234
+- join chain: `#2117 #2118` (1.8.0 part ends here; the 1.9.0 joins wait for the tag)
+- #2039 last, when no other analyzer run is open
+- #2271 waits for #2231 (1.9.0, on hold): proposed to move #2271 to 1.9.0 (asked 2026-12-13)
 
 Watch: possibly done, the run verifies: #1436 (static part), #1081 item 2, #1131 Q1, #2082 (Analyzer.Test part), #2090 (coalescing), #1555, #1606 item 2. If #1774 stalls at its design escalation, `#1775 #1961 #1957` may go ahead of it.
 
 ## Status
 
+Status 2026-12-13 (e): batch answered — 11 PRs merged; start-now #1140, `#1773 #1443`, #2136, `#2117 #2118`; asked: move #2271 to 1.9.0 (A move / B keep in 1.8.0 and run after the tag, delaying nothing else), recommendation A.
 Status 2026-12-13 (d): triage applied (1A), 7 comments.
 Status 2026-12-13 (c): merged origin/main into coordinator on the maintainer's request (new rules: follow-up filter, deferred register `squad/deferred/`, Backlog takes no new rare case, gh api only, trivia-free line in finish). Triage asked (question 1, 7 issues, freeze applies): 1.9.0: `#2293 #2315` (one tooling run, FixtureRunner), #2300 (docs/process), #2287 (rule-page docs), #2288 (dead Core method); 1.10.0: #2291 (tabs gate, decided) then #2290 (OQ A/B, comment gate), serial (same fixes). Options 1A apply / 1B change rows. Recommendation 1A.
 Status 2026-12-13 (b): answer 1A — 1.9.0 on hold until v1.8.0; start-now set corrected to 1.8.0 only.
@@ -80,4 +74,4 @@ Status 2026-12-07 (f): finished 1.7.0, notes given (release check on 3cb9f17b6: 
 
 ## Next
 
-On merges `/coordinator batch` (1.8.0 only; 1.9.0 waits for the v1.8.0 tag). Close umbrella #2176 when #2230 merges.
+Apply the answer on #2271 (Status 2026-12-13 (e)). On merges `/coordinator batch` (1.8.0 only; 1.9.0 waits for the v1.8.0 tag). Close umbrella #2176 when #2230 merges.
