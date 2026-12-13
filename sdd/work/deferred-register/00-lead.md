@@ -46,6 +46,8 @@ _None yet._
 | 6 | Implementer | What is an independent sighting? | A sighting from a run of another issue. | A run sighting its own shape twice is no evidence of frequency. | Process only | 55b7f64 |
 | 7 | Implementer | Accept the change doc | Accepted (lane runs no skeptic). | Matches the issue's proposals and decisions above. | Process only | — |
 | 8 | Audit | Route the auditor's four text findings (pass, text cleanup) | One fresh implementer agent for the whole worklist (findings 1–4 and the hint on dropped vs registered rare candidates); proof by `verify-text-only.sh --base c1e0b57`, no second audit if it passes. | The files are tooling-lane Markdown the implementer wrote; the first implementer agent is large. | Process text only | — |
+| 9 | Text repair | The repair widened `lead.md` section 5's rare-shape rule from "before you send a batch" to every output question, batched or at once | Keep it. | The rule in `maintainer.md` is not limited to batches; the narrower text left escalation 1 and the auditor route outside it. | Process text only | ed536f4 |
+| 10 | Text repair | Second audit after the text repair? | None: text-only proof passes against c1e0b57. | `lead.md` section 7. | Process text only | ed536f4 |
 
 ## Follow-up candidates
 
@@ -64,4 +66,4 @@ _None yet._
 - [ ] Validator
 - [ ] Issue manager, note, publish
 
-Next step: implementer text repair (06), then verify-text-only against c1e0b57, then validator.
+Text repair done (06, ed536f4/36f7f76), proof PASS vs c1e0b57. Next step: validator.
