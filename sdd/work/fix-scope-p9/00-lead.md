@@ -50,6 +50,8 @@ Principle P9 (maintainer decision, recorded in the issue body): a code fix chang
 | 18 | Implementer (06) | RH5110 blocked (b): decision 4 (offer the fix when the kept code holds a refused shape) needs more than a cheap check (precheck refuses the whole target; trivia-duplication risk) | **Revert decision 4**: the fix stays withheld for a refused shape anywhere in the declaration, as on `main`; the 4 tests go back to `main`'s values | policy: rare inputs never justify machinery; withholding for a rare class is not in question | Rare class withholding = `main`'s output | — |
 | 19 | Implementer (06) | Two disputed tests: a comment line above `else` (RH5403) / `set` (RH5417) expected at column 8, built fix keeps it with its part (column 12, blank line above) | Built output is right: the `else`/accessor is now a part and SHARED-FIX-013 / FMT-PIPE-037 (unchanged) keep the lines above a part with it; the test implementer rewrites both expectations | Unchanged requirements decide it | Decided by unchanged requirements; rare shape | — |
 | 20 | Spec author (07) | Decision 17 written as its own requirement FMT-PIPE-038 (not inside FMT-PIPE-035); change doc section 12 removed and renumbered; case 3 keeps the part's code under the variant | Accept all three | One requirement per decision (sdd/README.md); no source cites the section numbers; follows from the variant | Internal (spec structure) | 73a57c7 |
+| 21 | Spec checker (11) | Finding 2: FMT-PIPE-036's anchored-line sentence no longer reached by a code fix | Leave the text as written (deliberately) | Still true of the entry point, covered by `ElseIfTargetWithAWrappedConditionKeepsTheAnchoredLineUnderItsAnchor`; dropping or annotating it buys nothing a reader needs | Internal (spec text) | — |
+| 22 | Spec checker (11) | Finding 1: stale doc comment citing retired RH5110-005 (`EmptyTypeDeclarationSemicolonAnalysisUtilities.cs:253`) | Route to the cleaner as a comment-only repair, proved with `verify-text-only.sh`; no spec-checker re-run for a proven comment-only change, the auditor audits the whole tree next | Section 7: comment findings to the cleaner | Internal | — |
 
 ## Follow-up candidates
 
@@ -71,4 +73,5 @@ Principle P9 (maintainer decision, recorded in the issue body): a code fix chang
 - Done: test implementer 08 (3a470e4, 862b83d). Formatter test project does not compile until `keepsLineBreaksInParts` exists (implementer adds it).
 - Done: implementer 09 (28beaf5, 4e3374f): all tests pass (Debug); +69/-15, no new type; added a guard in `LineBreakListRewriter.IsMultiLineAfterChainLayout` (existing prediction of a later join) — auditor to judge.
 - Done: cleaner 10 (645cb36): clean, Release 0 warnings; decision 6 — nothing dead.
-- Next: spec checker 11 (also decision 14: FMT-PIPE-036 reachability) → auditor 12 → validator.
+- Done: spec checker 11 (d93dbce): 2 small findings → decisions 21, 22.
+- Next: cleaner 12 (comment) → auditor 13 → validator 14.
