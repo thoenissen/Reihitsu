@@ -11,7 +11,8 @@ namespace Reihitsu.Tooling;
 
 /// <summary>
 /// Measures how completely the formatter decides the gaps between tokens by itself: every C# file of a corpus is formatted
-/// once without its comments and once from its tokens alone, and the report gives the pass rate and the differing gaps
+/// once without its comments and once from its tokens alone, and the report gives the pass rate, the differing gaps, and the
+/// accepted gaps
 /// </summary>
 public static class TriviaFreeCommand
 {
@@ -183,6 +184,7 @@ public static class TriviaFreeCommand
         var options = CSharpParseOptions.Default.WithLanguageVersion(LanguageVersionResolver.MaxSupportedLanguageVersion);
         var measured = 0;
         var passed = 0;
+        var accepted = 0;
 
         foreach (var (name, commit, root, files) in selections)
         {
@@ -190,11 +192,12 @@ public static class TriviaFreeCommand
 
             measured += results.Count(result => result.IsMeasured);
             passed += results.Count(result => result.Status == TriviaFreeFileStatus.Passed);
+            accepted += results.Sum(result => result.Differences.Count(difference => difference.IsAccepted));
 
             await WriteCorpusReportAsync(name, commit, results, output, cancellationToken).ConfigureAwait(false);
         }
 
-        await output.WriteLineAsync($"TRIVIA-FREE: {passed} / {measured} passed ({FormatRate(passed, measured)})".AsMemory(), cancellationToken).ConfigureAwait(false);
+        await output.WriteLineAsync($"TRIVIA-FREE: {passed} / {measured} passed ({FormatRate(passed, measured)}), {accepted} accepted gaps".AsMemory(), cancellationToken).ConfigureAwait(false);
 
         return ExitCodes.Success;
     }
@@ -272,8 +275,8 @@ public static class TriviaFreeCommand
     }
 
     /// <summary>
-    /// Writes the report of one corpus: the counts, the files not measured or not formatted with their reason, and the
-    /// differing gaps per class
+    /// Writes the report of one corpus: the counts, the files not measured or not formatted with their reason, the differing
+    /// gaps per class, and the accepted gaps per class
     /// </summary>
     /// <param name="name">Name of the corpus</param>
     /// <param name="commit">Commit of a cloned corpus; otherwise, <see langword="null"/></param>
@@ -305,7 +308,8 @@ public static class TriviaFreeCommand
         AddFileList(lines, "formatter errors", results, TriviaFreeFileStatus.FormatterError, int.MaxValue);
         AddFileList(lines, "minifier failures", results, TriviaFreeFileStatus.MinifierFailed, int.MaxValue);
         AddFileList(lines, "invalid output", results, TriviaFreeFileStatus.InvalidOutput, int.MaxValue);
-        AddGapClasses(lines, results);
+        AddGapClasses(lines, "differing gap classes", results, false);
+        AddGapClasses(lines, "accepted gap classes", results, true);
 
         lines.Add(string.Empty);
 
@@ -336,20 +340,24 @@ public static class TriviaFreeCommand
     }
 
     /// <summary>
-    /// Adds the differing gaps, grouped into classes by the kind of the difference and the kind of the node that owns the gap,
-    /// the most frequent first: per class the number of occurrences and files, the first files, and one example
+    /// Adds either the differing gaps that are not accepted or the accepted ones, grouped into classes by the kind of the
+    /// difference and the kind of the node that owns the gap, the most frequent first: per class the number of occurrences
+    /// and files, the first files, and one example
     /// </summary>
     /// <param name="lines">The report lines</param>
+    /// <param name="label">Label of the number of classes</param>
     /// <param name="results">Results of the corpus</param>
-    private static void AddGapClasses(List<string> lines, TriviaFreeFileResult[] results)
+    /// <param name="isAccepted">Whether the accepted gaps are added rather than the ones that are not accepted</param>
+    private static void AddGapClasses(List<string> lines, string label, TriviaFreeFileResult[] results, bool isAccepted)
     {
-        var classes = results.SelectMany(result => result.Differences.Select(difference => (result.Path, Difference: difference)))
+        var classes = results.SelectMany(result => result.Differences.Where(difference => difference.IsAccepted == isAccepted)
+                                                                     .Select(difference => (result.Path, Difference: difference)))
                              .GroupBy(occurrence => $"{GetKindName(occurrence.Difference.Kind)} in {occurrence.Difference.OwnerKind}", StringComparer.Ordinal)
                              .OrderByDescending(group => group.Count())
                              .ThenBy(group => group.Key, StringComparer.Ordinal)
                              .ToList();
 
-        lines.Add($"differing gap classes: {classes.Count}");
+        lines.Add($"{label}: {classes.Count}");
 
         foreach (var gapClass in classes)
         {
