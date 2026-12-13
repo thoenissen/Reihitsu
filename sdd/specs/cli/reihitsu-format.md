@@ -5,15 +5,16 @@
 | ID prefix | CLI |
 | Status | Active |
 | Code owners | `Program`, `ParseResult`, `FormatCommandHandler`, `BufferedConsoleOutput`, `ExitCodes`, `GeneratedFileUtilities`, `FileProcessResult`, `DefaultFileSystem`, `DefaultConsoleInput`, `DefaultSourceFormatter`, `DiffGenerator`, `DefaultDiffGenerator`, `PathComparison` |
-| Uses | FMT-PIPE-005, FMT-PIPE-006, FMT-PIPE-008, FMT-PIPE-033, FMT-UNSUP-001, FMT-UNSUP-002 |
+| Uses | FMT-PIPE-005, FMT-PIPE-006, FMT-PIPE-008, FMT-PIPE-033, FMT-PIPE-037, FMT-UNSUP-001, FMT-UNSUP-002, RH0001-001, RH0001-009, RH0001-011, SHARED-LIMIT-003 |
 
-This spec covers the `reihitsu-format` .NET tool: its arguments, which files it selects and skips, how it reads and writes them, the `--check` and `--dry-run` modes, its console output, and its exit codes. What the formatter does to a file's content is specified under `formatter/`.
+This spec covers the `reihitsu-format` .NET tool: its arguments, which files it selects and skips, how it reads and writes them, the maximum line length it passes to the formatter for each file, the `--check` and `--dry-run` modes, its console output, and its exit codes. What the formatter does to a file's content is specified under `formatter/`.
 
 ## Non-goals
 
 - The formatting itself — FMT-PIPE and the phase specs.
 - The pipeline trace (`scripts/trace.sh`), which reuses internal CLI types but is a repository tool, not part of `reihitsu-format`.
-- Reading `LangVersion`, `.editorconfig`, or `reihitsu.json` from the project. The tool takes the language version only from its argument.
+- Reading `LangVersion` or `.editorconfig` from the project. The tool takes the language version only from its argument.
+- Reading any setting of `reihitsu.json` other than the maximum line length (CLI-026), and reporting the problems RH0001 reports in the file's other sections and settings.
 - The order in which a directory's files are selected (CLI-006). Processing files in parallel (CLI-022) keeps that order and does not sort it.
 - How fast a run is, how many processor cores it uses, and how much memory it takes. CLI-022 and CLI-023 state what parallel processing must keep, not how much faster it is.
 - Formatting one file in parallel. Parallel processing is between files; each file is formatted as a whole by one worker.
@@ -26,7 +27,7 @@ Paths in the example outputs are shortened to `/work/…`; the tool prints full 
 
 ### CLI-001 — Arguments are options and paths
 
-The CLI MUST accept the options `--check`, `--dry-run`, `--verbose`, `--force`, `--utf8-bom`, `--suppress-unsupported`, `--lang-version <version>`, `--max-parallelism <count>`, `--help` (and `-h`), and `--version`, in any order and mixed with paths. Every other argument that starts with `-` MUST be an unknown option, unless it follows the argument `--`, after which every argument is a path. Without a path, the current directory MUST be used.
+The CLI MUST accept the options `--check`, `--dry-run`, `--verbose`, `--force`, `--utf8-bom`, `--suppress-unsupported`, `--lang-version <version>`, `--max-parallelism <count>`, `--max-line-length <length>`, `--help` (and `-h`), and `--version`, in any order and mixed with paths. Every other argument that starts with `-` MUST be an unknown option, unless it follows the argument `--`, after which every argument is a path. Without a path, the current directory MUST be used.
 
 Why: Paths that start with `-` exist; `--` is the conventional way to pass them without changing how options are recognized.
 
@@ -47,6 +48,8 @@ The CLI MUST exit with code 2 and touch no file when an argument is invalid, wri
 - `--lang-version` as the last argument: `Missing value for --lang-version.`;
 - a `--max-parallelism` value CLI-023 does not accept: `Invalid value for --max-parallelism: '<value>'. Expected a whole number of 1 or more.`;
 - `--max-parallelism` as the last argument: `Missing value for --max-parallelism.`;
+- a `--max-line-length` value CLI-025 does not accept: `Invalid value for --max-line-length: '<value>'. Expected a whole number of 1 or more.`;
+- `--max-line-length` as the last argument: `Missing value for --max-line-length.`;
 - `--check` together with `--dry-run`: `Options --check and --dry-run cannot be combined.`
 
 These errors MUST take precedence over `--help` and `--version`.
@@ -561,3 +564,56 @@ Would format: /home/me/proj/src/A.cs
 ```
 
 `reihitsu-format --dry-run src/A.cs` in the same directory writes `--- a/src/A.cs` and `+++ b/src/A.cs`.
+
+### CLI-025 — `--max-line-length` sets the maximum line length for every file
+
+With `--max-line-length <length>`, the CLI MUST pass `<length>` to the formatter as the maximum line length (FMT-PIPE-037) of every file it formats, whatever configuration file lies above the file (CLI-026). `<length>` MUST be accepted when it consists of the decimal digits `0`–`9` only and its value is from 1 to 2147483647, the range RH0001 accepts for `formatting.maximumLineLength` (RH0001-011); every other value — a sign, white space, a decimal point, a letter, `0`, or a larger number — is invalid. An invalid or missing length fails as CLI-002 states. When the option is given more than once with valid lengths, the last one MUST be used.
+
+The usage text MUST list the option, after `--max-parallelism`, as
+
+```text
+  --max-line-length <length>
+               Maximum line length (default: formatting.maximumLineLength of the nearest reihitsu.json, or 150)
+```
+
+Why: A run in CI or on code outside a configured project needs a way to set the limit without writing a file, and one value given on the command line is meant for the whole run. The value is checked like the count of `--max-parallelism` (CLI-023), so the two numeric options accept and reject the same text, and its range is the one the configuration file accepts, so every length the file can hold can also be given on the command line. The last value wins, as for the other options that take a value.
+
+Example:
+
+```shell
+reihitsu-format --check --max-line-length 120 src/
+```
+
+checks `src/` with the maximum line length 120 for every file, and writes what `reihitsu-format --check src/` writes (FMT-PIPE-037).
+
+```shell
+reihitsu-format --check --max-line-length 0 src/
+```
+
+```text
+Invalid value for --max-line-length: '0'. Expected a whole number of 1 or more.
+reihitsu-format [options] [--] [<paths>...]
+…
+```
+
+exit code 2. The same holds for `-1`, `+120`, ` 120`, `wide`, `120.5`, and `2147483648`. `reihitsu-format --check src/ --max-line-length` writes `Missing value for --max-line-length.` and the usage text, exit code 2. `--max-line-length 2147483647` and `--max-line-length 0120` are accepted (2147483647 and 120); `--max-line-length 100 --max-line-length 120` uses 120.
+
+### CLI-026 — Without `--max-line-length`, each file takes the maximum line length of the nearest `reihitsu.json`
+
+Without `--max-line-length`, the CLI MUST pass to the formatter, for each file it formats, the maximum line length (SHARED-LIMIT-003) of the configuration file nearest to the file: the first file named `reihitsu.json` — compared case-insensitively, as RH0001-001 compares it — found by searching the directory that holds the file and then each directory above it in turn, up to the root of the file system. The directories searched are those of the file's full path as the CLI selects it (CLI-006); symbolic links are not resolved. A directory named `reihitsu.json` is not a configuration file and MUST be passed over.
+
+- When no such file lies above the file, or the nearest one holds no `formatting` section or a `formatting` section without `maximumLineLength`, the CLI MUST pass 150.
+- When the nearest one holds a valid `formatting.maximumLineLength` (RH0001-011), the CLI MUST pass its value — also when RH0001 reports problems in other sections of the file, or in other settings of the `formatting` section. When the setting or its section is written more than once and its first occurrence is valid, the first occurrence's value MUST be passed (RH0001-009).
+- A configuration file in a directory further up MUST NOT be read for a file once a nearer one is found, also when the nearer one gives no value and the one further up does.
+
+Files in different directories MAY take different configuration files in one run. This requirement specifies the outcome only for the configuration files it names and leaves every other one unspecified.
+
+Why: The CLI runs without a project, so it cannot know which `reihitsu.json` the project hands the analyzers; the nearest one above a file is the one that configures the code in that directory, as other tools look up their configuration file. Searching per file lets one run cover several projects with their own settings. Matching the name as RH0001 matches it means a file the IDE reads as the configuration is also found by the CLI on a file system whose names are case-sensitive. Stopping at the nearest file keeps one file in charge of a directory: a value from a file further up would mix two projects' configurations. The value does not change the formatted output yet (FMT-PIPE-037).
+
+Example — `/work/reihitsu.json` holds `{ "formatting": { "maximumLineLength": 120 } }`, `/work/src/legacy/reihitsu.json` holds `{ "naming": { "allowedNamespaceDeclarations": ["Legacy"] } }`, and `/work/tools/reihitsu.json` holds `{ "formatting": { "maximumLineLength": 100 }, "naming": 1 }`:
+
+```shell
+reihitsu-format --check /work /other/D.cs
+```
+
+formats `/work/src/A.cs` with 120, `/work/src/legacy/B.cs` with 150 — its nearest file holds no `formatting` section, and `/work/reihitsu.json` is not read for it — and `/work/tools/C.cs` with 100, although RH0001 reports that the `naming` section must be an object. `/other/D.cs`, with no `reihitsu.json` above it, is formatted with 150. With `--max-line-length 80`, all four files are formatted with 80. The output is the one the run gives without any `reihitsu.json` (FMT-PIPE-037).

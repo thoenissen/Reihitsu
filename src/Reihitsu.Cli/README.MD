@@ -34,8 +34,23 @@ reihitsu-format [options] [<paths>...]
 | `--suppress-unsupported` | Report a file whose syntax the formatter does not support as a warning instead of an error. Such a file is never changed, and the warning does not change the exit code. |
 | `--lang-version <version>` | C# language version to parse and format for, such as `12`, `12.0`, `latest`, or `preview` (default: `latest`). `latest` selects C# 15.0, the newest version the formatter supports; newer values such as `preview` are lowered to 15.0 with a warning. Version-dependent rules follow it; for example, empty types keep their `{ }` body below C# 12. An invalid value fails with exit code `2`. `LangVersion` from project files is not read. |
 | `--max-parallelism <count>` | Maximum number of files processed at the same time (default: the number of logical processors). Use `1` to process one file after another. The output, its order, and the exit code are the same for every count. A value that is not a whole number of `1` or more fails with exit code `2`. |
+| `--max-line-length <length>` | Maximum line length passed to the formatter for every file, overriding `reihitsu.json` (see [Configuration](#configuration)). A value that is not a whole number of `1` or more fails with exit code `2`. |
 | `--help`    | Show help message.                                                 |
 | `--version` | Show version information.                                          |
+
+### Configuration
+
+For each file, `reihitsu-format` reads the nearest `reihitsu.json` — in the file's directory or the closest directory above it — and takes the maximum line length from its `formatting` section:
+
+```json
+{
+  "formatting": {
+    "maximumLineLength": 120
+  }
+}
+```
+
+Without a `reihitsu.json`, or without the setting, the maximum line length is `150`. `--max-line-length` overrides it for every file of the run. The analyzer package's code fixes read the same setting from the `reihitsu.json` of the project. The formatter does not wrap long lines yet, so the setting does not change the formatted output.
 
 ### Exit Codes
 
@@ -93,6 +108,12 @@ Check formatting with at most two files processed at the same time, for example 
 
 ```shell
 reihitsu-format --check --max-parallelism 2 src/
+```
+
+Check formatting with a maximum line length of 120 characters, whatever `reihitsu.json` says:
+
+```shell
+reihitsu-format --check --max-line-length 120 src/
 ```
 
 Format a project that targets C# 11:
