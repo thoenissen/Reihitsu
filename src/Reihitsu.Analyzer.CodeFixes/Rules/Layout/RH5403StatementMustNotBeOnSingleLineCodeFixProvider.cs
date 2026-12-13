@@ -43,7 +43,7 @@ public class RH5403StatementMustNotBeOnSingleLineCodeFixProvider : ReihitsuCodeF
             return document;
         }
 
-        return await ConstructPartsCodeFixUtilities.FormatAroundPartsAsync(document, statement, GetParts, cancellationToken).ConfigureAwait(false);
+        return await ConstructPartsCodeFixUtilities.FormatAroundPartsAsync(document, statement, GetParts, keepsLinesAboveParts: true, cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -139,7 +139,7 @@ public class RH5403StatementMustNotBeOnSingleLineCodeFixProvider : ReihitsuCodeF
                 if (root.FindToken(diagnostic.Location.SourceSpan.Start).Parent?.FirstAncestorOrSelf<BlockSyntax>() is { } block
                     && (block.Parent?.FirstAncestorOrSelf<StatementSyntax>() is not { } statement
                         || (ReihitsuFormatter.FindUnsupportedSyntax(statement) == null
-                            && ConstructPartsCodeFixUtilities.HoldsTabInFrontOfALineOfAPart(root, text, GetParts(statement)) == false)))
+                            && ConstructPartsCodeFixUtilities.HoldsTabInFrontOfALineOfAPart(root, text, statement, GetParts, keepsLinesAboveParts: true) == false)))
                 {
                     context.RegisterCodeFix(CodeAction.Create(CodeFixResources.RH5403Title,
                                                               token => ApplyCodeFixAsync(context.Document, block, token),

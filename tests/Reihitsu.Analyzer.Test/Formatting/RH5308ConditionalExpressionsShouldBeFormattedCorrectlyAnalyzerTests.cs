@@ -1664,6 +1664,188 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyAnalyzerTests
         await Verify(ConvertEndOfLine(fixedByOuterData, endOfLine));
     }
 
+    /// <summary>
+    /// Verifies the SHARED-FIX-013 example: a tab in front of a comment line above the condition, which is the leading trivia of the conditional's first token, withholds nothing, and the line keeps its tab and its text, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("SHARED-FIX-013")]
+    public async Task SpecExampleATabInFrontOfACommentAboveTheConditionWithholdsNothing(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int M(bool a)
+                                    {
+                                        return
+                                →        // c
+                                            a {|RH5308:?|}
+                                                1 : 2;
+                                    }
+                                }
+                                """;
+
+        const string fixedData = """
+                                 class C
+                                 {
+                                     int M(bool a)
+                                     {
+                                         return
+                                 →        // c
+                                             a
+                                                 ? 1
+                                                 : 2;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(testData), ExpandWhitespaceMarkers(fixedData), endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies a tab in front of a comment line above the outermost condition withholds nothing where the reported conditional is nested in the false branch and the fix lays out the outermost conditional, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("SHARED-FIX-013")]
+    public async Task FixIsOfferedForATabInFrontOfACommentAboveTheOutermostConditionOfANestedConditional(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int M(bool a, bool b)
+                                    {
+                                        return
+                                →   // c
+                                            a
+                                                ? 1
+                                                : b {|RH5308:?|} 2 : 3;
+                                    }
+                                }
+                                """;
+
+        const string fixedData = """
+                                 class C
+                                 {
+                                     int M(bool a, bool b)
+                                     {
+                                         return
+                                 →   // c
+                                             a
+                                                 ? 1
+                                                 : b
+                                                     ? 2
+                                                     : 3;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(testData), ExpandWhitespaceMarkers(fixedData), endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the lines above the condition stay as written where formatting would change them: a comment line in column 0 and a documentation comment off the column of the condition, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("SHARED-FIX-013")]
+    public async Task FixKeepsTheLinesAboveTheConditionAsWritten(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int M(bool a)
+                                    {
+                                        return
+                                // c
+                                                /// <summary>x</summary>
+                                            a {|RH5308:?|}
+                                                1 : 2;
+                                    }
+                                }
+                                """;
+
+        const string fixedData = """
+                                 class C
+                                 {
+                                     int M(bool a)
+                                     {
+                                         return
+                                 // c
+                                                 /// <summary>x</summary>
+                                             a
+                                                 ? 1
+                                                 : 2;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies Fix All corrects two conditionals in one document, each with a comment line behind a tab above its condition, in one iteration, and both lines keep their tab, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("SHARED-FIX-013")]
+    public async Task FixAllCorrectsConditionalsWithATabInFrontOfACommentAboveEachCondition(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int M(bool a, bool b)
+                                    {
+                                        var x =
+                                →   // c
+                                            a {|RH5308:?|}
+                                                1 : 2;
+                                        var y =
+                                →   // d
+                                            b {|RH5308:?|}
+                                                3 : 4;
+
+                                        return x + y;
+                                    }
+                                }
+                                """;
+
+        const string fixedData = """
+                                 class C
+                                 {
+                                     int M(bool a, bool b)
+                                     {
+                                         var x =
+                                 →   // c
+                                             a
+                                                 ? 1
+                                                 : 2;
+                                         var y =
+                                 →   // d
+                                             b
+                                                 ? 3
+                                                 : 4;
+
+                                         return x + y;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyFixAllInOneIterationWithEndOfLine(ExpandWhitespaceMarkers(testData), ExpandWhitespaceMarkers(fixedData), endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

@@ -36,7 +36,7 @@ public class RH5305CollectionExpressionsShouldBeFormattedCorrectlyCodeFixProvide
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     private static async Task<Document> ApplyCodeFixAsync(Document document, SyntaxNode formatTarget, CancellationToken cancellationToken)
     {
-        return await ConstructPartsCodeFixUtilities.FormatAroundPartsAsync(document, formatTarget, GetParts, cancellationToken).ConfigureAwait(false);
+        return await ConstructPartsCodeFixUtilities.FormatAroundPartsAsync(document, formatTarget, GetParts, keepsLinesAboveParts: true, cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -100,7 +100,7 @@ public class RH5305CollectionExpressionsShouldBeFormattedCorrectlyCodeFixProvide
                 var formatTarget = TryGetFormatTarget(root, diagnostic);
 
                 if (formatTarget != null
-                    && ConstructPartsCodeFixUtilities.HoldsTabInFrontOfALineOfAPart(root, text, GetParts(formatTarget)) == false
+                    && ConstructPartsCodeFixUtilities.HoldsTabInFrontOfALineOfAPart(root, text, formatTarget, GetParts, keepsLinesAboveParts: true) == false
                     && ReihitsuFormatter.FindUnsupportedSyntax(formatTarget) == null)
                 {
                     context.RegisterCodeFix(CodeAction.Create(CodeFixResources.RH5305Title,

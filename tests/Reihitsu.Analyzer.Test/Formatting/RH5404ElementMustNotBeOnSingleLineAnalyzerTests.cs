@@ -3380,9 +3380,8 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
     }
 
     /// <summary>
-    /// Verifies that a documentation comment in front of a member is laid out as the formatter lays it out and keeps documenting
-    /// that member, that no blank line is inserted between the two members, and that the member keeps its attribute list on its
-    /// line and its spacing
+    /// Verifies that a documentation comment in front of a member keeps its text and keeps documenting that member, that no
+    /// blank line is inserted between the two members, and that the member keeps its attribute list on its line and its spacing
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -3390,6 +3389,7 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
     [DataRow("\n", DisplayName = "LF")]
     [DataRow("\r\n", DisplayName = "CRLF")]
     [Requirement("FMT-PIPE-035")]
+    [Requirement("FMT-PIPE-037")]
     [Requirement("RH5404-003")]
     public async Task FixInsertsNoBlankLineInFrontOfADocumentationCommentBetweenTwoMembers(string endOfLine)
     {
@@ -3402,9 +3402,7 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
                                  class C
                                  {
                                      int _a;
-                                     /// <summary>
-                                     /// e
-                                     /// </summary>
+                                     /// <summary>e</summary>
                                      [System.Obsolete] int  _y;
                                  }
                                  """;
