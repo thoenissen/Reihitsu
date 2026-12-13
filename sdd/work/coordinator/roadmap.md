@@ -8,6 +8,8 @@ Theme: T1 code-fix layout (partial write-back, shared lines); T11 part B attribu
 
 ## 1.9.0 — formatter completeness for trivia-free code (milestone 17)
 
+Starts only after the v1.8.0 tag (decision 2026-12-13: one version at a time). Already shipped in 1.8.0: #2180, #2178.
+
 Pilot "decide per area first": survey `inventory/survey-1.9.0.md`, decisions of 2026-12-11 on the issues (comments), run plan `inventory/runs-1.9.0.md`. New issues: #2227 (setting) #2228 #2229 #2230 (wrapping, split from umbrella #2176, closed after #2230) #2231 (measurement counts kept layout).
 
 Runs (predecessors):

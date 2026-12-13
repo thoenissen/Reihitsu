@@ -7,6 +7,7 @@ Milestone numbers: Backlog = 20 (parked rare cases, unplanned), 1.8.0 = 16, 1.9.
 
 ## Decisions
 
+- 2026-12-13 · 1.9.0 hold: 1A — one version at a time: no 1.9.0 run starts or merges before the v1.8.0 tag; runs already started may finish but their PRs wait. #2180 and #2178 (merged) ship in 1.8.0. Batch lists only active-milestone runs.
 - 2026-12-12 · 1.8.0 freeze: 1A — only release-blocking defects of 1.8.0's own changes and release-check findings enter 1.8.0; every other follow-up goes to its theme milestone or Backlog. Applied at every triage. 2A — check whether the line-breaks chain runs share only `line-breaks.md` or also LineBreakPhase code; split the spec where only the spec is shared.
 - 2026-12-12 · triage: 1A — 1.8.0: #2253 #2264 #2265 #2268 #2269 (free), #2271 (after #2231), #2274 (after #2181, not with #1140); 1.9.0: #2250 (after #2232 in the chain); 1.12.0: #2251 #2252 (one run); Backlog: #2254 #2266 #2267 #2272 (with #2235) #2273 (with #2238). Comments on all 15.
 - 2026-12-11 · triage: 1A — 1.8.0: #2239 (own run, free), #2237 (run `#1549 #2237`), #2234 (after it); 1.9.0: #2232 #2236; 1.12.0: #2233; Backlog: #2235 (with #2174) #2238 #2240 #2241 #2242 #2243 #2244. Comments on all 13.
@@ -24,14 +25,15 @@ Open issues: 29 on milestone 16 (2026-12-12 evening, origin/main dc12bb47f). Mer
 
 Runs in progress: none with an open PR.
 
-Start-now set (given 2026-12-12 evening): new #2181 · #2122 · #1684 · #2208 · (1.9.0) #2178; handed out earlier, not merged: #2253 · #2265 · #2268 · #2264 · #2269 · (1.9.0) `#2177 #2065` · `#1440 #2179 #2153` · #2227 · #2231
+Start-now set (corrected 2026-12-13, 1.8.0 only): #2181 · #2122 · #1684 · #2208 · #2253 · #2265 · #2268 · #2264 · #2269
+On hold until the v1.8.0 tag (decision 2026-12-13): all 1.9.0 runs, incl. the handed-out `#2177 #2065` · `#1440 #2179 #2153` · #2227 · #2231
 
 After-merge list:
 - #2181 → #1140; #2181 → #2274 (never alongside #1140); #2181 → #1835 (`code-fixes.md`, never alongside `#1773 #1443`)
 - #2181 → #1773 #1443
 - #2181 → (1.9.0) #2232 (RH5403 spec and fix) → #2250
 - #2192 ✓, `#1773 #1443`, #1684, #1835 → #2195 → #1583 (last)
-- #2231 → #2271
+- #2271 after #2231, which is 1.9.0 and on hold: #2271 runs after the v1.8.0 tag unless it is planned without `scripts/README.md`; re-check at the next batch
 - #2039 only when no other analyzer run is open
 - line breaks after the split (#2275 ✓):
   - attribute/accessor chain: #2122 → #2136 → `#1552 #2059` → `#1549 #2237` → `#1557 #1131` → #2063
@@ -44,6 +46,7 @@ Watch: possibly done, the run verifies: #1436 (static part), #1081 item 2, #1131
 
 ## Status
 
+Status 2026-12-13 (b): answer 1A — 1.9.0 on hold until v1.8.0; start-now set corrected to 1.8.0 only.
 Status 2026-12-13 (a): maintainer asked why #2227 (1.9.0) is in the batch. The 1.9.0 runs were handed out by the coordinator since 12-11 without a maintainer decision; everything merged to main ships with the next release, so they would ship in 1.8.0. Asked: 1 (A: hold all 1.9.0 runs until the v1.8.0 tag, except the 1.9.0 runs already merged / B: keep them parallel and ship what merges in 1.8.0). Recommendation 1A.
 Status 2026-12-12 (e): batch answered — 14 PRs merged incl. the split #2276; new start-now #2181 #2122 #1684 #2208 #2178.
 Status 2026-12-12 (d): split check in (inventory/line-breaks-split.md): runs share code within two chains (attribute/accessor, joins), split saves 4–6 of 17 serial steps; filed #2275 on 1.8.0 (documentation, agent-filed), comment none needed; chain re-planned per file.
