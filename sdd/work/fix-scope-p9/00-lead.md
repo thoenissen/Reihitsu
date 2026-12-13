@@ -68,4 +68,5 @@ Principle P9 (maintainer decision, recorded in the issue body): a code fix chang
 - Done: test implementer 05 (commit 0b84f51): 131 analyzer tests fail as intended on main's src.
 - Done: implementer 06 (f09e99b, fdcbbcd): RH5403/5404/5417 built; RH5110 blocked → decisions 17–19.
 - Done: spec author 07 (73a57c7): FMT-PIPE-038 added (architecture coverage test fails until a test covers it).
-- Next: test implementer 08 (decisions 16, 18, 19) → implementer 09 (decision 17 + RH5110 remaining rows) → cleaner → spec checker → auditor → validator.
+- Done: test implementer 08 (3a470e4, 862b83d). Formatter test project does not compile until `keepsLineBreaksInParts` exists (implementer adds it).
+- Next: implementer 09 (FMT-PIPE-038 variant, RH5110 rows; 7 analyzer + 5 formatter tests failing) → cleaner → spec checker → auditor → validator.
