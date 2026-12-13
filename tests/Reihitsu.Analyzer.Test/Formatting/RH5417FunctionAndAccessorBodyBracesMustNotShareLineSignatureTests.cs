@@ -310,6 +310,57 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineSignatureTests :
         await VerifyNoCodeFixIsOffered(ConvertEndOfLine(ExpandWhitespaceMarkers(testCode), endOfLine));
     }
 
+    /// <summary>
+    /// Verifies that a documentation comment between the attribute list and the first modifier of the signature stays where it
+    /// is, with the modifier it stands in front of, and that the signature keeps its spacing, whether documentation comments are
+    /// parsed or not
+    /// </summary>
+    /// <param name="parseDocumentation">Whether documentation comments are parsed as structured trivia</param>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow(true, "\n", DisplayName = "Parsed, LF")]
+    [DataRow(true, "\r\n", DisplayName = "Parsed, CRLF")]
+    [DataRow(false, "\n", DisplayName = "Not parsed, LF")]
+    [DataRow(false, "\r\n", DisplayName = "Not parsed, CRLF")]
+    [Requirement("RH5417-003")]
+    public async Task VerifyADocumentationCommentInTheSignatureStaysInFrontOfItsModifier(bool parseDocumentation, string endOfLine)
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    [Obsolete]
+                                    /// <summary>x</summary>
+                                    public  int  M() {|RH5417:{|} return 1; }
+                                }
+                                """;
+        const string fixedCode = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     [Obsolete]
+                                     /// <summary>x</summary>
+                                     public  int  M()
+                                     {
+                                         return 1;
+                                     }
+                                 }
+                                 """;
+
+        await Verify(ConvertEndOfLine(testCode, endOfLine),
+                     ConvertEndOfLine(fixedCode, endOfLine),
+                     test =>
+                     {
+                         if (parseDocumentation == false)
+                         {
+                             test.SolutionTransforms.Add(ApplyDocumentationModeNoneToTestProject);
+                         }
+                     });
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

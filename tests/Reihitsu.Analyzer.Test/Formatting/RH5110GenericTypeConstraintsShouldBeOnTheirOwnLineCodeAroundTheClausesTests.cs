@@ -421,7 +421,8 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineCodeAroundTheClau
     /// <summary>
     /// Verifies the RH5110-003 example: shapes the formatter refuses in the code the fix keeps — a comment inside a variable
     /// declaration in the body, a comment between a return type and a name, and a directive inside a field declaration with
-    /// several declarators — do not withhold the fix, which moves only the clauses
+    /// several declarators — withhold the fix as well, because the formatter refuses the whole declaration; the clauses are
+    /// reported, and no code fix is offered
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -430,7 +431,7 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineCodeAroundTheClau
     [DataRow("\r\n", DisplayName = "CRLF")]
     [Requirement("RH5110-003")]
     [Requirement("SHARED-FIX-010")]
-    public async Task VerifySpecificationExampleOfShapesTheFormatterRefusesInTheKeptCodeIsFixed(string endOfLine)
+    public async Task VerifySpecificationExampleOfShapesTheFormatterRefusesInTheKeptCodeIsReportedWithoutCodeFix(string endOfLine)
     {
         const string testCode = """
                                 class C
@@ -453,32 +454,8 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineCodeAroundTheClau
                                 #pragma warning restore CS0169
                                 }
                                 """;
-        const string fixedCode = """
-                                 class C
-                                 {
-                                     void M<T>()
-                                         where T : class
-                                     {
-                                         int /* c */ x = 1;
-                                     }
 
-                                     void /* d */ N<U>()
-                                         where U : struct
-                                     {
-                                     }
-                                 }
-
-                                 class E<T>
-                                     where T : class
-                                 {
-                                     private int _a,
-                                 #pragma warning disable CS0169
-                                         _b;
-                                 #pragma warning restore CS0169
-                                 }
-                                 """;
-
-        await VerifyEachCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testCode, endOfLine));
     }
 
     /// <summary>
@@ -1105,6 +1082,158 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineCodeAroundTheClau
                                 """;
 
         await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that an expression body on a later line behind the last clause stays an expression body and keeps its code: its
+    /// arrow is placed as the formatter places it, one level deeper than the declaration, where it was written there and where it
+    /// was written further right
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5110-003")]
+    public async Task VerifyFixKeepsAnExpressionBodyOnALaterLineAndPlacesItsArrow(string endOfLine)
+    {
+        const string testCode = """
+                                class D
+                                {
+                                    int M<T>() {|RH5110:where|} T : class
+                                        => 1+2;
+
+                                    int N<T>() {|RH5110:where|} T : class
+                                                => 3+4;
+                                }
+                                """;
+        const string fixedCode = """
+                                 class D
+                                 {
+                                     int M<T>()
+                                         where T : class
+                                         => 1+2;
+
+                                     int N<T>()
+                                         where T : class
+                                         => 3+4;
+                                 }
+                                 """;
+
+        await VerifyEachCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a documentation comment between the attribute list and the first modifier of a method whose clause the fix
+    /// moves stays where it is, with the modifier it stands in front of, and that the code in front of the clause keeps its
+    /// spacing, whether documentation comments are parsed or not
+    /// </summary>
+    /// <param name="parseDocumentation">Whether documentation comments are parsed as structured trivia</param>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow(true, "\n", DisplayName = "Parsed, LF")]
+    [DataRow(true, "\r\n", DisplayName = "Parsed, CRLF")]
+    [DataRow(false, "\n", DisplayName = "Not parsed, LF")]
+    [DataRow(false, "\r\n", DisplayName = "Not parsed, CRLF")]
+    [Requirement("RH5110-003")]
+    public async Task VerifyFixKeepsADocumentationCommentInFrontOfTheFirstModifier(bool parseDocumentation, string endOfLine)
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    [Obsolete]
+                                    /// <summary>x</summary>
+                                    public  void M<T>() {|RH5110:where|} T : class
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     [Obsolete]
+                                     /// <summary>x</summary>
+                                     public  void M<T>()
+                                         where T : class
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await Verify(ConvertEndOfLine(testCode, endOfLine),
+                     ConvertEndOfLine(fixedCode, endOfLine),
+                     test =>
+                     {
+                         if (parseDocumentation == false)
+                         {
+                             test.SolutionTransforms.Add(ApplyDocumentationModeNoneToTestProject);
+                         }
+                     });
+    }
+
+    /// <summary>
+    /// Verifies the RH5110-003 example: the code in front of the clause and the body keep their lines, also the line break
+    /// behind an attribute list in the parameter list and the line break inside an argument list of the body, which formatting
+    /// the document would join
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5110-003")]
+    public async Task VerifySpecificationExampleOfTheCodeInFrontOfTheClauseAndTheBodyKeepTheirLines(string endOfLine)
+    {
+        const string testCode = """
+                                using System;
+
+                                class A : Attribute
+                                {
+                                }
+
+                                class C
+                                {
+                                    void P<T>([A]
+                                        int a, T b) {|RH5110:where|} T : class
+                                    {
+                                        M(
+                                            1, 2);
+                                    }
+
+                                    void M(int x, int y)
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 using System;
+
+                                 class A : Attribute
+                                 {
+                                 }
+
+                                 class C
+                                 {
+                                     void P<T>([A]
+                                         int a, T b)
+                                         where T : class
+                                     {
+                                         M(
+                                             1, 2);
+                                     }
+
+                                     void M(int x, int y)
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }
 
     #endregion // Tests

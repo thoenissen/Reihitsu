@@ -2148,17 +2148,19 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzerTests : 
     }
 
     /// <summary>
-    /// Verifies that a comment above the set accessor, in front of a token of the construct the fix lays out, is laid out as
-    /// before, while a comment above a statement of the set accessor stays with that statement and keeps its column
+    /// Verifies that a comment above the set accessor, which starts the accessor's part, stays with that part and keeps its
+    /// column, while the gap in front of it is laid out with a blank line, and that a comment above a statement of the set
+    /// accessor stays with that statement and keeps its column
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DataRow("\n", DisplayName = "LF")]
     [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5417-003")]
     [Requirement("SHARED-FIX-013")]
     [Requirement("FMT-PIPE-037")]
-    public async Task FixLaysOutACommentAboveTheSetAccessorAndMovesACommentAboveItsStatementWithTheStatement(string endOfLine)
+    public async Task FixKeepsACommentAboveTheSetAccessorWithTheAccessorAndMovesACommentAboveItsStatementWithTheStatement(string endOfLine)
     {
         const string testData = """
                                 class C
@@ -2189,7 +2191,7 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzerTests : 
                                              return _x;
                                          }
 
-                                         // c
+                                             // c
                                          set
                                          {
                                                  // d

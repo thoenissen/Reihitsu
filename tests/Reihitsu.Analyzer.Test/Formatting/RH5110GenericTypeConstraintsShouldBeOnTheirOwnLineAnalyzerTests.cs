@@ -19,17 +19,18 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzerTests : B
 
     /// <summary>
     /// Verifies the RH5110-003 example: a block comment between a method's return type and its name, a shape the formatter refuses
-    /// (FMT-UNSUP-017), stands in the code in front of the clause, which the fix keeps, so it does not withhold the fix, which moves
-    /// only the clause, under LF and CRLF
+    /// (FMT-UNSUP-017), withholds the fix, although it stands in the code in front of the clause, which the fix keeps, because the
+    /// formatter refuses the whole declaration, while the diagnostic stays, under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5110-003")]
     [Requirement("SHARED-FIX-010")]
+    [Requirement("FMT-UNSUP-017")]
     [DataRow("\n", DisplayName = "LF")]
     [DataRow("\r\n", DisplayName = "CRLF")]
-    public async Task VerifyFixIsOfferedForACommentBetweenTheReturnTypeAndTheName(string endOfLine)
+    public async Task VerifyNoFixIsOfferedForACommentBetweenTheReturnTypeAndTheName(string endOfLine)
     {
         const string testCode = """
                                 class C
@@ -39,17 +40,8 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzerTests : B
                                     }
                                 }
                                 """;
-        const string fixedCode = """
-                                 class C
-                                 {
-                                     void /* d */ M<U>()
-                                         where U : struct
-                                     {
-                                     }
-                                 }
-                                 """;
 
-        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testCode, endOfLine));
     }
 
     /// <summary>
@@ -859,14 +851,14 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzerTests : B
     }
 
     /// <summary>
-    /// Verifies that a refused comment in a member of the constrained type does not withhold the fix: the member belongs to the
-    /// body behind the clause, which the fix keeps as written, so the fix moves only the clause
+    /// Verifies that a refused comment in a member of the constrained type withholds the fix, although the member belongs to the
+    /// body behind the clause, which the fix keeps, because the formatter refuses the whole declaration that owns the clause
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5110-003")]
     [Requirement("SHARED-FIX-010")]
-    public async Task FixIsOfferedWhenTheConstrainedDeclarationHoldsACommentTheFormatterRefuses()
+    public async Task NoFixIsOfferedWhenTheConstrainedDeclarationHoldsACommentTheFormatterRefuses()
     {
         const string source = """
                               internal class Example<T> {|RH5110:where|} T : class
@@ -877,18 +869,8 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzerTests : B
                                   }
                               }
                               """;
-        const string fixedSource = """
-                                   internal class Example<T>
-                                       where T : class
-                                   {
-                                       private void M()
-                                       {
-                                           int /* c */ y = 1;
-                                       }
-                                   }
-                                   """;
 
-        await Verify(source, fixedSource);
+        await VerifyNoCodeFixIsOffered(source);
     }
 
     /// <summary>
@@ -1594,14 +1576,15 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzerTests : B
 
     /// <summary>
     /// Verifies the RH5110-003 example: a field declaration with several declarators and a directive between them in the
-    /// constrained type, a shape the formatter refuses (FMT-UNSUP-010), stands in the body the fix keeps, so it does not withhold
-    /// the fix, which moves only the clause
+    /// constrained type, a shape the formatter refuses (FMT-UNSUP-010), withholds the fix, although it stands in the body the fix
+    /// keeps, because the formatter refuses the whole declaration that owns the clause
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5110-003")]
     [Requirement("SHARED-FIX-010")]
-    public async Task FixIsOfferedWhenTheConstrainedTypeHoldsACombinedFieldWithADirectiveInside()
+    [Requirement("FMT-UNSUP-010")]
+    public async Task NoFixIsOfferedWhenTheConstrainedTypeHoldsACombinedFieldWithADirectiveInside()
     {
         const string source = """
                               internal class Example<T> {|RH5110:where|} T : class
@@ -1612,18 +1595,8 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzerTests : B
                               #pragma warning restore CS0169
                               }
                               """;
-        const string fixedSource = """
-                                   internal class Example<T>
-                                       where T : class
-                                   {
-                                       private int _a,
-                                   #pragma warning disable CS0169
-                                           _b;
-                                   #pragma warning restore CS0169
-                                   }
-                                   """;
 
-        await Verify(source, fixedSource);
+        await VerifyNoCodeFixIsOffered(source);
     }
 
     /// <summary>

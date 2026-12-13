@@ -185,6 +185,61 @@ public class RH5404ElementMustNotBeOnSingleLineHeaderTests : BatchCodeFixTestsBa
         await VerifyNoCodeFixIsOffered(ConvertEndOfLine(ExpandWhitespaceMarkers(testCode), endOfLine));
     }
 
+    /// <summary>
+    /// Verifies that a record's parameter list that spans lines is kept in the header: its spacing and the column of its second
+    /// line stay, and only the body is laid out
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5404-003")]
+    public async Task VerifyARecordParameterListThatSpansLinesIsKept(string endOfLine)
+    {
+        const string testCode = """
+                                record  {|RH5404:R|}(int  A,
+                                          int B) { public int C => A; }
+                                """;
+        const string fixedCode = """
+                                 record  R(int  A,
+                                           int B)
+                                 {
+                                     public int C => A;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a comment in front of the opening brace of an empty type stays behind the header, which keeps its code, and
+    /// that the braces go onto lines of their own and are not replaced by a semicolon
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5404-003")]
+    public async Task VerifyACommentInFrontOfTheOpeningBraceOfAnEmptyTypeStaysBehindTheHeader(string endOfLine)
+    {
+        const string testCode = """
+                                using System;
+
+                                [Obsolete]  public  class {|RH5404:B|} /* c */ { }
+                                """;
+        const string fixedCode = """
+                                 using System;
+
+                                 [Obsolete]  public  class B /* c */
+                                 {
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase
