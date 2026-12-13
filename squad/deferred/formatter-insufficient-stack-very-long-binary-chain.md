@@ -47,4 +47,4 @@ Observed on `main` at `e2e198d0` with `scripts/format.sh --dry-run Input.cs`, `s
 
 | Date | Run | Pull request |
 |---|---|---|
-| 2026-12-13 | issue migration | #<register-PR> |
+| 2026-12-13 | issue migration | #2314 |
