@@ -218,6 +218,30 @@ public sealed class SquadNoteReferenceTests
         }
     }
 
+    /// <summary>
+    /// Verifies that the scan reports a note named in an entry of the squad's deferred register and in its README:
+    /// entries stay until they are promoted, so unlike a run handover they are permanent files a note must not be
+    /// named in
+    /// </summary>
+    [TestMethod]
+    public void ScanDetectsNoteReferenceInDeferredRegister()
+    {
+        // Arrange
+        using (var fixture = new FixtureDirectory())
+        {
+            fixture.WriteFile(DeferredRegister.Folder + "rare-shape.md", $"Sighted in `{TemporaryDocuments.NotesFolder}2026-01-01-run.md`.\n");
+            fixture.WriteFile(DeferredRegister.Readme, $"# Deferred register\n\nSee `{TemporaryDocuments.NotesFolder}2026-01-01-run.md`.\n");
+
+            // Act
+            var findings = ScanForNoteReferences(fixture.Path);
+
+            // Assert
+            Assert.HasCount(2, findings);
+            Assert.Contains(finding => finding.StartsWith($"{DeferredRegister.Folder}rare-shape.md:1:", StringComparison.Ordinal), findings);
+            Assert.Contains(finding => finding.StartsWith($"{DeferredRegister.Readme}:3:", StringComparison.Ordinal), findings);
+        }
+    }
+
     #endregion // Tests
 
     #region Methods
