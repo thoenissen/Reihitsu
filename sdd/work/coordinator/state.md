@@ -44,6 +44,7 @@ Watch: possibly done, the run verifies: #1436 (static part), #1081 item 2, #1131
 
 ## Status
 
+Status 2026-12-13 (a): maintainer asked why #2227 (1.9.0) is in the batch. The 1.9.0 runs were handed out by the coordinator since 12-11 without a maintainer decision; everything merged to main ships with the next release, so they would ship in 1.8.0. Asked: 1 (A: hold all 1.9.0 runs until the v1.8.0 tag, except the 1.9.0 runs already merged / B: keep them parallel and ship what merges in 1.8.0). Recommendation 1A.
 Status 2026-12-12 (e): batch answered — 14 PRs merged incl. the split #2276; new start-now #2181 #2122 #1684 #2208 #2178.
 Status 2026-12-12 (d): split check in (inventory/line-breaks-split.md): runs share code within two chains (attribute/accessor, joins), split saves 4–6 of 17 serial steps; filed #2275 on 1.8.0 (documentation, agent-filed), comment none needed; chain re-planned per file.
 Status 2026-12-12 (c): answers 1A 2A; agent checking the line-breaks chain file sets (inventory/line-breaks-split.md).
