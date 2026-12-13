@@ -3,7 +3,7 @@
 - Issue: thoenissen/Reihitsu#1140 — "Line-break and alignment fixes change only the code their diagnostic is about (P9)". Labels: enhancement, analyzer, **agent-filed** (goals are proposals). Milestone 1.8.0.
 - Branch: `claude/peaceful-ritchie-3efy9y` (session-designated). Draft PR: thoenissen/Reihitsu#2316.
 - Base at claim: `035a71b` (origin/main).
-- Lane: **bug-fix** — reason: the issue reports observed outputs that differ from SHARED-FIX-006 (a fix changes only the code its diagnostic is about) and the rules' own fix requirements; the triage comment on the issue also names the bug-fix lane without a change doc, with rule requirements aligned to SHARED-FIX-006 as a clarification.
+- Lane: **behavior-change** (widened from bug-fix, decision 1). Originally claimed: **bug-fix** — reason: the issue reports observed outputs that differ from SHARED-FIX-006 (a fix changes only the code its diagnostic is about) and the rules' own fix requirements; the triage comment on the issue also names the bug-fix lane without a change doc, with rule requirements aligned to SHARED-FIX-006 as a clarification.
 - Roles: spec author (only for a clarification: rule requirements that restate a wider scope than SHARED-FIX-006), skeptic, test implementer, implementer, cleaner, spec checker, auditor, validator. Issue manager before publishing if candidates are marked `issue`.
 
 ## Issue summary (agent text; no maintainer clarification beyond the issue body's P9 principle)
@@ -30,11 +30,16 @@ Principle P9 (maintainer decision, recorded in the issue body): a code fix chang
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Skeptic (01) | Skeptic: the remaining instances are specified behavior (RH5110-003/-005, RH5403-003, RH5404-003, RH5417-003); end the run with `Refs`, or widen? | Widen the lane from bug fix to **behavior change**, with a change doc narrowing RH5110, the RH5403 header (incl. `else if` header and a lambda/anonymous method in it), the RH5404 header, and the RH5417 signature to SHARED-FIX-006 / P9. Not escalation 4: the accepted change docs `fix-layout-scope.md` and `layout-fix-parts-keep-their-code.md` did not decide the wide scope as intended, they left the narrowing out for scope and assigned it to #1140, so the issue's goal does not contradict them | The issue's purpose is the maintainer's principle P9; the change docs deferred exactly this work to this issue | Visible outputs change; they follow the maintainer's answered pattern P9 (row 3) | — |
+| 2 | Skeptic (01) | Scope of the run | In: RH5110, RH5403 header, RH5404 header, RH5417 signature. Dropped goals: RH5401/RH5408 (the target is the reported property; RH5401-003/RH5408-005 stand), RH5412–RH5416 (the 2026-11-07 instances do not reproduce; header respacing goes to follow-up candidates), the stale "rule specs state the narrowed scope" wording (the change doc states it instead), body output questions 1 and 2 (already A on `main`) | Skeptic's measurements; agent-filed goals | Dropped goals keep today's specified output | — |
+| 3 | Skeptic (01) | Skeptic output questions 1–3 (RH5110 code around the clause; RH5110 code behind the clause on its line; RH5403 lambda in the header) | Option **A** for each: only the clause / the reported block changes, the rest keeps its code. Decided as the maintainer's answered pattern P9 (issue body: "a code fix changes only the code its diagnostic is about; the layout of code around it stays", maintainer 2026-10-19), whose reason gives exactly one output for each; they are also rare shapes (no corpus hit, no damage). Listed in the PR's Review notes | P9 answered pattern | Decided by an answered pattern | — |
 
 ## Follow-up candidates
 
-(none yet)
+- RH5412–RH5416/RH5418 respace modifiers in the header, which the spec does not state (01-skeptic). Rare, no corpus hit, no damage → `register`.
+- RH5301, RH5302, RH5205, RH3004 format the inside of their targets without parts, not measured (01-skeptic). No corpus hit named, no damage → `register`.
 
 ## Worklist / next step
 
-- Next: spawn the skeptic (premise check, reachability, failure-class enumeration of the remaining instances, current spec texts vs SHARED-FIX-006).
+- Done: skeptic 01 (verdict: do not make the change as a bug fix; widened, decision 1).
+- Next: spec author 02 — change doc + spec diff for decisions 1–3; then a fresh skeptic against the spec diff.
