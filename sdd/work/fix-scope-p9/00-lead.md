@@ -94,4 +94,5 @@ Principle P9 (maintainer decision, recorded in the issue body): a code fix chang
 - Done: test implementer 21 (0bbd451, f951df7): 5 tests pass; format.sh changed nothing.
 - Decision 28: cleaner 22 skipped this round — test-only diff already formatted by format.sh, Release build 0 warnings (lead ran build.sh).
 - Done: spec checker 23 (4be92e9): consistent.
-- Next (round 2): auditor 24 → validator 25.
+- Done: auditor 24 (e0d4c11): PASS. **Audited SHA: 7e67e1183431c954ed97c4d4f0d399930da39417.** Hints (test-name article, RH5110 fallback column boundary untested — same predicate pinned by RH5102/RH5107, measurement-note wording) left as is (decision 29: non-blocking, no repair round for wording).
+- Next: validator 25 → publish.
