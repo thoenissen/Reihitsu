@@ -6,6 +6,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 using Reihitsu.Core;
 using Reihitsu.Core.Enumerations;
+using Reihitsu.Formatter.Pipeline.Core.Utilities;
 using Reihitsu.Formatter.Pipeline.LineBreaks.Utilities;
 
 namespace Reihitsu.Formatter.Pipeline.StructuralTransforms.Utilities;
@@ -23,7 +24,8 @@ internal static class AttributeListShapeUtilities
 
     /// <summary>
     /// Splits every attribute list of an owner that holds several attributes, does not have the merged-list shape, names a
-    /// known target, and has no comment or directive between its brackets, into one list per attribute
+    /// known target, has no comment or directive between its brackets, and is no outermost node of a part that keeps its
+    /// code in the layout-only mode (FMT-PIPE-035), into one list per attribute
     /// </summary>
     /// <param name="owner">Owner node</param>
     /// <param name="usesMergedListShape">Whether a list has the merged-list shape</param>
@@ -46,7 +48,8 @@ internal static class AttributeListShapeUtilities
 
     /// <summary>
     /// Merges the attribute lists of an owner that have the merged-list shape and resolve to the same target, one target at
-    /// a time, as long as a group can be merged without touching a comment or directive. Lists of different targets are
+    /// a time, as long as a group can be merged without touching a comment or directive, and as long as no list of the
+    /// owner that could be merged belongs to a part that keeps its code in the layout-only mode (FMT-PIPE-035). Lists of different targets are
     /// never merged, because the merged list keeps the first list's specifier and would move the other attributes to that
     /// target
     /// </summary>
@@ -92,6 +95,7 @@ internal static class AttributeListShapeUtilities
     private static bool CanSplit(AttributeListSyntax attributeList, Func<AttributeListSyntax, bool> usesMergedListShape)
     {
         return attributeList.Attributes.Count > 1
+               && KeptParts.IsKeptNode(attributeList) == false
                && AttributeTargetUtilities.TryResolveTarget(attributeList, out var _)
                && usesMergedListShape(attributeList) == false
                && SyntaxNodeUtilities.InteriorContainsCommentOrDirective(attributeList) == false;
@@ -109,6 +113,13 @@ internal static class AttributeListShapeUtilities
         var candidates = lists.Where(list => AttributeTargetUtilities.TryResolveTarget(list, out var _)
                                              && usesMergedListShape(list))
                               .ToArray();
+
+        // A list of a part that keeps its code in the layout-only mode, such as a list in the header of the target, is
+        // neither merged nor merged into, so a group that holds one is not merged (FMT-PIPE-035)
+        if (candidates.Any(KeptParts.IsKeptNode))
+        {
+            return [];
+        }
 
         foreach (var candidate in candidates)
         {

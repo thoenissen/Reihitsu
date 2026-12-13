@@ -154,6 +154,28 @@ internal static class ConstructPartsCodeFixUtilities
     }
 
     /// <summary>
+    /// Gets the part that is the run of a construct's tokens between two of its own tokens, such as a statement's header in
+    /// front of its first block's opening brace or a member's signature in front of its body (RH5403-003, RH5404-003,
+    /// RH5417-003, SHARED-FIX-013)
+    /// </summary>
+    /// <param name="construct">The construct</param>
+    /// <param name="behind">The own token the run follows, or <see langword="default"/> for a run from the construct's first token</param>
+    /// <param name="inFrontOf">The own token the run precedes, or <see langword="default"/> for a run through the construct's last token</param>
+    /// <returns>The span of the part, or no span where no token lies between the two</returns>
+    public static IEnumerable<TextSpan> GetTokenRunPart(SyntaxNode construct, SyntaxToken behind, SyntaxToken inFrontOf)
+    {
+        var first = behind.IsKind(SyntaxKind.None) ? construct.GetFirstToken() : behind.GetNextToken();
+        var last = inFrontOf.IsKind(SyntaxKind.None) ? construct.GetLastToken() : inFrontOf.GetPreviousToken();
+
+        if (first.IsKind(SyntaxKind.None) == false
+            && last.IsKind(SyntaxKind.None) == false
+            && first.SpanStart <= last.SpanStart)
+        {
+            yield return TextSpan.FromBounds(first.SpanStart, last.Span.End);
+        }
+    }
+
+    /// <summary>
     /// Gets the statements that stand directly in the given blocks (RH5403-003, RH5417-003)
     /// </summary>
     /// <param name="blocks">The blocks</param>

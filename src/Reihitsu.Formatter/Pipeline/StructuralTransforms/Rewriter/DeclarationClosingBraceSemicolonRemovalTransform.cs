@@ -4,6 +4,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 using Reihitsu.Core;
 using Reihitsu.Formatter.Pipeline.Core.Rewriter;
+using Reihitsu.Formatter.Pipeline.Core.Utilities;
 
 namespace Reihitsu.Formatter.Pipeline.StructuralTransforms.Rewriter;
 
@@ -54,13 +55,15 @@ internal sealed class DeclarationClosingBraceSemicolonRemovalTransform : KeptPar
     /// <summary>
     /// Determines whether a token is a semicolon behind a closing brace that this transform removes: every such semicolon
     /// except one that another build configuration can read differently
-    /// (<see cref="EmptyTypeDeclarationSemicolonAnalysisUtilities.KeepsSemicolonBehindClosingBrace"/>)
+    /// (<see cref="EmptyTypeDeclarationSemicolonAnalysisUtilities.KeepsSemicolonBehindClosingBrace"/>), and one that belongs
+    /// to a part that keeps its code in the layout-only mode (FMT-PIPE-035)
     /// </summary>
     /// <param name="token">The token to check</param>
     /// <returns><see langword="true"/> if the token is removed; otherwise, <see langword="false"/></returns>
     private static bool IsRemovedSemicolon(SyntaxToken token)
     {
         return EmptyTypeDeclarationSemicolonAnalysisUtilities.IsSemicolonBehindClosingBrace(token)
+               && KeptParts.IsKeptToken(token) == false
                && EmptyTypeDeclarationSemicolonAnalysisUtilities.KeepsSemicolonBehindClosingBrace(token) == false;
     }
 

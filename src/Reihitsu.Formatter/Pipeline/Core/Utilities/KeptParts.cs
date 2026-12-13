@@ -173,6 +173,30 @@ internal sealed class KeptParts
     }
 
     /// <summary>
+    /// Determines whether a token is a token of a part that keeps its code, which no rewriter that changes tokens removes or
+    /// replaces (FMT-PIPE-035)
+    /// </summary>
+    /// <param name="token">The token</param>
+    /// <returns><see langword="true"/> if the token is a token of a part</returns>
+    public static bool IsKeptToken(SyntaxToken token)
+    {
+        return token.HasAnnotations(TokenAnnotationKind);
+    }
+
+    /// <summary>
+    /// Determines whether a node lies inside a part that keeps its code: it is an outermost node of a part, or one of its
+    /// ancestors is. A rewriter that changes tokens and visits the owner of such a node, which is no node of a part, as where
+    /// a part is a run of the target's own tokens, reads it to leave the node alone (FMT-PIPE-035)
+    /// </summary>
+    /// <param name="node">The node</param>
+    /// <returns><see langword="true"/> if the node lies inside a part</returns>
+    public static bool IsInKeptNode(SyntaxNode node)
+    {
+        return node != null
+               && node.AncestorsAndSelf().Any(IsKeptNode);
+    }
+
+    /// <summary>
     /// Removes the marks of the parts from a formatted root
     /// </summary>
     /// <param name="root">The formatted root</param>
