@@ -87,4 +87,5 @@ Principle P9 (maintainer decision, recorded in the issue body): a code fix chang
 - Done: test implementer 15 (486bd32, d24f599): 4 tests fail until built.
 - Done: implementer 16 (a50951e, 1883a38): all tests pass.
 - Done: cleaner 17 (7c26ccc): clean.
-- Next (round 1): spec checker 18 → auditor 19 (repair only) → validator 20.
+- Done: spec checker 18 (a57feff): consistent.
+- Next (round 1): auditor 19 (repair only) → validator 20.
