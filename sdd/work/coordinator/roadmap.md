@@ -12,7 +12,7 @@ Starts only after the v1.8.0 tag (decision 2026-12-13: one version at a time). A
 
 Pilot "decide per area first": survey `inventory/survey-1.9.0.md`, decisions of 2026-12-11 on the issues (comments), run plan `inventory/runs-1.9.0.md`. New issues: #2227 (setting) #2228 #2229 #2230 (wrapping, split from umbrella #2176, closed after #2230) #2231 (measurement counts kept layout).
 
-Also (triage 2026-12-13): `#2293 #2315` (tooling), #2300, #2287, #2288 — no predecessors.
+Also (triage 2026-12-13): `#2293 #2315` (tooling), #2300, #2287, #2288 — no predecessors; #2231 → #2271 (`scripts/README.md`).
 
 Runs (predecessors):
 - start now: `#2177 #2065` (R2, first among behavior changes) · `#1440 #2179 #2153` (R3) · `#2227` (R6) · `#2231` (R14)

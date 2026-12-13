@@ -7,6 +7,7 @@ Milestone numbers: Backlog = 20 (parked rare cases, unplanned), 1.8.0 = 16, 1.9.
 
 ## Decisions
 
+- 2026-12-13 · #2271 → 1.9.0 (1A), after #2231. Comment posted.
 - 2026-12-13 · triage: 1A — 1.9.0: `#2293 #2315` (one tooling run), #2300, #2287, #2288; 1.10.0: #2291 then #2290. Comments on all 7.
 - 2026-12-13 · 1.9.0 hold: 1A — one version at a time: no 1.9.0 run starts or merges before the v1.8.0 tag; runs already started may finish but their PRs wait. #2180 and #2178 (merged) ship in 1.8.0. Batch lists only active-milestone runs.
 - 2026-12-12 · 1.8.0 freeze: 1A — only release-blocking defects of 1.8.0's own changes and release-check findings enter 1.8.0; every other follow-up goes to its theme milestone or Backlog. Applied at every triage. 2A — check whether the line-breaks chain runs share only `line-breaks.md` or also LineBreakPhase code; split the spec where only the spec is shared.
@@ -22,7 +23,7 @@ Milestone numbers: Backlog = 20 (parked rare cases, unplanned), 1.8.0 = 16, 1.9.
 - 2026-12-07 · coordinator command changes: 1A — pull request #2154 opened with the five collected changes.
 ## Plan
 
-Open issues: 18 on milestone 16 (2026-12-13, origin/main 035a71bff). Merged since 12-12 evening: #2178 (#2281), #2208 (#2280), #1684 (#2279), #2253 (#2282), #2269 (#2299), #2264 (#2298), #2265 (#2296), #2122 (#2278), #2181 (#2277), #2311 #2313 (#2312), deferred move (#2314). Closed not planned by the maintainer's cleanup: #2195, #1583, #2268.
+Open issues: 17 on milestone 16 (2026-12-13, origin/main 035a71bff). Merged since 12-12 evening: #2178 (#2281), #2208 (#2280), #1684 (#2279), #2253 (#2282), #2269 (#2299), #2264 (#2298), #2265 (#2296), #2122 (#2278), #2181 (#2277), #2311 #2313 (#2312), deferred move (#2314). Closed not planned by the maintainer's cleanup: #2195, #1583, #2268.
 
 Runs in progress (claim PRs, 1.9.0, on hold until the v1.8.0 tag — they finish but do not merge): #2307 (`#1440 #2179 #2153`), #2308 (#2227), #2309 (`#2177 #2065`), #2310 (#2231).
 
@@ -34,12 +35,12 @@ After-merge list:
 - attribute/accessor chain: #2136 → `#1552 #2059` → `#1549 #2237` → `#1557 #1131` → #2063; `#1549 #2237` → #2234
 - join chain: `#2117 #2118` (1.8.0 part ends here; the 1.9.0 joins wait for the tag)
 - #2039 last, when no other analyzer run is open
-- #2271 waits for #2231 (1.9.0, on hold): proposed to move #2271 to 1.9.0 (asked 2026-12-13)
 
 Watch: possibly done, the run verifies: #1436 (static part), #1081 item 2, #1131 Q1, #2082 (Analyzer.Test part), #2090 (coalescing), #1555, #1606 item 2. If #1774 stalls at its design escalation, `#1775 #1961 #1957` may go ahead of it.
 
 ## Status
 
+Status 2026-12-13 (f): #2271 moved to 1.9.0.
 Status 2026-12-13 (e): batch answered — 11 PRs merged; start-now #1140, `#1773 #1443`, #2136, `#2117 #2118`; asked: move #2271 to 1.9.0 (A move / B keep in 1.8.0 and run after the tag, delaying nothing else), recommendation A.
 Status 2026-12-13 (d): triage applied (1A), 7 comments.
 Status 2026-12-13 (c): merged origin/main into coordinator on the maintainer's request (new rules: follow-up filter, deferred register `squad/deferred/`, Backlog takes no new rare case, gh api only, trivia-free line in finish). Triage asked (question 1, 7 issues, freeze applies): 1.9.0: `#2293 #2315` (one tooling run, FixtureRunner), #2300 (docs/process), #2287 (rule-page docs), #2288 (dead Core method); 1.10.0: #2291 (tabs gate, decided) then #2290 (OQ A/B, comment gate), serial (same fixes). Options 1A apply / 1B change rows. Recommendation 1A.
@@ -74,4 +75,4 @@ Status 2026-12-07 (f): finished 1.7.0, notes given (release check on 3cb9f17b6: 
 
 ## Next
 
-Apply the answer on #2271 (Status 2026-12-13 (e)). On merges `/coordinator batch` (1.8.0 only; 1.9.0 waits for the v1.8.0 tag). Close umbrella #2176 when #2230 merges.
+On merges `/coordinator batch` (1.8.0 only; 1.9.0 waits for the v1.8.0 tag). Close umbrella #2176 when #2230 merges.
