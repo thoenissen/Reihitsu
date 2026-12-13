@@ -91,7 +91,9 @@ internal sealed class LineBreakListRewriter : CSharpSyntaxRewriter
     /// <c>RH5105OpeningParenthesisMustBeOnDeclarationLineAnalyzer</c>'s <c>ParameterListParentPolicy</c>, for indexers, and
     /// for a parenthesized lambda with an explicit return type (FMT-BREAK-045):
     /// unlike a policy scoped to the parameter list alone, resolving the previous token from the owning declaration
-    /// reaches it even when a type-parameter list separates the declaration token from the opening parenthesis
+    /// reaches it even when a type-parameter list separates the declaration token from the opening parenthesis. The owner
+    /// holds both tokens of the gap, and the precheck refuses an input that holds a comment, a directive, or disabled text
+    /// there (FMT-UNSUP-017), so the gap holds only whitespace and line breaks
     /// </summary>
     /// <typeparam name="TNode">The parameter-list owner type</typeparam>
     /// <param name="node">The parameter-list owner</param>
@@ -106,8 +108,7 @@ internal sealed class LineBreakListRewriter : CSharpSyntaxRewriter
 
         if (previousToken == default
             || previousToken.IsKind(SyntaxKind.None)
-            || TokenGapUtilities.HasLineBreakBetween(previousToken, openParenToken) == false
-            || LineBreakTriviaUtilities.WouldJoinAcrossUnjoinableTrivia(previousToken, openParenToken))
+            || TokenGapUtilities.HasLineBreakBetween(previousToken, openParenToken) == false)
         {
             return node;
         }

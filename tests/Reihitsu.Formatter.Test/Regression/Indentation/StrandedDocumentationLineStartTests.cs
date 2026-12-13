@@ -464,8 +464,8 @@ public class StrandedDocumentationLineStartTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the closing angle bracket of a type argument list on the line behind a documentation comment
-    /// written behind the type argument gets the column it gets behind a single-line comment
+    /// Verifies that the closing angle bracket of an object creation's type argument list on the line behind a documentation
+    /// comment written behind the type argument gets the column it gets behind a single-line comment
     /// </summary>
     [TestMethod]
     [Requirement("FMT-INDENT-002")]
@@ -475,15 +475,15 @@ public class StrandedDocumentationLineStartTests : FormatterTestsBase
         const string input = """
                              class C
                              {
-                                 System.Collections.Generic.List<int /// x
-                                         > L => null;
+                                 object L => new System.Collections.Generic.List<int /// x
+                                         >();
                              }
                              """;
         const string expected = """
                                 class C
                                 {
-                                    System.Collections.Generic.List<int /// x
-                                                                    > L => null;
+                                    object L => new System.Collections.Generic.List<int /// x
+                                                                                    >();
                                 }
                                 """;
 

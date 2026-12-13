@@ -203,6 +203,28 @@ public abstract class FormatterTestsBase
     protected const string LetClauseEqualsCommentReason = "a comment or directive in front of or behind the = of a let clause";
 
     /// <summary>
+    /// The reason the formatter gives for a comment or directive between a declaration's type and its name (FMT-UNSUP-017)
+    /// </summary>
+    protected const string DeclarationTypeNameCommentReason = "a comment or directive between a declaration's type and its name";
+
+    /// <summary>
+    /// The reason the formatter gives for a comment or directive behind the <c>delegate</c>, <c>event</c>, <c>implicit</c>,
+    /// <c>explicit</c>, <c>operator</c>, or <c>checked</c> keyword of a declaration's head (FMT-UNSUP-017)
+    /// </summary>
+    protected const string DeclarationHeadKeywordCommentReason = "a comment or directive behind delegate, event, implicit, explicit, operator, or checked in a declaration";
+
+    /// <summary>
+    /// The reason the formatter gives for a comment or directive between an indexer's <c>this</c> and the <c>[</c> of its parameter
+    /// list (FMT-UNSUP-017)
+    /// </summary>
+    protected const string IndexerBracketCommentReason = "a comment or directive between this and the [ of an indexer";
+
+    /// <summary>
+    /// The reason the formatter gives for a comment or directive in front of the <c>(</c> of a parameter list (FMT-UNSUP-017)
+    /// </summary>
+    protected const string ParameterListOpenParenCommentReason = "a comment or directive in front of the ( of a parameter list";
+
+    /// <summary>
     /// The reason the formatter gives for a comment or directive inside a list of omitted type arguments (FMT-UNSUP-018)
     /// </summary>
     protected const string OmittedTypeArgumentCommentReason = "a comment or directive inside a list of omitted type arguments";
@@ -228,6 +250,11 @@ public abstract class FormatterTestsBase
     /// The reason the formatter gives for a region directive inside a member (FMT-UNSUP-023)
     /// </summary>
     protected const string RegionInsideMemberReason = "a region directive inside a member";
+
+    /// <summary>
+    /// The reason the formatter gives for a comment or directive inside a declaration's type (FMT-UNSUP-024)
+    /// </summary>
+    protected const string DeclarationTypeCommentReason = "a comment or directive inside a declaration's type";
 
     #endregion // Constants
 

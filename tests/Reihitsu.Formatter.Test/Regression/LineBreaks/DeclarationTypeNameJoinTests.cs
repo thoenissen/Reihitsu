@@ -14,8 +14,8 @@ namespace Reihitsu.Formatter.Test.Regression.LineBreaks;
 /// <summary>
 /// Full-pipeline tests for the gap between a declaration's type and the name it declares: the line breaks and
 /// the blank lines of the gap are removed in every declaration kind, only in front of the first declarator,
-/// while a comment, a directive, or disabled text in the gap keeps its line breaks, each under LF and CRLF line
-/// endings and on a second pass, and through the node-level entry points
+/// while a comment, a directive, or disabled text in the gap refuses the input (FMT-UNSUP-017), each under LF and
+/// CRLF line endings and on a second pass, and through the node-level entry points
 /// </summary>
 [TestClass]
 public class DeclarationTypeNameJoinTests : FormatterTestsBase
@@ -189,12 +189,13 @@ public class DeclarationTypeNameJoinTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the specification example: a line comment behind a method's type and a block comment behind a
-    /// <c>foreach</c> variable's type keep the line break, and the name stays on a continuation line
+    /// Verifies that a line comment behind a method's type and a block comment behind a <c>foreach</c> variable's type refuse
+    /// the input, and the first comment is reported
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-056")]
-    public void SpecExampleCommentInTheGapKeepsTheLineBreak()
+    [Requirement("FMT-UNSUP-017")]
+    public void CommentInTheGapOfAMethodAndAForeachVariableIsUnsupported()
     {
         // Arrange
         const string input = """
@@ -217,7 +218,7 @@ public class DeclarationTypeNameJoinTests : FormatterTestsBase
                              """;
 
         // Act & Assert
-        AssertRuleResult(input);
+        AssertUnsupportedFor(DeclarationTypeNameCommentReason, input, "// c");
     }
 
     /// <summary>
@@ -1302,58 +1303,57 @@ public class DeclarationTypeNameJoinTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies both sides of the trivia condition in one fixture: a gap without trivia is joined, and a gap with a
-    /// line comment keeps its line break
+    /// Verifies both sides of the trivia condition: a gap without trivia is joined, and a gap with a line comment refuses the
+    /// input instead of keeping its line break
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-056")]
-    [Requirement("FMT-BREAK-001")]
-    public void BareGapIsJoinedNextToAGapWithACommentThatKeepsItsLineBreak()
+    [Requirement("FMT-UNSUP-017")]
+    public void BareGapIsJoinedAndAGapWithACommentIsUnsupported()
     {
         // Arrange
-        const string input = """
-                             class C
-                             {
-                                 public int
-                                     A()
+        const string bareInput = """
+                                 class C
                                  {
-                                     return 1;
+                                     public int
+                                         A()
+                                     {
+                                         return 1;
+                                     }
                                  }
-
-                                 public int // c
-                                     B()
-                                 {
-                                     return 2;
-                                 }
-                             }
-                             """;
-        const string expected = """
-                                class C
-                                {
-                                    public int A()
+                                 """;
+        const string bareExpected = """
+                                    class C
                                     {
-                                        return 1;
+                                        public int A()
+                                        {
+                                            return 1;
+                                        }
                                     }
-
-                                    public int // c
-                                        B()
+                                    """;
+        const string commentInput = """
+                                    class C
                                     {
-                                        return 2;
+                                        public int // c
+                                            B()
+                                        {
+                                            return 2;
+                                        }
                                     }
-                                }
-                                """;
+                                    """;
 
         // Act & Assert
-        AssertRuleResult(input, expected);
+        AssertRuleResult(bareInput, bareExpected);
+        AssertUnsupportedFor(DeclarationTypeNameCommentReason, commentInput, "// c");
     }
 
     /// <summary>
-    /// Verifies that a block comment behind the type on the type's line keeps the line break in front of the name
+    /// Verifies that a block comment behind the type on the type's line refuses the input
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-056")]
-    [Requirement("FMT-BREAK-001")]
-    public void BlockCommentOnTheLineOfTheTypeKeepsTheLineBreak()
+    [Requirement("FMT-UNSUP-017")]
+    public void BlockCommentOnTheLineOfTheTypeIsUnsupported()
     {
         // Arrange
         const string input = """
@@ -1368,17 +1368,16 @@ public class DeclarationTypeNameJoinTests : FormatterTestsBase
                              """;
 
         // Act & Assert
-        AssertRuleResult(input);
+        AssertUnsupportedFor(DeclarationTypeNameCommentReason, input, "/* c */");
     }
 
     /// <summary>
-    /// Verifies that a block comment on a line of its own between the type and the name keeps the line breaks on
-    /// both sides of it
+    /// Verifies that a block comment on a line of its own between the type and the name refuses the input
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-056")]
-    [Requirement("FMT-BREAK-001")]
-    public void BlockCommentOnItsOwnLineKeepsTheLineBreaks()
+    [Requirement("FMT-UNSUP-017")]
+    public void BlockCommentOnItsOwnLineIsUnsupported()
     {
         // Arrange
         const string input = """
@@ -1394,18 +1393,16 @@ public class DeclarationTypeNameJoinTests : FormatterTestsBase
                              """;
 
         // Act & Assert
-        AssertLineBreakIsKept(input, "public int", string.Empty);
-        AssertLineBreakIsKept(input, "/* c */", "Get()");
+        AssertUnsupportedFor(DeclarationTypeNameCommentReason, input, "/* c */");
     }
 
     /// <summary>
-    /// Verifies that a delimited documentation comment on a line of its own between the type and the name keeps the
-    /// line breaks on both sides of it
+    /// Verifies that a delimited documentation comment on a line of its own between the type and the name refuses the input
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-056")]
-    [Requirement("FMT-BREAK-001")]
-    public void DelimitedDocumentationCommentOnItsOwnLineKeepsTheLineBreaks()
+    [Requirement("FMT-UNSUP-017")]
+    public void DelimitedDocumentationCommentOnItsOwnLineIsUnsupported()
     {
         // Arrange
         const string input = """
@@ -1421,18 +1418,16 @@ public class DeclarationTypeNameJoinTests : FormatterTestsBase
                              """;
 
         // Act & Assert
-        AssertLineBreakIsKept(input, "public int", string.Empty);
-        AssertLineBreakIsKept(input, "/** c */", "Get()");
+        AssertUnsupportedFor(DeclarationTypeNameCommentReason, input, "/** c */");
     }
 
     /// <summary>
-    /// Verifies that a single-line documentation comment on a line of its own between the type and the name keeps
-    /// the line breaks on both sides of it
+    /// Verifies that a single-line documentation comment on a line of its own between the type and the name refuses the input
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-056")]
-    [Requirement("FMT-BREAK-001")]
-    public void SingleLineDocumentationCommentOnItsOwnLineKeepsTheLineBreaks()
+    [Requirement("FMT-UNSUP-017")]
+    public void SingleLineDocumentationCommentOnItsOwnLineIsUnsupported()
     {
         // Arrange
         const string input = """
@@ -1448,17 +1443,16 @@ public class DeclarationTypeNameJoinTests : FormatterTestsBase
                              """;
 
         // Act & Assert
-        AssertLineBreakIsKept(input, "public int", string.Empty);
-        AssertLineBreakIsKept(input, "/// </summary>", "Get()");
+        AssertUnsupportedFor(DeclarationTypeNameCommentReason, input, "/// <summary>c</summary>");
     }
 
     /// <summary>
-    /// Verifies that an <c>#if</c> group between the type and the name keeps the line breaks around it
+    /// Verifies that an <c>#if</c> group between the type and the name refuses the input
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-056")]
-    [Requirement("FMT-BREAK-001")]
-    public void ConditionalGroupKeepsTheLineBreaks()
+    [Requirement("FMT-UNSUP-017")]
+    public void ConditionalGroupIsUnsupported()
     {
         // Arrange
         const string input = """
@@ -1475,17 +1469,16 @@ public class DeclarationTypeNameJoinTests : FormatterTestsBase
                              """;
 
         // Act & Assert
-        AssertRuleResult(input);
+        AssertUnsupportedFor(DeclarationTypeNameCommentReason, input, "#if X");
     }
 
     /// <summary>
-    /// Verifies that an <c>#if</c> group whose disabled text stands between the type and the name keeps the line
-    /// breaks and the disabled text
+    /// Verifies that an <c>#if</c> group whose disabled text stands between the type and the name refuses the input
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-056")]
-    [Requirement("FMT-BREAK-001")]
-    public void ConditionalGroupWithDisabledTextKeepsTheLineBreaks()
+    [Requirement("FMT-UNSUP-017")]
+    public void ConditionalGroupWithDisabledTextIsUnsupported()
     {
         // Arrange
         const string input = """
@@ -1503,16 +1496,16 @@ public class DeclarationTypeNameJoinTests : FormatterTestsBase
                              """;
 
         // Act & Assert
-        AssertRuleResult(input);
+        AssertUnsupportedFor(DeclarationTypeNameCommentReason, input, "#if false");
     }
 
     /// <summary>
-    /// Verifies that a <c>#pragma</c> directive between the type and the name keeps the line breaks around it
+    /// Verifies that a <c>#pragma</c> directive between the type and the name refuses the input
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-056")]
-    [Requirement("FMT-BREAK-001")]
-    public void PragmaDirectiveKeepsTheLineBreaks()
+    [Requirement("FMT-UNSUP-017")]
+    public void PragmaDirectiveIsUnsupported()
     {
         // Arrange
         const string input = """
@@ -1529,17 +1522,17 @@ public class DeclarationTypeNameJoinTests : FormatterTestsBase
                              """;
 
         // Act & Assert
-        AssertRuleResult(input);
+        AssertUnsupportedFor(DeclarationTypeNameCommentReason, input, "#pragma warning disable CS0168");
     }
 
     /// <summary>
-    /// Verifies that a <c>#pragma</c> directive between a local's type and its name keeps the line breaks, as a
-    /// directive in any variable declaration other than a field with several declarators
+    /// Verifies that a <c>#pragma</c> directive between a local's type and its name refuses the input with the reason of the gap,
+    /// which FMT-UNSUP-004 does not give for a directive
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-056")]
-    [Requirement("FMT-BREAK-001")]
-    public void PragmaDirectiveBehindTheTypeOfALocalKeepsTheLineBreaks()
+    [Requirement("FMT-UNSUP-017")]
+    public void PragmaDirectiveBehindTheTypeOfALocalIsUnsupported()
     {
         // Arrange
         const string input = """
@@ -1556,17 +1549,17 @@ public class DeclarationTypeNameJoinTests : FormatterTestsBase
                              """;
 
         // Act & Assert
-        AssertRuleResult(input);
+        AssertUnsupportedFor(DeclarationTypeNameCommentReason, input, "#pragma warning disable CS0219");
     }
 
     /// <summary>
-    /// Verifies that an <c>#if</c> group between the type and the name of a field with one declarator keeps the
-    /// line breaks and is not refused
+    /// Verifies that an <c>#if</c> group between the type and the name of a field with one declarator refuses the input with the
+    /// reason of the gap, which FMT-UNSUP-010 does not give for a field with one declarator
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-056")]
-    [Requirement("FMT-BREAK-001")]
-    public void ConditionalGroupBehindTheTypeOfAFieldWithOneDeclaratorKeepsTheLineBreaks()
+    [Requirement("FMT-UNSUP-017")]
+    public void ConditionalGroupBehindTheTypeOfAFieldWithOneDeclaratorIsUnsupported()
     {
         // Arrange
         const string input = """
@@ -1580,7 +1573,7 @@ public class DeclarationTypeNameJoinTests : FormatterTestsBase
                              """;
 
         // Act & Assert
-        AssertRuleResult(input);
+        AssertUnsupportedFor(DeclarationTypeNameCommentReason, input, "#if X");
     }
 
     /// <summary>
@@ -1610,13 +1603,13 @@ public class DeclarationTypeNameJoinTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a comment between the type and the name keeps the line break in an indexer, an operator, a
-    /// delegate, a declaration pattern, and a <c>catch</c> declaration, as in a method
+    /// Verifies that a comment between the type and the name refuses the input in a delegate, an indexer, an operator, a
+    /// declaration pattern, and a <c>catch</c> declaration, as in a method, and the first comment is reported
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-056")]
-    [Requirement("FMT-BREAK-001")]
-    public void CommentsInTheGapOfEveryOtherDeclarationKindKeepTheLineBreak()
+    [Requirement("FMT-UNSUP-017")]
+    public void CommentsInTheGapOfEveryOtherDeclarationKindAreUnsupported()
     {
         // Arrange
         const string input = """
@@ -1655,7 +1648,7 @@ public class DeclarationTypeNameJoinTests : FormatterTestsBase
                              """;
 
         // Act & Assert
-        AssertRuleResult(input);
+        AssertUnsupportedFor(DeclarationTypeNameCommentReason, input, "// c");
     }
 
     /// <summary>

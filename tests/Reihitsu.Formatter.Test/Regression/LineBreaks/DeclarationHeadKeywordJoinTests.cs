@@ -7,8 +7,8 @@ namespace Reihitsu.Formatter.Test.Regression.LineBreaks;
 /// <summary>
 /// Full-pipeline tests for the gaps behind the delegate, event, implicit, explicit, operator, and checked
 /// keywords of a declaration head: the line breaks and the blank lines of each gap are removed, while a
-/// comment, a directive, or disabled text in the gap keeps its line breaks, each under LF and CRLF line endings
-/// and on a second pass
+/// comment, a directive, or disabled text in the gap refuses the input (FMT-UNSUP-017), each under LF and CRLF
+/// line endings and on a second pass
 /// </summary>
 [TestClass]
 public class DeclarationHeadKeywordJoinTests : FormatterTestsBase
@@ -375,59 +375,57 @@ public class DeclarationHeadKeywordJoinTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies both sides of the trivia condition in one fixture: a bare line break behind <c>operator</c> is
-    /// joined, and one behind a line comment keeps its line break, the operator token on a continuation line
+    /// Verifies both sides of the trivia condition: a keyword gap without trivia is joined, and a keyword gap with a line comment
+    /// refuses the input instead of keeping its line break
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-057")]
-    [Requirement("FMT-BREAK-001")]
-    public void BareKeywordGapIsJoinedNextToAKeywordGapWithACommentThatKeepsItsLineBreak()
+    [Requirement("FMT-UNSUP-017")]
+    public void BareKeywordGapIsJoinedAndAKeywordGapWithACommentIsUnsupported()
     {
         // Arrange
-        const string input = """
-                             class C
-                             {
-                                 public static C operator
-                                     +(C a, C b)
+        const string bareInput = """
+                                 class C
                                  {
-                                     return a;
+                                     public static C operator
+                                         +(C a, C b)
+                                     {
+                                         return a;
+                                     }
                                  }
-
-                                 public static C operator // c
-                                     -(C a, C b)
-                                 {
-                                     return a;
-                                 }
-                             }
-                             """;
-        const string expected = """
-                                class C
-                                {
-                                    public static C operator +(C a, C b)
+                                 """;
+        const string bareExpected = """
+                                    class C
                                     {
-                                        return a;
+                                        public static C operator +(C a, C b)
+                                        {
+                                            return a;
+                                        }
                                     }
-
-                                    public static C operator // c
-                                        -(C a, C b)
+                                    """;
+        const string commentInput = """
+                                    class C
                                     {
-                                        return a;
+                                        public static C operator // c
+                                            -(C a, C b)
+                                        {
+                                            return a;
+                                        }
                                     }
-                                }
-                                """;
+                                    """;
 
         // Act & Assert
-        AssertRuleResult(input, expected);
+        AssertRuleResult(bareInput, bareExpected);
+        AssertUnsupportedFor(DeclarationHeadKeywordCommentReason, commentInput, "// c");
     }
 
     /// <summary>
-    /// Verifies that a block comment on a line of its own behind the <c>delegate</c> keyword keeps the line breaks
-    /// on both sides of it
+    /// Verifies that a block comment on a line of its own behind the <c>delegate</c> keyword refuses the input
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-057")]
-    [Requirement("FMT-BREAK-001")]
-    public void BlockCommentOnItsOwnLineBehindTheDelegateKeywordKeepsTheLineBreaks()
+    [Requirement("FMT-UNSUP-017")]
+    public void BlockCommentOnItsOwnLineBehindTheDelegateKeywordIsUnsupported()
     {
         // Arrange
         const string input = """
@@ -437,17 +435,16 @@ public class DeclarationHeadKeywordJoinTests : FormatterTestsBase
                              """;
 
         // Act & Assert
-        AssertLineBreakIsKept(input, "delegate", string.Empty);
-        AssertLineBreakIsKept(input, "/* c */", "int D();");
+        AssertUnsupportedFor(DeclarationHeadKeywordCommentReason, input, "/* c */");
     }
 
     /// <summary>
-    /// Verifies that an <c>#if</c> group behind the <c>implicit</c> keyword keeps the line breaks around it
+    /// Verifies that an <c>#if</c> group behind the <c>implicit</c> keyword refuses the input
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-057")]
-    [Requirement("FMT-BREAK-001")]
-    public void ConditionalGroupBehindTheImplicitKeywordKeepsTheLineBreaks()
+    [Requirement("FMT-UNSUP-017")]
+    public void ConditionalGroupBehindTheImplicitKeywordIsUnsupported()
     {
         // Arrange
         const string input = """
@@ -464,17 +461,17 @@ public class DeclarationHeadKeywordJoinTests : FormatterTestsBase
                              """;
 
         // Act & Assert
-        AssertRuleResult(input);
+        AssertUnsupportedFor(DeclarationHeadKeywordCommentReason, input, "#if X");
     }
 
     /// <summary>
-    /// Verifies that a <c>#pragma</c> directive behind the <c>event</c> keyword of an event declared with an
-    /// accessor list keeps the line breaks around it
+    /// Verifies that a <c>#pragma</c> directive behind the <c>event</c> keyword of an event declared with an accessor list refuses
+    /// the input
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-057")]
-    [Requirement("FMT-BREAK-001")]
-    public void PragmaDirectiveBehindTheEventKeywordOfAnEventWithAccessorsKeepsTheLineBreaks()
+    [Requirement("FMT-UNSUP-017")]
+    public void PragmaDirectiveBehindTheEventKeywordOfAnEventWithAccessorsIsUnsupported()
     {
         // Arrange
         const string input = """
@@ -498,7 +495,7 @@ public class DeclarationHeadKeywordJoinTests : FormatterTestsBase
                              """;
 
         // Act & Assert
-        AssertRuleResult(input);
+        AssertUnsupportedFor(DeclarationHeadKeywordCommentReason, input, "#pragma warning disable CS0067");
     }
 
     /// <summary>
@@ -526,13 +523,12 @@ public class DeclarationHeadKeywordJoinTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that an <c>#if</c> group whose disabled text stands behind the <c>operator</c> keyword keeps the
-    /// line breaks and the disabled text
+    /// Verifies that an <c>#if</c> group whose disabled text stands behind the <c>operator</c> keyword refuses the input
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-057")]
-    [Requirement("FMT-BREAK-001")]
-    public void ConditionalGroupWithDisabledTextBehindTheOperatorKeywordKeepsTheLineBreaks()
+    [Requirement("FMT-UNSUP-017")]
+    public void ConditionalGroupWithDisabledTextBehindTheOperatorKeywordIsUnsupported()
     {
         // Arrange
         const string input = """
@@ -550,17 +546,16 @@ public class DeclarationHeadKeywordJoinTests : FormatterTestsBase
                              """;
 
         // Act & Assert
-        AssertRuleResult(input);
+        AssertUnsupportedFor(DeclarationHeadKeywordCommentReason, input, "#if false");
     }
 
     /// <summary>
-    /// Verifies that a delimited documentation comment behind the <c>delegate</c> keyword on its line keeps the
-    /// line break in front of the return type
+    /// Verifies that a delimited documentation comment behind the <c>delegate</c> keyword on its line refuses the input
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-057")]
-    [Requirement("FMT-BREAK-001")]
-    public void DelimitedDocumentationCommentBehindTheDelegateKeywordKeepsTheLineBreak()
+    [Requirement("FMT-UNSUP-017")]
+    public void DelimitedDocumentationCommentBehindTheDelegateKeywordIsUnsupported()
     {
         // Arrange
         const string input = """
@@ -569,7 +564,7 @@ public class DeclarationHeadKeywordJoinTests : FormatterTestsBase
                              """;
 
         // Act & Assert
-        AssertLineBreakIsKept(input, "/** c */", "int D();");
+        AssertUnsupportedFor(DeclarationHeadKeywordCommentReason, input, "/** c */");
     }
 
     #endregion // Methods

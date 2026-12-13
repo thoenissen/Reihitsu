@@ -331,16 +331,18 @@ public class RH5111AssignmentsMustHaveProperLineBreaksFixGuardTests : BatchCodeF
     }
 
     /// <summary>
-    /// Verifies the change doc's example: a <c>#pragma</c> between a local declaration's type and the declarator's name does not
-    /// withhold the fix, under LF and CRLF
+    /// Verifies that a <c>#pragma</c> between a local declaration's type and the declarator's name withholds the fix, because the
+    /// formatter refuses the declaration (FMT-UNSUP-017), while the diagnostic stays, under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5111-005")]
+    [Requirement("FMT-UNSUP-017")]
+    [Requirement("SHARED-FIX-010")]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    public async Task VerifyPragmaBetweenTypeAndNameOfALocalDeclarationDoesNotWithholdTheFix(string endOfLine)
+    public async Task VerifyPragmaBetweenTypeAndNameOfALocalDeclarationWithholdsTheFix(string endOfLine)
     {
         const string testData = """
                                 class C
@@ -354,32 +356,23 @@ public class RH5111AssignmentsMustHaveProperLineBreaksFixGuardTests : BatchCodeF
                                     }
                                 }
                                 """;
-        const string fixedData = """
-                                 class C
-                                 {
-                                     void M()
-                                     {
-                                         int
-                                 #pragma warning disable CS0219
-                                             x = 1;
-                                     }
-                                 }
-                                 """;
 
-        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, endOfLine));
     }
 
     /// <summary>
-    /// Verifies that a <c>#pragma</c> between a field declaration's type and the declarator's name does not withhold the fix,
-    /// under LF and CRLF
+    /// Verifies that a <c>#pragma</c> between a field declaration's type and the declarator's name withholds the fix, because the
+    /// formatter refuses the declaration (FMT-UNSUP-017), while the diagnostic stays, under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5111-005")]
+    [Requirement("FMT-UNSUP-017")]
+    [Requirement("SHARED-FIX-010")]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    public async Task VerifyPragmaBetweenTypeAndNameOfAFieldDeclarationDoesNotWithholdTheFix(string endOfLine)
+    public async Task VerifyPragmaBetweenTypeAndNameOfAFieldDeclarationWithholdsTheFix(string endOfLine)
     {
         const string testData = """
                                 class C
@@ -390,16 +383,8 @@ public class RH5111AssignmentsMustHaveProperLineBreaksFixGuardTests : BatchCodeF
                                         = 1|};
                                 }
                                 """;
-        const string fixedData = """
-                                 class C
-                                 {
-                                     int
-                                 #pragma warning disable CS0414
-                                         x = 1;
-                                 }
-                                 """;
 
-        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, endOfLine));
     }
 
     /// <summary>
@@ -442,16 +427,18 @@ public class RH5111AssignmentsMustHaveProperLineBreaksFixGuardTests : BatchCodeF
     }
 
     /// <summary>
-    /// Verifies that a declarator an <c>#if</c> excludes in front of the reported declarator does not withhold its fix and stays
-    /// as written, under LF and CRLF
+    /// Verifies that a declarator an <c>#if</c> excludes between the type and the reported declarator withholds the fix, because
+    /// the formatter refuses the declaration (FMT-UNSUP-017), while the diagnostic stays, under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5111-005")]
+    [Requirement("FMT-UNSUP-017")]
+    [Requirement("SHARED-FIX-010")]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    public async Task VerifyExcludedCodeInFrontOfTheDeclaratorDoesNotWithholdTheFix(string endOfLine)
+    public async Task VerifyExcludedCodeBetweenTheTypeAndTheDeclaratorWithholdsTheFix(string endOfLine)
     {
         const string testData = """
                                 class C
@@ -467,34 +454,23 @@ public class RH5111AssignmentsMustHaveProperLineBreaksFixGuardTests : BatchCodeF
                                     }
                                 }
                                 """;
-        const string fixedData = """
-                                 class C
-                                 {
-                                     void M()
-                                     {
-                                         int
-                                 #if NEVER
-                                             y = 0,
-                                 #endif
-                                             x = 1;
-                                     }
-                                 }
-                                 """;
 
-        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, endOfLine));
     }
 
     /// <summary>
-    /// Verifies that a <c>#pragma</c> in front of the declarator of a <c>for</c> statement does not withhold the fix, under LF and
-    /// CRLF
+    /// Verifies that a <c>#pragma</c> between the type and the declarator of a <c>for</c> statement withholds the fix, because the
+    /// formatter refuses the statement (FMT-UNSUP-017), while the diagnostic stays, under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5111-005")]
+    [Requirement("FMT-UNSUP-017")]
+    [Requirement("SHARED-FIX-010")]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    public async Task VerifyPragmaInFrontOfTheDeclaratorOfAForStatementDoesNotWithholdTheFix(string endOfLine)
+    public async Task VerifyPragmaInFrontOfTheDeclaratorOfAForStatementWithholdsTheFix(string endOfLine)
     {
         const string testData = """
                                 class C
@@ -510,34 +486,23 @@ public class RH5111AssignmentsMustHaveProperLineBreaksFixGuardTests : BatchCodeF
                                     }
                                 }
                                 """;
-        const string fixedData = """
-                                 class C
-                                 {
-                                     void M()
-                                     {
-                                         for (int
-                                 #pragma warning disable CS0168
-                                             i = 0; i < 1; i++)
-                                         {
-                                         }
-                                     }
-                                 }
-                                 """;
 
-        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, endOfLine));
     }
 
     /// <summary>
-    /// Verifies that a <c>#pragma</c> in front of the declarator of a <c>using</c> statement does not withhold the fix, under LF
-    /// and CRLF
+    /// Verifies that a <c>#pragma</c> between the type and the declarator of a <c>using</c> statement withholds the fix, because the
+    /// formatter refuses the statement (FMT-UNSUP-017), while the diagnostic stays, under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5111-005")]
+    [Requirement("FMT-UNSUP-017")]
+    [Requirement("SHARED-FIX-010")]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    public async Task VerifyPragmaInFrontOfTheDeclaratorOfAUsingStatementDoesNotWithholdTheFix(string endOfLine)
+    public async Task VerifyPragmaInFrontOfTheDeclaratorOfAUsingStatementWithholdsTheFix(string endOfLine)
     {
         const string testData = """
                                 class C
@@ -553,21 +518,8 @@ public class RH5111AssignmentsMustHaveProperLineBreaksFixGuardTests : BatchCodeF
                                     }
                                 }
                                 """;
-        const string fixedData = """
-                                 class C
-                                 {
-                                     void M()
-                                     {
-                                         using (var
-                                 #pragma warning disable CS0168
-                                             s = new System.IO.MemoryStream())
-                                         {
-                                         }
-                                     }
-                                 }
-                                 """;
 
-        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, endOfLine));
     }
 
     /// <summary>

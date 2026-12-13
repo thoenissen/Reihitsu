@@ -2,10 +2,10 @@
 
 /// <summary>
 /// The gaps between two tokens that the line-break phase joins onto one line (FMT-BREAK-016, FMT-BREAK-017, FMT-BREAK-041,
-/// FMT-BREAK-048 to FMT-BREAK-054, FMT-BREAK-056, FMT-BREAK-057). The precheck refuses each of them when it holds a comment, a
-/// directive, or disabled text (FMT-UNSUP-017) — in front of a statement's <c>;</c> and of the <c>;</c> of a converted
-/// expression body only a comment —, except the gaps of a declaration's head (FMT-BREAK-056, FMT-BREAK-057), which keep such
-/// trivia on its line instead (FMT-BREAK-001)
+/// FMT-BREAK-048 to FMT-BREAK-054, FMT-BREAK-056, FMT-BREAK-057), and the gaps in front of the opening delimiter of a parameter
+/// list that the line-break phase joins onto the declaration's line (FMT-BREAK-011, FMT-BREAK-045). The precheck refuses each
+/// of them when it holds a comment, a directive, or disabled text (FMT-UNSUP-017) — in front of a statement's <c>;</c> and of
+/// the <c>;</c> of a converted expression body only a comment
 /// </summary>
 internal enum JoinedGap
 {
@@ -160,15 +160,27 @@ internal enum JoinedGap
 
     /// <summary>
     /// Between the last token of a declaration's type, or the <c>var</c> of a <c>var</c> pattern, and the token behind it that
-    /// starts what the declaration declares; joined by FMT-BREAK-056, kept across a comment, a directive, or disabled text
-    /// (FMT-BREAK-001), and not refused by FMT-UNSUP-017
+    /// starts what the declaration declares; joined by FMT-BREAK-056
     /// </summary>
     DeclarationTypeName,
 
     /// <summary>
     /// Behind the <c>delegate</c>, <c>event</c>, <c>implicit</c>, <c>explicit</c>, <c>operator</c>, or <c>checked</c> keyword of
-    /// a declaration head; joined by FMT-BREAK-057, kept across a comment, a directive, or disabled text (FMT-BREAK-001), and
-    /// not refused by FMT-UNSUP-017
+    /// a declaration head; joined by FMT-BREAK-057
     /// </summary>
-    DeclarationHeadKeyword
+    DeclarationHeadKeyword,
+
+    /// <summary>
+    /// Between an indexer's <c>this</c> and the <c>[</c> of its parameter list; joined by FMT-BREAK-011 in the line-break
+    /// phase's parameter-list layout, not by <c>ContinuationJoinRewriter</c>
+    /// </summary>
+    IndexerParameterList,
+
+    /// <summary>
+    /// In front of the <c>(</c> of a parameter list, behind the token of the list's owner in front of it: of a method, a
+    /// constructor, a finalizer, an operator, a conversion operator, a delegate, a local function, an anonymous method, a type
+    /// with a primary constructor, a union, an extension block, or a parenthesized lambda with an explicit return type; joined
+    /// by FMT-BREAK-011 and FMT-BREAK-045 in the line-break phase's parameter-list layout, not by <c>ContinuationJoinRewriter</c>
+    /// </summary>
+    ParameterListOpenParen
 }

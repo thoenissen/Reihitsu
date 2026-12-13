@@ -14,10 +14,12 @@ namespace Reihitsu.Formatter.Test.Regression.LineBreaks;
 /// <summary>
 /// The accessor list of a property or an indexer whose accessors are all auto accessors without attributes, comments, or
 /// directives is on one line, on the line the declaration ends on, also when the declaration stays over several lines —
-/// behind a comment or a directive that keeps a line break inside it, a wrap another requirement keeps, or a literal or a
-/// comment that itself spans lines — and whether the list was written on that line or over several lines (FMT-BREAK-024).
-/// The lists this does not decide or change — an attributed accessor, a comment inside the list, trivia in the gap in front
-/// of the opening brace — keep today's layout
+/// behind a wrap another requirement keeps, such as an indexer's parameter list that a comment keeps from being joined, or a
+/// literal or a comment that itself spans lines — and whether the list was written on that line or over several lines
+/// (FMT-BREAK-024). The lists this does not decide or change — an attributed accessor, a comment inside the list, trivia in
+/// the gap in front of the opening brace — keep today's layout. A comment, a directive, or disabled text between a
+/// declaration's type and its name, inside its type, or between an indexer's <c>this</c> and its <c>[</c> no longer keeps a
+/// declaration over several lines: it refuses the input (FMT-UNSUP-017, FMT-UNSUP-024)
 /// </summary>
 [TestClass]
 public class WrappedDeclarationAccessorListLayoutTests : FormatterTestsBase
@@ -25,9 +27,9 @@ public class WrappedDeclarationAccessorListLayoutTests : FormatterTestsBase
     #region Methods
 
     /// <summary>
-    /// Verifies the specification example of declarations that stay over several lines: a comment between the type and the
-    /// name keeps its line break, an indexer's parameter list that a comment keeps from being joined keeps one parameter per
-    /// line, and each accessor list stays on, or joins, the line the declaration ends on
+    /// Verifies the specification example of a declaration that stays over several lines: an indexer's parameter list that a
+    /// comment keeps from being joined keeps one parameter per line, and each accessor list stays on, or joins, the line the
+    /// declaration ends on
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-024")]
@@ -35,19 +37,6 @@ public class WrappedDeclarationAccessorListLayoutTests : FormatterTestsBase
     {
         // Arrange
         const string input = """
-                             class C
-                             {
-                                 public int // c
-                                     P { get; set; }
-
-                                 public int // c
-                                     Q
-                                 {
-                                     get;
-                                     set;
-                                 } = 5;
-                             }
-
                              interface I
                              {
                                  int this[int a, // a
@@ -62,15 +51,6 @@ public class WrappedDeclarationAccessorListLayoutTests : FormatterTestsBase
                              }
                              """;
         const string expected = """
-                                class C
-                                {
-                                    public int // c
-                                        P { get; set; }
-
-                                    public int // c
-                                        Q { get; set; } = 5;
-                                }
-
                                 interface I
                                 {
                                     int this[int a, // a
@@ -86,79 +66,27 @@ public class WrappedDeclarationAccessorListLayoutTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the accessor list of a property whose name a comment behind the type keeps on the next line stays on
-    /// the name's line where it was written
+    /// Verifies that an accessor list written partly over two lines behind an indexer whose parameter list a comment keeps over
+    /// several lines joins the line of the closing bracket
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-024")]
-    public void ListOnTheNameLineBehindAnEndOfLineCommentStays()
+    public void PartlyWrappedListOfAnIndexerThatStaysOverSeveralLinesJoinsTheClosingBracketLine()
     {
         // Arrange
         const string input = """
-                             class C
+                             interface I
                              {
-                                 public int // c
-                                     P { get; set; }
-                             }
-                             """;
-
-        // Act & Assert
-        AssertRuleResult(input);
-    }
-
-    /// <summary>
-    /// Verifies that an accessor list written over several lines behind a name that a comment keeps on its own line joins
-    /// the name's line, and that the initializer follows it there
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-BREAK-024")]
-    public void ExpandedListWithInitializerBehindAnEndOfLineCommentJoinsTheNameLine()
-    {
-        // Arrange
-        const string input = """
-                             class C
-                             {
-                                 public int // c
-                                     Q
-                                 {
-                                     get;
-                                     set;
-                                 } = 5;
-                             }
-                             """;
-        const string expected = """
-                                class C
-                                {
-                                    public int // c
-                                        Q { get; set; } = 5;
-                                }
-                                """;
-
-        // Act & Assert
-        AssertRuleResult(input, expected);
-    }
-
-    /// <summary>
-    /// Verifies that an accessor list written partly over two lines behind a wrapped declaration joins the name's line
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-BREAK-024")]
-    public void PartlyWrappedListBehindAnEndOfLineCommentJoinsTheNameLine()
-    {
-        // Arrange
-        const string input = """
-                             class C
-                             {
-                                 public int // c
-                                     V { get;
+                                 int this[int a, // a
+                                          int b] { get;
                                      set; }
                              }
                              """;
         const string expected = """
-                                class C
+                                interface I
                                 {
-                                    public int // c
-                                        V { get; set; }
+                                    int this[int a, // a
+                                             int b] { get; set; }
                                 }
                                 """;
 
@@ -167,27 +95,27 @@ public class WrappedDeclarationAccessorListLayoutTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a one-line accessor list whose opening brace was written on the line below a wrapped declaration joins
-    /// the name's line
+    /// Verifies that a one-line accessor list whose opening brace was written on the line below an indexer that stays over
+    /// several lines joins the line of the closing bracket
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-024")]
-    public void OneLineListBelowTheNameBehindAnEndOfLineCommentJoinsTheNameLine()
+    public void OneLineListBelowAnIndexerThatStaysOverSeveralLinesJoinsTheClosingBracketLine()
     {
         // Arrange
         const string input = """
-                             class C
+                             interface I
                              {
-                                 public int // c
-                                     W
+                                 int this[long a, // a
+                                          long b]
                                  { get; set; }
                              }
                              """;
         const string expected = """
-                                class C
+                                interface I
                                 {
-                                    public int // c
-                                        W { get; set; }
+                                    int this[long a, // a
+                                             long b] { get; set; }
                                 }
                                 """;
 
@@ -196,19 +124,19 @@ public class WrappedDeclarationAccessorListLayoutTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a <c>/* */</c> comment at the end of the type's line keeps the line break and that the list, with an
-    /// accessor modifier, stays on the name's line
+    /// Verifies that the list, with an accessor modifier, of an indexer that stays over several lines stays on the line of the
+    /// closing bracket
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-024")]
-    public void ListWithAccessorModifierBehindADelimitedCommentStaysOnTheNameLine()
+    public void ListWithAccessorModifierOfAnIndexerThatStaysOverSeveralLinesStaysOnTheClosingBracketLine()
     {
         // Arrange
         const string input = """
-                             class C
+                             abstract class L
                              {
-                                 public int /* c */
-                                     R { get; private set; }
+                                 public abstract int this[short a, // a
+                                                          short b] { get; protected set; }
                              }
                              """;
 
@@ -217,39 +145,7 @@ public class WrappedDeclarationAccessorListLayoutTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a <c>/** */</c> comment at the end of the type's line keeps the line break and that the expanded list
-    /// joins the name's line
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-BREAK-024")]
-    public void ExpandedListBehindADocumentationStyleDelimitedCommentJoinsTheNameLine()
-    {
-        // Arrange
-        const string input = """
-                             class C
-                             {
-                                 public int /** d */
-                                     D
-                                 {
-                                     get;
-                                     set;
-                                 }
-                             }
-                             """;
-        const string expected = """
-                                class C
-                                {
-                                    public int /** d */
-                                        D { get; set; }
-                                }
-                                """;
-
-        // Act & Assert
-        AssertRuleResult(input, expected);
-    }
-
-    /// <summary>
-    /// Verifies that a <c>/* */</c> comment that spans lines inside the declaration keeps the list on the line the
+    /// Verifies that a <c>/* */</c> comment that spans lines inside an indexer's parameter list keeps the list on the line the
     /// declaration ends on
     /// </summary>
     [TestMethod]
@@ -258,10 +154,10 @@ public class WrappedDeclarationAccessorListLayoutTests : FormatterTestsBase
     {
         // Arrange
         const string input = """
-                             class C
+                             interface I
                              {
-                                 public int /* a
-                                 b */ P { get; set; }
+                                 int this[int a /* x
+                                                y */] { get; }
                              }
                              """;
 
@@ -270,264 +166,60 @@ public class WrappedDeclarationAccessorListLayoutTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the active name of a property between <c>#else</c> and <c>#endif</c> gets its expanded list on its line,
-    /// while the copy in the inactive <c>#if</c> branch stays as written
+    /// Verifies that a declaration whose head a comment, a directive, or disabled text between its type and its name, or between
+    /// an indexer's <c>this</c> and its <c>[</c>, would keep over several lines is refused instead of having its accessor list
+    /// laid out, wherever the list was written and whatever follows it
     /// </summary>
+    /// <param name="reason">The reason that is given</param>
+    /// <param name="input">The source text</param>
+    /// <param name="reported">The text that is reported</param>
     [TestMethod]
-    [Requirement("FMT-BREAK-024")]
-    public void ExpandedListOfTheActiveNameBetweenConditionalDirectivesJoinsTheNameLine()
+    [Requirement("FMT-UNSUP-017")]
+    [DataRow(DeclarationTypeNameCommentReason, "class C\n{\n    public int // c\n        P { get; set; }\n}", "// c", DisplayName = "List on the name line behind an end-of-line comment")]
+    [DataRow(DeclarationTypeNameCommentReason, "class C\n{\n    public int // c\n        Q\n    {\n        get;\n        set;\n    } = 5;\n}", "// c", DisplayName = "Expanded list with an initializer behind an end-of-line comment")]
+    [DataRow(DeclarationTypeNameCommentReason, "class C\n{\n    public int /** d */\n        D\n    {\n        get;\n        set;\n    }\n}", "/** d */", DisplayName = "Expanded list behind a delimited documentation comment")]
+    [DataRow(DeclarationTypeNameCommentReason, "class C\n{\n    public int /* a\n    b */ P { get; set; }\n}", "/* a\n    b */", DisplayName = "List behind a delimited comment spanning lines")]
+    [DataRow(DeclarationTypeNameCommentReason, "class C\n{\n    public int\n#if X\n        S { get; init; }\n#else\n        S\n    {\n        get;\n        init;\n    }\n#endif\n}", "#if X", DisplayName = "Active name between conditional directives")]
+    [DataRow(DeclarationTypeNameCommentReason, "class C\n{\n    public int\n#if false\n        dead\n#endif\n        F\n    {\n        get;\n        set;\n    }\n}", "#if false", DisplayName = "Expanded list behind disabled text")]
+    [DataRow(DeclarationTypeNameCommentReason, "class C\n{\n    public int\n#pragma warning disable CS0168\n        G { get; set; }\n#pragma warning restore CS0168\n}", "#pragma warning disable CS0168", DisplayName = "List behind a pragma directive")]
+    [DataRow(DeclarationTypeNameCommentReason, "class C\n{\n    public int // c\n        X { get; set; } = 1 +\n                          2;\n}", "// c", DisplayName = "List behind an end-of-line comment with a wrapped binary initializer")]
+    [DataRow(DeclarationTypeNameCommentReason, "class C\n{\n    public int // c\n        Q { get; set; } // t\n        = 5;\n}", "// c", DisplayName = "List followed by a comment and an initializer on the next line")]
+    [DataRow(DeclarationTypeNameCommentReason, "partial class K\n{\n    public partial int // c\n        P { get; set; }\n}\n\npartial class K\n{\n    public partial int P\n    {\n        get => 1;\n        set\n        {\n        }\n    }\n}", "// c", DisplayName = "List of a partial property behind an end-of-line comment")]
+    [DataRow(DeclarationTypeNameCommentReason, "record R\n{\n    public int // c\n        P\n    {\n        get;\n        init;\n    }\n}", "// c", DisplayName = "Init-only list of a record property behind an end-of-line comment")]
+    [DataRow(IndexerBracketCommentReason, "interface I\n{\n    int this /* c */\n        [byte a] { get; }\n}", "/* c */", DisplayName = "List of an indexer behind a comment in front of the opening bracket")]
+    public void DeclarationKeptOverSeveralLinesByTriviaInAGapOfItsHeadIsUnsupported(string reason, string input, string reported)
     {
-        // Arrange
-        const string input = """
-                             class C
-                             {
-                                 public int
-                             #if X
-                                     S { get; init; }
-                             #else
-                                     S
-                                 {
-                                     get;
-                                     init;
-                                 }
-                             #endif
-                             }
-                             """;
-        const string expected = """
-                                class C
-                                {
-                                    public int
-                                #if X
-                                        S { get; init; }
-                                #else
-                                        S { get; init; }
-                                #endif
-                                }
-                                """;
-
-        // Act & Assert
-        AssertRuleResult(input, expected);
+        AssertUnsupportedFor(reason, input, reported);
     }
 
     /// <summary>
-    /// Verifies that disabled text of an <c>#if false</c> block between the type and the name keeps the line breaks and that
-    /// the expanded list joins the name's line
+    /// Verifies that a declaration whose type a comment inside a type argument list or a tuple type would keep over several lines
+    /// is refused instead of having its accessor list laid out
     /// </summary>
+    /// <param name="input">The source text</param>
     [TestMethod]
-    [Requirement("FMT-BREAK-024")]
-    public void ExpandedListBehindDisabledTextJoinsTheNameLine()
+    [Requirement("FMT-UNSUP-024")]
+    [DataRow("using System.Collections.Generic;\n\nclass C\n{\n    public List<int // c\n        > T { get; set; }\n}", DisplayName = "Comment inside a type argument list")]
+    [DataRow("class C\n{\n    public (int, // c\n        int) U { get; set; }\n}", DisplayName = "Comment inside a tuple type")]
+    public void DeclarationKeptOverSeveralLinesByACommentInsideItsTypeIsUnsupported(string input)
     {
-        // Arrange
-        const string input = """
-                             class C
-                             {
-                                 public int
-                             #if false
-                                     dead
-                             #endif
-                                     F
-                                 {
-                                     get;
-                                     set;
-                                 }
-                             }
-                             """;
-        const string expected = """
-                                class C
-                                {
-                                    public int
-                                #if false
-                                        dead
-                                #endif
-                                        F { get; set; }
-                                }
-                                """;
-
-        // Act & Assert
-        AssertRuleResult(input, expected);
+        AssertUnsupportedFor(DeclarationTypeCommentReason, input, "// c");
     }
 
     /// <summary>
-    /// Verifies that a <c>#pragma</c> directive between the type and the name keeps the line breaks and that the list stays
-    /// on the name's line
+    /// Verifies that an init-only list written over several lines behind an indexer that stays over several lines joins the line
+    /// of the closing bracket
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-024")]
-    public void ListBehindAPragmaDirectiveStaysOnTheNameLine()
+    public void ExpandedInitOnlyListOfAnIndexerThatStaysOverSeveralLinesJoinsTheClosingBracketLine()
     {
         // Arrange
         const string input = """
-                             class C
+                             interface I
                              {
-                                 public int
-                             #pragma warning disable CS0168
-                                     G { get; set; }
-                             #pragma warning restore CS0168
-                             }
-                             """;
-
-        // Act & Assert
-        AssertRuleResult(input);
-    }
-
-    /// <summary>
-    /// Verifies that a comment inside a type argument list keeps the line break, and that the list stays on the line of the
-    /// closing angle bracket and the name, whose column does not move
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-BREAK-024")]
-    public void ListBehindACommentInsideATypeArgumentListStaysOnTheNameLine()
-    {
-        // Arrange
-        const string input = """
-                             using System.Collections.Generic;
-
-                             class C
-                             {
-                                 public List<int // c
-                                     > T { get; set; }
-                             }
-                             """;
-        const string expected = """
-                                using System.Collections.Generic;
-
-                                class C
-                                {
-                                    public List<int // c
-                                                > T { get; set; }
-                                }
-                                """;
-
-        // Act & Assert
-        AssertRuleResult(input, expected);
-    }
-
-    /// <summary>
-    /// Verifies that a comment inside a tuple type keeps the line break, and that the list stays on the line of the tuple's
-    /// last element and the name
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-BREAK-024")]
-    public void ListBehindACommentInsideATupleTypeStaysOnTheNameLine()
-    {
-        // Arrange
-        const string input = """
-                             class C
-                             {
-                                 public (int, // c
-                                     int) U { get; set; }
-                             }
-                             """;
-        const string expected = """
-                                class C
-                                {
-                                    public (int, // c
-                                            int) U { get; set; }
-                                }
-                                """;
-
-        // Act & Assert
-        AssertRuleResult(input, expected);
-    }
-
-    /// <summary>
-    /// Verifies that the list stays on the name's line when the initializer behind it is a binary expression wrapped in front
-    /// of its operator, which starts its line under the left operand
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-BREAK-024")]
-    public void ListBehindAnEndOfLineCommentKeepsAWrappedBinaryInitializerAlignedToItsLeftOperand()
-    {
-        // Arrange
-        const string input = """
-                             class C
-                             {
-                                 public int // c
-                                     X { get; set; } = 1 +
-                                                       2;
-                             }
-                             """;
-        const string expected = """
-                                class C
-                                {
-                                    public int // c
-                                        X { get; set; } = 1
-                                                          + 2;
-                                }
-                                """;
-
-        // Act & Assert
-        AssertRuleResult(input, expected);
-    }
-
-    /// <summary>
-    /// Verifies that a comment behind the list's closing brace keeps the initializer on the line below, and that the list
-    /// stays on the name's line
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-BREAK-024")]
-    public void ListFollowedByACommentAndAnInitializerOnTheNextLineStaysOnTheNameLine()
-    {
-        // Arrange
-        const string input = """
-                             class C
-                             {
-                                 public int // c
-                                     Q { get; set; } // t
-                                     = 5;
-                             }
-                             """;
-
-        // Act & Assert
-        AssertRuleResult(input);
-    }
-
-    /// <summary>
-    /// Verifies that the declaring part of a partial property whose name a comment keeps on its own line keeps its accessor
-    /// list on the name's line
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-BREAK-024")]
-    public void ListOfAPartialPropertyBehindAnEndOfLineCommentStaysOnTheNameLine()
-    {
-        // Arrange
-        const string input = """
-                             partial class K
-                             {
-                                 public partial int // c
-                                     P { get; set; }
-                             }
-
-                             partial class K
-                             {
-                                 public partial int P
-                                 {
-                                     get => 1;
-                                     set
-                                     {
-                                     }
-                                 }
-                             }
-                             """;
-
-        // Act & Assert
-        AssertRuleResult(input);
-    }
-
-    /// <summary>
-    /// Verifies that an init-only list of a record property behind a comment that keeps the name on its own line joins the
-    /// name's line
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-BREAK-024")]
-    public void ExpandedInitOnlyListOfARecordPropertyBehindAnEndOfLineCommentJoinsTheNameLine()
-    {
-        // Arrange
-        const string input = """
-                             record R
-                             {
-                                 public int // c
-                                     P
+                                 int this[byte a, // a
+                                          byte b]
                                  {
                                      get;
                                      init;
@@ -535,10 +227,10 @@ public class WrappedDeclarationAccessorListLayoutTests : FormatterTestsBase
                              }
                              """;
         const string expected = """
-                                record R
+                                interface I
                                 {
-                                    public int // c
-                                        P { get; init; }
+                                    int this[byte a, // a
+                                             byte b] { get; init; }
                                 }
                                 """;
 
@@ -572,27 +264,6 @@ public class WrappedDeclarationAccessorListLayoutTests : FormatterTestsBase
 
         // Act & Assert
         AssertRuleResult(input, expected);
-    }
-
-    /// <summary>
-    /// Verifies that a comment between <c>this</c> and the opening bracket of an indexer keeps the line break, and that the
-    /// list stays on the line of the parameter list
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-BREAK-024")]
-    public void ListOfAnIndexerBehindACommentInFrontOfTheOpeningBracketStaysOnTheParameterListLine()
-    {
-        // Arrange
-        const string input = """
-                             interface I
-                             {
-                                 int this /* c */
-                                     [byte a] { get; }
-                             }
-                             """;
-
-        // Act & Assert
-        AssertRuleResult(input);
     }
 
     /// <summary>
@@ -718,21 +389,21 @@ public class WrappedDeclarationAccessorListLayoutTests : FormatterTestsBase
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-024")]
-    public void ListWithAnAttributedAccessorBehindAnEndOfLineCommentIsLaidOut()
+    public void ListWithAnAttributedAccessorBehindAnIndexerThatStaysOverSeveralLinesIsLaidOut()
     {
         // Arrange
         const string input = """
-                             class C
+                             interface I
                              {
-                                 public int // c
-                                     Y { [System.Obsolete] get; set; }
+                                 int this[int a, // a
+                                          int b] { [System.Obsolete] get; set; }
                              }
                              """;
         const string expected = """
-                                class C
+                                interface I
                                 {
-                                    public int // c
-                                        Y
+                                    int this[int a, // a
+                                             int b]
                                     {
                                         [System.Obsolete]
                                         get;
@@ -751,21 +422,21 @@ public class WrappedDeclarationAccessorListLayoutTests : FormatterTestsBase
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-025")]
-    public void ListWithAnInteriorCommentBehindAnEndOfLineCommentIsLaidOut()
+    public void ListWithAnInteriorCommentBehindAnIndexerThatStaysOverSeveralLinesIsLaidOut()
     {
         // Arrange
         const string input = """
-                             class C
+                             interface I
                              {
-                                 public int // c
-                                     Z { get; /* in */ set; }
+                                 int this[int a, // a
+                                          int b] { get; /* in */ set; }
                              }
                              """;
         const string expected = """
-                                class C
+                                interface I
                                 {
-                                    public int // c
-                                        Z
+                                    int this[int a, // a
+                                             int b]
                                     {
                                         get; /* in */
                                         set;
@@ -815,17 +486,17 @@ public class WrappedDeclarationAccessorListLayoutTests : FormatterTestsBase
     {
         // Arrange
         const string input = """
-                             class C
+                             interface I
                              {
-                                 public int // c
-                                     Z1 /* gap */ { get; set; }
+                                 int this[int a, // a
+                                          int b] /* gap */ { get; set; }
                              }
                              """;
         const string expected = """
-                                class C
+                                interface I
                                 {
-                                    public int // c
-                                        Z1 /* gap */
+                                    int this[int a, // a
+                                             int b] /* gap */
                                     {
                                         get;
                                         set;
@@ -846,10 +517,10 @@ public class WrappedDeclarationAccessorListLayoutTests : FormatterTestsBase
     {
         // Arrange
         const string input = """
-                             class C
+                             interface I
                              {
-                                 public int // c
-                                     H
+                                 int this[int a, // a
+                                          int b]
                              #if X
                              #endif
                                  {
@@ -864,21 +535,22 @@ public class WrappedDeclarationAccessorListLayoutTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that formatting a detached property through <see cref="ReihitsuFormatter.FormatNode"/>, as a code fix formats
-    /// a member, joins its expanded list onto the line of a name that a comment keeps on its own line
+    /// Verifies that formatting a detached indexer through <see cref="ReihitsuFormatter.FormatNode"/>, as a code fix formats a
+    /// member, joins its expanded list onto the line of the closing bracket of a parameter list that a comment keeps over
+    /// several lines
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-024")]
-    public void FormatNodeJoinsTheExpandedListOfAPropertyBehindAnEndOfLineComment()
+    public void FormatNodeJoinsTheExpandedListOfAnIndexerThatStaysOverSeveralLines()
     {
         foreach (var endOfLine in _lineEndings)
         {
-            var tree = CSharpSyntaxTree.ParseText(NormalizeLineEndings("class C\n{\n    public int // c\n        P\n    {\n        get;\n        set;\n    }\n}", endOfLine), cancellationToken: TestContext.CancellationToken);
-            var target = tree.GetRoot(TestContext.CancellationToken).DescendantNodes().OfType<PropertyDeclarationSyntax>().Single();
+            var tree = CSharpSyntaxTree.ParseText(NormalizeLineEndings("interface I\n{\n    int this[int a, // a\n             int b]\n    {\n        get;\n        set;\n    }\n}", endOfLine), cancellationToken: TestContext.CancellationToken);
+            var target = tree.GetRoot(TestContext.CancellationToken).DescendantNodes().OfType<IndexerDeclarationSyntax>().Single();
 
             var result = ReihitsuFormatter.FormatNode(target, cancellationToken: TestContext.CancellationToken).Output;
 
-            Assert.AreEqual(NormalizeLineEndings("    public int // c\n        P { get; set; }", endOfLine), result.ToFullString().TrimEnd('\r', '\n'), $"Unexpected output under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.AreEqual(NormalizeLineEndings("    int this[int a, // a\n             int b] { get; set; }", endOfLine), result.ToFullString().TrimEnd('\r', '\n'), $"Unexpected output under {DescribeLineEnding(endOfLine)} line endings.");
         }
     }
 

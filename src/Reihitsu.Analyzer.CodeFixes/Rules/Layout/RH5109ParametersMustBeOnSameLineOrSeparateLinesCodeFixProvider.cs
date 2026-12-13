@@ -1,7 +1,5 @@
-﻿using System.Collections.Generic;
-using System.Collections.Immutable;
+﻿using System.Collections.Immutable;
 using System.Composition;
-using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -9,13 +7,10 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CodeActions;
 using Microsoft.CodeAnalysis.CodeFixes;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
-using Microsoft.CodeAnalysis.Text;
 
 using Reihitsu.Analyzer.CodeFixes.Base;
 using Reihitsu.Analyzer.CodeFixes.Core;
 using Reihitsu.Analyzer.Rules.Layout;
-using Reihitsu.Core;
-using Reihitsu.Formatter;
 
 namespace Reihitsu.Analyzer.CodeFixes.Rules.Layout;
 
@@ -38,17 +33,7 @@ public class RH5109ParametersMustBeOnSameLineOrSeparateLinesCodeFixProvider : Re
     /// <returns>The updated document</returns>
     private static async Task<Document> ApplyCodeFixAsync(Document document, ParameterListSyntax parameterList, CancellationToken cancellationToken)
     {
-        return await ConstructPartsCodeFixUtilities.FormatAroundPartsAsync(document, parameterList, GetParts, keepsLinesAboveParts: true, cancellationToken).ConfigureAwait(false);
-    }
-
-    /// <summary>
-    /// Gets the parts of the parameter list, its parameters (RH5109-003, SHARED-FIX-013)
-    /// </summary>
-    /// <param name="parameterList">The construct</param>
-    /// <returns>The spans of the parts</returns>
-    private static IEnumerable<TextSpan> GetParts(SyntaxNode parameterList)
-    {
-        return ((ParameterListSyntax)parameterList).Parameters.Select(static parameter => parameter.Span);
+        return await ConstructPartsCodeFixUtilities.FormatAroundPartsAsync(document, parameterList, ConstructPartsCodeFixUtilities.GetParameterParts, keepsLinesAboveParts: true, cancellationToken).ConfigureAwait(false);
     }
 
     #endregion // Methods
@@ -86,14 +71,8 @@ public class RH5109ParametersMustBeOnSameLineOrSeparateLinesCodeFixProvider : Re
         {
             var parameterList = root.FindToken(diagnostic.Location.SourceSpan.Start).Parent?.FirstAncestorOrSelf<ParameterListSyntax>();
 
-            // The trailing side is released because the shared formatter restores the last token's trailing trivia
-            // unconditionally, so a comment behind the closing parenthesis is never crossed. The leading side stays
-            // guarded because that same entry point restores the first token's leading trivia only when the token does
-            // not start a line (RH5109-004).
             if (parameterList == null
-                || SyntaxNodeUtilities.LeadingAndInteriorContainsCommentOrDirective(parameterList)
-                || ConstructPartsCodeFixUtilities.HoldsTabInFrontOfALineOfAPart(root, text, parameterList, GetParts, keepsLinesAboveParts: true)
-                || ReihitsuFormatter.FindUnsupportedSyntax(parameterList) != null)
+                || ConstructPartsCodeFixUtilities.MayLayOutParameterList(root, text, parameterList) == false)
             {
                 continue;
             }

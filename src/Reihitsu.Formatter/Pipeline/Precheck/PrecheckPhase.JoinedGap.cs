@@ -106,6 +106,10 @@ internal sealed partial class PrecheckPhase
                    JoinedGap.ExpressionBodySemicolon => ExpressionBodySemicolonCommentReason,
                    JoinedGap.NameSeparator => NameSeparatorCommentReason,
                    JoinedGap.ArrayRankSpecifier => ArrayRankSpecifierCommentReason,
+                   JoinedGap.DeclarationTypeName => DeclarationTypeNameCommentReason,
+                   JoinedGap.DeclarationHeadKeyword => DeclarationHeadKeywordCommentReason,
+                   JoinedGap.IndexerParameterList => IndexerParameterListCommentReason,
+                   JoinedGap.ParameterListOpenParen => ParameterListOpenParenCommentReason,
                    _ => null
                };
     }

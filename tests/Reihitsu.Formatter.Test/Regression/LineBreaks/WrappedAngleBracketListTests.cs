@@ -803,8 +803,8 @@ public class WrappedAngleBracketListTests : FormatterTestsBase
 
                              public class Sample
                              {
-                                 private List<System.Collections.Generic.Dictionary<string, // note
-                                                                                    int>> Items => null;
+                                 private object Items => new List<System.Collections.Generic.Dictionary<string, // note
+                                                                                                        int>>();
                              }
                              """;
         const string expected = """
@@ -812,8 +812,8 @@ public class WrappedAngleBracketListTests : FormatterTestsBase
 
                                 public class Sample
                                 {
-                                    private List<System.Collections.Generic.Dictionary<string, // note
-                                                                                       int>> Items => null;
+                                    private object Items => new List<System.Collections.Generic.Dictionary<string, // note
+                                                                                                           int>>();
                                 }
                                 """;
 

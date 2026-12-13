@@ -18,6 +18,31 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzerTests : B
     #region Tests
 
     /// <summary>
+    /// Verifies the change doc's example: a block comment between a method's return type and its name withholds the fix, because
+    /// the formatter refuses the method (FMT-UNSUP-017), while the diagnostic stays, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-010")]
+    [Requirement("FMT-UNSUP-017")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyNoFixIsOfferedForACommentBetweenTheReturnTypeAndTheName(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void /* d */ M<U>() {|RH5110:where|} U : struct
+                                    {
+                                    }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testCode, endOfLine));
+    }
+
+    /// <summary>
     /// Verifies that correctly formatted generic constraints do not produce diagnostics
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -2514,7 +2539,7 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzerTests : B
 
                                 class C<T> /* c */ {|RH5110:where|} T : class
                                 {
-                                    void /* d */ M<U>() {|RH5110:where|} U : struct
+                                    void M<U>() /* d */ {|RH5110:where|} U : struct
                                     {
                                     }
 
@@ -2547,7 +2572,7 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzerTests : B
                                  class C<T> /* c */
                                      where T : class
                                  {
-                                     void /* d */ M<U>()
+                                     void M<U>() /* d */
                                          where U : struct
                                      {
                                      }
