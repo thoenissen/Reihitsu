@@ -135,6 +135,22 @@ public class ReihitsuFormatterDetachedRootTests : FormatterTestsBase
     }
 
     /// <summary>
+    /// Verifies that the <c>if</c> of an <c>else if</c> whose condition spans lines, as target, keeps the line aligned to an anchor
+    /// on the condition's line under that anchor, while its braces and its body stand under the <c>else</c>, with and without a tab
+    /// in the target
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-036")]
+    public async Task ElseIfTargetWithAWrappedConditionKeepsTheAnchoredLineUnderItsAnchor()
+    {
+        const string input = "class C\n{\n    void M(bool x, int a)\n    {\n        if (x)\n        {\n            a++;\n        }\n        else if⇥(N(1,\n                2)) { a--; }\n    }\n\n    bool N(int x, int y)\n    {\n        return x > y;\n    }\n}";
+        const string expected = "class C\n{\n    void M(bool x, int a)\n    {\n        if (x)\n        {\n            a++;\n        }\n        else if (N(1,\n                   2))\n        {\n            a--;\n        }\n    }\n\n    bool N(int x, int y)\n    {\n        return x > y;\n    }\n}";
+
+        await AssertFormatsTarget(input, expected, SelectElseIf);
+    }
+
+    /// <summary>
     /// Verifies that the <c>if</c> of an <c>else if</c> behind the closing brace of the <c>if</c> that owns it as target gets its
     /// braces where that line starts, not under the <c>else</c>, with and without a tab in the target
     /// </summary>

@@ -1,0 +1,350 @@
+﻿using System.Threading.Tasks;
+
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+
+using Reihitsu.Analyzer.CodeFixes.Rules.Layout;
+using Reihitsu.Analyzer.Rules.Layout;
+using Reihitsu.Analyzer.Test.Base;
+
+namespace Reihitsu.Analyzer.Test.Formatting;
+
+/// <summary>
+/// Test methods for <see cref="RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzer"/> and <see cref="RH5417FunctionAndAccessorBodyBracesMustNotShareLineCodeFixProvider"/>
+/// that verify the fix keeps the member's signature and the code of each accessor in front of its body
+/// </summary>
+[TestClass]
+public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineSignatureTests : BatchCodeFixTestsBase<RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzer, RH5417FunctionAndAccessorBodyBracesMustNotShareLineCodeFixProvider>
+{
+    #region Tests
+
+    /// <summary>
+    /// Verifies the RH5417-003 example: the signature and the accessor's modifiers keep their code
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5417-003")]
+    [Requirement("SHARED-FIX-006")]
+    public async Task VerifySpecificationExampleOfTheSignatureAndTheAccessorsModifiersIsKept(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    int _x;
+
+                                    public  int  M( int  a ,int b ) {|RH5417:{|} return a; }
+
+                                    public  int  P { get {|RH5417:{|} return _x; }  private  set {|RH5417:{|} _x = value; } }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     int _x;
+
+                                     public  int  M( int  a ,int b )
+                                     {
+                                         return a;
+                                     }
+
+                                     public  int  P
+                                     {
+                                         get
+                                         {
+                                             return _x;
+                                         }
+                                         private  set
+                                         {
+                                             _x = value;
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await Verify(ConvertEndOfLine(testCode, endOfLine), ConvertEndOfLine(fixedCode, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the change doc's example: a parameter default in the signature keeps its spacing, and the statement of the body
+    /// keeps its code
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5417-003")]
+    public async Task VerifyAParameterDefaultInTheSignatureIsKept(string endOfLine)
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    public int N(Func<int> f  =  null) {|RH5417:{|} return  1; }
+                                }
+                                """;
+        const string fixedCode = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     public int N(Func<int> f  =  null)
+                                     {
+                                         return  1;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that an accessor without a block body is a part that keeps its code, and still starts a line of its own
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5417-003")]
+    public async Task VerifyAnAccessorWithoutABlockBodyKeepsItsCode(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    int _x;
+
+                                    public  int  P { get  =>  _x; set {|RH5417:{|} _x = value; } }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     int _x;
+
+                                     public  int  P
+                                     {
+                                         get  =>  _x;
+                                         set
+                                         {
+                                             _x = value;
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the signatures of an operator, a conversion operator, and a finalizer keep their code
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5417-003")]
+    public async Task VerifyTheSignaturesOfOperatorsAndAFinalizerAreKept(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    public static  C operator +( C a, C b ) {|RH5417:{|} return a; }
+
+                                    public static  implicit operator int( C c ) {|RH5417:{|} return 0; }
+
+                                    ~C( ) {|RH5417:{|} }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     public static  C operator +( C a, C b )
+                                     {
+                                         return a;
+                                     }
+
+                                     public static  implicit operator int( C c )
+                                     {
+                                         return 0;
+                                     }
+
+                                     ~C( )
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifyEachCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the RH5417-003 example: an attribute list that holds several attributes stays one list on the signature's line,
+    /// and a parameter list that spans lines keeps its lines
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5417-003")]
+    public async Task VerifySpecificationExampleOfAnAttributeListAndAWrappedParameterListIsKept(string endOfLine)
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    [Obsolete, CLSCompliant(false)] public int M() {|RH5417:{|} return 1; }
+
+                                    public int N(int a,
+                                                    int b) {|RH5417:{|} return a; }
+                                }
+                                """;
+        const string fixedCode = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     [Obsolete, CLSCompliant(false)] public int M()
+                                     {
+                                         return 1;
+                                     }
+
+                                     public int N(int a,
+                                                     int b)
+                                     {
+                                         return a;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyEachCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the RH5417-003 example: a constructor initializer keeps its code, a lambda in it included, and so does a colon
+    /// that ends the parameter list's line, because formatting moves the line break behind it across the colon, which is no join
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5417-003")]
+    [Requirement("FMT-PIPE-035")]
+    public async Task VerifySpecificationExampleOfAConstructorInitializerIsKept(string endOfLine)
+    {
+        const string testCode = """
+                                using System;
+
+                                class B
+                                {
+                                    public B(Func<int> f)
+                                    {
+                                    }
+                                }
+
+                                class C : B
+                                {
+                                    public C() : base(() => {
+                                        return  1; }) {|RH5417:{|} int a = 0; }
+
+                                    C(string s) :
+                                        this() {|RH5417:{|} }
+                                }
+                                """;
+        const string fixedCode = """
+                                 using System;
+
+                                 class B
+                                 {
+                                     public B(Func<int> f)
+                                     {
+                                     }
+                                 }
+
+                                 class C : B
+                                 {
+                                     public C() : base(() => {
+                                         return  1; })
+                                     {
+                                         int a = 0;
+                                     }
+
+                                     C(string s) :
+                                         this()
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifyEachCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the change doc's example of a rare class: a signature that spans lines with a tab in front of one of its lines
+    /// withholds the fix, while the diagnostic stays
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5417-003")]
+    [Requirement("SHARED-FIX-013")]
+    public async Task VerifyNoFixIsOfferedForASignatureThatSpansLinesWithATabInFrontOfALine(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    public int N(int a,
+                                →→→→→int b) {|RH5417:{|} return a; }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(ExpandWhitespaceMarkers(testCode), endOfLine));
+    }
+
+    #endregion // Tests
+
+    #region BatchCodeFixTestsBase
+
+    /// <inheritdoc/>
+    protected override FixAllScenario GetFixAllScenario()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    public  int  M( int  a ) {|#0:{|} return a; }
+
+                                    public  void  N( ) {|#1:{|} M(1); }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     public  int  M( int  a )
+                                     {
+                                         return a;
+                                     }
+
+                                     public  void  N( )
+                                     {
+                                         M(1);
+                                     }
+                                 }
+                                 """;
+
+        // Each fix lays out the braces of its own member's body and keeps that member's signature
+        return new FixAllScenario(testCode,
+                                  fixedCode,
+                                  Diagnostics(RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzer.DiagnosticId, MessageFormat, 2));
+    }
+
+    #endregion // BatchCodeFixTestsBase
+}

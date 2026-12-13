@@ -1729,18 +1729,19 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzerTests : 
     }
 
     /// <summary>
-    /// Verifies the change document's example: the fix, which formats the whole declaration, joins a constructor initializer
-    /// wrapped behind its colon onto the colon's line and a type parameter wrapped below <c>where</c> onto the keyword's line,
-    /// as whole-document formatting does, also when both diagnostics are fixed together
+    /// Verifies the change document's example: the fix keeps the line break behind a constructor initializer's colon that ends
+    /// the parameter list's line, which formatting moves across the colon rather than joins, and joins a type parameter wrapped
+    /// below <c>where</c> onto the keyword's line, as a join inside the signature, also when both diagnostics are fixed together
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    [Requirement("FMT-BREAK-055")]
+    [Requirement("RH5417-003")]
+    [Requirement("FMT-PIPE-035")]
     [Requirement("FMT-BREAK-037")]
-    public async Task VerifyFixJoinsAWrappedInitializerColonAndAWrappedWhere(string endOfLine)
+    public async Task VerifyFixKeepsAWrappedInitializerColonAndJoinsAWrappedWhere(string endOfLine)
     {
         const string testCode = """
                                 class C
@@ -1760,8 +1761,8 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzerTests : 
         const string fixedCode = """
                                  class C
                                  {
-                                     C(string s)
-                                         : this(1)
+                                     C(string s) :
+                                         this(1)
                                      {
                                      }
 
@@ -1822,15 +1823,15 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzerTests : 
     }
 
     /// <summary>
-    /// Verifies that the fix keeps the initializer on its own line where a line comment behind the colon blocks the join, as
-    /// whole-document formatting does
+    /// Verifies that the fix keeps the signature as written where a line comment stands behind a colon that ends the parameter
+    /// list's line: the colon, the comment, and the initializer keep their lines
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    [Requirement("FMT-BREAK-055")]
+    [Requirement("RH5417-003")]
     public async Task VerifyFixKeepsTheInitializerBelowAColonWithACommentBehindIt(string endOfLine)
     {
         const string testCode = """
@@ -1847,9 +1848,8 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzerTests : 
         const string fixedCode = """
                                  class C
                                  {
-                                     C(string s)
-                                         : // c
-                                             this(1)
+                                     C(string s) : // c
+                                         this(1)
                                      {
                                      }
 
