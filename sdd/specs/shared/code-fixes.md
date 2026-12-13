@@ -5,7 +5,7 @@
 | ID prefix | SHARED-FIX |
 | Status | Active |
 | Code owners | `ConstructPartsCodeFixUtilities` |
-| Uses | FMT-PIPE-005, FMT-PIPE-007, FMT-PIPE-017, FMT-PIPE-018, FMT-PIPE-030, FMT-PIPE-031, FMT-PIPE-032, FMT-PIPE-033, FMT-PIPE-035, FMT-STRUCT-003, FMT-STRUCT-030, FMT-UNSUP-001, FMT-UNSUP-002, FMT-UNSUP-003, FMT-UNSUP-004, FMT-UNSUP-007, FMT-UNSUP-017, FMT-UNSUP-020, FMT-USING-009, FMT-USING-012, RH2001-009, RH2001-010, RH3004-006, RH3004-008, RH3004-009, RH5111-004, RH5303-005, RH5308-004, RH7004-004, RH7004-007, RH7309-006, RH7309-007, SHARED-ATTR-026, SHARED-BRACE-002, SHARED-BRACE-003, SHARED-CASING-014, SHARED-DIAG-008, SHARED-DIAG-010, SHARED-DIAG-011, SHARED-DOC-004, SHARED-GETONLY-008, SHARED-JOIN-001, SHARED-ORDER-002, SHARED-ORDER-006, SHARED-ORDER-008, SHARED-ORDER-009, SHARED-ORDER-010, SHARED-STMT-007 |
+| Uses | FMT-PIPE-005, FMT-PIPE-007, FMT-PIPE-017, FMT-PIPE-018, FMT-PIPE-030, FMT-PIPE-031, FMT-PIPE-032, FMT-PIPE-033, FMT-PIPE-035, FMT-PIPE-037, FMT-STRUCT-003, FMT-STRUCT-030, FMT-UNSUP-001, FMT-UNSUP-002, FMT-UNSUP-003, FMT-UNSUP-004, FMT-UNSUP-007, FMT-UNSUP-017, FMT-UNSUP-020, FMT-USING-009, FMT-USING-012, RH0001-001, RH2001-009, RH2001-010, RH3004-006, RH3004-008, RH3004-009, RH5111-004, RH5303-005, RH5308-004, RH7004-004, RH7004-007, RH7309-006, RH7309-007, SHARED-ATTR-026, SHARED-BRACE-002, SHARED-BRACE-003, SHARED-CASING-014, SHARED-DIAG-008, SHARED-DIAG-010, SHARED-DIAG-011, SHARED-DOC-004, SHARED-GETONLY-008, SHARED-JOIN-001, SHARED-LIMIT-001, SHARED-LIMIT-003, SHARED-ORDER-002, SHARED-ORDER-006, SHARED-ORDER-008, SHARED-ORDER-009, SHARED-ORDER-010, SHARED-STMT-007 |
 
 This spec covers what holds for every code fix of an analyzer rule, so a rule spec states only what its own fix produces and when it is withheld. It applies to every rule whose header names a code fix, without being listed under `Uses`; SHARED-FIX-002 applies to the rules whose header says `Fix All`.
 
@@ -2037,3 +2037,32 @@ class C
 the fields the fix would build, `private int /* note */ _value;` and `private int _count = /* five */ 5;`, hold a comment that the formatter refuses, and no code fix is offered for either property. The properties themselves hold no variable declaration, but both comments are refused in the properties as well: `/* note */` stands between the type and the name of `Value` (FMT-UNSUP-017), and `/* five */` behind the `=` of the initializer of `Count` (FMT-UNSUP-020).
 
 Example — RH5303, whose fix formats the object creation of a collection initializer: for the input of RH5303-005 whose object creation stands behind the last line of a multi-line comment, `var d = /* a` …, the object creation holds neither the variable declaration nor its `=` (FMT-UNSUP-003), and the fix is offered, although the formatter refuses the document as a whole.
+
+### SHARED-FIX-014 — A fix formats with the configured maximum line length
+
+A code fix that formats through `FormatNode`, `FormatNodeInDocumentAsync`, or `FormatNodeInDocumentWithContextAsync` MUST pass the formatter (FMT-PIPE-037) the maximum line length (SHARED-LIMIT-003) of the configuration file that the analyzers of the fix's project load (RH0001-001), and the default of 150 when that file gives the setting no valid value (SHARED-LIMIT-001). The fix's result does not change with the value (FMT-PIPE-037).
+
+Why: A team sets the maximum line length once in `reihitsu.json`, and a fix lays out its code as the formatter does (SHARED-FIX-007), so the fix has to format with the length the team set, not with a fixed one. Reading the file the analyzers read keeps the fix and the rules of one project on one configuration, and a problem RH0001 reports does not turn a fix off.
+
+Example — in a project whose additional files hold a `reihitsu.json` with `{ "formatting": { "maximumLineLength": 120 } }`, every such fix passes 120; in a project without a `reihitsu.json`, or with `{ "formatting": { "maximumLineLength": 0 } }`, it passes 150. The RH3202 fix of
+
+```csharp
+class C
+{
+    int Get() {|RH3202:=> 1|};
+}
+```
+
+gives
+
+```csharp
+class C
+{
+    int Get()
+    {
+        return 1;
+    }
+}
+```
+
+with each of these files.
