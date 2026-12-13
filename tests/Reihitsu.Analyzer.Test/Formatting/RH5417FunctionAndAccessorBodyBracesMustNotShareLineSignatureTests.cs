@@ -287,6 +287,44 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineSignatureTests :
     }
 
     /// <summary>
+    /// Verifies the RH5417-003 example of a property initializer behind the accessor list: the initializer is a part and keeps its
+    /// code, while the gap in front of it, behind the accessor list's closing brace, is laid out, and one fix corrects both bodies
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5417-003")]
+    public async Task VerifySpecificationExampleOfAPropertyInitializerBehindTheAccessorListIsKept(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    public int P { get {|RH5417:{|} return field; } set {|RH5417:{|} field = value; } }  =  5;
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     public int P
+                                     {
+                                         get
+                                         {
+                                             return field;
+                                         }
+                                         set
+                                         {
+                                             field = value;
+                                         }
+                                     } =  5;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
     /// Verifies the change doc's example of a rare class: a signature that spans lines with a tab in front of one of its lines
     /// withholds the fix, while the diagnostic stays
     /// </summary>

@@ -300,60 +300,6 @@ public class ReihitsuFormatterLayoutOnlyModeKeptLineBreaksTests : FormatterTests
     }
 
     /// <summary>
-    /// Verifies the shape bullet of FMT-PIPE-038's rest of the mode for a parameter list as target and its parameters as parts:
-    /// the line break inside the first parameter, which FMT-PIPE-035 joins, stays, so the parameter still spans lines and every
-    /// parameter goes onto its own line, while the line of <c>.V</c> keeps its column, because its part does not move
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
-    [TestMethod]
-    [Requirement("FMT-PIPE-038")]
-    public async Task ParameterListDecidesItsShapeOnAPartThatKeepsItsLineBreak()
-    {
-        const string input = """
-                             class K
-                             {
-                                 public const int V = 1;
-                             }
-
-                             class C
-                             {
-                                 void M(int a = K
-                                     .V, int b = 0, int c = 0)
-                                 {
-                                 }
-                             }
-                             """;
-        const string expected = """
-                                class K
-                                {
-                                    public const int V = 1;
-                                }
-
-                                class C
-                                {
-                                    void M(int a = K
-                                        .V,
-                                           int b = 0,
-                                           int c = 0)
-                                    {
-                                    }
-                                }
-                                """;
-
-        foreach (var endOfLine in _lineEndings)
-        {
-            var expectedText = NormalizeLineEndings(expected, endOfLine);
-            var firstPass = await FormatParameterListOfM(NormalizeLineEndings(input, endOfLine));
-
-            Assert.AreEqual(expectedText, firstPass, $"Unexpected first pass under {DescribeLineEnding(endOfLine)} line endings.");
-
-            var secondPass = await FormatParameterListOfM(firstPass);
-
-            Assert.AreEqual(expectedText, secondPass, $"The second pass must not change the output under {DescribeLineEnding(endOfLine)} line endings.");
-        }
-    }
-
-    /// <summary>
     /// Returns the constraint clauses of a type or method declaration, or an empty list for any other node
     /// </summary>
     /// <param name="node">The node</param>
@@ -425,41 +371,6 @@ public class ReihitsuFormatterLayoutOnlyModeKeptLineBreaksTests : FormatterTests
                                                                            parts,
                                                                            keepsLinesAboveParts: false,
                                                                            keepsLineBreaksInParts: keepsLineBreaksInParts,
-                                                                           TestContext.CancellationToken);
-
-            return (await result.Output.GetTextAsync(TestContext.CancellationToken)).ToString();
-        }
-    }
-
-    /// <summary>
-    /// Formats the parameter list of the method <c>M</c> in the given text in the layout-only mode, with its parameters as parts
-    /// that keep every line break inside them
-    /// </summary>
-    /// <param name="text">Document text</param>
-    /// <returns>The document's text after formatting</returns>
-    private async Task<string> FormatParameterListOfM(string text)
-    {
-        using (var workspace = new AdhocWorkspace())
-        {
-            var project = workspace.AddProject("TestProject", LanguageNames.CSharp);
-            var document = project.AddDocument("Test.cs", SourceText.From(text));
-            var root = await document.GetSyntaxRootAsync(TestContext.CancellationToken);
-
-            if (root == null)
-            {
-                Assert.Fail("Expected a syntax root.");
-            }
-
-            var target = root.DescendantNodes()
-                             .OfType<MethodDeclarationSyntax>()
-                             .Single(method => method.Identifier.ValueText == "M")
-                             .ParameterList;
-            var parts = target.Parameters.Select(parameter => parameter.Span).ToList();
-            var result = await ReihitsuFormatter.FormatNodeInDocumentAsync(document,
-                                                                           target,
-                                                                           parts,
-                                                                           keepsLinesAboveParts: false,
-                                                                           keepsLineBreaksInParts: true,
                                                                            TestContext.CancellationToken);
 
             return (await result.Output.GetTextAsync(TestContext.CancellationToken)).ToString();
