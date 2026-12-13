@@ -1629,6 +1629,7 @@ class C
 
                                         return 1;
                                     }
+
                                 default:
                                     {
                                         return 2;
@@ -1645,6 +1646,7 @@ class C
 
                                   return $"{x}".Length;
                               }
+
                           default:
                               {
                                   return 2;
@@ -1686,6 +1688,7 @@ class C
 
                                        return 1;
                                    }
+
                                default:
                                    {
                                        return 2;
@@ -1703,6 +1706,7 @@ class C
 
                                         return 1;
                                     }
+
                                 default:
                                     {
                                         return 2;
@@ -1719,6 +1723,7 @@ class C
 
                                   return $"{x}".Length;
                               }
+
                           default:
                               {
                                   return 2;

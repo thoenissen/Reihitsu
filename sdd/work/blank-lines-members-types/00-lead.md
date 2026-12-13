@@ -1,0 +1,86 @@
+# Lead — blank-lines-members-types
+
+- Issues: thoenissen/Reihitsu#2177 (agent-filed), thoenissen/Reihitsu#2065 (agent-filed). Milestone 1.9.0.
+- Slug: `blank-lines-members-types`
+- Branch: `claude/ecstatic-brown-tgpkwx` (session-designated). Draft PR: thoenissen/Reihitsu#2309.
+- Lane: **behavior change** for both. Both ask the formatter to insert blank lines it does not insert today, which `sdd/specs/formatter/blank-lines.md` lists as a non-goal (between members), so a change doc is required. One shared mechanism (the blank-line phase), one change doc for both, as the maintainer's comments ask.
+- Roles: spec author → skeptic → test implementer → implementer → cleaner → spec checker → auditor → validator; issue manager before publishing if follow-up candidates exist. None skipped.
+
+## Intake check (main @ 94398a0c, `scripts/format.sh`)
+
+Input (the maintainer's decided example on #2177):
+
+```csharp
+using System;namespace N;class C{private int _a;private int _b;public int P{get;}void M(int x){switch(x){case 1:{M(2);break;}default:{M(3);break;}}}}class D{}
+```
+
+Today's output: no blank line behind `using System;`, behind `namespace N;`, between `_b` and `P`, between `P` and `M`, between the two switch sections, or between `C` and `class D;`. Block-scoped namespace with `class A{}` `class B{}` and members: no blank line between the types nor between members either. **The goals do not hold yet — the run goes on.**
+
+## Maintainer's clarifications (summary)
+
+Both issues carry a comment recording the maintainer's decision from the 1.9.0 question round (2026-12-11, question 1, answer A with one change; also recorded in the coordinator's `state.md` Decisions). Summary:
+
+- One blank line is inserted where none is written: behind the using block; behind a file-scoped namespace declaration line; between two type declarations (#2065), top-level and nested; between every two members of a type (a nested type is a member); and between two switch sections when the first one ends with `}`. The switch-section case belongs to #2177.
+- Exception: two consecutive fields get no blank line, and a blank line the author wrote between two **undocumented** fields is removed. A field with a documentation comment in front of it still gets its blank line (RH8303). Between a field and any other member the blank line is inserted.
+- An existing blank line is kept (other than the field exception).
+- Unchanged: no blank line behind an opening `{` or in front of a closing `}`, and none between enum members.
+- The decided output for the input above is:
+
+```csharp
+using System;
+
+namespace N;
+
+class C
+{
+    private int _a;
+    private int _b;
+
+    public int P { get; }
+
+    void M(int x)
+    {
+        switch (x)
+        {
+            case 1:
+                {
+                    M(2);
+
+                    break;
+                }
+
+            default:
+                {
+                    M(3);
+
+                    break;
+                }
+        }
+    }
+}
+
+class D;
+```
+
+## Maintainer answers
+
+- 2026-12-11 (1.9.0 question round, before this run): question 1, answer A with the field exception — as summarized above. Applies to both issues.
+
+## Decisions taken
+
+| # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
+|---|---|---|---|---|---|---|
+| 2 | Skeptic | File the extern-alias / file-attribute-list blank lines as a follow-up? | Drop | The question as asked in the 1.9.0 round stated its list of places is complete, so the maintainer's answer already decides these gaps stay as written (02-skeptic.md) | Decided by the maintainer's answer; nothing changes | — |
+| 1 | Intake | Do the recorded decision comments (agent footer) count as maintainer answers? | Yes | The coordinator's `state.md` Decisions line of 2026-12-11 records the same answer as the maintainer's, from the 1.9.0 question round; the comments only copy it onto the issues | Internal: which record holds the answer | — |
+
+## Follow-up candidates
+
+- ~~Blank lines behind extern alias directives and behind file-level attribute lists (01-spec-author.md)~~ — dropped, decision 2.
+- F1: RH5020 reports a `/* */` comment that starts its line with code behind it, while the formatter removes the blank line above it in front of a statement — formatter/analyzer disagreement already on `main` (02-skeptic.md).
+
+## Worklist / next step
+
+- Done: claim, intake check, spec author (01, spec written; change doc Draft; output questions Q1–Q6 for the batch before the test implementer).
+- Done: skeptic (02): #2065 proceeds; #2177 needs output questions. Batch = Q1, Q2, Q3, Q5, Q6 (01-spec-author.md) + S1–S6 (02-skeptic.md; S5 replaces Q4). Skeptic's internal spec recommendations go to the spec author with the answers.
+- PAUSED by the maintainer (2026-12-13): after the skeptic's handover, push and start no further role until the maintainer says to resume.
+- Next on resume: ask Q1–Q6 plus the skeptic's output questions as one batch, before the test implementer.
