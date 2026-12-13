@@ -43,6 +43,7 @@ Principle P9 (maintainer decision, recorded in the issue body): a code fix chang
 | 11 | Skeptic (03) | Change-doc wording "the formatter does not change" | Reword to "the formatter's requirements do not change" | Accurate: the formatter's code changes (class T) | Internal | — |
 | 12 | Skeptic (03) | RH5417 lambda body in an RH5403 header: no fix offered; on `main` the RH5403 fix cleared it as a side effect | Accept; one line in PR Review notes | Supported end state (policy, Code-fix coverage) | Follows from P9 and decision 3 | — |
 | 13 | Lead | Output-question stop before the test implementer | No stop: every visible output change of the change doc follows the P9 answered pattern (decisions 1, 3), a rare-shape decision (4, 7, 8), a rare-class withholding (5, 7), or an unchanged requirement (9) | maintainer.md, resolved output questions | — | — |
+| 14 | Spec author (04) | FMT-PIPE-036 anchored-line sentence may lose its only caller (RH5403 header is now a part) | Spec checker verifies whether another caller still reaches it; FMT-SPACE-029 and FMT-PIPE-036 coverage that moves out of RH5403 tests goes to formatter tests (test implementer) | Coverage-first; keep requirements covered | Internal | — |
 
 ## Follow-up candidates
 
@@ -56,4 +57,5 @@ Principle P9 (maintainer decision, recorded in the issue body): a code fix chang
 - Known build risk (02): RH5110 under decision 3 cannot use the declaration as the FMT-PIPE-035 layout-only target; watch for escalation 9.
 - Known: architecture test fails on 17 tests tagged with retired RH5110-005 — test implementer retags.
 - Done: skeptic 03 (proceed narrower, commit a0b12bf); decisions 7–13.
-- Next: fresh spec author 04 — amend change doc/spec for decisions 4, 7–11 and the missing visible output changes (03 gap 2), then set Status: Accepted. Then test implementer 05.
+- Done: spec author 04 (commit 2b727a6), change doc Accepted. No output questions open (decision 13).
+- Next: test implementer 05 (matrix; retag RH5110-005 tests; formatter tests for FMT-SPACE-029/FMT-PIPE-036 coverage; measure RH5110 `=>` on a later line once built — implementer/test implementer).
