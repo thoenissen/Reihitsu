@@ -70,4 +70,5 @@ Principle P9 (maintainer decision, recorded in the issue body): a code fix chang
 - Done: spec author 07 (73a57c7): FMT-PIPE-038 added (architecture coverage test fails until a test covers it).
 - Done: test implementer 08 (3a470e4, 862b83d). Formatter test project does not compile until `keepsLineBreaksInParts` exists (implementer adds it).
 - Done: implementer 09 (28beaf5, 4e3374f): all tests pass (Debug); +69/-15, no new type; added a guard in `LineBreakListRewriter.IsMultiLineAfterChainLayout` (existing prediction of a later join) — auditor to judge.
-- Next: cleaner 10 → spec checker 11 → auditor 12 → validator.
+- Done: cleaner 10 (645cb36): clean, Release 0 warnings; decision 6 — nothing dead.
+- Next: spec checker 11 (also decision 14: FMT-PIPE-036 reachability) → auditor 12 → validator.
