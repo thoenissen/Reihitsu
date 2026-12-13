@@ -90,4 +90,5 @@ Principle P9 (maintainer decision, recorded in the issue body): a code fix chang
 - Done: cleaner 17 (7c26ccc): clean.
 - Done: spec checker 18 (a57feff): consistent.
 - Done: auditor 19 (c31dd52) on 822bd3b: F1–F4 closed; new F5 → repair round 2 (decision 27).
-- Next (round 2): spec author 20 → test implementer 21 → cleaner 22 → spec checker 23 → auditor 24 → validator 25.
+- Done: spec author 20 (65c01f9). Decision: test implementer writes all five tests 20 names (incl. the three optional ones: they pin visible change-doc outputs).
+- Next (round 2): test implementer 21 → cleaner 22 → spec checker 23 → auditor 24 → validator 25.
