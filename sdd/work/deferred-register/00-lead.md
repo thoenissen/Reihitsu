@@ -51,7 +51,7 @@ _None yet._
 ## Worklist
 
 - [x] Claim (b2309f6 base), draft PR #2312, prepare.sh
-- [ ] Test implementer
+- [x] Test implementer (01, fcd653a): 11 tooling rows red as expected; architecture project needs `DeferredRegister` helper
 - [ ] Implementer
 - [ ] Cleaner
 - [ ] Spec checker
@@ -59,4 +59,4 @@ _None yet._
 - [ ] Validator
 - [ ] Issue manager, note, publish
 
-Next step: spawn the test implementer.
+Next step: spawn the implementer.
