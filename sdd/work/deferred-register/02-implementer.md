@@ -56,3 +56,5 @@ _None._
 
 ## Follow-up candidates
 _None._ (Process: `MarkdownLinkTests` and `SelfReferentialTrackerReferenceTests` each keep their own directory walker beside `SquadFolderReferences`. They scan for different things, and I record it here only as an observation for the lead, not as a candidate.)
+
+Status follow-up: the lead accepted the change doc and the three decisions; `sdd/changes/2026-12/squad-deferred-register.md` now reads `Status: Accepted` (976a528).
