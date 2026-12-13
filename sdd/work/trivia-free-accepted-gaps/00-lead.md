@@ -30,12 +30,15 @@ _None yet._
 |---|---|---|---|---|---|---|
 | 1 | Claim | Lane | Tooling | All paths are tooling or test | Tooling is no visible surface | claim |
 | 2 | Tests | Report format beyond the quotable line (separate `accepted gap classes` list, literal `<G> accepted gaps` also for 1, per-occurrence count, limit inclusive at 150 measured on B's line without line ending) | Accept the test implementer's choices | Consistent with the existing report and the issue's literal line | Measurement report is tooling | 24fb1fe |
+| 4 | Implementer | `break-missing` acceptance reads "A's line" as both A lines next to the gap; array initializers count as collection elements; switch-section statements not accepted | Accept | No input distinguishes the readings; consistent with decision 3 | Tooling | 85dc1be |
+| 5 | Implementer | Pass rate stays 10 / 1865 (5523 accepted gaps) because blank lines between type members and at namespace/file level remain failures | Link with `Closes #2231` | The issue's decided output (counting and reporting accepted gaps) is met; it promised no rate | Tooling | 85dc1be |
 | 3 | Tests | Blank lines between switch-section statements, and A-over-limit-while-B-fits case | Leave undecided/uncovered | Issue does not name the first; no input found for the second | Tooling | 24fb1fe |
 
 ## Follow-up candidates
 
 - Formatter: uneven spacing inside array-initializer braces from trivia-free input (`new[] {1, 2 }`) — `01-test-implementer.md`, unchecked against a spec.
 - Formatter: joining `}, new Item` between array-initializer elements holding object initializers — `01-test-implementer.md`, unchecked against a spec.
+- trivia-free measurement: blank lines between type members (`blank-missing in ClassDeclaration`, 4531 in src/, 2775 in Scruffy) and namespace/file-level blank lines keep almost every file failing — accept them in the measurement or close them in the formatter — `02-implementer.md`.
 
 ## Audited SHA
 
@@ -43,4 +46,4 @@ _Not audited yet._
 
 ## Next step
 
-Test implementer done (24fb1fe, handover 10168bd). Spawn the implementer.
+Test implementer done (24fb1fe, handover 10168bd). Implementer done (85dc1be, handover 6c0ce48): `TRIVIA-FREE: 10 / 1865 passed (0.5 %), 5523 accepted gaps`. Spawn the cleaner.
