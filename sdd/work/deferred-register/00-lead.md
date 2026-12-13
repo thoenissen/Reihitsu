@@ -41,6 +41,10 @@ _None yet._
 | 1 | Lane | Where are register entries written, and how does the lane check see them? | The lead writes register entries, from what the handovers carry, in the same commit as the run's note, in a run of any lane. So `squad/deferred/**` must be admitted by every lane, as `squad/notes/**` is (the lane-check table in `scripts/README.md` and its classifier). | The issue's proposal; a run of any lane meets candidates, and the issue manager does not touch the repository. An entry that only a tooling lane admits would make every bug-fix run fail its lane check. | Process and tooling only | — |
 | 2 | Lane | Is "no file references a register entry by name" enforced? | Yes, like the notes rule (`SquadNoteReferenceTests`), in this run. | The issue states the rule "like notes", and the notes rule is enforced; an unenforced twin rule drifts. The test implementer runs anyway for decision 1. | Tests only | — |
 | 3 | Scope | The issue's migration of existing issues ("Session 3") | Out of the run. | The issue names it as a separate later session. | Nothing changes | — |
+| 4 | Implementer | Do process, tooling, and script cleanups go to the register? | No, they stay follow-up issues. | The issue exempts process/tooling/script follow-ups from the filter; the register serves code shapes. | Process only | 55b7f64 |
+| 5 | Implementer | Copies that already diverged into a defect | The defect is a follow-up candidate and passes through the filter like any other. | The filter applies to every candidate about code behavior; a damaging defect passes it anyway. | Process only | 55b7f64 |
+| 6 | Implementer | What is an independent sighting? | A sighting from a run of another issue. | A run sighting its own shape twice is no evidence of frequency. | Process only | 55b7f64 |
+| 7 | Implementer | Accept the change doc | Accepted (lane runs no skeptic). | Matches the issue's proposals and decisions above. | Process only | — |
 
 ## Follow-up candidates
 
@@ -52,11 +56,11 @@ _None yet._
 
 - [x] Claim (b2309f6 base), draft PR #2312, prepare.sh
 - [x] Test implementer (01, fcd653a): 11 tooling rows red as expected; architecture project needs `DeferredRegister` helper
-- [ ] Implementer
+- [x] Implementer (02, 55b7f64/785242d): tests pass; change doc Accepted via status follow-up
 - [ ] Cleaner
 - [ ] Spec checker
 - [ ] Auditor
 - [ ] Validator
 - [ ] Issue manager, note, publish
 
-Next step: spawn the implementer.
+Next step: cleaner (C# changed), then spec checker.
