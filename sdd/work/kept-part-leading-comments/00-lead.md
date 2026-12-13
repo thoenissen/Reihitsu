@@ -23,6 +23,7 @@
 
 ## State
 
-- Merge of origin/main 94398a0 in progress (uncommitted).
+- Merge committed 37add79 (spec author 01, implementer 02); all projects green Debug; RH5105–RH5109 pass `keepsLinesAboveParts: true` through main's shared `MayLayOutParameterList`/`GetParameterParts`.
+- Next: cleaner (03), auditor on the merge (04), validator (05), delete sdd/work, push without [skip ci].
 - Spec author 01: specs resolved, staged.
 - Next (was): spec author (01) resolves the two spec files; implementer (02) resolves src, checks every new caller of the kept-parts utilities whose signature this PR changed (`FormatAroundPartsAsync`, `HoldsTabInFrontOfALineOfAPart`) and every interaction with #2296/#2278, builds, tests, commits the merge.
