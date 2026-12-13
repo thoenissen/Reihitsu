@@ -12,6 +12,8 @@ Starts only after the v1.8.0 tag (decision 2026-12-13: one version at a time). A
 
 Pilot "decide per area first": survey `inventory/survey-1.9.0.md`, decisions of 2026-12-11 on the issues (comments), run plan `inventory/runs-1.9.0.md`. New issues: #2227 (setting) #2228 #2229 #2230 (wrapping, split from umbrella #2176, closed after #2230) #2231 (measurement counts kept layout).
 
+Also (triage 2026-12-13): `#2293 #2315` (tooling), #2300, #2287, #2288 — no predecessors.
+
 Runs (predecessors):
 - start now: `#2177 #2065` (R2, first among behavior changes) · `#1440 #2179 #2153` (R3) · `#2227` (R6) · `#2231` (R14)
 - After #2275 (spec split, 1.8.0) the chain is re-planned per file in state.md Plan. Before:
@@ -21,6 +23,8 @@ Runs (predecessors):
 - R2 → `#1518 #950` (R11) → `#1659 #1538` (R12); R2 → `#1095` (R13)
 
 ## 1.10.0 — comments, blank lines, doc-comment formatting, directive and comment line ends (milestone 18)
+
+Triage 2026-12-13: #2291 (tab gate, decided) → #2290 (comment gate, OQ scope), same code fixes.
 
 ## 1.11.0 — documentation-comment rules and regions (milestone 19)
 

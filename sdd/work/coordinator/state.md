@@ -7,6 +7,7 @@ Milestone numbers: Backlog = 20 (parked rare cases, unplanned), 1.8.0 = 16, 1.9.
 
 ## Decisions
 
+- 2026-12-13 · triage: 1A — 1.9.0: `#2293 #2315` (one tooling run), #2300, #2287, #2288; 1.10.0: #2291 then #2290. Comments on all 7.
 - 2026-12-13 · 1.9.0 hold: 1A — one version at a time: no 1.9.0 run starts or merges before the v1.8.0 tag; runs already started may finish but their PRs wait. #2180 and #2178 (merged) ship in 1.8.0. Batch lists only active-milestone runs.
 - 2026-12-12 · 1.8.0 freeze: 1A — only release-blocking defects of 1.8.0's own changes and release-check findings enter 1.8.0; every other follow-up goes to its theme milestone or Backlog. Applied at every triage. 2A — check whether the line-breaks chain runs share only `line-breaks.md` or also LineBreakPhase code; split the spec where only the spec is shared.
 - 2026-12-12 · triage: 1A — 1.8.0: #2253 #2264 #2265 #2268 #2269 (free), #2271 (after #2231), #2274 (after #2181, not with #1140); 1.9.0: #2250 (after #2232 in the chain); 1.12.0: #2251 #2252 (one run); Backlog: #2254 #2266 #2267 #2272 (with #2235) #2273 (with #2238). Comments on all 15.
@@ -46,6 +47,7 @@ Watch: possibly done, the run verifies: #1436 (static part), #1081 item 2, #1131
 
 ## Status
 
+Status 2026-12-13 (d): triage applied (1A), 7 comments.
 Status 2026-12-13 (c): merged origin/main into coordinator on the maintainer's request (new rules: follow-up filter, deferred register `squad/deferred/`, Backlog takes no new rare case, gh api only, trivia-free line in finish). Triage asked (question 1, 7 issues, freeze applies): 1.9.0: `#2293 #2315` (one tooling run, FixtureRunner), #2300 (docs/process), #2287 (rule-page docs), #2288 (dead Core method); 1.10.0: #2291 (tabs gate, decided) then #2290 (OQ A/B, comment gate), serial (same fixes). Options 1A apply / 1B change rows. Recommendation 1A.
 Status 2026-12-13 (b): answer 1A — 1.9.0 on hold until v1.8.0; start-now set corrected to 1.8.0 only.
 Status 2026-12-13 (a): maintainer asked why #2227 (1.9.0) is in the batch. The 1.9.0 runs were handed out by the coordinator since 12-11 without a maintainer decision; everything merged to main ships with the next release, so they would ship in 1.8.0. Asked: 1 (A: hold all 1.9.0 runs until the v1.8.0 tag, except the 1.9.0 runs already merged / B: keep them parallel and ship what merges in 1.8.0). Recommendation 1A.
@@ -78,4 +80,4 @@ Status 2026-12-07 (f): finished 1.7.0, notes given (release check on 3cb9f17b6: 
 
 ## Next
 
-Apply the answer to triage question 1 (Status 2026-12-13 (c)). On merges `/coordinator batch` (1.8.0 only; 1.9.0 waits for the v1.8.0 tag). Close umbrella #2176 when #2230 merges.
+On merges `/coordinator batch` (1.8.0 only; 1.9.0 waits for the v1.8.0 tag). Close umbrella #2176 when #2230 merges.
