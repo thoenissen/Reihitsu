@@ -325,6 +325,186 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineSignatureTests :
     }
 
     /// <summary>
+    /// Verifies the change doc's example of a rare class: a property initializer behind the accessor list that spans lines, with a
+    /// tab in front of a line that moves, withholds the fix, while the diagnostic stays
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5417-003")]
+    [Requirement("SHARED-FIX-013")]
+    public async Task VerifyNoFixIsOfferedForAMultiLinePropertyInitializerWithATabInFrontOfALine(string endOfLine)
+    {
+        const string testCode = """
+                                using System.Collections.Generic;
+
+                                class C
+                                {
+                                    public List<int> P { get {|RH5417:{|} return field; } } = new List<int>
+                                    {
+                                →1,  2
+                                    };
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(ExpandWhitespaceMarkers(testCode), endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the change doc's example of a rare class: a tab in front of a comment line above a property initializer behind the
+    /// accessor list, which moves with the initializer, withholds the fix, while the diagnostic stays
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5417-003")]
+    [Requirement("SHARED-FIX-013")]
+    public async Task VerifyNoFixIsOfferedForATabInFrontOfACommentLineAbovePropertyInitializer(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    public int Q { get {|RH5417:{|} return field; } }
+                                →// c
+                                    =  5;
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(ExpandWhitespaceMarkers(testCode), endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the change doc's other side of the rare class: a tab in front of a property initializer on one line of its own
+    /// withholds nothing, and the initializer keeps its code behind the accessor list's closing brace
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5417-003")]
+    [Requirement("SHARED-FIX-013")]
+    public async Task VerifyATabInFrontOfAOneLinePropertyInitializerOnItsOwnLineWithholdsNothing(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    public int P { get {|RH5417:{|} return field; } }
+                                →=  5;
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     public int P
+                                     {
+                                         get
+                                         {
+                                             return field;
+                                         }
+                                     } =  5;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(testCode), fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the change doc's example of a property initializer behind the accessor list that spans lines: it moves as one
+    /// piece with its <c>=</c>, so its later lines keep their offset to it and its code
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5417-003")]
+    public async Task VerifySpecificationExampleOfAMultiLinePropertyInitializerMovesAsOnePiece(string endOfLine)
+    {
+        const string testCode = """
+                                using System.Collections.Generic;
+
+                                class C
+                                {
+                                    public List<int> P { get {|RH5417:{|} return field; } } = new List<int>
+                                                                                       {
+                                                                                           1,  2
+                                                                                       };
+                                }
+                                """;
+        const string fixedCode = """
+                                 using System.Collections.Generic;
+
+                                 class C
+                                 {
+                                     public List<int> P
+                                     {
+                                         get
+                                         {
+                                             return field;
+                                         }
+                                     } = new List<int>
+                                             {
+                                                 1,  2
+                                             };
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the change doc's example of a property initializer behind the accessor list whose later line would start left of
+    /// the member's line once its <c>=</c> moves behind the closing brace: it cannot keep its lines and is laid out as formatting
+    /// lays it out
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5417-003")]
+    [Requirement("FMT-PIPE-035")]
+    public async Task VerifyAMultiLinePropertyInitializerThatCannotKeepItsLinesIsLaidOut(string endOfLine)
+    {
+        const string testCode = """
+                                using System.Collections.Generic;
+
+                                class C
+                                {
+                                    public List<int> P { get {|RH5417:{|} return field; } } = new List<int>
+                                    {
+                                        1,  2
+                                    };
+                                }
+                                """;
+        const string fixedCode = """
+                                 using System.Collections.Generic;
+
+                                 class C
+                                 {
+                                     public List<int> P
+                                     {
+                                         get
+                                         {
+                                             return field;
+                                         }
+                                     } = new List<int>
+                                         {
+                                             1,
+                                             2
+                                         };
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
     /// Verifies the change doc's example of a rare class: a signature that spans lines with a tab in front of one of its lines
     /// withholds the fix, while the diagnostic stays
     /// </summary>
