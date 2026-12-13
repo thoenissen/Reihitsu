@@ -52,11 +52,16 @@ Principle P9 (maintainer decision, recorded in the issue body): a code fix chang
 | 20 | Spec author (07) | Decision 17 written as its own requirement FMT-PIPE-038 (not inside FMT-PIPE-035); change doc section 12 removed and renumbered; case 3 keeps the part's code under the variant | Accept all three | One requirement per decision (sdd/README.md); no source cites the section numbers; follows from the variant | Internal (spec structure) | 73a57c7 |
 | 21 | Spec checker (11) | Finding 2: FMT-PIPE-036's anchored-line sentence no longer reached by a code fix | Leave the text as written (deliberately) | Still true of the entry point, covered by `ElseIfTargetWithAWrappedConditionKeepsTheAnchoredLineUnderItsAnchor`; dropping or annotating it buys nothing a reader needs | Internal (spec text) | — |
 | 22 | Spec checker (11) | Finding 1: stale doc comment citing retired RH5110-005 (`EmptyTypeDeclarationSemicolonAnalysisUtilities.cs:253`) | Route to the cleaner as a comment-only repair, proved with `verify-text-only.sh`; no spec-checker re-run for a proven comment-only change, the auditor audits the whole tree next | Section 7: comment findings to the cleaner | Internal | — |
+| 23 | Auditor (13), repair round 1 | F1 (high, PR-introduced): RH5110 skips the tab withholding the other layout-only callers use | Refuse the class with the existing `ConstructPartsCodeFixUtilities.HoldsTabInFrontOfALineOfAPart`; RH5110-003 and change doc state it; tests | Rare class (RH5601 reports the tab); existing cheap check | Withholding for a rare class | — |
+| 24 | Auditor (13), round 1 | F2 (medium): RH5110 part that moves, spans lines, with a later line left of the target's line falls back (= `main`'s output, expression body becomes a block) | Keep the fallback; RH5110-003 and change doc section 2 name it; tests pin both sides of the boundary | Rare shape; FMT-PIPE-035/038 fallback already decided; `main`'s output | Rare shape, `main`'s output — listed in PR Review notes | — |
+| 25 | Auditor (13), round 1 | F3 (medium): RH5417 lays out a property initializer behind the accessor list, while RH5417-003 says every non-brace token is a part | Bring the code to RH5417-003: the code behind the accessor list is a part (token-run part, as the header); test | Same requirement; P9 | Decided by RH5417-003 as written | — |
+| 26 | Auditor (13), round 1 | F4 (low): `KeepsLineBreaksIn` guard in `LineBreakListRewriter.IsMultiLineAfterChainLayout` and test `ParameterListDecidesItsShapeOnAPartThatKeepsItsLineBreak` reach only a direct call | Delete guard and test; spec author removes any FMT-PIPE-038 statement only that input reaches | policy, Supported inputs | No caller reaches it | — |
 
 ## Follow-up candidates
 
 - RH5412–RH5416/RH5418 respace modifiers in the header, which the spec does not state (01-skeptic). Rare, no corpus hit, no damage → `register`.
 - RH5403 with a `/** */` comment between the header and `{`: fix gives `if (a > 0)`, blank line, `/** c */ {` — same as `main`, not touched by the run (05-test-implementer). Rare, no damage, no corpus hit → `register`.
+- RH5303 provider computes its `new`-head part privately; `GetTokenRunPart` gives the same span (13-auditor). Cleanup → `register`.
 - RH5301, RH5302, RH5205, RH3004 format the inside of their targets without parts, not measured (01-skeptic). No corpus hit named, no damage → `register`.
 
 ## Worklist / next step
@@ -75,4 +80,6 @@ Principle P9 (maintainer decision, recorded in the issue body): a code fix chang
 - Done: cleaner 10 (645cb36): clean, Release 0 warnings; decision 6 — nothing dead.
 - Done: spec checker 11 (d93dbce): 2 small findings → decisions 21, 22.
 - Done: cleaner 12 (2a9db95): comment fixed, text-only proof PASS.
-- Next: auditor 13 → validator 14.
+- Done: auditor 13 (c11f148) on audited head 372f745: findings F1–F4 → repair round 1 (decisions 23–26).
+- PR Review notes to include: decision 12 and the RH5417 constructor-initializer lambda on one line now stays reported without a fix (13 hint).
+- Next (round 1): spec author 14 → test implementer 15 → implementer 16 → cleaner 17 → spec checker 18 → auditor 19 (repair only) → validator 20.
