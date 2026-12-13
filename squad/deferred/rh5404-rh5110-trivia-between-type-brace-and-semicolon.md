@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Kind | rare shape |
-| Component | RH5404 and RH5110 code fixes (RH5404-004, RH5110-005) |
+| Component | RH5404 code fix (RH5404-004); RH5110 code fix until RH5110-005 was retired |
 
 ## Input
 
@@ -22,6 +22,20 @@ class D<T> where T : class
 ```
 
 ## Output today
+
+Since the RH5110 fix lays out only its constraint clauses (RH5110-003), RH5110 is offered for the second input and keeps the brace, the comment, and the semicolon:
+
+```csharp
+class D<T>
+    where T : class
+{
+    int _x;
+}
+// c
+;
+```
+
+Observed on the branch of PR #2316 at `4703daf` with `scripts/apply-fix.sh RH5110 <fixture-dir>`, under LF and CRLF. The rest of this section is the earlier observation; the RH5404 part of it is unchanged by that run.
 
 Both are reported, and neither fix is offered (`no-fix-offered`):
 
@@ -63,3 +77,4 @@ Why B: every fix that formats a type declaration then treats this gap alike, and
 | Date | Run | Pull request |
 |---|---|---|
 | 2026-12-11 | issue #2238 | #2225 |
+| 2026-12-13 | fix-scope-p9 (issue #1140) | #2316 |
