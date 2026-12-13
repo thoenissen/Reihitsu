@@ -1,0 +1,82 @@
+# Lead — blank-lines-members-types
+
+- Issues: thoenissen/Reihitsu#2177 (agent-filed), thoenissen/Reihitsu#2065 (agent-filed). Milestone 1.9.0.
+- Slug: `blank-lines-members-types`
+- Branch: `claude/ecstatic-brown-tgpkwx` (session-designated). Draft PR: thoenissen/Reihitsu#2309.
+- Lane: **behavior change** for both. Both ask the formatter to insert blank lines it does not insert today, which `sdd/specs/formatter/blank-lines.md` lists as a non-goal (between members), so a change doc is required. One shared mechanism (the blank-line phase), one change doc for both, as the maintainer's comments ask.
+- Roles: spec author → skeptic → test implementer → implementer → cleaner → spec checker → auditor → validator; issue manager before publishing if follow-up candidates exist. None skipped.
+
+## Intake check (main @ 94398a0c, `scripts/format.sh`)
+
+Input (the maintainer's decided example on #2177):
+
+```csharp
+using System;namespace N;class C{private int _a;private int _b;public int P{get;}void M(int x){switch(x){case 1:{M(2);break;}default:{M(3);break;}}}}class D{}
+```
+
+Today's output: no blank line behind `using System;`, behind `namespace N;`, between `_b` and `P`, between `P` and `M`, between the two switch sections, or between `C` and `class D;`. Block-scoped namespace with `class A{}` `class B{}` and members: no blank line between the types nor between members either. **The goals do not hold yet — the run goes on.**
+
+## Maintainer's clarifications (summary)
+
+Both issues carry a comment recording the maintainer's decision from the 1.9.0 question round (2026-12-11, question 1, answer A with one change; also recorded in the coordinator's `state.md` Decisions). Summary:
+
+- One blank line is inserted where none is written: behind the using block; behind a file-scoped namespace declaration line; between two type declarations (#2065), top-level and nested; between every two members of a type (a nested type is a member); and between two switch sections when the first one ends with `}`. The switch-section case belongs to #2177.
+- Exception: two consecutive fields get no blank line, and a blank line the author wrote between two **undocumented** fields is removed. A field with a documentation comment in front of it still gets its blank line (RH8303). Between a field and any other member the blank line is inserted.
+- An existing blank line is kept (other than the field exception).
+- Unchanged: no blank line behind an opening `{` or in front of a closing `}`, and none between enum members.
+- The decided output for the input above is:
+
+```csharp
+using System;
+
+namespace N;
+
+class C
+{
+    private int _a;
+    private int _b;
+
+    public int P { get; }
+
+    void M(int x)
+    {
+        switch (x)
+        {
+            case 1:
+                {
+                    M(2);
+
+                    break;
+                }
+
+            default:
+                {
+                    M(3);
+
+                    break;
+                }
+        }
+    }
+}
+
+class D;
+```
+
+## Maintainer answers
+
+- 2026-12-11 (1.9.0 question round, before this run): question 1, answer A with the field exception — as summarized above. Applies to both issues.
+
+## Decisions taken
+
+| # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
+|---|---|---|---|---|---|---|
+| 1 | Intake | Do the recorded decision comments (agent footer) count as maintainer answers? | Yes | The coordinator's `state.md` Decisions line of 2026-12-11 records the same answer as the maintainer's, from the 1.9.0 question round; the comments only copy it onto the issues | Internal: which record holds the answer | — |
+
+## Follow-up candidates
+
+(none yet)
+
+## Worklist / next step
+
+- Done: claim, intake check.
+- Next: spawn spec author.
