@@ -9,6 +9,7 @@ Notes are the squad's feedback loop: what a run cost, which questions reached th
 - **Other sessions may add one.** A session that works on the agent process, or that hits a process problem worth keeping, may write a note in the same form, named after its topic.
 - **Temporary.** A note is deleted once its content is folded into a rule — in `AGENTS.md`, a process file under `squad/` or `sdd/` (the playbook, a role file, a squad part such as `findings.md`, `failure-classes.md`, `sdd/README.md`, or `sdd/policy.md`) — or judged not relevant. The PR that folds or drops notes names them.
 - **Never referenced.** No file outside `squad/notes/` names a note: not a spec, change doc, role file, playbook, script, or source file. A rule that comes out of notes states its reason itself, in a process change doc under `sdd/changes/` (`Affected requirements: none — process change`). The one exception is a run's temporary working docs under `sdd/work/`, which may name the run's note because the folder is deleted before the pull request is merged. `SquadNoteReferenceTests` in `Reihitsu.ArchitectureTests` enforces this, and skips `sdd/work/` for that reason.
+- **The register is reviewed with them.** A session that evaluates the notes also reviews the [deferred register](../deferred/README.md), as its README states: it promotes the entries that now pass, and keeps the rest.
 - **The squad never tunes itself.** A note may suggest a rule; only the maintainer, or a session the maintainer starts for it, turns a suggestion into a rule.
 
 ## Form

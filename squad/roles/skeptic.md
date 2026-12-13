@@ -83,7 +83,7 @@ Verdict: proceed | proceed narrower | do not make the change | output question
 <the refuse option, its cost against the requested change's, and whether the input class is rare; for an unsupported shape, also its span, the special cases it would delete, and the common code it would refuse; then any other simpler option, or _None._>
 
 ## Output questions
-<a case within the run's issues whose visible output is in question (`maintainer.md`, *What reaches the maintainer*): the input, the output today, and the output each reading gives, in the shape *Output questions* in `sdd/asking-the-maintainer.md` gives (C# for code, *Surfaces that are not code* otherwise), with your recommendation; or _None._>
+<a case within the run's issues whose visible output is in question (`maintainer.md`, *What reaches the maintainer*): the input, the output today, and the output each reading gives, in the shape *Output questions* in `sdd/asking-the-maintainer.md` gives (C# for code, *Surfaces that are not code* otherwise), with your recommendation and the facts `sdd/policy.md`, *Follow-up filter*, reads; or _None._>
 
 ## Internal choices
 <competing readings or options that change no visible output, each with its consequence and your recommendation; or _None._>
@@ -95,7 +95,7 @@ Verdict: proceed | proceed narrower | do not make the change | output question
 <the components, the decision they share, and the input or the places that show it; or _None._>
 
 ## Follow-up candidates
-<new-rule candidates, open questions outside the run's issues (in the form of `Output questions`), and other out-of-scope finds; or _None._>
+<new-rule candidates, open questions outside the run's issues (in the form of `Output questions`), and other out-of-scope finds, each about code behavior with the facts `sdd/policy.md`, *Follow-up filter*, reads; or _None._>
 ```
 
 The lead decides everything in your handover except output questions and escalations (`maintainer.md`, *Escalations*); `do not make the change` is escalation 3 only where `maintainer.md` says so. Commit your handover with `[skip ci]`.

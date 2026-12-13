@@ -61,7 +61,7 @@ Before you write the full spec diff, look for the questions whose answer decides
 Specs describe current behavior. When the real output looks wrong, do not write it into the spec — no requirement, no non-goal, no note — and do not change it. Three cases:
 
 - **Within the run's issues** — an issue's own behavior depends on the answer, or the case is part of what an issue asks for. Put the question in your handover under `Output questions`: the input, the real output, why it looks wrong, the requirement IDs it touches, the output each competing reading gives, in the shape *Output questions* gives (C# for code, *Surfaces that are not code* otherwise), and your recommendation. When the run cannot write its specs or tests without the answer, set `Verdict: open question`; otherwise the run continues. The lead asks the maintainer in its next batch (`maintainer.md`, *What reaches the maintainer*).
-- **Outside the run's issues** — the question goes under `Follow-up candidates` in the same form. The lead has it filed as an `agent-filed` issue; it is not asked in the run. A case that none of the repository's own callers reaches is not a candidate at all (`sdd/policy.md`, *Supported inputs*): leave it out.
+- **Outside the run's issues** — the question goes under `Follow-up candidates` in the same form. It is not asked in the run; the lead has it filed as an `agent-filed` issue or writes it to the deferred register, as the follow-up filter in `sdd/policy.md` decides. A case that none of the repository's own callers reaches is not a candidate at all (`sdd/policy.md`, *Supported inputs*): leave it out.
 - **Not about visible output** — a question of spec wording, requirement scope, or which spec owns a rule is yours to propose and the lead's to decide: put it under `Internal choices` with your recommendation, and write the spec on that recommendation.
 
 Two readings that would produce different visible output for the same input are always an output question, never a choice you make.
@@ -91,7 +91,7 @@ Verdict: spec written | change doc written | text written | shape question | ope
 <one line per example: requirement ID, the commands run, and what they showed — matches and compiles, or parsed only with the compiler errors that remain>
 
 ## Output questions
-<one block per question within the run's issues — input, real output, why it looks wrong, requirement IDs, the output of each reading in the shape of *Output questions*, recommendation — or _None._>
+<one block per question within the run's issues — input, real output, why it looks wrong, requirement IDs, the output of each reading in the shape of *Output questions*, recommendation, and the facts `sdd/policy.md`, *Follow-up filter*, reads — or _None._>
 
 ## Internal choices
 <one line per choice you made on your own recommendation, with the alternative; or _None._>

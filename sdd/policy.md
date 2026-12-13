@@ -1,4 +1,4 @@
-# Code-fix coverage, formatter completeness, supported inputs, and issue intake
+# Code-fix coverage, formatter completeness, supported inputs, the follow-up filter, and issue intake
 
 These rules hold for every agent and every contributor. [`AGENTS.md`](../AGENTS.md) names when to read them.
 
@@ -31,7 +31,7 @@ The formatter's goal is to format C# written entirely without trivia — no line
 
 - **The measurement.** [`scripts/trivia-free.sh`](../scripts/README.md#the-trivia-free-measurement) measures the goal on a corpus. A file F passes when formatting F without its comments gives the same text as formatting F's tokens written again with only the separators the lexer needs. `#region` and `#endregion` are removed with the comments in a file that has no other directive; a file with any other directive is reported separately and not measured. The defaults are this repository's `src/` and `thoenissen/Scruffy`.
 - **A gap of ordinary syntax is core formatter work.** A gap where the two outputs differ in code without comments and directives is a gap the formatter leaves to the author; closing it belongs to the formatter's own milestones, sorted by how often the measurement finds it.
-- **Trivia in an unusual gap is a rare case.** A comment, directive, or disabled text in a gap where people seldom write one is a rare input in the sense of *Special cases do not grow the source* above; such work goes to the milestone `Backlog`.
+- **Trivia in an unusual gap is a rare case.** A comment, directive, or disabled text in a gap where people seldom write one is a rare input in the sense of *Special cases do not grow the source* above. A find of it becomes an issue only when it passes the [follow-up filter](#follow-up-filter); otherwise it goes to the deferred register, not to a milestone.
 
 ## Supported inputs
 
@@ -41,6 +41,19 @@ No assembly of this repository is a public API, the formatter included. Its publ
 - **Reachability is part of the premise.** When work on an issue starts, before anything is built, it is checked together with the premise (*Issue intake* below): can the reported case occur through a code fix, the CLI, or whole-document formatting? An issue whose case no caller reaches is not implemented. A test that was already written stays as a characterization test; none is written for that purpose. The pull request links the issue with `Refs #<N>` and states as its result that no caller reaches the case, so the maintainer can close the issue.
 - **"A caller reaches it" is a claim like any other.** Name the caller and the path — the code fix and the node it formats, the CLI option, the document shape. An input that only a direct call of a method produces does not count.
 - **Tests may still call a method directly.** A test or a spec example that calls a node-level entry point with what a code fix would pass is a way to check that input; the rule limits which inputs must work, not how they are tested.
+
+## Follow-up filter
+
+A find outside the work at hand is a follow-up candidate. Once a caller reaches its case ([Supported inputs](#supported-inputs)), this filter decides whether it becomes an issue. This section is the one statement of the filter; other documents point here.
+
+- **A candidate about code behavior becomes an issue only when at least one holds:**
+  - **It damages user code.** The code drops, relocates, or alters code, comments, directives, disabled text, or literals, or a fix result does not compile.
+  - **The shape occurs in real code.** The candidate names a file of the corpus that holds the shape. The corpus is this repository's `src/` and `thoenissen/Scruffy`, the defaults of the [trivia-free measurement](#formatter-completeness). A candidate that names no such file is a rare shape.
+  - **The maintainer asked for it.**
+- **A candidate that passes none of them is not filed.** It goes to the deferred register, [`squad/deferred/README.md`](../squad/deferred/README.md), which states how it is kept and when it becomes an issue later.
+- **A cleanup is not decided here.** A duplicate, a private copy of a shared helper, or a rule stated in more than one place is handled as [`squad/findings.md`](../squad/findings.md#architecture-findings), *Architecture findings*, states.
+- **Process, tooling, and script follow-ups are not filtered.** A candidate about how agents work, a repository script, `Reihitsu.Tooling`, or the build becomes an issue as before.
+- **The role that hands a candidate over states the facts the filter reads.** For a candidate about code behavior, and for an output question, which the lead decides itself for a rare shape ([`squad/maintainer.md`](../squad/maintainer.md#what-reaches-the-maintainer)), it states whether the candidate damages user code and how, and which corpus file holds the shape, or `no corpus hit`. A role that cannot name a corpus file does not guess one; the shape is then rare.
 
 ## Issue intake — question the report
 
