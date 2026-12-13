@@ -62,6 +62,7 @@ Principle P9 (maintainer decision, recorded in the issue body): a code fix chang
 - RH5412–RH5416/RH5418 respace modifiers in the header, which the spec does not state (01-skeptic). Rare, no corpus hit, no damage → `register`.
 - RH5403 with a `/** */` comment between the header and `{`: fix gives `if (a > 0)`, blank line, `/** c */ {` — same as `main`, not touched by the run (05-test-implementer). Rare, no damage, no corpus hit → `register`.
 - RH5303 provider computes its `new`-head part privately; `GetTokenRunPart` gives the same span (13-auditor). Cleanup → `register`.
+- RH5110 fix (like whole-document formatting) puts a blank line in front of a tab-indented comment line between the last clause and `{` (15-test-implementer). Rare, no damage, no corpus hit → `register`.
 - RH5301, RH5302, RH5205, RH3004 format the inside of their targets without parts, not measured (01-skeptic). No corpus hit named, no damage → `register`.
 
 ## Worklist / next step
@@ -83,4 +84,5 @@ Principle P9 (maintainer decision, recorded in the issue body): a code fix chang
 - Done: auditor 13 (c11f148) on audited head 372f745: findings F1–F4 → repair round 1 (decisions 23–26).
 - PR Review notes to include: decision 12 and the RH5417 constructor-initializer lambda on one line now stays reported without a fix (13 hint).
 - Done: spec author 14 (eeebd57): fallback bullet also covers a header line written left of the declaration line (accepted, part of decision 24).
-- Next (round 1): test implementer 15 → implementer 16 → cleaner 17 → spec checker 18 → auditor 19 (repair only) → validator 20.
+- Done: test implementer 15 (486bd32, d24f599): 4 tests fail until built.
+- Next (round 1): implementer 16 → cleaner 17 → spec checker 18 → auditor 19 (repair only) → validator 20.
