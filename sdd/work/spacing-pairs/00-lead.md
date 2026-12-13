@@ -37,9 +37,13 @@ Note: these comments carry the agent footer; they record the maintainer's answer
 
 ## Follow-up candidates
 
-(none yet)
+- F1 (01-spec-author.md): `(` and `[` in declarations, types and attributes — `int []`, `new int [3]`, `this [int i]`, `[Obsolete ("x")]`, `void N ()`.
+- F2 (01-spec-author.md): `public delegate(int, int) D();` and `extern~C();`.
 
 ## State
 
-- Last step finished: claim, intake check, lane claimed.
-- Next: spawn spec author.
+- Last step finished: spec author (commit 9179a7f, verdict spec written; change doc `sdd/changes/2026-12/token-pair-spacing.md`, Draft; FMT-SPACE-034..041).
+- Spec author added two goals from #1440's body that were decided earlier (#1107 Q1 explicit-interface dot, #1369 SP-Q2 function-pointer angle brackets).
+- Open output questions for the batch before the test implementer: Q1 `: this (0)`/`: base (1)`/primary-ctor base tight; Q2 `default (`/`sizeof (`/`checked (`/`unchecked (` tight; Q3 space before `switch` whatever precedes it — full text in 01-spec-author.md. Plus every visible output change the change doc lists.
+- **PAUSED by the maintainer** (2026-12-13) at this stage boundary.
+- Next on resume: spawn the skeptic (fresh) over 01-spec-author.md; then ask the output-question batch; then the test implementer.
