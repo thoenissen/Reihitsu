@@ -44,10 +44,13 @@ Principle P9 (maintainer decision, recorded in the issue body): a code fix chang
 | 12 | Skeptic (03) | RH5417 lambda body in an RH5403 header: no fix offered; on `main` the RH5403 fix cleared it as a side effect | Accept; one line in PR Review notes | Supported end state (policy, Code-fix coverage) | Follows from P9 and decision 3 | — |
 | 13 | Lead | Output-question stop before the test implementer | No stop: every visible output change of the change doc follows the P9 answered pattern (decisions 1, 3), a rare-shape decision (4, 7, 8), a rare-class withholding (5, 7), or an unchanged requirement (9) | maintainer.md, resolved output questions | — | — |
 | 14 | Spec author (04) | FMT-PIPE-036 anchored-line sentence may lose its only caller (RH5403 header is now a part) | Spec checker verifies whether another caller still reaches it; FMT-SPACE-029 and FMT-PIPE-036 coverage that moves out of RH5403 tests goes to formatter tests (test implementer) | Coverage-first; keep requirements covered | Internal | — |
+| 15 | Test impl. (05) | Change doc's *Tests* lines miss three RH5110 tests whose expectation changes | Route to the spec author together with the next spec-side worklist (spec checker findings), not a separate pass | Record correction, small | Outputs already decided by RH5110-003 | — |
+| 16 | Test impl. (05) | Values left unpinned until built (RH5110 `=>` on a later line, comment above RH5403 else part, RH5404 multi-line record parameter list, comment in front of removed RH5404 brace; doc-comment ownership for RH5417/RH5110 headers) | Implementer measures them on the built change and reports; test implementer pins them in a follow-up pass before the cleaner | Values depend on the implementation | Each follows RH5110/5403/5404/5417-003 as written | — |
 
 ## Follow-up candidates
 
 - RH5412–RH5416/RH5418 respace modifiers in the header, which the spec does not state (01-skeptic). Rare, no corpus hit, no damage → `register`.
+- RH5403 with a `/** */` comment between the header and `{`: fix gives `if (a > 0)`, blank line, `/** c */ {` — same as `main`, not touched by the run (05-test-implementer). Rare, no damage, no corpus hit → `register`.
 - RH5301, RH5302, RH5205, RH3004 format the inside of their targets without parts, not measured (01-skeptic). No corpus hit named, no damage → `register`.
 
 ## Worklist / next step
@@ -58,4 +61,5 @@ Principle P9 (maintainer decision, recorded in the issue body): a code fix chang
 - Known: architecture test fails on 17 tests tagged with retired RH5110-005 — test implementer retags.
 - Done: skeptic 03 (proceed narrower, commit a0b12bf); decisions 7–13.
 - Done: spec author 04 (commit 2b727a6), change doc Accepted. No output questions open (decision 13).
-- Next: test implementer 05 (matrix; retag RH5110-005 tests; formatter tests for FMT-SPACE-029/FMT-PIPE-036 coverage; measure RH5110 `=>` on a later line once built — implementer/test implementer).
+- Done: test implementer 05 (commit 0b84f51): 131 analyzer tests fail as intended on main's src.
+- Next: implementer 06. Then test implementer pass for decision 16, cleaner, spec checker, auditor, validator.
