@@ -42,7 +42,9 @@ Session `0833004f-d6b4-5503-ad88-49e114bb488a`. Responses counted once per messa
 
 ## Decisions taken
 
-Ten. The ones the maintainer may want to see: the lead writes register entries, in the note commit, in any lane, so the lane check now classifies `squad/deferred/**` as text like `squad/notes/**`; the never-referenced rule for entries is enforced by an architecture test like the notes rule; process, tooling, and script cleanups stay follow-up issues; an "independent sighting" is one from a run of another issue.
+Eleven (the last: the adjacent fix above). The ones the maintainer may want to see: the lead writes register entries, in the note commit, in any lane, so the lane check now classifies `squad/deferred/**` as text like `squad/notes/**`; the never-referenced rule for entries is enforced by an architecture test like the notes rule; process, tooling, and script cleanups stay follow-up issues; an "independent sighting" is one from a run of another issue.
+
+CI on the first final commit failed `WorkingDocumentsDirectoryContainsNoFiles` (self-hosting) because `sdd/work/kept-part-leading-comments/`, left on `main` by #2277, was tracked; `main` is red on the same check. The lead took the deletion in as an adjacent fix (a commit that only deletes `sdd/work/`), which also closes the follow-up #2313.
 
 ## Suggestions
 
