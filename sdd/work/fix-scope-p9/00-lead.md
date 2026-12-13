@@ -74,4 +74,5 @@ Principle P9 (maintainer decision, recorded in the issue body): a code fix chang
 - Done: implementer 09 (28beaf5, 4e3374f): all tests pass (Debug); +69/-15, no new type; added a guard in `LineBreakListRewriter.IsMultiLineAfterChainLayout` (existing prediction of a later join) — auditor to judge.
 - Done: cleaner 10 (645cb36): clean, Release 0 warnings; decision 6 — nothing dead.
 - Done: spec checker 11 (d93dbce): 2 small findings → decisions 21, 22.
-- Next: cleaner 12 (comment) → auditor 13 → validator 14.
+- Done: cleaner 12 (2a9db95): comment fixed, text-only proof PASS.
+- Next: auditor 13 → validator 14.
