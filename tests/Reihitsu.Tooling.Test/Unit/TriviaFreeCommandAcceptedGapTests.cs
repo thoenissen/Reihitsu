@@ -8,11 +8,13 @@ using Reihitsu.Tooling.Test.Helpers;
 namespace Reihitsu.Tooling.Test.Unit;
 
 /// <summary>
-/// Tests for the gaps <see cref="TriviaFreeCommand"/> counts as accepted rather than as failures: a <c>break-missing</c> gap
-/// whose line in the trivia-free output fits the line limit of 150 characters, and a <c>blank-missing</c> gap between two
-/// statements of a block, two switch-expression arms, or two collection elements. A file whose only differing gaps are
-/// accepted passes; the report lists the accepted gaps per class apart from the differing gap classes, and the quotable line
-/// ends with the number of accepted gaps
+/// Tests for the gaps <see cref="TriviaFreeCommand"/> counts as accepted rather than as failures. A <c>blank-missing</c> gap
+/// is accepted between two statements of a block, two switch-expression arms, or two collection elements. A
+/// <c>break-missing</c> gap is accepted when the line of the trivia-free output that holds the joined gap and both lines of
+/// the formatted written file next to the gap fit the line limit of 150 characters, and, when the written gap holds a blank
+/// line, only where that blank line stands at a position a <c>blank-missing</c> gap is accepted at. A file whose only
+/// differing gaps are accepted passes; the report lists the accepted gaps per class apart from the differing gap classes,
+/// and the quotable line ends with the number of accepted gaps
 /// </summary>
 [TestClass]
 public sealed class TriviaFreeCommandAcceptedGapTests
@@ -84,6 +86,32 @@ public sealed class TriviaFreeCommandAcceptedGapTests
     /// another input that holds an accepted <c>break-missing</c> gap next to a differing gap of another kind.
     /// </summary>
     private const string IndentNextToShortWrapSource = "class C\n{\n    Item[] a = new Item[]\n               {\n                   new Item { A = 1 },\n\n                   new Item { A = 2 }\n               };\n}\n";
+
+    /// <summary>
+    /// A blank line behind the opening bracket of a collection expression whose elements the trivia-free output joins on one
+    /// line: a <c>break-missing</c> gap that holds a blank line in front of the first element, next to two
+    /// <c>break-missing</c> gaps without one
+    /// </summary>
+    private const string JoinedCollectionExpressionOpeningBracketSource = "class C\n{\n    int[] a = [\n\n        1,\n        2\n    ];\n}\n";
+
+    /// <summary>
+    /// A blank line between two elements of a collection expression whose elements the trivia-free output joins on one line:
+    /// a <c>break-missing</c> gap that holds a blank line between two elements, next to two <c>break-missing</c> gaps without
+    /// one
+    /// </summary>
+    private const string JoinedCollectionExpressionElementsSource = "class C\n{\n    int[] a = [\n        1,\n\n        2\n    ];\n}\n";
+
+    /// <summary>
+    /// A blank line between two arguments that the trivia-free output joins on one line: a <c>break-missing</c> gap that holds
+    /// a blank line
+    /// </summary>
+    private const string JoinedArgumentsSource = "class C\n{\n    void M()\n    {\n        Foo(a,\n\n            b);\n    }\n}\n";
+
+    /// <summary>
+    /// A blank line inside a member-access chain that the trivia-free output joins on one line: a <c>break-missing</c> gap
+    /// that holds a blank line
+    /// </summary>
+    private const string JoinedMemberAccessChainSource = "class C\n{\n    void M()\n    {\n        var a = b\n            .C()\n\n            .D();\n    }\n}\n";
 
     /// <summary>
     /// Length of the first argument of <see cref="CreateWrapSource"/>
@@ -275,6 +303,80 @@ public sealed class TriviaFreeCommandAcceptedGapTests
                 Assert.AreEqual($"{DifferingHeader} 1\n{gapClassLine}", GetFirstLines(GetSection(output, DifferingHeader), 2));
                 Assert.AreEqual($"{AcceptedHeader} 0", GetSection(output, AcceptedHeader));
             }
+        }
+    }
+
+    /// <summary>
+    /// Verifies that an authored blank line in a gap the trivia-free output joins, a <c>break-missing</c> gap within the line
+    /// limit, is not accepted where a blank line is not accepted: behind the opening bracket of a collection expression, between
+    /// two arguments, and inside a member-access chain. The file fails, the gap is listed as a differing gap class, and the
+    /// joined gaps of the file without a blank line stay accepted, under LF and CRLF
+    /// </summary>
+    /// <param name="source">The written file</param>
+    /// <param name="gapClass">Class of the differing gap</param>
+    /// <param name="acceptedGaps">Number of the accepted gaps of the file, which have no blank line</param>
+    /// <param name="lineEnding">Line ending of the written file</param>
+    /// <returns>A task representing the asynchronous test operation</returns>
+    [TestMethod]
+    [DataRow(JoinedCollectionExpressionOpeningBracketSource, "break-missing in CollectionExpression", 2, "\n")]
+    [DataRow(JoinedCollectionExpressionOpeningBracketSource, "break-missing in CollectionExpression", 2, "\r\n")]
+    [DataRow(JoinedArgumentsSource, "break-missing in ArgumentList", 0, "\n")]
+    [DataRow(JoinedArgumentsSource, "break-missing in ArgumentList", 0, "\r\n")]
+    [DataRow(JoinedMemberAccessChainSource, "break-missing in SimpleMemberAccessExpression", 0, "\n")]
+    [DataRow(JoinedMemberAccessChainSource, "break-missing in SimpleMemberAccessExpression", 0, "\r\n")]
+    public async Task ExecuteAsyncDoesNotAcceptAJoinedBlankLineOutsideStatementsArmsAndCollectionElements(string source, string gapClass, int acceptedGaps, string lineEnding)
+    {
+        // Arrange
+        using (var fixture = new TemporaryDirectoryFixture())
+        {
+            fixture.CreateFile("C.cs", source.Replace("\n", lineEnding, StringComparison.Ordinal));
+
+            // Act
+            var (exitCode, output, error) = await RunAsync([fixture.Path]);
+
+            // Assert
+            Assert.AreEqual(ExitCodes.Success, exitCode, error);
+            Assert.Contains("passed: 0 / 1 (0.0 %)", output);
+            Assert.Contains($"TRIVIA-FREE: 0 / 1 passed (0.0 %), {acceptedGaps} accepted gaps", output);
+            Assert.AreEqual($"{DifferingHeader} 1\n  {gapClass}: 1 occurrence(s) in 1 file(s)", GetFirstLines(GetSection(output, DifferingHeader), 2));
+
+            if (acceptedGaps == 0)
+            {
+                Assert.AreEqual($"{AcceptedHeader} 0", GetSection(output, AcceptedHeader));
+            }
+            else
+            {
+                Assert.AreEqual($"{AcceptedHeader} 1\n  {gapClass}: {acceptedGaps} occurrence(s) in 1 file(s)", GetFirstLines(GetSection(output, AcceptedHeader), 2));
+            }
+        }
+    }
+
+    /// <summary>
+    /// Verifies that an authored blank line between two elements of a collection expression is accepted also where the
+    /// trivia-free output joins the elements on one line, a <c>break-missing</c> gap within the line limit: the file passes and
+    /// all three joined gaps are accepted, under LF and CRLF
+    /// </summary>
+    /// <param name="lineEnding">Line ending of the written file</param>
+    /// <returns>A task representing the asynchronous test operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task ExecuteAsyncAcceptsAJoinedBlankLineBetweenCollectionElements(string lineEnding)
+    {
+        // Arrange
+        using (var fixture = new TemporaryDirectoryFixture())
+        {
+            fixture.CreateFile("C.cs", JoinedCollectionExpressionElementsSource.Replace("\n", lineEnding, StringComparison.Ordinal));
+
+            // Act
+            var (exitCode, output, error) = await RunAsync([fixture.Path]);
+
+            // Assert
+            Assert.AreEqual(ExitCodes.Success, exitCode, error);
+            Assert.Contains("passed: 1 / 1 (100.0 %)", output);
+            Assert.Contains("TRIVIA-FREE: 1 / 1 passed (100.0 %), 3 accepted gaps", output);
+            Assert.AreEqual($"{DifferingHeader} 0", GetSection(output, DifferingHeader));
+            Assert.AreEqual($"{AcceptedHeader} 1\n  break-missing in CollectionExpression: 3 occurrence(s) in 1 file(s)", GetFirstLines(GetSection(output, AcceptedHeader), 2));
         }
     }
 
