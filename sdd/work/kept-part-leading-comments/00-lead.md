@@ -26,6 +26,8 @@
 - Merge committed 37add79 (spec author 01, implementer 02); all projects green Debug; RH5105–RH5109 pass `keepsLinesAboveParts: true` through main's shared `MayLayOutParameterList`/`GetParameterParts`.
 - Cleaner 03: clean (82306aa).
 - Auditor 04: pass, text cleanup (a3a02202). **Audited SHA: 756deed321abc938afb3e50b3f591b1ce250f98a.** Finding #1 (low, spec text): FMT-PIPE-037 premise sentence; supersedes decision 3 → route to spec author.
-- Next (was): auditor on the merge (04), validator (05), delete sdd/work, push without [skip ci].
+- Spec author 05: FMT-PIPE-037 wording repaired (9d7a1bcc); verify-text-only vs 756deed: see run.
+- Next: validator (06); delete sdd/work; push without [skip ci].
+- Old: auditor on the merge (04), validator (05), delete sdd/work, push without [skip ci].
 - Spec author 01: specs resolved, staged.
 - Next (was): spec author (01) resolves the two spec files; implementer (02) resolves src, checks every new caller of the kept-parts utilities whose signature this PR changed (`FormatAroundPartsAsync`, `HoldsTabInFrontOfALineOfAPart`) and every interaction with #2296/#2278, builds, tests, commits the merge.
