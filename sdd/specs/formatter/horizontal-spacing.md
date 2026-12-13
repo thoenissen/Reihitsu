@@ -5,7 +5,7 @@
 | ID prefix | FMT-SPACE |
 | Status | Active |
 | Code owners | `HorizontalSpacingPhase`, `HorizontalSpacingRewriter`, `SpacingPolicy`, `ISpacingRule`, `AttributeListCloseBracketSpacingRule`, `NoSpaceSpacingRule`, `CommaSpacingRule`, `SingleSpaceSpacingRule`, `OperatorSpacingRule`, `ForLoopSemicolonSpacingRule`, `KeywordSpacingRule`, `AttributeTargetColonSpacingRule`, `ArrowSpacingRule`, `ConditionalOperatorSpacingRule`, `NameColonSpacingRule`, `WhenSpacingRule`, `DeclaredNameSpacingRule`, `AccessorListSpacingRule`, `RelationalPatternSpacingRule`, `PrefixKeywordSpacingRule`, `WithSpacingRule`, `LambdaReturnTypeSpacingRule`, `FunctionPointerCallingConventionSpacingRule`, `ForEachInSpacingRule`, `QueryKeywordSpacingRule`, `VerbatimIdentifierKeywordSpacingRule`, `CheckedOperatorSpacingRule`, `TrailingWhitespaceWriter`, `CommaSpacingUtilities`, `UnaryOperatorSpacingUtilities` |
-| Uses | FMT-BREAK-015, FMT-BREAK-016, FMT-BREAK-017, FMT-BREAK-018, FMT-BREAK-021, FMT-BREAK-024, FMT-BREAK-031, FMT-BREAK-037, FMT-BREAK-041, FMT-BREAK-048, FMT-BREAK-056, FMT-BREAK-057, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-003, FMT-PIPE-004, FMT-PIPE-014, FMT-UNSUP-014, FMT-UNSUP-017, SHARED-BLANK-008 |
+| Uses | FMT-BREAK-015, FMT-BREAK-016, FMT-BREAK-017, FMT-BREAK-018, FMT-BREAK-021, FMT-BREAK-024, FMT-BREAK-031, FMT-BREAK-037, FMT-BREAK-039, FMT-BREAK-040, FMT-BREAK-041, FMT-BREAK-048, FMT-BREAK-052, FMT-BREAK-056, FMT-BREAK-057, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-003, FMT-PIPE-004, FMT-PIPE-014, FMT-UNSUP-014, FMT-UNSUP-017, SHARED-BLANK-008 |
 
 This spec covers `HorizontalSpacingPhase`: the whitespace between two adjacent tokens on the same line, as decided by the ordered spacing rules of `SpacingPolicy`, how that decision is applied when a comment sits in the gap, and the gaps the phase leaves alone.
 
@@ -14,7 +14,7 @@ This spec covers `HorizontalSpacingPhase`: the whitespace between two adjacent t
 - Whitespace in a gap that contains a line break: indentation and continuation columns belong to [indentation.md](indentation.md) (FMT-INDENT), and whether a line break exists at all to [line-breaks.md](line-breaks.md) (FMT-BREAK).
 - Whitespace at the end of a line and the final newline — [cleanup.md](cleanup.md) (FMT-CLEAN); tabs in whitespace, which are replaced before this phase runs — [tab-replacement.md](tab-replacement.md) (FMT-TAB).
 - The text of literals, interpolated-string text, comments, and disabled text, which the phase never edits (FMT-PIPE-002).
-- Token pairs no rule covers, such as the `case` colon, the space between a method name and its argument list, the `[` of an element access, the `::` alias qualifier, the parenthesis behind `typeof` or `default`, the space after `when` in front of anything but an identifier written with `@` (FMT-SPACE-031), or the inside of a one-line initializer's braces. The phase only collapses their whitespace (FMT-SPACE-002). Spacing rules for the space before an argument list or an element access, `::`, and initializer braces are a decided behavior change, tracked in thoenissen/Reihitsu#1440.
+- Token pairs no rule covers, such as the `case` colon. The phase only collapses their whitespace (FMT-SPACE-002).
 
 ## Requirements
 
@@ -46,7 +46,7 @@ delegate void D()    /// stray
 
 ### FMT-SPACE-002 — Whitespace no rule covers is only collapsed
 
-When no spacing rule applies to a token pair, the formatter MUST replace each run of whitespace between the two tokens by a single space and MUST NOT insert or remove a gap. A run of tabs, or of tabs and spaces, counts as a run and becomes one space. This holds for a gap the line-break phase joined as for one the author wrote on one line: the phase decides a gap by its two tokens, never by whether the gap held a line break before, so a joined pair that no rule covers keeps the separator the join wrote (FMT-BREAK-031). When several rules apply to one pair, the first rule in this order MUST decide: attribute close bracket (FMT-SPACE-003), no-space (FMT-SPACE-004 to FMT-SPACE-007), comma (FMT-SPACE-008), single-space (FMT-SPACE-009), operator (FMT-SPACE-010), for-loop semicolon (FMT-SPACE-011), attribute-target colon (FMT-SPACE-016), keyword (FMT-SPACE-012), arrow (FMT-SPACE-017), conditional operator (FMT-SPACE-018), name colon (FMT-SPACE-019), `when` (FMT-SPACE-020), declared name (FMT-SPACE-021), accessor list (FMT-SPACE-022), relational pattern (FMT-SPACE-023), modifier and prefix keyword (FMT-SPACE-024), `with` (FMT-SPACE-025, FMT-SPACE-028), lambda return type (FMT-SPACE-026), function-pointer calling convention (FMT-SPACE-027), the `in` of a `foreach` statement (FMT-SPACE-029), a query clause's keyword (FMT-SPACE-030), a keyword in front of an identifier written with `@` (FMT-SPACE-031), the `checked` of an operator head (FMT-SPACE-032). The `case` keyword (FMT-SPACE-033) may decide at any place in this order: every other rule that decides a pair with the `case` keyword on the left puts one space there as well (FMT-SPACE-009, FMT-SPACE-031), so its place changes no output.
+When no spacing rule applies to a token pair, the formatter MUST replace each run of whitespace between the two tokens by a single space and MUST NOT insert or remove a gap. A run of tabs, or of tabs and spaces, counts as a run and becomes one space. This holds for a gap the line-break phase joined as for one the author wrote on one line: the phase decides a gap by its two tokens, never by whether the gap held a line break before, so a joined pair that no rule covers keeps the separator the join wrote (FMT-BREAK-031). When several rules apply to one pair, the first rule in this order MUST decide: attribute close bracket (FMT-SPACE-003), no-space (FMT-SPACE-004 to FMT-SPACE-007), comma (FMT-SPACE-008), single-space (FMT-SPACE-009), operator (FMT-SPACE-010), for-loop semicolon (FMT-SPACE-011), attribute-target colon (FMT-SPACE-016), keyword (FMT-SPACE-012), arrow (FMT-SPACE-017), conditional operator (FMT-SPACE-018), name colon (FMT-SPACE-019), `when` (FMT-SPACE-020), declared name (FMT-SPACE-021), accessor list (FMT-SPACE-022), relational pattern (FMT-SPACE-023), modifier and prefix keyword (FMT-SPACE-024), `with` (FMT-SPACE-025, FMT-SPACE-028), lambda return type (FMT-SPACE-026), function-pointer calling convention (FMT-SPACE-027), the `in` of a `foreach` statement (FMT-SPACE-029), a query clause's keyword (FMT-SPACE-030), a keyword in front of an identifier written with `@` (FMT-SPACE-031), the `checked` of an operator head (FMT-SPACE-032), an argument list or an element access (FMT-SPACE-034), `typeof` (FMT-SPACE-035), the alias qualifier (FMT-SPACE-036), the opening brace of an initializer or a property pattern (FMT-SPACE-037), a declaration's modifier in front of a tuple type (FMT-SPACE-038), the `switch` of a switch expression (FMT-SPACE-039), a range operator (FMT-SPACE-040), the token behind `when` (FMT-SPACE-041). The `case` keyword (FMT-SPACE-033) may decide at any place in this order: every other rule that decides a pair with the `case` keyword on the left puts one space there as well (FMT-SPACE-009, FMT-SPACE-031), so its place changes no output.
 
 Why: The phase only enforces a spacing it has a rule for. Where it has none — the space after a cast, for instance — both forms are acceptable and the author's choice is kept; only the clearly accidental double space or tab goes. A joined pair is decided like the same pair written on one line, so the output does not depend on where the author broke the line; a rule that applied to joined gaps only would keep that difference. A tab is collapsed even when it is alone, because a tab the phase kept would later be expanded to spaces and collapsed on the next run, and the output would never become stable (FMT-PIPE-004).
 
@@ -140,9 +140,9 @@ class C
 
 ### FMT-SPACE-005 — Generic angle brackets and nullable question marks are tight
 
-The formatter MUST remove the whitespace on both sides of the `<` and before the `>` of a type argument or type parameter list, and before the `?` of a nullable type. The whitespace after the closing `>` is not decided by this rule.
+The formatter MUST remove the whitespace on both sides of the `<` and before the `>` of a type argument list, a type parameter list, or a function pointer's parameter list, and before the `?` of a nullable type. The whitespace after the closing `>` is not decided by this rule. In front of a function pointer's `<` stands the `*` of `delegate*` or the end of its calling convention (`managed`, `unmanaged`, or the `]` of a calling-convention list), and the `<` joins it: `delegate* < int, void >` becomes `delegate*<int, void>`, and `delegate* unmanaged[Cdecl] <int, void>` becomes `delegate* unmanaged[Cdecl]<int, void>`.
 
-Why: `List<int>` and `int?` are type names; a space inside them makes them read as comparison or conditional operators.
+Why: `List<int>` and `int?` are type names; a space inside them makes them read as comparison or conditional operators. A function pointer's parameter list is written in angle brackets like a type argument list, and the maintainer chose to space it alike.
 
 Example:
 
@@ -172,11 +172,31 @@ class C
 }
 ```
 
+Example — a function pointer's parameter list:
+
+```csharp
+unsafe class C
+{
+    delegate* < int, void > _f;
+    delegate* unmanaged[Cdecl] < int, void > _g;
+    delegate* managed <int> _h;
+}
+```
+
+```csharp
+unsafe class C
+{
+    delegate*<int, void> _f;
+    delegate* unmanaged[Cdecl]<int, void> _g;
+    delegate* managed<int> _h;
+}
+```
+
 ### FMT-SPACE-006 — Member-access symbols are tight
 
-The formatter MUST remove the whitespace on both sides of the dot of a member access, member binding, or qualified name, of the `?` that opens a conditional access, and of the `->` of a pointer member access.
+The formatter MUST remove the whitespace on both sides of the dot of a member access, member binding, qualified name, or explicit interface specifier, of the `?` that opens a conditional access, and of the `->` of a pointer member access. The dot of an explicit interface specifier is the one between the interface's name and the name of the member it implements: `void I . M()` becomes `void I.M()`, and `int I .P => 1;` becomes `int I.P => 1;`.
 
-Why: A member access is one name path. Tightening only one side of `?.` or `->` would leave `x ?.Foo` or `p ->V`, which no analyzer rule accepts. A `?` of a conditional expression or of a nullable type is not a member-access symbol.
+Why: A member access is one name path. Tightening only one side of `?.` or `->` would leave `x ?.Foo` or `p ->V`, which no analyzer rule accepts. A `?` of a conditional expression or of a nullable type is not a member-access symbol. The name of an explicitly implemented member is a name path too, and RH6016 reports a space on either side of its dot, so the maintainer chose to tighten it as a member-access dot.
 
 Example:
 
@@ -211,6 +231,44 @@ class C
 struct S
 {
     public int V;
+}
+```
+
+Example — the dot of an explicit interface specifier:
+
+```csharp
+interface I
+{
+    void M();
+
+    int P { get; }
+}
+
+class C : I
+{
+    void I . M()
+    {
+    }
+
+    int I .P => 1;
+}
+```
+
+```csharp
+interface I
+{
+    void M();
+
+    int P { get; }
+}
+
+class C : I
+{
+    void I.M()
+    {
+    }
+
+    int I.P => 1;
 }
 ```
 
@@ -290,7 +348,7 @@ class C
 
 The formatter MUST put exactly one space before an opening or closing brace that does not belong to an interpolation, and on both sides of the colon of a base list, of a constructor initializer, or of a type-parameter constraint clause (`where T : class`). Braces of an interpolation MUST NOT get this space.
 
-Why: A brace or a declaration colon separates two parts of a construct; gluing them hides the boundary. The colon of a constraint clause separates a type parameter from its constraints as a base-list colon separates a type from its base types, so it is spaced the same way, also where a join wrote it without a space (FMT-BREAK-031, FMT-BREAK-037). Interpolation braces are part of the string's text layout and keep the author's spacing (FMT-SPACE-002). The space after an opening brace is not decided by this rule.
+Why: A brace or a declaration colon separates two parts of a construct; gluing them hides the boundary. The colon of a constraint clause separates a type parameter from its constraints as a base-list colon separates a type from its base types, so it is spaced the same way, also where a join wrote it without a space (FMT-BREAK-031, FMT-BREAK-037). Interpolation braces are part of the string's text layout and keep the author's spacing (FMT-SPACE-002). The space after an opening brace is not decided by this rule; behind the `{` of an initializer or a property pattern it is FMT-SPACE-037's.
 
 Example:
 
@@ -916,7 +974,7 @@ A comment in the gap follows FMT-SPACE-013 and FMT-SPACE-014: `M(b /** x */ :b)`
 
 ### FMT-SPACE-020 — One space in front of `when`
 
-The formatter MUST put exactly one space in front of the `when` of a `case` guard, of a switch-expression arm, and of a `catch` filter. The space behind `when` is not decided by this rule.
+The formatter MUST put exactly one space in front of the `when` of a `case` guard, of a switch-expression arm, and of a `catch` filter. The space behind `when` is FMT-SPACE-041's.
 
 Why: Without the space, `case (1, 2)when b:` glues the guard to the pattern. FMT-PIPE-014 asks for every `when` guard to be spaced alike, the filter of a `catch` clause included. A pattern that ends in an identifier or keyword already needs the space to stay two tokens; one that ends in `)`, `}`, `]`, or a literal does not, and would keep a gap a join leaves empty (FMT-BREAK-031).
 
@@ -965,7 +1023,7 @@ class C
             case (1, 2) when b:
                 break;
 
-            case int i when(i > 0):
+            case int i when (i > 0):
                 break;
         }
 
@@ -1231,7 +1289,7 @@ class C : I
 
 The formatter MUST put exactly one space behind the `{` of a property, indexer, or event accessor list and between two accessors of such a list when the next token is on the same line. FMT-SPACE-009 decides the space in front of the list's `}`. The braces of an initializer, an anonymous object, or a property pattern are not an accessor list.
 
-Why: `{ get; set; }` is the one-line form of an auto-property (FMT-BREAK-024); `{get;set;}` hides where an accessor starts. The braces of an initializer are spaced by their own rules, which are a decided behavior change (thoenissen/Reihitsu#1440).
+Why: `{ get; set; }` is the one-line form of an auto-property (FMT-BREAK-024); `{get;set;}` hides where an accessor starts. The space behind the `{` of an initializer is FMT-SPACE-037's.
 
 Example:
 
@@ -1257,7 +1315,7 @@ class C
 
     int Q { [Obsolete] get; private set; }
 
-    int[] R = new[] {1, 2 };
+    int[] R = new[] { 1, 2 };
 }
 ```
 
@@ -1300,7 +1358,7 @@ The formatter MUST put exactly one space between each of these keywords and the 
 - the `not` of a pattern;
 - the `in` of a `foreach` statement and of a `from` or `join` clause.
 
-A keyword whose next token is its own parenthesis, such as `typeof`, `sizeof`, `default`, `checked`, `unchecked`, `nameof`, or `__arglist`, is not one of these keywords, `new` is decided by FMT-SPACE-012, and the `checked` of an operator head by FMT-SPACE-032. A modifier of a member or local declaration is not decided by this rule either: in `static (int, int) F() => default;` and `public(int, int) G;` the gap behind `static` and `public` is kept as written — in front of an identifier written with `@`, as in `public@T G;`, the space is FMT-SPACE-031's — while in `N(static(int v) => v)` and `static void E(this(int, int) t)` the lambda modifier and the parameter modifier get the space.
+A keyword whose next token is its own parenthesis, such as `typeof`, `sizeof`, `default`, `checked`, `unchecked`, `nameof`, or `__arglist`, is not one of these keywords (for `typeof`, see FMT-SPACE-035), `new` is decided by FMT-SPACE-012, and the `checked` of an operator head by FMT-SPACE-032. A modifier of a member or a local function is not decided by this rule either: in front of a tuple type, as in `static(int, int) F() => default;` and `public(int, int) G;`, FMT-SPACE-038 puts the space behind `static` and `public`, and in front of an identifier written with `@`, as in `public@T G;`, FMT-SPACE-031 does — while in `N(static(int v) => v)` and `static void E(this(int, int) t)` the lambda modifier and the parameter modifier get the space from this rule.
 
 Each of these positions is decided as follows, wherever the token behind the keyword is a `(`, a `[`, or a `*`:
 
@@ -1309,8 +1367,8 @@ Each of these positions is decided as follows, wherever the token behind the key
 - The `ref` and the `readonly` of a lambda's return type get the space: `ref (int, int) () => ref t`.
 - The `ref` of a ref expression gets the space wherever the expression stands, in an argument as in a statement: `ref (b ? ref x : ref y)`, `return ref (x);`, `return ref *p;`.
 - `var` in front of the designation of a deconstruction gets the space as in a pattern: `var (u, w) = t;`.
-- The `ref` and the `readonly` of any other type — a local's, a `foreach` variable's, a field's, a return type's — are outside this rule and keep the author's spacing, like a declaration's modifier: `ref(int, int) r = ref t;`, `ref readonly(int, int) M()`, and `ref(int, int) F;` keep their gap.
-- The modifiers of a local function are modifiers of a declaration, like a member's: `static(int, int) K()` keeps its gap, and so does a member's `readonly` in `public readonly(int, int) M()`.
+- The `ref` and the `readonly` of any other type — a local's, a `foreach` variable's, a field's, a return type's — are outside this rule and keep the author's spacing: `ref(int, int) r = ref t;`, `ref readonly(int, int) M()`, and `ref(int, int) F;` keep their gap.
+- The modifiers of a local function are modifiers of a declaration, like a member's, and are not this rule's: FMT-SPACE-038 gives `static(int, int) K()` and a member's `readonly` in `public readonly(int, int) M()` the space.
 - The `this` and `base` of a constructor initializer and the `this` of an indexer declaration are not modifiers and are not decided by this rule: `: this(a)`, `: base(a)`, and `int this[int i]` keep their gap.
 
 Why: Each of these keywords modifies or introduces the operand behind it and is not called with it: `await(t)` and `async(x) => x` read like calls to methods named `await` and `async`, and `not"x"` or `out*p` glue the keyword to an operand of another kind. A keyword followed by an identifier or another keyword needs the space anyway; one followed by `(`, `[`, `*`, `@`, a literal, or an operator does not, so a join leaves that gap empty (FMT-BREAK-031) and only this rule keeps the space a joined pair had before.
@@ -1389,7 +1447,7 @@ static class C
 
 `typeof(C)`, `default(int)`, and `nameof(a)` keep their gap.
 
-Example — a lambda's return type, a function pointer's parameter, ref expressions, and a deconstruction get the space; a local's `ref` type and a local function's modifier keep their gap:
+Example — a lambda's return type, a function pointer's parameter, ref expressions, and a deconstruction get the space; a local's `ref` type keeps its gap, and a local function's modifier gets the space from FMT-SPACE-038:
 
 ```csharp
 unsafe class C
@@ -1439,7 +1497,7 @@ unsafe class C
     {
         ref(int, int) r = ref s_t;
 
-        static(int, int) K()
+        static (int, int) K()
         {
             return default;
         }
@@ -1677,7 +1735,7 @@ class C
 
 The formatter MUST put exactly one space between a keyword of a query clause and each token next to it inside the innermost query clause that holds both: the gaps FMT-BREAK-048 joins, written on one line or joined by it. It MUST also put exactly one space between the keyword that starts a query clause or a query continuation and the token in front of it, which is the last token of the clause in front: a gap between two clauses. The keywords and their sides inside a clause are FMT-BREAK-048's: the gap behind `from`, `join`, `let`, `where`, `orderby`, `select`, `group`, and a query continuation's `into`, and the gaps on both sides of `in`, `on`, `equals`, `by`, the `into` of a `join` clause, `ascending`, and `descending`. The keyword that starts a clause is the `from` of every `from` clause but the query's first, and the `join`, `let`, `where`, `orderby`, `select`, or `group` of its clause; the keyword that starts a query continuation is its `into`. A keyword counts by the clause it belongs to in the syntax tree, as in FMT-BREAK-048. The conditions, each with both sides:
 
-- **Inside a clause or between two clauses, not in front of the query.** A gap between two clauses gets the space as a gap inside one does: `where (x > 0) select x`, `select F(x) into z select z`, `let n = F(x) where n > 0`, `from y in new[] { x } from z in ys`. The gap in front of a query's first `from` lies in front of the query, not between two of its clauses, and is not this rule's: the token in front of it belongs to the construct around the query, and the gap keeps what an earlier rule decides or, where none does, what the author wrote, collapsed (FMT-SPACE-002). `(from` stays tight (FMT-SPACE-004), `= from` and `=> from` keep their one space (FMT-SPACE-010, FMT-SPACE-017), and `new[] {from x in xs select x }` and `$"{from x in xs select x}"` keep the brace as written. A query nested behind a keyword of an outer clause (`from x in from y in ys select y`, `select (from y in ys select y)`) stands in a gap inside that outer clause, which this rule decides as any other.
+- **Inside a clause or between two clauses, not in front of the query.** A gap between two clauses gets the space as a gap inside one does: `where (x > 0) select x`, `select F(x) into z select z`, `let n = F(x) where n > 0`, `from y in new[] { x } from z in ys`. The gap in front of a query's first `from` lies in front of the query, not between two of its clauses, and is not this rule's: the token in front of it belongs to the construct around the query, and the gap gets what another rule decides or, where none does, keeps what the author wrote, collapsed (FMT-SPACE-002). `(from` stays tight (FMT-SPACE-004), `= from` and `=> from` keep their one space (FMT-SPACE-010, FMT-SPACE-017), `new[] {from x in xs select x }` gets the space behind the initializer's brace from FMT-SPACE-037, not from this rule, and `$"{from x in xs select x}"` keeps the interpolation's brace as written. A query nested behind a keyword of an outer clause (`from x in from y in ys select y`, `select (from y in ys select y)`) stands in a gap inside that outer clause, which this rule decides as any other.
 - **Whatever the neighbour.** The rule holds whether the token next to the keyword is a word — an identifier, a keyword, or a literal such as `1` — or punctuation: in front of the operand behind the keyword, an opening parenthesis (`select (x, x)`, `group x by (x, x)`, `from (int, int) t`), a prefix operator (`where !b`, `select -x`), or the start of a string or character literal; behind the operand in front of the keyword, and behind the clause in front of a clause's keyword, a closing parenthesis, bracket, or brace (`on F(x) equals F(y)`, `orderby F(x) descending`, `on new { x } equals new { x = y }`, `where bs[0] select x`), the end of a literal (`where s == "a" select s`), or a postfix operator (`let n = arr[0]++ where n > 0`, `select s! into t`). A word neighbour has the space anyway, so for it the rule only collapses a longer run to one space, as FMT-SPACE-002 did.
 - **Written on one line or joined.** The space is written for a gap the author wrote on one line (`where!b` becomes `where !b`) and for one FMT-BREAK-048 joined (`where⏎!b` becomes `where !b`) alike. A gap between two clauses is never joined (FMT-BREAK-048, *Inside one clause*): when it holds a line break, the clause behind it starts its line and the phase leaves the gap unchanged (FMT-SPACE-001); written on one line, it gets the space.
 - **An earlier rule first.** Where a rule earlier in FMT-SPACE-002's order decides a pair, it decides: a comma behind `ascending` or `descending` gets no space in front of it (FMT-SPACE-004, `descending, -x`), and the space behind the `in` of a `from` or `join` clause is FMT-SPACE-024's, which is the same one space. No earlier rule decides a gap between two clauses: FMT-SPACE-007 decides only the gap between a postfix operator and its operand, not the gap behind the operator, and FMT-SPACE-009 only the gap in front of a brace.
@@ -1685,7 +1743,7 @@ The formatter MUST put exactly one space between a keyword of a query clause and
 
 The gaps inside a clause never hold a comment, a directive, or disabled text: the formatter refuses an input that holds one there (FMT-UNSUP-017). A gap between two clauses may hold a comment, which stays supported (FMT-UNSUP-017, *These gaps only*): the space is written between the comment and the keyword, as for every rule (FMT-SPACE-013, FMT-SPACE-014), and the whitespace in front of the comment is only collapsed, so `where (x > 0)/*c*/select x` becomes `where (x > 0)/*c*/ select x`.
 
-Why: A query keyword is a word that frames its clause, and the operand next to it is read as the clause's: `where!b`, `select(x, x)`, and `F(x)descending` glue the keyword to the operand, and `select(x, x)` reads like a call of a method named `select`. The keyword that starts a clause frames it from the front in the same way, and `where (x > 0)select x` glues it to the clause in front, so the maintainer chose to space the gap between two clauses as a gap inside one. A word neighbour needs the space anyway; punctuation does not, so a join left the gap empty (FMT-BREAK-031) and a gap written on one line kept what the author wrote. The maintainer chose to write the space in both cases, so that the output does not depend on whether the author broke the line next to the keyword, as for the `in` of a `foreach` statement (FMT-SPACE-029). The token in front of a query's first `from` belongs to the construct the query stands in — a parenthesis, an operator, an initializer's or an interpolation's brace — whose spacing other requirements decide or leave to the author; the inside of initializer braces is a non-goal of this spec.
+Why: A query keyword is a word that frames its clause, and the operand next to it is read as the clause's: `where!b`, `select(x, x)`, and `F(x)descending` glue the keyword to the operand, and `select(x, x)` reads like a call of a method named `select`. The keyword that starts a clause frames it from the front in the same way, and `where (x > 0)select x` glues it to the clause in front, so the maintainer chose to space the gap between two clauses as a gap inside one. A word neighbour needs the space anyway; punctuation does not, so a join left the gap empty (FMT-BREAK-031) and a gap written on one line kept what the author wrote. The maintainer chose to write the space in both cases, so that the output does not depend on whether the author broke the line next to the keyword, as for the `in` of a `foreach` statement (FMT-SPACE-029). The token in front of a query's first `from` belongs to the construct the query stands in — a parenthesis, an operator, an initializer's or an interpolation's brace — whose spacing other requirements decide or leave to the author.
 
 Example:
 
@@ -1788,7 +1846,7 @@ class C
 }
 ```
 
-Example — a gap between two clauses gets the space too; on the other side, the token in front of a query's first `from` keeps its gap:
+Example — a gap between two clauses gets the space too; on the other side, the token in front of a query's first `from` keeps its gap, except behind an initializer's brace, where FMT-SPACE-037 writes the space:
 
 ```csharp
 using System.Linq;
@@ -1829,7 +1887,7 @@ class C
         var w = from x in xs.ToArray() join y in ys on x equals y select x;
         var m = from x in xs from y in new[] { x } from z in ys select z;
         var k = (from x in xs select x).ToArray();
-        var u = new[] {from x in xs select x };
+        var u = new[] { from x in xs select x };
         var s = $"{from x in xs select x}";
     }
 
@@ -2286,6 +2344,448 @@ class D
         }
 
         return 0;
+    }
+}
+```
+
+### FMT-SPACE-034 — No space in front of an argument list or an element access's brackets
+
+The formatter MUST remove the whitespace between the `(` of the argument list of an invocation or of an object creation and the token in front of it, and between the `[` of the bracketed argument list of an element access and the token in front of it. The conditions, each with both sides:
+
+- **Whatever is invoked, created, or accessed.** The token in front of the `(` or the `[` is the last token of the invoked expression, of the created type, or of the accessed expression, whichever token that is: an identifier (`M (a)`, `arr [0]`), the `>` of a generic name (`M<int> ()`, `new List<int> ()`), the `)` or `]` of the expression in front (`F() (1)`, `j[0] [1]`), or the `this` or `base` of an element access (`this [0]`, `base [0]`). An invocation of `nameof` is an invocation like any other: `nameof (a)` becomes `nameof(a)`.
+- **Other argument lists decided alike.** The `(` of an implicit object creation (`new ()`) gets no space from FMT-SPACE-012, and the `(` of the `with(…)` element of a collection expression none from FMT-SPACE-028; both decide before this rule and give the same output. The `[` of a conditional element access stands behind its `?`, which FMT-SPACE-006 tightens (`n? [0]` becomes `n?[0]`); the `[` of an implicit element access (`["a"] = 1` in an object initializer) has no expression in front of it.
+- **Written on one line or joined.** A line break in the gap is removed by the line-break phase, which writes no space there (FMT-BREAK-039, FMT-BREAK-040, FMT-BREAK-031); this rule removes the whitespace of a gap the author wrote on one line, so both give `M(a)` and `arr[0]`.
+
+This requirement specifies the outcome only for the argument lists and the bracketed argument list it names.
+
+Why: An argument list and an element access belong to the expression in front of them, and the line-break phase already joins them onto its line for that reason (FMT-BREAK-039, FMT-BREAK-040). `M (a)` sets the arguments apart as if a parenthesized expression followed, and `arr [0]` the index as if a collection expression followed. Without this rule, a gap the author wrote on one line kept the author's space, while the same gap written across a line break came out tight, so the output depended on where the author broke the line.
+
+Example:
+
+```csharp
+using System;
+using System.Collections.Generic;
+
+class C
+{
+    int this[int i] => i;
+
+    int M(int a, int[] arr, int[][] j, Func<int, int> f, int[] n)
+    {
+        M (a, arr, j, f, n);
+
+        var l = new List<int> ();
+        var g = Array.Empty<int> ();
+        var s = nameof (a);
+        var e = arr [0] + j[0] [1] + this [a] + f (a);
+        var c = n? [0];
+
+        return arr [a];
+    }
+}
+```
+
+```csharp
+using System;
+using System.Collections.Generic;
+
+class C
+{
+    int this[int i] => i;
+
+    int M(int a, int[] arr, int[][] j, Func<int, int> f, int[] n)
+    {
+        M(a, arr, j, f, n);
+
+        var l = new List<int>();
+        var g = Array.Empty<int>();
+        var s = nameof(a);
+        var e = arr[0] + j[0][1] + this[a] + f(a);
+        var c = n?[0];
+
+        return arr[a];
+    }
+}
+```
+
+### FMT-SPACE-035 — No space between `typeof` and its parenthesis
+
+The formatter MUST remove the whitespace between the `typeof` keyword of a `typeof` expression and the `(` behind it.
+
+This requirement specifies the outcome only for the `typeof` keyword.
+
+Why: `typeof(C)` names the type it takes as a call names its arguments, and the maintainer chose to write it as the invocation's argument list is written (FMT-SPACE-034): `typeof (C)` sets the type apart as if a parenthesized expression followed.
+
+Example:
+
+```csharp
+using System.Collections.Generic;
+
+class C
+{
+    void M()
+    {
+        var t = typeof (C);
+        var u = typeof  (List<int>);
+    }
+}
+```
+
+```csharp
+using System.Collections.Generic;
+
+class C
+{
+    void M()
+    {
+        var t = typeof(C);
+        var u = typeof(List<int>);
+    }
+}
+```
+
+### FMT-SPACE-036 — No space on either side of the alias qualifier
+
+The formatter MUST remove the whitespace on both sides of the `::` of an alias-qualified name, whichever alias stands in front of it: `global` or an extern alias.
+
+Why: `global::System` is one name path, like a qualified name whose dots FMT-SPACE-006 tightens; the line-break phase already joins a name split at its `::` without a space (FMT-BREAK-052), and `global :: System` sets the alias apart from the name it qualifies.
+
+Example:
+
+```csharp
+using X = global ::System.IO;
+
+class C
+{
+    void M()
+    {
+        var s = global :: System.String.Empty;
+        var t = typeof(global:: System.Int32);
+    }
+}
+```
+
+```csharp
+using X = global::System.IO;
+
+class C
+{
+    void M()
+    {
+        var s = global::System.String.Empty;
+        var t = typeof(global::System.Int32);
+    }
+}
+```
+
+### FMT-SPACE-037 — One space behind the opening brace of an initializer or a property pattern
+
+The formatter MUST put exactly one space between the `{` of an initializer or of a property pattern and the token behind it when that token is on the same line. The conditions, each with both sides:
+
+- **An initializer or a property pattern.** An initializer is the brace-delimited list of an array creation, an implicitly typed array creation, a `stackalloc` creation, an array variable's value written as braces alone (`int[] a = {1, 2};`), an element of a collection initializer (`{1, 2}` in a dictionary initializer), an object or collection initializer, and the initializer of a `with` expression. A property pattern is the brace-delimited list of subpatterns behind a type or alone (`o is string {Length: 1}`, `o is {Length: 1}`), with or without a designation behind it. The `{` of an accessor list is FMT-SPACE-022's, and the braces of an interpolation are neither and keep the author's spacing, collapsed (FMT-SPACE-002, FMT-SPACE-009).
+- **The `{` side.** FMT-SPACE-009 already puts one space in front of the `}`, so with this rule a one-line initializer or property pattern is spaced on both sides: `{1, 2}` becomes `{ 1, 2 }`, and `{1, 2 }` too. An empty pair keeps the one space FMT-SPACE-009 writes in front of its `}`, which decides before this rule (`{}` becomes `{ }`).
+- **On the same line.** A gap with a line break is not this phase's (FMT-SPACE-001): the elements of a multi-line initializer and the subpatterns of a multi-line property pattern start their own lines, which the line-break and indentation phases place.
+
+Why: FMT-SPACE-009 spaced only the closing side, so `new int[] {1, 2}` became `new int[] {1, 2 }`, an initializer spaced on one side only. The maintainer chose `{ 1, 2 }`, the form a one-line accessor list already has (`{ get; set; }`, FMT-SPACE-022). A property pattern lists its subpatterns in braces as an object initializer lists its assignments, and the maintainer chose to space it alike: `o is string { Length: 1 }`.
+
+Example:
+
+```csharp
+using System.Collections.Generic;
+
+class P
+{
+    public int X { get; set; }
+}
+
+class C
+{
+    void M(object o, P t)
+    {
+        var a = new int[] {1, 2};
+        var b = new byte[]{1,2};
+        var c = new[]{1,2};
+        int[] d = {1, 2 };
+        System.Span<int> e = stackalloc int[] {1, 2};
+        var f = new Dictionary<int, int>
+                {
+                    {1, 2}
+                };
+        var p = o is P{X:1};
+        var q = t is {X: 1} r;
+        var s = new int[] {};
+    }
+}
+```
+
+```csharp
+using System.Collections.Generic;
+
+class P
+{
+    public int X { get; set; }
+}
+
+class C
+{
+    void M(object o, P t)
+    {
+        var a = new int[] { 1, 2 };
+        var b = new byte[] { 1, 2 };
+        var c = new[] { 1, 2 };
+        int[] d = { 1, 2 };
+        System.Span<int> e = stackalloc int[] { 1, 2 };
+        var f = new Dictionary<int, int>
+                {
+                    { 1, 2 }
+                };
+        var p = o is P { X: 1 };
+        var q = t is { X: 1 } r;
+        var s = new int[] { };
+    }
+}
+```
+
+### FMT-SPACE-038 — One space behind a declaration's modifier in front of a tuple type
+
+The formatter MUST put exactly one space between a modifier of a member declaration or of a local function and the `(` of a tuple type directly behind it — the type of a field, a property, or an indexer, or the return type of a method, an operator, or a local function. The conditions, each with both sides:
+
+- **A modifier of the declaration.** The left token is one of the declaration's modifiers, such as `public`, `static`, `readonly`, or `unsafe`, of a member or of a local function. The modifier of a lambda and of a parameter are FMT-SPACE-024's, which gives them the same space (`static (int, int) () => (1, 2)`, `this (int, int) t`). The `ref` or `ref readonly` of a type is no modifier of the declaration: `ref(int, int) F;` and `ref readonly(int, int) M()` keep their gap (FMT-SPACE-024), and in `public ref(int, int) M()` the modifier `public` stands in front of `ref`, a word.
+- **A tuple type behind it.** The right token is the `(` that opens the tuple type which is the declaration's type. A modifier in front of a word needs whitespace to stay two tokens, which FMT-SPACE-002 already makes one space, the member modifier `new` gets the space from FMT-SPACE-012, and a modifier in front of an identifier written with `@` gets it from FMT-SPACE-031.
+- **Written on one line or joined.** The line-break phase joins a line break behind a modifier with the minimal separator (FMT-BREAK-041, FMT-BREAK-031), which in front of a `(` is none; this rule writes the space in a joined gap as in one the author wrote on one line.
+
+Why: A modifier is a keyword in front of the declaration's type, and every other keyword in front of a type is separated from it, as `static int F()` is; `static(int, int) F()` glues the keyword to the type and reads like a call of a method named `static`. The maintainer chose the space for a member's and a local function's modifiers alike, as FMT-SPACE-024 already writes it behind a lambda's and a parameter's.
+
+Example:
+
+```csharp
+class C
+{
+    public(int, int) G;
+
+    public(int, int) P { get; set; }
+
+    static(int A,int B)M()
+    {
+        return default;
+    }
+
+    public static(int, int) operator +(C a, C b)
+    {
+        return default;
+    }
+
+    void N()
+    {
+        static(int, int) K()
+        {
+            return default;
+        }
+    }
+}
+
+struct S
+{
+    public readonly(int, int) M()
+    {
+        return default;
+    }
+}
+```
+
+```csharp
+class C
+{
+    public (int, int) G;
+
+    public (int, int) P { get; set; }
+
+    static (int A, int B) M()
+    {
+        return default;
+    }
+
+    public static (int, int) operator +(C a, C b)
+    {
+        return default;
+    }
+
+    void N()
+    {
+        static (int, int) K()
+        {
+            return default;
+        }
+    }
+}
+
+struct S
+{
+    public readonly (int, int) M()
+    {
+        return default;
+    }
+}
+```
+
+### FMT-SPACE-039 — One space in front of a switch expression's `switch` behind `)` or `]`
+
+The formatter MUST put exactly one space between the `switch` keyword of a switch expression and the token in front of it when that token is a `)` or a `]` that ends the governing expression, such as an invocation, a parenthesized expression, a tuple, or an element access. The keyword of a `switch` statement is FMT-SPACE-012's.
+
+This requirement specifies the outcome only for a `)` or a `]` in front of the keyword.
+
+Why: `N(i)switch` glues the keyword to the expression it switches on, which an identifier in front of it would not allow (`i switch` needs the space to stay two tokens). The maintainer chose `N(i) switch`.
+
+Example:
+
+```csharp
+class C
+{
+    int N(int x)
+    {
+        return x;
+    }
+
+    int M(int a, int[] arr)
+    {
+        var w = N(a)switch { 1 => 2, _ => 3 };
+
+        return arr[0]switch { 1 => 2, _ => w };
+    }
+}
+```
+
+```csharp
+class C
+{
+    int N(int x)
+    {
+        return x;
+    }
+
+    int M(int a, int[] arr)
+    {
+        var w = N(a) switch
+                {
+                    1 => 2,
+                    _ => 3
+                };
+
+        return arr[0] switch
+               {
+                   1 => 2,
+                   _ => w
+               };
+    }
+}
+```
+
+### FMT-SPACE-040 — No space on either side of a range operator
+
+The formatter MUST remove the whitespace on both sides of the `..` of a range expression, whichever of its operands are written: `s[ .. 1]` becomes `s[..1]`, `text[from .. to]` becomes `text[from..to]`, `s[^1 ..]` becomes `s[^1..]`, and `s[.. ^1]` becomes `s[..^1]`. The `..` of a spread element in a collection expression (`[.. items]`) and of a slice pattern (`[1, .. var rest]`) is no range operator, and this rule does not decide the gap behind it: it keeps the author's spacing, collapsed (FMT-SPACE-002).
+
+Why: The range operator joins its two bounds into one value, as `from..to`, and the maintainer chose to write it tight. The `..` of a spread element and of a slice pattern stands in front of a whole element or pattern, not between two bounds, and the maintainer chose to keep its space: `[.. items]`.
+
+Example:
+
+```csharp
+using System.Collections.Generic;
+
+class C
+{
+    void M(string s, string text, int from, int to, int[] arr, List<int> items)
+    {
+        var a = s[ .. 1];
+        var b = text[from .. to];
+        var c = s[^1 ..];
+        var d = s[.. ^1];
+        var e = arr[0 .. 2];
+        List<int> f = [.. items];
+        var g = arr is [1, .. var rest];
+    }
+}
+```
+
+```csharp
+using System.Collections.Generic;
+
+class C
+{
+    void M(string s, string text, int from, int to, int[] arr, List<int> items)
+    {
+        var a = s[..1];
+        var b = text[from..to];
+        var c = s[^1..];
+        var d = s[..^1];
+        var e = arr[0..2];
+        List<int> f = [.. items];
+        var g = arr is [1, .. var rest];
+    }
+}
+```
+
+### FMT-SPACE-041 — One space behind `when`
+
+The formatter MUST put exactly one space between the `when` keyword of a `case` guard, of a switch-expression arm, or of a `catch` filter and the token behind it, whatever that token is: a prefix operator (`when!b`, `when-i > 0`), a parenthesis (`when(b)`), a literal, or a word. A word behind `when` needs whitespace anyway, which this rule makes one space as FMT-SPACE-002 did, and an identifier written with `@` gets the same space from FMT-SPACE-031. The space in front of `when` is FMT-SPACE-020's.
+
+Why: `when` introduces a condition, as `if` does, and `when(b)` reads like a call of a method named `when`, as `if(b)` would without FMT-SPACE-012; `when!b` glues the keyword to the condition. The neighbouring keywords of a pattern already get the space behind them whatever follows: `case` (FMT-SPACE-033), `is` (FMT-SPACE-010), and `not` (FMT-SPACE-024). The maintainer chose one space behind every `when` keyword, in a `case` guard, a switch-expression arm, and a `catch` filter.
+
+Example:
+
+```csharp
+class W
+{
+    int M(int i, bool b)
+    {
+        switch (i)
+        {
+            case 2 when!b:
+                return 8;
+            case 3 when-i > 0:
+                return 9;
+        }
+
+        try
+        {
+        }
+        catch (System.Exception) when(b)
+        {
+        }
+
+        return i switch
+               {
+                   int when(b) => 10,
+                   _ => 0,
+               };
+    }
+}
+```
+
+```csharp
+class W
+{
+    int M(int i, bool b)
+    {
+        switch (i)
+        {
+            case 2 when !b:
+                return 8;
+            case 3 when -i > 0:
+                return 9;
+        }
+
+        try
+        {
+        }
+        catch (System.Exception) when (b)
+        {
+        }
+
+        return i switch
+               {
+                   int when (b) => 10,
+                   _ => 0,
+               };
     }
 }
 ```
