@@ -164,8 +164,7 @@ public class UnsupportedAttachedPartCommentTests : FormatterTestsBase
     /// <summary>
     /// Verifies the specification example of the other side: comments in front of an attribute's argument list, above a statement,
     /// inside brackets and parentheses, behind an argument list, in front of a <c>!</c> that starts a link operator, inside a
-    /// parenthesized expression and a collection expression, and in front of a parameter list do not refuse the input, and the
-    /// input is formatted
+    /// parenthesized expression and a collection expression do not refuse the input, and the input is formatted
     /// </summary>
     [TestMethod]
     [Requirement("FMT-UNSUP-014")]
@@ -193,7 +192,7 @@ public class UnsupportedAttachedPartCommentTests : FormatterTestsBase
                                      return a + b + (c ?? 0) + d + e + f[0];
                                  }
 
-                                 int Foo /* c10 */ (int x)
+                                 int Foo(int x)
                                  {
                                      return x;
                                  }
@@ -405,8 +404,8 @@ public class UnsupportedAttachedPartCommentTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies the first condition's other side: a comment in front of a parenthesis, a bracket, a question mark, or an
-    /// exclamation mark that starts no part FMT-BREAK-039 or FMT-BREAK-040 joins does not refuse the input — a parameter list, an
-    /// attribute's argument list, a parenthesized expression, a cast, a tuple, <c>typeof</c>, <c>default</c>, a statement's
+    /// exclamation mark that starts no part FMT-BREAK-039 or FMT-BREAK-040 joins does not refuse the input under this
+    /// requirement — an attribute's argument list, a parenthesized expression, a cast, a tuple, <c>typeof</c>, <c>default</c>, a statement's
     /// parenthesis, an implicit element access, <c>new[]</c>, a collection
     /// expression, a list pattern, an attribute list, an indexer's parameter list, a conditional member access, a conditional
     /// expression, a <c>!</c> followed by <c>.</c> or <c>?.</c>, and a logical negation
@@ -414,8 +413,6 @@ public class UnsupportedAttachedPartCommentTests : FormatterTestsBase
     /// <param name="statement">The statement or member that holds the comment</param>
     [TestMethod]
     [Requirement("FMT-UNSUP-014")]
-    [DataRow("        Func<int, int> g = delegate /* c */ (int y) { return y; };", DisplayName = "Parameter list of an anonymous method")]
-    [DataRow("        int L /* c */ (int y)\n        {\n            return y;\n        }\n\n        Use(L(1));", DisplayName = "Parameter list of a local function")]
     [DataRow("        Use(/* c */ (1));", DisplayName = "Parenthesized expression")]
     [DataRow("        Use(/* c */ (object)1);", DisplayName = "Cast")]
     [DataRow("        Use(/* c */ (1, 2));", DisplayName = "Tuple")]
@@ -454,20 +451,36 @@ public class UnsupportedAttachedPartCommentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the first condition's other side for members: a comment in front of an attribute's argument list, between two
-    /// attribute lists, in front of an indexer's parameter list, and in front of a method's parameter list does not refuse the
-    /// input
+    /// Verifies the first condition's other side for members: a comment in front of an attribute's argument list and between
+    /// two attribute lists does not refuse the input
     /// </summary>
     /// <param name="member">The member that holds the comment</param>
     [TestMethod]
     [Requirement("FMT-UNSUP-014")]
     [DataRow("    [Obsolete /* c */ (\"x\")]\n    void A()\n    {\n    }", DisplayName = "Attribute argument list")]
     [DataRow("    [Obsolete] /* c */ [CLSCompliant(false)]\n    void A()\n    {\n    }", DisplayName = "Attribute list behind another")]
-    [DataRow("    int this /* c */ [string k] => 0;", DisplayName = "Indexer parameter list")]
-    [DataRow("    void A /* c */ (int y)\n    {\n    }", DisplayName = "Method parameter list")]
     public void CommentInFrontOfAMemberTokenThatStartsNoSuchPartIsSupported(string member)
     {
         AssertSupported(WrapInClass(member));
+    }
+
+    /// <summary>
+    /// Verifies that a comment in front of the <c>(</c> of a parameter list or the <c>[</c> of an indexer's parameter list is not
+    /// this shape: it stands in a gap the line-break phase joins, and the input is refused with that gap's reason — of a method, a
+    /// local function, an anonymous method, and an indexer
+    /// </summary>
+    /// <param name="reason">The reason that is reported</param>
+    /// <param name="member">The member that holds the comment</param>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-014")]
+    [Requirement("FMT-UNSUP-017")]
+    [DataRow(ParameterListOpenParenCommentReason, "    void A /* c */ (int y)\n    {\n    }", DisplayName = "Method parameter list")]
+    [DataRow(ParameterListOpenParenCommentReason, "    void A()\n    {\n        int L /* c */ (int y)\n        {\n            return y;\n        }\n\n        L(1);\n    }", DisplayName = "Parameter list of a local function")]
+    [DataRow(ParameterListOpenParenCommentReason, "    void A()\n    {\n        Func<int, int> g = delegate /* c */ (int y) { return y; };\n    }", DisplayName = "Parameter list of an anonymous method")]
+    [DataRow(IndexerBracketCommentReason, "    int this /* c */ [string k] => 0;", DisplayName = "Indexer parameter list")]
+    public void CommentInFrontOfAParameterListGivesTheReasonOfTheJoinedGap(string reason, string member)
+    {
+        AssertUnsupportedFor(reason, WrapInClass(member), "/* c */");
     }
 
     /// <summary>

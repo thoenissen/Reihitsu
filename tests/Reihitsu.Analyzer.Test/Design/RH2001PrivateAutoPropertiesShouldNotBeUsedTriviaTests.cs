@@ -145,6 +145,57 @@ public class RH2001PrivateAutoPropertiesShouldNotBeUsedTriviaTests : BatchCodeFi
     #region Tests
 
     /// <summary>
+    /// Verifies the change doc's example: a conditional group inside the property's type withholds the fix, because the field
+    /// the fix builds holds the directive inside its type, which the formatter refuses (FMT-UNSUP-024), while the diagnostic
+    /// stays, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-010")]
+    [Requirement("FMT-UNSUP-024")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyNoFixIsOfferedForADirectiveInsideThePropertysType(string endOfLine)
+    {
+        const string testData = """
+                                using System.Collections.Generic;
+
+                                class C
+                                {
+                                    private List<
+                                #if X
+                                #endif
+                                        int> {|RH2001:Value|} { get; set; }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that a <c>#pragma</c> between the property's type and its name withholds the fix, because the formatter refuses
+    /// the field the fix builds and the property (FMT-UNSUP-017), while the diagnostic stays
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-010")]
+    [Requirement("FMT-UNSUP-017")]
+    public async Task VerifyNoFixIsOfferedForAPragmaBetweenThePropertysTypeAndItsName()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    private int
+                                #pragma warning disable CS0169
+                                        {|RH2001:Value|} { get; set; }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(testData);
+    }
+
+    /// <summary>
     /// Verifies the specification example of comments behind the name and inside the accessor list: the diagnostic is
     /// reported and no code fix is offered
     /// </summary>

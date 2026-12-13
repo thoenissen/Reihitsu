@@ -14,7 +14,8 @@ namespace Reihitsu.Formatter.Test.Regression.LineBreaks;
 /// <summary>
 /// Full-pipeline tests for the join of an indexer's wrapped parameter list onto one line (FMT-BREAK-058): every indexer
 /// joins a list whose parameters start on different lines, in one pass, unless a parameter still spans lines once the
-/// line-break phase has joined it, or a comment, a directive, or disabled text stands between the brackets; every other
+/// line-break phase has joined it, or a comment, a directive, or disabled text stands between the brackets; a comment, a
+/// directive, or disabled text between <c>this</c> and the opening bracket refuses the input (FMT-UNSUP-017); every other
 /// parameter list keeps one parameter per line
 /// </summary>
 [TestClass]
@@ -134,8 +135,8 @@ public class IndexerParameterListJoinTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies the second specification example: a parameter that spans lines, a comment, and a directive inside the list
-    /// keep it one parameter per line, while a wrap inside a parameter that the phase joins and a comment in front of the
-    /// opening bracket do not keep the list from being joined
+    /// keep it one parameter per line, while a wrap inside a parameter that the phase joins does not keep the list from being
+    /// joined
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-058")]
@@ -167,9 +168,6 @@ public class IndexerParameterListJoinTests : FormatterTestsBase
                                  int this[uint
                                               a,
                                           uint b = 1] => 1;
-
-                                 int this /* c */ [ulong a,
-                                                   ulong b] => 1;
                              }
                              """";
         const string expected = """"
@@ -195,8 +193,6 @@ public class IndexerParameterListJoinTests : FormatterTestsBase
                                              ] => 1;
 
                                     int this[uint a, uint b = 1] => 1;
-
-                                    int this /* c */ [ulong a, ulong b] => 1;
                                 }
                                 """";
 
@@ -845,12 +841,13 @@ public class IndexerParameterListJoinTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that an end-of-line comment between <c>this</c> and the opening bracket, outside the list, does not keep the
-    /// list from being joined, while the bracket stays on the line behind the comment
+    /// Verifies that an end-of-line comment between <c>this</c> and the opening bracket refuses the input instead of leaving the
+    /// bracket on the line behind the comment
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-058")]
-    public void LineCommentInFrontOfTheOpeningBracketDoesNotKeepTheListSplit()
+    [Requirement("FMT-UNSUP-017")]
+    public void LineCommentInFrontOfTheOpeningBracketIsUnsupported()
     {
         // Arrange
         const string input = """
@@ -861,25 +858,19 @@ public class IndexerParameterListJoinTests : FormatterTestsBase
                                   short b] => 1;
                              }
                              """;
-        const string expected = """
-                                class C
-                                {
-                                    int this // c
-                                        [short a, short b] => 1;
-                                }
-                                """;
 
         // Act & Assert
-        AssertRuleResult(input, expected);
+        AssertUnsupportedFor(IndexerBracketCommentReason, input, "// c");
     }
 
     /// <summary>
-    /// Verifies that a directive and disabled text in front of the opening bracket, outside the list, do not keep the active
-    /// list from being joined, and that the disabled list stays as written
+    /// Verifies that a directive and disabled text between <c>this</c> and the opening bracket refuse the input, and the
+    /// <c>#if</c> directive is reported
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-058")]
-    public void DirectiveAndDisabledTextInFrontOfTheOpeningBracketDoNotKeepTheListSplit()
+    [Requirement("FMT-UNSUP-017")]
+    public void DirectiveAndDisabledTextInFrontOfTheOpeningBracketAreUnsupported()
     {
         // Arrange
         const string input = """
@@ -895,21 +886,9 @@ public class IndexerParameterListJoinTests : FormatterTestsBase
                              #endif
                              }
                              """;
-        const string expected = """
-                                class C
-                                {
-                                    int this
-                                #if DEBUG
-                                    [byte a,
-                                     byte b] => 1;
-                                #else
-                                        [byte a, byte b] => 2;
-                                #endif
-                                }
-                                """;
 
         // Act & Assert
-        AssertRuleResult(input, expected);
+        AssertUnsupportedFor(IndexerBracketCommentReason, input, "#if DEBUG");
     }
 
     /// <summary>

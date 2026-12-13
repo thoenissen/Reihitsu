@@ -167,12 +167,11 @@ public class LambdaReturnTypeSpacingTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a comment the return type carries keeps its place, and the parameter list follows it after one space
+    /// Verifies that a comment the return type carries, in front of the parameter list's <c>(</c>, refuses the input
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-SPACE-026")]
-    [Requirement("FMT-SPACE-013")]
-    public void CommentBehindTheReturnTypeKeepsItsPlace()
+    [Requirement("FMT-UNSUP-017")]
+    public void CommentBehindTheReturnTypeIsUnsupported()
     {
         // Arrange
         const string input = """
@@ -184,18 +183,9 @@ public class LambdaReturnTypeSpacingTests : FormatterTestsBase
                                  }
                              }
                              """;
-        const string expected = """
-                                class C
-                                {
-                                    void M()
-                                    {
-                                        N(int/* a */ (x) => x);
-                                    }
-                                }
-                                """;
 
         // Act & Assert
-        AssertRuleResult(input, expected);
+        AssertUnsupportedFor(ParameterListOpenParenCommentReason, input, "/* a */");
     }
 
     #endregion // Tests

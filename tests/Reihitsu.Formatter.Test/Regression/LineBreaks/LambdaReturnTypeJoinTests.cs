@@ -11,7 +11,7 @@ namespace Reihitsu.Formatter.Test.Regression.LineBreaks;
 /// <summary>
 /// Full-pipeline tests for the join of a parenthesized lambda's explicit return type and the <c>(</c> of its parameter list:
 /// the line breaks and blank lines between them are removed wherever the lambda stands, while a comment, a directive, or
-/// disabled text in the gap keeps them
+/// disabled text in the gap refuses the input (FMT-UNSUP-017)
 /// </summary>
 [TestClass]
 public class LambdaReturnTypeJoinTests : FormatterTestsBase
@@ -83,11 +83,13 @@ public class LambdaReturnTypeJoinTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the spec example: a comment in the gap between the return type and the parameter list keeps the line break, and a lambda without a return type has no such gap; both are left unchanged
+    /// Verifies the spec example: a lambda without a return type has no such gap, and its parameter list is left where it is;
+    /// and a comment in the gap between a return type and the parameter list refuses the input
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-045")]
-    public void SpecExampleCommentInTheGapKeepsTheLineBreakAndLambdaWithoutReturnTypeIsUnchanged()
+    [Requirement("FMT-UNSUP-017")]
+    public void SpecExampleLambdaWithoutReturnTypeIsUnchangedAndACommentInTheGapIsUnsupported()
     {
         // Arrange
         const string input = """
@@ -97,15 +99,26 @@ public class LambdaReturnTypeJoinTests : FormatterTestsBase
                              {
                                  void M()
                                  {
-                                     Func<int, int> i = int // c
-                                         (int x) => x;
                                      Func<int, int> j = (int x) => x;
                                  }
                              }
                              """;
+        const string commentInput = """
+                                    using System;
+
+                                    class C
+                                    {
+                                        void M()
+                                        {
+                                            Func<int, int> i = int // c
+                                                (int x) => x;
+                                        }
+                                    }
+                                    """;
 
         // Act & Assert
         AssertRuleResult(input);
+        AssertUnsupportedFor(ParameterListOpenParenCommentReason, commentInput, "// c");
     }
 
     /// <summary>
@@ -508,11 +521,12 @@ public class LambdaReturnTypeJoinTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a delimited comment behind the return type keeps the line break in front of the parameter list
+    /// Verifies that a delimited comment behind the return type refuses the input
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-045")]
-    public void DelimitedCommentInTheGapKeepsTheLineBreak()
+    [Requirement("FMT-UNSUP-017")]
+    public void DelimitedCommentInTheGapIsUnsupported()
     {
         // Arrange
         const string input = """
@@ -533,15 +547,16 @@ public class LambdaReturnTypeJoinTests : FormatterTestsBase
                              """;
 
         // Act & Assert
-        AssertRuleResult(input);
+        AssertUnsupportedFor(ParameterListOpenParenCommentReason, input, "/* c */");
     }
 
     /// <summary>
-    /// Verifies that a comment on its own line between the return type and the parameter list keeps the line breaks around it
+    /// Verifies that a comment on its own line between the return type and the parameter list refuses the input
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-045")]
-    public void CommentLineInTheGapKeepsTheLineBreaks()
+    [Requirement("FMT-UNSUP-017")]
+    public void CommentLineInTheGapIsUnsupported()
     {
         // Arrange
         const string input = """
@@ -561,35 +576,18 @@ public class LambdaReturnTypeJoinTests : FormatterTestsBase
                                  }
                              }
                              """;
-        const string expected = """
-                                using System;
-                                using System.Collections.Generic;
-                                using System.Threading.Tasks;
-
-                                class C
-                                {
-                                    delegate ref int R(ref int x);
-
-                                    void M()
-                                    {
-                                        Func<int, int> l = int
-
-                                            // c
-                                            (int x) => x;
-                                    }
-                                }
-                                """;
 
         // Act & Assert
-        AssertRuleResult(input, expected);
+        AssertUnsupportedFor(ParameterListOpenParenCommentReason, input, "// c");
     }
 
     /// <summary>
-    /// Verifies that a directive between the return type and the parameter list keeps the line breaks around it
+    /// Verifies that a directive between the return type and the parameter list refuses the input
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-045")]
-    public void DirectiveInTheGapKeepsTheLineBreaks()
+    [Requirement("FMT-UNSUP-017")]
+    public void DirectiveInTheGapIsUnsupported()
     {
         // Arrange
         const string input = """
@@ -614,15 +612,16 @@ public class LambdaReturnTypeJoinTests : FormatterTestsBase
                              """;
 
         // Act & Assert
-        AssertRuleResult(input);
+        AssertUnsupportedFor(ParameterListOpenParenCommentReason, input, "#if DEBUG");
     }
 
     /// <summary>
-    /// Verifies that disabled text between the return type and the parameter list keeps the line breaks around it
+    /// Verifies that disabled text between the return type and the parameter list refuses the input
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-045")]
-    public void DisabledTextInTheGapKeepsTheLineBreaks()
+    [Requirement("FMT-UNSUP-017")]
+    public void DisabledTextInTheGapIsUnsupported()
     {
         // Arrange
         const string input = """
@@ -646,7 +645,7 @@ public class LambdaReturnTypeJoinTests : FormatterTestsBase
                              """;
 
         // Act & Assert
-        AssertRuleResult(input);
+        AssertUnsupportedFor(ParameterListOpenParenCommentReason, input, "#if NEVER");
     }
 
     /// <summary>

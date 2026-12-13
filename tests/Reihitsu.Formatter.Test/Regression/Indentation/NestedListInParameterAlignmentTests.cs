@@ -469,7 +469,8 @@ public class NestedListInParameterAlignmentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the second calling convention of a wrapped unmanaged calling convention list is aligned with the first one
+    /// Verifies that the second calling convention of a wrapped unmanaged calling convention list in the type of a cast is
+    /// aligned with the first one
     /// </summary>
     [TestMethod]
     [Requirement("FMT-INDENT-012")]
@@ -481,9 +482,10 @@ public class NestedListInParameterAlignmentTests : FormatterTestsBase
 
                              internal class Example
                              {
-                                 internal unsafe void M(delegate* unmanaged[Cdecl, // keep
-                                 SuppressGCTransition]<void> callback)
+                                 internal unsafe void M(void* p)
                                  {
+                                     var callback = (delegate* unmanaged[Cdecl, // keep
+                                     SuppressGCTransition]<void>)p;
                                  }
                              }
                              """;
@@ -493,9 +495,10 @@ public class NestedListInParameterAlignmentTests : FormatterTestsBase
 
                                 internal class Example
                                 {
-                                    internal unsafe void M(delegate* unmanaged[Cdecl, // keep
-                                                                               SuppressGCTransition]<void> callback)
+                                    internal unsafe void M(void* p)
                                     {
+                                        var callback = (delegate* unmanaged[Cdecl, // keep
+                                                                            SuppressGCTransition]<void>)p;
                                     }
                                 }
                                 """;

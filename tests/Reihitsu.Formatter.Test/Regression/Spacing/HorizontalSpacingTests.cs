@@ -980,7 +980,8 @@ public class HorizontalSpacingTests : FormatterTestsBase
     /// trailing comment in the left token's own trailing trivia, so the space is collapsed and the comment
     /// ends up directly against the bracket, exactly as it would for any other zero-space token pair. RH6011's
     /// own code fix withholds for this shape instead (see <c>documentation/rules/RH6011.md</c>), which is a
-    /// deliberate, documented divergence rather than a defect in either surface
+    /// deliberate, documented divergence rather than a defect in either surface. The bracket belongs to the type of an object
+    /// creation: inside a declaration's type, the comment is refused (FMT-UNSUP-024)
     /// </summary>
     [TestMethod]
     [Requirement("FMT-SPACE-005")]
@@ -993,9 +994,9 @@ public class HorizontalSpacingTests : FormatterTestsBase
 
                              class C
                              {
-                                 List /* Keep. */ <int> M()
+                                 object M()
                                  {
-                                     return null;
+                                     return new List /* Keep. */ <int>();
                                  }
                              }
                              """;
@@ -1004,9 +1005,9 @@ public class HorizontalSpacingTests : FormatterTestsBase
 
                                 class C
                                 {
-                                    List /* Keep. */<int> M()
+                                    object M()
                                     {
-                                        return null;
+                                        return new List /* Keep. */<int>();
                                     }
                                 }
                                 """;
@@ -1021,8 +1022,9 @@ public class HorizontalSpacingTests : FormatterTestsBase
     /// leaves the space before the bracket untouched, because the two tokens are not on the same line (see
     /// <c>documentation/rules/RH6011.md</c>), unlike the same-line shape in
     /// <see cref="BlockCommentBeforeGenericBracketOnSameLineIsGluedToBracket"/>. The column of the continuation
-    /// line, one level deeper than the line of the method it continues, is the indentation phase's decision, not one this rule
-    /// owns
+    /// line, one level deeper than the line of the statement it continues, is the indentation phase's decision, not one this
+    /// rule owns. The bracket belongs to the type of an object creation: inside a declaration's type, the comment is refused
+    /// (FMT-UNSUP-024)
     /// </summary>
     [TestMethod]
     [Requirement("FMT-SPACE-001")]
@@ -1034,10 +1036,10 @@ public class HorizontalSpacingTests : FormatterTestsBase
 
                              class C
                              {
-                                 List
-                                     /* Keep. */ <int> M()
+                                 object M()
                                  {
-                                     return null;
+                                     return new List
+                                         /* Keep. */ <int>();
                                  }
                              }
                              """;
@@ -1046,10 +1048,10 @@ public class HorizontalSpacingTests : FormatterTestsBase
 
                                 class C
                                 {
-                                    List
-                                        /* Keep. */ <int> M()
+                                    object M()
                                     {
-                                        return null;
+                                        return new List
+                                            /* Keep. */ <int>();
                                     }
                                 }
                                 """;

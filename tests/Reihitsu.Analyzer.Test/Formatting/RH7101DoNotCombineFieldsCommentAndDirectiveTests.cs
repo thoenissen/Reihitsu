@@ -53,6 +53,60 @@ public class RH7101DoNotCombineFieldsCommentAndDirectiveTests : BatchCodeFixTest
     #region Tests
 
     /// <summary>
+    /// Verifies the change doc's example: the fix is withheld for a combined declaration in a type that holds a method with a
+    /// line comment between its return type and its name, because the fix formats the type, which the formatter refuses
+    /// (FMT-UNSUP-017), while the diagnostic stays, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-010")]
+    [Requirement("FMT-UNSUP-017")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task NoFixIsOfferedInATypeThatHoldsACommentBetweenAMethodsReturnTypeAndItsName(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  private int _a, {|RH7101:_b|};
+
+                                  int // c
+                                      Get()
+                                  {
+                                      return _a + _b;
+                                  }
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that the fix is withheld for a combined declaration in a type that holds a property with a block comment inside
+    /// its type, because the fix formats the type, which the formatter refuses (FMT-UNSUP-024), while the diagnostic stays
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-010")]
+    [Requirement("FMT-UNSUP-024")]
+    public async Task NoFixIsOfferedInATypeThatHoldsACommentInsideAPropertysType()
+    {
+        const string source = """
+                              using System.Collections.Generic;
+
+                              class C
+                              {
+                                  private int _a, {|RH7101:_b|};
+
+                                  public List<int /* c */> P { get; set; }
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(source);
+    }
+
+    /// <summary>
     /// Verifies that the fix is withheld for a combined declaration in a type that holds a conditional with comments between its
     /// operators and its branches: the fix formats the type, which the formatter refuses as unsupported
     /// </summary>

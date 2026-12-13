@@ -1791,12 +1791,12 @@ public class ListElementInteriorJoinTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that interior wraps held by conditional directives are not joined, the disabled text is untouched, and the active tokens are aligned with the argument's first token
+    /// Verifies that an interior wrap of an argument held by a conditional group whose <c>#endif</c> stands between the type and
+    /// the name of the argument's declaration expression refuses the input, and the <c>#endif</c> is reported
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-BREAK-001")]
-    [Requirement("FMT-BREAK-015")]
-    public void InteriorWrapHeldByConditionalDirectivesIsAlignedInsteadOfJoined()
+    [Requirement("FMT-UNSUP-017")]
+    public void InteriorWrapHeldByConditionalDirectivesBetweenTheTypeAndTheNameOfADeclarationIsUnsupported()
     {
         // Arrange
         const string input = """
@@ -1817,26 +1817,8 @@ public class ListElementInteriorJoinTests : FormatterTestsBase
                              }
                              """;
 
-        const string expected = """
-                                namespace Demo;
-
-                                internal class Example
-                                {
-                                    internal void M()
-                                    {
-                                        N(out
-                                #if NEVER
-                                                int
-                                #else
-                                          var
-                                #endif
-                                          value);
-                                    }
-                                }
-                                """;
-
         // Act & Assert
-        AssertRuleResult(input, expected);
+        AssertUnsupportedFor(DeclarationTypeNameCommentReason, input, "#endif");
     }
 
     /// <summary>

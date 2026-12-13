@@ -315,24 +315,25 @@ public class UnionDeclarationLayoutTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a block comment between a union's name and its case-type list stays there, as for a class
+    /// Verifies that a block comment between a union's name and its case-type list refuses the input, as for a class
     /// </summary>
     [TestMethod]
-    public void BlockCommentBetweenUnionNameAndCaseTypeListStays()
+    [Requirement("FMT-UNSUP-017")]
+    public void BlockCommentBetweenUnionNameAndCaseTypeListIsUnsupported()
     {
         const string input = """
                              public union B1 /* c */ (int, string);
                              """;
 
-        AssertRuleResult(input, null, _cSharp15);
+        AssertUnsupportedFor(ParameterListOpenParenCommentReason, input, "/* c */", parseOptions: _cSharp15);
     }
 
     /// <summary>
-    /// Verifies that an end-of-line comment between a union's name and its case-type list keeps the line break behind it, as for a
-    /// class
+    /// Verifies that an end-of-line comment between a union's name and its case-type list refuses the input, as for a class
     /// </summary>
     [TestMethod]
-    public void EndOfLineCommentBetweenUnionNameAndCaseTypeListKeepsItsLineBreak()
+    [Requirement("FMT-UNSUP-017")]
+    public void EndOfLineCommentBetweenUnionNameAndCaseTypeListIsUnsupported()
     {
         const string input = """
                              namespace N
@@ -341,15 +342,8 @@ public class UnionDeclarationLayoutTests : FormatterTestsBase
                                      (int, string);
                              }
                              """;
-        const string expected = """
-                                namespace N
-                                {
-                                    public union B2 // c
-                                        (int, string);
-                                }
-                                """;
 
-        AssertRuleResult(input, expected, _cSharp15);
+        AssertUnsupportedFor(ParameterListOpenParenCommentReason, input, "// c", parseOptions: _cSharp15);
     }
 
     /// <summary>
