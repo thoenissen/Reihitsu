@@ -1,5 +1,5 @@
 Role: implementer
-Commit: see the commit that adds this file (parent 934e149)
+Commit: ed536f4
 Verdict: tests pass
 
 Text repair of the auditor's findings 1–4 (`05-auditor.md`) and its hint on dropped versus registered rare candidates, per decision 8 in `00-lead.md`. Markdown only; no C# file, no test. Inputs: `00-lead.md`, `02-implementer.md`, `05-auditor.md`, and the owner files named below. My prompt carried no intended fix beyond the auditor's suggestions; I re-derived each edit from the owning file.
