@@ -1818,7 +1818,7 @@ class C
 
 By the part's shift, the lambda and its block would stand two columns left of `"a"`; in the other mode, the result is the same columns with `return 1;`.
 
-Example — the layout-only mode with the `if` statement as target and the statements of its blocks as parts, as the RH5403 fix passes them. The binary-operator rule moves both line breaks of the sum in front of their operators in one pass (FMT-BREAK-017). Each of them moves across its single `+`, so each is a move, although the operand `s.Length` between them holds three tokens (*Joins inside a part*, case 1): the statement keeps its code, both line breaks behind the `+` included, and `return  r;` follows it with no blank line in front of it:
+Example — the layout-only mode with the `if` statement as target and the statements of its blocks, its header, and the `else` between its blocks as parts, as the RH5403 fix passes them. The binary-operator rule moves both line breaks of the sum in front of their operators in one pass (FMT-BREAK-017). Each of them moves across its single `+`, so each is a move, although the operand `s.Length` between them holds three tokens (*Joins inside a part*, case 1): the statement keeps its code, both line breaks behind the `+` included, and `return  r;` follows it with no blank line in front of it:
 
 ```csharp
 class C
@@ -1857,7 +1857,7 @@ class C
 }
 ```
 
-Example — the layout-only mode with the `if` statement as target and the statements of its blocks as parts, as the RH5403 fix passes them. The chain layout moves the line break behind `?.` in front of the `?`, across two tokens (FMT-BREAK-019), so the statement that holds it is laid out as in the other mode; `return  r;` keeps its code, and the blank line in front of it is the blank-line phase's, because the gap is no longer one between two parts:
+Example — the layout-only mode with the `if` statement as target and the statements of its blocks, its header, and the `else` between its blocks as parts, as the RH5403 fix passes them. The chain layout moves the line break behind `?.` in front of the `?`, across two tokens (FMT-BREAK-019), so the statement that holds it is laid out as in the other mode; `return  r;` keeps its code, and the blank line in front of it is the blank-line phase's, because the gap is no longer one between two parts:
 
 ```csharp
 using System.Linq;
@@ -2039,7 +2039,7 @@ static class Q
 }
 ```
 
-Example — a comment line in column 0 inside a hole of a raw string literal, with the `if` statement as target and the statements of its blocks as parts, as the RH5403 fix passes them. The statement `var s = …` moves four columns to the right, and every line of the raw string with it, except `// c`, which keeps column 0:
+Example — a comment line in column 0 inside a hole of a raw string literal, with the `if` statement as target and the statements of its blocks, its header, and the `else` between its blocks as parts, as the RH5403 fix passes them. The statement `var s = …` moves four columns to the right, and every line of the raw string with it, except `// c`, which keeps column 0:
 
 ```csharp
 class C
@@ -2105,7 +2105,7 @@ This requirement decides the lines above every part other than the target's firs
 
 Why: A comment, a documentation comment, or a directive on its own lines above a part goes with that part: it describes or controls the code below it, not the construct around it, and the diagnostics of the layout rules are about where the construct's parts and delimiters start, not about those lines. Keeping them as written and moving them with the part applies the rule the part's own lines follow (FMT-PIPE-035), so every line of the piece the author wrote — the lines above and the part — follows one rule, and a comment keeps its place relative to the code it describes. A directive line above a part keeps its column where it would keep it inside the part, and a `#region` or `#endregion` line moves with it, as the lines of moved code do (SHARED-FIX-007, *Moved code*). A `///` comment written behind the code in front of the part is no line above it, because it does not stand above the part: it stands on the line of the code in front, so keeping it with the part would leave it there, while the lines above a part are kept whatever comments they hold, a `/* */` comment in front of a `///` comment on a line included, where no `///` line stands directly above or below that line. A comment in front of the part's first token on the part's first line does not decide the part's shift, because the shift is the part's own, and the lines above the part follow the part. A line above a part that would land left of the line its construct starts on would be moved again by formatting the document; laying out only the lines above that part, instead of the part as well, keeps the part's code, which the diagnostic is not about. Where documentation comments are parsed, the lines of a `///` comment that spans lines are one piece of trivia, which starts at its first marker, and the indentation phase places the markers of its later lines from that start, while the lines above a part move by the part's shift; the two agree only where every marker is the first text on its line and all markers start in one column, and making them agree otherwise would need the entry point to take the phase's placement apart. Lines of one `///` comment whose markers do not line up so are rare, so the lines above such a part are laid out as the phases lay them out, as for a line that would land left, which keeps the part's code. The condition reads the markers on consecutive lines — their columns and whether text stands in front of them —, not the trivia the compiler makes of them, so it gives the same result whether documentation comments are parsed or not, where each `///` line is a comment of its own. Whitespace that ends a line is no layout the author chose: the layout rules report it, and the cleanup phase removes it behind the part's own lines as behind every other line. The caller decides whether the lines above its parts stay with them, because a rule that judges the column of a comment above an element, such as RH5303 (RH5303-005), reports that comment's line as part of what its fix corrects.
 
-Example — `FormatNodeInDocumentAsync` in the layout-only mode, with the class declaration as target and its members as parts, as the RH5404 fix passes them, the lines above the parts included. The member `int _b;` moves six columns to the left, and `// c`, the documentation comment, and `#region R` move with it; `//  int _old;` keeps column 0, and the `#pragma` line keeps its column:
+Example — `FormatNodeInDocumentAsync` in the layout-only mode, with the class declaration as target and its members and its header as parts, as the RH5404 fix passes them, the lines above the parts included. The member `int _b;` moves six columns to the left, and `// c`, the documentation comment, and `#region R` move with it; `//  int _old;` keeps column 0, and the `#pragma` line keeps its column:
 
 ```csharp
 class K { int _a;
