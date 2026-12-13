@@ -5,7 +5,7 @@
 | ID prefix | FMT-PIPE |
 | Status | Active |
 | Code owners | `ReihitsuFormatter`, `FormattingPipeline`, `IFormattingPhase`, `PreparationPhase`, `FormattingContext`, `RootConstruct`, `RootConstructExtensions`, `TriviaFact`, `FluentChainBoundary`, `ReihitsuFormatterHelpers`, `LanguageVersionResolver`, `LineEndingUtilities`, `BlockWrapTriviaUtilities`, `KeptParts`, `KeptLinesAbove`, `KeptPartSkippingRewriter`, `KeptPartLayout` |
-| Uses | CLI-021, PLAY-009, RH3208-003, RH5303-005, RH7101-006, RH7201-004, SHARED-ATTR-018, SHARED-BLANK-002, SHARED-BLANK-008, SHARED-CHAIN-001, SHARED-CHAIN-003, SHARED-COMMENT-012, SHARED-DIAG-001, SHARED-DOC-004, SHARED-FIX-001, SHARED-FIX-003, SHARED-FIX-005, SHARED-FIX-006, SHARED-FIX-007, SHARED-FIX-008, SHARED-FIX-010, SHARED-FIX-011, SHARED-FIX-012, SHARED-FIX-013, SHARED-USING-009, SHARED-USING-010, FMT-BLANK-001, FMT-BLANK-011, FMT-BLANK-012, FMT-BLANK-013, FMT-BLANK-014, FMT-BLANK-018, FMT-BREAK-001, FMT-BREAK-002, FMT-BREAK-006, FMT-BREAK-007, FMT-BREAK-011, FMT-BREAK-012, FMT-BREAK-013, FMT-BREAK-014, FMT-BREAK-015, FMT-BREAK-016, FMT-BREAK-017, FMT-BREAK-018, FMT-BREAK-019, FMT-BREAK-021, FMT-BREAK-022, FMT-BREAK-026, FMT-BREAK-029, FMT-BREAK-031, FMT-BREAK-032, FMT-BREAK-033, FMT-BREAK-036, FMT-BREAK-046, FMT-BREAK-058, FMT-CLEAN-001, FMT-CLEAN-004, FMT-CLEAN-005, FMT-CLEAN-007, FMT-CLEAN-008, FMT-CLEAN-010, FMT-DOC-001, FMT-DOC-003, FMT-DOC-005, FMT-DOC-008, FMT-DOC-009, FMT-DOC-010, FMT-DOC-011, FMT-DOC-012, FMT-DOC-013, FMT-EOL-001, FMT-EOL-002, FMT-EOL-003, FMT-EOL-004, FMT-INDENT-002, FMT-INDENT-003, FMT-INDENT-004, FMT-INDENT-006, FMT-INDENT-007, FMT-INDENT-008, FMT-INDENT-009, FMT-INDENT-010, FMT-INDENT-012, FMT-INDENT-018, FMT-INDENT-022, FMT-INDENT-023, FMT-INDENT-024, FMT-INDENT-028, FMT-INDENT-029, FMT-INDENT-030, FMT-INDENT-034, FMT-RAW-001, FMT-RAW-005, FMT-RAW-007, FMT-SPACE-002, FMT-SPACE-008, FMT-STRUCT-001, FMT-STRUCT-004, FMT-STRUCT-017, FMT-STRUCT-018, FMT-STRUCT-021, FMT-STRUCT-022, FMT-STRUCT-026, FMT-STRUCT-030, FMT-SWITCH-003, FMT-SWITCH-008, FMT-TAB-001, FMT-TAB-002, FMT-TAB-003, FMT-UNSUP-001, FMT-UNSUP-002, FMT-UNSUP-003, FMT-UNSUP-004, FMT-UNSUP-007, FMT-UNSUP-010, FMT-UNSUP-020, FMT-USING-003, FMT-USING-010 |
+| Uses | CLI-021, PLAY-009, RH3208-003, RH5110-003, RH5303-005, RH7101-006, RH7201-004, SHARED-ATTR-018, SHARED-BLANK-002, SHARED-BLANK-008, SHARED-CHAIN-001, SHARED-CHAIN-003, SHARED-COMMENT-012, SHARED-DIAG-001, SHARED-DOC-004, SHARED-FIX-001, SHARED-FIX-003, SHARED-FIX-005, SHARED-FIX-006, SHARED-FIX-007, SHARED-FIX-008, SHARED-FIX-010, SHARED-FIX-011, SHARED-FIX-012, SHARED-FIX-013, SHARED-USING-009, SHARED-USING-010, FMT-BLANK-001, FMT-BLANK-011, FMT-BLANK-012, FMT-BLANK-013, FMT-BLANK-014, FMT-BLANK-018, FMT-BREAK-001, FMT-BREAK-002, FMT-BREAK-006, FMT-BREAK-007, FMT-BREAK-011, FMT-BREAK-012, FMT-BREAK-013, FMT-BREAK-014, FMT-BREAK-015, FMT-BREAK-016, FMT-BREAK-017, FMT-BREAK-018, FMT-BREAK-019, FMT-BREAK-021, FMT-BREAK-022, FMT-BREAK-026, FMT-BREAK-029, FMT-BREAK-031, FMT-BREAK-032, FMT-BREAK-033, FMT-BREAK-036, FMT-BREAK-042, FMT-BREAK-046, FMT-BREAK-058, FMT-CLEAN-001, FMT-CLEAN-004, FMT-CLEAN-005, FMT-CLEAN-007, FMT-CLEAN-008, FMT-CLEAN-010, FMT-DOC-001, FMT-DOC-003, FMT-DOC-005, FMT-DOC-008, FMT-DOC-009, FMT-DOC-010, FMT-DOC-011, FMT-DOC-012, FMT-DOC-013, FMT-EOL-001, FMT-EOL-002, FMT-EOL-003, FMT-EOL-004, FMT-INDENT-002, FMT-INDENT-003, FMT-INDENT-004, FMT-INDENT-006, FMT-INDENT-007, FMT-INDENT-008, FMT-INDENT-009, FMT-INDENT-010, FMT-INDENT-012, FMT-INDENT-018, FMT-INDENT-022, FMT-INDENT-023, FMT-INDENT-024, FMT-INDENT-028, FMT-INDENT-029, FMT-INDENT-030, FMT-INDENT-034, FMT-RAW-001, FMT-RAW-005, FMT-RAW-007, FMT-SPACE-002, FMT-SPACE-008, FMT-STRUCT-001, FMT-STRUCT-004, FMT-STRUCT-017, FMT-STRUCT-018, FMT-STRUCT-021, FMT-STRUCT-022, FMT-STRUCT-026, FMT-STRUCT-030, FMT-SWITCH-003, FMT-SWITCH-008, FMT-TAB-001, FMT-TAB-002, FMT-TAB-003, FMT-UNSUP-001, FMT-UNSUP-002, FMT-UNSUP-003, FMT-UNSUP-004, FMT-UNSUP-007, FMT-UNSUP-010, FMT-UNSUP-020, FMT-USING-003, FMT-USING-010 |
 
 This spec covers what holds for the formatter as a whole: the public entry points, the fixed phase order, and the invariants every phase must keep. What an individual phase decides is specified in that phase's own spec.
 
@@ -1481,7 +1481,7 @@ On the other side, a documentation comment written behind the code in front of t
   2. **Join.** Otherwise, where the rule writes no line break into a gap of the part on either side from which only tokens on one line separate the removed gap — no gap between the two holds a line break, before the rule or after it —, the rule joins the line break, as in `o is⏎string`, which becomes `o is string` (FMT-BREAK-017).
   3. **Neither.** Otherwise the rule writes a line break into such a gap two or more tokens away, and into the gap one token away on neither side: the line break is neither moved across one token nor joined, the part MUST NOT keep its code, and the entry point lays it out as *A part that cannot keep its lines* states. The chain layout does so with a line break behind a link operator of two tokens, `?.` or `!.`, or of three, `!?.`, which it moves in front of the operator (FMT-BREAK-019): `.FirstOrDefault()?.⏎ToString()` inside a part lays the part out as the other mode lays it out, because the only line break the rule writes near the removed one stands in front of the `?`, two tokens away, while `.FirstOrDefault().⏎ToString()`, whose line break moves across the single token `.`, keeps its line break behind the `.`.
 
-  A line break the phase would write into a part, where the part has none, is not written.
+  A line break the phase would write into a part, where the part has none, is not written. Where the caller asks that the parts keep every line break, the phase removes none from a part, and none of the three cases applies (FMT-PIPE-038).
 - **The shape around the parts.** Where a phase decides from the lines of a part whether a construct of the target stays on one line or puts each of its elements on a line of its own — an argument list or a parameter list (FMT-BREAK-012, FMT-BREAK-013), a bracketed argument list (FMT-BREAK-014), or a conditional expression (FMT-BREAK-018) — it MUST decide on the part as the result writes it: a part that still spans lines once its joins are made spans lines, and a part on one line does not, also where formatting it would break it over several lines, such as a lambda whose block body is written on one line.
 - **Where a part starts.** A part that starts a line of the result starts in the column the indentation phase gives that line. A part behind other code on its line follows that code as the result writes it, with the gap the phases write in front of the part. A token of the target behind a part, on the part's last line, follows the part as it is kept, and so does every line the indentation phase lays out from such a token: with the target `[1+2]` of an assignment kept as a part, the opening brace behind `[1+2] = ` stands two columns further left than behind the formatted `[1 + 2] = `, and the elements and the closing brace are laid out from the brace's column (FMT-INDENT-023).
 - **The later lines of a part.** Every later line of a part, other than a line the next bullet places, MUST start the part's shift further right than it is written — the number of columns the part's first token moves, negative for a move to the left — so that the part's lines keep their columns relative to each other; a line that a join removes is no later line. A line is classified by the string literals and comments it starts inside, and a raw string literal decides for every line inside it. A line that starts inside a raw string literal moves by the shift with the literal — a content line, the line of its closing quotes, and a line that starts in one of its interpolation holes alike, also where the line starts in a hole of another interpolated string that stands in such a hole, at any depth —, also where the literal's closing quotes do not stand in the column of its opening quotes, and a content line that holds only whitespace loses at most the whitespace it has. Inside a raw string literal, a line keeps its column only where it starts in the text of a string literal nested in one of the holes that is not itself a raw string literal, such as a verbatim string, where it starts inside a comment that spans lines, or where it is a comment line in column 0, as SHARED-FIX-007 (*Moved code*) classifies it. Outside every raw string literal of the part, a line that starts inside another string literal that spans lines — a verbatim string, or an interpolated string, also where the line starts at a hole or at the closing quote — or inside a comment that spans lines, and a line of disabled text, MUST keep its column. A blank line is written empty, and a comment line in column 0 and the line of a directive other than `#region` and `#endregion` keep their column, as SHARED-FIX-007 (*Moved code*) classifies these lines. A line that keeps its column keeps the whitespace in front of it as written. Inside a part, this bullet and the next are the only rules that decide the column of a later line: no other rule of the indentation phase that places a kind of line applies to it — not the alignment of a raw string literal under its opening quotes (FMT-RAW-001, FMT-RAW-007), not the column 0 of a directive (FMT-INDENT-009), and not the column of a token that starts a line in an interpolation hole. With the statement `var s = """⏎    text⏎    """;` as a part whose first token does not move, `text` and the closing quotes keep their columns, where the formatter otherwise aligns them under the opening quotes; an indented `#pragma` line inside a part keeps its column; with the argument `$"a{⏎x}b"` as a part that moves right, `x` keeps its column; and with the argument `$$"""⏎    a{{F($"x{⏎  y}z")}}b⏎    """` as a part that moves right, `y` moves with the raw string, although it starts in a hole of the non-raw `$"x{…}z"`, because that string stands in a hole of the raw string. These are the columns the indentation phase gives the part's lines: no step after it moves a line (FMT-PIPE-017).
@@ -2243,6 +2243,53 @@ namespace N
     }
 }
 ```
+
+### FMT-PIPE-038 — The layout-only mode can keep every line break inside a part
+
+In the layout-only mode (FMT-PIPE-035), where the caller asks for it, every line break inside a part MUST stay in the gap it is written in, with the blank lines of that gap: the line-break phase removes no line break from a part, neither by a join nor by a move, so a part keeps all of its lines. In particular:
+
+- **No join.** A line break that FMT-PIPE-035 (*Joins inside a part*) would remove by a join stays: `out⏎var v` keeps its line break, and so does the argument list `P(⏎1, 2)` of a call inside a part.
+- **No other mode for a move.** A line break that the phase moves across two or more tokens stays as well, and the part keeps its code: `.FirstOrDefault()?.⏎ToString()` keeps its line break behind `?.`, where FMT-PIPE-035 (*Joins inside a part*, case 3) lays the part out as the other mode lays it out. A line break the phase moves across one token stays, as it does under FMT-PIPE-035.
+- **The rest of the mode.** Everything else FMT-PIPE-035 states holds as written: where a phase decides the shape of a construct of the target from the lines of a part, it decides on the part as written; every later line of a part moves by the part's shift, because no token of a part is a joined token and no line hangs from one; and a part one of whose later lines would start left of the indentation of the line on which the target's first token stands is laid out as in the other mode (*A part that cannot keep its lines*). The lines above a part stay with it only where the caller asks for that as well (FMT-PIPE-037).
+
+Where the caller does not ask for it, a part's line breaks are joined and moved as FMT-PIPE-035 states. The RH5110 fix asks for it (RH5110-003); the fixes that lay out a construct around the parts inside it (SHARED-FIX-013) do not.
+
+Why: FMT-PIPE-035 joins inside a part because its callers' parts are pieces of the construct whose layout the diagnostic is about — the arguments of a list, the statements of a block, the header of a statement —, and a construct of the target wrapped only by a line break that formatting removes anyway is laid out as the one line it becomes. A caller whose parts are the code around what it lays out has no such construct: the RH5110 fix lays out only the constraint clauses of a declaration, and its parts are the whole header in front of them and the whole body behind them, which can hold every member of a type. A join there formats code the diagnostic is not about, arbitrarily far from the clause (SHARED-FIX-006). Keeping every line break needs nothing beyond putting the phase's changes to a part back, as FMT-PIPE-035 does for every other gap of a part; no line break has to be told apart as a join or a move.
+
+Example — `FormatNodeInDocumentAsync` in the layout-only mode, keeping every line break inside a part, with the class declaration as target and the code in front of its `where` clause and the code behind the clause as parts, as the RH5110 fix passes them:
+
+```csharp
+using System;
+
+class C<T> :
+    IDisposable where T : class
+{
+    int this[int a,
+             int b] => a;
+
+    public void Dispose()
+    {
+    }
+}
+```
+
+```csharp
+using System;
+
+class C<T> :
+    IDisposable
+    where T : class
+{
+    int this[int a,
+             int b] => a;
+
+    public void Dispose()
+    {
+    }
+}
+```
+
+Without the request, the line break behind the base list's `:` is joined (FMT-BREAK-042), and so is the line break inside the indexer's parameter list (FMT-BREAK-058): the result holds `class C<T> : IDisposable` and `int this[int a, int b] => a;`.
 
 ### FMT-PIPE-019 — After the preparation phase, no phase sees or writes a tab in whitespace or a foreign line ending
 
