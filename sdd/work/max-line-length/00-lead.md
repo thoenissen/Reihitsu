@@ -28,4 +28,5 @@ Text goals (specs `shared/configured-limits.md`, `analyzer/RH0001.md`, `cli/reih
 
 ## Worklist / next step
 
-- Next: spec author (change doc, spec diff, docs).
+- Spec author done (`61668ffa`, handover 01): change doc `sdd/changes/2026-12/max-line-length.md` Draft; one open output question (CLI on a nearest `reihitsu.json` that cannot give the limit: A silent 150 / B warning on stderr + 150 (rec.) / C error, exit 2). Lane check confirmed behavior-change.
+- Next: skeptic (running); then output-question batch before the test implementer.
