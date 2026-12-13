@@ -63,6 +63,11 @@ internal sealed class KeptParts
     /// </summary>
     private readonly HashSet<int> _failedLinesAbove = [];
 
+    /// <summary>
+    /// Whether every line break inside a part stays in its gap, so that no gap of a part is joined (FMT-PIPE-038)
+    /// </summary>
+    private readonly bool _keepsLineBreaks;
+
     #endregion // Fields
 
     #region Constructor
@@ -71,9 +76,11 @@ internal sealed class KeptParts
     /// Constructor
     /// </summary>
     /// <param name="parts">The parts, in the order of their positions in the target</param>
-    private KeptParts(KeptPart[] parts)
+    /// <param name="keepsLineBreaks">Whether every line break inside a part stays in its gap (FMT-PIPE-038)</param>
+    private KeptParts(KeptPart[] parts, bool keepsLineBreaks)
     {
         _parts = parts;
+        _keepsLineBreaks = keepsLineBreaks;
     }
 
     #endregion // Constructor
@@ -108,9 +115,10 @@ internal sealed class KeptParts
     /// <param name="target">The target, as it stands in its document</param>
     /// <param name="partSpans">The spans of the parts, none of which overlaps another</param>
     /// <param name="linesAboveSpans">The spans of the parts whose lines above stay with them (FMT-PIPE-037)</param>
+    /// <param name="keepsLineBreaks">Whether every line break inside a part stays in its gap (FMT-PIPE-038)</param>
     /// <param name="keptParts">The parts</param>
     /// <returns>The target with its parts marked, as a node without a parent</returns>
-    public static SyntaxNode Mark(SyntaxNode target, IReadOnlyList<TextSpan> partSpans, IReadOnlyCollection<TextSpan> linesAboveSpans, out KeptParts keptParts)
+    public static SyntaxNode Mark(SyntaxNode target, IReadOnlyList<TextSpan> partSpans, IReadOnlyCollection<TextSpan> linesAboveSpans, bool keepsLineBreaks, out KeptParts keptParts)
     {
         var spans = partSpans.OrderBy(static span => span.Start).ToArray();
         var spanTokens = GetTokensBySpan(target, spans);
@@ -146,7 +154,7 @@ internal sealed class KeptParts
 
         var nodes = GetOutermostNodes(target, partBounds);
 
-        keptParts = new KeptParts([.. parts]);
+        keptParts = new KeptParts([.. parts], keepsLineBreaks);
 
         var markedTarget = TokenRewriter.RewriteTokensAndNodes(target,
                                                                token => tokens.TryGetValue(token, out var data)
@@ -194,6 +202,20 @@ internal sealed class KeptParts
     {
         return node != null
                && node.AncestorsAndSelf().Any(IsKeptNode);
+    }
+
+    /// <summary>
+    /// Determines whether a node lies inside a part whose every line break stays (FMT-PIPE-038): its first and its last token
+    /// are tokens of a part, so a phase that decides from the node's lines decides on the node as written. The tokens are
+    /// read, not the node's ancestors, so the answer holds for a node a rewriter has detached from the root
+    /// </summary>
+    /// <param name="node">The node</param>
+    /// <returns><see langword="true"/> if the node's line breaks stay as written</returns>
+    public bool KeepsLineBreaksIn(SyntaxNode node)
+    {
+        return _keepsLineBreaks
+               && IsKeptToken(node.GetFirstToken())
+               && IsKeptToken(node.GetLastToken());
     }
 
     /// <summary>
@@ -380,13 +402,20 @@ internal sealed class KeptParts
     /// put back as written, whatever the rewriter wrote on the other side of the removed line break. A part in which the
     /// rewriter moved a line break across two or more tokens on one line and across a single token on neither side, such
     /// as the chain layout's move in front of <c>?.</c> (FMT-BREAK-019), is recorded as a part that cannot keep its code.
-    /// Every other gap of the part is put back, so a line break the rewriter wrote into a part is not written
+    /// Every other gap of the part is put back, so a line break the rewriter wrote into a part is not written. Where every
+    /// line break inside a part stays (FMT-PIPE-038), no gap is joined and no part is recorded for a move: every gap is put
+    /// back as written
     /// </summary>
     /// <param name="before">The root the rewriter received</param>
     /// <param name="after">The root the rewriter returned</param>
     /// <returns>The root with the parts kept</returns>
     public SyntaxNode KeepAfterLineBreakRewriter(SyntaxNode before, SyntaxNode after)
     {
+        if (_keepsLineBreaks)
+        {
+            return Restore(after);
+        }
+
         var tokensBefore = GetTokens(before);
         var tokensAfter = GetTokens(after);
 

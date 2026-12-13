@@ -213,7 +213,7 @@ public static class ReihitsuFormatter
                                                                              IReadOnlyList<TextSpan> parts,
                                                                              CancellationToken cancellationToken = default)
     {
-        return FormatNodeInDocumentAsync(document, targetNode, parts, false, cancellationToken);
+        return FormatNodeInDocumentAsync(document, targetNode, parts, false, false, cancellationToken);
     }
 
     /// <summary>
@@ -466,7 +466,8 @@ public static class ReihitsuFormatter
     /// <see cref="FormatNodeInDocumentAsync(Document, SyntaxNode, IReadOnlyList{TextSpan}, CancellationToken)"/> does, and,
     /// where the caller asks for it, keeps the lines above each part with the part (FMT-PIPE-037): the comment,
     /// documentation-comment, and directive lines between the line in front of the part and the part's first line keep their
-    /// text and move with the part by its shift, apart from the lines that keep their column
+    /// text and move with the part by its shift, apart from the lines that keep their column. Where the caller asks for it as
+    /// well, every line break inside a part stays, so no line break of a part is joined or moved (FMT-PIPE-038)
     /// </summary>
     /// <param name="document">The Roslyn Document containing the target node</param>
     /// <param name="targetNode">The syntax node to format. Must belong to the document's syntax tree</param>
@@ -475,6 +476,7 @@ public static class ReihitsuFormatter
     /// inside its span, from its first through its last token. An empty list formats the whole target
     /// </param>
     /// <param name="keepsLinesAboveParts">Whether the lines above each part stay with the part</param>
+    /// <param name="keepsLineBreaksInParts">Whether every line break inside a part stays in its gap (FMT-PIPE-038)</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>
     /// A result whose output is a new Document with only the targeted node formatted around its parts, or the document
@@ -489,6 +491,7 @@ public static class ReihitsuFormatter
                                                                                      SyntaxNode targetNode,
                                                                                      IReadOnlyList<TextSpan> parts,
                                                                                      bool keepsLinesAboveParts,
+                                                                                     bool keepsLineBreaksInParts,
                                                                                      CancellationToken cancellationToken)
     {
         var syntaxTree = await document.GetSyntaxTreeAsync(cancellationToken).ConfigureAwait(false);
@@ -538,6 +541,7 @@ public static class ReihitsuFormatter
                                                                     targetNode,
                                                                     targetNode == root ? [] : parts,
                                                                     keepsLinesAboveParts,
+                                                                    keepsLineBreaksInParts,
                                                                     context,
                                                                     targetNode == root ? null : lastTokenAnnotation,
                                                                     cancellationToken).ConfigureAwait(false);
@@ -576,6 +580,7 @@ public static class ReihitsuFormatter
     /// <param name="targetNode">The target</param>
     /// <param name="partSpans">The spans of the parts</param>
     /// <param name="keepsLinesAboveParts">Whether the lines above each part stay with the part</param>
+    /// <param name="keepsLineBreaksInParts">Whether every line break inside a part stays in its gap (FMT-PIPE-038)</param>
     /// <param name="context">The formatting context</param>
     /// <param name="lastTokenAnnotation">The annotation of the target's last token, or <see langword="null"/> for the root</param>
     /// <param name="cancellationToken">Cancellation token</param>
@@ -584,6 +589,7 @@ public static class ReihitsuFormatter
                                                                                                                        SyntaxNode targetNode,
                                                                                                                        IReadOnlyList<TextSpan> partSpans,
                                                                                                                        bool keepsLinesAboveParts,
+                                                                                                                       bool keepsLineBreaksInParts,
                                                                                                                        FormattingContext context,
                                                                                                                        SyntaxAnnotation lastTokenAnnotation,
                                                                                                                        CancellationToken cancellationToken)
@@ -597,7 +603,7 @@ public static class ReihitsuFormatter
 
             if (partSpans.Count > 0)
             {
-                var markedTree = CSharpSyntaxTree.Create((CSharpSyntaxNode)KeptParts.Mark(targetNode, partSpans, linesAboveSpans, out keptParts), syntaxTree.Options as CSharpParseOptions);
+                var markedTree = CSharpSyntaxTree.Create((CSharpSyntaxNode)KeptParts.Mark(targetNode, partSpans, linesAboveSpans, keepsLineBreaksInParts, out keptParts), syntaxTree.Options as CSharpParseOptions);
 
                 markedTarget = await markedTree.GetRootAsync(cancellationToken).ConfigureAwait(false);
             }
