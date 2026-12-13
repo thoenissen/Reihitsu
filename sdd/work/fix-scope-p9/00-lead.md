@@ -56,6 +56,7 @@ Principle P9 (maintainer decision, recorded in the issue body): a code fix chang
 | 24 | Auditor (13), round 1 | F2 (medium): RH5110 part that moves, spans lines, with a later line left of the target's line falls back (= `main`'s output, expression body becomes a block) | Keep the fallback; RH5110-003 and change doc section 2 name it; tests pin both sides of the boundary | Rare shape; FMT-PIPE-035/038 fallback already decided; `main`'s output | Rare shape, `main`'s output — listed in PR Review notes | — |
 | 25 | Auditor (13), round 1 | F3 (medium): RH5417 lays out a property initializer behind the accessor list, while RH5417-003 says every non-brace token is a part | Bring the code to RH5417-003: the code behind the accessor list is a part (token-run part, as the header); test | Same requirement; P9 | Decided by RH5417-003 as written | — |
 | 26 | Auditor (13), round 1 | F4 (low): `KeepsLineBreaksIn` guard in `LineBreakListRewriter.IsMultiLineAfterChainLayout` and test `ParameterListDecidesItsShapeOnAPartThatKeepsItsLineBreak` reach only a direct call | Delete guard and test; spec author removes any FMT-PIPE-038 statement only that input reaches | policy, Supported inputs | No caller reaches it | — |
+| 27 | Auditor (19), repair round 2 | F5 (medium, PR-introduced): the RH5417 initializer part now meets RH5417's SHARED-FIX-013 tab withholding — (a) tab in front of a moving line of a multi-line initializer, (b) tab in front of a comment line above the initializer: fix withheld, undocumented and untested | Accept as a rare-class withholding (like decision 5); spec author names it in the change doc (What "New withholding", sections 11/15) and shows the multi-line initializer fallback (19 hint); test implementer pins (a) withheld and the one-line initializer still offered | Rare class (RH5601 reports the tab); follows RH5417-003 + SHARED-FIX-013 | Withholding for a rare class | — |
 
 ## Follow-up candidates
 
@@ -88,4 +89,5 @@ Principle P9 (maintainer decision, recorded in the issue body): a code fix chang
 - Done: implementer 16 (a50951e, 1883a38): all tests pass.
 - Done: cleaner 17 (7c26ccc): clean.
 - Done: spec checker 18 (a57feff): consistent.
-- Next (round 1): auditor 19 (repair only) → validator 20.
+- Done: auditor 19 (c31dd52) on 822bd3b: F1–F4 closed; new F5 → repair round 2 (decision 27).
+- Next (round 2): spec author 20 → test implementer 21 → cleaner 22 → spec checker 23 → auditor 24 → validator 25.
