@@ -46,6 +46,7 @@ Watch: possibly done, the run verifies: #1436 (static part), #1081 item 2, #1131
 
 ## Status
 
+Status 2026-12-13 (c): merged origin/main into coordinator on the maintainer's request (new rules: follow-up filter, deferred register `squad/deferred/`, Backlog takes no new rare case, gh api only, trivia-free line in finish). Triage asked (question 1, 7 issues, freeze applies): 1.9.0: `#2293 #2315` (one tooling run, FixtureRunner), #2300 (docs/process), #2287 (rule-page docs), #2288 (dead Core method); 1.10.0: #2291 (tabs gate, decided) then #2290 (OQ A/B, comment gate), serial (same fixes). Options 1A apply / 1B change rows. Recommendation 1A.
 Status 2026-12-13 (b): answer 1A — 1.9.0 on hold until v1.8.0; start-now set corrected to 1.8.0 only.
 Status 2026-12-13 (a): maintainer asked why #2227 (1.9.0) is in the batch. The 1.9.0 runs were handed out by the coordinator since 12-11 without a maintainer decision; everything merged to main ships with the next release, so they would ship in 1.8.0. Asked: 1 (A: hold all 1.9.0 runs until the v1.8.0 tag, except the 1.9.0 runs already merged / B: keep them parallel and ship what merges in 1.8.0). Recommendation 1A.
 Status 2026-12-12 (e): batch answered — 14 PRs merged incl. the split #2276; new start-now #2181 #2122 #1684 #2208 #2178.
@@ -77,4 +78,4 @@ Status 2026-12-07 (f): finished 1.7.0, notes given (release check on 3cb9f17b6: 
 
 ## Next
 
-On merges `/coordinator batch`. Close umbrella #2176 when #2230 merges.
+Apply the answer to triage question 1 (Status 2026-12-13 (c)). On merges `/coordinator batch` (1.8.0 only; 1.9.0 waits for the v1.8.0 tag). Close umbrella #2176 when #2230 merges.
