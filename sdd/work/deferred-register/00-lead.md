@@ -1,0 +1,62 @@
+# Lead — deferred-register
+
+| | |
+|---|---|
+| Issue | thoenissen/Reihitsu#2311 (`agent-filed`, `maintenance`) |
+| Slug | deferred-register |
+| Branch | claude/cool-euler-yqafbn (designated by the session) |
+| PR | #2312 (draft) |
+| Lane | tooling |
+
+## Issue and intake
+
+#2311 carries `agent-filed`, so its goals are proposals (`squad/README.md`, *Issues are hypotheses*). Its body heads them "Decisions (maintainer)"; the label is still on the issue, so they stay proposals, but the run follows them unless the work shows one does not make sense and nothing visible is in question. No comments on the issue.
+
+Summary of the issue's proposals:
+
+1. A filter before filing: a follow-up candidate about code behavior becomes an issue only when it damages user code (or a fix result does not compile), or the role names a corpus file (this repository's `src/` or `thoenissen/Scruffy`) that holds the shape, or the maintainer asked for it. Process, tooling, and script follow-ups are exempt.
+2. A deferred register `squad/deferred/`, one Markdown file per shape or cleanup (slug name), holding kind (rare shape | cleanup), component or rule, minimal input, today's output (observed by running the code), and sightings (date, run, PR). A repeated meeting adds a sighting line. At note evaluation the register is reviewed: a corpus hit, a repeated sighting from an independent run, or a maintainer request promotes an entry to an issue and deletes the file. Nothing is dropped without the maintainer. No spec, source, or role file references an entry by name. Who writes entries is to be decided (issue proposes: the lead, with the run note).
+3. Output questions about a shape that fails the filter are decided by the lead (recommended option), recorded under *Decisions taken*, named in the PR's `Review notes`, never filed. Still asked: corpus-hit questions, questions changing output of commonly written code, and escalation 10.
+4. Cleanups (duplicates, private copies, a rule stated twice) go to the register as cleanups, not issues; a later run touching that code does it as an adjacent fix and deletes the entry; an issue only when the copies already diverge into a defect.
+5. Milestone `Backlog` is no longer the target for rare cases; the register replaces it for new finds. Migration of existing issues is out of scope (the issue's "Session 3" text is a separate session, not this run).
+
+Files the issue names: `sdd/policy.md` (*Supported inputs*, *Formatter completeness*), `squad/findings.md` (*Scope*, *Architecture findings*), `squad/maintainer.md`, `squad/roles/issue-manager.md`, `squad/lead.md`, skeptic and auditor role files, `squad/notes/README.md`, new `squad/deferred/README.md`, `.claude/commands/coordinator.md`, and a process change doc under `sdd/changes/`.
+
+Intake check: text goal. On `main` (b2309f6) `squad/deferred/` does not exist and `squad/findings.md`, *Scope*, still sends every other find to a follow-up — the goal does not hold yet. The run goes on.
+
+## Lane
+
+Tooling: the diff changes `squad/**`, `.claude/**`, `sdd/policy.md` (all tooling), a new change doc, and — by decision 1 below — `src/Reihitsu.Tooling/**` and `tests/**`. Tooling admits a change doc.
+
+Roles: test implementer (the lane classifier and the architecture test have tests) → implementer → cleaner (C# changes) → spec checker → auditor → validator. Skipped by the lane: spec author, skeptic.
+
+## Maintainer answers
+
+_None yet._
+
+## Decisions taken
+
+| # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
+|---|---|---|---|---|---|---|
+| 1 | Lane | Where are register entries written, and how does the lane check see them? | The lead writes register entries, from what the handovers carry, in the same commit as the run's note, in a run of any lane. So `squad/deferred/**` must be admitted by every lane, as `squad/notes/**` is (the lane-check table in `scripts/README.md` and its classifier). | The issue's proposal; a run of any lane meets candidates, and the issue manager does not touch the repository. An entry that only a tooling lane admits would make every bug-fix run fail its lane check. | Process and tooling only | — |
+| 2 | Lane | Is "no file references a register entry by name" enforced? | Yes, like the notes rule (`SquadNoteReferenceTests`), in this run. | The issue states the rule "like notes", and the notes rule is enforced; an unenforced twin rule drifts. The test implementer runs anyway for decision 1. | Tests only | — |
+| 3 | Scope | The issue's migration of existing issues ("Session 3") | Out of the run. | The issue names it as a separate later session. | Nothing changes | — |
+
+## Follow-up candidates
+
+| Candidate | Source |
+|---|---|
+| `sdd/work/kept-part-leading-comments/` is tracked on `main` (left by the merged #2277); it should be deleted. Process follow-up, exempt from the filter. | Lead, at the claim |
+
+## Worklist
+
+- [x] Claim (b2309f6 base), draft PR #2312, prepare.sh
+- [ ] Test implementer
+- [ ] Implementer
+- [ ] Cleaner
+- [ ] Spec checker
+- [ ] Auditor
+- [ ] Validator
+- [ ] Issue manager, note, publish
+
+Next step: spawn the test implementer.
