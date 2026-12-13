@@ -18,7 +18,7 @@
 - **A header keeps its tokens, not only its spacing.** Where formatting rewrites code in a header — splits an attribute list that holds several attributes (FMT-STRUCT-028), puts braces around an `if` or `else` body that is not a block (FMT-STRUCT-001), or removes a trailing comma in an initializer —, the RH5110, RH5403, RH5404, and RH5417 fixes keep that code as written, because it is not the code the diagnostic is about. A parameter list that spans lines in an RH5417 signature keeps its lines.
 - **RH5417 keeps the member's signature and the accessors' code.** The construct's own tokens are now only the braces of the member's own bodies and of its accessor list. The signature in front of the first brace becomes a part, a constructor initializer and a lambda in it included. So does the code of each accessor in front of its body, or the whole accessor where it has no block body, and the initializer behind a property's accessor list. Each accessor still starts a line of its own.
 - **A line break that formatting would join inside an RH5403, RH5404, or RH5417 header is still joined**, as inside every part of these fixes (FMT-PIPE-035). A wrap behind a base list's colon is joined, and so is a wrap between `where` and its type parameter. The RH5110 fix is the exception: the code around its clauses keeps every line break (FMT-PIPE-038), as the first bullet states. A line break the formatter moves across one token stays: behind the colon of a constructor initializer that ends the parameter list's line, the line break stays in place, where on `main` it moved in front of the colon.
-- **New withholding for a rare class.** A header that spans lines is a part that spans lines. Where one of its lines has a tab in front of it, the RH5403, RH5404, and RH5417 fixes are withheld (SHARED-FIX-013, *Withholding*). This is the shared rule applied to the new parts. The RH5110 fix applies the same rule to the code in front of its first clause and to the code behind its last clause, a body included, where either spans lines.
+- **New withholding for a rare class.** A header that spans lines is a part that spans lines. Where one of its lines has a tab in front of it, the RH5403, RH5404, and RH5417 fixes are withheld (SHARED-FIX-013, *Withholding*). This is the shared rule applied to the new parts. The RH5110 fix applies the same rule to the code in front of its first clause and to the code behind its last clause, a body included, where either spans lines. The initializer behind an RH5417 property's accessor list is a part as well, so the RH5417 fix is withheld where that initializer spans lines and has a tab in front of a line that moves, or where a line above it that moves, such as a comment line, has a tab in front of it (SHARED-FIX-013, *Withholding*); a one-line initializer on a line of its own with a tab in front of it leaves the fix offered.
 
 What stays:
 
@@ -38,7 +38,7 @@ The diagnostics of RH5403, RH5404, and RH5417 are about the lines of a body's br
 
 ## Visible output changes
 
-Every change is a code-fix result. The "before" outputs were measured on `main` (93d1ebe for sections 1 to 11, 035a71b for sections 12 to 15, for the second input of section 1, for the second and third inputs of section 2, and for the RH5110 input of section 11) with `scripts/apply-fix.sh`, under LF and CRLF alike. The "after" outputs are derived from the requirements, because the change is not built yet. Each was checked to compile and not to be reported again by its rule. Under each section, *Tests* names the existing tests whose expectation the section changes; a test not named keeps its expectation, apart from a retag.
+Every change is a code-fix result. The "before" outputs were measured on `main` (93d1ebe for sections 1 to 11, 035a71b for sections 12 to 15, for the second input of section 1, for the second and third inputs of section 2, for the RH5110 and RH5417 inputs of section 11, and for the second and third inputs of section 15) with `scripts/apply-fix.sh`, under LF and CRLF alike. The "after" outputs are derived from the requirements, because the change is not built yet. Each was checked to compile and not to be reported again by its rule. Under each section, *Tests* names the existing tests whose expectation the section changes; a test not named keeps its expectation, apart from a retag.
 
 ### 1. RH5110 · the code in front of the clause and the body
 
@@ -804,7 +804,7 @@ The line break behind the colon is one the formatter moves in front of the colon
 
 Tests (`RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzerTests`): `VerifyFixJoinsAWrappedInitializerColonAndAWrappedWhere` now keeps `C(string s) :` with `this(1)` on the line below it, and still joins `where T : class`; `VerifyFixKeepsTheInitializerBelowAColonWithACommentBehindIt` now keeps `C(string s) : // c` with `this(1)` on the line below it, where `main` writes `: // c` on a line of its own. `VerifyFixJoinsTheInitializerBehindAColonOnItsOwnLine` keeps its expectation.
 
-### 11. RH5403, RH5404, RH5417, RH5110 · a header that spans lines, or RH5110's body, with a tab in front of one of its lines — withheld
+### 11. RH5403, RH5404, RH5417, RH5110 · a header that spans lines, RH5110's body, or RH5417's initializer, with a tab in front of one of its lines — withheld
 
 ```csharp
 // input; the whitespace in front of IDisposable is one tab
@@ -854,6 +854,58 @@ class D<T>
 ```
 
 After: both clauses are reported, and no code fix is offered. A tab in front of a line that keeps its column, such as a `#pragma` line in the body, leaves the fix offered, and the line keeps its tab.
+
+The RH5417 fix is withheld in the same way where the initializer behind a property's accessor list spans lines and has a tab in front of a line that moves, and where a line above the initializer that moves has a tab in front of it (SHARED-FIX-013, *Withholding*; section 15):
+
+```csharp
+// input; the whitespace in front of 1,  2 and of // c is one tab
+using System.Collections.Generic;
+
+class C
+{
+    public List<int> P { get { return field; } } = new List<int>
+    {
+	1,  2
+    };
+
+    public int Q { get { return field; } }
+	// c
+    =  5;
+}
+```
+
+```csharp
+// before
+using System.Collections.Generic;
+
+class C
+{
+    public List<int> P
+    {
+        get
+        {
+            return field;
+        }
+    } = new List<int>
+        {
+            1,
+            2
+        };
+
+    public int Q
+    {
+        get
+        {
+            return field;
+        }
+    }
+
+        // c
+        = 5;
+}
+```
+
+After: both bodies are reported, and no code fix is offered. A one-line initializer on a line of its own with a tab in front of it leaves the fix offered, because a part on one line withholds nothing for its first line and nothing stands above it: `public int P { get { return field; } }⏎→=  5;` becomes the layout of section 15, ending in `} =  5;`.
 
 Tests: none.
 
@@ -1145,6 +1197,77 @@ class C
 
 The initializer keeps its code; the gap in front of it, behind the accessor list's closing brace, is laid out as before.
 
+An initializer that spans lines moves as one piece with its `=`, so its later lines keep their offset to it:
+
+```csharp
+// input
+using System.Collections.Generic;
+
+class C
+{
+    public List<int> P { get { return field; } } = new List<int>
+                                                       {
+                                                           1,  2
+                                                       };
+}
+```
+
+```csharp
+// before
+using System.Collections.Generic;
+
+class C
+{
+    public List<int> P
+    {
+        get
+        {
+            return field;
+        }
+    } = new List<int>
+        {
+            1,
+            2
+        };
+}
+```
+
+```csharp
+// after
+using System.Collections.Generic;
+
+class C
+{
+    public List<int> P
+    {
+        get
+        {
+            return field;
+        }
+    } = new List<int>
+            {
+                1,  2
+            };
+}
+```
+
+Where a later line of the initializer would start left of the member's line once the `=` moves behind the closing brace, the initializer cannot keep its lines and is laid out as formatting lays it out (FMT-PIPE-035, *A part that cannot keep its lines*), as on `main`:
+
+```csharp
+// input
+using System.Collections.Generic;
+
+class C
+{
+    public List<int> P { get { return field; } } = new List<int>
+    {
+        1,  2
+    };
+}
+```
+
+Before and after: the "before" of the previous input, `1,` and `2` on lines of their own.
+
 Tests: none.
 
 ## Decisions
@@ -1182,7 +1305,7 @@ RH5110-003 keeps the code in front of the first clause and the code behind the l
 
 ### A rare class: a header that spans lines with a tab in it
 
-A header becomes a part, so SHARED-FIX-013's withholding for a part that spans lines with a tab in front of one of its lines applies to it (section 11). The code around RH5110's clauses is laid out in the same mode, so the RH5110 fix applies the same check to it, its body included; without it, the formatter would count the tab as one column and write it as a space or lay the line out (section 11). RH5601 reports such a tab, so the input is rare. Withholding is the shared rule's cheap check. Measuring the tab only for a header would be a special case for one kind of part.
+A header becomes a part, so SHARED-FIX-013's withholding for a part that spans lines with a tab in front of one of its lines applies to it (section 11). The code around RH5110's clauses is laid out in the same mode, so the RH5110 fix applies the same check to it, its body included; without it, the formatter would count the tab as one column and write it as a space or lay the line out (section 11). RH5601 reports such a tab, so the input is rare. Withholding is the shared rule's cheap check. The initializer behind an RH5417 property's accessor list is a part too, so the same check reads its lines and the lines above it (section 11). Measuring the tab only for a header would be a special case for one kind of part.
 
 ### Code around RH5110's clauses that cannot keep its lines is laid out as on `main`
 
