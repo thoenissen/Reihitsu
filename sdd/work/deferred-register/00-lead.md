@@ -45,6 +45,7 @@ _None yet._
 | 5 | Implementer | Copies that already diverged into a defect | The defect is a follow-up candidate and passes through the filter like any other. | The filter applies to every candidate about code behavior; a damaging defect passes it anyway. | Process only | 55b7f64 |
 | 6 | Implementer | What is an independent sighting? | A sighting from a run of another issue. | A run sighting its own shape twice is no evidence of frequency. | Process only | 55b7f64 |
 | 7 | Implementer | Accept the change doc | Accepted (lane runs no skeptic). | Matches the issue's proposals and decisions above. | Process only | — |
+| 8 | Audit | Route the auditor's four text findings (pass, text cleanup) | One fresh implementer agent for the whole worklist (findings 1–4 and the hint on dropped vs registered rare candidates); proof by `verify-text-only.sh --base c1e0b57`, no second audit if it passes. | The files are tooling-lane Markdown the implementer wrote; the first implementer agent is large. | Process text only | — |
 
 ## Follow-up candidates
 
@@ -59,8 +60,8 @@ _None yet._
 - [x] Implementer (02, 55b7f64/785242d): tests pass; change doc Accepted via status follow-up
 - [x] Cleaner (03, 99095ba): clean, 0 warnings
 - [x] Spec checker (04, 51331c2): consistent, no findings
-- [ ] Auditor
+- [x] Auditor (05, 8343e7c): pass, text cleanup; audited SHA c1e0b57; 4 text findings routed to implementer
 - [ ] Validator
 - [ ] Issue manager, note, publish
 
-Next step: auditor.
+Next step: implementer text repair (06), then verify-text-only against c1e0b57, then validator.
