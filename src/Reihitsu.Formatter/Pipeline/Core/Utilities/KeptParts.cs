@@ -310,20 +310,6 @@ internal sealed class KeptParts
     }
 
     /// <summary>
-    /// Determines whether a node lies inside a part whose every line break stays (FMT-PIPE-038): its first and its last token
-    /// are tokens of a part, so a phase that decides from the node's lines decides on the node as written. The tokens are
-    /// read, not the node's ancestors, so the answer holds for a node a rewriter has detached from the root
-    /// </summary>
-    /// <param name="node">The node</param>
-    /// <returns><see langword="true"/> if the node's line breaks stay as written</returns>
-    public bool KeepsLineBreaksIn(SyntaxNode node)
-    {
-        return _keepsLineBreaks
-               && IsKeptToken(node.GetFirstToken())
-               && IsKeptToken(node.GetLastToken());
-    }
-
-    /// <summary>
     /// Records the code of every part as the given root holds it: the trivia between its tokens, and the lines above a part
     /// that keeps them. It is what every later put-back restores
     /// </summary>

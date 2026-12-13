@@ -74,8 +74,9 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineCodeFixProvider 
     /// Gets the parts of the member (RH5417-003, SHARED-FIX-013): the statements that stand directly in one of its own bodies
     /// — the body of a method, a constructor, a finalizer, an operator, or a conversion operator, and the bodies of the
     /// accessors of its accessor list —, its signature, the code in front of the opening brace of its body or of its accessor
-    /// list, and the code of each accessor other than its body, or the whole accessor where it has no block body. The
-    /// construct's own tokens are only the braces of its own bodies and of its accessor list
+    /// list, the code of each accessor other than its body, or the whole accessor where it has no block body, and the code
+    /// behind the accessor list's closing brace — a property's initializer. The construct's own tokens are only the braces of
+    /// its own bodies and of its accessor list
     /// </summary>
     /// <param name="member">The construct</param>
     /// <returns>The spans of the parts</returns>
@@ -105,6 +106,8 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineCodeFixProvider 
                             parts.Add(accessor.Span);
                         }
                     }
+
+                    parts.AddRange(ConstructPartsCodeFixUtilities.GetTokenRunPart(member, accessorList.CloseBraceToken, default));
 
                     return parts;
                 }

@@ -168,10 +168,13 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineCodeFixProvider :
             return;
         }
 
+        var text = await context.Document.GetTextAsync(context.CancellationToken).ConfigureAwait(false);
+
         foreach (var diagnostic in context.Diagnostics)
         {
             if (FindDeclaration(root, diagnostic.Location.SourceSpan) is { } declaration
                 && (HasOpeningBraceOnLastClauseLine(declaration)
+                    || ConstructPartsCodeFixUtilities.HoldsTabInFrontOfALineOfAPart(root, text, declaration, GetParts, keepsLinesAboveParts: false)
                     || ReihitsuFormatter.FindUnsupportedSyntax(declaration) != null))
             {
                 continue;

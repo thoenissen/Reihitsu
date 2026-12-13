@@ -433,8 +433,7 @@ internal sealed class LineBreakListRewriter : CSharpSyntaxRewriter
     /// count for nothing, and the line breaks it writes in front of later links of a wrapped chain (SHARED-CHAIN-005)
     /// count as written ones (FMT-BREAK-061). <see cref="ChainLineBreakRewriter"/> runs after this rewriter in the same
     /// pass, so a list decided on the element as written would only settle on the next pass. Only
-    /// <see cref="SpansLinesAfterThisPass"/> asks it. An element inside a part whose every line break stays is read as
-    /// written, because the chain layout joins nothing there (FMT-PIPE-038)
+    /// <see cref="SpansLinesAfterThisPass"/> asks it
     /// </summary>
     /// <param name="element">The list element</param>
     /// <returns><see langword="true"/> if the element spans multiple lines after the chain layout; otherwise, <see langword="false"/></returns>
@@ -445,8 +444,7 @@ internal sealed class LineBreakListRewriter : CSharpSyntaxRewriter
     private bool IsMultiLineAfterChainLayout(SyntaxNode element)
     {
         return LineBreakDetection.IsMultiLine(element)
-               && (_context.KeptParts?.KeepsLineBreaksIn(element) == true
-                   || LineBreakDetection.IsMultiLine(_chainFormatter.Visit(element)));
+               && LineBreakDetection.IsMultiLine(_chainFormatter.Visit(element));
     }
 
     /// <summary>
