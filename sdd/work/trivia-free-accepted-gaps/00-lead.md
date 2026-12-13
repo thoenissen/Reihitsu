@@ -22,7 +22,7 @@ The issue proposes: the measurement counts two kinds of differing gaps as accept
 
 ## Maintainer answers
 
-_None yet._
+- Maintainer asked to pause at the next opportunity (after the repair-round-1 test implementer). The run is paused; resume only on the maintainer's word.
 
 ## Decisions taken
 
@@ -32,7 +32,7 @@ _None yet._
 | 2 | Tests | Report format beyond the quotable line (separate `accepted gap classes` list, literal `<G> accepted gaps` also for 1, per-occurrence count, limit inclusive at 150 measured on B's line without line ending) | Accept the test implementer's choices | Consistent with the existing report and the issue's literal line | Measurement report is tooling | 24fb1fe |
 | 4 | Implementer | `break-missing` acceptance reads "A's line" as both A lines next to the gap; array initializers count as collection elements; switch-section statements not accepted | Accept | No input distinguishes the readings; consistent with decision 3 | Tooling | 85dc1be |
 | 5 | Implementer | Pass rate stays 10 / 1865 (5523 accepted gaps) because blank lines between type members and at namespace/file level remain failures | Link with `Closes #2231` | The issue's decided output (counting and reporting accepted gaps) is met; it promised no rate | Tooling | 85dc1be |
-| 6 | Audit 1 | Finding #1: a `break-missing` gap whose A side holds a blank line is accepted on line length alone | Repair round 1: such a gap is accepted only when its blank line stands at an accepted blank-line position (between block statements, switch-expression arms, collection elements); tests for G1/G2 rejected and G3 accepted | Matches the issue's two accepted kinds and the README text; avoids hiding blank lines the issue does not accept | Tooling | pending |
+| 6 | Audit 1 | Finding #1: a `break-missing` gap whose A side holds a blank line is accepted on line length alone | Repair round 1: such a gap is accepted only when its blank line stands at an accepted blank-line position (between block statements, switch-expression arms, collection elements); tests for G1/G2 rejected and G3 accepted | Matches the issue's two accepted kinds and the README text; avoids hiding blank lines the issue does not accept | Tooling | a6ab34f (tests) |
 | 3 | Tests | Blank lines between switch-section statements, and A-over-limit-while-B-fits case | Leave undecided/uncovered | Issue does not name the first; no input found for the second | Tooling | 24fb1fe |
 
 ## Follow-up candidates
@@ -47,4 +47,4 @@ Audit 1 on 8e821ef: findings #1 (high) and #2 (low, comments). Repair round 1.
 
 ## Next step
 
-Test implementer done (24fb1fe, handover 10168bd). Implementer done (85dc1be, handover 6c0ce48): `TRIVIA-FREE: 10 / 1865 passed (0.5 %), 5523 accepted gaps`. Cleaner clean (42ddf01); spec checker consistent (8e821ef); audit 1 findings (fb5e90f). Repair round 1: test implementer (tests for #1, test class summary of #2) → implementer (code for #1, production comments and `scripts/trivia-free.sh` header of #2) → cleaner → spec checker → auditor on the repair.
+PAUSED by the maintainer. Repair round 1: test implementer done (a6ab34f tests, ad03008 handover `06-test-implementer.md`; 6 new rejected-side rows fail as expected). On resume: spawn a fresh implementer for finding #1 (decision 6) and the production-comment and `scripts/trivia-free.sh` header part of finding #2 → cleaner → spec checker → auditor on the repair → validator → publish.
