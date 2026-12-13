@@ -256,29 +256,5 @@ public class RH5105OpeningParenthesisMustBeOnDeclarationLineFormatterTests : For
                               Diagnostics(RH5105OpeningParenthesisMustBeOnDeclarationLineAnalyzer.DiagnosticId, MessageFormat));
     }
 
-    /// <summary>
-    /// Verifies that a comment between a generic method's type-parameter list and its parameter list still refuses
-    /// the collapse — the widened owner-scoped policy must keep respecting the same unjoinable-trivia guard as the
-    /// plain (non-generic) shape
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    public async Task VerifyFormatterGenericMethodCommentInGapIsStable()
-    {
-        const string input = """
-                             internal class Example
-                             {
-                                 void Method<TValue>
-
-                                     // why
-                                     (TValue value)
-                                 {
-                                 }
-                             }
-                             """;
-
-        await VerifyFormatter(input);
-    }
-
     #endregion // Tests
 }

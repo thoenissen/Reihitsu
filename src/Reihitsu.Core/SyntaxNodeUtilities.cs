@@ -120,6 +120,27 @@ public static class SyntaxNodeUtilities
     }
 
     /// <summary>
+    /// Determines whether a node holds a syntax error between its first and its last token, both included: a token the
+    /// parser inserted as missing, a token it skipped there, or any other error the parser reports on a token, a node, or
+    /// trivia inside that span. The trivia in front of the first token and behind the last token is outside the node's own
+    /// span, so an error there, such as a merge-conflict marker above a declaration, does not count; the check removes that
+    /// trivia before it asks the node for its diagnostics, and the parser's diagnostics stay on the tokens and nodes they
+    /// belong to. Only a diagnostic of severity error counts, so a parser warning, such as a malformed documentation comment,
+    /// does not. A fix that edits text inside the node uses this predicate to withhold itself where the parser's error
+    /// recovery could turn the edit into a change of code
+    /// </summary>
+    /// <param name="node">Node</param>
+    /// <returns><see langword="true"/> if the node's own span holds a syntax error; otherwise <see langword="false"/></returns>
+    public static bool InteriorContainsSyntaxError(SyntaxNode node)
+    {
+        return node.ContainsDiagnostics
+               && node.WithoutLeadingTrivia()
+                      .WithoutTrailingTrivia()
+                      .GetDiagnostics()
+                      .Any(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error);
+    }
+
+    /// <summary>
     /// Determines whether a node's own span or its leading trivia contains a comment or a preprocessor directive,
     /// ignoring only the trailing trivia. This is the predicate for a rewrite that reproduces everything after the
     /// node verbatim but can still rewrite what precedes it — delegating the layout of a parenthesized list to
@@ -388,8 +409,10 @@ public static class SyntaxNodeUtilities
     /// of any kind, a UTF-8, verbatim, or raw one included, interpolated strings of any kind, and delimited comments. A
     /// string is decided as a whole node, so a line of an interpolated string that starts at the brace of a hole or at the
     /// closing quote lies inside it. This is the one decision of which strings and comments withhold a fix that moves or
-    /// rewrites lines because their lines cannot move without changing their content (RH3004-008, RH7004-007,
-    /// SHARED-ORDER-010)
+    /// rewrites lines because their lines cannot move without changing their content (SHARED-ORDER-010), or because a
+    /// later line of theirs or their place in a parameter list withholds it (RH3004-008). The RH7004 fix and the block
+    /// body of the RH3004 fix classify the lines of such strings and comments instead
+    /// (<see cref="SyntaxIndentationUtilities.MovesWithWrappedCode"/>)
     /// </summary>
     /// <param name="node">Node that holds the span</param>
     /// <param name="span">Span; a string or comment that overlaps it counts</param>

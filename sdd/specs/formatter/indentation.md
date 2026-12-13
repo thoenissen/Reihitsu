@@ -5,7 +5,7 @@
 | ID prefix | FMT-INDENT |
 | Status | Active |
 | Code owners | `IndentationPhase`, `LayoutComputer`, `LayoutModel`, `TokenLayout`, `IndentationRewriter`, `ListElementAligner`, `SyntaxIndentationUtilities`, `ArgumentAlignmentContributor`, `AngleBracketListAlignmentContributor`, `AnonymousObjectContributor`, `BaseTypeListContributor`, `BinaryExpressionContributor`, `CaseWhenClauseContributor`, `CollectionExpressionContributor`, `CommentIndentationContributor`, `ConditionalExpressionContributor`, `ConstructorInitializerContributor`, `ContinuationLineContributor`, `GenericConstraintContributor`, `LambdaAlignmentContributor`, `ListPatternContributor`, `MethodChainAlignmentContributor`, `ObjectInitializerContributor`, `ParenthesizedPatternContributor`, `PatternAnchor`, `QueryClauseContributor`, `RecursivePatternContributor`, `SwitchExpressionContributor` |
-| Uses | FMT-BLANK-011, FMT-BREAK-001, FMT-BREAK-002, FMT-BREAK-006, FMT-BREAK-014, FMT-BREAK-016, FMT-BREAK-017, FMT-BREAK-018, FMT-BREAK-022, FMT-BREAK-037, FMT-BREAK-038, FMT-BREAK-041, FMT-BREAK-042, FMT-BREAK-043, FMT-BREAK-044, FMT-BREAK-046, FMT-BREAK-048, FMT-BREAK-049, FMT-BREAK-050, FMT-BREAK-051, FMT-BREAK-052, FMT-BREAK-053, FMT-BREAK-054, FMT-DOC-003, FMT-DOC-012, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-004, FMT-PIPE-014, FMT-PIPE-015, FMT-PIPE-018, FMT-PIPE-023, FMT-PIPE-024, FMT-RAW-001, FMT-RAW-005, FMT-RAW-007, FMT-RAW-010, FMT-REGION-006, FMT-REGION-007, FMT-STRUCT-031, FMT-SWITCH-001, FMT-TAB-001, FMT-TAB-002, FMT-TAB-003, FMT-UNSUP-004, FMT-UNSUP-009, FMT-UNSUP-011, FMT-UNSUP-017, FMT-UNSUP-018, FMT-UNSUP-020, FMT-UNSUP-021, FMT-UNSUP-022, FMT-UNSUP-023, SHARED-BLANK-002, SHARED-BLANK-007, SHARED-BLANK-008, SHARED-CHAIN-007 |
+| Uses | FMT-BLANK-011, FMT-BREAK-001, FMT-BREAK-002, FMT-BREAK-006, FMT-BREAK-014, FMT-BREAK-016, FMT-BREAK-017, FMT-BREAK-018, FMT-BREAK-022, FMT-BREAK-037, FMT-BREAK-038, FMT-BREAK-041, FMT-BREAK-042, FMT-BREAK-043, FMT-BREAK-044, FMT-BREAK-046, FMT-BREAK-048, FMT-BREAK-049, FMT-BREAK-050, FMT-BREAK-051, FMT-BREAK-052, FMT-BREAK-053, FMT-BREAK-054, FMT-BREAK-056, FMT-BREAK-057, FMT-DOC-003, FMT-DOC-012, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-004, FMT-PIPE-014, FMT-PIPE-015, FMT-PIPE-018, FMT-PIPE-023, FMT-PIPE-024, FMT-PIPE-035, FMT-PIPE-037, FMT-RAW-001, FMT-RAW-005, FMT-RAW-007, FMT-RAW-010, FMT-REGION-006, FMT-REGION-007, FMT-STRUCT-031, FMT-SWITCH-001, FMT-TAB-001, FMT-TAB-002, FMT-TAB-003, FMT-UNSUP-004, FMT-UNSUP-009, FMT-UNSUP-011, FMT-UNSUP-017, FMT-UNSUP-018, FMT-UNSUP-020, FMT-UNSUP-021, FMT-UNSUP-022, FMT-UNSUP-023, SHARED-BLANK-002, SHARED-BLANK-007, SHARED-BLANK-008, SHARED-CHAIN-007 |
 
 This spec covers the indentation phase: the column at which every line that starts with a token begins — block indentation by scope depth, the alignment of wrapped constructs to an anchor token, and the re-indentation of comments and directives that start a line. Line breaks are already decided when this phase runs (FMT-PIPE-001); it only changes the whitespace in front of the first token or trivia of a line. The same phase moves the lines of multi-line raw string literals as FMT-RAW specifies, so the column it gives a line is final (FMT-PIPE-015).
 
@@ -589,6 +589,8 @@ class C
 
 The formatter MUST remove the whitespace in front of every active preprocessor directive that starts its line, except `#region` and `#endregion`, so the directive starts in column 0.
 
+A directive line inside a part that the layout-only mode keeps is not placed by this requirement: it keeps its column, as FMT-PIPE-035 states. Nor is a directive line above such a part where the lines above it stay with the part: it keeps its column, as FMT-PIPE-037 states.
+
 Why: Conditional-compilation and `#pragma` directives cut across the code's structure — they can open in one scope and close in another — so no scope depth describes them. Column 0 makes them stand out from the code they control.
 
 Example:
@@ -628,6 +630,8 @@ class C
 The formatter MUST indent an active `#region` or `#endregion` directive to the member column of the position it is in: the column of the members of the type, the namespace, or the file whose members it stands between, also in front of the closing brace of a type or a namespace, where it takes the column of the members that brace closes. A region directive in a conditional-compilation branch the current build does not compile is not re-indented and keeps the column it is written in, as every directive in such a branch (FMT-INDENT-011); this holds wherever it stands, between members or inside a member. Of such a directive, this requirement adds only what is particular to regions: its description and its `#endregion` comment are written as FMT-REGION-006 and FMT-REGION-007 state, as for an active one, and no blank line is padded around it (SHARED-BLANK-007).
 
 An active region directive inside a member — behind the member's first token, up to its last token — reaches no phase in whole-document formatting: the formatter refuses such an input (FMT-UNSUP-023), and so it does a file with top-level statements that holds an active region directive. An inactive one is not refused; it reaches every phase and keeps its column as the first paragraph states. The one active region directive inside a member that the phases receive stands in the leading trivia of the first token of a node-level input (FMT-UNSUP-023 excepts it). That directive is the target's leading trivia, which `FormatNodeInDocumentAsync` and `FormatNodeInDocumentWithContextAsync` write back as it stands in the document, in its column (FMT-PIPE-018); this requirement gives it no column. `FormatNode` is given a property or an indexer declaration by its callers, and a region directive in front of one stands in front of a member's first token, not inside a member.
+
+A region directive above a part that the layout-only mode keeps, where the lines above the part stay with it, is not placed by this requirement either: it moves with the part, as FMT-PIPE-037 states.
 
 Why: Regions group members and belong to the structure they group, so they take that structure's column; a misindented region would otherwise look as if it belonged to an outer or inner scope. A region inside a member groups statements or the elements of an expression, where the column of what it groups has no single answer; the maintainer declared that shape unsupported instead of deciding a column for it. A region directive in a branch the build does not compile stands among disabled text, whose structure is unknown (FMT-INDENT-011), so no member column is known for it, and it keeps its column as the lines around it do. Its own tokens are parsed, though, so writing its text needs no structure around it; leaving it as written would keep an `#endregion` comment the analyzer reports in inactive branches too (FMT-REGION-006).
 
@@ -1058,8 +1062,8 @@ class C
     {
     }
 
-    System.Collections.Generic.Dictionary<int, // first
-        string> Map => null;
+    object Map => new System.Collections.Generic.Dictionary<int, // first
+        string>();
 }
 ```
 
@@ -1072,8 +1076,8 @@ class C
     {
     }
 
-    System.Collections.Generic.Dictionary<int, // first
-                                          string> Map => null;
+    object Map => new System.Collections.Generic.Dictionary<int, // first
+                                                            string>();
 }
 ```
 
@@ -3278,7 +3282,7 @@ The formatter MUST indent a continuation line that no other requirement of this 
 - **The column.** The column at which that line begins is the column the indentation phase gives the first token or comment on it, measured where the phase puts it (FMT-INDENT-030), so a continuation line of a continuation line is indented one more level.
 - **A root formatted on its own.** When a node-level entry point formats a node as a root of its own (FMT-PIPE-023) and the line of the construct is the line on which the root's first token stands, the column at which that line begins is the line-start column (FMT-PIPE-024): the column of the first token or comment on that line in the document, which may stand in front of the root. The entry point keeps everything in front of the root as written, so that line begins where the document has it, and the continuation line gets the column whole-document formatting gives it when the document's line begins where whole-document formatting puts it. `FormatNode`, which has no such fact, measures from the root's first token.
 
-The gaps FMT-BREAK-041, FMT-BREAK-048, FMT-BREAK-049, FMT-BREAK-050, FMT-BREAK-051, FMT-BREAK-052, FMT-BREAK-053, and FMT-BREAK-054 join, the gaps behind an assignment operator and behind an `=` that FMT-BREAK-016 joins, and the combinators FMT-BREAK-017 moves to the start of a line leave no continuation line behind them; a comment or a directive in one of those gaps is refused (FMT-UNSUP-011, FMT-UNSUP-017, FMT-UNSUP-020, FMT-UNSUP-022), except a directive or disabled text in front of a statement's `;`, which FMT-UNSUP-017 leaves supported. The lines this requirement places are those no join removes: a line kept behind a comment or a directive that no requirement refuses, such as the operand behind `( // c` of a parenthesized expression, a later declarator, a `;` behind a conditional group, the `;` of a member declaration behind a documentation comment written behind code, a line inside the hole of a verbatim interpolated string, and a line behind any other line break no requirement joins, such as the expression behind a switch arm's `=>` (a comment there is refused, FMT-UNSUP-021). Among them are the lines a comment keeps inside a base list and inside an attribute, type argument, type parameter, or function-pointer parameter list: a first base type below the base list's `:`, which FMT-BREAK-042 does not join across the comment (FMT-BREAK-001), and a first element below the opening bracket of one of those lists, which FMT-BREAK-014 does not join across it. No requirement aligns them with the colon or the bracket: this requirement places them, the later base types and list elements align under the first (FMT-INDENT-015, FMT-INDENT-016), and a line inside an element of a list that FMT-INDENT-013 places keeps that column.
+The gaps FMT-BREAK-041, FMT-BREAK-048, FMT-BREAK-049, FMT-BREAK-050, FMT-BREAK-051, FMT-BREAK-052, FMT-BREAK-053, FMT-BREAK-054, FMT-BREAK-056, and FMT-BREAK-057 join, the gaps behind an assignment operator and behind an `=` that FMT-BREAK-016 joins, and the combinators FMT-BREAK-017 moves to the start of a line leave no continuation line behind them; a comment or a directive in one of those gaps is refused (FMT-UNSUP-011, FMT-UNSUP-017, FMT-UNSUP-020, FMT-UNSUP-022), except a directive or disabled text in front of a statement's `;`, which FMT-UNSUP-017 leaves supported. The lines this requirement places are those no join removes: a line kept behind a comment or a directive that no requirement refuses, such as the operand behind `( // c` of a parenthesized expression, a later declarator, a `;` behind a conditional group, the `;` of a member declaration behind a documentation comment written behind code, a line inside the hole of a verbatim interpolated string, and a line behind any other line break no requirement joins, such as the expression behind a switch arm's `=>` (a comment there is refused, FMT-UNSUP-021). Among them are the lines a comment keeps inside a base list and inside an attribute, type argument, type parameter, or function-pointer parameter list: a first base type below the base list's `:`, which FMT-BREAK-042 does not join across the comment (FMT-BREAK-001), and a first element below the opening bracket of one of those lists, which FMT-BREAK-014 does not join across it. No requirement aligns them with the colon or the bracket: this requirement places them, the later base types and list elements align under the first (FMT-INDENT-015, FMT-INDENT-016), and a line inside an element of a list that FMT-INDENT-013 places keeps that column.
 
 Why: A continuation line that took the column of its statement or member read like a new statement, or, inside an expression laid out to the right, landed left of the construct it belongs to. One rule for every construct replaces one contributor per construct, which kept leaving gaps; the requirements that align a construct to an anchor keep their own columns, so this rule only places what none of them owns. Taking the nearest construct that starts on an earlier line keeps a continuation inside an element of a collection expression or an initializer to the right of that construct, and makes the column independent of the entry point: a code fix that formats only a node measures from the same line as whole-document formatting, and where that line begins in front of the node, the line-start column carries where the document begins it, so the fix gives the line the same column as whole-document formatting. A line that block indentation places by its scope is not a continuation, so a statement, an `else`, a label, or an attribute list on its own line keeps its column. The lines a comment keeps inside a base list or a bracket list get no column of their own: a comment there is reported by another rule — RH5043 in a base list, RH5044 in an attribute list, RH5046 in a type parameter or type argument list, RH5104 behind code on its line — or stands where code hardly ever holds one, so the class is rare, and a column behind the colon or behind the bracket would be a placement rule for that class alone. A comment inside a qualified name keeps no line at all: the formatter refuses it (FMT-UNSUP-017).
 
@@ -3413,8 +3417,8 @@ class C : // c
 I1,
 I2
 {
-    List< // c
-    int> P => null;
+    object P => new List< // c
+    int>();
 }
 ```
 
@@ -3429,8 +3433,8 @@ class C : // c
     I1,
     I2
 {
-    List< // c
-        int> P => null;
+    object P => new List< // c
+        int>();
 }
 ```
 
@@ -3548,7 +3552,7 @@ class C
 }
 ```
 
-The RH5308 fix of `var s = ( // c⏎x + 3) > 0 ? 1 :⏎2;` gives `x + 3) > 0` column 12 in the same way, with `? 1` and `: 2;` in column 20 (FMT-INDENT-020).
+This requirement does not place `x + 3) > 0` in the RH5308 fix of `var s = ( // c⏎x + 3) > 0 ? 1 :⏎2;`: there the condition is a part of the construct the fix lays out, which keeps its code and moves as one piece with its first token (FMT-PIPE-035). Its `(` keeps column 16, so `x + 3) > 0` keeps column 8 as written, and `? 1` and `: 2;` are laid out from the condition in column 20 (FMT-INDENT-020).
 
 Example — lines that block indentation places by their scope are not continuations and keep their columns: the attribute lists of a member and the token behind them, a label and its statement, `else`, and the `while` of a `do` statement:
 
@@ -3643,4 +3647,74 @@ Status: Retired in the change that added it — a line that a comment keeps insi
 
 ### FMT-INDENT-039 — A semicolon kept behind a declaration's closing brace takes the brace's column
 
-Status: Retired in the change that added it — no semicolon stays behind the closing brace of a type declaration, an enum, an extension block, or a block-scoped namespace: FMT-STRUCT-031 removes it whatever lies between the brace and the semicolon, so no such line is left to place.
+Status: Retired in the change that added it — no semicolon stays behind the closing brace of a type declaration, an enum, an extension block, or a block-scoped namespace: FMT-STRUCT-031 removes it whatever lies between the brace and the semicolon, so no such line is left to place. A later change keeps the semicolon where another build configuration can read it differently (FMT-STRUCT-031), and FMT-INDENT-040 places that line.
+
+### FMT-INDENT-040 — A semicolon kept behind a declaration's closing brace starts its line in the brace's column
+
+The formatter MUST begin the line of a semicolon that FMT-STRUCT-031 keeps behind the closing brace of a type declaration, an enum, an extension block, or a block-scoped namespace at the column at which the line of that closing brace begins. This holds whether the semicolon starts its line or a comment in front of it on its line does: that comment starts the line in that column, and the semicolon keeps its place behind it. A kept semicolon on the brace's line, which only a conditional directive inside the declaration keeps (`{⏎#if DEBUG⏎    int _x;⏎#endif⏎};`), begins no line, and this requirement does not place it.
+
+Why: The semicolon ends the code in front of it in every build that compiles it — this declaration, or the code that disabled text or another branch puts there, which may end with this closing brace — so it belongs in the column of the closing brace. Placed one level deeper, as FMT-INDENT-034 places a continuation line, it would read like an empty statement inside a block. The maintainer chose the brace's column over that continuation indent.
+
+Example — nested in a namespace and a class, parsed without a symbol `X`:
+
+```csharp
+namespace N
+{
+    class C
+    {
+#if X
+        int _x = 1
+#else
+        class E
+        {
+            int _y;
+        }
+#endif
+        ;
+    }
+}
+```
+
+is left unchanged.
+
+Example — a kept semicolon, and a comment in front of one, written one or two levels deeper than the brace:
+
+```csharp
+class A
+{
+    int _x;
+}
+#if X
+class D
+#endif
+    ;
+
+class B
+{
+    int _x;
+}
+#if X
+class E
+#endif
+        /* c */ ;
+```
+
+```csharp
+class A
+{
+    int _x;
+}
+#if X
+class D
+#endif
+;
+
+class B
+{
+    int _x;
+}
+#if X
+class E
+#endif
+/* c */ ;
+```

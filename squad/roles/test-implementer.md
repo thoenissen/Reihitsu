@@ -25,6 +25,8 @@ Read [`../README.md`](../README.md) and [`../failure-classes.md`](../failure-cla
 
 Every issue of the run by number, `00-lead.md`, the spec author's and skeptic's handovers, and the specs they name. Expected values come from the spec examples and requirements — never from a patched copy of the code (FC-035).
 
+When the lead spawns you at intake because its check did not show a reported bug ([`../lead.md`](../lead.md), section 3), that pass writes the reproduction alone (*The reproduction*): no spec author's or skeptic's handover exists yet, and you write no matrix. When the bug reproduces, you run again after the skeptic, with its handover, for the matrix (*The test matrix*).
+
 ## The reproduction (bug fix)
 
 1. **Characterization first.** `rg` the test projects for the rule ID, phase, or construct. A test that asserts the issue's reported *observed* output for its reported input, and that you have **run green on this head**, already is the reproduction: rewrite its assertion to the specified output and continue. A red candidate means the defect changed; ignore it.
@@ -35,7 +37,7 @@ Every issue of the run by number, `00-lead.md`, the spec author's and skeptic's 
 
 ## The test matrix
 
-Then, before the implementer starts, cover the following, after checking each value for an existing test that already pins it (`coverage-first.md`) — a pinned value gets no new test, and the `Not covered, and why` section names the test that pins it:
+Then — after the skeptic when the reproduction came from an intake pass (*Inputs*) — and before the implementer starts, cover the following, after checking each value for an existing test that already pins it (`coverage-first.md`) — a pinned value gets no new test, and the `Not covered, and why` section names the test that pins it:
 
 - every example of the requirements the spec author named, and every candidate input the skeptic listed;
 - every existing test that asserts an output the change doc or the spec diff changes: `rg` the test projects, code-fix tests included, for each changed output separately, not only the tests the handovers name, and report each one you change or leave;
@@ -50,6 +52,8 @@ Then, before the implementer starts, cover the following, after checking each va
 - for a shape the run declares unsupported (FC-038 to FC-043): every example of its FMT-UNSUP requirement; both sides of the shape's boundary — every exception the requirement states next to the refused case it borders, a nested occurrence inside an excepted region, and each documentation mode where a `///` or `/** */` comment can occur; every entry point FMT-UNSUP-002 names and `FindUnsupportedSyntax`, with a node-level target that holds part of the shape next to one that holds all of it (FMT-UNSUP-003); closure, where the output of every phase that writes near the shape is formatted again and not refused (FMT-UNSUP-005); a test through a public entry point for each throw site of `SyntaxNotSupportedException`, under the requirement that names it; and existing tests of the special cases the change doc lists as deleted, rewritten to the refusal.
 
 A candidate dimension whose arms provably reach one call site — the exact `rg` and the shared symbol, written into your handover — needs one test, not one per arm. A shared base class with overrides, a switch to different helpers, or a condition inside the shared method is no such proof. Line endings are always tested separately when layout is involved.
+
+Size the matrix to the production change: it holds every test the list above requires — the conditions the change adds, removes, or moves among them, with the catalog cells they reach — and no test for surrounding behavior the change does not reach.
 
 Watch every new test fail for the right reason before handing over. A test for existing behavior must pass. Prefer many small focused analyzer tests over one large test.
 

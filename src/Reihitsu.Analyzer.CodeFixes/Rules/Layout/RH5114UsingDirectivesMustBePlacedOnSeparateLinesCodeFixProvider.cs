@@ -91,8 +91,7 @@ public class RH5114UsingDirectivesMustBePlacedOnSeparateLinesCodeFixProvider : R
             return null;
         }
 
-        if (directive.GetLeadingTrivia().Any(static trivia => trivia.IsKind(SyntaxKind.MultiLineDocumentationCommentTrivia)
-                                                              || trivia.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia)))
+        if (directive.GetLeadingTrivia().Any(SyntaxTriviaUtilities.IsDocumentationCommentTrivia))
         {
             return null;
         }

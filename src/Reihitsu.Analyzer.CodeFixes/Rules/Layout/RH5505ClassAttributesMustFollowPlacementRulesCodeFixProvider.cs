@@ -2,6 +2,7 @@
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CodeFixes;
+using Microsoft.CodeAnalysis.Diagnostics;
 
 using Reihitsu.Analyzer.CodeFixes.Base;
 using Reihitsu.Analyzer.Rules.Layout;
@@ -20,6 +21,9 @@ public class RH5505ClassAttributesMustFollowPlacementRulesCodeFixProvider : Targ
 
     /// <inheritdoc/>
     protected override string DiagnosticId => RH5505ClassAttributesMustFollowPlacementRulesAnalyzer.DiagnosticId;
+
+    /// <inheritdoc/>
+    protected override DiagnosticAnalyzer Analyzer => new RH5505ClassAttributesMustFollowPlacementRulesAnalyzer();
 
     /// <inheritdoc/>
     protected override AttributeTargets Target => AttributeTargets.Class;

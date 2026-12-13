@@ -2,6 +2,7 @@
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
+using Reihitsu.Formatter.Pipeline.Core.Rewriter;
 using Reihitsu.Formatter.Pipeline.StructuralTransforms.Enumerations;
 using Reihitsu.Formatter.Pipeline.StructuralTransforms.Utilities;
 
@@ -12,7 +13,7 @@ namespace Reihitsu.Formatter.Pipeline.StructuralTransforms.Rewriter;
 /// with a <see cref="ReturnStatementSyntax"/>, or with an <see cref="ExpressionStatementSyntax"/>
 /// for a <c>void</c> operator such as an instance compound assignment or increment operator
 /// </summary>
-internal sealed class ExpressionBodiedOperatorTransform : CSharpSyntaxRewriter
+internal sealed class ExpressionBodiedOperatorTransform : KeptPartSkippingRewriter
 {
     #region Fields
 

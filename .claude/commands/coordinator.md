@@ -48,9 +48,9 @@ The state file holds state only; the working agreements are the rules of this co
 
 ### Reading and writing GitHub
 
-- Read through the public REST API with `curl`, as `/triage` section 1 shows: milestones, issues per milestone (`milestone=<number>`, all pages), comments, merged pull requests (`pulls?state=closed&base=main`, `merged_at` set), tags.
-- Write with the GitHub MCP tools: milestones and labels with `mcp__github__issue_write`, comments with `mcp__github__add_issue_comment`. The MCP tools cannot create, close, or clear a milestone: ask the maintainer to do that.
-- Every comment and issue body ends with the footer below. The MCP tools strip it from issue bodies; that is accepted, comments keep it.
+- Read and write through `gh api` REST calls, as [`squad/github.md`](../../squad/github.md) lists them. Read milestones, issues per milestone (`milestone=<number>`, `--paginate`), comments, merged pull requests (`pulls` with `state=closed` and `base=main`, `merged_at` set), and tags (`repos/thoenissen/Reihitsu/tags`).
+- Write an issue's milestone and labels with `gh api -X PATCH repos/thoenissen/Reihitsu/issues/<N>`, and comments with `gh api repos/thoenissen/Reihitsu/issues/<N>/comments -F body=@<file>`. Creating or closing a milestone, and clearing an issue's milestone, stay with the maintainer: ask for it.
+- Every comment and issue body ends with the footer below.
 
   ```markdown
 
@@ -83,7 +83,7 @@ Then ask the maintainer in **one** numbered message, as `sdd/asking-the-maintain
 
 Triage asks only where an issue goes. It does not check an issue's premise or reachability, and it does not pose the output questions an issue carries: the squad run that takes the issue does both, under *Issue intake* and *Supported inputs* in `sdd/policy.md`. Mark an issue that carries an output question with `(OQ)` in the table.
 
-On the answer: set the milestones and labels (labels as `/triage` section 2 determines them; never remove one, and never `agent-filed`); post one comment on each issue where a decision was taken — scope, order, the run it joins, a close — and only there; close what was decided closed, with `state_reason`; record each decision in `Decisions`; update `Plan` when an issue joins the active milestone.
+On the answer: set the milestones and labels (labels as `/triage` section 2 determines them; never remove one, and never `agent-filed`); post one comment on each issue where a decision was taken — scope, order, the run it joins, a close — and only there; close what was decided closed, with `state_reason` (`squad/github.md`, *Calls*); record each decision in `Decisions`; update `Plan` when an issue joins the active milestone.
 
 When nothing is without a milestone, say so in one line.
 
@@ -115,13 +115,14 @@ The last step of the coordinator for a milestone, started only by the maintainer
    - **Scope** — what the release ships to a user, collected and sorted by `/generate-release-notes` sections 1 and 2, from the previous release tag to the checked commit; no own definition.
    - **Probes** — small inputs per shipped feature through the built CLI and `scripts/apply-fix.sh`, against the specs: what must be reported, fixed, refused, or left alone, and what ordinary code must not be.
    - **Corpus** — a differential run of the built CLI and the previous release's CLI over shallow clones of real-world C# repositories: refusals, output differences, and idempotency (`--check` after a write run).
+   - **Formatter completeness** — `scripts/trivia-free.sh` with its default corpora on the checked commit ([`sdd/policy.md`](../../sdd/policy.md#formatter-completeness)): the `TRIVIA-FREE:` line and the pass rate per corpus next to the previous release's. The previous release's line is the one its `finish` kept in `state.md`; when there is none, the check measures the previous release tag itself, on a worktree of the tag with the checked commit's `scripts/trivia-free.sh`, `scripts/trivia-free/`, and `src/Reihitsu.Tooling/` files of the measurement copied in.
    - **Verdict** per feature: good, gap, or blocker; plus heads-up lines for the notes (a new refusal and its remedy, a changed default).
 3. **Findings.** Ask the maintainer about every finding in one numbered message: `A` enters this release (a new issue on the milestone, labeled `agent-filed`, a run in `Plan`), `B` goes to the roadmap milestone of its theme, `C` dropped. Only findings of the check may still enter the release. When one enters, `Next` is `/coordinator batch`, and `finish` runs again after it merges, checking only what changed since the checked commit.
 4. **Notes.** When nothing enters, write the release notes as `/generate-release-notes` sections 2 to 4 describe, from the scope list of the check and its heads-up lines, and save them as `inventory/release-notes-<milestone>.md`. Commit and push, so the check and the notes stay in the branch's history.
 5. **Close out.** In the same subcommand:
    - delete `sdd/work/coordinator/inventory/`;
    - remove the milestone's section from `roadmap.md`, and add to the next milestone's section any run that waits for this release (`after the v<milestone> tag → /squad #1880`);
-   - reset `state.md`: header `Active milestone: none`; `Decisions` and `Plan` empty, since every decision lives on its issue; one `Status` line `finished <milestone>, notes given`; `Next`: `/bump-version <milestone>`, merge it, publish the GitHub release with the new tag `v<milestone>` on the bump commit, close the milestone on GitHub, then `/coordinator start <next roadmap milestone>`.
+   - reset `state.md`: header `Active milestone: none`; `Decisions` and `Plan` empty, since every decision lives on its issue; one `Status` line `finished <milestone>, notes given, <the TRIVIA-FREE: line of the check>`; `Next`: `/bump-version <milestone>`, merge it, publish the GitHub release with the new tag `v<milestone>` on the bump commit, close the milestone on GitHub, then `/coordinator start <next roadmap milestone>`.
 6. **Answer** with the go: the notes as one fenced `markdown` block, as `/generate-release-notes` section 4 delivers them, followed by the steps of `Next`.
 
 The next milestone starts only with `start`, never on its own.
@@ -145,6 +146,7 @@ These are decided; do not reopen them.
 ### Placement (follow-up rule)
 
 - A new issue joins the active milestone only when that milestone's own features need it to be implemented well — a defect or gap in what it ships — or when it is small and will not trigger further follow-ups. Everything else goes to the roadmap milestone of its theme.
+- A rare case is not an issue and takes no milestone: a follow-up that fails the filter in `sdd/policy.md`, *Follow-up filter*, and a cleanup that `squad/findings.md`, *Architecture findings*, sends there go to the deferred register, `squad/deferred/`, which its README governs. The milestone `Backlog` takes no new rare case.
 - A rule that ships with a default limit is tried on this repository's own code before the release.
 - Before a release, the read-only release check (`finish`); only its findings may still enter the release.
 
@@ -159,7 +161,7 @@ These are decided; do not reopen them.
 
 - P11 (`sdd/README.md`): the formatter may do more than the analyzers.
 - Declaring a shape unsupported is the maintainer's output decision, each shape in a change of its own.
-- A case no caller reaches is not a defect; a rare input class gets a refusal, not machinery.
+- A case no caller reaches is not a defect; a rare input class gets a refusal, not machinery, in code within the scope of `sdd/policy.md`, *Special cases do not grow the source*.
 - The goals of an `agent-filed` issue are proposals; an issue without the label is binding. The maintainer's scope corrections on an issue are binding.
 
 ### Language

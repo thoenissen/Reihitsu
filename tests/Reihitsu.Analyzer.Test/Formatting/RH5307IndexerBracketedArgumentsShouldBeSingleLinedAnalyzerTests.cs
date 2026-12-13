@@ -261,14 +261,15 @@ public class RH5307IndexerBracketedArgumentsShouldBeSingleLinedAnalyzerTests : B
     }
 
     /// <summary>
-    /// Verifies that the code fix joins the indexer arguments when the formatter also splits an argument call
-    /// that contains an attributed lambda
+    /// Verifies that the code fix joins the indexer arguments and keeps an argument call that contains an attributed lambda
+    /// as written, where formatting the document would also split that call
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5307-001")]
     [Requirement("RH5307-003")]
     [Requirement("RH5307-004")]
+    [Requirement("SHARED-FIX-013")]
     public async Task VerifyDiagnosticAndCodeFixForIndexerArgumentCallWithAttributedLambda()
     {
         const string testData = """
@@ -298,9 +299,7 @@ public class RH5307IndexerBracketedArgumentsShouldBeSingleLinedAnalyzerTests : B
 
                                      private int Method()
                                      {
-                                         return this[Apply([Obsolete]
-                                                           (int x) => x,
-                                                           1), 2];
+                                         return this[Apply([Obsolete] (int x) => x, 1), 2];
                                      }
                                  }
                                  """;
@@ -2011,6 +2010,41 @@ public class RH5307IndexerBracketedArgumentsShouldBeSingleLinedAnalyzerTests : B
                                      void M(int[,] m)
                                      {
                                          var  a=m[1, 2]+1;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the RH5307-004 example: the fix joins the argument list onto one line and keeps the spacing inside an argument
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5307-004")]
+    [Requirement("SHARED-FIX-013")]
+    public async Task FixKeepsTheCodeOfAnArgument(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M(int[,] m)
+                                    {
+                                        var a = {|RH5307:m[1+2,
+                                                  2]|};
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void M(int[,] m)
+                                     {
+                                         var a = m[1+2, 2];
                                      }
                                  }
                                  """;

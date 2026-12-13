@@ -132,7 +132,7 @@ public class ReihitsuFormatterNodeRegionTests : FormatterTestsBase
     #region Methods
 
     /// <summary>
-    /// Verifies the spec example: <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync"/> with the class as target formats
+    /// Verifies the spec example: <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken)"/> with the class as target formats
     /// the property and keeps the text of both region directives
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
@@ -373,7 +373,7 @@ public class ReihitsuFormatterNodeRegionTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the tab example of the spec: <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync"/> with the class as target
+    /// Verifies the tab example of the spec: <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken)"/> with the class as target
     /// formats the property, turns the tab behind each region keyword into four spaces, and keeps the rest of both directives
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
@@ -576,7 +576,7 @@ public class ReihitsuFormatterNodeRegionTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync"/> with the class as target rewrites the line break
+    /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken)"/> with the class as target rewrites the line break
     /// that ends a region directive to the predominant line ending, and keeps the rest of both directives
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
@@ -699,7 +699,7 @@ public class ReihitsuFormatterNodeRegionTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Formats the selected target through <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync"/>, or through
+    /// Formats the selected target through <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken)"/>, or through
     /// <see cref="ReihitsuFormatter.FormatNodeInDocumentWithContextAsync"/> when a context selector is given, under every line
     /// ending, and verifies the document text after a first and a second pass
     /// </summary>

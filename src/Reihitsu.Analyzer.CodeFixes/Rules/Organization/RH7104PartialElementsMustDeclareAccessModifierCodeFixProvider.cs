@@ -58,8 +58,8 @@ public class RH7104PartialElementsMustDeclareAccessModifierCodeFixProvider : Rei
     private static TypeDeclarationSyntax CreateUpdatedTypeDeclaration(TypeDeclarationSyntax typeDeclaration, SemanticModel semanticModel, CancellationToken cancellationToken)
     {
         var declaredSymbol = semanticModel.GetDeclaredSymbol(typeDeclaration, cancellationToken);
-        var accessibilityTokens = GetAccessibilityTokens(declaredSymbol?.DeclaredAccessibility ?? Accessibility.NotApplicable,
-                                                         typeDeclaration.Parent is TypeDeclarationSyntax,
+        var accessibilityTokens = GetAccessibilityTokens(typeDeclaration,
+                                                         declaredSymbol?.DeclaredAccessibility ?? Accessibility.NotApplicable,
                                                          typeDeclaration.Modifiers[0].LeadingTrivia);
         var updatedModifiers = SyntaxFactory.TokenList(accessibilityTokens.Concat(typeDeclaration.Modifiers.Select((modifier, modifierIndex) => modifierIndex == 0 ? modifier.WithLeadingTrivia() : modifier)));
 
@@ -67,19 +67,20 @@ public class RH7104PartialElementsMustDeclareAccessModifierCodeFixProvider : Rei
     }
 
     /// <summary>
-    /// Creates the accessibility tokens
+    /// Creates the accessibility tokens of the type's declared accessibility; when the symbol gives none, the language
+    /// default of the type's container (<see cref="DeclarationModifierUtilities.GetDefaultAccessibility"/>) is written
     /// </summary>
-    /// <param name="accessibility">Accessibility</param>
-    /// <param name="isNestedType">Whether the declaration is nested in another type</param>
+    /// <param name="typeDeclaration">Type declaration</param>
+    /// <param name="accessibility">Declared accessibility of the type</param>
     /// <param name="leadingTrivia">Leading trivia for the first token</param>
     /// <returns>The accessibility tokens</returns>
-    private static IReadOnlyList<SyntaxToken> GetAccessibilityTokens(Accessibility accessibility, bool isNestedType, SyntaxTriviaList leadingTrivia)
+    private static IReadOnlyList<SyntaxToken> GetAccessibilityTokens(TypeDeclarationSyntax typeDeclaration, Accessibility accessibility, SyntaxTriviaList leadingTrivia)
     {
         var accessibilityModifiers = DeclarationModifierUtilities.GetAccessibilityModifierKinds(accessibility);
 
         if (accessibilityModifiers.Count == 0)
         {
-            accessibilityModifiers = isNestedType ? [SyntaxKind.PrivateKeyword] : [SyntaxKind.InternalKeyword];
+            accessibilityModifiers = DeclarationModifierUtilities.GetAccessibilityModifierKinds(DeclarationModifierUtilities.GetDefaultAccessibility(typeDeclaration));
         }
 
         return CreateAccessibilityTokens(leadingTrivia, [.. accessibilityModifiers]);

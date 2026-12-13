@@ -1612,6 +1612,260 @@ public class RH8201InheritdocShouldBeUsedInterfaceImplementationTests : BatchCod
     }
 
     /// <summary>
+    /// Verifies that a documented explicit interface property implementation is detected and fixed even when the
+    /// interface list of its type is conditionally compiled
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8201-003")]
+    public async Task VerifyDiagnosticForExplicitPropertyImplementationWhenInterfaceListIsConditional()
+    {
+        const string testData = """
+                                internal interface ITest
+                                {
+                                    int TestProperty { get; }
+                                }
+
+                                internal class TestImplementation
+                                #if !FEATURE
+                                    : ITest
+                                #endif
+                                {
+                                    ///{|#0: <summary>Implementation documentation</summary>
+                                |}    int ITest.TestProperty => 0;
+                                }
+                                """;
+
+        const string resultData = """
+                                  internal interface ITest
+                                  {
+                                      int TestProperty { get; }
+                                  }
+
+                                  internal class TestImplementation
+                                  #if !FEATURE
+                                      : ITest
+                                  #endif
+                                  {
+                                      /// <inheritdoc/>
+                                      int ITest.TestProperty => 0;
+                                  }
+                                  """;
+
+        await Verify(testData,
+                     resultData,
+                     Diagnostics(RH8201InheritdocShouldBeUsedAnalyzer.DiagnosticId, MessageFormat, 1));
+    }
+
+    /// <summary>
+    /// Verifies that a documented explicit interface indexer implementation is detected and fixed even when the
+    /// interface list of its type is conditionally compiled
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8201-003")]
+    public async Task VerifyDiagnosticForExplicitIndexerImplementationWhenInterfaceListIsConditional()
+    {
+        const string testData = """
+                                internal interface ITest
+                                {
+                                    int this[int index] { get; }
+                                }
+
+                                internal class TestImplementation
+                                #if !FEATURE
+                                    : ITest
+                                #endif
+                                {
+                                    ///{|#0: <summary>Implementation documentation</summary>
+                                |}    int ITest.this[int index] => index;
+                                }
+                                """;
+
+        const string resultData = """
+                                  internal interface ITest
+                                  {
+                                      int this[int index] { get; }
+                                  }
+
+                                  internal class TestImplementation
+                                  #if !FEATURE
+                                      : ITest
+                                  #endif
+                                  {
+                                      /// <inheritdoc/>
+                                      int ITest.this[int index] => index;
+                                  }
+                                  """;
+
+        await Verify(testData,
+                     resultData,
+                     Diagnostics(RH8201InheritdocShouldBeUsedAnalyzer.DiagnosticId, MessageFormat, 1));
+    }
+
+    /// <summary>
+    /// Verifies that a documented explicit interface event implementation is detected and fixed even when the interface
+    /// list of its type is conditionally compiled
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8201-003")]
+    public async Task VerifyDiagnosticForExplicitEventImplementationWhenInterfaceListIsConditional()
+    {
+        const string testData = """
+                                using System;
+
+                                internal interface ITest
+                                {
+                                    event EventHandler TestEvent;
+                                }
+
+                                internal class TestImplementation
+                                #if !FEATURE
+                                    : ITest
+                                #endif
+                                {
+                                    ///{|#0: <summary>Implementation documentation</summary>
+                                |}    event EventHandler ITest.TestEvent
+                                    {
+                                        add
+                                        {
+                                        }
+                                        remove
+                                        {
+                                        }
+                                    }
+                                }
+                                """;
+
+        const string resultData = """
+                                  using System;
+
+                                  internal interface ITest
+                                  {
+                                      event EventHandler TestEvent;
+                                  }
+
+                                  internal class TestImplementation
+                                  #if !FEATURE
+                                      : ITest
+                                  #endif
+                                  {
+                                      /// <inheritdoc/>
+                                      event EventHandler ITest.TestEvent
+                                      {
+                                          add
+                                          {
+                                          }
+                                          remove
+                                          {
+                                          }
+                                      }
+                                  }
+                                  """;
+
+        await Verify(testData,
+                     resultData,
+                     Diagnostics(RH8201InheritdocShouldBeUsedAnalyzer.DiagnosticId, MessageFormat, 1));
+    }
+
+    /// <summary>
+    /// Verifies that a documented explicit implementation of a static abstract interface operator is detected and fixed
+    /// even when the interface list of its type is conditionally compiled
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8201-003")]
+    public async Task VerifyDiagnosticForExplicitOperatorImplementationWhenInterfaceListIsConditional()
+    {
+        const string testData = """
+                                internal interface IAddable<T>
+                                    where T : IAddable<T>
+                                {
+                                    static abstract T operator +(T left, T right);
+                                }
+
+                                internal readonly struct Amount
+                                #if !FEATURE
+                                    : IAddable<Amount>
+                                #endif
+                                {
+                                    ///{|#0: <summary>Implementation documentation</summary>
+                                |}    static Amount IAddable<Amount>.operator +(Amount left, Amount right) => left;
+                                }
+                                """;
+
+        const string resultData = """
+                                  internal interface IAddable<T>
+                                      where T : IAddable<T>
+                                  {
+                                      static abstract T operator +(T left, T right);
+                                  }
+
+                                  internal readonly struct Amount
+                                  #if !FEATURE
+                                      : IAddable<Amount>
+                                  #endif
+                                  {
+                                      /// <inheritdoc/>
+                                      static Amount IAddable<Amount>.operator +(Amount left, Amount right) => left;
+                                  }
+                                  """;
+
+        await Verify(testData,
+                     resultData,
+                     Diagnostics(RH8201InheritdocShouldBeUsedAnalyzer.DiagnosticId, MessageFormat, 1));
+    }
+
+    /// <summary>
+    /// Verifies that a documented explicit implementation of a static abstract interface conversion operator is detected
+    /// and fixed even when the interface list of its type is conditionally compiled
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8201-003")]
+    public async Task VerifyDiagnosticForExplicitConversionOperatorImplementationWhenInterfaceListIsConditional()
+    {
+        const string testData = """
+                                internal interface IConvertible<T>
+                                    where T : IConvertible<T>
+                                {
+                                    static abstract implicit operator int(T value);
+                                }
+
+                                internal readonly struct Amount
+                                #if !FEATURE
+                                    : IConvertible<Amount>
+                                #endif
+                                {
+                                    ///{|#0: <summary>Implementation documentation</summary>
+                                |}    static implicit IConvertible<Amount>.operator int(Amount value) => 0;
+                                }
+                                """;
+
+        const string resultData = """
+                                  internal interface IConvertible<T>
+                                      where T : IConvertible<T>
+                                  {
+                                      static abstract implicit operator int(T value);
+                                  }
+
+                                  internal readonly struct Amount
+                                  #if !FEATURE
+                                      : IConvertible<Amount>
+                                  #endif
+                                  {
+                                      /// <inheritdoc/>
+                                      static implicit IConvertible<Amount>.operator int(Amount value) => 0;
+                                  }
+                                  """;
+
+        await Verify(testData,
+                     resultData,
+                     Diagnostics(RH8201InheritdocShouldBeUsedAnalyzer.DiagnosticId, MessageFormat, 1));
+    }
+
+    /// <summary>
     /// Verifies that a documented override is detected and fixed even when the base list of its type is conditionally compiled
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>

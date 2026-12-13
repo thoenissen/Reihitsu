@@ -13,7 +13,7 @@ using Reihitsu.Formatter.Test.Helpers;
 namespace Reihitsu.Formatter.Test.Unit;
 
 /// <summary>
-/// Tests that the node-level entry points <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync"/> and
+/// Tests that the node-level entry points <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken)"/> and
 /// <see cref="ReihitsuFormatter.FormatNodeInDocumentWithContextAsync"/> lay out the node they format at its own column, with
 /// every line in the column the indentation phase gives it and no line moved after the last phase, apart from the leading
 /// trivia <see cref="ReihitsuFormatter.FormatNodeInDocumentWithContextAsync"/> writes back as in the document
@@ -1110,7 +1110,7 @@ public class ReihitsuFormatterNodeColumnTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Formats the selected target through <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync"/> under LF and CRLF and
+    /// Formats the selected target through <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken)"/> under LF and CRLF and
     /// asserts the document's text after one pass, and that a second pass leaves it unchanged
     /// </summary>
     /// <param name="inputWithLf">Input with LF line endings</param>

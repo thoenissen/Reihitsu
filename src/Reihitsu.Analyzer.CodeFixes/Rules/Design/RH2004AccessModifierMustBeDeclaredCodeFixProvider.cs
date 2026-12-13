@@ -47,20 +47,19 @@ public class RH2004AccessModifierMustBeDeclaredCodeFixProvider : ReihitsuCodeFix
     }
 
     /// <summary>
-    /// Creates the declaration with the missing accessibility modifier added
+    /// Creates the declaration with the missing accessibility modifier added: <see langword="public"/> for an operator or
+    /// conversion operator, the only accessibility the language allows on one, wherever it is declared; otherwise the
+    /// default accessibility of the declaration's container
     /// </summary>
     /// <param name="memberDeclaration">Declaration</param>
     /// <returns>The updated declaration</returns>
     private static MemberDeclarationSyntax CreateUpdatedDeclaration(MemberDeclarationSyntax memberDeclaration)
     {
-        var defaultModifier = memberDeclaration.Parent switch
-                              {
-                                  CompilationUnitSyntax or BaseNamespaceDeclarationSyntax => SyntaxKind.InternalKeyword,
-                                  InterfaceDeclarationSyntax => SyntaxKind.PublicKeyword,
-                                  _ => SyntaxKind.PrivateKeyword
-                              };
+        var accessibility = memberDeclaration is OperatorDeclarationSyntax or ConversionOperatorDeclarationSyntax
+                                ? Accessibility.Public
+                                : DeclarationModifierUtilities.GetDefaultAccessibility(memberDeclaration);
 
-        return DeclarationModifierUtilities.AddAccessibilityModifier(memberDeclaration, defaultModifier);
+        return DeclarationModifierUtilities.AddAccessibilityModifiers(memberDeclaration, DeclarationModifierUtilities.GetAccessibilityModifierKinds(accessibility));
     }
 
     /// <summary>

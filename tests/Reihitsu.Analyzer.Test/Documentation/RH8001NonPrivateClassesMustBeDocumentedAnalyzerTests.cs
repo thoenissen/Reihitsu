@@ -613,6 +613,47 @@ public class RH8001NonPrivateClassesMustBeDocumentedAnalyzerTests : AnalyzerTest
         await Verify(source, test => test.SolutionTransforms.Add(ApplyDocumentationModeParseToTestProject), Diagnostics(RH8001NonPrivateClassesMustBeDocumentedAnalyzer.DiagnosticId, MessageFormat));
     }
 
+    /// <summary>
+    /// Verifies a diagnostic is reported for an undocumented class without an access modifier declared at file level,
+    /// outside any namespace, which belongs to the non-private group
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8001-001")]
+    [Requirement("SHARED-DOC-002")]
+    public async Task VerifyDiagnosticForClassWithoutModifierAtFileLevel()
+    {
+        const string source = """
+                              class {|#0:TopLevel|}
+                              {
+                              }
+                              """;
+
+        await Verify(source, Diagnostics(RH8001NonPrivateClassesMustBeDocumentedAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
+    /// Verifies a diagnostic is reported for an undocumented class without an access modifier declared in a block
+    /// namespace, which belongs to the non-private group
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8001-001")]
+    [Requirement("SHARED-DOC-002")]
+    public async Task VerifyDiagnosticForClassWithoutModifierInBlockNamespace()
+    {
+        const string source = """
+                              namespace TestNamespace
+                              {
+                                  class {|#0:InNamespace|}
+                                  {
+                                  }
+                              }
+                              """;
+
+        await Verify(source, Diagnostics(RH8001NonPrivateClassesMustBeDocumentedAnalyzer.DiagnosticId, MessageFormat));
+    }
+
     #endregion // Diagnostic cases
 
     #region No-diagnostic cases

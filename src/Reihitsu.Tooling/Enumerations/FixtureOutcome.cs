@@ -11,6 +11,11 @@ public enum FixtureOutcome
     NoDiagnostic,
 
     /// <summary>
+    /// The analyzer reported the diagnostic. Only the diagnostics-only mode ends here, because it applies no code fix
+    /// </summary>
+    Reported,
+
+    /// <summary>
     /// The analyzer reported the diagnostic and no code action was registered for it. This is a supported end
     /// state rather than a failure: a rule may deliberately leave a construct to manual correction
     /// </summary>

@@ -6,6 +6,8 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
+using Reihitsu.Core;
+
 namespace Reihitsu.Analyzer.Rules.Clarity;
 
 /// <summary>
@@ -20,64 +22,41 @@ internal static class RH3002OperatorSpanUtilities
     #region Methods
 
     /// <summary>
-    /// Get the positions of the operators in the span of an operator that could form a bracket of a type argument list:
-    /// the latest <c>&gt;</c> followed by a joining token, which closes one behind an earlier <c>&lt;</c>, and the earliest
-    /// <c>&lt;</c>, which opens one in front of a later <c>&gt;</c>. Two operators are of the same span when the same
-    /// statement, member or accessor declaration, or attribute is the innermost one that holds them, and the same pair of
-    /// brackets is the innermost one around them. The tokens between the operators are not read. The nodes inside the
-    /// node that owns the bracket pair, or inside the holder, are visited once; a subtree that holds another holder, or
-    /// that stands inside another pair of brackets, is skipped, because its operators are of another span.
-    /// </summary>
-    /// <param name="operatorToken">Operator token</param>
-    /// <returns>
-    /// The position of the latest joining <c>&gt;</c>, or -1 when none stands in the span, and the position of the earliest
-    /// <c>&lt;</c>, or <see cref="int.MaxValue"/> when none stands in the span
-    /// </returns>
-    internal static (int LatestJoiningGreaterThan, int EarliestLessThan) GetJoiningOperatorPositions(SyntaxToken operatorToken)
-    {
-        var holder = GetSpanHolder(operatorToken);
-        var opener = GetInnermostOpeningBracket(operatorToken, holder, out var bracketOwner);
-        var latestJoiningGreaterThan = -1;
-        var earliestLessThan = int.MaxValue;
-
-        foreach (var binaryExpression in GetRelationalOperatorsOfSpan(bracketOwner, opener))
-        {
-            var position = binaryExpression.OperatorToken.SpanStart;
-
-            if (binaryExpression.IsKind(SyntaxKind.LessThanExpression))
-            {
-                earliestLessThan = Math.Min(earliestLessThan, position);
-            }
-            else if (IsFollowedByJoiningToken(binaryExpression))
-            {
-                latestJoiningGreaterThan = Math.Max(latestJoiningGreaterThan, position);
-            }
-        }
-
-        return (latestJoiningGreaterThan, earliestLessThan);
-    }
-
-    /// <summary>
-    /// Get the parenthesized expressions whose opening parenthesis stands between a <c>&lt;</c> and a later <c>&gt;</c> of
-    /// one span that is followed by a joining token, wherever the parentheses stand there: at the operators' level, or
-    /// inside another construct between them, such as a tuple, an argument list, or a block-bodied lambda. Every span
-    /// whose bracket pair or holder stands around the parentheses is looked at. A <c>&lt;</c> in front of the opening
-    /// parenthesis of an enclosing parenthesized expression does not count, because that outer pair then stands between
-    /// the same operators and shields the inner one from them. A pair in the condition of a preprocessor directive does
-    /// not stand between operators of code. Each span is scanned once for all the given expressions, and its operator
-    /// positions are kept for the others. Each node's link to its nearest ancestor that owns a bracket around it or holds
-    /// a span is kept as well, so the walk of a pair visits only those ancestors. The cost grows with the size of the tree
-    /// and with the number of brackets and holders around each pair, not with the depth of the expression above it.
+    /// Get the parenthesized expressions that stay because a <c>&lt;</c> and a later <c>&gt;</c> of one span that is followed by
+    /// a joining token could join around them: those whose opening parenthesis stands between such operators, wherever the
+    /// parentheses stand there: at the operators' level, or inside another construct between them, such as a tuple, an
+    /// argument list, or a block-bodied lambda; and the operands of such operators, as
+    /// <see cref="RH3002TypeArgumentListUtilities.WouldJoinTypeArgumentListAcrossOperands"/> describes. Every span whose
+    /// bracket pair or holder stands around the parentheses is looked at. A <c>&lt;</c> in front of the opening parenthesis
+    /// of an enclosing parenthesized expression does not count, because that outer pair then stands between the same
+    /// operators and shields the inner one from them. A pair in the condition of a preprocessor directive does not stand
+    /// between operators of code. This method is the one owner of the operator positions of a span: each span is scanned
+    /// once for all the given expressions, and its positions are kept for the others and for the operand check. Each
+    /// node's link to its nearest ancestor that owns a bracket around it or holds a span is kept as well, and so is the
+    /// answer for the spans above each link, so the walk of a pair stops at the first link another pair has already
+    /// passed. The cost grows with the size of the tree, not with the depth of the expression or the nesting above a pair.
     /// </summary>
     /// <param name="parenthesizedExpressions">Parenthesized expressions of one syntax tree</param>
-    /// <returns>The parenthesized expressions that stand between such operators</returns>
-    internal static IEnumerable<ParenthesizedExpressionSyntax> GetPairsBetweenJoiningOperators(IEnumerable<ParenthesizedExpressionSyntax> parenthesizedExpressions)
+    /// <returns>The parenthesized expressions that stay</returns>
+    internal static IEnumerable<ParenthesizedExpressionSyntax> GetPairsKeptByJoiningOperators(IEnumerable<ParenthesizedExpressionSyntax> parenthesizedExpressions)
     {
         var spans = new Dictionary<(SyntaxNode BracketOwner, SyntaxToken Opener), (List<int> LessThanPositions, int LatestJoiningGreaterThan)>();
         var brackets = new Dictionary<SyntaxNode, List<SyntaxToken>>();
         var ancestries = new Dictionary<SyntaxNode, (SyntaxNode SpanOwner, SyntaxToken Opener, int EnclosingOpener, bool IsInStructuredTrivia)>();
+        var spansAbove = new Dictionary<(SyntaxNode SpanOwner, SyntaxToken Opener, int EnclosingOpener), bool>();
 
-        return parenthesizedExpressions.Where(parenthesizedExpression => StandsBetweenJoiningOperators(parenthesizedExpression, spans, brackets, ancestries));
+        // The span of an operator is the span of its binary expression: the operator stands behind the start of the
+        // expression's full span, so the link of the expression names the operator's bracket pair or holder
+        (int LatestJoiningGreaterThan, int EarliestLessThan) GetJoiningOperatorPositions(BinaryExpressionSyntax binaryExpression)
+        {
+            var link = GetAncestry(binaryExpression, ancestries, brackets);
+            var operatorPositions = GetOperatorPositionsOfSpan(link.SpanOwner ?? binaryExpression.AncestorsAndSelf().Last(), link.Opener, spans);
+
+            return (operatorPositions.LatestJoiningGreaterThan, operatorPositions.LessThanPositions.Count > 0 ? operatorPositions.LessThanPositions[0] : int.MaxValue);
+        }
+
+        return parenthesizedExpressions.Where(parenthesizedExpression => StandsBetweenJoiningOperators(parenthesizedExpression, spans, brackets, ancestries, spansAbove)
+                                                                         || RH3002TypeArgumentListUtilities.WouldJoinTypeArgumentListAcrossOperands(parenthesizedExpression, GetJoiningOperatorPositions));
     }
 
     /// <summary>
@@ -89,27 +68,29 @@ internal static class RH3002OperatorSpanUtilities
     /// <returns><see langword="true"/> if the token behind the <c>&gt;</c> could follow a type argument list</returns>
     internal static bool IsFollowedByJoiningToken(BinaryExpressionSyntax binaryExpression)
     {
-        return binaryExpression.OperatorToken.GetNextToken().Kind() is SyntaxKind.OpenParenToken
-                                                                    or SyntaxKind.OpenBracketToken
-                                                                    or SyntaxKind.AmpersandToken
-                                                                    or SyntaxKind.CaretToken;
+        return SyntaxTokenNavigationUtilities.GetNextToken(binaryExpression.OperatorToken).Kind() is SyntaxKind.OpenParenToken
+                                                                                                  or SyntaxKind.OpenBracketToken
+                                                                                                  or SyntaxKind.AmpersandToken
+                                                                                                  or SyntaxKind.CaretToken;
     }
 
     /// <summary>
     /// Determine whether the opening parenthesis of a parenthesized expression stands between a <c>&lt;</c> and a later
-    /// <c>&gt;</c> of one span that is followed by a joining token, as <see cref="GetPairsBetweenJoiningOperators"/>
+    /// <c>&gt;</c> of one span that is followed by a joining token, as <see cref="GetPairsKeptByJoiningOperators"/>
     /// describes. The spans checked are those of every non-parenthesized ancestor that owns a bracket open at the opening
     /// parenthesis or that is a span holder; the root's own span never holds such operators, because it holds only
     /// usings, attribute lists, and holders. While the full span of the node reached starts at the opening parenthesis,
     /// its parent is read at the parenthesis' position; from the first node whose full span starts in front of it, the
-    /// walk follows the kept links of <see cref="GetAncestry"/>.
+    /// walk follows the kept links of <see cref="GetAncestry"/>: the span of the first link is checked for the pair, and
+    /// the spans above it as <see cref="HasJoiningOperatorsAbove"/> describes.
     /// </summary>
     /// <param name="parenthesizedExpression">Parenthesized expression</param>
     /// <param name="spans">Operator positions of the spans already scanned, by the node that owns the span and its opening bracket</param>
     /// <param name="brackets">Own bracket tokens of the nodes already looked at</param>
     /// <param name="ancestries">Links of the nodes already looked at, as <see cref="GetAncestry"/> describes</param>
+    /// <param name="spansAbove">Answers of <see cref="HasJoiningOperatorsAbove"/> already given</param>
     /// <returns><see langword="true"/> if the parentheses stand between such operators</returns>
-    private static bool StandsBetweenJoiningOperators(ParenthesizedExpressionSyntax parenthesizedExpression, Dictionary<(SyntaxNode BracketOwner, SyntaxToken Opener), (List<int> LessThanPositions, int LatestJoiningGreaterThan)> spans, Dictionary<SyntaxNode, List<SyntaxToken>> brackets, Dictionary<SyntaxNode, (SyntaxNode SpanOwner, SyntaxToken Opener, int EnclosingOpener, bool IsInStructuredTrivia)> ancestries)
+    private static bool StandsBetweenJoiningOperators(ParenthesizedExpressionSyntax parenthesizedExpression, Dictionary<(SyntaxNode BracketOwner, SyntaxToken Opener), (List<int> LessThanPositions, int LatestJoiningGreaterThan)> spans, Dictionary<SyntaxNode, List<SyntaxToken>> brackets, Dictionary<SyntaxNode, (SyntaxNode SpanOwner, SyntaxToken Opener, int EnclosingOpener, bool IsInStructuredTrivia)> ancestries, Dictionary<(SyntaxNode SpanOwner, SyntaxToken Opener, int EnclosingOpener), bool> spansAbove)
     {
         var ancestry = GetAncestry(parenthesizedExpression, ancestries, brackets);
 
@@ -141,15 +122,64 @@ internal static class RH3002OperatorSpanUtilities
             node = parent;
         }
 
-        for (var link = GetAncestry(node, ancestries, brackets); link.SpanOwner != null; link = GetAncestry(link.SpanOwner, ancestries, brackets))
+        var link = GetAncestry(node, ancestries, brackets);
+
+        return link.SpanOwner != null
+               && (HasJoiningOperatorsAround(GetOperatorPositionsOfSpan(link.SpanOwner, link.Opener, spans), ancestry.EnclosingOpener, position)
+                   || HasJoiningOperatorsAbove(link.SpanOwner, link.Opener, ancestry.EnclosingOpener, position, spans, brackets, ancestries, spansAbove));
+    }
+
+    /// <summary>
+    /// Determine whether a span above a link holds a <c>&lt;</c> in front of a position inside the link's bracket pair or
+    /// holder, behind an enclosing opening parenthesis, and a joining <c>&gt;</c> behind the position. A span above a link
+    /// holds no operator inside the link's bracket pair or holder, because its scan skips both, so the answer is the same
+    /// for every position inside them and is kept for the link and every link passed; when the enclosing opening
+    /// parenthesis stands inside them, no <c>&lt;</c> of a span above stands between it and the position. Each link is
+    /// therefore walked past once per enclosing opening parenthesis, which the pairs inside it share.
+    /// </summary>
+    /// <param name="spanOwner">The node that owns the link's bracket pair, or its holder</param>
+    /// <param name="opener">The link's opening bracket, or <see langword="default"/> when the link is a holder</param>
+    /// <param name="enclosingOpener">Position of the opening parenthesis of the innermost enclosing parenthesized expression, or -1</param>
+    /// <param name="position">Position inside the link's bracket pair or holder</param>
+    /// <param name="spans">Operator positions of the spans already scanned, by the node that owns the span and its opening bracket</param>
+    /// <param name="brackets">Own bracket tokens of the nodes already looked at</param>
+    /// <param name="ancestries">Links of the nodes already looked at, as <see cref="GetAncestry"/> describes</param>
+    /// <param name="spansAbove">Answers already given, by link and enclosing opening parenthesis</param>
+    /// <returns><see langword="true"/> if a span above the link holds such operators</returns>
+    private static bool HasJoiningOperatorsAbove(SyntaxNode spanOwner, SyntaxToken opener, int enclosingOpener, int position, Dictionary<(SyntaxNode BracketOwner, SyntaxToken Opener), (List<int> LessThanPositions, int LatestJoiningGreaterThan)> spans, Dictionary<SyntaxNode, List<SyntaxToken>> brackets, Dictionary<SyntaxNode, (SyntaxNode SpanOwner, SyntaxToken Opener, int EnclosingOpener, bool IsInStructuredTrivia)> ancestries, Dictionary<(SyntaxNode SpanOwner, SyntaxToken Opener, int EnclosingOpener), bool> spansAbove)
+    {
+        var passedLinks = new Stack<(SyntaxNode SpanOwner, SyntaxToken Opener, int EnclosingOpener)>();
+        var hasOperators = false;
+
+        while (spansAbove.TryGetValue((spanOwner, opener, enclosingOpener), out hasOperators) == false)
         {
-            if (HasJoiningOperatorsAround(GetOperatorPositionsOfSpan(link.SpanOwner, link.Opener, spans), ancestry.EnclosingOpener, position))
+            passedLinks.Push((spanOwner, opener, enclosingOpener));
+
+            var upperLink = GetAncestry(spanOwner, ancestries, brackets);
+
+            if (enclosingOpener >= (opener != default ? opener.SpanStart : spanOwner.FullSpan.Start)
+                || upperLink.SpanOwner == null)
             {
-                return true;
+                break;
             }
+
+            if (HasJoiningOperatorsAround(GetOperatorPositionsOfSpan(upperLink.SpanOwner, upperLink.Opener, spans), enclosingOpener, position))
+            {
+                hasOperators = true;
+
+                break;
+            }
+
+            spanOwner = upperLink.SpanOwner;
+            opener = upperLink.Opener;
         }
 
-        return false;
+        while (passedLinks.Count > 0)
+        {
+            spansAbove[passedLinks.Pop()] = hasOperators;
+        }
+
+        return hasOperators;
     }
 
     /// <summary>
@@ -363,65 +393,6 @@ internal static class RH3002OperatorSpanUtilities
                 opener = default;
             }
         }
-    }
-
-    /// <summary>
-    /// Get the holder of an operator's span: the innermost statement, member or accessor declaration, or attribute that
-    /// holds the operator, or the root of the tree when none does
-    /// </summary>
-    /// <param name="operatorToken">Operator token</param>
-    /// <returns>The holding node</returns>
-    private static SyntaxNode GetSpanHolder(SyntaxToken operatorToken)
-    {
-        SyntaxNode holder = null;
-
-        foreach (var node in operatorToken.Parent.AncestorsAndSelf())
-        {
-            holder = node;
-
-            if (IsSpanHolder(node))
-            {
-                break;
-            }
-        }
-
-        return holder;
-    }
-
-    /// <summary>
-    /// Get the opening token of the innermost pair of <c>(</c> and <c>)</c>, <c>[</c> and <c>]</c>, or <c>{</c> and
-    /// <c>}</c> around an operator, within its span holder. The parentheses of a parenthesized expression are not such a
-    /// pair, because the fixes may remove them.
-    /// </summary>
-    /// <param name="operatorToken">Operator token</param>
-    /// <param name="holder">Span holder of the operator</param>
-    /// <param name="bracketOwner">The node that owns the pair, or the holder when no pair within it stands around the operator</param>
-    /// <returns>The opening token, or <see langword="default"/> when no pair within the holder stands around the operator</returns>
-    private static SyntaxToken GetInnermostOpeningBracket(SyntaxToken operatorToken, SyntaxNode holder, out SyntaxNode bracketOwner)
-    {
-        foreach (var node in operatorToken.Parent.AncestorsAndSelf())
-        {
-            if (node is not ParenthesizedExpressionSyntax)
-            {
-                var opener = GetEnclosingOpeningBracket(node.ChildTokens(), operatorToken.SpanStart);
-
-                if (opener != default)
-                {
-                    bracketOwner = node;
-
-                    return opener;
-                }
-            }
-
-            if (node == holder)
-            {
-                break;
-            }
-        }
-
-        bracketOwner = holder;
-
-        return default;
     }
 
     /// <summary>

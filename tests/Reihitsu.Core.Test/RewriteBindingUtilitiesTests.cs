@@ -770,7 +770,11 @@ public class RewriteBindingUtilitiesTests
     private static (SemanticModel SemanticModel, SyntaxNode Root) CompileRoot(string source, bool expectErrors = false)
     {
         var tree = CSharpSyntaxTree.ParseText(source, new CSharpParseOptions(LanguageVersion.Latest));
-        var references = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")).Split(Path.PathSeparator)
+
+        // A private copy of the host reference set that Reihitsu.Formatter.Test.Helpers.HostMetadataReferences owns: this
+        // project references no test project, and a shared test-support project for this one copy is not worth its cost. It
+        // keeps the owner's policy of skipping empty entries
+        var references = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")).Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries)
                                                                                     .Select(path => MetadataReference.CreateFromFile(path));
         var compilation = CSharpCompilation.Create("Test", [tree], references, new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
         var errors = compilation.GetDiagnostics().Where(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error).ToList();

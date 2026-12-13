@@ -703,13 +703,13 @@ public class RH3004UseLambdaSyntaxAnalyzerTests : BatchCodeFixTestsBase<RH3004Us
     }
 
     /// <summary>
-    /// Verifies an anonymous method that is the operand of a cast is reported without a code fix, because a lambda does
-    /// not parse as the operand of a cast
+    /// Verifies the lambda of an anonymous method that is the operand of a cast is written inside parentheses, because a
+    /// lambda does not parse as the operand of a cast
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH3004-005")]
-    public async Task CastOperandIsReportedWithoutACodeFix()
+    [Requirement("RH3004-012")]
+    public async Task CastOperandIsWrittenInParentheses()
     {
         const string testCode = """
                                 using System;
@@ -723,17 +723,29 @@ public class RH3004UseLambdaSyntaxAnalyzerTests : BatchCodeFixTestsBase<RH3004Us
                                 }
                                 """;
 
-        await VerifyNoCodeFixIsOffered(testCode);
+        const string fixedCode = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     void M()
+                                     {
+                                         var f = (Func<int, int>)((int x) => x + 1);
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testCode, fixedCode);
     }
 
     /// <summary>
-    /// Verifies an anonymous method that is the left operand of a binary operator is reported without a code fix,
-    /// because the expression body of the lambda would take in the rest of the binary expression
+    /// Verifies the lambda of an anonymous method that is the left operand of a binary operator is written inside
+    /// parentheses, because the expression body of the lambda would take in the rest of the binary expression
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH3004-005")]
-    public async Task LeftBinaryOperandIsReportedWithoutACodeFix()
+    [Requirement("RH3004-012")]
+    public async Task LeftBinaryOperandIsWrittenInParentheses()
     {
         const string testCode = """
                                 using System;
@@ -747,17 +759,29 @@ public class RH3004UseLambdaSyntaxAnalyzerTests : BatchCodeFixTestsBase<RH3004Us
                                 }
                                 """;
 
-        await VerifyNoCodeFixIsOffered(testCode);
+        const string fixedCode = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     void M(Func<int> h)
+                                     {
+                                         Func<int> f = (() => 1) + h;
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testCode, fixedCode);
     }
 
     /// <summary>
-    /// Verifies an anonymous method with a block body that is the right operand of a binary operator is reported
-    /// without a code fix, because a lambda does not parse as the right operand of a binary operator
+    /// Verifies the lambda of an anonymous method with a block body that is the right operand of a binary operator is
+    /// written inside parentheses, because a lambda does not parse as the right operand of a binary operator
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH3004-005")]
-    public async Task RightBinaryOperandIsReportedWithoutACodeFix()
+    [Requirement("RH3004-012")]
+    public async Task RightBinaryOperandIsWrittenInParentheses()
     {
         const string testCode = """
                                 using System;
@@ -771,17 +795,31 @@ public class RH3004UseLambdaSyntaxAnalyzerTests : BatchCodeFixTestsBase<RH3004Us
                                 }
                                 """;
 
-        await VerifyNoCodeFixIsOffered(testCode);
+        const string fixedCode = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     void M(Action g)
+                                     {
+                                         Action f = g + (() =>
+                                                         {
+                                                         });
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testCode, fixedCode);
     }
 
     /// <summary>
-    /// Verifies an anonymous method that is the right operand of one binary operator and the left operand of the next
-    /// is reported without a code fix
+    /// Verifies the lambda of an anonymous method that is the right operand of one binary operator and the left operand of
+    /// the next is written inside parentheses
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH3004-005")]
-    public async Task MiddleBinaryOperandIsReportedWithoutACodeFix()
+    [Requirement("RH3004-012")]
+    public async Task MiddleBinaryOperandIsWrittenInParentheses()
     {
         const string testCode = """
                                 using System;
@@ -795,16 +833,28 @@ public class RH3004UseLambdaSyntaxAnalyzerTests : BatchCodeFixTestsBase<RH3004Us
                                 }
                                 """;
 
-        await VerifyNoCodeFixIsOffered(testCode);
+        const string fixedCode = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     void M(Func<int> g, Func<int> h)
+                                     {
+                                         Func<int> f = g + (() => 1) + h;
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testCode, fixedCode);
     }
 
     /// <summary>
-    /// Verifies an anonymous method that is the right operand of <c>??</c> is reported without a code fix
+    /// Verifies the lambda of an anonymous method that is the right operand of <c>??</c> is written inside parentheses
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH3004-005")]
-    public async Task RightOperandOfNullCoalescingIsReportedWithoutACodeFix()
+    [Requirement("RH3004-012")]
+    public async Task RightOperandOfNullCoalescingIsWrittenInParentheses()
     {
         const string testCode = """
                                 using System;
@@ -818,17 +868,31 @@ public class RH3004UseLambdaSyntaxAnalyzerTests : BatchCodeFixTestsBase<RH3004Us
                                 }
                                 """;
 
-        await VerifyNoCodeFixIsOffered(testCode);
+        const string fixedCode = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     void M(Action g)
+                                     {
+                                         Action f = g ?? (() =>
+                                                          {
+                                                          });
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testCode, fixedCode);
     }
 
     /// <summary>
-    /// Verifies an anonymous method with a block body that is the left operand of a binary operator is reported
-    /// without a code fix, because a lambda block body in front of an operator draws a warning
+    /// Verifies the lambda of an anonymous method with a block body that is the left operand of a binary operator is
+    /// written inside parentheses, because a lambda block body in front of an operator draws a warning
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH3004-005")]
-    public async Task LeftBinaryOperandWithBlockBodyIsReportedWithoutACodeFix()
+    [Requirement("RH3004-012")]
+    public async Task LeftBinaryOperandWithBlockBodyIsWrittenInParentheses()
     {
         const string testCode = """
                                 using System;
@@ -842,16 +906,31 @@ public class RH3004UseLambdaSyntaxAnalyzerTests : BatchCodeFixTestsBase<RH3004Us
                                 }
                                 """;
 
-        await VerifyNoCodeFixIsOffered(testCode);
+        const string fixedCode = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     void M(Action g)
+                                     {
+                                         Action f = (() =>
+                                                     {
+                                                     }) + g;
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testCode, fixedCode);
     }
 
     /// <summary>
-    /// Verifies the operands of a cast and of binary operators from the specification are reported without a code fix
+    /// Verifies the lambdas of anonymous methods that are the operand of a cast and operands of binary operators in one
+    /// method are each written inside parentheses
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH3004-005")]
-    public async Task CastAndBinaryOperandsAreReportedWithoutACodeFix()
+    [Requirement("RH3004-012")]
+    public async Task CastAndBinaryOperandsAreWrittenInParentheses()
     {
         const string testCode = """
                                 using System;
@@ -867,7 +946,23 @@ public class RH3004UseLambdaSyntaxAnalyzerTests : BatchCodeFixTestsBase<RH3004Us
                                 }
                                 """;
 
-        await VerifyNoCodeFixIsOffered(testCode);
+        const string fixedCode = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     void M(Func<int> h, Action g)
+                                     {
+                                         var a = (Func<int, int>)((int x) => x + 1);
+                                         var b = (() => 1) + h;
+                                         var c = g + (() =>
+                                                      {
+                                                      });
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testCode, fixedCode);
     }
 
     /// <summary>
@@ -877,7 +972,7 @@ public class RH3004UseLambdaSyntaxAnalyzerTests : BatchCodeFixTestsBase<RH3004Us
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH3004-003")]
-    [Requirement("RH3004-005")]
+    [Requirement("RH3004-012")]
     public async Task ParenthesizedCastOperandAndCompoundAssignmentValueAreFixed()
     {
         const string testCode = """
@@ -916,7 +1011,7 @@ public class RH3004UseLambdaSyntaxAnalyzerTests : BatchCodeFixTestsBase<RH3004Us
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH3004-003")]
-    [Requirement("RH3004-005")]
+    [Requirement("RH3004-012")]
     public async Task ConditionalBranchIsFixed()
     {
         const string testCode = """
@@ -947,13 +1042,13 @@ public class RH3004UseLambdaSyntaxAnalyzerTests : BatchCodeFixTestsBase<RH3004Us
     }
 
     /// <summary>
-    /// Verifies Fix All leaves an anonymous method that is a binary operand as written and reported, and rewrites the
-    /// other anonymous methods of the document
+    /// Verifies Fix All writes the lambda of an anonymous method that is a binary operand inside parentheses, and rewrites
+    /// the other anonymous methods of the document without an added pair
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH3004-005")]
-    public async Task FixAllLeavesABinaryOperandReported()
+    [Requirement("RH3004-012")]
+    public async Task FixAllWritesABinaryOperandInParenthesesWithTheOtherAnonymousMethods()
     {
         const string testCode = """
                                 using System;
@@ -976,21 +1071,14 @@ public class RH3004UseLambdaSyntaxAnalyzerTests : BatchCodeFixTestsBase<RH3004Us
                                  {
                                      void M(Func<int> h)
                                      {
-                                         var b = {|RH3004:delegate|} () { return 1; } + h;
+                                         var b = (() => 1) + h;
                                          Func<int> c = () => 2;
                                          Func<int> d = () => 3;
                                      }
                                  }
                                  """;
 
-        await Verify(testCode,
-                     fixedCode,
-                     test =>
-                     {
-                         // The diagnostics whose fix is withheld stay and are marked in the expected source
-                         test.FixedState.MarkupHandling = MarkupMode.Allow;
-                         test.BatchFixedState.MarkupHandling = MarkupMode.Allow;
-                     });
+        await Verify(testCode, fixedCode);
     }
 
     /// <summary>

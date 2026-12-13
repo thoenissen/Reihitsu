@@ -56,10 +56,10 @@ internal sealed class RecursivePatternContributor : ILayoutContributor
             return;
         }
 
-        var anchorColumn = PatternAnchor.GetColumn(recursivePattern, model);
+        var anchorColumn = PatternAnchor.GetColumn(recursivePattern, model, out var anchorToken);
 
-        LayoutComputer.SetIfFirstOnLine(openBrace, anchorColumn, RecursivePatternSource, model);
-        LayoutComputer.SetIfFirstOnLine(closeBrace, anchorColumn, RecursivePatternSource, model);
+        LayoutComputer.SetIfFirstOnLine(openBrace, anchorColumn, RecursivePatternSource, model, anchorToken);
+        LayoutComputer.SetIfFirstOnLine(closeBrace, anchorColumn, RecursivePatternSource, model, anchorToken);
 
         var subpatternColumn = anchorColumn + FormattingContext.IndentSize;
 
@@ -67,7 +67,7 @@ internal sealed class RecursivePatternContributor : ILayoutContributor
         {
             var firstToken = subpattern.GetFirstToken();
 
-            LayoutComputer.SetIfFirstOnLine(firstToken, subpatternColumn, RecursivePatternSource, model);
+            LayoutComputer.SetIfFirstOnLine(firstToken, subpatternColumn, RecursivePatternSource, model, anchorToken);
         }
     }
 

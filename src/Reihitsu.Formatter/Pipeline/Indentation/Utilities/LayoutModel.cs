@@ -23,6 +23,12 @@ namespace Reihitsu.Formatter.Pipeline.Indentation.Utilities;
 /// aligned to an anchor on a line the move does not carry that stands left of the move's distance.
 /// </para>
 /// <para>
+/// Each layout also records the token the line is laid out from, its anchor (FMT-INDENT-030), when the writer measures the
+/// line from one (<see cref="TokenLayout.Anchor"/>); the last write of a line decides it. The layout-only mode reads it to
+/// move a later line of a part that keeps its code with the token it hangs from (FMT-PIPE-035), instead of predicting
+/// which token a contributor laid the line out from.
+/// </para>
+/// <para>
 /// Lines that a token starts inside an interpolation hole of a multi-line interpolated raw string are placed only by
 /// constructs inside that hole; the others keep their column and move only with the literal.
 /// </para>
@@ -56,6 +62,11 @@ internal sealed class LayoutModel
     /// Maps each line that only a fallback placed (<see cref="SetUnlessPlaced"/>) to the alignment contributor that wrote it
     /// </summary>
     private readonly Dictionary<int, Type> _fallbackContributors = [];
+
+    /// <summary>
+    /// Lines that keep the whitespace in front of them as written (<see cref="SetKeepingWhitespace"/>)
+    /// </summary>
+    private readonly HashSet<int> _linesKeepingWhitespace = [];
 
     /// <summary>
     /// The moves of the lines of multi-line raw string literals, or <see langword="null"/> when the tree holds no
@@ -148,12 +159,19 @@ internal sealed class LayoutModel
 
     /// <summary>
     /// Gets the number of columns the indentation phase moves the given line after placing it. The same shift converts
-    /// the columns of this model and moves the line, so the move is computed once
+    /// the columns of this model and moves the line, so the move is computed once. A line that keeps its whitespace as
+    /// written (<see cref="SetKeepingWhitespace"/>) does not move, also inside a raw string literal, so the column of such
+    /// a line has one owner
     /// </summary>
     /// <param name="lineNumber">The 0-based line number</param>
-    /// <returns>The number of columns; zero for a line outside multi-line raw string literals</returns>
+    /// <returns>The number of columns; zero for a line outside multi-line raw string literals and for a line that keeps its whitespace</returns>
     public int GetRawStringShift(int lineNumber)
     {
+        if (_linesKeepingWhitespace.Contains(lineNumber))
+        {
+            return 0;
+        }
+
         return _rawStringLineShifts?.GetShift(lineNumber, _getColumnBeforeRawStringShift) ?? 0;
     }
 
@@ -190,7 +208,33 @@ internal sealed class LayoutModel
         RecordPlacement(lineNumber);
         RecordAlignmentContributor(lineNumber);
 
-        _layouts[lineNumber] = ToLayoutBeforeRawStringShift(layout.Column, layout.Source, GetRawStringShift(lineNumber));
+        _layouts[lineNumber] = ToLayoutBeforeRawStringShift(layout.Column, layout.Source, layout.Anchor, GetRawStringShift(lineNumber));
+    }
+
+    /// <summary>
+    /// Sets the layout of a line that keeps its column and the whitespace in front of it as written, such as a line inside
+    /// a part that keeps its code and keeps its column there (FMT-PIPE-035): the layout's column is the column the line is
+    /// written in, which a line laid out from a token on it reads, and the rewriter writes the line's whitespace as it is,
+    /// also in front of a directive. The line does not move with a raw string literal it stands in
+    /// (<see cref="GetRawStringShift"/>)
+    /// </summary>
+    /// <param name="lineNumber">The 0-based line number</param>
+    /// <param name="layout">The layout, with the column the line is written in</param>
+    public void SetKeepingWhitespace(int lineNumber, TokenLayout layout)
+    {
+        _linesKeepingWhitespace.Add(lineNumber);
+
+        Set(lineNumber, layout);
+    }
+
+    /// <summary>
+    /// Determines whether a line keeps the whitespace in front of it as written (<see cref="SetKeepingWhitespace"/>)
+    /// </summary>
+    /// <param name="lineNumber">The 0-based line number</param>
+    /// <returns><see langword="true"/> if the line keeps its whitespace</returns>
+    public bool KeepsWhitespace(int lineNumber)
+    {
+        return _linesKeepingWhitespace.Contains(lineNumber);
     }
 
     /// <summary>
@@ -216,7 +260,7 @@ internal sealed class LayoutModel
             _fallbackContributors[lineNumber] = AlignmentContributor.GetType();
         }
 
-        _layouts[lineNumber] = ToLayoutBeforeRawStringShift(layout.Column, layout.Source, GetRawStringShift(lineNumber));
+        _layouts[lineNumber] = ToLayoutBeforeRawStringShift(layout.Column, layout.Source, layout.Anchor, GetRawStringShift(lineNumber));
     }
 
     /// <summary>
@@ -244,7 +288,7 @@ internal sealed class LayoutModel
             _fallbackContributors[lineNumber] = AlignmentContributor.GetType();
         }
 
-        _layouts[lineNumber] = ToLayoutBeforeRawStringShift(layout.Column, layout.Source, GetRawStringShift(lineNumber));
+        _layouts[lineNumber] = ToLayoutBeforeRawStringShift(layout.Column, layout.Source, layout.Anchor, GetRawStringShift(lineNumber));
     }
 
     /// <summary>
@@ -443,13 +487,15 @@ internal sealed class LayoutModel
     /// not before. A line of an interpolation hole is placed when the contributor shifting the range belongs to a node
     /// inside that hole, and skipped when it belongs to a node outside it (<see cref="Contributor"/>). The range places
     /// its lines whether or not the delta changes their columns: a delta of 0 means the lines already stand where the
-    /// contributor puts them, not that it leaves them unplaced
+    /// contributor puts them, not that it leaves them unplaced. A range given an anchor makes it the anchor of every line it
+    /// places, since the lines move with that token; otherwise each line keeps its anchor
     /// </summary>
     /// <param name="startLine">The inclusive start line</param>
     /// <param name="endLine">The inclusive end line</param>
     /// <param name="delta">The column offset to apply (positive shifts right, negative shifts left)</param>
     /// <param name="source">The source identifier for the shifted entries</param>
-    public void ShiftRange(int startLine, int endLine, int delta, string source)
+    /// <param name="anchor">The token the range is laid out from, which becomes the anchor of every line the range places; with <see langword="default"/>, each line keeps its anchor</param>
+    public void ShiftRange(int startLine, int endLine, int delta, string source, SyntaxToken anchor = default)
     {
         var keysToUpdate = _layouts.Keys
                                    .Where(key => key >= startLine && key <= endLine)
@@ -464,14 +510,20 @@ internal sealed class LayoutModel
 
             RecordPlacement(key);
 
+            var lineAnchor = anchor.RawKind != 0
+                                 ? anchor
+                                 : _layouts[key].Anchor;
+
             if (delta == 0)
             {
+                _layouts[key] = new TokenLayout(_layouts[key].Column, _layouts[key].Source, lineAnchor);
+
                 continue;
             }
 
             var shift = GetRawStringShift(key);
 
-            _layouts[key] = ToLayoutBeforeRawStringShift(_layouts[key].Column + delta + shift, source, shift);
+            _layouts[key] = ToLayoutBeforeRawStringShift(_layouts[key].Column + delta + shift, source, lineAnchor, shift);
         }
     }
 
@@ -491,11 +543,12 @@ internal sealed class LayoutModel
     /// </summary>
     /// <param name="columnAfterShift">The column after the move</param>
     /// <param name="source">The source identifier of the layout</param>
+    /// <param name="anchor">The token the line is laid out from, or <see langword="default"/></param>
     /// <param name="shift">The line's move, as <see cref="GetRawStringShift"/> gives it</param>
     /// <returns>The layout with the column before the move</returns>
-    private static TokenLayout ToLayoutBeforeRawStringShift(int columnAfterShift, string source, int shift)
+    private static TokenLayout ToLayoutBeforeRawStringShift(int columnAfterShift, string source, SyntaxToken anchor, int shift)
     {
-        return new TokenLayout(FloorColumn(columnAfterShift) - shift, source);
+        return new TokenLayout(FloorColumn(columnAfterShift) - shift, source, anchor);
     }
 
     /// <summary>

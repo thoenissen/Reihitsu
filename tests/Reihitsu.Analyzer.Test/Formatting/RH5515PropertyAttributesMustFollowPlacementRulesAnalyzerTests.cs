@@ -215,6 +215,46 @@ public class RH5515PropertyAttributesMustFollowPlacementRulesAnalyzerTests : Bat
                      Diagnostics(RH5515PropertyAttributesMustFollowPlacementRulesAnalyzer.DiagnosticId, MessageFormat));
     }
 
+    /// <summary>
+    /// Verifies that Fix All of the lists of two properties on one line gives the result of the single fixes one after another, in
+    /// one iteration, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-ATTR-026")]
+    [Requirement("SHARED-FIX-002")]
+    public async Task FixAllOfTheListsOfTwoPropertiesOnOneLineEqualsTheSingleFixesInOneIteration(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    {|RH5515:[A]|} int P { get; } {|RH5515:[A]|} int Q { get; }
+                                }
+
+                                class AAttribute : System.Attribute
+                                {
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     [A]
+                                     int P { get; }
+                                     [A]
+                                     int Q { get; }
+                                 }
+
+                                 class AAttribute : System.Attribute
+                                 {
+                                 }
+                                 """;
+
+        await VerifyFixAllInOneIterationWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

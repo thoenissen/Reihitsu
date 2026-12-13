@@ -22,7 +22,7 @@ public class RH3205ExpressionStyleOperatorsShouldNotBeUsedCodeFixProvider : Expr
     /// Constructor
     /// </summary>
     public RH3205ExpressionStyleOperatorsShouldNotBeUsedCodeFixProvider()
-        : base(RH3205ExpressionStyleOperatorsShouldNotBeUsedAnalyzer.DiagnosticId, CodeFixResources.RH3205Title)
+        : base(RH3205ExpressionStyleOperatorsShouldNotBeUsedAnalyzer.DiagnosticId, CodeFixResources.RH3205Title, new RH3205ExpressionStyleOperatorsShouldNotBeUsedAnalyzer())
     {
     }
 

@@ -556,6 +556,75 @@ public class RH3205ExpressionStyleOperatorsShouldNotBeUsedAnalyzerTests : BatchC
     }
 
     /// <summary>
+    /// Verifies that an operator whose expression body the fix converts, and which shares its line with a field behind it
+    /// across a comment, keeps its own line, the comment stays behind the new closing brace, and the field starts the next
+    /// line, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-007")]
+    public async Task VerifyFixSeparatesAnOperatorFromAFieldBehindItAcrossAComment(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    public static C operator +(C left, C right) {|RH3205:=> left|}; /* c */ int _b;
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     public static C operator +(C left, C right)
+                                     {
+                                         return left;
+                                     } /* c */
+                                     int _b;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that Fix All of two reported operators on one line gives the result of the single fixes one after another,
+    /// in one iteration, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-002")]
+    [Requirement("SHARED-FIX-007")]
+    public async Task FixAllOfTwoOperatorsOnOneLineEqualsTheSingleFixesInOneIteration(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    public static C operator +(C a, C b) {|RH3205:=> a|}; public static C operator -(C a, C b) {|RH3205:=> a|};
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     public static C operator +(C a, C b)
+                                     {
+                                         return a;
+                                     }
+                                     public static C operator -(C a, C b)
+                                     {
+                                         return a;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyFixAllInOneIterationWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
     /// Verifies that a comment in front of the arrow withholds the fix, because the formatter refuses the member it would format,
     /// while the diagnostic stays
     /// </summary>

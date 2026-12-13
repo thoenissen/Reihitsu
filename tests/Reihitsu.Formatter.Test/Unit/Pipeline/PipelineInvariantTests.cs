@@ -274,11 +274,9 @@ public class PipelineInvariantTests : FormatterTestsBase
     /// <returns>The emitted assembly</returns>
     private byte[] Compile(string source)
     {
-        var references = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")).Split(Path.PathSeparator)
-                                                                                    .Select(path => MetadataReference.CreateFromFile(path));
         var compilation = CSharpCompilation.Create("Equivalence",
                                                    [CSharpSyntaxTree.ParseText(source, cancellationToken: TestContext.CancellationToken)],
-                                                   references,
+                                                   HostMetadataReferences.Create(),
                                                    new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary,
                                                                                 optimizationLevel: OptimizationLevel.Release,
                                                                                 deterministic: true));

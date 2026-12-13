@@ -23,8 +23,8 @@ internal sealed class AnonymousObjectContributor : ILayoutContributor
 
         var newColumn = LayoutComputer.GetAdjustedColumn(anon.NewKeyword, model);
 
-        LayoutComputer.SetIfFirstOnLine(anon.OpenBraceToken, newColumn, "AnonymousObject", model);
-        LayoutComputer.SetIfFirstOnLine(anon.CloseBraceToken, newColumn, "AnonymousObject", model);
+        LayoutComputer.SetIfFirstOnLine(anon.OpenBraceToken, newColumn, "AnonymousObject", model, anon.NewKeyword);
+        LayoutComputer.SetIfFirstOnLine(anon.CloseBraceToken, newColumn, "AnonymousObject", model, anon.NewKeyword);
 
         var memberColumn = newColumn + FormattingContext.IndentSize;
 
@@ -32,7 +32,7 @@ internal sealed class AnonymousObjectContributor : ILayoutContributor
         {
             var firstToken = initializer.GetFirstToken();
 
-            LayoutComputer.SetIfFirstOnLine(firstToken, memberColumn, "AnonymousObject", model);
+            LayoutComputer.SetIfFirstOnLine(firstToken, memberColumn, "AnonymousObject", model, anon.NewKeyword);
         }
     }
 

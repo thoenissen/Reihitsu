@@ -149,6 +149,20 @@ public static class DocumentationCommentUtilities
     }
 
     /// <summary>
+    /// Determines whether a line begins with an XML documentation comment marker: after its leading whitespace, it starts
+    /// with exactly three slashes, so a <c>////</c> comment is no documentation line
+    /// </summary>
+    /// <param name="lineText">Line text</param>
+    /// <returns><see langword="true"/> if the line begins with exactly three slashes</returns>
+    public static bool IsDocumentationLine(string lineText)
+    {
+        var trimmed = lineText.TrimStart();
+
+        return trimmed.StartsWith(DocumentationExterior, StringComparison.Ordinal)
+               && trimmed.StartsWith(DocumentationExterior + "/", StringComparison.Ordinal) == false;
+    }
+
+    /// <summary>
     /// Normalizes the suffix after a single-line documentation exterior without removing content indentation
     /// </summary>
     /// <param name="suffix">Text after the <c>///</c> exterior</param>
@@ -341,25 +355,6 @@ public static class DocumentationCommentUtilities
         return IsStrandedBehindCode(documentationCommentTrivia, sourceText)
                || (documentationCommentTrivia.GetStructure() is DocumentationCommentTriviaSyntax documentationComment
                    && ContainsElementWithoutOwnEndTag(documentationComment));
-    }
-
-    /// <summary>
-    /// Shifts every continuation <c>///</c> marker by a containing node's column offset
-    /// </summary>
-    /// <param name="documentationTrivia">Single-line documentation comment trivia</param>
-    /// <param name="columnOffset">Column offset to apply</param>
-    /// <returns>The documentation trivia with shifted continuation markers</returns>
-    public static SyntaxTrivia ShiftContinuationExteriorMarkers(SyntaxTrivia documentationTrivia, int columnOffset)
-    {
-        return RewriteContinuationExteriorMarkers(documentationTrivia,
-                                                  exteriorTrivia =>
-                                                  {
-                                                      var text = exteriorTrivia.ToFullString();
-                                                      var marker = text.TrimStart(' ', '\t');
-                                                      var currentColumn = text.Length - marker.Length;
-
-                                                      return CreateExteriorTrivia(exteriorTrivia, Math.Max(0, currentColumn + columnOffset));
-                                                  });
     }
 
     /// <summary>

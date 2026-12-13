@@ -1212,15 +1212,13 @@ public class JoinedDeclarationInsideWrappedConstructTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a block comment and an end-of-line comment behind the type of an <c>out</c> argument keep the line
-    /// break in front of the designation, and the collection expression around it, which spans several lines, gets one
-    /// element per line
+    /// Verifies that a block comment and an end-of-line comment behind the type of an <c>out</c> argument inside a collection
+    /// expression refuse the input, and the first comment is reported
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-BREAK-022")]
     [Requirement("FMT-BREAK-056")]
-    [Requirement("FMT-BREAK-001")]
-    public void CommentBehindTheTypeOfADeclarationInsideACollectionExpressionKeepsTheLineBreakAndWrapsTheCollectionExpression()
+    [Requirement("FMT-UNSUP-017")]
+    public void CommentBehindTheTypeOfADeclarationInsideACollectionExpressionIsUnsupported()
     {
         // Arrange
         const string input = """
@@ -1242,45 +1240,19 @@ public class JoinedDeclarationInsideWrappedConstructTests : FormatterTestsBase
                                  }
                              }
                              """;
-        const string expected = """
-                                class C
-                                {
-                                    static int Ov(out int v)
-                                    {
-                                        v = 1;
-
-                                        return v;
-                                    }
-
-                                    void M()
-                                    {
-                                        int[] a = [
-                                                      Ov(out int /* c */
-                                                         z),
-                                                      2
-                                                  ];
-                                        int[] b = [
-                                                      Ov(out int // c
-                                                         y),
-                                                      2
-                                                  ];
-                                    }
-                                }
-                                """;
 
         // Act & Assert
-        AssertRuleResult(input, expected);
+        AssertUnsupportedFor(DeclarationTypeNameCommentReason, input, "/* c */");
     }
 
     /// <summary>
-    /// Verifies that a <c>#pragma</c> directive between the type and the designation of an <c>out</c> argument keeps its
-    /// line breaks, and the collection expression around it, which spans several lines, gets one element per line
+    /// Verifies that a <c>#pragma</c> directive between the type and the designation of an <c>out</c> argument inside a
+    /// collection expression refuses the input
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-BREAK-022")]
     [Requirement("FMT-BREAK-056")]
-    [Requirement("FMT-BREAK-001")]
-    public void DirectiveBehindTheTypeOfADeclarationInsideACollectionExpressionKeepsTheLineBreakAndWrapsTheCollectionExpression()
+    [Requirement("FMT-UNSUP-017")]
+    public void DirectiveBehindTheTypeOfADeclarationInsideACollectionExpressionIsUnsupported()
     {
         // Arrange
         const string input = """
@@ -1301,30 +1273,9 @@ public class JoinedDeclarationInsideWrappedConstructTests : FormatterTestsBase
                                  }
                              }
                              """;
-        const string expected = """
-                                class C
-                                {
-                                    static int Ov(out int v)
-                                    {
-                                        v = 1;
-
-                                        return v;
-                                    }
-
-                                    void M()
-                                    {
-                                        int[] a = [
-                                                      Ov(out int
-                                #pragma warning disable CS0168
-                                                         z),
-                                                      2
-                                                  ];
-                                    }
-                                }
-                                """;
 
         // Act & Assert
-        AssertRuleResult(input, expected);
+        AssertUnsupportedFor(DeclarationTypeNameCommentReason, input, "#pragma warning disable CS0168");
     }
 
     /// <summary>

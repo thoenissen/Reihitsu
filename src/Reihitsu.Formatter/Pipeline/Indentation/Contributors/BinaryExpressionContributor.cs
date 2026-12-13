@@ -37,7 +37,7 @@ internal sealed class BinaryExpressionContributor : ILayoutContributor
             alignColumn += FormattingContext.IndentSize;
         }
 
-        AlignBinaryChain(binary, alignColumn, model);
+        AlignBinaryChain(binary, alignColumn, model, binary.Left.GetFirstToken());
     }
 
     /// <summary>
@@ -46,20 +46,21 @@ internal sealed class BinaryExpressionContributor : ILayoutContributor
     /// <param name="binary">The binary expression</param>
     /// <param name="alignColumn">The column to align operators to</param>
     /// <param name="model">The layout model</param>
-    private static void AlignBinaryChain(BinaryExpressionSyntax binary, int alignColumn, LayoutModel model)
+    /// <param name="anchor">The token the operator column is measured from</param>
+    private static void AlignBinaryChain(BinaryExpressionSyntax binary, int alignColumn, LayoutModel model, SyntaxToken anchor)
     {
         if (binary.Left is BinaryExpressionSyntax leftBinary
             && leftBinary.Kind() == binary.Kind())
         {
-            AlignBinaryChain(leftBinary, alignColumn, model);
+            AlignBinaryChain(leftBinary, alignColumn, model, anchor);
         }
 
-        LayoutComputer.SetIfFirstOnLine(binary.OperatorToken, alignColumn, "BinaryExpression", model);
+        LayoutComputer.SetIfFirstOnLine(binary.OperatorToken, alignColumn, "BinaryExpression", model, anchor);
 
         if (binary.Right is BinaryExpressionSyntax rightBinary
             && rightBinary.Kind() == binary.Kind())
         {
-            AlignBinaryChain(rightBinary, alignColumn, model);
+            AlignBinaryChain(rightBinary, alignColumn, model, anchor);
         }
     }
 
@@ -79,7 +80,7 @@ internal sealed class BinaryExpressionContributor : ILayoutContributor
             return;
         }
 
-        int alignColumn;
+        SyntaxToken anchor;
         var ancestor = (SyntaxNode)pattern;
 
         while (ancestor.Parent is BinaryPatternSyntax)
@@ -89,14 +90,14 @@ internal sealed class BinaryExpressionContributor : ILayoutContributor
 
         if (ancestor.Parent is IsPatternExpressionSyntax isPattern)
         {
-            alignColumn = LayoutComputer.GetAdjustedColumn(isPattern.IsKeyword, model);
+            anchor = isPattern.IsKeyword;
         }
         else
         {
-            alignColumn = LayoutComputer.GetAdjustedColumn(pattern.Left.GetFirstToken(), model);
+            anchor = pattern.Left.GetFirstToken();
         }
 
-        AlignPatternChain(pattern, alignColumn, model);
+        AlignPatternChain(pattern, LayoutComputer.GetAdjustedColumn(anchor, model), model, anchor);
     }
 
     /// <summary>
@@ -109,7 +110,7 @@ internal sealed class BinaryExpressionContributor : ILayoutContributor
     {
         var alignColumn = LayoutComputer.GetAdjustedColumn(isPattern.Expression.GetFirstToken(), model);
 
-        LayoutComputer.SetIfFirstOnLine(isPattern.IsKeyword, alignColumn, "IsPattern", model);
+        LayoutComputer.SetIfFirstOnLine(isPattern.IsKeyword, alignColumn, "IsPattern", model, isPattern.Expression.GetFirstToken());
     }
 
     /// <summary>
@@ -118,20 +119,21 @@ internal sealed class BinaryExpressionContributor : ILayoutContributor
     /// <param name="pattern">The binary pattern</param>
     /// <param name="alignColumn">The column to align operators to</param>
     /// <param name="model">The layout model</param>
-    private static void AlignPatternChain(BinaryPatternSyntax pattern, int alignColumn, LayoutModel model)
+    /// <param name="anchor">The token the operator column is the column of</param>
+    private static void AlignPatternChain(BinaryPatternSyntax pattern, int alignColumn, LayoutModel model, SyntaxToken anchor)
     {
         if (pattern.Left is BinaryPatternSyntax leftPattern
             && leftPattern.Kind() == pattern.Kind())
         {
-            AlignPatternChain(leftPattern, alignColumn, model);
+            AlignPatternChain(leftPattern, alignColumn, model, anchor);
         }
 
-        LayoutComputer.SetIfFirstOnLine(pattern.OperatorToken, alignColumn, "BinaryPattern", model);
+        LayoutComputer.SetIfFirstOnLine(pattern.OperatorToken, alignColumn, "BinaryPattern", model, anchor);
 
         if (pattern.Right is BinaryPatternSyntax rightPattern
             && rightPattern.Kind() == pattern.Kind())
         {
-            AlignPatternChain(rightPattern, alignColumn, model);
+            AlignPatternChain(rightPattern, alignColumn, model, anchor);
         }
     }
 

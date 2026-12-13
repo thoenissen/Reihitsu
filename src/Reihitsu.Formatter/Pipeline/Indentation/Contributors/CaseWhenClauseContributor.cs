@@ -25,7 +25,7 @@ internal sealed class CaseWhenClauseContributor : ILayoutContributor
         var caseColumn = LayoutComputer.GetAdjustedColumn(label.Keyword, model);
         var whenColumn = caseColumn + FormattingContext.IndentSize;
 
-        LayoutComputer.SetIfFirstOnLine(label.WhenClause.WhenKeyword, whenColumn, "CaseWhenClause", model);
+        LayoutComputer.SetIfFirstOnLine(label.WhenClause.WhenKeyword, whenColumn, "CaseWhenClause", model, label.Keyword);
     }
 
     #endregion // ILayoutContributor

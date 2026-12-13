@@ -2331,6 +2331,102 @@ public class RH3001NotOperatorShouldNotBeUsedAnalyzerTests : BatchCodeFixTestsBa
     }
 
     /// <summary>
+    /// Verifies a negation after a <c>&gt;</c> in an argument is fixed where the argument in front of it compares with
+    /// <c>&lt;=</c>, which cannot open a type argument list
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3001-007")]
+    public async Task NegationAfterGreaterThanBehindALessThanOrEqualArgumentIsFixed()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    int G;
+                                    int A;
+                                    int B;
+
+                                    void M(bool x, bool y)
+                                    {
+                                    }
+
+                                    void Run(bool x)
+                                    {
+                                        M(G <= A, B > {|RH3001:!|}x switch { true => 1, false => 0 });
+                                    }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     int G;
+                                     int A;
+                                     int B;
+
+                                     void M(bool x, bool y)
+                                     {
+                                     }
+
+                                     void Run(bool x)
+                                     {
+                                         M(G <= A, B > (x == false) switch { true => 1, false => 0 });
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies a negation after a <c>&gt;</c> in an argument is fixed where the argument in front of it compares with
+    /// <c>&lt;</c> against an addition, which cannot be read as a type argument list
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3001-007")]
+    public async Task NegationAfterGreaterThanBehindALessThanWithAnAdditionIsFixed()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    int G;
+                                    int A;
+                                    int B;
+
+                                    void M(bool x, bool y)
+                                    {
+                                    }
+
+                                    void Run(bool x)
+                                    {
+                                        M(G < A + 1, B > {|RH3001:!|}x switch { true => 1, false => 0 });
+                                    }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     int G;
+                                     int A;
+                                     int B;
+
+                                     void M(bool x, bool y)
+                                     {
+                                     }
+
+                                     void Run(bool x)
+                                     {
+                                         M(G < A + 1, B > (x == false) switch { true => 1, false => 0 });
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testCode, fixedCode);
+    }
+
+    /// <summary>
     /// Verifies Fix All leaves a negation whose fix would read as a generic name as written and reported, and fixes
     /// the other negations of the document
     /// </summary>

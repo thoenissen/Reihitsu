@@ -2,6 +2,7 @@
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CodeFixes;
+using Microsoft.CodeAnalysis.Diagnostics;
 
 using Reihitsu.Analyzer.CodeFixes.Base;
 using Reihitsu.Analyzer.Rules.Layout;
@@ -20,6 +21,9 @@ public class RH5527ReturnValueAttributesMustFollowPlacementRulesCodeFixProvider 
 
     /// <inheritdoc/>
     protected override string DiagnosticId => RH5527ReturnValueAttributesMustFollowPlacementRulesAnalyzer.DiagnosticId;
+
+    /// <inheritdoc/>
+    protected override DiagnosticAnalyzer Analyzer => new RH5527ReturnValueAttributesMustFollowPlacementRulesAnalyzer();
 
     /// <inheritdoc/>
     protected override AttributeTargets Target => AttributeTargets.ReturnValue;

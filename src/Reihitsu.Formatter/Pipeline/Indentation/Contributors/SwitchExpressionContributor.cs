@@ -22,10 +22,11 @@ internal sealed class SwitchExpressionContributor : ILayoutContributor
             return;
         }
 
-        var switchColumn = LayoutComputer.GetAdjustedColumn(switchExpr.GoverningExpression.GetFirstToken(), model);
+        var anchorToken = switchExpr.GoverningExpression.GetFirstToken();
+        var switchColumn = LayoutComputer.GetAdjustedColumn(anchorToken, model);
 
-        LayoutComputer.SetIfFirstOnLine(switchExpr.OpenBraceToken, switchColumn, "SwitchExpression", model);
-        LayoutComputer.SetIfFirstOnLine(switchExpr.CloseBraceToken, switchColumn, "SwitchExpression", model);
+        LayoutComputer.SetIfFirstOnLine(switchExpr.OpenBraceToken, switchColumn, "SwitchExpression", model, anchorToken);
+        LayoutComputer.SetIfFirstOnLine(switchExpr.CloseBraceToken, switchColumn, "SwitchExpression", model, anchorToken);
 
         var armColumn = switchColumn + FormattingContext.IndentSize;
 
@@ -33,7 +34,7 @@ internal sealed class SwitchExpressionContributor : ILayoutContributor
         {
             var firstToken = arm.GetFirstToken();
 
-            LayoutComputer.SetIfFirstOnLine(firstToken, armColumn, "SwitchExpression", model);
+            LayoutComputer.SetIfFirstOnLine(firstToken, armColumn, "SwitchExpression", model, anchorToken);
         }
     }
 

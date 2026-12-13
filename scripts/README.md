@@ -14,8 +14,9 @@ Paths are resolved against **your** working directory, not the repository root: 
 | `format.sh` | Format the given paths through `Reihitsu.Cli` |
 | `trace.sh` | Trace source changes at each top-level formatter phase without modifying the input |
 | `benchmark.sh` | Time released `reihitsu-format` versions from NuGet on a fixed corpus, in total and per file |
-| `apply-fix.sh` | Run one diagnostic's code-fix surface over a fixture directory, under LF and CRLF |
+| `apply-fix.sh` | Run one diagnostic's code-fix surface over a fixture directory, under LF and CRLF, or list its diagnostics without a fix |
 | `compile-fixture.sh` | Compile a fixture file or every fixture below a directory and print its compiler errors |
+| `trivia-free.sh` | Measure how completely the formatter decides the gaps between tokens of C# written without trivia |
 | `verify-text-only.sh` | Prove that a change carries no compiled behavior |
 | `lane-check.sh` | Confirm the squad lane a run claimed against the paths its diff changes |
 | `usage.sh` | Report the token usage of a Claude Code session and of every subagent it spawned |
@@ -32,7 +33,9 @@ scripts/format.sh src/Reihitsu.Formatter/Pipeline/LineBreaks/LineBreakDetection.
 scripts/trace.sh samples/Example.cs --passes 3 --no-install
 scripts/benchmark.sh --version 1.2.0 --version 1.3.0 --repetitions 5
 scripts/apply-fix.sh RH7101 /tmp/sweep
+scripts/apply-fix.sh --diagnostics-only RH8011 /tmp/sweep
 scripts/compile-fixture.sh /tmp/examples --lang-version 12
+scripts/trivia-free.sh src/Reihitsu.Formatter https://github.com/thoenissen/Scruffy
 scripts/verify-text-only.sh --base a1b2c3d --head worktree
 scripts/lane-check.sh bug-fix --head worktree
 scripts/usage.sh --json
@@ -74,7 +77,7 @@ Fixtures are only read, and paths resolve against the caller's working directory
 
 Everything after a literal `--` is forwarded to the runner as-is by the wrapper, so a fixture directory that is itself named like an option (`--no-install`, for example) still reaches the runner instead of being consumed as the wrapper's own flag.
 
-Each fixture is analyzed under its own on-disk relative path rather than a constant placeholder, so a rule that reads the document's file name (RH4001, for example) observes the fixture's real identity, and Roslyn's own generated-code heuristic — file name pattern and leading comment alike — is disabled so a fixture that happens to look generated is still analyzed like every other fixture. Each fixture is also the only document in its ad-hoc project, so a code fix that inspects sibling documents (RH4001's own rename-collision guard, for example) never observes another fixture in the sweep. A code fix that replaces the document's identity instead of only its text — RH4001's rename is the shipped example — is followed into the next iteration under its new name; the rename counts as progress on its own, so a rename-only fix still converges rather than being reported as `no-progress`. The arm header always names the fixture's on-disk path, never the renamed document, and an arm whose analyzed document was renamed prints one additional `Document renamed: <before> -> <after>` line.
+Each fixture is analyzed under its own on-disk relative path rather than a constant placeholder, so a rule that reads the document's file name (RH4001, for example) observes the fixture's real identity, and Roslyn's own generated-code heuristic — file name pattern and leading comment alike — is disabled so a fixture that happens to look generated is still analyzed like every other fixture. The requested ID is turned on as a warning, so a rule that is off by default (RH7305A) is reported as if the project had enabled it; a fixture's own `#pragma warning disable` or `[SuppressMessage]` still suppresses it. Each fixture is also the only document in its ad-hoc project, so a code fix that inspects sibling documents (RH4001's own rename-collision guard, for example) never observes another fixture in the sweep. A code fix that replaces the document's identity instead of only its text — RH4001's rename is the shipped example — is followed into the next iteration under its new name; the rename counts as progress on its own, so a rename-only fix still converges rather than being reported as `no-progress`. The arm header always names the fixture's on-disk path, never the renamed document, and an arm whose analyzed document was renamed prints one additional `Document renamed: <before> -> <after>` line.
 
 Each arm prints a header, an optional line-ending note, an optional document-rename note, and the unified diff from the fixture's input to the final text, followed by one quotable `CODE-FIX RUN: …` summary line. The status token is the sweep's observation:
 
@@ -94,6 +97,38 @@ Convergence is decided by **the diagnostic disappearing**, not by two consecutiv
 
 Exit codes are `0` when every fixture reached a supported end state, `1` when a fixture never stopped reporting the diagnostic (`not-converged` or `no-progress`), and `2` when the command could not run — bad arguments, an unresolvable ID, a missing or fixture-less directory, an unparseable fixture, a fix producing source that no longer parses or compiles, or an analyzer that threw. `no-diagnostic` and `no-fix-offered` deliberately stay at `0`: every negative sweep row depends on "ran, found nothing" being distinguishable from "could not run".
 
+### Diagnostics only
+
+`apply-fix.sh --diagnostics-only <diagnostic-id> <fixture-directory> [--lang-version <version>]` lists the diagnostics of one rule that each fixture produces, without applying a fix. It resolves only the analyzers that report the ID, so it also runs a rule that ships no code fix — the case the code-fix mode refuses — and for a rule with a code fix it shows what the analyzer reports before any fix runs. A role that needs a rule's diagnostics as the "before" of an output question or for a premise check runs this mode instead of writing its own harness. The option may stand anywhere among the arguments, once; an ID no analyzer reports fails before any fixture runs, and `--max-iterations` is refused because no fix iterates.
+
+Fixture selection, the LF and CRLF arms, the fixture's own path as its document identity, the disabled generated-code heuristic, the requested rule turned on even when it is off by default, the parse check, and `--lang-version` are the code-fix mode's. Each arm prints one header, and under a reporting header one line per diagnostic in source order, followed by one quotable `DIAGNOSTICS RUN: …` summary line that counts the diagnostics and the arms of each other status:
+
+```text
+RH8011 -> RH8011NonPrivateEnumsMustBeDocumentedAnalyzer
+
+== Direction.cs [LF] == 1 diagnostic(s)
+Direction.cs(1,13)-(1,22): RH8011: Non-private enums must be documented
+== Direction.cs [CRLF] == 1 diagnostic(s)
+Direction.cs(1,13)-(1,22): RH8011: Non-private enums must be documented
+
+DIAGNOSTICS RUN: 1 fixture(s) x 2 endings — 2 diagnostic(s), 0 no-diagnostic, 0 analyzer-failure, 0 parse-error
+```
+
+A diagnostic line is `<path>(<start line>,<start column>)-(<end line>,<end column>): <id>: <message>`, 1-based, with the end column one past the last character of the span. The listing carries only the requested rule's diagnostics: no compiler diagnostic, no fix status, and no diff.
+
+| Status | Meaning |
+|---|---|
+| `N diagnostic(s)` | The analyzer reported the rule `N` times; the lines below the header list them |
+| `no-diagnostic` | The analyzer never reported — the fixture does not reproduce |
+| `analyzer-failure` | An analyzer threw (`AD0001`), so nothing was observed about the rule |
+| `parse-error` | The fixture itself does not parse |
+
+The mode sees only what the C# fixture carries: the ad-hoc project has no additional files and does not set its documentation mode to `None`. A rule that reads the Reihitsu configuration file or another additional file, or the project's documentation mode, therefore reads `no-diagnostic` whatever the fixture holds. The shipped rules of this kind are RH0001 (the configuration file), RH4009 (allowed namespaces from the configuration file), RH8402 (copyright text from the configuration file), RH2109 (Razor additional files), and RH0002 (the project's documentation mode).
+
+Exit codes are `0` when every arm reported or did not, and `2` when the command could not run — bad arguments, an ID no analyzer reports, a missing or fixture-less directory, an unparseable fixture, or an analyzer that threw — so a crash never reads as "no diagnostic".
+
+### Implementation
+
 The implementation lives in `Reihitsu.Tooling`, a non-packable project inside `Reihitsu.sln`, with `scripts/apply-fix/apply-fix.cs` as a thin file-based shim over it. Unlike the trace and proof apps it is a real project, because the runner adds classification behavior — fixture selection, target resolution, convergence, exit-code mapping — that needs test coverage; `Reihitsu.Tooling.Test` provides it through `scripts/test.sh --project tooling`. It needs no formatter internals and widens no public API.
 
 ## The fixture compiler
@@ -105,6 +140,23 @@ A file argument is compiled under its file name; a directory argument compiles e
 Each fixture prints `== <path> == compiles`, or `== <path> == <N> error(s)` followed by one line per error in source order, in the compiler's own form `<path>(<line>,<column>): error <ID>: <message>`. Parse errors count as compile errors; warnings are neither printed nor counted. One quotable `COMPILE-FIXTURE: <F> fixture(s) — <C> compiled, <E> with errors` line ends the run.
 
 Exit codes are `0` when every fixture compiles, `1` when a fixture has a compile error, and `2` when the command could not run — bad arguments, a path that names neither a file nor a directory, a directory without a C# file, or a tool failure. The implementation is `CompileFixtureCommand` in `Reihitsu.Tooling`, with `scripts/compile-fixture/compile-fixture.cs` as a thin file-based shim over it, covered by `scripts/test.sh --project tooling`.
+
+## The trivia-free measurement
+
+`trivia-free.sh [<corpus-directory-or-clone-url> ...] [--no-install]`, or `trivia-free.sh --help` (`-h`) for its usage, measures the formatter against its completeness goal ([`sdd/policy.md`](../sdd/policy.md#formatter-completeness)): C# written entirely without trivia is formatted completely, every gap between two tokens decided by the formatter. Without a corpus it measures `src/` of the Reihitsu checkout the current directory lies in — the nearest directory upward that holds `Reihitsu.sln` — and `https://github.com/thoenissen/Scruffy`. An argument that contains `://` is a clone URL: it is cloned shallowly into a new temporary directory, which is deleted after the run, and the report names the commit it measured. Every other argument is a directory, resolved against the caller's working directory; everything after a literal `--` is taken as a corpus. Every corpus is checked, and every clone made, before anything is measured.
+
+The files of a corpus are the ones `reihitsu-format` formats from a directory argument: every `*.cs` file below it, outside `bin/` and `obj/`, without a generated-file name. Each file F is parsed for the newest C# version the formatter supports, as `reihitsu-format` parses it by default, and:
+
+- a file the formatter skips — generated by its header, with a syntax error, or with code hidden in another build configuration — is counted by its reason and not measured;
+- every comment is removed; a comment on a line of its own goes with its line, one between code on a line leaves one space. In a file whose only directives are `#region` and `#endregion`, they are removed the same way; a file with any other directive is listed under `excluded for directives` with its directives and not measured;
+- A is the formatted file without comments; M is its tokens written again with nothing between two of them unless the lexer needs a space; B is the formatted M. Both are formatted through `ReihitsuFormatter.FormatSyntaxTree` after its skip check, as `reihitsu-format` formats a file;
+- the file passes when A and B are the same text apart from line endings and the end of the file. A file the formatter refuses as unsupported, a formatter exception or a skip of one of the two inputs, an M that could not be written, and an output that does not parse to F's tokens count as measured and not passed, each listed with its file.
+
+Where A and B differ, every gap between two tokens is compared, since both have F's tokens. A differing gap has a kind — `break-missing` and `break-extra` (a line break in A only or in B only), `blank-missing` and `blank-extra` (more line breaks in A or in B), `indent` (the same line breaks, another column), `space` (no line break, another number of spaces) — and a class: the kind and the syntax kind of the smallest node that holds both tokens, such as `blank-missing in Block`. The report lists the classes, the most frequent first, each with its occurrences, the number of its files and the first five of them, and one example: the fragment around the gap in M, in B, and in A.
+
+The report has one block per corpus, with the counts `files`, `skipped as generated`, `skipped for syntax errors`, `skipped for hidden code`, `excluded for directives`, `not measured, comment removal failed` (removing the comments changed the file's tokens or broke its parse), `not measured, measurement error` (the tool itself failed on the file), `measured`, and `passed: <P> / <N> (<rate> %)`, and ends with one quotable `TRIVIA-FREE: <P> / <N> passed (<rate> %)` line over all corpora. Rates have one decimal and a period in every culture; where no file was measured, `(no file measured)` stands in place of `(<rate> %)`.
+
+Exit codes are `0` when the measurement ran, whatever its pass rate — it is a measurement, not a check — and `2` when the command could not run: an unknown option, a missing corpus directory, a corpus without a C# file, a clone URL that cannot be cloned, or a tool failure. The implementation is `TriviaFreeCommand` in `Reihitsu.Tooling`, with `scripts/trivia-free/trivia-free.cs` as a thin file-based shim over it, covered by `scripts/test.sh --project tooling`. It was built from the harness of the first measurement, of 2026-12-08, and gives its numbers on that commit: 10 of 1,851 files passed.
 
 ## The default test run
 
@@ -167,8 +219,8 @@ It first runs the text-only proof over the same range, with one `--exclude` for 
 
 | Category | Paths |
 |---|---|
-| Change doc | `sdd/changes/**` |
-| Text | the rest of `sdd/**` apart from the three agent-instruction files below, `squad/notes/**`, `documentation/**`, `.github/ISSUE_TEMPLATE/**`, `.github/PULL_REQUEST_TEMPLATE.md`, every Markdown file at the repository root except `AGENTS.md` and `CLAUDE.md`, `LICENSE`, and, outside `src/Reihitsu.Tooling/`, Markdown under `src/` and `tests/` and C# under `src/` and `tests/` when the proof passed |
+| Change doc | `sdd/changes/**` the diff adds or deletes (status `A` or `D`; a rename is both) |
+| Text | a change doc the diff modifies (status `M` or `T`, present at the base and at the head), the rest of `sdd/**` apart from the three agent-instruction files below, `squad/notes/**`, `squad/deferred/**`, `documentation/**`, `.github/ISSUE_TEMPLATE/**`, `.github/PULL_REQUEST_TEMPLATE.md`, every Markdown file at the repository root except `AGENTS.md` and `CLAUDE.md`, `LICENSE`, and, outside `src/Reihitsu.Tooling/`, Markdown under `src/` and `tests/` and C# under `src/` and `tests/` when the proof passed |
 | Tooling | `.claude/**`, `squad/**`, `scripts/**`, `.github/**`, `binaries/**`, `src/Reihitsu.Tooling/**`, `AGENTS.md`, `CLAUDE.md`, the agent instructions under `sdd/` (`sdd/policy.md`, `sdd/asking-the-maintainer.md`, `sdd/formatter-architecture.md`), the solution files, `.gitignore`, `.gitattributes`, the root `reihitsu.json`, and every `*.csproj`, `*.props`, `*.targets`, `*.ruleset`, `.editorconfig` |
 | Wording | `src/Reihitsu.Analyzer/AnalyzerResources.resx` and `src/Reihitsu.Analyzer.CodeFixes/CodeFixResources.resx`, the resources that hold the diagnostic titles and messages and the code-fix titles; every other `*.resx` is production |
 | Test | files of test projects (`tests/**`) |
@@ -185,11 +237,11 @@ The narrowest lane that admits every category is the lane the diff needs. It is 
 
 The `wording` lane therefore admits the two resource files, text, and a change doc, and nothing else: a diff that also changes a test needs a wider lane, and these rules decide which. A change doc without a wording path still needs `behavior-change`.
 
-The claim passes when it is that lane or a wider one along docs → wording → tests → bug fix → behavior change, or docs → tests → tooling → behavior change; `tooling` does not cover `wording`, and `wording` covers only `docs`. A `behavior-change` claim additionally needs a change doc in the diff; a `wording` claim needs nothing beyond its paths.
+The claim passes when it is that lane or a wider one along docs → wording → tests → bug fix → behavior change, or docs → tests → tooling → behavior change; `tooling` does not cover `wording`, and `wording` covers only `docs`. A `behavior-change` claim additionally needs a change doc the diff adds or deletes, since a modified one is text; a `wording` claim needs nothing beyond its paths.
 
 Exit codes are `0` when the claim covers the diff, `1` when it does not (the verdict names the lane the diff needs), `2` for a tool or setup error, and `3` when no lane admits the diff — an unknown path, or production or wording next to tooling without a change doc. The single `LANE CHECK: …` line is the quotable evidence the run report records.
 
-This table is the one statement of the classification, and other documents link here instead of listing paths. A path belongs to the first row that names it, whatever its extension: every file under `squad/notes/` is text while the rest of `squad/**` is tooling, the issue and PR templates are text while the rest of `.github/**` is tooling, a test project's `*.csproj` is tooling rather than a test, and the two resource files are wording rather than production. The classification lives in `Reihitsu.Tooling` (`LaneClassifier`, `LaneCheckCommand`) with tests in `Reihitsu.Tooling.Test`; `scripts/lane-check/lane-check.cs` is a thin file-based shim over it, like the code-fix runner's.
+This table is the one statement of the classification, and other documents link here instead of listing paths. A path belongs to the first row that names it, whatever its extension: an edit of an existing change doc is a record correction, so it is text and fits the `docs` lane, while a change doc a run writes is new against `main` and needs `behavior-change`; every file under `squad/notes/` and `squad/deferred/` is text while the rest of `squad/**` is tooling, the issue and PR templates are text while the rest of `.github/**` is tooling, a test project's `*.csproj` is tooling rather than a test, and the two resource files are wording rather than production. The classification lives in `Reihitsu.Tooling` (`LaneClassifier`, `LaneCheckCommand`) with tests in `Reihitsu.Tooling.Test`; `scripts/lane-check/lane-check.cs` is a thin file-based shim over it, like the code-fix runner's.
 
 ## The usage report
 

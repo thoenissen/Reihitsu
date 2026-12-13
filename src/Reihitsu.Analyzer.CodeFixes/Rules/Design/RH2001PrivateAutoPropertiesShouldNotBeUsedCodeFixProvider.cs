@@ -382,6 +382,22 @@ public class RH2001PrivateAutoPropertiesShouldNotBeUsedCodeFixProvider : Reihits
     }
 
     /// <summary>
+    /// Removes the elastic trivia that the syntax factory puts around the tokens it creates, such as the field's name, its
+    /// semicolon, and an added <c>readonly</c>. A code action's cleanup formats the code around every elastic trivia left in
+    /// the changed document with the workspace formatter, which would also lay out the trivia of the token behind the field:
+    /// move a directive to column 0, re-indent comment and member lines, empty whitespace-only lines, and write its own line
+    /// ending there. Without elastic trivia, the lines behind the field stay as written (SHARED-FIX-006, SHARED-FIX-008)
+    /// </summary>
+    /// <param name="fieldDeclaration">Field declaration built from the property</param>
+    /// <returns>The field declaration without elastic trivia</returns>
+    private static FieldDeclarationSyntax RemoveElasticTrivia(FieldDeclarationSyntax fieldDeclaration)
+    {
+        return fieldDeclaration.ReplaceTokens(fieldDeclaration.DescendantTokens(),
+                                              (_, token) => token.WithLeadingTrivia(token.LeadingTrivia.Where(static trivia => trivia.HasAnnotation(SyntaxAnnotation.ElasticAnnotation) == false))
+                                                                 .WithTrailingTrivia(token.TrailingTrivia.Where(static trivia => trivia.HasAnnotation(SyntaxAnnotation.ElasticAnnotation) == false)));
+    }
+
+    /// <summary>
     /// Gets the field name for a property declaration
     /// </summary>
     /// <param name="node">Property declaration</param>
@@ -443,7 +459,8 @@ public class RH2001PrivateAutoPropertiesShouldNotBeUsedCodeFixProvider : Reihits
     /// whatever its group holds (RH2001-010). The field gets a new
     /// name, a new <c>;</c>, and no accessor list, so the trivia of the property's name, of its accessor list, of its
     /// <c>;</c>, and in front of the initializer's <c>=</c> is not carried over. When that trivia holds a comment or a
-    /// directive, the field would lose it, and the conversion is withheld (RH2001-007, SHARED-FIX-003)
+    /// directive, the field would lose it, and the conversion is withheld (RH2001-007, SHARED-FIX-003). The field carries
+    /// no elastic trivia, so the lines behind it stay as written (<see cref="RemoveElasticTrivia"/>)
     /// </remarks>
     private static bool TryCreateFieldDeclaration(PropertyDeclarationSyntax node, out FieldDeclarationSyntax fieldDeclaration)
     {
@@ -480,6 +497,8 @@ public class RH2001PrivateAutoPropertiesShouldNotBeUsedCodeFixProvider : Reihits
                                      .WithAttributeLists(node.AttributeLists)
                                      .WithModifiers(modifiers)
                                      .WithTrailingTrivia(node.GetTrailingTrivia());
+
+        candidate = RemoveElasticTrivia(candidate);
 
         if (KeepsEveryCommentAndDirective(node, candidate) == false)
         {

@@ -21,7 +21,7 @@ public class RH5017FixedStatementsShouldBePrecededByABlankLineCodeFixProvider : 
     /// Constructor
     /// </summary>
     public RH5017FixedStatementsShouldBePrecededByABlankLineCodeFixProvider()
-        : base(RH5017FixedStatementsShouldBePrecededByABlankLineAnalyzer.DiagnosticId, CodeFixResources.RH5017Title)
+        : base(RH5017FixedStatementsShouldBePrecededByABlankLineAnalyzer.DiagnosticId, CodeFixResources.RH5017Title, new RH5017FixedStatementsShouldBePrecededByABlankLineAnalyzer())
     {
     }
 

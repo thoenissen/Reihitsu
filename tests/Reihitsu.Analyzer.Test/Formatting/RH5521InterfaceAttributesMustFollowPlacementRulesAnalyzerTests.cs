@@ -144,6 +144,79 @@ public class RH5521InterfaceAttributesMustFollowPlacementRulesAnalyzerTests : Ba
         await Verify(ConvertEndOfLine(testCode, endOfLine), ConvertEndOfLine(fixedCode, endOfLine));
     }
 
+    /// <summary>
+    /// Verifies that the code fix is offered and moves the interface onto its own line when the interface that owns
+    /// the list is missing its closing brace: the interface's own braces follow the list and do not enclose it
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5521-003")]
+    [Requirement("SHARED-ATTR-008")]
+    [Requirement("SHARED-ATTR-012")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task FixIsOfferedWhenTheInterfaceOwningTheListIsMissingItsClosingBrace(string endOfLine)
+    {
+        const string testCode = """
+                                using System;
+
+                                [Obsolete] internal interface IMarker
+                                {
+                                    void Run();
+                                """;
+        const string fixedCode = """
+                                 using System;
+
+                                 [Obsolete]
+                                 internal interface IMarker
+                                 {
+                                     void Run();
+                                 """;
+
+        await VerifyCodeFixWhileABraceOfTheOwnDeclarationIsMissing(ConvertEndOfLine(testCode, endOfLine), ConvertEndOfLine(fixedCode, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that Fix All of the lists of two interfaces on one line gives the result of the single fixes one after another, in
+    /// one iteration, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-ATTR-026")]
+    [Requirement("SHARED-FIX-002")]
+    public async Task FixAllOfTheListsOfTwoInterfacesOnOneLineEqualsTheSingleFixesInOneIteration(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    {|RH5521:[A]|} interface I1 { } {|RH5521:[A]|} interface I2 { }
+                                }
+
+                                class AAttribute : System.Attribute
+                                {
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     [A]
+                                     interface I1 { }
+                                     [A]
+                                     interface I2 { }
+                                 }
+
+                                 class AAttribute : System.Attribute
+                                 {
+                                 }
+                                 """;
+
+        await VerifyFixAllInOneIterationWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

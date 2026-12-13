@@ -5,7 +5,7 @@
 | ID prefix | FMT-RAW |
 | Status | Active |
 | Code owners | `RawStringLineShifts`, `RawStringLiteral`, `RawStringLiteralUtilities` |
-| Uses | FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-004, FMT-CLEAN-009, FMT-INDENT-002, FMT-INDENT-004, FMT-INDENT-006, FMT-INDENT-007, FMT-INDENT-011, FMT-INDENT-012, FMT-INDENT-029, FMT-INDENT-030, FMT-INDENT-031, FMT-TAB-001 |
+| Uses | FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-004, FMT-PIPE-035, FMT-CLEAN-009, FMT-INDENT-002, FMT-INDENT-004, FMT-INDENT-006, FMT-INDENT-007, FMT-INDENT-011, FMT-INDENT-012, FMT-INDENT-029, FMT-INDENT-030, FMT-INDENT-031, FMT-TAB-001 |
 
 This spec covers how the indentation phase moves the lines of a multi-line raw string literal: once the phase has placed the line of the opening quotes, it moves the literal's content lines, the lines of its interpolation holes, and its closing marker so the closing marker starts in the column of the opening quotes. The move belongs to the indentation phase (FMT-PIPE-001), so every alignment of that phase is measured after it (FMT-INDENT-030). The literal's value never changes.
 
@@ -20,6 +20,8 @@ This spec covers how the indentation phase moves the lines of a multi-line raw s
 ### FMT-RAW-001 — The closing marker starts under the opening quotes
 
 For every multi-line raw string literal — plain, UTF-8 (`u8`), or interpolated — the formatter MUST move the closing marker so it starts in the column of the first `"` of the opening marker, and MUST move every content line by the same number of columns.
+
+The lines of a raw string literal inside a part that the layout-only mode keeps are not placed by this requirement, nor by FMT-RAW-007: they move with the part, as FMT-PIPE-035 states, also where the closing marker does not start in the column of the opening quotes.
 
 The column the closing marker starts in before the move is the width of the whitespace in front of it on its line, and every whitespace character in front of it counts as one column, whatever it is: a space, a tab, a no-break space (U+00A0), an em space (U+2003), a vertical tab, or a form feed. A tab is no exception: it counts as one column like any other whitespace character, not as the width of a tab stop, and FMT-RAW-010 then writes it as one space. Counting a tab as more than one column is outside this spec (Non-goals). The width is the one the RH5202 analyzer and its code fix measure, so a literal the formatter has aligned is one they find aligned.
 

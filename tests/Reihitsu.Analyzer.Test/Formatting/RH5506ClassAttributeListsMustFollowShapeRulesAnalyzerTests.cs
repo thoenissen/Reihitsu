@@ -526,6 +526,56 @@ public class RH5506ClassAttributeListsMustFollowShapeRulesAnalyzerTests : BatchC
     }
 
     /// <summary>
+    /// Verifies that the list of a class and the list of a class nested in it are both split, by one fix each and by Fix
+    /// All, each at the indentation of its own line, under LF and CRLF line endings
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ATTR-017")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task SplitFixSplitsTheListsOfAClassAndOfANestedClass(string endOfLine)
+    {
+        const string testData = """
+                                {|RH5506:[A, B]|}
+                                class O
+                                {
+                                    {|RH5506:[A, B ]|}
+                                    class C
+                                    {
+                                    }
+                                }
+                                sealed class A : System.Attribute
+                                {
+                                }
+                                sealed class B : System.Attribute
+                                {
+                                }
+                                """;
+        const string fixedData = """
+                                 [A]
+                                 [B]
+                                 class O
+                                 {
+                                     [A]
+                                     [B]
+                                     class C
+                                     {
+                                     }
+                                 }
+                                 sealed class A : System.Attribute
+                                 {
+                                 }
+                                 sealed class B : System.Attribute
+                                 {
+                                 }
+                                 """;
+
+        await VerifyEachCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
     /// Verifies the spec example: a list on the line of the <c>{</c> of the namespace that holds the class is reported, and
     /// no code fix is offered
     /// </summary>
@@ -899,6 +949,41 @@ public class RH5506ClassAttributeListsMustFollowShapeRulesAnalyzerTests : BatchC
                                 """;
 
         await Verify(ConvertEndOfLine(testData, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that a list whose <c>]</c> is missing in front of the class declaration on its line is reported, and that
+    /// no split fix is offered, under LF and CRLF line endings
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ATTR-025")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task SplitFixIsWithheldForAListWhoseClosingBracketIsMissingInFrontOfTheClass(string endOfLine)
+    {
+        const string testData = """
+                                {|RH5506:[A, B |}class D
+                                {
+                                }
+                                sealed class A : System.Attribute
+                                {
+                                }
+                                sealed class B : System.Attribute
+                                {
+                                }
+                                """;
+        var source = ConvertEndOfLine(testData, endOfLine);
+
+        Assert.IsTrue(Microsoft.CodeAnalysis.CSharp.SyntaxFactory.ParseCompilationUnit(RemoveMarkup(source))
+                                                                 .DescendantNodes()
+                                                                 .OfType<AttributeListSyntax>()
+                                                                 .First()
+                                                                 .ContainsDiagnostics,
+                      "The reported list must hold a syntax error.");
+
+        await VerifyNoCodeFixIsOffered(source, test => test.CompilerDiagnostics = CompilerDiagnostics.None);
     }
 
     #endregion // Tests

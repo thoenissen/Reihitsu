@@ -10,7 +10,7 @@ using Reihitsu.Analyzer.Test.Base;
 namespace Reihitsu.Analyzer.Test.Clarity;
 
 /// <summary>
-/// Test methods for <see cref="RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer"/> and <see cref="RH3002StatementMustNotUseUnnecessaryParenthesesCodeFixProvider"/> on parentheses whose removal the parser would read as a declaration: the operand of an await expression in the declaration positions of a for, a using, a tuple, and a lambda, and a conditional out argument
+/// Test methods for <see cref="RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer"/> and <see cref="RH3002StatementMustNotUseUnnecessaryParenthesesCodeFixProvider"/> on parentheses whose removal the parser would read as a declaration: the operand of an await expression in the declaration positions of a for, a using, a tuple, and a lambda, a conditional out argument, and the arguments and tuple elements that a less-than and a later greater-than operator followed by an identifier would join into a declaration of a generic type
 /// </summary>
 [TestClass]
 public class RH3002StatementMustNotUseUnnecessaryParenthesesDeclarationReadingTests : BatchCodeFixTestsBase<RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer, RH3002StatementMustNotUseUnnecessaryParenthesesCodeFixProvider>
@@ -572,6 +572,422 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesDeclarationReadingTe
                                  """;
 
         await Verify(testCode, fixedCode, Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
+    /// Verifying parentheses around a continuing tuple element are not reported when removing them would declare a generic variable in the tuple
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3002-004")]
+    public async Task ParenthesesAroundContinuingTupleElementBeforeBareClosingElementAreNotReported()
+    {
+        const string testCode = """
+                                public class Test
+                                {
+                                    private bool x;
+                                    private int G;
+                                    private int A;
+                                    private int B;
+                                    private int E;
+                                    private int c;
+
+                                    public void Run()
+                                    {
+                                        var u = (x, G < A, (E), B > c);
+                                    }
+                                }
+                                """;
+
+        await Verify(testCode);
+    }
+
+    /// <summary>
+    /// Verifying parentheses around a continuing tuple element are reported and fixed when the closing element keeps its own parentheses,
+    /// which keep the tuple from declaring a generic variable
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3002-004")]
+    public async Task ParenthesesAroundContinuingTupleElementBeforeParenthesizedClosingElementAreReportedAndFixed()
+    {
+        const string testCode = """
+                                public class Test
+                                {
+                                    private bool x;
+                                    private int G;
+                                    private int A;
+                                    private int B;
+                                    private int E;
+                                    private int c;
+
+                                    public void Run()
+                                    {
+                                        var v = (x, G < A, {|#0:(E)|}, (B > c));
+                                    }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 public class Test
+                                 {
+                                     private bool x;
+                                     private int G;
+                                     private int A;
+                                     private int B;
+                                     private int E;
+                                     private int c;
+
+                                     public void Run()
+                                     {
+                                         var v = (x, G < A, E, (B > c));
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testCode, fixedCode, Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
+    /// Verifying parentheses around a continuing argument are not reported when removing them would declare a generic out variable
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3002-004")]
+    public async Task ParenthesesAroundContinuingArgumentAfterOutOpeningArgumentAreNotReported()
+    {
+        const string testCode = """
+                                public class Test
+                                {
+                                    private int G;
+                                    private int A;
+                                    private int B;
+                                    private int E;
+                                    private int c;
+
+                                    private void M(bool first, int second, bool third)
+                                    {
+                                    }
+
+                                    public void Run()
+                                    {
+                                        M(out G < A, (E), B > c);
+                                    }
+                                }
+                                """;
+
+        await Verify(testCode, static config => config.CompilerDiagnostics = CompilerDiagnostics.None);
+    }
+
+    /// <summary>
+    /// Verifying parentheses around a continuing argument are reported and fixed when the closing argument after an out opening argument
+    /// keeps its own parentheses
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3002-004")]
+    public async Task ParenthesesAroundContinuingArgumentAfterOutOpeningArgumentBeforeParenthesizedClosingArgumentAreReportedAndFixed()
+    {
+        const string testCode = """
+                                public class Test
+                                {
+                                    private int G;
+                                    private int A;
+                                    private int B;
+                                    private int E;
+                                    private int c;
+
+                                    private void M(bool first, int second, bool third)
+                                    {
+                                    }
+
+                                    public void Run()
+                                    {
+                                        M(out G < A, {|#0:(E)|}, (B > c));
+                                    }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 public class Test
+                                 {
+                                     private int G;
+                                     private int A;
+                                     private int B;
+                                     private int E;
+                                     private int c;
+
+                                     private void M(bool first, int second, bool third)
+                                     {
+                                     }
+
+                                     public void Run()
+                                     {
+                                         M(out G < A, E, (B > c));
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testCode,
+                     fixedCode,
+                     static config => config.CompilerDiagnostics = CompilerDiagnostics.None,
+                     Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
+    /// Verifying parentheses around a continuing argument are not reported when removing them would declare a variable of a generic type pattern
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3002-004")]
+    public async Task ParenthesesAroundContinuingArgumentAfterIsOpeningArgumentAreNotReported()
+    {
+        const string testCode = """
+                                public class Test
+                                {
+                                    private bool x;
+                                    private int G;
+                                    private int A;
+                                    private int B;
+                                    private int E;
+                                    private int c;
+
+                                    private void M(bool first, int second, bool third)
+                                    {
+                                    }
+
+                                    public void Run()
+                                    {
+                                        M(x is G < A, (E), B > c);
+                                    }
+                                }
+                                """;
+
+        await Verify(testCode, static config => config.CompilerDiagnostics = CompilerDiagnostics.None);
+    }
+
+    /// <summary>
+    /// Verifying parentheses around a continuing argument are reported and fixed when the closing argument after an is opening argument
+    /// keeps its own parentheses
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3002-004")]
+    public async Task ParenthesesAroundContinuingArgumentAfterIsOpeningArgumentBeforeParenthesizedClosingArgumentAreReportedAndFixed()
+    {
+        const string testCode = """
+                                public class Test
+                                {
+                                    private bool x;
+                                    private int G;
+                                    private int A;
+                                    private int B;
+                                    private int E;
+                                    private int c;
+
+                                    private void M(bool first, int second, bool third)
+                                    {
+                                    }
+
+                                    public void Run()
+                                    {
+                                        M(x is G < A, {|#0:(E)|}, (B > c));
+                                    }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 public class Test
+                                 {
+                                     private bool x;
+                                     private int G;
+                                     private int A;
+                                     private int B;
+                                     private int E;
+                                     private int c;
+
+                                     private void M(bool first, int second, bool third)
+                                     {
+                                     }
+
+                                     public void Run()
+                                     {
+                                         M(x is G < A, E, (B > c));
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testCode,
+                     fixedCode,
+                     static config => config.CompilerDiagnostics = CompilerDiagnostics.None,
+                     Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
+    /// Verifies the specification example: a pair that opens a <c>using</c> or <c>await using</c> resource which starts with
+    /// a name, <c>*</c>, and an identifier is not reported, although the resource is a multiplication without it, while a
+    /// pair further inside the resource and a pair around a resource of another shape are reported and fixed
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3002-004")]
+    public async Task ParenthesesOpeningAUsingResourceShapedLikeAPointerDeclarationAreNotReported()
+    {
+        const string testCode = """
+                                using System;
+                                using System.Threading.Tasks;
+
+                                class D : IDisposable, IAsyncDisposable
+                                {
+                                    public D b;
+
+                                    public static D operator *(D l, D r) => l;
+
+                                    public static D operator +(D l, D r) => l;
+
+                                    public void Dispose()
+                                    {
+                                    }
+
+                                    public ValueTask DisposeAsync() => default;
+                                }
+
+                                class C
+                                {
+                                    async Task M(D a, D b)
+                                    {
+                                        using ((a * b))
+                                        {
+                                        }
+
+                                        await using ((a * b))
+                                        {
+                                        }
+
+                                        using ((a.b * b))
+                                        {
+                                        }
+
+                                        using ((a * b.b))
+                                        {
+                                        }
+
+                                        using ((a) * b)
+                                        {
+                                        }
+
+                                        using ({|RH3002:(a + b)|})
+                                        {
+                                        }
+
+                                        using (a * {|RH3002:(b)|})
+                                        {
+                                        }
+                                    }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 using System;
+                                 using System.Threading.Tasks;
+
+                                 class D : IDisposable, IAsyncDisposable
+                                 {
+                                     public D b;
+
+                                     public static D operator *(D l, D r) => l;
+
+                                     public static D operator +(D l, D r) => l;
+
+                                     public void Dispose()
+                                     {
+                                     }
+
+                                     public ValueTask DisposeAsync() => default;
+                                 }
+
+                                 class C
+                                 {
+                                     async Task M(D a, D b)
+                                     {
+                                         using ((a * b))
+                                         {
+                                         }
+
+                                         await using ((a * b))
+                                         {
+                                         }
+
+                                         using ((a.b * b))
+                                         {
+                                         }
+
+                                         using ((a * b.b))
+                                         {
+                                         }
+
+                                         using ((a) * b)
+                                         {
+                                         }
+
+                                         using (a + b)
+                                         {
+                                         }
+
+                                         using (a * b)
+                                         {
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies a pair that opens a <c>using</c> resource which starts with a name, <c>*</c>, and an identifier is not
+    /// reported whatever follows the identifier, and neither is a pair that opens a resource which starts with a name with
+    /// type arguments and an identifier, although each resource is an expression of user-defined operators without it
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3002-004")]
+    public async Task ParenthesesOpeningAUsingResourceShapedLikeADeclarationAreNotReportedWhateverFollowsTheName()
+    {
+        const string testCode = """
+                                using System;
+
+                                class D : IDisposable
+                                {
+                                    public static D operator *(D l, D r) => l;
+
+                                    public static D operator +(D l, D r) => l;
+
+                                    public static D operator <(D l, D r) => l;
+
+                                    public static D operator >(D l, D r) => l;
+
+                                    public void Dispose()
+                                    {
+                                    }
+                                }
+
+                                class C
+                                {
+                                    void M(D a, D b, D c)
+                                    {
+                                        using ((a * b + c))
+                                        {
+                                        }
+
+                                        using ((a < b > c))
+                                        {
+                                        }
+                                    }
+                                }
+                                """;
+
+        await Verify(testCode);
     }
 
     #endregion // Tests

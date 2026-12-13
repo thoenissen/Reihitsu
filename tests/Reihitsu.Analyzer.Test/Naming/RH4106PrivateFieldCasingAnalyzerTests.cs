@@ -290,6 +290,61 @@ public class RH4106PrivateFieldCasingAnalyzerTests : BatchCodeFixTestsBase<RH410
     }
 
     /// <summary>
+    /// Verifies that a field without accessibility modifier belongs to the private group in a record struct
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-CASING-004")]
+    [Requirement("RH4106-001")]
+    public async Task FieldWithoutAccessibilityModifierBelongsToThePrivateGroupInRecordStruct()
+    {
+        const string testCode = """
+                                public record struct R
+                                {
+                                    int {|RH4106:a|};
+                                    public int B;
+                                }
+                                """;
+
+        await Verify(testCode);
+    }
+
+    /// <summary>
+    /// Verifies that a field without accessibility modifier belongs to the private group in a class or struct nested in
+    /// an interface, and in a class nested one level deeper, while a static field of the interface itself does not
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-CASING-004")]
+    [Requirement("RH4106-001")]
+    public async Task FieldsWithoutAccessibilityModifierBelongToThePrivateGroupInTypesNestedInInterfaces()
+    {
+        const string testCode = """
+                                public interface I
+                                {
+                                    static int a;
+
+                                    public class Nested
+                                    {
+                                        int {|RH4106:b|};
+
+                                        class Inner
+                                        {
+                                            int {|RH4106:c|};
+                                        }
+                                    }
+
+                                    struct NestedStruct
+                                    {
+                                        int {|RH4106:d|};
+                                    }
+                                }
+                                """;
+
+        await Verify(testCode);
+    }
+
+    /// <summary>
     /// Verifies that private, implicitly private, and static readonly fields are checked, while constants and fields of the protected group are not
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>

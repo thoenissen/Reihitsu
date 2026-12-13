@@ -1,5 +1,8 @@
-﻿using System.Threading.Tasks;
+﻿using System.Linq;
+using System.Threading.Tasks;
 
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Testing;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
@@ -569,28 +572,29 @@ public class RH3201CommentsMustContainTextAnalyzerTests : BatchCodeFixTestsBase<
     }
 
     /// <summary>
-    /// Characterizes that the fix of an empty comment at the start of a line in front of code removes the indentation
-    /// of the line with the comment
+    /// Verifies the fix of an empty comment at the start of an indented line in front of a member removes the comment
+    /// and the space behind it and keeps the indentation of the line, under LF and CRLF
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task FixOfCommentInFrontOfCodeRemovesTheIndentation()
+    [Requirement("RH3201-008")]
+    public async Task FixOfCommentInFrontOfAMemberKeepsTheIndentation()
     {
         const string testCode = """
                                 class C
                                 {
-                                    /**/ int _a;
+                                    {|RH3201:/**/|} int _a;
                                 }
                                 """;
 
-        const string expectedCode = """
-                                    class C
-                                    {
+        const string fixedCode = """
+                                 class C
+                                 {
                                      int _a;
-                                    }
-                                    """;
+                                 }
+                                 """;
 
-        Assert.AreEqual(expectedCode, await ApplyCodeFixAsync(testCode));
+        await VerifyCodeFixUnderBothLineEndings(testCode, fixedCode);
     }
 
     /// <summary>
@@ -1063,6 +1067,771 @@ public class RH3201CommentsMustContainTextAnalyzerTests : BatchCodeFixTestsBase<
 
         await VerifyUnderBothLineEndings(testCode, fixedCode);
         AssertFormattingChangesNothing(fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies the fix of an empty comment that touches the code on both sides, where the two tokens read the same
+    /// without it, removes the comment alone, under LF and CRLF
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3201-005")]
+    public async Task FixOfCommentTouchingANumberAndAnOperatorRemovesTheCommentAlone()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    int M(int a)
+                                    {
+                                        return 1{|RH3201:/**/|}+a;
+                                    }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     int M(int a)
+                                     {
+                                         return 1+a;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixUnderBothLineEndings(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies the fix of the second of two empty comments at the start of a line, with a space behind it, counts the
+    /// first comment as code and removes the second comment together with the space in front of it, under LF and CRLF
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3201-005")]
+    public async Task FixOfSecondCommentWithWhitespaceBehindItCountsTheFirstCommentAsCode()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(int x)
+                                    {
+                                        /**/ /**/ x++;
+                                    }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void M(int x)
+                                     {
+                                         /**/ x++;
+                                     }
+                                 }
+                                 """;
+
+        await AssertFixOfSecondCommentUnderBothLineEndings(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies the fix of the second of two empty comments at the start of a line, directly in front of the code,
+    /// counts the first comment as code and removes the second comment alone, under LF and CRLF
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3201-007")]
+    public async Task FixOfSecondCommentDirectlyInFrontOfCodeCountsTheFirstCommentAsCode()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(int x)
+                                    {
+                                        /**/ /**/x++;
+                                    }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void M(int x)
+                                     {
+                                         /**/ x++;
+                                     }
+                                 }
+                                 """;
+
+        await AssertFixOfSecondCommentUnderBothLineEndings(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies two adjacent empty comments behind a space and directly in front of an identifier are each removed
+    /// alone, so the space in front of the first stays, by the single fixes one after another and by one Fix All
+    /// application, under LF and CRLF
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3201-007")]
+    [Requirement("SHARED-FIX-002")]
+    public async Task AdjacentCommentsDirectlyInFrontOfAnIdentifierKeepTheWhitespaceInFrontOfThem()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    int M(int a)
+                                    {
+                                        return {|RH3201:/**/|}{|RH3201:/**/|}a;
+                                    }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     int M(int a)
+                                     {
+                                         return a;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyFixAllInOneIterationUnderBothLineEndings(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies the fix of an empty comment at the start of an indented line, directly in front of code, keeps the
+    /// indentation of the line, under LF and CRLF
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3201-008")]
+    public async Task FixOfCommentDirectlyInFrontOfCodeAtTheStartOfALineKeepsTheIndentation()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(int x)
+                                    {
+                                        {|RH3201:/**/|}x++;
+                                    }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void M(int x)
+                                     {
+                                         x++;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixUnderBothLineEndings(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies the fix of an empty comment at the start of an indented line, with a space between it and the code,
+    /// removes the space with the comment and keeps the indentation of the line, under LF and CRLF
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3201-008")]
+    public async Task FixOfCommentFollowedByASpaceAtTheStartOfALineKeepsTheIndentation()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void N(int x)
+                                    {
+                                        {|RH3201:/* */|} x++;
+                                    }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void N(int x)
+                                     {
+                                         x++;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixUnderBothLineEndings(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies the fix of an empty comment at the start of an indented line, with a tab between it and the code,
+    /// removes the tab with the comment and keeps the indentation of the line, under LF and CRLF
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3201-008")]
+    public async Task FixOfCommentFollowedByATabAtTheStartOfALineKeepsTheIndentation()
+    {
+        const string testCode = "class C\n{\n    void M(int x)\n    {\n        {|RH3201:/**/|}\tx++;\n    }\n}";
+
+        const string fixedCode = "class C\n{\n    void M(int x)\n    {\n        x++;\n    }\n}";
+
+        await VerifyCodeFixUnderBothLineEndings(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies the fix of an empty comment at the start of a line indented with tabs keeps the tabs, under LF and CRLF
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3201-008")]
+    public async Task FixOfCommentAtTheStartOfALineIndentedWithTabsKeepsTheTabs()
+    {
+        const string testCode = "class C\n{\n\tvoid M(int x)\n\t{\n\t\t{|RH3201:/**/|}x++;\n\t}\n}";
+
+        const string fixedCode = "class C\n{\n\tvoid M(int x)\n\t{\n\t\tx++;\n\t}\n}";
+
+        await VerifyCodeFixUnderBothLineEndings(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies the fix of an empty comment at the start of a line indented with spaces and a tab keeps the spaces and
+    /// the tab, and removes the space behind the comment, under LF and CRLF
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3201-008")]
+    public async Task FixOfCommentAtTheStartOfALineIndentedWithSpacesAndATabKeepsTheIndentation()
+    {
+        const string testCode = "class C\n{\n    void M(int x)\n    {\n    \t{|RH3201:/**/|} x++;\n    }\n}";
+
+        const string fixedCode = "class C\n{\n    void M(int x)\n    {\n    \tx++;\n    }\n}";
+
+        await VerifyCodeFixUnderBothLineEndings(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies the fix of an empty comment spanning two lines, which starts an indented line and ends directly in
+    /// front of code, removes the comment with its line break, so the code starts in the column the comment started in,
+    /// under LF and CRLF
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3201-008")]
+    public async Task FixOfCommentSpanningTwoLinesDirectlyInFrontOfCodeKeepsTheIndentation()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void O(int x)
+                                    {
+                                        {|RH3201:/*
+                                        */|}x++;
+                                    }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void O(int x)
+                                     {
+                                         x++;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixUnderBothLineEndings(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies the fix of an empty comment spanning two lines, which starts an indented line and ends in front of a
+    /// space and code, removes the comment with its line break and the space, under LF and CRLF
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3201-008")]
+    public async Task FixOfCommentSpanningTwoLinesFollowedByASpaceAndCodeKeepsTheIndentation()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void O(int x)
+                                    {
+                                        {|RH3201:/*
+                                        */|} x++;
+                                    }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void O(int x)
+                                     {
+                                         x++;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixUnderBothLineEndings(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies the fix of an empty comment at the start of an indented line in front of a <c>//</c> comment with text
+    /// keeps that comment in the column the empty comment started in, under LF and CRLF
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3201-008")]
+    public async Task FixOfCommentInFrontOfASingleLineCommentKeepsTheIndentation()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void P(int x)
+                                    {
+                                        {|RH3201:/**/|} // note
+                                        x++;
+                                    }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void P(int x)
+                                     {
+                                         // note
+                                         x++;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixUnderBothLineEndings(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies the fix of an empty comment at the start of an indented line in front of a <c>/* */</c> comment with
+    /// text keeps that comment and the code behind it in place, under LF and CRLF
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3201-008")]
+    public async Task FixOfCommentInFrontOfABlockCommentKeepsTheIndentation()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(int x)
+                                    {
+                                        {|RH3201:/**/|} /* note */ x++;
+                                    }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void M(int x)
+                                     {
+                                         /* note */ x++;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixUnderBothLineEndings(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies the fix of an empty comment at the start of an indented line in front of a <c>///</c> documentation
+    /// comment keeps the documentation comment in the column the empty comment started in, under LF and CRLF
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3201-008")]
+    public async Task FixOfCommentInFrontOfATripleSlashDocumentationCommentKeepsTheIndentation()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    {|RH3201:/**/|} /// <summary>A</summary>
+                                    int _a;
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     /// <summary>A</summary>
+                                     int _a;
+                                 }
+                                 """;
+
+        await VerifyCodeFixUnderBothLineEndings(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies the fix of an empty comment at the start of an indented line in front of a <c>/** */</c> documentation
+    /// comment keeps the documentation comment in the column the empty comment started in, under LF and CRLF
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3201-008")]
+    public async Task FixOfCommentInFrontOfADelimitedDocumentationCommentKeepsTheIndentation()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    {|RH3201:/**/|} /** <summary>A</summary> */
+                                    int _a;
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     /** <summary>A</summary> */
+                                     int _a;
+                                 }
+                                 """;
+
+        await VerifyCodeFixUnderBothLineEndings(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies the fix of an empty comment at the start of an indented continuation line keeps the indentation of
+    /// that line, under LF and CRLF
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3201-008")]
+    public async Task FixOfCommentAtTheStartOfAContinuationLineKeepsTheIndentation()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    int M(int a)
+                                    {
+                                        return 1
+                                            {|RH3201:/**/|}+ a;
+                                    }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     int M(int a)
+                                     {
+                                         return 1
+                                             + a;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixUnderBothLineEndings(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies the fix of an empty comment in column 0, directly in front of code, leaves the code in column 0, under
+    /// LF and CRLF
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3201-008")]
+    public async Task FixOfCommentInColumnZeroLeavesTheCodeInColumnZero()
+    {
+        const string testCode = "class C\n{\n    void M(int x)\n    {\n{|RH3201:/**/|}x++;\n    }\n}";
+
+        const string fixedCode = "class C\n{\n    void M(int x)\n    {\nx++;\n    }\n}";
+
+        await VerifyCodeFixUnderBothLineEndings(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies one Fix All application removes the empty comments at the start of indented lines in front of code,
+    /// in front of a space and code, spanning two lines, and in front of a <c>//</c> comment, keeping the indentation of
+    /// every line, as the single fixes one after another do, under LF and CRLF
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3201-008")]
+    [Requirement("SHARED-FIX-002")]
+    public async Task FixAllKeepsTheIndentationOfEveryLineThatStartsWithAComment()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(int x)
+                                    {
+                                        {|RH3201:/**/|}x++;
+                                    }
+
+                                    void N(int x)
+                                    {
+                                        {|RH3201:/* */|} x++;
+                                    }
+
+                                    void O(int x)
+                                    {
+                                        {|RH3201:/*
+                                        */|}x++;
+                                    }
+
+                                    void P(int x)
+                                    {
+                                        {|RH3201:/**/|} // note
+                                        x++;
+                                    }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void M(int x)
+                                     {
+                                         x++;
+                                     }
+
+                                     void N(int x)
+                                     {
+                                         x++;
+                                     }
+
+                                     void O(int x)
+                                     {
+                                         x++;
+                                     }
+
+                                     void P(int x)
+                                     {
+                                         // note
+                                         x++;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyFixAllInOneIterationUnderBothLineEndings(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies two empty comments separated by a space at the start of an indented line, the second directly in front
+    /// of code, are removed by one Fix All application as by the single fixes one after another, and the code keeps the
+    /// indentation of the line, under LF and CRLF
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3201-008")]
+    [Requirement("SHARED-FIX-002")]
+    public async Task FixAllOfTwoCommentsSeparatedByASpaceInFrontOfCodeKeepsTheIndentation()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void N(int x)
+                                    {
+                                        {|RH3201:/**/|} {|RH3201:/**/|}x++;
+                                    }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void N(int x)
+                                     {
+                                         x++;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyFixAllInOneIterationUnderBothLineEndings(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies two adjacent empty comments at the start of an indented line, directly in front of code, are removed by
+    /// one Fix All application as by the single fixes one after another, and the code keeps the indentation of the line,
+    /// under LF and CRLF
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3201-008")]
+    [Requirement("SHARED-FIX-002")]
+    public async Task FixAllOfTwoAdjacentCommentsInFrontOfCodeKeepsTheIndentation()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void O(int x)
+                                    {
+                                        {|RH3201:/**/|}{|RH3201:/**/|}x++;
+                                    }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void O(int x)
+                                     {
+                                         x++;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyFixAllInOneIterationUnderBothLineEndings(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies two empty comments separated by a space at the start of an indented line, with a space between the
+    /// second and the code, are removed by one Fix All application as by the single fixes one after another, and the
+    /// code keeps the indentation of the line, under LF and CRLF
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3201-008")]
+    [Requirement("SHARED-FIX-002")]
+    public async Task FixAllOfTwoCommentsWithSpacesBetweenThemAndTheCodeKeepsTheIndentation()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void N(int x)
+                                    {
+                                        {|RH3201:/**/|} {|RH3201:/**/|} x++;
+                                    }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void N(int x)
+                                     {
+                                         x++;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyFixAllInOneIterationUnderBothLineEndings(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies an empty comment spanning two lines at the start of an indented line, followed by a space, a second
+    /// empty comment, a space, and code, is removed with the second comment by one Fix All application as by the single
+    /// fixes one after another, and the code keeps the indentation of the line, under LF and CRLF
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3201-008")]
+    [Requirement("SHARED-FIX-002")]
+    public async Task FixAllOfACommentSpanningTwoLinesAndASecondCommentKeepsTheIndentation()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void N(int x)
+                                    {
+                                        {|RH3201:/*
+                                         */|} {|RH3201:/**/|} x++;
+                                    }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void N(int x)
+                                     {
+                                         x++;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyFixAllInOneIterationUnderBothLineEndings(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies an empty comment at the start of an indented line followed by an empty <c>//</c> comment is removed
+    /// with that comment and its whole line by one Fix All application, as by the single fixes one after another,
+    /// under LF and CRLF
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3201-008")]
+    [Requirement("SHARED-FIX-002")]
+    public async Task FixAllOfACommentFollowedByAnEmptySingleLineCommentRemovesTheLine()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void P(int x)
+                                    {
+                                        {|RH3201:/**/|} {|RH3201://|}
+                                        x++;
+                                    }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void P(int x)
+                                     {
+                                         x++;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyFixAllInOneIterationUnderBothLineEndings(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies the diagnostic marked in the source and the exact result of its code fix under LF and under CRLF
+    /// </summary>
+    /// <param name="testCode">The source with markup for one diagnostic and LF line endings</param>
+    /// <param name="fixedCode">The fixed source with LF line endings</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifyCodeFixUnderBothLineEndings(string testCode, string fixedCode)
+    {
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, "\n");
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, "\r\n");
+    }
+
+    /// <summary>
+    /// Verifies that one Fix All application corrects every diagnostic marked in the source and equals the single fixes
+    /// applied one after another, under LF and under CRLF
+    /// </summary>
+    /// <param name="testCode">The source with markup for several diagnostics and LF line endings</param>
+    /// <param name="fixedCode">The fixed source with LF line endings</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifyFixAllInOneIterationUnderBothLineEndings(string testCode, string fixedCode)
+    {
+        await VerifyFixAllInOneIterationWithEndOfLine(testCode, fixedCode, "\n");
+        await VerifyFixAllInOneIterationWithEndOfLine(testCode, fixedCode, "\r\n");
+    }
+
+    /// <summary>
+    /// Applies the code fix of the second empty comment in the source alone and asserts its exact result, under LF and
+    /// under CRLF
+    /// </summary>
+    /// <param name="testCode">The source without markup, with LF line endings</param>
+    /// <param name="fixedCode">The expected result with LF line endings</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task AssertFixOfSecondCommentUnderBothLineEndings(string testCode, string fixedCode)
+    {
+        foreach (var endOfLine in new[] { "\n", "\r\n" })
+        {
+            Assert.AreEqual(ConvertEndOfLine(fixedCode, endOfLine),
+                            await TryApplyCodeFixAtAsync(ConvertEndOfLine(testCode, endOfLine),
+                                                         RH3201CommentsMustContainTextAnalyzer.DiagnosticId,
+                                                         static root => root.DescendantTrivia()
+                                                                            .Where(trivia => trivia.IsKind(SyntaxKind.MultiLineCommentTrivia))
+                                                                            .ElementAt(1)
+                                                                            .GetLocation()));
+        }
     }
 
     /// <summary>

@@ -738,16 +738,17 @@ public class RH3210GetOnlyIndexersShouldUseAnExpressionBodyAnalyzerTests : Batch
     }
 
     /// <summary>
-    /// Verifying that the fix is withheld when a delimited comment separates the indexer from a member behind it on the same
-    /// line, under LF and CRLF
+    /// Verifying that a delimited comment between the indexer and a member behind it on the same line no longer withholds the
+    /// fix: the members are separated, and the comment stays behind the converted indexer, under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DataRow("\n")]
     [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-007")]
     [Requirement("SHARED-GETONLY-008")]
-    public async Task CommentBetweenTheIndexerAndAMemberBehindItOnTheSameLineWithholdsFix(string endOfLine)
+    public async Task CommentBetweenTheIndexerAndAMemberBehindItOnTheSameLineStaysBehindTheConvertedIndexer(string endOfLine)
     {
         const string source = """
                               class C
@@ -756,12 +757,83 @@ public class RH3210GetOnlyIndexersShouldUseAnExpressionBodyAnalyzerTests : Batch
                               }
                               """;
 
-        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       public int this[int i] => i; /* c */
+                                       public int B => 2;
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
     }
 
     /// <summary>
-    /// Verifying that the fix is withheld when a delimited documentation comment behind the closing brace of the accessor list
-    /// separates the indexer from a member behind it on the same line, in every documentation mode, under LF and CRLF
+    /// Verifying that a delimited comment between a member in front and the indexer on the same line no longer withholds the
+    /// fix: the comment stays behind the member in front, and the converted indexer starts the next line, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-007")]
+    [Requirement("SHARED-GETONLY-008")]
+    public async Task CommentBetweenTheIndexerAndAMemberInFrontOfItOnTheSameLineStaysBehindTheMemberInFront(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  public int D => 3; /* c */ public int this[int i] {|RH3210:{ get => i; }|}
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       public int D => 3; /* c */
+                                       public int this[int i] => i;
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifying that a delimited comment between an indexer of a type written on one line and the member in front of it
+    /// does not withhold the fix: the line does not begin with a member, so the members and the comment stay on the type's
+    /// line, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-007")]
+    [Requirement("SHARED-GETONLY-008")]
+    public async Task CommentBetweenAnIndexerOfATypeWrittenOnOneLineAndAMemberInFrontKeepsThemOnTheLine(string endOfLine)
+    {
+        const string source = """
+                              namespace N
+                              {
+                                  class C { private int _x; /* c */ public int this[int i] {|RH3210:{ get => i; }|} }
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   namespace N
+                                   {
+                                       class C { private int _x; /* c */ public int this[int i] => i; }
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifying that a delimited documentation comment between the indexer and a member behind it on the same line goes onto
+    /// the next line with the member it documents, where the document is parsed with documentation comments, under LF and
+    /// CRLF
     /// </summary>
     /// <param name="documentationMode">Documentation mode of the syntax tree</param>
     /// <param name="endOfLine">Line break of the document</param>
@@ -771,10 +843,9 @@ public class RH3210GetOnlyIndexersShouldUseAnExpressionBodyAnalyzerTests : Batch
     [DataRow(DocumentationMode.Parse, "\r\n")]
     [DataRow(DocumentationMode.Diagnose, "\n")]
     [DataRow(DocumentationMode.Diagnose, "\r\n")]
-    [DataRow(DocumentationMode.None, "\n")]
-    [DataRow(DocumentationMode.None, "\r\n")]
+    [Requirement("SHARED-FIX-007")]
     [Requirement("SHARED-GETONLY-008")]
-    public async Task DocumentationCommentBetweenTheIndexerAndAMemberBehindItOnTheSameLineWithholdsFix(DocumentationMode documentationMode, string endOfLine)
+    public async Task DocumentationCommentBetweenTheIndexerAndAMemberBehindItGoesOntoTheNextLineWithThatMember(DocumentationMode documentationMode, string endOfLine)
     {
         const string source = """
                               class C
@@ -783,12 +854,51 @@ public class RH3210GetOnlyIndexersShouldUseAnExpressionBodyAnalyzerTests : Batch
                               }
                               """;
 
-        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine), documentationMode);
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       public int this[int i] => i;
+                                       /** c */ public int B => 2;
+                                   }
+                                   """;
+
+        await Verify(ConvertEndOfLine(source, endOfLine), ConvertEndOfLine(fixedSource, endOfLine), test => test.SolutionTransforms.Add((solution, projectId) => ApplyDocumentationModeToTestProject(solution, projectId, documentationMode)));
     }
 
     /// <summary>
-    /// Verifying that the fix is withheld when a delimited documentation comment separates the indexer from a member in front
-    /// of it on the same line, in every documentation mode, under LF and CRLF
+    /// Verifying that a delimited documentation comment between the indexer and a member behind it on the same line stays
+    /// behind the converted indexer, where the document is parsed without documentation comments, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-007")]
+    [Requirement("SHARED-GETONLY-008")]
+    public async Task DocumentationCommentBetweenTheIndexerAndAMemberBehindItStaysBehindTheIndexerWithoutDocumentationParsing(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  public int this[int i] {|RH3210:{ get => i; }|} /** c */ public int B => 2;
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       public int this[int i] => i; /** c */
+                                       public int B => 2;
+                                   }
+                                   """;
+
+        await Verify(ConvertEndOfLine(source, endOfLine), ConvertEndOfLine(fixedSource, endOfLine), test => test.SolutionTransforms.Add(ApplyDocumentationModeNoneToTestProject));
+    }
+
+    /// <summary>
+    /// Verifying that a delimited documentation comment between a member in front and the indexer on the same line goes onto
+    /// the next line with the indexer, where the document is parsed with documentation comments, under LF and CRLF
     /// </summary>
     /// <param name="documentationMode">Documentation mode of the syntax tree</param>
     /// <param name="endOfLine">Line break of the document</param>
@@ -798,10 +908,9 @@ public class RH3210GetOnlyIndexersShouldUseAnExpressionBodyAnalyzerTests : Batch
     [DataRow(DocumentationMode.Parse, "\r\n")]
     [DataRow(DocumentationMode.Diagnose, "\n")]
     [DataRow(DocumentationMode.Diagnose, "\r\n")]
-    [DataRow(DocumentationMode.None, "\n")]
-    [DataRow(DocumentationMode.None, "\r\n")]
+    [Requirement("SHARED-FIX-007")]
     [Requirement("SHARED-GETONLY-008")]
-    public async Task DocumentationCommentBetweenTheIndexerAndAMemberInFrontOfItOnTheSameLineWithholdsFix(DocumentationMode documentationMode, string endOfLine)
+    public async Task DocumentationCommentBetweenTheIndexerAndAMemberInFrontOfItGoesOntoTheNextLineWithTheIndexer(DocumentationMode documentationMode, string endOfLine)
     {
         const string source = """
                               class C
@@ -810,7 +919,46 @@ public class RH3210GetOnlyIndexersShouldUseAnExpressionBodyAnalyzerTests : Batch
                               }
                               """;
 
-        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine), documentationMode);
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       public int D => 3;
+                                       /** c */ public int this[int i] => i;
+                                   }
+                                   """;
+
+        await Verify(ConvertEndOfLine(source, endOfLine), ConvertEndOfLine(fixedSource, endOfLine), test => test.SolutionTransforms.Add((solution, projectId) => ApplyDocumentationModeToTestProject(solution, projectId, documentationMode)));
+    }
+
+    /// <summary>
+    /// Verifying that a delimited documentation comment between a member in front and the indexer on the same line stays
+    /// behind the member in front, where the document is parsed without documentation comments, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-007")]
+    [Requirement("SHARED-GETONLY-008")]
+    public async Task DocumentationCommentBetweenTheIndexerAndAMemberInFrontOfItStaysBehindThatMemberWithoutDocumentationParsing(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  public int D => 3; /** c */ public int this[int i] {|RH3210:{ get => i; }|}
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       public int D => 3; /** c */
+                                       public int this[int i] => i;
+                                   }
+                                   """;
+
+        await Verify(ConvertEndOfLine(source, endOfLine), ConvertEndOfLine(fixedSource, endOfLine), test => test.SolutionTransforms.Add(ApplyDocumentationModeNoneToTestProject));
     }
 
     /// <summary>

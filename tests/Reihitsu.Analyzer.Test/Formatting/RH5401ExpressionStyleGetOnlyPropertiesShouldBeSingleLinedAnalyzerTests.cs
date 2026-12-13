@@ -2504,6 +2504,40 @@ public class RH5401ExpressionStyleGetOnlyPropertiesShouldBeSingleLinedAnalyzerTe
         await Verify(ConvertEndOfLine(testCode, endOfLine), ConvertEndOfLine(fixedCode, endOfLine));
     }
 
+    /// <summary>
+    /// Verifies that Fix All of two reported properties, the second starting on the last line of the first and a third member
+    /// starting on the last line of the second, gives the result of the single fixes one after another, in one iteration, with
+    /// every member on a line of its own, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-002")]
+    [Requirement("SHARED-FIX-007")]
+    public async Task FixAllOfTwoPropertiesChainedAcrossLinesBeforeAThirdMemberEqualsTheSingleFixesInOneIteration(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    {|RH5401:int P
+                                        => 1;|} {|RH5401:int Q
+                                        => 2;|} int R => 3;
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     int P => 1;
+                                     int Q => 2;
+                                     int R => 3;
+                                 }
+                                 """;
+
+        await VerifyFixAllInOneIterationWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

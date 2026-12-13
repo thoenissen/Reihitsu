@@ -9,6 +9,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CodeActions;
 using Microsoft.CodeAnalysis.CodeFixes;
 using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Testing;
 using Microsoft.CodeAnalysis.Text;
@@ -16,6 +17,8 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using Reihitsu.Analyzer.Test.Verifiers;
 using Reihitsu.Formatter;
+
+using HostMetadataReferences = Reihitsu.Formatter.Test.Helpers.HostMetadataReferences;
 
 namespace Reihitsu.Analyzer.Test.Base;
 
@@ -140,13 +143,14 @@ public abstract class AnalyzerTestsBase<TAnalyzer, TCodeFix> : AnalyzerTestsBase
     /// <param name="source">The source text with markup for every expected diagnostic</param>
     /// <param name="fixedSource">The expected fixed source text, without markup</param>
     /// <param name="endOfLine">Line break of both texts</param>
+    /// <param name="onConfigure">Additional configuration of the markup-based verification, such as the number of Fix All iterations it expects</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    protected static async Task VerifyEachCodeFixWithEndOfLine(string source, string fixedSource, string endOfLine)
+    protected static async Task VerifyEachCodeFixWithEndOfLine(string source, string fixedSource, string endOfLine, Action<CSharpCodeFixVerifierTest<TAnalyzer, TCodeFix>> onConfigure = null)
     {
         var sourceWithEndOfLine = source.Replace("\r\n", "\n").Replace("\n", endOfLine);
         var fixedSourceWithEndOfLine = fixedSource.Replace("\r\n", "\n").Replace("\n", endOfLine);
 
-        await Verify(sourceWithEndOfLine, fixedSourceWithEndOfLine);
+        await Verify(sourceWithEndOfLine, fixedSourceWithEndOfLine, onConfigure);
 
         TestFileMarkupParser.GetSpans(sourceWithEndOfLine, out var currentSource, out ImmutableDictionary<string, ImmutableArray<TextSpan>> spans);
 
@@ -164,6 +168,21 @@ public abstract class AnalyzerTestsBase<TAnalyzer, TCodeFix> : AnalyzerTestsBase
         }
 
         Assert.AreEqual(fixedSourceWithEndOfLine, currentSource);
+    }
+
+    /// <summary>
+    /// Verifies that one Fix All application corrects every diagnostic marked in the source in a single iteration, in the
+    /// document, the project, and the solution, and that its result is the result of applying the single fixes one after
+    /// another (SHARED-FIX-002), with every line break of both texts written as <paramref name="endOfLine"/>. The single
+    /// fixes are also applied to the raw text, so the line ending of every intermediate result is checked
+    /// </summary>
+    /// <param name="source">The source text with markup for every expected diagnostic, of which there are several</param>
+    /// <param name="fixedSource">The expected fixed source text, without markup</param>
+    /// <param name="endOfLine">Line break of both texts</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    protected static async Task VerifyFixAllInOneIterationWithEndOfLine(string source, string fixedSource, string endOfLine)
+    {
+        await VerifyEachCodeFixWithEndOfLine(source, fixedSource, endOfLine, test => test.NumberOfFixAllIterations = 1);
     }
 
     /// <summary>
@@ -249,9 +268,9 @@ public abstract class AnalyzerTestsBase<TAnalyzer, TCodeFix> : AnalyzerTestsBase
 
     /// <summary>
     /// Runs the analyzer over the provided source, applies the first code action offered for the first fixable
-    /// diagnostic and returns the resulting source text. Unlike the markup-based verifier, the raw text is returned
-    /// without line-ending normalization, so it can be used to assert that a fix preserves the document's
-    /// end-of-line style
+    /// diagnostic in document order and returns the resulting source text. Unlike the markup-based verifier, the raw
+    /// text is returned without line-ending normalization, so it can be used to assert that a fix preserves the
+    /// document's end-of-line style
     /// </summary>
     /// <param name="source">Source text</param>
     /// <param name="preprocessorSymbols">Preprocessor symbols to define for parsing</param>
@@ -264,8 +283,10 @@ public abstract class AnalyzerTestsBase<TAnalyzer, TCodeFix> : AnalyzerTestsBase
 
     /// <summary>
     /// Runs the analyzer over the provided source, applies the first code action offered for the first fixable
-    /// diagnostic and returns the resulting raw source text, or <see langword="null"/> when the code fix registers no
-    /// action for that diagnostic
+    /// diagnostic in document order and returns the resulting raw source text, or <see langword="null"/> when the code
+    /// fix registers no action for that diagnostic. The analyzer reports its diagnostics in no fixed order, so the
+    /// diagnostic is chosen by its position in the document, as the single fixes are applied one after another in
+    /// document order (SHARED-FIX-002)
     /// </summary>
     /// <param name="source">Source text</param>
     /// <param name="preprocessorSymbols">Preprocessor symbols to define for parsing</param>
@@ -281,7 +302,11 @@ public abstract class AnalyzerTestsBase<TAnalyzer, TCodeFix> : AnalyzerTestsBase
             var analyzers = ImmutableArray.Create<DiagnosticAnalyzer>(new TAnalyzer());
             var diagnostics = await compilation.WithAnalyzers(analyzers).GetAnalyzerDiagnosticsAsync(CancellationToken.None).ConfigureAwait(false);
             var codeFixProvider = new TCodeFix();
-            var diagnostic = diagnostics.FirstOrDefault(item => codeFixProvider.FixableDiagnosticIds.Contains(item.Id))
+            var diagnostic = diagnostics.Where(item => codeFixProvider.FixableDiagnosticIds.Contains(item.Id))
+                                        .OrderBy(item => item.Location.SourceSpan.Start)
+                                        .ThenBy(item => item.Location.SourceSpan.End)
+                                        .ThenBy(item => item.Id, StringComparer.Ordinal)
+                                        .FirstOrDefault()
                                  ?? throw new InvalidOperationException("The analyzer did not report a fixable diagnostic.");
             var actions = new List<CodeAction>();
             var context = new CodeFixContext(document,
@@ -342,6 +367,31 @@ public abstract class AnalyzerTestsBase<TAnalyzer, TCodeFix> : AnalyzerTestsBase
 
             return text.ToString();
         }
+    }
+
+    /// <summary>
+    /// Applies the code fix at each location the callbacks select, one after another in the order given, each time to the
+    /// raw result of the previous fix, and returns the resulting raw source text. Used where a test chooses the order in
+    /// which a user applies the single fixes, rather than document order, and fails when a fix is not offered at a location
+    /// </summary>
+    /// <param name="source">Source text without markup</param>
+    /// <param name="diagnosticId">Diagnostic ID</param>
+    /// <param name="locationProviders">Callbacks that select, on the current text, the diagnostic location of each fix in turn</param>
+    /// <returns>The source text after applying every fix</returns>
+    protected static async Task<string> ApplyCodeFixesAtInOrderAsync(string source, string diagnosticId, params Func<SyntaxNode, Location>[] locationProviders)
+    {
+        var currentSource = source;
+
+        for (var fixIndex = 0; fixIndex < locationProviders.Length; fixIndex++)
+        {
+            var fixedSource = await TryApplyCodeFixAtAsync(currentSource, diagnosticId, locationProviders[fixIndex]).ConfigureAwait(false);
+
+            Assert.IsNotNull(fixedSource, $"Fix {fixIndex + 1} of the chosen order must be offered on:{Environment.NewLine}{currentSource}");
+
+            currentSource = fixedSource;
+        }
+
+        return currentSource;
     }
 
     /// <summary>
@@ -475,6 +525,113 @@ public abstract class AnalyzerTestsBase<TAnalyzer, TCodeFix> : AnalyzerTestsBase
         {
             Assert.IsEmpty(actions, $"No code fix may be offered for the diagnostic at {diagnostic.Location.SourceSpan} in a file with a syntax error.");
         }
+    }
+
+    /// <summary>
+    /// Verifies that the parser leaves exactly one brace missing around the source's single attribute list, the brace
+    /// that <paramref name="missingBrace"/> selects on the nearest enclosing <typeparamref name="TScope"/>, and that the
+    /// analyzer reports exactly one diagnostic, on that list, for which the code fix registers no action. A fixture
+    /// that the parser reads into another shape fails here instead of passing on a brace the test did not mean
+    /// </summary>
+    /// <typeparam name="TScope">Kind of the enclosing scope whose brace is missing</typeparam>
+    /// <param name="source">The source text without markup</param>
+    /// <param name="missingBrace">Selects the missing brace of the scope</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    protected static async Task VerifyNoCodeFixIsOfferedWhileAnEnclosingBraceIsMissing<TScope>(string source, Func<TScope, SyntaxToken> missingBrace)
+        where TScope : SyntaxNode
+    {
+        var attributeList = GetSingleAttributeList(source);
+        var scope = attributeList.Ancestors().OfType<TScope>().FirstOrDefault();
+
+        Assert.IsNotNull(scope, $"The attribute list must be enclosed by a {typeof(TScope).Name}.");
+
+        var brace = missingBrace(scope);
+
+        Assert.IsTrue(brace.IsMissing, $"The selected brace of the enclosing {typeof(TScope).Name} must be missing.");
+        Assert.IsGreaterThan(scope.SpanStart, attributeList.SpanStart, "The scope must start before the attribute list, so its braces enclose it.");
+        AssertOnlyMissingBraceAroundList(attributeList, brace);
+
+        var result = await RegisterActionsForEveryDiagnosticAsync(source, []).ConfigureAwait(false);
+
+        Assert.HasCount(1, result, "The analyzer must report exactly one diagnostic.");
+        Assert.AreEqual(attributeList.Span, result[0].Diagnostic.Location.SourceSpan, "The diagnostic must be on the attribute list.");
+        Assert.IsEmpty(result[0].Actions, "No code fix may be offered while an enclosing brace is missing.");
+    }
+
+    /// <summary>
+    /// Verifies that the parser leaves a brace of the declaration that owns the source's single attribute list missing,
+    /// and no brace of any other ancestor of the list, and that the analyzer reports the list and the code fix turns the
+    /// source into exactly <paramref name="fixedSource"/>, line endings included, on which the analyzer reports nothing
+    /// </summary>
+    /// <param name="source">The source text without markup</param>
+    /// <param name="fixedSource">The expected result of the fix</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    protected static async Task VerifyCodeFixWhileABraceOfTheOwnDeclarationIsMissing(string source, string fixedSource)
+    {
+        var attributeList = GetSingleAttributeList(source);
+        var declaration = attributeList.Parent;
+
+        Assert.IsNotNull(declaration);
+
+        var missingOwnBraces = declaration.ChildTokens()
+                                          .Where(token => (token.IsKind(SyntaxKind.OpenBraceToken) || token.IsKind(SyntaxKind.CloseBraceToken)) && token.IsMissing)
+                                          .ToList();
+
+        Assert.IsNotEmpty(missingOwnBraces, "A brace of the declaration that owns the attribute list must be missing.");
+
+        foreach (var ancestor in declaration.Ancestors())
+        {
+            Assert.DoesNotContain(token => token.IsMissing && (token.IsKind(SyntaxKind.OpenBraceToken) || token.IsKind(SyntaxKind.CloseBraceToken)), ancestor.ChildTokens(), $"No brace of the enclosing {ancestor.Kind()} may be missing.");
+        }
+
+        var result = await RegisterActionsForEveryDiagnosticAsync(source, []).ConfigureAwait(false);
+
+        Assert.HasCount(1, result, "The analyzer must report exactly one diagnostic.");
+        Assert.AreEqual(attributeList.Span, result[0].Diagnostic.Location.SourceSpan, "The diagnostic must be on the attribute list.");
+
+        var actual = await TryApplyCodeFixAsync(source).ConfigureAwait(false);
+
+        Assert.IsNotNull(actual, "The code fix must be offered while only a brace of the list's own declaration is missing.");
+        Assert.AreEqual(fixedSource, actual);
+
+        var remaining = await RegisterActionsForEveryDiagnosticAsync(actual, []).ConfigureAwait(false);
+
+        Assert.IsEmpty(remaining, "The analyzer must report nothing on the fixed source.");
+    }
+
+    /// <summary>
+    /// Parses the source and returns its single attribute list
+    /// </summary>
+    /// <param name="source">The source text without markup</param>
+    /// <returns>The attribute list</returns>
+    private static AttributeListSyntax GetSingleAttributeList(string source)
+    {
+        var lists = CSharpSyntaxTree.ParseText(source)
+                                    .GetRoot()
+                                    .DescendantNodes()
+                                    .OfType<AttributeListSyntax>()
+                                    .ToList();
+
+        Assert.HasCount(1, lists, "The source must hold exactly one attribute list.");
+
+        return lists[0];
+    }
+
+    /// <summary>
+    /// Fails the test when an ancestor of the attribute list misses a brace other than the expected one. Other missing
+    /// tokens, such as a field's semicolon after an unclosed initializer, enclose nothing and are allowed
+    /// </summary>
+    /// <param name="attributeList">Attribute list</param>
+    /// <param name="expectedMissingBrace">The one brace that is expected to be missing</param>
+    private static void AssertOnlyMissingBraceAroundList(SyntaxNode attributeList, SyntaxToken expectedMissingBrace)
+    {
+        var missingBraces = attributeList.Ancestors()
+                                         .SelectMany(ancestor => ancestor.ChildTokens())
+                                         .Where(token => token.IsMissing && (token.IsKind(SyntaxKind.OpenBraceToken) || token.IsKind(SyntaxKind.CloseBraceToken)))
+                                         .ToList();
+
+        Assert.HasCount(1, missingBraces, "Exactly one brace around the attribute list must be missing.");
+        Assert.AreEqual(expectedMissingBrace, missingBraces[0], "The missing brace must be the selected one.");
     }
 
     /// <summary>

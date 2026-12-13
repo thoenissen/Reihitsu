@@ -6,6 +6,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CodeActions;
 using Microsoft.CodeAnalysis.CodeFixes;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.CodeAnalysis.Diagnostics;
 
 using Reihitsu.Analyzer.CodeFixes.Core;
 using Reihitsu.Formatter;
@@ -32,6 +33,11 @@ public abstract class ExpressionBodyToBlockCodeFixProviderBase<TNode> : Reihitsu
     /// </summary>
     private readonly string _title;
 
+    /// <summary>
+    /// Analyzer that reports the diagnostics the code fix corrects
+    /// </summary>
+    private readonly DiagnosticAnalyzer _analyzer;
+
     #endregion // Fields
 
     #region Constructor
@@ -41,10 +47,12 @@ public abstract class ExpressionBodyToBlockCodeFixProviderBase<TNode> : Reihitsu
     /// </summary>
     /// <param name="diagnosticId">Diagnostic ID</param>
     /// <param name="title">Title</param>
-    private protected ExpressionBodyToBlockCodeFixProviderBase(string diagnosticId, string title)
+    /// <param name="analyzer">Analyzer that reports the diagnostics the code fix corrects</param>
+    private protected ExpressionBodyToBlockCodeFixProviderBase(string diagnosticId, string title, DiagnosticAnalyzer analyzer)
     {
         _diagnosticId = diagnosticId;
         _title = title;
+        _analyzer = analyzer;
     }
 
     #endregion // Constructor
@@ -100,7 +108,8 @@ public abstract class ExpressionBodyToBlockCodeFixProviderBase<TNode> : Reihitsu
     /// <inheritdoc/>
     public sealed override FixAllProvider GetFixAllProvider()
     {
-        return WellKnownFixAllProviders.BatchFixer;
+        // Two members on one line are separated by the fixes of both, so the fixes run one after another (SHARED-FIX-002)
+        return DocumentOrderFixAllProvider.Create(_analyzer);
     }
 
     #endregion // CodeFixProvider

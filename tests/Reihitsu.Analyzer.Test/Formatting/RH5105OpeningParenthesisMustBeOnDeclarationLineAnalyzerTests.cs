@@ -1,6 +1,7 @@
 ﻿using System.Linq;
 using System.Threading.Tasks;
 
+using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Testing;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -50,7 +51,6 @@ public class RH5105OpeningParenthesisMustBeOnDeclarationLineAnalyzerTests : Batc
     [Requirement("RH5105-001")]
     [Requirement("RH5105-002")]
     [Requirement("RH5105-003")]
-    [Requirement("SHARED-WS-003")]
     public async Task VerifyIssueIsDetectedAndFixed()
     {
         const string testData = """
@@ -575,13 +575,13 @@ public class RH5105OpeningParenthesisMustBeOnDeclarationLineAnalyzerTests : Batc
     }
 
     /// <summary>
-    /// Verifies that the fix only joins the parenthesis and keeps the layout of the rest of the parameter list
+    /// Verifies that the fix lays out the parameter list from the new column of the parenthesis, so the further parameter is
+    /// aligned under the first one
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5105-003")]
-    [Requirement("SHARED-WS-003")]
-    public async Task VerifyFixKeepsTheLayoutOfTheRemainingParameters()
+    public async Task VerifyFixAlignsTheRemainingParametersUnderTheFirst()
     {
         const string testData = """
                                 internal class TestClass
@@ -597,7 +597,7 @@ public class RH5105OpeningParenthesisMustBeOnDeclarationLineAnalyzerTests : Batc
                                  internal class TestClass
                                  {
                                      void Method(int first,
-                                                int second)
+                                                 int second)
                                      {
                                      }
                                  }
@@ -612,7 +612,6 @@ public class RH5105OpeningParenthesisMustBeOnDeclarationLineAnalyzerTests : Batc
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5105-003")]
-    [Requirement("SHARED-WS-003")]
     public async Task VerifyIssueIsFixedWithCrLf()
     {
         const string testData = """
@@ -704,6 +703,835 @@ public class RH5105OpeningParenthesisMustBeOnDeclarationLineAnalyzerTests : Batc
         await Verify(testCode, testCode);
     }
 
+    /// <summary>
+    /// Verifies the spec example of RH5105-003: the fix moves the opening parenthesis behind the token in front of it and lays
+    /// out the parameter list from its new column, under LF and CRLF line endings
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5105-003")]
+    public async Task SpecExampleFixLaysOutTheParameterList(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M
+                                        {|RH5105:(|}int a,
+                                               int b)
+                                    {
+                                    }
+                                }
+
+                                delegate void D
+                                    {|RH5105:(|}int a,
+                                    int b);
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void M(int a,
+                                            int b)
+                                     {
+                                     }
+                                 }
+
+                                 delegate void D(int a,
+                                                 int b);
+                                 """;
+
+        await VerifyEachCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+
+        AssertFormattingChangesNothing(fixedData);
+    }
+
+    /// <summary>
+    /// Verifies that the fix puts parameters that share a line among wrapped ones each on a line of their own, aligned under
+    /// the first one, under LF and CRLF line endings
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5105-003")]
+    public async Task FixSplitsParametersThatShareALineAmongWrappedOnes(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void P
+                                        {|RH5105:(|}int a, int b,
+                                        int c)
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void P(int a,
+                                            int b,
+                                            int c)
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a comment behind the closing parenthesis lies outside the list and keeps the fix, under LF and CRLF line
+    /// endings
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5105-003")]
+    [Requirement("RH5105-004")]
+    public async Task CommentBehindTheClosingParenthesisKeepsTheFix(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M
+                                        {|RH5105:(|}int a,
+                                        int b) // after
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void M(int a,
+                                            int b) // after
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the spec example of RH5105-004: a comment in the parameter list keeps the diagnostic and withholds the fix,
+    /// under LF and CRLF line endings
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5105-004")]
+    public async Task SpecExampleCommentInTheListWithholdsTheFix()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M
+                                        {|RH5105:(|}int a, // first
+                                        int b)
+                                    {
+                                    }
+
+                                    void N
+                                        {|RH5105:(|}int a,
+                                        // second
+                                        int b)
+                                    {
+                                    }
+                                }
+                                """;
+
+        foreach (var endOfLine in new[] { "\n", "\r\n" })
+        {
+            await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, endOfLine));
+        }
+    }
+
+    /// <summary>
+    /// Verifies that a comment, a directive, or disabled text in each gap of the parameter list, and inside a parameter, keeps
+    /// the diagnostic and withholds the fix, under LF and CRLF line endings
+    /// </summary>
+    /// <param name="list">The text of the parameter list behind the opening parenthesis</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow(" // all\n        int a,\n        int b)", DisplayName = "End-of-line comment behind the opening parenthesis")]
+    [DataRow("/* c */ int a,\n        int b)", DisplayName = "Delimited comment in front of the first parameter")]
+    [DataRow("int a /* c */,\n        int b)", DisplayName = "Delimited comment in front of a comma")]
+    [DataRow("int a, /* c */ int b,\n        int c)", DisplayName = "Delimited comment between two parameters on one line")]
+    [DataRow("int a,\n        int b /* c */)", DisplayName = "Delimited comment in front of the closing parenthesis")]
+    [DataRow("int /* c */ a,\n        int b)", DisplayName = "Delimited comment inside a parameter")]
+    [DataRow("int a,\n#pragma warning disable CS0168\n        int b)", DisplayName = "Pragma between two parameters")]
+    [DataRow("int a,\n#if false\n        int x,\n#endif\n        int b)", DisplayName = "Disabled text between two parameters")]
+    [DataRow("int a,\n#if DEBUG\n        int x,\n#endif\n        int b)", DisplayName = "Conditional directive around a parameter")]
+    [Requirement("RH5105-004")]
+    public async Task CommentOrDirectiveInTheListWithholdsTheFix(string list)
+    {
+        var testData = $$"""
+                         class C
+                         {
+                             void M
+                                 {|RH5105:(|}{{list}}
+                             {
+                             }
+                         }
+                         """;
+
+        foreach (var endOfLine in new[] { "\n", "\r\n" })
+        {
+            await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, endOfLine), DocumentationMode.Parse);
+            await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, endOfLine), DocumentationMode.Parse, "DEBUG");
+        }
+    }
+
+    /// <summary>
+    /// Verifies that a documentation comment in the parameter list keeps the diagnostic and withholds the fix in every
+    /// documentation mode, under LF and CRLF line endings
+    /// </summary>
+    /// <param name="list">The text of the parameter list behind the opening parenthesis</param>
+    /// <param name="documentationMode">Documentation mode of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("int a, /// c\n        int b)", DocumentationMode.Parse, DisplayName = "Single-line, ending the line, Parse")]
+    [DataRow("int a, /// c\n        int b)", DocumentationMode.Diagnose, DisplayName = "Single-line, ending the line, Diagnose")]
+    [DataRow("int a, /// c\n        int b)", DocumentationMode.None, DisplayName = "Single-line, ending the line, None")]
+    [DataRow("int a,\n        /// c\n        int b)", DocumentationMode.Parse, DisplayName = "Single-line, own line, Parse")]
+    [DataRow("int a,\n        /// c\n        int b)", DocumentationMode.Diagnose, DisplayName = "Single-line, own line, Diagnose")]
+    [DataRow("int a,\n        /// c\n        int b)", DocumentationMode.None, DisplayName = "Single-line, own line, None")]
+    [DataRow("int a, /** c */ int b,\n        int c)", DocumentationMode.Parse, DisplayName = "Delimited, followed by a parameter, Parse")]
+    [DataRow("int a, /** c */ int b,\n        int c)", DocumentationMode.Diagnose, DisplayName = "Delimited, followed by a parameter, Diagnose")]
+    [DataRow("int a, /** c */ int b,\n        int c)", DocumentationMode.None, DisplayName = "Delimited, followed by a parameter, None")]
+    [DataRow("int a, /** c */\n        int b)", DocumentationMode.Parse, DisplayName = "Delimited, ending the line, Parse")]
+    [DataRow("int a, /** c */\n        int b)", DocumentationMode.Diagnose, DisplayName = "Delimited, ending the line, Diagnose")]
+    [DataRow("int a, /** c */\n        int b)", DocumentationMode.None, DisplayName = "Delimited, ending the line, None")]
+    [Requirement("RH5105-004")]
+    public async Task DocumentationCommentInTheListWithholdsTheFixInEveryDocumentationMode(string list, DocumentationMode documentationMode)
+    {
+        var testData = $$"""
+                         class C
+                         {
+                             void M
+                                 {|RH5105:(|}{{list}}
+                             {
+                             }
+                         }
+                         """;
+
+        foreach (var endOfLine in new[] { "\n", "\r\n" })
+        {
+            await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, endOfLine), documentationMode);
+        }
+    }
+
+    /// <summary>
+    /// Verifies the withheld spec example of RH5105-005: a parameter whose first token stands on the line of the reported
+    /// opening parenthesis and that ends on a later line keeps the diagnostic and withholds the fix, whether the join shifts
+    /// it right or left, whether it is the only parameter, and whether it is the first parameter or a later one on that line,
+    /// under LF and CRLF line endings
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5105-005")]
+    public async Task SpecExampleParameterThatSpansLinesFromTheParenthesisLineWithholdsTheFix()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void N
+                                        {|RH5105:(|}int a = 1 +
+                                                 2,
+                                        int b = 0)
+                                    {
+                                    }
+
+                                    void O
+                                                        {|RH5105:(|}int a = 1 +
+                                                                 2,
+                                        int b = 0)
+                                    {
+                                    }
+
+                                    void P
+                                        {|RH5105:(|}int a = 1 +
+                                                 2)
+                                    {
+                                    }
+
+                                    void Q
+                                        {|RH5105:(|}int a, int b = 3 +
+                                                        4)
+                                    {
+                                    }
+                                }
+                                """;
+
+        foreach (var endOfLine in new[] { "\n", "\r\n" })
+        {
+            await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, endOfLine));
+        }
+    }
+
+    /// <summary>
+    /// Verifies that a parameter whose first token stands on the line of the reported opening parenthesis and that ends on a
+    /// later line withholds the fix for every kind of later line: the content and closing lines of a raw string, the lines of
+    /// a verbatim string, and a parameter name below its type, for the first parameter, a later one on that line, and a list
+    /// of one parameter, with the join shifting the line right or left, under LF and CRLF line endings
+    /// </summary>
+    /// <param name="list">The opening parenthesis with its indentation, and the parameter list behind it</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("        {|RH5105:(|}string s = \"\"\"\n            x\n            \"\"\",\n        int b = 0)", DisplayName = "Raw string, first parameter, join shifts right")]
+    [DataRow("                        {|RH5105:(|}string s = \"\"\"\n                            x\n                            \"\"\",\n        int b = 0)", DisplayName = "Raw string, first parameter, join shifts left")]
+    [DataRow("        {|RH5105:(|}string s = \"\"\"\n            x\n            \"\"\")", DisplayName = "Raw string, list of one parameter")]
+    [DataRow("        {|RH5105:(|}int a, string s = \"\"\"\n            x\n            \"\"\")", DisplayName = "Raw string, later parameter on the parenthesis line")]
+    [DataRow("        {|RH5105:(|}string s = @\"x\ny\",\n        int b = 0)", DisplayName = "Verbatim string, first parameter")]
+    [DataRow("        {|RH5105:(|}int\n            a,\n        int b)", DisplayName = "Parameter name below its type, first parameter")]
+    [DataRow("        {|RH5105:(|}int a = 1 +\n                 2, int b = 0)", DisplayName = "First parameter ends on the line of the next parameter")]
+    [DataRow("        {|RH5105:(|}int a, int b = 1 +\n                2, int c = 0)", DisplayName = "Middle of three parameters, followed by one on its last line")]
+    [Requirement("RH5105-005")]
+    public async Task ParameterThatSpansLinesFromTheParenthesisLineWithholdsTheFix(string list)
+    {
+        var testData = $$"""
+                         class C
+                         {
+                             void M
+                         {{list}}
+                             {
+                             }
+                         }
+                         """;
+
+        foreach (var endOfLine in new[] { "\n", "\r\n" })
+        {
+            await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, endOfLine));
+        }
+    }
+
+    /// <summary>
+    /// Verifies the kept spec example of RH5105-005: a parameter that spans lines but starts a later line than the opening
+    /// parenthesis keeps the fix, and moves as one piece with its first token, under LF and CRLF line endings
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5105-003")]
+    [Requirement("RH5105-005")]
+    public async Task SpecExampleParameterThatSpansLinesFromALaterLineKeepsTheFix(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void R
+                                        {|RH5105:(|}int a,
+                                        int b = 1 +
+                                                2)
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void R(int a,
+                                            int b = 1 +
+                                                    2)
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the kept side of RH5105-005 next to its withheld side: parameters that stand on the line of the opening
+    /// parenthesis from their first to their last token, followed by a parameter that spans lines from a later line, keep the
+    /// fix when the join shifts the line left, and a raw string that starts a later line moves as one piece with its
+    /// parameter, under LF and CRLF line endings
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5105-003")]
+    [Requirement("RH5105-005")]
+    public async Task ParameterThatSpansLinesFromALaterLineKeepsTheFix(string endOfLine)
+    {
+        const string testData = """"
+                                class C
+                                {
+                                    void R
+                                                        {|RH5105:(|}int a,
+                                        int b = 1 +
+                                                2)
+                                    {
+                                    }
+
+                                    void S
+                                        {|RH5105:(|}int a,
+                                        string s = """
+                                            x
+                                            """)
+                                    {
+                                    }
+
+                                    void T
+                                                        {|RH5105:(|}int a, int b,
+                                        int c = 1 +
+                                                2)
+                                    {
+                                    }
+                                }
+                                """";
+        const string fixedData = """"
+                                 class C
+                                 {
+                                     void R(int a,
+                                            int b = 1 +
+                                                    2)
+                                     {
+                                     }
+
+                                     void S(int a,
+                                            string s = """
+                                                x
+                                                """)
+                                     {
+                                     }
+
+                                     void T(int a,
+                                            int b,
+                                            int c = 1 +
+                                                    2)
+                                     {
+                                     }
+                                 }
+                                 """";
+
+        await VerifyEachCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that Fix All lays out a parameter list whose fix RH5105-005 keeps and leaves a list whose fix it withholds as
+    /// written, with its diagnostic still reported, under LF and CRLF line endings
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5105-005")]
+    public async Task FixAllLeavesAListWhoseFixIsWithheldForAParameterThatSpansLines()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M
+                                        {|RH5105:(|}int a,
+                                        int b)
+                                    {
+                                    }
+
+                                    void N
+                                        {|RH5105:(|}int a = 1 +
+                                                 2,
+                                        int b = 0)
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void M(int a,
+                                            int b)
+                                     {
+                                     }
+
+                                     void N
+                                         {|RH5105:(|}int a = 1 +
+                                                  2,
+                                         int b = 0)
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        foreach (var endOfLine in new[] { "\n", "\r\n" })
+        {
+            await Verify(ConvertEndOfLine(testData, endOfLine),
+                         ConvertEndOfLine(fixedData, endOfLine),
+                         static test =>
+                                {
+                                    // The diagnostic whose fix is withheld stays and is marked in the expected source
+                                    test.FixedState.MarkupHandling = MarkupMode.Allow;
+                                    test.BatchFixedState.MarkupHandling = MarkupMode.Allow;
+                                });
+        }
+    }
+
+    /// <summary>
+    /// Verifies that the fix lays out the parameter list of a record, a record struct, a delegate, the case-type list of a
+    /// union, the primary constructor of a class and of a struct, and the parameter of an extension block, and leaves the
+    /// body behind the closing parenthesis where it is, under LF and CRLF line endings
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5105-003")]
+    public async Task FixLaysOutTheParameterListOfEveryKindOfType(string endOfLine)
+    {
+        const string testData = """
+                                record R
+                                    {|RH5105:(|}int A,
+                                    int B);
+
+                                record struct S
+                                    {|RH5105:(|}int A,
+                                    int B, int C);
+
+                                delegate void D
+                                    {|RH5105:(|}int a,
+                                    int b);
+
+                                union U
+                                    {|RH5105:(|}int, string,
+                                    long);
+
+                                class P
+                                    {|RH5105:(|}int a,
+                                    int b)
+                                {
+                                    public int Sum => a + b;
+                                }
+
+                                struct Q
+                                    {|RH5105:(|}int a,
+                                    int b)
+                                {
+                                    public int Sum => a + b;
+                                }
+
+                                static class X
+                                {
+                                    extension
+                                        {|RH5105:(|}string s)
+                                    {
+                                        public int Size => s.Length;
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 record R(int A,
+                                          int B);
+
+                                 record struct S(int A,
+                                                 int B,
+                                                 int C);
+
+                                 delegate void D(int a,
+                                                 int b);
+
+                                 union U(int,
+                                         string,
+                                         long);
+
+                                 class P(int a,
+                                         int b)
+                                 {
+                                     public int Sum => a + b;
+                                 }
+
+                                 struct Q(int a,
+                                          int b)
+                                 {
+                                     public int Sum => a + b;
+                                 }
+
+                                 static class X
+                                 {
+                                     extension(string s)
+                                     {
+                                         public int Size => s.Length;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyEachCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix lays out the parameter list of a constructor with an initializer on the next line, a finalizer,
+    /// a generic method with a constraint, an expression-bodied operator, a conversion operator, a local function, and an
+    /// anonymous method, and leaves the tokens and the body behind the closing parenthesis where they are, under LF and CRLF
+    /// line endings
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5105-003")]
+    public async Task FixLaysOutTheParameterListOfEveryKindOfMember(string endOfLine)
+    {
+        const string testData = """
+                                using System;
+
+                                class B
+                                {
+                                    public B(int a)
+                                    {
+                                    }
+                                }
+
+                                class C : B
+                                {
+                                    public C
+                                        {|RH5105:(|}int a,
+                                        int b)
+                                        : base(a)
+                                    {
+                                    }
+
+                                    ~C
+                                        {|RH5105:(|})
+                                    {
+                                    }
+
+                                    void G<T>
+                                        {|RH5105:(|}T a,
+                                        T b)
+                                        where T : class
+                                    {
+                                    }
+
+                                    public static C operator +
+                                        {|RH5105:(|}C a,
+                                        C b) => a;
+
+                                    public static implicit operator int
+                                        {|RH5105:(|}C a) => 0;
+
+                                    void M()
+                                    {
+                                        void L
+                                            {|RH5105:(|}int x,
+                                            int y)
+                                        {
+                                        }
+
+                                        Func<int, int, int> g = delegate
+                                            {|RH5105:(|}int x,
+                                            int y)
+                                        {
+                                            return x;
+                                        };
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 using System;
+
+                                 class B
+                                 {
+                                     public B(int a)
+                                     {
+                                     }
+                                 }
+
+                                 class C : B
+                                 {
+                                     public C(int a,
+                                              int b)
+                                         : base(a)
+                                     {
+                                     }
+
+                                     ~C()
+                                     {
+                                     }
+
+                                     void G<T>(T a,
+                                               T b)
+                                         where T : class
+                                     {
+                                     }
+
+                                     public static C operator +(C a,
+                                                                C b) => a;
+
+                                     public static implicit operator int(C a) => 0;
+
+                                     void M()
+                                     {
+                                         void L(int x,
+                                                int y)
+                                         {
+                                         }
+
+                                         Func<int, int, int> g = delegate(int x,
+                                                                          int y)
+                                         {
+                                             return x;
+                                         };
+                                     }
+                                 }
+                                 """;
+
+        await VerifyEachCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix is withheld when a parameter that spans lines has a tab in front of its later line, which moves,
+    /// and that the diagnostic is still reported, under LF and CRLF line endings
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("SHARED-FIX-013")]
+    public async Task FixIsWithheldForATabInFrontOfALaterLineOfAParameter(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M
+                                        {|RH5105:(|}int a,
+                                        int b = 1 +
+                                →→→→→→→→2)
+                                    {
+                                    }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(ExpandWhitespaceMarkers(testData), endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that a tab in front of a parameter on one line withholds nothing: the fix is offered and aligns the parameter,
+    /// under LF and CRLF line endings
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("SHARED-FIX-013")]
+    public async Task FixAlignsAParameterOnOneLineWithATabInFrontOfIt(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M
+                                        {|RH5105:(|}int a,
+                                →→int b)
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void M(int a,
+                                            int b)
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(testData), fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a declaration the formatter refuses, outside the parameter list, does not withhold the fix, because the
+    /// fix formats only the parameter list, and that the refused declaration stays as written, under LF and CRLF line endings
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("SHARED-FIX-010")]
+    public async Task FixIsOfferedWhenTheMemberBodyHoldsADeclarationTheFormatterRefuses(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M
+                                        {|RH5105:(|}int a,
+                                        int b)
+                                    {
+                                        int /* c */ x = 1;
+                                        System.Console.WriteLine(x);
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void M(int a,
+                                            int b)
+                                     {
+                                         int /* c */ x = 1;
+                                         System.Console.WriteLine(x);
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that one Fix All application lays out a method's parameter list and the parameter list of an anonymous method
+    /// on a line that the method's fix moves, as the single fixes applied one after another in document order do, under LF
+    /// and CRLF line endings
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("SHARED-FIX-002")]
+    [Requirement("RH5105-003")]
+    public async Task FixAllLaysOutAnAnonymousMethodParameterListOnALineTheFixOfAnEarlierListMoves(string endOfLine)
+    {
+        const string testData = """
+                                using System;
+
+                                class C
+                                {
+                                    int F(Func<int, int, int> f) => 0;
+
+                                    int M
+                                        {|RH5105:(|}int a,
+                                        int b) => F(delegate
+                                            {|RH5105:(|}int x,
+                                            int y) { return x; });
+                                }
+                                """;
+        const string fixedData = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     int F(Func<int, int, int> f) => 0;
+
+                                     int M(int a,
+                                           int b) => F(delegate(int x,
+                                                                int y) { return x; });
+                                 }
+                                 """;
+
+        await VerifyFixAllInOneIterationWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase
@@ -715,12 +1543,14 @@ public class RH5105OpeningParenthesisMustBeOnDeclarationLineAnalyzerTests : Batc
                                 internal class TestClass
                                 {
                                     void MethodA
-                                    {|#0:(|}int value)
+                                    {|#0:(|}int first,
+                                    int second)
                                     {
                                     }
 
                                     void MethodB
-                                    {|#1:(|}int value)
+                                    {|#1:(|}int first,
+                                    int second, int third)
                                     {
                                     }
                                 }
@@ -729,20 +1559,22 @@ public class RH5105OpeningParenthesisMustBeOnDeclarationLineAnalyzerTests : Batc
         const string fixedCode = """
                                  internal class TestClass
                                  {
-                                     void MethodA(int value)
+                                     void MethodA(int first,
+                                                  int second)
                                      {
                                      }
 
-                                     void MethodB(int value)
+                                     void MethodB(int first,
+                                                  int second,
+                                                  int third)
                                      {
                                      }
                                  }
                                  """;
 
-        // Each fix only collapses the narrow whitespace gap between its own declaration's name and its own opening
-        // parenthesis, so the two gaps here, separated by a complete method body, can never share or abut a text
-        // span; interference is structurally unreachable for this rule's gap-only fix, so this proves both
-        // occurrences are corrected independently
+        // Each fix moves its own opening parenthesis and lays out its own parameter list; the two lists are separated by a
+        // complete method body, so neither fix moves the other list; a list on a line that an earlier fix moves is covered by
+        // FixAllLaysOutAnAnonymousMethodParameterListOnALineTheFixOfAnEarlierListMoves
         return new FixAllScenario(testCode,
                                   fixedCode,
                                   Diagnostics(RH5105OpeningParenthesisMustBeOnDeclarationLineAnalyzer.DiagnosticId, MessageFormat, 2));

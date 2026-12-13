@@ -61,7 +61,12 @@ public sealed class CodeFixRunCommandLanguageVersionTests
     private const string UsageLine = "usage: apply-fix <diagnostic-id> <fixture-directory> [--max-iterations <positive-integer>] [--lang-version <version>]";
 
     /// <summary>
-    /// The second line of the usage text
+    /// The second line of the usage text, which names the diagnostics-only mode
+    /// </summary>
+    private const string DiagnosticsOnlyUsageLine = "       apply-fix --diagnostics-only <diagnostic-id> <fixture-directory> [--lang-version <version>]";
+
+    /// <summary>
+    /// The third line of the usage text
     /// </summary>
     private const string HelpLine = "       apply-fix --help";
 
@@ -342,7 +347,7 @@ public sealed class CodeFixRunCommandLanguageVersionTests
 
             // Assert
             var newLine = error.NewLine;
-            var expectedError = $"{expectedMessage}{newLine}{UsageLine}{newLine}{HelpLine}{newLine}";
+            var expectedError = $"{expectedMessage}{newLine}{UsageLine}{newLine}{DiagnosticsOnlyUsageLine}{newLine}{HelpLine}{newLine}";
 
             Assert.AreEqual(ExitCodes.Error, exitCode);
             Assert.AreEqual(expectedError, error.ToString());
@@ -385,7 +390,7 @@ public sealed class CodeFixRunCommandLanguageVersionTests
         var exitCode = await CodeFixRunCommand.ExecuteAsync(["--help"], output, error, TestContext.CancellationToken);
 
         // Assert
-        var expectedOutput = $"{UsageLine}{output.NewLine}{HelpLine}{output.NewLine}";
+        var expectedOutput = $"{UsageLine}{output.NewLine}{DiagnosticsOnlyUsageLine}{output.NewLine}{HelpLine}{output.NewLine}";
 
         Assert.AreEqual(ExitCodes.Success, exitCode);
         Assert.AreEqual(expectedOutput, output.ToString());

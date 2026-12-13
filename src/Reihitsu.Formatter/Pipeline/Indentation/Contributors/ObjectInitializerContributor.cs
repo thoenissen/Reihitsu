@@ -36,7 +36,7 @@ internal sealed class ObjectInitializerContributor : ILayoutContributor
     {
         var anchorColumn = LayoutComputer.GetAdjustedColumn(anchorKeyword, model);
 
-        AlignInitializerToColumn(anchorColumn, initializer, model, alignOpenBrace: true);
+        AlignInitializerToColumn(anchorColumn, anchorKeyword, initializer, model, alignOpenBrace: true);
     }
 
     /// <summary>
@@ -44,17 +44,18 @@ internal sealed class ObjectInitializerContributor : ILayoutContributor
     /// optionally aligning the open brace to the same column
     /// </summary>
     /// <param name="anchorColumn">The column to align the close brace and, optionally, the open brace to</param>
+    /// <param name="anchorToken">The token <paramref name="anchorColumn"/> is the column of</param>
     /// <param name="initializer">The initializer expression</param>
     /// <param name="model">The layout model</param>
     /// <param name="alignOpenBrace"><see langword="true"/> to also align the open brace to <paramref name="anchorColumn"/>; otherwise, <see langword="false"/></param>
-    private static void AlignInitializerToColumn(int anchorColumn, InitializerExpressionSyntax initializer, LayoutModel model, bool alignOpenBrace)
+    private static void AlignInitializerToColumn(int anchorColumn, SyntaxToken anchorToken, InitializerExpressionSyntax initializer, LayoutModel model, bool alignOpenBrace)
     {
         if (alignOpenBrace)
         {
-            LayoutComputer.SetIfFirstOnLine(initializer.OpenBraceToken, anchorColumn, ObjectInitializerSource, model);
+            LayoutComputer.SetIfFirstOnLine(initializer.OpenBraceToken, anchorColumn, ObjectInitializerSource, model, anchorToken);
         }
 
-        LayoutComputer.SetIfFirstOnLine(initializer.CloseBraceToken, anchorColumn, ObjectInitializerSource, model);
+        LayoutComputer.SetIfFirstOnLine(initializer.CloseBraceToken, anchorColumn, ObjectInitializerSource, model, anchorToken);
 
         var memberColumn = anchorColumn + FormattingContext.IndentSize;
 
@@ -62,7 +63,7 @@ internal sealed class ObjectInitializerContributor : ILayoutContributor
         {
             var firstToken = expression.GetFirstToken();
 
-            LayoutComputer.SetIfFirstOnLine(firstToken, memberColumn, ObjectInitializerSource, model);
+            LayoutComputer.SetIfFirstOnLine(firstToken, memberColumn, ObjectInitializerSource, model, anchorToken);
         }
     }
 
@@ -139,7 +140,7 @@ internal sealed class ObjectInitializerContributor : ILayoutContributor
                     // multi-dimensional array are anchored to their own opening brace (FMT-INDENT-023)
                     var anchorColumn = LayoutComputer.GetAdjustedColumn(initializer.OpenBraceToken, model);
 
-                    AlignInitializerToColumn(anchorColumn, initializer, model, alignOpenBrace: false);
+                    AlignInitializerToColumn(anchorColumn, initializer.OpenBraceToken, initializer, model, alignOpenBrace: false);
                 }
                 break;
         }

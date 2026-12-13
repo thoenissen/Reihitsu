@@ -3,6 +3,8 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 using Reihitsu.Core.Enumerations;
+using Reihitsu.Formatter.Pipeline.Core.Rewriter;
+using Reihitsu.Formatter.Pipeline.Core.Utilities;
 using Reihitsu.Formatter.Pipeline.StructuralTransforms.Utilities;
 
 namespace Reihitsu.Formatter.Pipeline.StructuralTransforms.Rewriter;
@@ -14,7 +16,7 @@ namespace Reihitsu.Formatter.Pipeline.StructuralTransforms.Rewriter;
 /// and <c>typevar:</c> lists of any other owner. The merge writes no whitespace and keeps one line break the author wrote
 /// in the stretch it rewrites, so the line-break phase still finds the parameter written over several lines
 /// </summary>
-internal sealed class AttributeListMergeTransform : CSharpSyntaxRewriter
+internal sealed class AttributeListMergeTransform : KeptPartSkippingRewriter
 {
     #region Fields
 
@@ -47,7 +49,10 @@ internal sealed class AttributeListMergeTransform : CSharpSyntaxRewriter
 
         var updated = base.Visit(node);
 
-        if (updated == null || updated is AccessorDeclarationSyntax)
+        // A part that keeps its code in the layout-only mode keeps its attribute lists as written (FMT-PIPE-035)
+        if (updated == null
+            || updated is AccessorDeclarationSyntax
+            || KeptParts.IsKeptNode(updated))
         {
             return updated;
         }

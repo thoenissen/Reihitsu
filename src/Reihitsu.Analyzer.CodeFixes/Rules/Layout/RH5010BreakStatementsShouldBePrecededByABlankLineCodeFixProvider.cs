@@ -21,7 +21,7 @@ public class RH5010BreakStatementsShouldBePrecededByABlankLineCodeFixProvider : 
     /// Constructor
     /// </summary>
     public RH5010BreakStatementsShouldBePrecededByABlankLineCodeFixProvider()
-        : base(RH5010BreakStatementsShouldBePrecededByABlankLineAnalyzer.DiagnosticId, CodeFixResources.RH5010Title)
+        : base(RH5010BreakStatementsShouldBePrecededByABlankLineAnalyzer.DiagnosticId, CodeFixResources.RH5010Title, new RH5010BreakStatementsShouldBePrecededByABlankLineAnalyzer())
     {
     }
 

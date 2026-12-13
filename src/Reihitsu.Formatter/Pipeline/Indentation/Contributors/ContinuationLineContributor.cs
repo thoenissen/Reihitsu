@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -110,8 +110,10 @@ internal sealed class ContinuationLineContributor : ILayoutContributor
     }
 
     /// <summary>
-    /// Determines whether a token is a brace of a scope that block indentation places, or the <c>while</c> of a <c>do</c>
-    /// statement
+    /// Determines whether a token is a brace of a scope that block indentation places, the <c>while</c> of a <c>do</c>
+    /// statement, or a semicolon kept behind the closing brace of a type declaration, an enum, an extension block, or a
+    /// block-scoped namespace, which block indentation places at the depth of that brace, so its line begins in the column
+    /// of the brace's line (FMT-INDENT-040). The structural phase removes every other such semicolon (FMT-STRUCT-031)
     /// </summary>
     /// <param name="token">The token</param>
     /// <returns><see langword="true"/> if the token is placed by its scope; otherwise, <see langword="false"/></returns>
@@ -125,6 +127,7 @@ internal sealed class ContinuationLineContributor : ILayoutContributor
                                                                                            or AccessorListSyntax
                                                                                            or SwitchStatementSyntax,
                    SyntaxKind.WhileKeyword => token.Parent is DoStatementSyntax,
+                   SyntaxKind.SemicolonToken => EmptyTypeDeclarationSemicolonAnalysisUtilities.IsSemicolonBehindClosingBrace(token),
                    _ => false
                };
     }
@@ -204,6 +207,21 @@ internal sealed class ContinuationLineContributor : ILayoutContributor
     }
 
     /// <summary>
+    /// Gets the token that starts a line, which the column of a continuation line is measured from (FMT-INDENT-030)
+    /// </summary>
+    /// <param name="root">The root</param>
+    /// <param name="line">The line</param>
+    /// <returns>The first token on the line, or <see langword="default"/> when no token starts on it</returns>
+    private static SyntaxToken GetFirstTokenOnLine(SyntaxNode root, int line)
+    {
+        var token = root.FindToken(root.SyntaxTree.GetText().Lines[line].Start);
+
+        return LayoutComputer.GetLine(token) == line
+                   ? token
+                   : default;
+    }
+
+    /// <summary>
     /// Gets the column at which a line begins in the output of the indentation phase. The line on which a node-level root's
     /// first token stands begins at the line-start column the entry point passes, where it passes one (FMT-PIPE-024)
     /// </summary>
@@ -260,7 +278,7 @@ internal sealed class ContinuationLineContributor : ILayoutContributor
 
             if (TryGetLineColumn(node, constructLine, model, context, out var column))
             {
-                model.SetContinuation(LayoutComputer.GetLine(token), new TokenLayout(column + FormattingContext.IndentSize, "Continuation"));
+                model.SetContinuation(LayoutComputer.GetLine(token), new TokenLayout(column + FormattingContext.IndentSize, "Continuation", GetFirstTokenOnLine(node, constructLine)));
             }
         }
     }

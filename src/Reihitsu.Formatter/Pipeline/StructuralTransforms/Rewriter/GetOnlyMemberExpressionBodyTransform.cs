@@ -4,6 +4,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 using Reihitsu.Core;
 using Reihitsu.Formatter.Data;
+using Reihitsu.Formatter.Pipeline.Core.Rewriter;
 
 namespace Reihitsu.Formatter.Pipeline.StructuralTransforms.Rewriter;
 
@@ -16,7 +17,7 @@ namespace Reihitsu.Formatter.Pipeline.StructuralTransforms.Rewriter;
 /// <see cref="FormattingContext.LanguageVersion"/> rather than the node's parse options, because a node that an earlier
 /// rewriter replaced belongs to a new tree whose options fall back to the defaults
 /// </summary>
-internal sealed class GetOnlyMemberExpressionBodyTransform : CSharpSyntaxRewriter
+internal sealed class GetOnlyMemberExpressionBodyTransform : KeptPartSkippingRewriter
 {
     #region Fields
 

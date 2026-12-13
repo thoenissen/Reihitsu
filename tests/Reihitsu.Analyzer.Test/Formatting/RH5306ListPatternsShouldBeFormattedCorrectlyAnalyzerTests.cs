@@ -569,6 +569,48 @@ public class RH5306ListPatternsShouldBeFormattedCorrectlyAnalyzerTests : BatchCo
         await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies the RH5306-004 example: every inner pattern starts its own line and keeps its spacing
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5306-004")]
+    [Requirement("SHARED-FIX-013")]
+    public async Task FixKeepsTheCodeOfAnInnerPattern(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    bool M(int[] v)
+                                    {
+                                        var a = v is {|RH5306:[>  1, .. var  rest
+                                                     ]|};
+
+                                        return a;
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     bool M(int[] v)
+                                     {
+                                         var a = v is [
+                                                          >  1,
+                                                          .. var  rest
+                                                      ];
+
+                                         return a;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

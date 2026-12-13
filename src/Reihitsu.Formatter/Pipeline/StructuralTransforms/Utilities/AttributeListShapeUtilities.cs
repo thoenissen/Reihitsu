@@ -125,13 +125,13 @@ internal static class AttributeListShapeUtilities
     }
 
     /// <summary>
-    /// Rebuilds the owner's attribute lists with one list split into single-attribute lists. The first created list keeps
-    /// the original opening bracket with its leading trivia, the last one the original closing bracket with its trivia, and
-    /// every list keeps the original specifier. The whitespace and line breaks behind the original opening bracket — in
-    /// front of the specifier, or of the first attribute when there is none — are dropped, and so is everything between two
-    /// attributes: the comma, and the whitespace, line breaks, and blank lines in front of it and behind it. The brackets the
-    /// split creates carry no trivia, so nothing stands between two created lists, and no created list holds anything
-    /// between its opening bracket and its specifier or attribute
+    /// Rebuilds the owner's attribute lists with one list split into single-attribute lists, built by the shared split
+    /// construction (<see cref="AttributeTargetUtilities.CreateSplitAttributeLists"/>) with no separator and with the trivia
+    /// around the attributes kept: the first created list keeps the original opening bracket with its leading trivia, the
+    /// last one the original closing bracket with its trivia, and every list keeps the original specifier. The whitespace
+    /// and line breaks behind the original opening bracket are dropped, and so is everything between two attributes. The
+    /// brackets the split creates carry no trivia, so nothing stands between two created lists, and the later phases place
+    /// them
     /// </summary>
     /// <param name="lists">The owner's current attribute lists</param>
     /// <param name="listToSplit">The multi-attribute list to split</param>
@@ -139,62 +139,20 @@ internal static class AttributeListShapeUtilities
     private static List<AttributeListSyntax> BuildSplitAttributeLists(IReadOnlyList<AttributeListSyntax> lists, AttributeListSyntax listToSplit)
     {
         var updatedLists = new List<AttributeListSyntax>(lists.Count - 1 + listToSplit.Attributes.Count);
-        var lastIndex = listToSplit.Attributes.Count - 1;
-        var target = listToSplit.Target?.WithLeadingTrivia(SyntaxFactory.TriviaList());
 
         foreach (var attributeList in lists)
         {
-            if (ReferenceEquals(attributeList, listToSplit) == false)
+            if (ReferenceEquals(attributeList, listToSplit))
+            {
+                updatedLists.AddRange(AttributeTargetUtilities.CreateSplitAttributeLists(listToSplit, SyntaxFactory.TriviaList(), true));
+            }
+            else
             {
                 updatedLists.Add(attributeList);
-
-                continue;
-            }
-
-            for (var index = 0; index <= lastIndex; index++)
-            {
-                updatedLists.Add(CreateSplitAttributeList(listToSplit, target, index));
             }
         }
 
         return updatedLists;
-    }
-
-    /// <summary>
-    /// Creates the single-attribute list that holds one attribute of a split list, with the trivia
-    /// <see cref="BuildSplitAttributeLists"/> describes: the first created list keeps the original opening bracket with its
-    /// leading trivia, the last one the original closing bracket with its trivia, the attribute keeps its leading trivia
-    /// only as the first attribute behind no specifier and its trailing trivia only as the last attribute, and the brackets
-    /// the split creates carry no trivia
-    /// </summary>
-    /// <param name="listToSplit">The multi-attribute list to split</param>
-    /// <param name="target">The list's specifier without its leading trivia, or <see langword="null"/> when it has none</param>
-    /// <param name="index">The index of the attribute in the list to split</param>
-    /// <returns>The created attribute list</returns>
-    private static AttributeListSyntax CreateSplitAttributeList(AttributeListSyntax listToSplit, AttributeTargetSpecifierSyntax target, int index)
-    {
-        var lastIndex = listToSplit.Attributes.Count - 1;
-        var attribute = listToSplit.Attributes[index];
-
-        if (index > 0
-            || target == null)
-        {
-            attribute = attribute.WithLeadingTrivia(SyntaxFactory.TriviaList());
-        }
-
-        if (index < lastIndex)
-        {
-            attribute = attribute.WithTrailingTrivia(SyntaxFactory.TriviaList());
-        }
-
-        var openBracket = index == 0
-                              ? listToSplit.OpenBracketToken.WithTrailingTrivia(SyntaxFactory.TriviaList())
-                              : SyntaxFactory.Token(SyntaxFactory.TriviaList(), SyntaxKind.OpenBracketToken, SyntaxFactory.TriviaList());
-        var closeBracket = index == lastIndex
-                               ? listToSplit.CloseBracketToken
-                               : SyntaxFactory.Token(SyntaxFactory.TriviaList(), SyntaxKind.CloseBracketToken, SyntaxFactory.TriviaList());
-
-        return SyntaxFactory.AttributeList(openBracket, target, SyntaxFactory.SingletonSeparatedList(attribute), closeBracket);
     }
 
     #endregion // Methods

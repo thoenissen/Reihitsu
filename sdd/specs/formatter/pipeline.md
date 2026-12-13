@@ -4,8 +4,8 @@
 |---|---|
 | ID prefix | FMT-PIPE |
 | Status | Active |
-| Code owners | `ReihitsuFormatter`, `FormattingPipeline`, `IFormattingPhase`, `PreparationPhase`, `FormattingContext`, `RootConstruct`, `RootConstructExtensions`, `TriviaFact`, `FluentChainBoundary`, `ReihitsuFormatterHelpers`, `LanguageVersionResolver`, `LineEndingUtilities`, `BlockWrapTriviaUtilities` |
-| Uses | CLI-021, FMT-UNSUP-020, PLAY-009, RH3208-003, RH7101-006, RH7201-004, SHARED-ATTR-018, SHARED-BLANK-002, SHARED-BLANK-008, SHARED-CHAIN-001, SHARED-COMMENT-012, SHARED-DIAG-001, SHARED-DOC-004, SHARED-FIX-001, SHARED-FIX-003, SHARED-FIX-005, SHARED-FIX-006, SHARED-FIX-007, SHARED-FIX-008, SHARED-FIX-010, SHARED-FIX-011, SHARED-FIX-012, SHARED-USING-009, SHARED-USING-010, FMT-BLANK-001, FMT-BLANK-011, FMT-BLANK-012, FMT-BLANK-013, FMT-BLANK-014, FMT-BLANK-018, FMT-BREAK-001, FMT-BREAK-006, FMT-BREAK-007, FMT-BREAK-011, FMT-BREAK-012, FMT-BREAK-014, FMT-BREAK-016, FMT-BREAK-021, FMT-BREAK-022, FMT-BREAK-026, FMT-BREAK-029, FMT-BREAK-032, FMT-BREAK-033, FMT-BREAK-036, FMT-BREAK-046, FMT-BREAK-058, FMT-CLEAN-001, FMT-CLEAN-005, FMT-CLEAN-007, FMT-CLEAN-008, FMT-CLEAN-010, FMT-DOC-001, FMT-DOC-003, FMT-DOC-005, FMT-DOC-008, FMT-DOC-009, FMT-DOC-010, FMT-DOC-011, FMT-DOC-012, FMT-DOC-013, FMT-EOL-001, FMT-EOL-002, FMT-EOL-003, FMT-EOL-004, FMT-INDENT-002, FMT-INDENT-003, FMT-INDENT-004, FMT-INDENT-007, FMT-INDENT-008, FMT-INDENT-012, FMT-INDENT-018, FMT-INDENT-022, FMT-INDENT-024, FMT-INDENT-028, FMT-INDENT-030, FMT-INDENT-034, FMT-RAW-001, FMT-RAW-005, FMT-RAW-007, FMT-SPACE-002, FMT-SPACE-008, FMT-STRUCT-001, FMT-STRUCT-004, FMT-STRUCT-017, FMT-STRUCT-021, FMT-STRUCT-022, FMT-STRUCT-026, FMT-STRUCT-030, FMT-SWITCH-003, FMT-SWITCH-008, FMT-TAB-001, FMT-TAB-002, FMT-TAB-003, FMT-UNSUP-001, FMT-UNSUP-002, FMT-UNSUP-003, FMT-UNSUP-004, FMT-UNSUP-007, FMT-UNSUP-010, FMT-USING-003, FMT-USING-010 |
+| Code owners | `ReihitsuFormatter`, `FormattingPipeline`, `IFormattingPhase`, `PreparationPhase`, `FormattingContext`, `RootConstruct`, `RootConstructExtensions`, `TriviaFact`, `FluentChainBoundary`, `ReihitsuFormatterHelpers`, `LanguageVersionResolver`, `LineEndingUtilities`, `BlockWrapTriviaUtilities`, `KeptParts`, `KeptLinesAbove`, `KeptPartSkippingRewriter`, `KeptPartLayout` |
+| Uses | CLI-021, PLAY-009, RH3208-003, RH5303-005, RH7101-006, RH7201-004, SHARED-ATTR-018, SHARED-BLANK-002, SHARED-BLANK-008, SHARED-CHAIN-001, SHARED-CHAIN-003, SHARED-COMMENT-012, SHARED-DIAG-001, SHARED-DOC-004, SHARED-FIX-001, SHARED-FIX-003, SHARED-FIX-005, SHARED-FIX-006, SHARED-FIX-007, SHARED-FIX-008, SHARED-FIX-010, SHARED-FIX-011, SHARED-FIX-012, SHARED-FIX-013, SHARED-USING-009, SHARED-USING-010, FMT-BLANK-001, FMT-BLANK-011, FMT-BLANK-012, FMT-BLANK-013, FMT-BLANK-014, FMT-BLANK-018, FMT-BREAK-001, FMT-BREAK-002, FMT-BREAK-006, FMT-BREAK-007, FMT-BREAK-011, FMT-BREAK-012, FMT-BREAK-013, FMT-BREAK-014, FMT-BREAK-015, FMT-BREAK-016, FMT-BREAK-017, FMT-BREAK-018, FMT-BREAK-019, FMT-BREAK-021, FMT-BREAK-022, FMT-BREAK-026, FMT-BREAK-029, FMT-BREAK-031, FMT-BREAK-032, FMT-BREAK-033, FMT-BREAK-036, FMT-BREAK-046, FMT-BREAK-058, FMT-CLEAN-001, FMT-CLEAN-004, FMT-CLEAN-005, FMT-CLEAN-007, FMT-CLEAN-008, FMT-CLEAN-010, FMT-DOC-001, FMT-DOC-003, FMT-DOC-005, FMT-DOC-008, FMT-DOC-009, FMT-DOC-010, FMT-DOC-011, FMT-DOC-012, FMT-DOC-013, FMT-EOL-001, FMT-EOL-002, FMT-EOL-003, FMT-EOL-004, FMT-INDENT-002, FMT-INDENT-003, FMT-INDENT-004, FMT-INDENT-006, FMT-INDENT-007, FMT-INDENT-008, FMT-INDENT-009, FMT-INDENT-010, FMT-INDENT-012, FMT-INDENT-018, FMT-INDENT-022, FMT-INDENT-023, FMT-INDENT-024, FMT-INDENT-028, FMT-INDENT-029, FMT-INDENT-030, FMT-INDENT-034, FMT-RAW-001, FMT-RAW-005, FMT-RAW-007, FMT-SPACE-002, FMT-SPACE-008, FMT-STRUCT-001, FMT-STRUCT-004, FMT-STRUCT-017, FMT-STRUCT-018, FMT-STRUCT-021, FMT-STRUCT-022, FMT-STRUCT-026, FMT-STRUCT-030, FMT-SWITCH-003, FMT-SWITCH-008, FMT-TAB-001, FMT-TAB-002, FMT-TAB-003, FMT-UNSUP-001, FMT-UNSUP-002, FMT-UNSUP-003, FMT-UNSUP-004, FMT-UNSUP-007, FMT-UNSUP-010, FMT-UNSUP-020, FMT-USING-003, FMT-USING-010 |
 
 This spec covers what holds for the formatter as a whole: the public entry points, the fixed phase order, and the invariants every phase must keep. What an individual phase decides is specified in that phase's own spec.
 
@@ -33,7 +33,7 @@ The formatter MUST apply its phases in this order, each phase receiving the outp
 | 3 | `RegionFormattingPhase` | [region-formatting.md](region-formatting.md) (FMT-REGION) |
 | 4 | `DocumentationCommentFormattingPhase` | [documentation-comments.md](documentation-comments.md) (FMT-DOC) |
 | 5 | `UsingDirectiveOrderingPhase` | [using-directives.md](using-directives.md) (FMT-USING) |
-| 6 | `LineBreakPhase` | [line-breaks.md](line-breaks.md) (FMT-BREAK) |
+| 6 | `LineBreakPhase` | [line-breaks.md](line-breaks.md) with its area specs [line-breaks-statements.md](line-breaks-statements.md), [line-breaks-declarations.md](line-breaks-declarations.md), [line-breaks-attributes-accessors.md](line-breaks-attributes-accessors.md), [line-breaks-lists-expressions.md](line-breaks-lists-expressions.md), and [line-breaks-joins.md](line-breaks-joins.md) (FMT-BREAK) |
 | 7 | `SwitchCaseBracePhase` | [switch-case-braces.md](switch-case-braces.md) (FMT-SWITCH) |
 | 8 | `BlankLinePhase` | [blank-lines.md](blank-lines.md) (FMT-BLANK) |
 | 9 | `HorizontalSpacingPhase` | [horizontal-spacing.md](horizontal-spacing.md) (FMT-SPACE) |
@@ -259,9 +259,9 @@ class C
 
 ### FMT-PIPE-007 — The file's predominant line ending is used
 
-The formatter MUST detect the file's predominant line ending by counting end-of-line trivia and documentation-comment newlines, use `\r\n` when it occurs at least as often as `\n`, and fall back to `Environment.NewLine` when the input contains no line break at all. A line break of a single character, such as a lone `\r`, MUST count as `\n`, so a file whose line breaks are all a lone `\r` gets `\n`. Every line break the formatter writes MUST use the detected line ending, and FMT-EOL rewrites the existing line breaks between tokens and inside documentation comments to it. Line breaks inside literals, inside other comments, and inside disabled text keep their original line ending (FMT-PIPE-002).
+The formatter MUST detect the file's predominant line ending by counting end-of-line trivia and documentation-comment newlines, use `\r\n` when it occurs at least as often as `\n`, and fall back to `Environment.NewLine` when the input contains no line break at all. A line break of a single character MUST count as `\n`: a lone `\r`, and each of the Unicode terminators U+0085, U+2028, and U+2029, so a file whose line breaks are all one of these gets `\n`. Every line break the formatter writes MUST use the detected line ending, and FMT-EOL rewrites the existing line breaks between tokens and inside documentation comments to it. Line breaks inside literals, inside other comments, and inside disabled text keep their original line ending (FMT-PIPE-002).
 
-Why: Mixed line endings produce whole-file diffs in version control. The majority wins because it is what the file's author most likely uses; a tie goes to `\r\n` so the decision is deterministic. A lone `\r` is not a line ending the formatter writes, so a file that uses it gets the one-character line ending it does write.
+Why: Mixed line endings produce whole-file diffs in version control. The majority wins because it is what the file's author most likely uses; a tie goes to `\r\n` so the decision is deterministic. A lone `\r` and the Unicode terminators are not line endings the formatter writes, so a file that uses them gets the one-character line ending it does write.
 
 Example — the input has four `\r\n` line breaks and one `\n` (`␍` marks a `\r`); the missing final line break is FMT-CLEAN's doing:
 
@@ -300,6 +300,8 @@ class C
 ```
 
 Every line break of the result is `\n`. With a second `\r\n` behind the closing brace, the count is a tie and every line break of the result is `\r\n`. In a file whose line breaks are all a lone `\r`, every line break of the result is `\n`.
+
+Example — the Unicode terminators count like a lone `\r` (not shown as blocks because the characters are invisible; the input is written as a C# string): the input `"class C\u2028{\u2028void M(){}\u2028int x;\r\n}"` has three U+2028 line breaks and one `\r\n`, so `\n` outnumbers `\r\n`, and the result is the second block of the first example above, with every line break `\n`. The same holds with U+0085 or U+2029 in place of U+2028. With `\r\n` in place of the third U+2028, the count is a tie and every line break of the result is `\r\n`.
 
 ### FMT-PIPE-008 — Version-dependent rules follow the language version
 
@@ -677,7 +679,7 @@ Status: Retired — the tab rule is now an invariant of the preparation phase; F
 
 ### FMT-PIPE-017 — Node-level targets take their columns from the indentation phase
 
-`FormatNodeInDocumentAsync` and `FormatNodeInDocumentWithContextAsync` MUST NOT change the column of a line after the last phase: every line they write back MUST end in the column the indentation phase gives it (FMT-PIPE-015), apart from the leading trivia they keep (FMT-PIPE-010, FMT-PIPE-018). The indentation phase MUST lay out the node they format — the target, or the context node — with the columns it gives that node at its depth, shifted by the node's offset: the column of the node's first token in the document, less the column the phase gives that token at the node's depth. The first token therefore stays in its column, a line placed by the depth keeps its place relative to the first token, and a line aligned to an anchor follows the anchor where the phase puts it. This holds for every line written back, also for a line that starts inside a comment that began on an earlier line, for the lines aligned to an anchor on such a line (FMT-INDENT-030), and for the content, hole, and closing lines of a multi-line raw string literal (FMT-RAW-001, FMT-RAW-007). When the first token stands behind the last line of a multi-line comment, the phase does not place its line (FMT-INDENT-007), the token keeps its column, and the offset is zero.
+`FormatNodeInDocumentAsync` and `FormatNodeInDocumentWithContextAsync` MUST NOT change the column of a line after the last phase: every line they write back MUST end in the column the indentation phase gives it (FMT-PIPE-015), apart from the leading trivia they keep (FMT-PIPE-010, FMT-PIPE-018). The indentation phase MUST lay out the node they format — the target, or the context node — with the columns it gives that node at its depth, shifted by the node's offset: the column of the node's first token in the document, less the column the phase gives that token at the node's depth. The first token therefore stays in its column, a line placed by the depth keeps its place relative to the first token, and a line aligned to an anchor follows the anchor where the phase puts it. The one exception is the `if` of an `else if` that `FormatNodeInDocumentAsync` formats: a line of it placed by the depth keeps its place relative to the start of the line on which the `else` and the `if` stand instead (FMT-PIPE-036). This holds for every line written back, also for a line that starts inside a comment that began on an earlier line, for the lines aligned to an anchor on such a line (FMT-INDENT-030), and for the content, hole, and closing lines of a multi-line raw string literal (FMT-RAW-001, FMT-RAW-007). When the first token stands behind the last line of a multi-line comment, the phase does not place its line (FMT-INDENT-007), the token keeps its column, and the offset is zero.
 
 The column of the first token in the document is the number of characters in front of it on its line, each one column, a tab included: both entry points keep the target's leading trivia in every case (FMT-PIPE-018), so every character in front of the node's first token is kept as it stands. A byte order mark at the start of the text counts as zero columns, as in the layout the phases compute; the raw-string move still counts it as FMT-RAW-005 states.
 
@@ -688,10 +690,10 @@ The target of `FormatNodeInDocumentWithContextAsync` MUST keep its first token o
 This holds in each way the phases' layout of the context can differ from the document in front of the target, and the code fixes reach each of them:
 
 - The target starts a later line of its context, and the context's layout gives that line another column or joins it to the line in front of it: the RH5111 fix of a variable declarator in its declaration — a local declaration, a field, or the initializer of a `for` statement, the first declarator on the line after its type included —, of a parameter in its parameter list, the first parameter on the line after `(` included, which the layout joins to `(`, and of an enum member in its enum.
-- The target does not start its line, and the context's layout breaks the line in front of it or changes the spacing in front of it on that line: the RH5111 fix of a parameter behind another parameter and of an enum member behind `{`, which the layout puts on a line of their own, and of a variable declarator, a parameter, or an enum member behind more than one space — behind its type, behind `(`, or behind the sibling in front of it —, which the layout puts one space behind it; and the RH3208 fix of a local function behind a label and more than one space.
+- The target does not start its line, and the context's layout breaks the line in front of it or changes the spacing in front of it on that line: the RH5111 fix of a parameter behind another parameter and of an enum member behind `{` or behind the enum member in front of it, which the layout puts on a line of their own, and of a variable declarator or a parameter behind more than one space — behind its type, behind `(`, or behind the sibling in front of it —, which the layout puts one space behind it; and the RH3208 fix of a local function behind a label and more than one space.
 - The target does not start its line, and the phases move the line it starts on, such as the closing line of a multi-line raw string literal that the indentation phase moves under its opening quotes (FMT-RAW-001): the RH5111 fix of a variable declarator or a parameter behind that closing line.
 
-A target whose first token the context's layout leaves on its line and in its column is laid out the same way, and its result is the context's layout: that covers a target that starts the context's first line, a target on a later line whose column the layout keeps, and a target that does not start its line and in front of which the phases change nothing on that line, such as the first parameter directly behind `(`, or a variable declarator, a parameter, or an enum member one space behind the sibling in front of it in the RH5111 fix, and a local function directly or one space behind its label in the RH3208 fix.
+A target whose first token the context's layout leaves on its line and in its column is laid out the same way, and its result is the context's layout: that covers a target that starts the context's first line, a target on a later line whose column the layout keeps, and a target that does not start its line and in front of which the phases change nothing on that line, such as the first parameter directly behind `(`, or a variable declarator or a parameter one space behind the sibling in front of it in the RH5111 fix, and a local function directly or one space behind its label in the RH3208 fix.
 
 Example — the first way: the RH5111 fix of the declarator `b`, which passes `b` as target and the local declaration as context. The context's layout puts `b` in column 12, as a continuation line of the declaration (FMT-INDENT-034); `b` keeps column 14, and `2` stands under `1` in column 24:
 
@@ -1043,11 +1045,329 @@ Example — in a class whose members are indented with two spaces, the RH3202 fi
 
 Example — not shown as input blocks because the inputs contain tabs: the statement `Call(1,` / `2);` is indented with two tabs, as is the method around it, and is the target. The tabs belong to the target's leading trivia, which the entry point keeps (FMT-PIPE-018), so they count as one column each and `Call` stands in column 2: the output is `→→Call(1,` / `       2);`, the first line with its two tabs and the second with seven spaces, and the lines of the method outside the target keep their tabs. In `→→var d = new List<int>` with its braces out of place and the `EqualsValueClauseSyntax` as target, the two tabs stand in front of the target and are kept, so they count as one column each: `new` stands in column 10, and the braces are written with ten spaces in front of them.
 
+### FMT-PIPE-036 — The `if` of an `else if` target is laid out from the start of its line
+
+When the target of `FormatNodeInDocumentAsync` is the `if` statement of an `else` clause and the clause's `else` keyword stands on the line on which the `if` keyword stands, the indentation phase MUST give every line of the target that it places by the depth the column it gives that line when the `if` keyword stands in the line-start column (FMT-PIPE-024), the column of the first token or comment on the line on which the `else` and the `if` stand: such a line keeps its place relative to the start of that line, not relative to the target's first token (FMT-PIPE-017). Those lines are the target's braces, the statements of its body, and the `else` keyword of its own `else` clause with what that clause holds. When the `else` keyword starts its line, the line starts at the `else`, and those lines stand under it; when code stands in front of the `else` on its line — the closing brace of the `if` that owns the `else`, or that whole `if` — they stand under the token or comment that starts the line. The line-start column is counted as FMT-PIPE-017 counts the column of the first token: the number of characters in front of it on its line, each one column, a tab included. The rest of FMT-PIPE-017 holds as it stands: the `if` keyword keeps its column, a line aligned to an anchor follows the anchor, and a continuation line is measured from the line-start column (FMT-INDENT-034).
+
+Both conditions decide:
+
+- **The `if` statement of an `else` clause.** An `if` that does not start its line for another reason — behind another statement, as the embedded statement of a loop, or behind a label — is no such target: its lines placed by the depth keep their place relative to its `if` keyword (FMT-PIPE-017). Neither is another statement that an `else` clause holds on the `else`'s line, such as the `while` of `else while (y) { M(y, x); }`: its braces stand under the `while` keyword (FMT-PIPE-017).
+- **On the line of its `else`.** The `else` keyword and the `if` keyword stand on one line, with or without a comment between them, whatever stands in front of the `else` on that line. An `if` that starts a line of its own below its `else`, such as one behind `else // c`, starts its line and keeps its column, and its lines placed by the depth keep their place relative to it (FMT-PIPE-017). An `if` behind the last line of a multi-line comment that began on the `else`'s line, as in `else /* a` ⏎ `b */ if (y) { M(y, x); }`, does not stand on the `else`'s line either: the comment trails the `else`, so the `if` is laid out like any target behind such a comment (FMT-PIPE-017), and its braces stand under its `if` keyword.
+
+No caller passes `FormatNodeInDocumentWithContextAsync` the `if` of an `else if` as target, nor such an `if` or its `else` clause as context, so this requirement does not decide that entry point.
+
+Why: The `if` of an `else if` stays at the level of the `if` that owns the `else` (FMT-INDENT-004), so whole-document formatting puts its braces and its body under the `else`, and under the closing brace of the owning `if` when the `else` stands behind it. Laid out from the `if` keyword, they stood five or more columns further right, the indentation rule reported them (RH5204), and formatting the result moved them again (SHARED-FIX-007). Everywhere else, a target that does not start its line keeps its lines placed by the depth under its first token: the maintainer decided that the braces of such an `if` belong under the `if` keyword, and for an `else if` at the start of the `else`'s line (change doc *A node-level `else if` target is laid out from the start of its line*).
+
+Example — the RH5403 fix formats the `if` of the `else if`; its braces and its body stand under the `else`, in column 8:
+
+```csharp
+class C
+{
+    void M(bool x, bool y)
+    {
+        if (x)
+        {
+            M(x, y);
+        }
+        else if (y) { M(y, x); }
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(bool x, bool y)
+    {
+        if (x)
+        {
+            M(x, y);
+        }
+        else if (y)
+        {
+            M(y, x);
+        }
+    }
+}
+```
+
+Example — with an `else` of its own, which is placed by the depth too and stands under the first `else`:
+
+```csharp
+class C
+{
+    void M(bool x, int a)
+    {
+        if (x)
+        {
+            a++;
+        }
+        else if (a > 0) { a--; } else { a++; }
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(bool x, int a)
+    {
+        if (x)
+        {
+            a++;
+        }
+        else if (a > 0)
+        {
+            a--;
+        }
+        else
+        {
+            a++;
+        }
+    }
+}
+```
+
+Example — the reported block is the trailing `else`'s block, so the fix formats the `if` of the `else if` in front of it; the `else if`, already laid out, keeps its braces in column 8, and the trailing `else` stands under the first `else`:
+
+```csharp
+class C
+{
+    void M(bool x, int a)
+    {
+        if (x)
+        {
+            a++;
+        }
+        else if (a > 0)
+        {
+            a--;
+        }
+        else { a++; }
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(bool x, int a)
+    {
+        if (x)
+        {
+            a++;
+        }
+        else if (a > 0)
+        {
+            a--;
+        }
+        else
+        {
+            a++;
+        }
+    }
+}
+```
+
+Example — the `else` stands behind the closing brace of the `if` that owns it; the line starts with that brace in column 8, and the braces stand in column 8 under it:
+
+```csharp
+class C
+{
+    void M(bool x, bool y)
+    {
+        if (x)
+        {
+            M(x, y);
+        } else if (y) { M(y, x); }
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(bool x, bool y)
+    {
+        if (x)
+        {
+            M(x, y);
+        } else if (y)
+        {
+            M(y, x);
+        }
+    }
+}
+```
+
+Example — the `else` stands behind the whole `if` that owns it, on one line; the line starts with that `if` in column 8, and the braces stand in column 8, not under the `else` in column 19:
+
+```csharp
+class C
+{
+    void M(bool x, bool y)
+    {
+        if (x) { } else if (y) { M(y, x); }
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(bool x, bool y)
+    {
+        if (x) { } else if (y)
+        {
+            M(y, x);
+        }
+    }
+}
+```
+
+Example — a comment between `else` and `if` leaves them on one line, and the braces stand under the `else`:
+
+```csharp
+class C
+{
+    void M(bool x, bool y)
+    {
+        if (x)
+        {
+            M(x, y);
+        }
+        else /* c */ if (y) { M(y, x); }
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(bool x, bool y)
+    {
+        if (x)
+        {
+            M(x, y);
+        }
+        else /* c */ if (y)
+        {
+            M(y, x);
+        }
+    }
+}
+```
+
+Example — a line aligned to an anchor on the condition's line follows the anchor: `2))` stands under `1` in column 19, and only the braces and the body are laid out from the `else`:
+
+```csharp
+class C
+{
+    void M(bool x, int a)
+    {
+        if (x)
+        {
+            a++;
+        }
+        else if (N(1,
+                2)) { a--; }
+    }
+
+    bool N(int x, int y)
+    {
+        return x > y;
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(bool x, int a)
+    {
+        if (x)
+        {
+            a++;
+        }
+        else if (N(1,
+                   2))
+        {
+            a--;
+        }
+    }
+
+    bool N(int x, int y)
+    {
+        return x > y;
+    }
+}
+```
+
+Example — the other side, an `if` behind another statement: the target is no `if` of an `else` clause, and its braces stand under its `if` keyword in column 13:
+
+```csharp
+class C
+{
+    void M(int a)
+    {
+        a++; if (a > 0) { a--; }
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(int a)
+    {
+        a++; if (a > 0)
+             {
+                 a--;
+             }
+    }
+}
+```
+
+Example — the other side, an `if` on a line of its own below its `else`: the `if` keeps column 12, and its braces stand under it:
+
+```csharp
+class C
+{
+    void M(bool x, bool y)
+    {
+        if (x)
+        {
+            M(x, y);
+        }
+        else // c
+            if (y) { M(y, x); }
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(bool x, bool y)
+    {
+        if (x)
+        {
+            M(x, y);
+        }
+        else // c
+            if (y)
+            {
+                M(y, x);
+            }
+    }
+}
+```
+
 ### FMT-PIPE-018 — The node-in-document entry points write back their target's leading trivia as in the document
 
 `FormatNodeInDocumentAsync` and `FormatNodeInDocumentWithContextAsync` MUST write back the target's leading trivia as it stands in the document, in every case, whether or not the target starts its line: its blank lines, its comments and directives in their columns, a documentation comment in its text and its columns, also one written behind the code in front of the target, and the whitespace in front of the target's first token. The blank-line requirements (FMT-BLANK-001, FMT-BLANK-011, FMT-BLANK-012, FMT-BLANK-013, FMT-BLANK-014), the documentation-comment requirements (FMT-DOC), and the columns the indentation phase gives those lines do not change it. The one exception is a target of `FormatNodeInDocumentWithContextAsync` that FMT-PIPE-029 moves off the line of another member in front of it: its leading trivia is written back as it stands, but the line break written in front of it puts what starts the new line where the context's depth places a member, not in the column the target's first token has in the document.
 
-Writing that trivia back MUST NOT move a line of the target that the indentation phase lays out: the trivia written back puts the target's first token on its line and in its column in the document (in the exception above, in the column the line break gives it), and the indentation phase lays out the target's other lines from that column, which the first-token column gives it for a target of `FormatNodeInDocumentAsync` and the target-position fact for a target of `FormatNodeInDocumentWithContextAsync` (FMT-PIPE-017, FMT-PIPE-024), not from the column the token has in the root. What the phases do in the root with that trivia and with the code in front of the target — a blank line they add or remove in it, a comment or a directive they move, a line break they add or remove in front of the target's first token, the spacing they write there, or a move of the line that token stands on — is not written back and decides no line or column of the result. For a target that does not start its line, what stands in front of it on that line is outside the target and stays as in the document (FMT-PIPE-010). The write-back also restores the tabs and line endings the preparation phase rewrites in every root (FMT-PIPE-019).
+Writing that trivia back MUST NOT move a line of the target that the indentation phase lays out: the trivia written back puts the target's first token on its line and in its column in the document (in the exception above, in the column the line break gives it), and the indentation phase lays out the target's other lines from that column, which the first-token column gives it for a target of `FormatNodeInDocumentAsync` and the target-position fact for a target of `FormatNodeInDocumentWithContextAsync` (FMT-PIPE-017, FMT-PIPE-024), not from the column the token has in the root. Only for the `if` of an `else if` target of `FormatNodeInDocumentAsync` are the lines placed by the depth laid out from the line-start column instead (FMT-PIPE-036); its `if` keyword still keeps its column in the document. What the phases do in the root with that trivia and with the code in front of the target — a blank line they add or remove in it, a comment or a directive they move, a line break they add or remove in front of the target's first token, the spacing they write there, or a move of the line that token stands on — is not written back and decides no line or column of the result. For a target that does not start its line, what stands in front of it on that line is outside the target and stays as in the document (FMT-PIPE-010). The write-back also restores the tabs and line endings the preparation phase rewrites in every root (FMT-PIPE-019).
 
 Why: The entry points serve code fixes alone: `FormatNodeInDocumentAsync` the fixes that format the node they change, and `FormatNodeInDocumentWithContextAsync` those whose target starts a later line of the context, such as the RH5111 fix of an enum member, a parameter, or a declarator. A fix must not change the blank lines between the code it changes and its neighbours, nor the comments and documentation comments above it (SHARED-FIX-006), and keeping the trivia as it stands keeps them; one owner keeps it for every fix, so no fix restores it on its own. The phases lay out the whole context and may decide that trivia differently, but the entry point discards their decision; a line of the target laid out from the place the discarded decision gave the first token — the lines aligned to that token — would stand off it. Laying those lines out from the column the written-back trivia gives the first token makes the write-back agree with the layout, whatever the phases did with the trivia in the root, so no phase needs to leave the trivia alone for it; and the preparation phase can replace tabs and line endings in the whole root before any other phase reads it while a tab-indented file keeps its tabs in front of the target.
 
@@ -1149,6 +1469,780 @@ class C
 ```
 
 On the other side, a documentation comment written behind the code in front of the target, as in `int _a; /** Doc */` followed by the target, a property `int P` written over several lines, on the next line, stays behind `int _a;`: the entry point writes the target's leading trivia back as it stands, so it neither moves the comment onto a line of its own (FMT-DOC-001) nor removes the whitespace in front of it.
+
+### FMT-PIPE-035 — The layout-only mode lays out a target around parts that keep their code
+
+`FormatNodeInDocumentAsync` MUST offer a layout-only mode, in which its caller passes, besides the target, the target's parts: runs of whole tokens inside the target, each from its first through its last token and taking every token between them, no two of which share a token. A part may hold the tokens of one node, such as an argument, a statement, or a member, or a run of tokens that is no single node, such as the head of an object creation from `new` through the token in front of its initializer's opening brace. In that mode the entry point MUST format the target as it does otherwise (FMT-PIPE-010, FMT-PIPE-017, FMT-PIPE-018), except that each part keeps its own code and the target's own tokens are laid out around the parts as they are kept. In particular:
+
+- **A part's code.** A part's code is its tokens, from its first through its last token, and the trivia between them. It MUST stay as written — the spacing between its tokens, its line breaks, the blank lines, comments, and directives inside it, and every construct nested in it — also where formatting the target otherwise would change it, apart from the joins and the columns the next bullets state. The trivia in front of a part's first token and behind its last token is not the part's code: it belongs to the gap around the part, which the phases lay out, apart from the lines above the part, which stay with the part where the caller asks for it (FMT-PIPE-037).
+- **Joins inside a part.** A line break inside a part that the line-break phase removes by a join (FMT-BREAK-031) MUST be removed as the phase removes it, the blank lines of its gap with it, and the joined gap gets the spaces FMT-SPACE gives it (FMT-SPACE-002): `out⏎var v` becomes `out var v` (FMT-BREAK-015), `x⏎+= 1` becomes `x += 1` (FMT-BREAK-016), `s⏎.Length` becomes `s.Length` (SHARED-CHAIN-003), and the argument list `P(⏎1, 2)` of a call inside a part becomes `P(1, 2)` (FMT-BREAK-012). A line break that the phase moves is no join, although FMT-BREAK-031 counts the gap it leaves as joined. Whether a rule of the phase joins or moves a line break is read from what that rule does to the part, not from the kinds of its tokens, and it is decided for each line break the rule removes from a gap of the part, by looking from that gap to each side, in this order:
+
+  1. **Move.** Where the rule writes a line break into the gap on the other side of a single token next to the removed gap, on either side, so that this token goes from the end of one line to the start of the next or back, the rule moves the line break, which MUST stay in the gap it is written in, and the other gap gets none. This holds whatever the rule writes on the other side of the removed gap: a rule that moves the line breaks of one construct in a single pass writes the next of them across the run of tokens between two moved line breaks, however many tokens that run holds, and each line break it moves across one token is still a move. It holds for every rule of the phase that moves a line break across a token, whatever the token's kind; for example, the line break behind a binary operator or a pattern combinator that FMT-BREAK-017 moves to the start of the next line, so `b +⏎a` keeps its line break behind `+`, and `s.Length +⏎s.Length +⏎c` keeps both of its line breaks, although the line break behind the first `+` has the three tokens `s.Length` on its other side up to the line break the rule writes in front of the second `+`, and so does `o is int or⏎System.String or⏎long`; the line break in front of a comma that starts a line, which FMT-BREAK-012 moves behind the comma, so `F(s.Length⏎, s.Length⏎, c)` keeps both of its line breaks in front of the commas; and the line break behind the `?` or the `:` of a conditional expression that FMT-BREAK-018 moves in front of it, so `a ?⏎b :⏎c` and `a ?⏎s.Length :⏎c` keep their line breaks behind `?` and `:`.
+  2. **Join.** Otherwise, where the rule writes no line break into a gap of the part on either side from which only tokens on one line separate the removed gap — no gap between the two holds a line break, before the rule or after it —, the rule joins the line break, as in `o is⏎string`, which becomes `o is string` (FMT-BREAK-017).
+  3. **Neither.** Otherwise the rule writes a line break into such a gap two or more tokens away, and into the gap one token away on neither side: the line break is neither moved across one token nor joined, the part MUST NOT keep its code, and the entry point lays it out as *A part that cannot keep its lines* states. The chain layout does so with a line break behind a link operator of two tokens, `?.` or `!.`, or of three, `!?.`, which it moves in front of the operator (FMT-BREAK-019): `.FirstOrDefault()?.⏎ToString()` inside a part lays the part out as the other mode lays it out, because the only line break the rule writes near the removed one stands in front of the `?`, two tokens away, while `.FirstOrDefault().⏎ToString()`, whose line break moves across the single token `.`, keeps its line break behind the `.`.
+
+  A line break the phase would write into a part, where the part has none, is not written.
+- **The shape around the parts.** Where a phase decides from the lines of a part whether a construct of the target stays on one line or puts each of its elements on a line of its own — an argument list or a parameter list (FMT-BREAK-012, FMT-BREAK-013), a bracketed argument list (FMT-BREAK-014), or a conditional expression (FMT-BREAK-018) — it MUST decide on the part as the result writes it: a part that still spans lines once its joins are made spans lines, and a part on one line does not, also where formatting it would break it over several lines, such as a lambda whose block body is written on one line.
+- **Where a part starts.** A part that starts a line of the result starts in the column the indentation phase gives that line. A part behind other code on its line follows that code as the result writes it, with the gap the phases write in front of the part. A token of the target behind a part, on the part's last line, follows the part as it is kept, and so does every line the indentation phase lays out from such a token: with the target `[1+2]` of an assignment kept as a part, the opening brace behind `[1+2] = ` stands two columns further left than behind the formatted `[1 + 2] = `, and the elements and the closing brace are laid out from the brace's column (FMT-INDENT-023).
+- **The later lines of a part.** Every later line of a part, other than a line the next bullet places, MUST start the part's shift further right than it is written — the number of columns the part's first token moves, negative for a move to the left — so that the part's lines keep their columns relative to each other; a line that a join removes is no later line. A line is classified by the string literals and comments it starts inside, and a raw string literal decides for every line inside it. A line that starts inside a raw string literal moves by the shift with the literal — a content line, the line of its closing quotes, and a line that starts in one of its interpolation holes alike, also where the line starts in a hole of another interpolated string that stands in such a hole, at any depth —, also where the literal's closing quotes do not stand in the column of its opening quotes, and a content line that holds only whitespace loses at most the whitespace it has. Inside a raw string literal, a line keeps its column only where it starts in the text of a string literal nested in one of the holes that is not itself a raw string literal, such as a verbatim string, where it starts inside a comment that spans lines, or where it is a comment line in column 0, as SHARED-FIX-007 (*Moved code*) classifies it. Outside every raw string literal of the part, a line that starts inside another string literal that spans lines — a verbatim string, or an interpolated string, also where the line starts at a hole or at the closing quote — or inside a comment that spans lines, and a line of disabled text, MUST keep its column. A blank line is written empty, and a comment line in column 0 and the line of a directive other than `#region` and `#endregion` keep their column, as SHARED-FIX-007 (*Moved code*) classifies these lines. A line that keeps its column keeps the whitespace in front of it as written. Inside a part, this bullet and the next are the only rules that decide the column of a later line: no other rule of the indentation phase that places a kind of line applies to it — not the alignment of a raw string literal under its opening quotes (FMT-RAW-001, FMT-RAW-007), not the column 0 of a directive (FMT-INDENT-009), and not the column of a token that starts a line in an interpolation hole. With the statement `var s = """⏎    text⏎    """;` as a part whose first token does not move, `text` and the closing quotes keep their columns, where the formatter otherwise aligns them under the opening quotes; an indented `#pragma` line inside a part keeps its column; with the argument `$"a{⏎x}b"` as a part that moves right, `x` keeps its column; and with the argument `$$"""⏎    a{{F($"x{⏎  y}z")}}b⏎    """` as a part that moves right, `y` moves with the raw string, although it starts in a hole of the non-raw `$"x{…}z"`, because that string stands in a hole of the raw string. These are the columns the indentation phase gives the part's lines: no step after it moves a line (FMT-PIPE-017).
+- **A line laid out from a token a join moves.** A join moves the tokens behind the joined line break onto the line in front of it; such a token that moves by another number of columns than the part's first token is a *joined token* here. A later line of a part *hangs from* the token the indentation phase lays it out from, its anchor (FMT-INDENT-030): the phase gives the line that token's column, as it aligns an argument with the first argument of its list (FMT-INDENT-012) or a link of a chain with its anchor (FMT-INDENT-029), or a column measured from it, as it aligns an operator that starts a line with the left operand it continues (FMT-INDENT-018), the block of a lambda with the lambda's anchor (FMT-INDENT-028), and the lines inside that block with its opening brace. A later line that hangs from a joined token, or from a token on a line this bullet places, MUST move by as many columns as the token it hangs from, and not by the part's shift, so that it keeps the offset to that token it is written with, also where that offset is not the one the indentation phase gives; its code stays as written. A line of a raw string literal that starts on a line this bullet places moves with that line, as the previous bullet moves it with the part's first line. With the argument `Inner(⏎"a",⏎"b")` as a part, the join puts `"a"` behind `Inner(`, and `"b"`, written under `"a"`, stays under it; written one column right of `"a"`, it stays one column right of it. With `Inner(⏎"a",⏎"b"⏎    +"x")`, `+"x"` stays four columns right of `"b"`; with `s⏎.Trim()⏎.ToUpper()`, `.ToUpper()` stays under `.Trim()`; and a lambda written under `"a"` stays under it, with its block and the lines inside the block.
+- **A part that cannot keep its lines.** A part that spans lines, one of whose later lines would, by the shift or by the previous bullet, start left of the indentation of the line on which the target's first token stands — the column of the first token or comment on that line —, MUST NOT keep its code: the entry point lays it out as it lays out the target in its other mode, as if the caller had not passed it as a part. Only the lines that move count: a line that keeps its column, a blank line, and an empty content line of a raw string literal do not. A content line of a raw string literal that holds only whitespace moves with the literal, so it counts, and it starts where its whitespace ends after the shift. A later line that starts in exactly that column keeps its code. A part from which the line-break phase removes a line break that it moves across one token on neither side and does not join is laid out in the other mode as well (*Joins inside a part*, case 3); a removed line break with a move across one token on one side is no such line break, whatever the phase writes on its other side.
+- **Blank lines between parts.** The blank lines in a gap between the last token of one part and the first token of the next, with no token of the target between them, as between two statements or two members, MUST stay as written: the entry point inserts none and removes none there. The blank lines of every other gap, such as one between a part and a comma, a `?`, a `:`, or a brace, are the phases'.
+
+No caller passes a part that spans lines with a tab in the whitespace in front of one of its lines, other than a line that keeps its column as SHARED-FIX-007 (*Moved code*) classifies it — a blank line, a comment line in column 0, or the line of a directive other than `#region` and `#endregion` —, because the fix is withheld for it (SHARED-FIX-013), so this requirement does not decide that case. It specifies the outcome only for the targets and parts that the code fixes pass under SHARED-FIX-013.
+
+Why: The code fixes of the layout rules lay out a construct whose diagnostic is about where its parts start and where its delimiters go, not about the code inside a part (SHARED-FIX-013). A part is a run of tokens rather than a node, because not every part a rule names is a node: the head of an object creation, from `new` through the token in front of the initializer's opening brace, is a part of RH5303 (RH5303-005) but no node of its own. Two decisions of that layout depend on the parts: whether the construct stays on one line or is wrapped, which the line-break phase owns, and the column of a line laid out from a token behind a part, which the indentation phase owns. Only those phases can make them on the parts as kept; a step after the pipeline that wrote the parts back into a layout made for the formatted parts would have to predict both (FMT-PIPE-001, FMT-PIPE-025). A line break that a join removes is not the author's layout worth keeping: formatting the document removes it anyway, and a list or a conditional wrapped only by such a line break is laid out as the one line it becomes, as whole-document formatting lays it out. A rule that moves the line breaks of one construct in a single pass, such as the operators of a wrapped sum whose operands are member accesses, `s.Length +⏎s.Length +⏎c`, moves each of them across one token, although the next line break it writes lies across a longer operand; that is code people commonly write, so a move across one token on either side decides, before anything the rule writes further away. A line break that the phase moves across more than one token, such as one behind a `?.` link in a chain that otherwise starts its links on their lines, is rare; keeping it would need the entry point to model each such move, while laying the part out as formatting lays it out reads nothing beyond what the phase did. A part moves as one piece: one shift for all its lines needs no mapping from the written lines to the formatter's lines. A part whose lines would land left of the line its construct starts on — typically the block body of a lambda written under the statement that holds it — is laid out as formatting lays it out, because keeping it would put the body left of its own statement, which formatting the document then moves again. A line inside a string literal or a comment cannot move without changing it (SHARED-FIX-003), while the lines of a raw string literal all move together, which keeps its value. The raw string literal moves as one piece with every line inside it whose text a move does not change, the lines of an interpolated string in one of its holes included, so each such line has one owner of its column. A content line of a raw string literal that holds only whitespace is text of the literal, not a blank line of the code (SHARED-FIX-007 counts a blank line only outside a string literal), so it moves with the literal and counts where it would start left of the construct's line. The blank lines between two statements or two members are the author's layout, as the blank lines between a node and its neighbours are (SHARED-FIX-006). A join changes where a token stands relative to the part's first token, so a later line laid out from that token cannot keep its column relative to both: it keeps its offset to the token it hangs from, which is the layout the author wrote around that token — an argument stays in line with the argument above it, an operator line keeps its indent under the operand it continues, and a lambda's block stays under its lambda — rather than a shift that would cut it off from that token. This is the part's own rule applied to the piece a join moves: the lines keep their columns relative to each other, relative to the token they hang from.
+
+Example — `FormatNodeInDocumentAsync` in the layout-only mode, with the argument list of `M` as target and its three arguments as parts:
+
+```csharp
+class C
+{
+    void N(int a, int b, int c, int x)
+    {
+        M(
+            1+2,
+            a+b
+                + c,
+            x
+            += 1);
+    }
+
+    void M(int p, int q, int r)
+    {
+    }
+}
+```
+
+```csharp
+class C
+{
+    void N(int a, int b, int c, int x)
+    {
+        M(1+2,
+          a+b
+              + c,
+          x += 1);
+    }
+
+    void M(int p, int q, int r)
+    {
+    }
+}
+```
+
+`1+2` keeps its spacing. The second argument moves two columns to the left, and `+ c` moves with it. The line break inside the third argument is joined, and the joined gap gets its space. The list is wrapped because the second argument still spans lines. In the other mode, the result is `M(1 + 2,⏎  a + b⏎  + c,⏎  x += 1);`, with `+ c` under `a`.
+
+Example — the layout-only mode with the argument list of `Q` as target and its two arguments as parts. The lambda is written on one line, so the list stays on one line:
+
+```csharp
+using System;
+
+class C
+{
+    void N()
+    {
+        Q(
+            x => { return x; }, 1);
+    }
+
+    void Q(Func<int, int> f, int i)
+    {
+    }
+}
+```
+
+```csharp
+using System;
+
+class C
+{
+    void N()
+    {
+        Q(x => { return x; }, 1);
+    }
+
+    void Q(Func<int, int> f, int i)
+    {
+    }
+}
+```
+
+In the other mode, the lambda's block is laid out over several lines (FMT-BREAK-002), and the list gets one argument per line (FMT-BREAK-013).
+
+Example — the layout-only mode with the assignment `[1+2] = { … }` as target, and its target `[1+2]` and the elements `1` and `2` as parts:
+
+```csharp
+using System.Collections.Generic;
+
+class X
+{
+    public List<int> this[int i]
+    {
+        get
+        {
+            return null;
+        }
+    }
+}
+
+class C
+{
+    void M()
+    {
+        var x = new X
+                {
+                    [1+2] =
+                    {
+                        1,
+                        2
+                    }
+                };
+    }
+}
+```
+
+```csharp
+using System.Collections.Generic;
+
+class X
+{
+    public List<int> this[int i]
+    {
+        get
+        {
+            return null;
+        }
+    }
+}
+
+class C
+{
+    void M()
+    {
+        var x = new X
+                {
+                    [1+2] = {
+                                1,
+                                2
+                            }
+                };
+    }
+}
+```
+
+In the other mode, the target becomes `[1 + 2]`, the brace stands two columns further right, and the elements and the closing brace with it.
+
+Example — the layout-only mode with the argument list of `GetOrAdd` as target and its two arguments as parts. The lambda moves five columns to the left, and its brace would start in column 3, left of `return` in column 8, so the lambda is laid out as in the other mode, its code formatted:
+
+```csharp
+using System.Collections.Concurrent;
+
+class C
+{
+    int N(ConcurrentDictionary<string, int> d, string key)
+    {
+        return d.GetOrAdd(key, k =>
+        {
+            return  k.Length;
+        });
+    }
+}
+```
+
+```csharp
+using System.Collections.Concurrent;
+
+class C
+{
+    int N(ConcurrentDictionary<string, int> d, string key)
+    {
+        return d.GetOrAdd(key,
+                          k =>
+                          {
+                              return k.Length;
+                          });
+    }
+}
+```
+
+Example — the two sides of that boundary, with the argument list of `M` as target and its arguments as parts. The second argument moves three columns to the left. Its second line, `c` in column 11, then starts in column 8, the column of `M`, and the argument keeps its code:
+
+```csharp
+class C
+{
+    void N(int a, int b, int c)
+    {
+        M(a, b +
+           c, 3);
+    }
+
+    void M(int x, int y, int z)
+    {
+    }
+}
+```
+
+```csharp
+class C
+{
+    void N(int a, int b, int c)
+    {
+        M(a,
+          b +
+        c,
+          3);
+    }
+
+    void M(int x, int y, int z)
+    {
+    }
+}
+```
+
+With `c` one column further left, in column 10, it would start in column 7, so the argument is laid out as in the other mode:
+
+```csharp
+class C
+{
+    void N(int a, int b, int c)
+    {
+        M(a, b +
+          c, 3);
+    }
+
+    void M(int x, int y, int z)
+    {
+    }
+}
+```
+
+```csharp
+class C
+{
+    void N(int a, int b, int c)
+    {
+        M(a,
+          b
+          + c,
+          3);
+    }
+
+    void M(int x, int y, int z)
+    {
+    }
+}
+```
+
+Example — the layout-only mode with the argument list of `Outer` as target and its two arguments as parts. The first argument moves nine columns to the right; the join inside it puts `"a"` behind `Inner(`, eleven columns right of where it is written, and `"b"`, written under `"a"`, stays under it in column 27 instead of moving nine columns to column 25:
+
+```csharp
+class C
+{
+    static string Outer(string a, string b) => a + b;
+
+    static string Inner(string a, string b) => a + b;
+
+    static string Use()
+    {
+        return Outer(
+            Inner(
+                "a",
+                "b"),
+            "c");
+    }
+}
+```
+
+```csharp
+class C
+{
+    static string Outer(string a, string b) => a + b;
+
+    static string Inner(string a, string b) => a + b;
+
+    static string Use()
+    {
+        return Outer(Inner("a",
+                           "b"),
+                     "c");
+    }
+}
+```
+
+Example — the layout-only mode with the argument list of `Outer` as target and its two arguments as parts. The first argument moves nine columns to the right, and the join puts `"a"` eleven columns to the right. The lambda written under `"a"` moves eleven columns with it, and so do its block and the line inside the block, so the lambda stays under `"a"` and its block under its `(`; `return  1;` keeps its spacing:
+
+```csharp
+using System;
+
+class C
+{
+    static string Outer(string a, Func<int> b) => a;
+
+    static string Inner(string a, Func<int> b) => a;
+
+    static string Use()
+    {
+        return Outer(
+            Inner(
+                "a",
+                () =>
+                {
+                    return  1;
+                }),
+            () => 2);
+    }
+}
+```
+
+```csharp
+using System;
+
+class C
+{
+    static string Outer(string a, Func<int> b) => a;
+
+    static string Inner(string a, Func<int> b) => a;
+
+    static string Use()
+    {
+        return Outer(Inner("a",
+                           () =>
+                           {
+                               return  1;
+                           }),
+                     () => 2);
+    }
+}
+```
+
+By the part's shift, the lambda and its block would stand two columns left of `"a"`; in the other mode, the result is the same columns with `return 1;`.
+
+Example — the layout-only mode with the `if` statement as target and the statements of its blocks as parts, as the RH5403 fix passes them. The binary-operator rule moves both line breaks of the sum in front of their operators in one pass (FMT-BREAK-017). Each of them moves across its single `+`, so each is a move, although the operand `s.Length` between them holds three tokens (*Joins inside a part*, case 1): the statement keeps its code, both line breaks behind the `+` included, and `return  r;` follows it with no blank line in front of it:
+
+```csharp
+class C
+{
+    int M(bool a, string s, int c)
+    {
+        if (a) { c++; } else {
+            var r = s.Length +
+                s.Length +
+                c;
+            return  r;
+        }
+        return 0;
+    }
+}
+```
+
+```csharp
+class C
+{
+    int M(bool a, string s, int c)
+    {
+        if (a)
+        {
+            c++;
+        }
+        else
+        {
+            var r = s.Length +
+                s.Length +
+                c;
+            return  r;
+        }
+        return 0;
+    }
+}
+```
+
+Example — the layout-only mode with the `if` statement as target and the statements of its blocks as parts, as the RH5403 fix passes them. The chain layout moves the line break behind `?.` in front of the `?`, across two tokens (FMT-BREAK-019), so the statement that holds it is laid out as in the other mode; `return  r;` keeps its code, and the blank line in front of it is the blank-line phase's, because the gap is no longer one between two parts:
+
+```csharp
+using System.Linq;
+
+class C
+{
+    object M(bool b, string[] l)
+    {
+        if (b) { b = !b; } else {
+            var r = l
+                .Where(x => x != null)
+                .FirstOrDefault()?.
+                ToString();
+            return  r;
+        }
+
+        return 0;
+    }
+}
+```
+
+```csharp
+using System.Linq;
+
+class C
+{
+    object M(bool b, string[] l)
+    {
+        if (b)
+        {
+            b = !b;
+        }
+        else
+        {
+            var r = l.Where(x => x != null)
+                     .FirstOrDefault()
+                     ?.ToString();
+
+            return  r;
+        }
+
+        return 0;
+    }
+}
+```
+
+With `!.` in place of `?.`, under `#nullable enable` and with `string?[] l`, the result is the same, with `!.ToString();` on its own line. With `.` in place of `?.`, the chain layout moves the line break across the single token `.`, so the statement keeps its code, the line break behind the `.` included; the join of `l⏎.Where` (SHARED-CHAIN-003) moves `.Where` behind `l`, and `.FirstOrDefault()`, which hangs from `.Where`, stays under it:
+
+```csharp
+using System.Linq;
+
+class C
+{
+    object M(bool b, string[] l)
+    {
+        if (b)
+        {
+            b = !b;
+        }
+        else
+        {
+            var r = l.Where(x => x != null)
+                     .FirstOrDefault().
+                ToString();
+            return  r;
+        }
+
+        return 0;
+    }
+}
+```
+
+Example — a content line of a raw string literal that holds only whitespace, with the argument list of `M` as target and its two arguments as parts. The second argument moves three columns to the left, from column 13 to column 10. The line between `a` and `b` holds eleven spaces; after the shift it holds eight, so it starts in column 8, the column of `M`, and the argument keeps its code:
+
+```csharp
+class C
+{
+    void N()
+    {
+        M(1, """
+            a
+           
+            b
+            """);
+    }
+
+    void M(int i, string s)
+    {
+    }
+}
+```
+
+```csharp
+class C
+{
+    void N()
+    {
+        M(1,
+          """
+         a
+        
+         b
+         """);
+    }
+
+    void M(int i, string s)
+    {
+    }
+}
+```
+
+With ten spaces on that line, it would start in column 7, so the argument is laid out as in the other mode, its lines aligned under the opening quotes (FMT-RAW-001); the line between `a` and `b` then holds eight spaces:
+
+```csharp
+class C
+{
+    void N()
+    {
+        M(1,
+          """
+          a
+        
+          b
+          """);
+    }
+
+    void M(int i, string s)
+    {
+    }
+}
+```
+
+With that line empty, it does not count, and the argument keeps its code as with eleven spaces, the line staying empty.
+
+Example — a line in a hole of a non-raw interpolated string that stands in a hole of a raw string literal, with the argument list of `Q.M` as target and its two arguments as parts. The first argument moves ten columns to the right, and every line of the raw string moves with it, `y}z")}}b` included, from column 2 to column 12:
+
+```csharp
+class C
+{
+    static string F(string s) => s;
+    void N(int y)
+    {
+        Q.M(
+  $$"""
+    a{{F($"x{
+  y}z")}}b
+    """,
+  2);
+    }
+}
+
+static class Q
+{
+    public static void M(string s, int i)
+    {
+    }
+}
+```
+
+```csharp
+class C
+{
+    static string F(string s) => s;
+    void N(int y)
+    {
+        Q.M($$"""
+              a{{F($"x{
+            y}z")}}b
+              """,
+            2);
+    }
+}
+
+static class Q
+{
+    public static void M(string s, int i)
+    {
+    }
+}
+```
+
+Example — a comment line in column 0 inside a hole of a raw string literal, with the `if` statement as target and the statements of its blocks as parts, as the RH5403 fix passes them. The statement `var s = …` moves four columns to the right, and every line of the raw string with it, except `// c`, which keeps column 0:
+
+```csharp
+class C
+{
+    static string F(int s) => "";
+
+    string N(bool b, int y)
+    {
+        if (b) { b = !b; } else {
+        var s = $$"""
+            a{{F(
+// c
+            y)}}b
+            """;
+        return  s;
+        }
+
+        return "";
+    }
+}
+```
+
+```csharp
+class C
+{
+    static string F(int s) => "";
+
+    string N(bool b, int y)
+    {
+        if (b)
+        {
+            b = !b;
+        }
+        else
+        {
+            var s = $$"""
+                a{{F(
+// c
+                y)}}b
+                """;
+            return  s;
+        }
+
+        return "";
+    }
+}
+```
+
+### FMT-PIPE-037 — The layout-only mode keeps the lines above a part with the part
+
+In the layout-only mode (FMT-PIPE-035), where the caller asks for it, the lines above each part MUST stay with the part: each keeps its text as written, and moves with the part as the part's own later lines move, so that the part and the lines above it keep their columns relative to each other. The lines above a part are the lines in front of the line of the part's first token that start inside that token's leading trivia, where that trivia starts at the start of a line. In particular:
+
+- **Which lines.** The token in front of a part ends its line with its trailing trivia, so the leading trivia of the part's first token starts at the start of the next line and holds the lines between that line and the part's first line: the comment lines, the documentation comments, the directive lines, the blank lines, and the lines of disabled text above the part. Where that leading trivia starts behind code instead — the compiler gives a `///` comment written behind the code in front of the part to the part's first token — the part has no lines above it: that comment, and every line of the trivia behind it, belong to the gap in front of the part, which the phases lay out, as they move such a comment onto a line of its own (FMT-DOC-001). The line of the part's first token is the part's first line and no line above it, also where a comment stands in front of the token on that line: such a comment is in the gap in front of the part, which the phases lay out, and the lines above the part move by the part's shift, the number of columns the part's first token moves (FMT-PIPE-035, *The later lines of a part*), not by the columns that comment moves. A comment in front of a token of the target, such as one in front of the closing brace of a type body, is in the gap in front of that token and above no part.
+- **Text.** Every line above a part MUST keep its text as written, from its first character that is not whitespace through the end of the last comment, documentation comment, directive, or disabled text on the line: a documentation comment is not rewritten, as FMT-DOC-005, FMT-DOC-008, and FMT-DOC-009 rewrite it elsewhere, so `/// <summary>x</summary>` stays on one line, and a comment and a directive keep their text, the whitespace at their end included, as FMT-CLEAN-004 keeps it. Whitespace trivia behind that text at the end of the line is not its text: it is removed, as FMT-CLEAN-001 removes it behind a part's own lines, so the spaces behind `/* c */` on a line above a part go, while the spaces at the end of `// c` are part of the comment and stay.
+- **Columns.** A line above a part MUST keep its column, with the whitespace in front of it as written, where FMT-PIPE-035 (*The later lines of a part*) keeps the column of such a line of a part: a comment line in column 0 and the line of a directive other than `#region` and `#endregion`, as SHARED-FIX-007 (*Moved code*) classifies these lines, a later line of a comment that spans lines, and a line of disabled text. Every other line above a part that holds text MUST start the part's shift (FMT-PIPE-035, *The later lines of a part*) further right than it is written: a comment line whose first comment starts in another column than column 0, a line of a `///` comment whose marker does not start in column 0, the first line of a comment that spans lines, and a `#region` or `#endregion` line. These are the only rules that decide the column of a line above a part: no rule of the indentation phase that places a comment, a documentation comment, or a directive line applies to it — not FMT-INDENT-006, FMT-INDENT-008, FMT-INDENT-009, or FMT-INDENT-010. These are the columns the indentation phase gives these lines: no step after it moves a line (FMT-PIPE-017).
+- **Blank lines.** This requirement does not decide the blank lines above a part: between two parts they stay as written, and in every other gap, such as one between an opening brace or a comma and the part, the phases decide them, as FMT-PIPE-035 (*Blank lines between parts*) states.
+- **A line that would land left of the target's line.** Where a line above a part that moves would, by the part's shift, start left of the indentation of the line on which the target's first token stands, as FMT-PIPE-035 (*A part that cannot keep its lines*) measures it, none of the lines above that part MUST stay with it: they belong to the gap in front of the part, which the phases lay out, and the part keeps its own code. A line that keeps its column and a blank line do not count, and a line that would start in exactly that column stays with the part. Where a part itself does not keep its code (FMT-PIPE-035, *A part that cannot keep its lines*, and *Joins inside a part*, case 3), the lines above it do not stay with it either.
+- **A `///` comment whose markers do not line up.** Where two lines above a part follow each other, with no other line between them, and each holds a `///` comment, the lines above that part MUST stay with it only when on each of the two lines the `///` marker is the first text on the line and both markers start in the same column. Otherwise none of the lines above that part MUST stay with it: they belong to the gap in front of the part, which the phases lay out, as for a line that would land left of the target's line, and the part keeps its own code. So such a pair hands the lines above its part to the phases where its markers start in different columns — wherever they start, column 0 included, and whichever of the lines stands left of the other — and where a comment, such as `/* a */`, stands in front of the marker on either line, in whichever column the markers start. This holds whether or not the compiler parses documentation comments. A `///` line with no `///` line directly above or below it is compared with nothing and stays with the part as *Columns* states, a `/* */` comment in front of its marker included. Two `///` comments with another line between them, such as a `//` comment line or a blank line, are not compared with each other, and the lines of one `///` comment whose markers each start their line, all in one column, stay with the part as *Columns* states.
+
+Where the caller does not ask for it, the lines above a part belong to the gap in front of the part, which the phases lay out (FMT-PIPE-035, *A part's code*).
+
+This requirement decides the lines above every part other than the target's first token, whose leading trivia is the target's and stays as FMT-PIPE-017 states. A part with a line above it that holds text — a comment, a documentation comment, a directive, or disabled text — starts a line in the result, with its first token or with a comment in front of that token: a caller whose layout joins a part onto the line in front of it withholds its fix, or its rule does not report the construct, where a comment or a directive stands in front of that part, so no caller that asks for the lines above its parts has the phases join such a part. A part with only blank lines above it may be joined; this requirement does not decide those lines (*Blank lines*). No caller asks for the lines above its parts and passes a part with a tab in the whitespace in front of a line above it that moves, because the fix is withheld for it (SHARED-FIX-013), so this requirement does not decide that case.
+
+Why: A comment, a documentation comment, or a directive on its own lines above a part goes with that part: it describes or controls the code below it, not the construct around it, and the diagnostics of the layout rules are about where the construct's parts and delimiters start, not about those lines. Keeping them as written and moving them with the part applies the rule the part's own lines follow (FMT-PIPE-035), so every line of the piece the author wrote — the lines above and the part — follows one rule, and a comment keeps its place relative to the code it describes. A directive line above a part keeps its column where it would keep it inside the part, and a `#region` or `#endregion` line moves with it, as the lines of moved code do (SHARED-FIX-007, *Moved code*). A `///` comment written behind the code in front of the part is no line above it, because it does not stand above the part: it stands on the line of the code in front, so keeping it with the part would leave it there, while the lines above a part are kept whatever comments they hold, a `/* */` comment in front of a `///` comment on a line included, where no `///` line stands directly above or below that line. A comment in front of the part's first token on the part's first line does not decide the part's shift, because the shift is the part's own, and the lines above the part follow the part. A line above a part that would land left of the line its construct starts on would be moved again by formatting the document; laying out only the lines above that part, instead of the part as well, keeps the part's code, which the diagnostic is not about. Where documentation comments are parsed, the lines of a `///` comment that spans lines are one piece of trivia, which starts at its first marker, and the indentation phase places the markers of its later lines from that start, while the lines above a part move by the part's shift; the two agree only where every marker is the first text on its line and all markers start in one column, and making them agree otherwise would need the entry point to take the phase's placement apart. Lines of one `///` comment whose markers do not line up so are rare, so the lines above such a part are laid out as the phases lay them out, as for a line that would land left, which keeps the part's code. The condition reads the markers on consecutive lines — their columns and whether text stands in front of them —, not the trivia the compiler makes of them, so it gives the same result whether documentation comments are parsed or not, where each `///` line is a comment of its own. Whitespace that ends a line is no layout the author chose: the layout rules report it, and the cleanup phase removes it behind the part's own lines as behind every other line. The caller decides whether the lines above its parts stay with them, because a rule that judges the column of a comment above an element, such as RH5303 (RH5303-005), reports that comment's line as part of what its fix corrects.
+
+Example — `FormatNodeInDocumentAsync` in the layout-only mode, with the class declaration as target and its members as parts, as the RH5404 fix passes them, the lines above the parts included. The member `int _b;` moves six columns to the left, and `// c`, the documentation comment, and `#region R` move with it; `//  int _old;` keeps column 0, and the `#pragma` line keeps its column:
+
+```csharp
+class K { int _a;
+            // c
+          /// <summary>x</summary>
+//  int _old;
+          #region R
+          #pragma warning disable CS0169
+          int _b;
+          #endregion
+}
+```
+
+```csharp
+class K
+{
+    int _a;
+      // c
+    /// <summary>x</summary>
+//  int _old;
+    #region R
+          #pragma warning disable CS0169
+    int _b;
+
+    #endregion
+}
+```
+
+`#endregion` stands in front of the closing brace, above no part, and is laid out as the phases lay it out, with the blank line in front of it. In the other mode, `// c` and `#region R` start in column 4, the documentation comment spans three lines, and `//  int _old;` and the `#pragma` line move to columns 4 and 0.
+
+Example — the first line of a comment that spans lines moves with the part, four columns to the left, and its later line keeps its column:
+
+```csharp
+class K { int _a;
+            /* c
+               d */
+        int _b; }
+```
+
+```csharp
+class K
+{
+    int _a;
+        /* c
+               d */
+    int _b;
+}
+```
+
+Example — a comment in front of the part's first token on the part's first line. `/* d */` is in the gap in front of the part, and the phases lay out its line; `int` moves six columns to the left, from column 18 to column 12, and `// c` moves with it by the same six columns:
+
+```csharp
+class K { int _a;
+            // c
+          /* d */ int _b; }
+```
+
+```csharp
+class K
+{
+    int _a;
+      // c
+    /* d */ int _b;
+}
+```
+
+Example — the other side: a `///` comment written behind `int _a;` and a comment in front of the closing brace are above no part, and the phases lay them out:
+
+```csharp
+class K { int _a; /// <summary>x</summary>
+    int _b;
+        // c
+}
+```
+
+```csharp
+class K
+{
+    int _a;
+    /// <summary>
+    /// x
+    /// </summary>
+    int _b;
+
+    // c
+}
+```
+
+Example — the `///` markers of one documentation comment above `int _b;` start in columns 12, 10, and 14, so the lines above the part are laid out as the phases lay them out, whether or not documentation comments are parsed; `int _b;` keeps its code:
+
+```csharp
+class K { int _a;
+            /// <summary>
+          /// x
+              /// </summary>
+          int _b; }
+```
+
+```csharp
+class K
+{
+    int _a;
+    /// <summary>
+    /// x
+    /// </summary>
+    int _b;
+}
+```
+
+On the other side of the condition, with the three markers all in column 12, the lines above move with `int _b;` by its shift of six columns to the left and start in column 6, with the `/// x` line alone in column 0 and the other two in column 12, the markers start in different columns and the lines above are again laid out as the phases lay them out, and with `/* a */` in front of the first marker and all three markers in one column, the first marker is not the first text on its line, so the lines above are laid out as the phases lay them out as well.
+
+Example — a line above a part that would land left of the target's line. The declaration of `K` starts on a line indented four columns. `// c` would start in column 2, so the lines above `int _b` are laid out as the phases lay them out, and `int _b = 1+2;` still keeps its code; `// d` starts in column 4, exactly that indentation, and stays as written:
+
+```csharp
+namespace N
+{
+    class K { int _a;
+  // c
+        int _b = 1+2;
+    // d
+        int _c = 3+4; }
+}
+```
+
+```csharp
+namespace N
+{
+    class K
+    {
+        int _a;
+        // c
+        int _b = 1+2;
+    // d
+        int _c = 3+4;
+    }
+}
+```
 
 ### FMT-PIPE-019 — After the preparation phase, no phase sees or writes a tab in whitespace or a foreign line ending
 
@@ -1405,13 +2499,13 @@ class C
         {
         }
         else if (y) // note
-             {
-             }
+        {
+        }
     }
 }
 ```
 
-The braces follow the target's first token, which keeps its column in the document (FMT-PIPE-017).
+The braces stand under the `else`, which starts the line of the `if`: the indentation phase lays out the lines of the `if` of an `else if` that it places by the depth from the start of that line (FMT-PIPE-036).
 
 ### FMT-PIPE-024 — Node-level input facts are plain values
 
@@ -1422,6 +2516,7 @@ The node-level entry points MUST give the phases the facts in the table below ab
 | Depth | The number of levels of the root, as FMT-PIPE-012 states it for a root without an explicit `indentLevel` | the node, or its `indentLevel` | the target | the context |
 | First-token column | The column of the root's first token in the document (FMT-PIPE-017), or none when the root is the document's root | none | the target | the context |
 | Line-start column | The column, in the document, of the first token or comment on the line on which the root's first token stands, counted as FMT-PIPE-017 counts the column of the first token; it equals the first-token column when the root starts its line | none | the target | the context |
+| Else-if line | Whether the root is the `if` statement of an `else` clause whose `else` keyword stands on the line on which the root's first token stands (FMT-PIPE-036) | none | the target | none |
 | Target position | For the target of a context: the column of the target's first token in the document as FMT-PIPE-017 counts it, and the target marked in the root by an annotation on its first token (FMT-PIPE-022) | none | none | the target |
 | Documentation boundary | Whether the root is something other than a compilation unit; when it is, one line break in front of a single-line documentation comment that leads the root is kept while the root's leading blank lines are removed | yes | yes | yes |
 | Chain continuation | Whether the root's parent continues the root's member-access chain (SHARED-CHAIN-001), so that the root is not the outermost node of its chain | none | the target | none |
@@ -1430,6 +2525,7 @@ The node-level entry points MUST give the phases the facts in the table below ab
 | Element-access arguments | Whether the root is a bracketed argument list that holds an index, as FMT-BREAK-014 defines it | none | the target | none |
 | Case-label pattern | Whether a `case` label introduces the root as its pattern, directly or through `and`, `or`, and `not` patterns | none | the target | none |
 | Assigned collection initializer | Whether the root is a collection initializer on the right of an assignment | none | the target | none |
+| Followed by disabled text | Whether disabled text lies, in the document, in the leading trivia of the token behind the root's last token, the end-of-file token included | none | the target | the context |
 
 These decisions MUST read the facts instead of the neighbour or the ancestor they would read if the root were part of the document:
 
@@ -1437,13 +2533,14 @@ These decisions MUST read the facts instead of the neighbour or the ancestor the
 - the documentation phase decides a documentation comment that leads the root as one that no code stands in front of;
 - the rule of SHARED-CHAIN-001 that only the outermost node of a chain is laid out as a chain decides, for every node of the root, whether that node is the outermost node of its chain; where the rule would read whether the root's parent continues the root's chain, it reads the chain-continuation fact instead. No caller passes `FormatNodeInDocumentAsync` an assignment that is the part of a conditional access behind its `?`, the one root for which the rule would read further above the root, so this requirement does not decide that case. The line-break phase lays out, and the indentation phase aligns, a chain only at the node the rule names;
 - the line-break phase, from the other construct facts, keeps the attribute lists of an accessor of a one-line property on the property's line while the root holds no line break, joins the interior wraps of a root inside a list element, may join the root's list when it holds an index (FMT-BREAK-014), keeps the opening brace of a recursive pattern and the opening parenthesis of a parenthesized pattern a `case` label introduces on the label's line, and keeps the opening brace of an assigned collection initializer on the assignment's line;
-- the indentation phase lays out the root from the depth and the first-token column, measures a continuation line whose construct starts on the root's first line from the line-start column (FMT-INDENT-034), lays out the lines of the target the target position marks as if that target's first token stood in that fact's column, and aligns the comments that lead the root as if no token stood in front of the root. The target position is read by the indentation phase alone: where the earlier phases leave the target's first token in the root, and what they write in front of it or in its leading trivia there, is not written back and decides no column of the result (FMT-PIPE-017, FMT-PIPE-018).
+- the structural phase decides whether disabled text behind an empty type keeps its braces (FMT-STRUCT-018) from the followed-by-disabled-text fact, where the next token that stays behind the type's closing brace lies behind the root's last token, as it does when the root is the empty type itself;
+- the indentation phase lays out the root from the depth and the first-token column — the lines it places by the depth from the line-start column instead, when the else-if-line fact holds (FMT-PIPE-036) —, measures a continuation line whose construct starts on the root's first line from the line-start column (FMT-INDENT-034), lays out the lines of the target the target position marks as if that target's first token stood in that fact's column, and aligns the comments that lead the root as if no token stood in front of the root. The target position is read by the indentation phase alone: where the earlier phases leave the target's first token in the root, and what they write in front of it or in its leading trivia there, is not written back and decides no column of the result (FMT-PIPE-017, FMT-PIPE-018).
 
-No fact describes the code in front of the root beyond the column at which its line begins: the node-in-document entry points write back the target's leading trivia as it stands in the document (FMT-PIPE-018), so what the phases decide for the root's leading trivia is not written back, and the caller of `FormatNode` decides what stands in front of the node (FMT-PIPE-012). The line-start column is a document fact, not a column a phase would give that line: the node-in-document entry points keep everything in front of the root as written, so that line begins where the document has it.
+No fact describes the code in front of the root beyond the column at which its line begins and, for the `if` of an `else if`, whether its `else` keyword stands on that line: the node-in-document entry points write back the target's leading trivia as it stands in the document (FMT-PIPE-018), so what the phases decide for the root's leading trivia is not written back, and the caller of `FormatNode` decides what stands in front of the node (FMT-PIPE-012). The line-start column is a document fact, not a column a phase would give that line: the node-in-document entry points keep everything in front of the root as written, so that line begins where the document has it.
 
-What follows the root's last token MUST be decided as at the end of a file: the node-in-document entry points write back the target's trailing trivia from the document (FMT-PIPE-010), and the caller of `FormatNode` decides what follows the node.
+What follows the root's last token MUST be decided as at the end of a file, apart from the followed-by-disabled-text fact: the node-in-document entry points write back the target's trailing trivia from the document (FMT-PIPE-010), and the caller of `FormatNode` decides what follows the node. Disabled text behind the root is the one exception: another build configuration can read a semicolon in it behind an empty type at the end of the root, and converting that type would give that build a second one (FMT-STRUCT-018). `FormatNode` gets no such fact, so for it the root is followed by nothing, as at the end of a file.
 
-Why: A fact that holds a node or trivia of the document carries positions in a tree the root no longer belongs to, and a rule that forbids reading them cannot be enforced. The values in the table are what the phases use: where the root stands and where its first line begins, and, for the construct the root stands in, the one answer each line-break decision takes from the root's ancestors. A decision that got no fact would decide as if the root were a construct of its own: a target inside an argument would get its interior wraps kept rather than joined. A fact about the code in front of the root would decide nothing that reaches the result: the node-in-document entry points have the indentation phase lay out the target's other lines from the column the written-back trivia leaves its first token in (FMT-PIPE-017), and the caller of `FormatNode` decides what stands around the node (FMT-PIPE-012).
+Why: A fact that holds a node or trivia of the document carries positions in a tree the root no longer belongs to, and a rule that forbids reading them cannot be enforced. The values in the table are what the phases use: where the root stands and where its first line begins, whether the root is the `if` of an `else if` on its `else`'s line, and, for the construct the root stands in, the one answer each line-break decision takes from the root's ancestors. A decision that got no fact would decide as if the root were a construct of its own: a target inside an argument would get its interior wraps kept rather than joined. Any other fact about the code in front of the root would decide nothing that reaches the result: the node-in-document entry points have the indentation phase lay out the target's other lines from the column the written-back trivia leaves its first token in (FMT-PIPE-017), and the caller of `FormatNode` decides what stands around the node (FMT-PIPE-012).
 
 Example — `FormatNodeInDocumentAsync` with the statement `Call(1,  2);` as target, behind `var a = 1;` without a blank line: the target's leading trivia is written back as it stands, so no blank line is inserted, where document-level formatting inserts one (FMT-BLANK-001):
 

@@ -2,6 +2,7 @@
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
+using Reihitsu.Formatter.Pipeline.Core.Rewriter;
 using Reihitsu.Formatter.Pipeline.StructuralTransforms.Enumerations;
 using Reihitsu.Formatter.Pipeline.StructuralTransforms.Utilities;
 
@@ -12,7 +13,7 @@ namespace Reihitsu.Formatter.Pipeline.StructuralTransforms.Rewriter;
 /// The expression always becomes an <see cref="ExpressionStatementSyntax"/>.
 /// Constructor initializers (<c>: this()</c>, <c>: base()</c>) are preserved
 /// </summary>
-internal sealed class ExpressionBodiedConstructorTransform : CSharpSyntaxRewriter
+internal sealed class ExpressionBodiedConstructorTransform : KeptPartSkippingRewriter
 {
     #region Fields
 

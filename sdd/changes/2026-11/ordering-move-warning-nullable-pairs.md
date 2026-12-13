@@ -211,12 +211,12 @@ None besides the fixes named above. The move is a text move of whole lines (SHAR
 
 ## Decisions
 
-The maintainer answered the output questions of this run (`sdd/work/ordering-move-directives/01-spec-author.md`, `02-skeptic.md`) as recommended:
+The maintainer answered this change's four output questions, those of thoenissen/Reihitsu#970 — 970-1 and 970-2 from the spec author's draft, 970-3 and 970-4 from the skeptic's check of it — as recommended:
 
-- **970-1: A.** Any `#pragma warning` directive in front of the spans that no pair closes there withholds the fix, whatever IDs it names. The fix compares no IDs across the spans' boundary.
-- **970-2: A.** RH7309 is included: its fix keeps a pair that SHARED-ORDER-011 keeps, as the member and accessor moves do.
-- **970-3: B.** A closed pair in front of the spans does not withhold the fix; an unclosed directive of the kind in front still does. The pairs in front are checked by the same rule as the pairs in the spans (*Pairs*, *One branch*), and need not stand inside one declaration.
-- **970-4: B.** For RH7309, the pairs in every region block and in the code between every two blocks are checked alike, whether or not the reorder changes a block's place, and "in front of the spans" is the text in front of the type's first region block.
+- **970-1 — RH7103, a pair in a crossed body, with a file-level `#pragma warning` for another warning: A.** Any `#pragma warning` directive in front of the spans that no pair closes there withholds the fix, whatever IDs it names. The fix compares no IDs across the spans' boundary.
+- **970-2 — RH7309, a `#pragma warning` pair inside a member of a block: A.** RH7309 is included: its fix keeps a pair that SHARED-ORDER-011 keeps, as the member and accessor moves do.
+- **970-3 — RH7103, a pair in a crossed body, and another pair in a member in front of the move: B.** A closed pair in front of the spans does not withhold the fix; an unclosed directive of the kind in front still does. The pairs in front are checked by the same rule as the pairs in the spans (*Pairs*, *One branch*), and need not stand inside one declaration.
+- **970-4 — RH7309, a pair inside a member of a block that keeps its place: B.** For RH7309, the pairs in every region block and in the code between every two blocks are checked alike, whether or not the reorder changes a block's place, and "in front of the spans" is the text in front of the type's first region block.
 
 ### A pair counts only when every directive of its kind in front of the spans is closed
 

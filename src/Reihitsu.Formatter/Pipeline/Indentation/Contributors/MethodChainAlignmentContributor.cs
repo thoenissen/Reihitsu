@@ -28,13 +28,12 @@ internal sealed class MethodChainAlignmentContributor : ILayoutContributor
     /// the chain aligns to its root
     /// </summary>
     /// <param name="chain">The chain</param>
+    /// <param name="anchorLink">The chain's <see cref="FluentChain.GetAnchorLink"/></param>
     /// <param name="model">The layout model</param>
     /// <param name="rootColumn">The column of the chain's root</param>
     /// <returns>The anchor column</returns>
-    private static int GetAnchorColumn(FluentChain chain, LayoutModel model, int rootColumn)
+    private static int GetAnchorColumn(FluentChain chain, FluentChainLink anchorLink, LayoutModel model, int rootColumn)
     {
-        var anchorLink = chain.GetAnchorLink();
-
         return anchorLink == null
                    ? rootColumn
                    : GetChainAnchorColumn(anchorLink.OperatorToken, chain.FirstLink.OperatorToken, model);
@@ -130,11 +129,13 @@ internal sealed class MethodChainAlignmentContributor : ILayoutContributor
         }
 
         var rootColumn = LayoutComputer.GetAdjustedColumn(node.GetFirstToken(), model);
-        var anchorColumn = GetAnchorColumn(chain, model, rootColumn);
+        var anchorLink = chain.GetAnchorLink();
+        var anchorColumn = GetAnchorColumn(chain, anchorLink, model, rootColumn);
+        var anchorToken = anchorLink?.OperatorToken ?? node.GetFirstToken();
 
         foreach (var link in chain.Links)
         {
-            LayoutComputer.SetIfFirstOnLine(link.OperatorToken, anchorColumn, "MethodChain", model);
+            LayoutComputer.SetIfFirstOnLine(link.OperatorToken, anchorColumn, "MethodChain", model, anchorToken);
         }
     }
 

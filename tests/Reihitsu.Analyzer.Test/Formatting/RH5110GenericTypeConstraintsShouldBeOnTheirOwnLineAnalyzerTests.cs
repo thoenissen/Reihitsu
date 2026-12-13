@@ -18,6 +18,31 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzerTests : B
     #region Tests
 
     /// <summary>
+    /// Verifies the change doc's example: a block comment between a method's return type and its name withholds the fix, because
+    /// the formatter refuses the method (FMT-UNSUP-017), while the diagnostic stays, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-010")]
+    [Requirement("FMT-UNSUP-017")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyNoFixIsOfferedForACommentBetweenTheReturnTypeAndTheName(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void /* d */ M<U>() {|RH5110:where|} U : struct
+                                    {
+                                    }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testCode, endOfLine));
+    }
+
+    /// <summary>
     /// Verifies that correctly formatted generic constraints do not produce diagnostics
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -1012,6 +1037,80 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzerTests : B
     }
 
     /// <summary>
+    /// Verifies that a generic method behind the continuation of a sibling's initializer, whose chain starts on the line of
+    /// that sibling, which begins with a member, gets lines of its own in that line's column, with its constraint clause one
+    /// level deeper, and is not reported again, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH5110-006")]
+    [Requirement("SHARED-FIX-007")]
+    public async Task VerifyFixGivesAMethodBehindTheContinuationOfASiblingsInitializerLinesOfItsOwn(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int _a = 1
+                                        + 2; void P<U>() {|RH5110:where|} U : struct
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     int _a = 1
+                                         + 2;
+                                     void P<U>()
+                                         where U : struct
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the change doc's example: a nested class whose constraint clause the fix moves, and which shares its line
+    /// with a field in front of it and, across a comment, with a field behind it, gets lines of its own; the comment stays
+    /// behind the closing brace, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH5110-006")]
+    [Requirement("SHARED-FIX-007")]
+    public async Task VerifyFixSeparatesAClassFromAFieldBehindItAcrossAComment(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int _a; class D<T> {|RH5110:where|} T : class { int _x; } /* c */ int _b;
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     int _a;
+                                     class D<T>
+                                         where T : class
+                                     {
+                                         int _x;
+                                     } /* c */
+                                     int _b;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
     /// Verifies the union example of RH5110-001: a constraint clause of a bodiless union on the line of the case-type
     /// list is reported and moved onto its own line in front of the semicolon, and a union whose clause stands on its
     /// own line is not reported
@@ -1664,6 +1763,40 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzerTests : B
                                      where T : class
                                  {
                                      T _x;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the change doc's RH5110 example of a type that holds an enum: the fix formats the whole type, so the members of
+    /// the nested enum each start their own line
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5110-003")]
+    [Requirement("FMT-BREAK-065")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyFixPutsEachMemberOfANestedEnumOnItsOwnLine(string endOfLine)
+    {
+        const string testData = """
+                                class C<T> {|RH5110:where|} T : class
+                                {
+                                    enum E { A, B }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C<T>
+                                     where T : class
+                                 {
+                                     enum E
+                                     {
+                                         A,
+                                         B
+                                     }
                                  }
                                  """;
 
@@ -2406,7 +2539,7 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzerTests : B
 
                                 class C<T> /* c */ {|RH5110:where|} T : class
                                 {
-                                    void /* d */ M<U>() {|RH5110:where|} U : struct
+                                    void M<U>() /* d */ {|RH5110:where|} U : struct
                                     {
                                     }
 
@@ -2439,7 +2572,7 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzerTests : B
                                  class C<T> /* c */
                                      where T : class
                                  {
-                                     void /* d */ M<U>()
+                                     void M<U>() /* d */
                                          where U : struct
                                      {
                                      }
@@ -3768,6 +3901,52 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzerTests : B
                                  """;
 
         await Verify(testCode, fixedCode, Diagnostics(RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzer.DiagnosticId, MessageFormat, 2));
+    }
+
+    /// <summary>
+    /// Verifies the change document's example: the fix, which formats the method, leaves its parameter list on one line when
+    /// the list's only line break stood behind a parameter's attribute list
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("FMT-BREAK-062")]
+    public async Task VerifyFixLeavesTheParameterListOnOneLineWhenItsLineBreakStoodBehindAnAttributeList(string endOfLine)
+    {
+        const string testCode = """
+                                using System;
+
+                                class A : Attribute
+                                {
+                                }
+
+                                class C
+                                {
+                                    void P<T>([A]
+                                        int a, T b) {|RH5110:where|} T : class
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 using System;
+
+                                 class A : Attribute
+                                 {
+                                 }
+
+                                 class C
+                                 {
+                                     void P<T>([A] int a, T b)
+                                         where T : class
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }
 
     #endregion // Tests

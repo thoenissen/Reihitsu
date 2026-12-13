@@ -4,6 +4,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 using Reihitsu.Core;
 using Reihitsu.Formatter.Data;
+using Reihitsu.Formatter.Pipeline.Core.Rewriter;
 
 namespace Reihitsu.Formatter.Pipeline.StructuralTransforms.Rewriter;
 
@@ -13,7 +14,7 @@ namespace Reihitsu.Formatter.Pipeline.StructuralTransforms.Rewriter;
 /// owned by <see cref="GetOnlyMemberExpressionBodyRewriteUtilities.ConvertAccessorToExpressionBody"/>, under which
 /// <see cref="GetOnlyMemberExpressionBodyTransform"/> also converts a block-bodied getter it lifts to the member level
 /// </summary>
-internal sealed class AccessorExpressionBodyTransform : CSharpSyntaxRewriter
+internal sealed class AccessorExpressionBodyTransform : KeptPartSkippingRewriter
 {
     #region Fields
 

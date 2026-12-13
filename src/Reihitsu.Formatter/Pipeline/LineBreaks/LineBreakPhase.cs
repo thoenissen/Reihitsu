@@ -12,7 +12,7 @@ namespace Reihitsu.Formatter.Pipeline.LineBreaks;
 
 /// <summary>
 /// Line breaks — determines where line breaks are placed.
-/// Handles Allman brace placement, one member per line in member declaration lists, argument wrapping, joining of an argument list, an element access, a conditional element access, and a null-forgiving operator onto the line in front of it, joining of the continuations behind a keyword, is, a modifier, a cast, an arm, a base list, a filter, a loop header, a lambda, and in front of with, joining of a declaration's type and its name and of the keywords of a delegate, an event, or an operator head, joining of wraps inside list elements, chain link collapsing,
+/// Handles Allman brace placement, one member per line in member declaration lists and in enum member lists, extern alias directives, using directives, and file attribute lists each starting on their own line, argument wrapping, joining of an argument list, an element access, a conditional element access, and a null-forgiving operator onto the line in front of it, joining of the continuations behind a keyword, is, a modifier, a cast, an arm, a base list, a filter, a loop header, a lambda, and in front of with, joining of a declaration's type and its name and of the keywords of a delegate, an event, or an operator head, joining of wraps inside list elements, chain link collapsing,
 /// one arm per line of a switch expression, joining of the closing parenthesis of an argument list onto the line of its last argument,
 /// the braces of a multi-line array initializer, operator position, ternary placement, constructor initializer placement,
 /// generic constraint placement, expression-bodied property collapse, and accessor-list layout
@@ -51,7 +51,7 @@ internal sealed class LineBreakPhase : IFormattingPhase
                    new PropertyLayoutLineBreakRewriter(accessorListLayout, cancellationToken),
                    new GenericConstraintLineBreakRewriter(context, cancellationToken),
                    new DeclarationBraceLineBreakRewriter(context, bracePlacer, accessorListLayout, cancellationToken),
-                   new MemberLineStartRewriter(gapNormalizer, cancellationToken),
+                   new MemberLineStartRewriter(gapNormalizer, context.EndOfLine, cancellationToken),
                    new AttributeTargetFormattingRewriter(context, cancellationToken),
                    new BinaryOperatorLineBreakRewriter(context, cancellationToken),
                    new ChainLineBreakRewriter(context, cancellationToken),
@@ -70,7 +70,7 @@ internal sealed class LineBreakPhase : IFormattingPhase
                               FormattingContext context,
                               CancellationToken cancellationToken)
     {
-        return SingleLineInterpolationUtilities.RunKeepingSingleLineInterpolations(root, context.LanguageVersion, CreateRewriters(context, cancellationToken), cancellationToken);
+        return SingleLineInterpolationUtilities.RunKeepingSingleLineInterpolations(root, context.LanguageVersion, CreateRewriters(context, cancellationToken), cancellationToken, context.KeptParts);
     }
 
     #endregion // IFormattingPhase

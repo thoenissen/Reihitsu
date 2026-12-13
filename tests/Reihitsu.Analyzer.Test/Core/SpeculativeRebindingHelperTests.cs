@@ -6,7 +6,8 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using Reihitsu.Analyzer.Core;
-using Reihitsu.Analyzer.Test.Base;
+
+using HostMetadataReferences = Reihitsu.Formatter.Test.Helpers.HostMetadataReferences;
 
 namespace Reihitsu.Analyzer.Test.Core;
 

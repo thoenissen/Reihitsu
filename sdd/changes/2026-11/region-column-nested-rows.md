@@ -16,13 +16,13 @@
 
 The issue (thoenissen/Reihitsu#1399) asked, after round 9 of the SDD open questions (thoenissen/Reihitsu#912, items 20 and 21), for a region inside an initializer, a collection expression, a switch expression, or an argument list to take the elements' column, and for the rows of a multi-dimensional array to be laid out like complex element initializers.
 
-The maintainer answered this run's output questions differently from the issue (batches 1, 1b, 1c in the run's lead note):
+The maintainer answered this run's output questions differently from the issue (batches 1, 1b, and 1c):
 
 - A region inside a member is declared unsupported in this run, instead of a column being decided for each construct. A region groups members. Inside a member it groups statements, elements, or arms that stand at aligned columns, where the right column for the directive is unclear. RH7303 reports a region inside executable code, so such input is rare. A nested type is not a member in this sense, so the regions between its members stay supported.
 - Every array initializer is either single-line or multi-line, judged for each initializer when they are nested. A multi-line one puts its `{` and `}` on lines of their own. Behind the `=` of a declaration the `{` stays on the `=` line; with `new[]` or `new T[…]` it goes on its own line under `new`. Element line breaks inside are not decided by this rule.
 - Batch 2 settled the cases the first answers left open: a region in the header of a type is refused; in a file with top-level statements every region is refused, because all top-level statements count as one member; a comment in front of a multi-line row's `{` keeps its line and the `{` moves below it; a line break inside a string literal makes an initializer multi-line; `stackalloc T[] { … }` and `stackalloc[] { … }` follow the `new` rule; an initializer is judged on the lines the other line-break rules leave; and an extension block is treated like a nested type.
 
-The maintainer confirmed eight concrete outputs (lead note, *Confirmed examples*); the examples below and in FMT-BREAK-046 are those outputs.
+The maintainer confirmed eight concrete outputs; the examples below and in FMT-BREAK-046 are those outputs.
 
 The issue's description of today's rows is out of date. On the base, a row's elements already stand one level deeper than the row's line. What differs is the row's closing brace and the shapes `{ {`, `}, {`, and `} };`.
 
@@ -732,7 +732,7 @@ Batch 2, answer 7A. The regions between an extension block's members, and in fro
 
 ### A comment in front of a row's opening brace keeps its line
 
-Batch 2, answer 3B. The brace moves onto the line below the comment, and the row is laid out from that line. FMT-BREAK-046 states this for every opening brace that starts its line, with `new` and `stackalloc` as for a row, and for a comment behind the opening brace or behind the last element: a comment never changes its line, and the brace or the element on its other side moves (handover 05, output question 1).
+Batch 2, answer 3B. The brace moves onto the line below the comment, and the row is laid out from that line. FMT-BREAK-046 states this for every opening brace that starts its line, with `new` and `stackalloc` as for a row, and for a comment behind the opening brace or behind the last element: a comment never changes its line, and the brace or the element on its other side moves. Batch 3, answer A, extended answer 3B to these positions: the question was whether a comment next to another brace of a multi-line array initializer — between `new[]` and the opening brace (`var e = new[] /* c */ { 1,⏎2 };`), behind the opening brace, or behind the last element (`int[] a = { /* first */ 1,⏎2 /* last */ };`) — keeps its line while the brace or the element next to it moves.
 
 ### An array initializer is judged on the lines the other line-break rules leave
 
@@ -754,6 +754,7 @@ Batch 2, answer 5A: `stackalloc T[] { … }` and `stackalloc[] { … }` put a mu
 - **Rows only.** The maintainer chose every array initializer for the brace rule (batch 1b, 3A).
 - **Only the regions inside a top-level statement refused (batch 2, 2A).** Rejected: the maintainer counts all top-level statements as one member.
 - **A comment in front of a row's opening brace keeping the brace behind it (batch 2, 3A).** Rejected: every brace of a multi-line initializer starts its line.
+- **An initializer with a comment next to a brace the rule would move left as written (batch 3, B).** Rejected: every multi-line initializer gets its braces on lines of their own, and every comment keeps its line.
 - **Judging an initializer on the lines as written, keeping it on one line by suppressing the other line-break rules inside it (batch 2, 6B).** Rejected: an object initializer inside an array would no longer be laid out over several lines, and a wrapped cast would get braces on lines of their own.
 - **The regions of an extension block refused (batch 2, 7B).** Rejected: an extension block holds members as a nested type does.
 - **The opening brace on its own line also behind `=`.** Rejected in batch 1c: behind the `=` of a declaration the brace stays on the `=` line, and RH5111 reports a value that starts on a later line than the `=`.

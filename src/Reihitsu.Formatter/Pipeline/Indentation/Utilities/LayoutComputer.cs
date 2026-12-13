@@ -14,7 +14,8 @@ namespace Reihitsu.Formatter.Pipeline.Indentation.Utilities;
 /// <summary>
 /// Computes the indentation layout model for a syntax tree.
 /// Applies block indentation, then repeats an alignment sweep until the columns settle, then
-/// aligns comments to the code they precede. A line that a token starts inside an interpolation hole
+/// aligns comments to the code they precede, and places the later lines of the parts that keep their code in the
+/// layout-only mode (FMT-PIPE-035) behind every sweep and last. A line that a token starts inside an interpolation hole
 /// of a multi-line interpolated raw string keeps its column unless a construct inside the hole places it.
 /// Every column is measured where the indentation phase puts the token: behind a comment that leads its line,
 /// and after the phase moved the lines of multi-line raw string literals
@@ -52,7 +53,7 @@ internal static class LayoutComputer
         var model = new LayoutModel();
         var baseColumn = context.BaseIndentLevel * FormattingContext.IndentSize;
 
-        model.UseRawStringLineShifts(new RawStringLineShifts(root, root.SyntaxTree.GetText(cancellationToken), cancellationToken),
+        model.UseRawStringLineShifts(new RawStringLineShifts(root, root.SyntaxTree.GetText(cancellationToken), KeptPartLayout.GetKeptColumnReader(context), cancellationToken),
                                      token => GetOpeningQuotesColumnBeforeRawStringShift(token, model));
 
         RegisterRawStringHoleLines(root, model);
@@ -73,6 +74,9 @@ internal static class LayoutComputer
         var commentContributor = new CommentIndentationContributor(cancellationToken);
 
         commentContributor.Contribute(root, model, context);
+
+        // The later lines of the parts that keep their code take their columns last, comment lines included (FMT-PIPE-035)
+        KeptPartLayout.Place(root, model, context, recordsFailures: true);
 
         // The hole lines no construct inside their hole placed keep their whitespace and move only with the literal
         model.ReleaseUnplacedRawStringHoleLines();
@@ -163,6 +167,10 @@ internal static class LayoutComputer
 
             model.Contributor = null;
             model.AlignmentContributor = null;
+
+            // A part that keeps its code moves its later lines with its first token, also where a contributor placed one of
+            // them in this sweep; the next sweep measures the lines anchored to them where they then stand (FMT-PIPE-035)
+            KeptPartLayout.Place(root, model, context, recordsFailures: false);
 
             if (model.MatchesColumns(columns))
             {
@@ -267,26 +275,27 @@ internal static class LayoutComputer
         var openColumn = GetAdjustedColumn(openToken, model);
         var elementColumn = openColumn + FormattingContext.IndentSize;
 
-        SetIfFirstOnLine(closeToken, openColumn, source, model);
+        SetIfFirstOnLine(closeToken, openColumn, source, model, openToken);
 
         foreach (var element in elements)
         {
-            SetIfFirstOnLine(element.GetFirstToken(), elementColumn, source, model);
+            SetIfFirstOnLine(element.GetFirstToken(), elementColumn, source, model, openToken);
         }
     }
 
     /// <summary>
-    /// Sets layout for a token if it is first on its line
+    /// Sets layout for a token if it is first on its line, and records the token the line is laid out from (FMT-INDENT-030)
     /// </summary>
     /// <param name="token">The token</param>
     /// <param name="column">The desired column</param>
     /// <param name="source">Debug label for the contributor</param>
     /// <param name="model">The layout model</param>
-    internal static void SetIfFirstOnLine(SyntaxToken token, int column, string source, LayoutModel model)
+    /// <param name="anchor">The token the column is the column of, or is measured from</param>
+    internal static void SetIfFirstOnLine(SyntaxToken token, int column, string source, LayoutModel model, SyntaxToken anchor)
     {
         if (IsFirstOnLine(token))
         {
-            model.Set(GetLine(token), new TokenLayout(column, source));
+            model.Set(GetLine(token), new TokenLayout(column, source, anchor));
         }
     }
 
@@ -376,7 +385,10 @@ internal static class LayoutComputer
     /// line placed by its depth keeps its place relative to it. The alignments
     /// run after the shift, so a line aligned to an anchor follows the anchor where it stands, also on a line this phase
     /// does not place. When the first token's line is not placed, because the token stands behind the last line of a
-    /// multi-line comment, the token keeps its column and the offset is zero
+    /// multi-line comment, the token keeps its column and the offset is zero. When the else-if-line fact holds, the root is the
+    /// <c>if</c> of an <c>else if</c> on its <c>else</c>'s line, and every line after the first token's line is shifted by
+    /// the line-start column less the column block indentation gives the token instead, so a line placed by the depth keeps
+    /// its place relative to the start of that line, while the first token keeps its column (FMT-PIPE-036)
     /// </summary>
     /// <param name="root">The root syntax node</param>
     /// <param name="model">The layout model after block indentation</param>
@@ -397,7 +409,20 @@ internal static class LayoutComputer
             return;
         }
 
-        model.ShiftRange(0, int.MaxValue, rootFirstTokenColumn - GetPlacedColumnBeforeRawStringShift(firstToken, model), "RootFirstTokenColumn");
+        var placedColumn = GetPlacedColumnBeforeRawStringShift(firstToken, model);
+
+        if (context.RootElseIfLine
+            && context.RootLineStartColumn is { } rootLineStartColumn)
+        {
+            var firstTokenLine = GetLine(firstToken);
+
+            model.ShiftRange(0, firstTokenLine, rootFirstTokenColumn - placedColumn, "RootFirstTokenColumn");
+            model.ShiftRange(firstTokenLine + 1, int.MaxValue, rootLineStartColumn - placedColumn, "RootLineStartColumn");
+
+            return;
+        }
+
+        model.ShiftRange(0, int.MaxValue, rootFirstTokenColumn - placedColumn, "RootFirstTokenColumn");
     }
 
     /// <summary>

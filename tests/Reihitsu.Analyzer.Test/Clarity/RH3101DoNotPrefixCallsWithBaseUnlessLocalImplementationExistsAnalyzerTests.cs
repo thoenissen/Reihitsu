@@ -1324,6 +1324,174 @@ public class RH3101DoNotPrefixCallsWithBaseUnlessLocalImplementationExistsAnalyz
         await Verify(testCode, fixedCode);
     }
 
+    /// <summary>
+    /// Verifies a <c>base</c> qualifier behind a <c>&lt;</c> in an argument is removed where the next argument compares
+    /// with <c>&gt;</c> against a literal, so the code the fix writes still reads as comparisons
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3101-005")]
+    public async Task BaseOperandAfterLessThanBeforeAGreaterThanLiteralArgumentIsFixed()
+    {
+        const string testCode = """
+                                class P
+                                {
+                                    protected int B;
+                                }
+
+                                class C : P
+                                {
+                                    int A;
+                                    int D;
+
+                                    void M(bool x, bool y)
+                                    {
+                                    }
+
+                                    void Run()
+                                    {
+                                        M(A < {|RH3101:base|}.B, D > 7);
+                                    }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 class P
+                                 {
+                                     protected int B;
+                                 }
+
+                                 class C : P
+                                 {
+                                     int A;
+                                     int D;
+
+                                     void M(bool x, bool y)
+                                     {
+                                     }
+
+                                     void Run()
+                                     {
+                                         M(A < B, D > 7);
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies a <c>base</c> qualifier behind a <c>&lt;</c> in an argument is removed where the next argument compares
+    /// with <c>&lt;</c>, so the code the fix writes still reads as comparisons
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3101-005")]
+    public async Task BaseOperandAfterLessThanBeforeALessThanArgumentIsFixed()
+    {
+        const string testCode = """
+                                class P
+                                {
+                                    protected int B;
+                                }
+
+                                class C : P
+                                {
+                                    int A;
+                                    int D;
+
+                                    void M(bool x, bool y)
+                                    {
+                                    }
+
+                                    void Run()
+                                    {
+                                        M(A < {|RH3101:base|}.B, D < (7));
+                                    }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 class P
+                                 {
+                                     protected int B;
+                                 }
+
+                                 class C : P
+                                 {
+                                     int A;
+                                     int D;
+
+                                     void M(bool x, bool y)
+                                     {
+                                     }
+
+                                     void Run()
+                                     {
+                                         M(A < B, D < (7));
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies a <c>base</c> qualifier of an addition behind a <c>&lt;</c> in an argument is removed where the next
+    /// argument compares with <c>&gt;</c>, so the code the fix writes still reads as comparisons
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3101-005")]
+    public async Task BaseOperandOfAnAdditionAfterLessThanBeforeAGreaterThanArgumentIsFixed()
+    {
+        const string testCode = """
+                                class P
+                                {
+                                    protected int B;
+                                }
+
+                                class C : P
+                                {
+                                    int A;
+                                    int D;
+
+                                    void M(bool x, bool y)
+                                    {
+                                    }
+
+                                    void Run()
+                                    {
+                                        M(A < {|RH3101:base|}.B + 1, D > (7));
+                                    }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 class P
+                                 {
+                                     protected int B;
+                                 }
+
+                                 class C : P
+                                 {
+                                     int A;
+                                     int D;
+
+                                     void M(bool x, bool y)
+                                     {
+                                     }
+
+                                     void Run()
+                                     {
+                                         M(A < B + 1, D > (7));
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testCode, fixedCode);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

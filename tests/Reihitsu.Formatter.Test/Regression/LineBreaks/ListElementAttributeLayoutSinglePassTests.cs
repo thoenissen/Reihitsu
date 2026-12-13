@@ -624,10 +624,12 @@ public class ListElementAttributeLayoutSinglePassTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a parameter list split because of split attribute lists stays split after the lists are merged
+    /// Verifies that a parameter list whose only line break stood between split attribute lists returns to one line once the
+    /// lists are merged onto the parameter's line
     /// </summary>
     [TestMethod]
-    public void ParameterListSplitBySplitAttributeListsStaysSplit()
+    [Requirement("FMT-BREAK-062")]
+    public void ParameterListWithSplitAttributeListsReturnsToOneLine()
     {
         // Arrange
         const string input = """
@@ -642,8 +644,7 @@ public class ListElementAttributeLayoutSinglePassTests : FormatterTestsBase
         const string expected = """
                                 class C
                                 {
-                                    void M([A, B] int x,
-                                           int y)
+                                    void M([A, B] int x, int y)
                                     {
                                     }
                                 }

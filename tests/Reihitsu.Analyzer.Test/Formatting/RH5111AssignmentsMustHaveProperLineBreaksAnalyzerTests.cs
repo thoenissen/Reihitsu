@@ -331,79 +331,33 @@ public class RH5111AssignmentsMustHaveProperLineBreaksAnalyzerTests : BatchCodeF
     }
 
     /// <summary>
-    /// Verifies that the fix, which lays out the property as the formatter does, puts the accessor list of a property whose
-    /// name a comment keeps on its own line on the name's line, with the joined value behind it, in one pass under LF and
-    /// CRLF
+    /// Verifies the change doc's example: the property whose name an end-of-line comment keeps below its type is still reported,
+    /// and no fix is offered, because the formatter refuses the property (FMT-UNSUP-017), under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5111-004")]
-    [Requirement("FMT-BREAK-024")]
+    [Requirement("FMT-UNSUP-017")]
+    [Requirement("SHARED-FIX-010")]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    public async Task VerifyCodeFixPutsTheAccessorListOfAPropertyBehindAnEndOfLineCommentOnTheNameLine(string endOfLine)
+    public async Task VerifyNoCodeFixIsOfferedForAPropertyWithACommentBetweenItsTypeAndItsName(string endOfLine)
     {
         const string testData = """
-                                internal class C
+                                class C
                                 {
                                     {|RH5111:public int // c
-                                        Q { get; set; } =
-                                            5;|}
-                                }
-                                """;
-        const string fixedData = """
-                                 internal class C
-                                 {
-                                     public int // c
-                                         Q { get; set; } = 5;
-                                 }
-                                 """;
-
-        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
-    }
-
-    /// <summary>
-    /// Verifies that fixing two properties whose names a comment keeps on their own lines, one after the other and through
-    /// Fix All, puts each accessor list on its name's line, also the list written over several lines, under LF and CRLF
-    /// </summary>
-    /// <param name="endOfLine">Line break of the document</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("RH5111-004")]
-    [Requirement("FMT-BREAK-024")]
-    [DataRow("\n")]
-    [DataRow("\r\n")]
-    public async Task VerifyEachCodeFixPutsTheAccessorListsOfPropertiesBehindEndOfLineCommentsOnTheirNameLines(string endOfLine)
-    {
-        const string testData = """
-                                internal class C
-                                {
-                                    {|RH5111:public int // c
-                                        Q { get; set; } =
-                                            5;|}
-
-                                    {|RH5111:public int // d
-                                        R
+                                        Q
                                     {
                                         get;
                                         set;
                                     } =
-                                        6;|}
+                                        5;|}
                                 }
                                 """;
-        const string fixedData = """
-                                 internal class C
-                                 {
-                                     public int // c
-                                         Q { get; set; } = 5;
 
-                                     public int // d
-                                         R { get; set; } = 6;
-                                 }
-                                 """;
-
-        await VerifyEachCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, endOfLine));
     }
 
     /// <summary>
@@ -2827,6 +2781,88 @@ public class RH5111AssignmentsMustHaveProperLineBreaksAnalyzerTests : BatchCodeF
                                  """;
 
         await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the change document's example: the fix, which formats the declaration, leaves the value's lambda parameter list
+    /// on one line when its only line break stood behind a parameter's attribute list
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("FMT-BREAK-062")]
+    public async Task VerifyFixLeavesALambdaParameterListOnOneLineWhenItsLineBreakStoodBehindAnAttributeList(string endOfLine)
+    {
+        const string testCode = """
+                                using System;
+
+                                class A : Attribute
+                                {
+                                }
+
+                                class C
+                                {
+                                    void N()
+                                    {
+                                        Func<int, int, int> {|RH5111:g =
+                                            ([A]
+                                            int a, int b) => a|};
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 using System;
+
+                                 class A : Attribute
+                                 {
+                                 }
+
+                                 class C
+                                 {
+                                     void N()
+                                     {
+                                         Func<int, int, int> g = ([A] int a, int b) => a;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that Fix All of two reported property initializers, the second property starting on the last line of the first
+    /// and a third member starting on the last line of the second, gives the result of the single fixes one after another,
+    /// in one iteration, with every member on a line of its own, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-002")]
+    [Requirement("SHARED-FIX-007")]
+    public async Task FixAllOfTwoPropertyInitializersChainedAcrossLinesBeforeAThirdMemberEqualsTheSingleFixesInOneIteration(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    {|RH5111:public int P { get; } =
+                                        1;|} {|RH5111:public int Q { get; } =
+                                        2;|} public int R { get; } = 3;
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     public int P { get; } = 1;
+                                     public int Q { get; } = 2;
+                                     public int R { get; } = 3;
+                                 }
+                                 """;
+
+        await VerifyFixAllInOneIterationWithEndOfLine(testData, fixedData, endOfLine);
     }
 
     /// <summary>

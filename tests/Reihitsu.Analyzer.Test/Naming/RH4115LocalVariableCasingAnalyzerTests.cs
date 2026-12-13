@@ -19,6 +19,8 @@ using Reihitsu.Analyzer.Rules.Naming;
 using Reihitsu.Analyzer.Test.Base;
 using Reihitsu.Analyzer.Test.Verifiers;
 
+using HostMetadataReferences = Reihitsu.Formatter.Test.Helpers.HostMetadataReferences;
+
 namespace Reihitsu.Analyzer.Test.Naming;
 
 /// <summary>

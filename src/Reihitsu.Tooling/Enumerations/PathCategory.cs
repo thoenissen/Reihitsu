@@ -6,12 +6,12 @@ namespace Reihitsu.Tooling.Enumerations;
 public enum PathCategory
 {
     /// <summary>
-    /// Documentation, specs, templates, or a C# file proven text-only
+    /// Documentation, specs, templates, a change doc the diff modifies, or a C# file proven text-only
     /// </summary>
     Text,
 
     /// <summary>
-    /// A change doc under <c>sdd/changes/</c>
+    /// A change doc under <c>sdd/changes/</c> the diff adds or deletes
     /// </summary>
     ChangeDoc,
 

@@ -273,6 +273,26 @@ public class RH5413EmptyStructsShouldUseSemicolonDeclarationsAnalyzerTests : Bat
     }
 
     /// <summary>
+    /// Verifies that Fix All of two reported top-level structs on one line gives the result of the single fixes one after
+    /// another, in one iteration, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-002")]
+    [Requirement("SHARED-FIX-007")]
+    public async Task FixAllOfTwoTopLevelStructsOnOneLineEqualsTheSingleFixesInOneIteration(string endOfLine)
+    {
+        // The final line break gives the document its line ending, so the arm decides the line ending the fix writes
+        const string testData = "struct {|RH5413:A|} { } struct {|RH5413:B|} { }\n";
+        const string fixedData = "struct A;\nstruct B;\n";
+
+        await VerifyFixAllInOneIterationWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
     /// Verifies that an empty union body is not reported as an empty struct, although the compiler emits a union as a
     /// struct
     /// </summary>
@@ -319,6 +339,56 @@ public class RH5413EmptyStructsShouldUseSemicolonDeclarationsAnalyzerTests : Bat
         await Verify(ConvertEndOfLine(testData, endOfLine),
                      ConvertEndOfLine(fixedData, endOfLine),
                      Diagnostics(RH5413EmptyStructsShouldUseSemicolonDeclarationsAnalyzer.DiagnosticId, MessageFormat, 2));
+    }
+
+    /// <summary>
+    /// Verifies that an empty struct with a line comment between its closing brace and the semicolon behind it is fixed, and
+    /// that the comment stays behind the new semicolon, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-EMPTY-006")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyEmptyStructWithCommentBetweenClosingBraceAndSemicolonIsFixed(string endOfLine)
+    {
+        const string testData = """
+                                struct {|RH5413:S|}
+                                {
+                                } // note
+                                ;
+
+                                struct E;
+                                """;
+        const string fixedData = """
+                                 struct S; // note
+
+                                 struct E;
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that disabled text behind the closing brace with no semicolon token behind it, parsed without a symbol
+    /// <c>X</c>, keeps the braces of an empty struct (FMT-STRUCT-018): it is reported, and no code fix is offered
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-EMPTY-004")]
+    public async Task VerifyDisabledTextBehindTheBracesIsReportedWithoutCodeFix()
+    {
+        const string testData = """
+                                struct {|RH5413:S|}
+                                {
+                                }
+                                #if X
+                                ;
+                                #endif
+                                """;
+
+        await VerifyNoCodeFixIsOffered(testData);
     }
 
     #endregion // Tests

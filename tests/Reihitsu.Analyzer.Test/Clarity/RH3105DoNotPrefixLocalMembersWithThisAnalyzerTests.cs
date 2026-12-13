@@ -1025,6 +1025,150 @@ public class RH3105DoNotPrefixLocalMembersWithThisAnalyzerTests : BatchCodeFixTe
         await Verify(testCode, fixedCode);
     }
 
+    /// <summary>
+    /// Verifies a <c>this</c> qualifier behind a <c>&lt;</c> in an argument is removed where the next argument compares
+    /// with <c>&gt;</c> against a literal, so the code the fix writes still reads as comparisons
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3105-005")]
+    public async Task QualifiedOperandAfterLessThanBeforeAGreaterThanLiteralArgumentIsFixed()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    int A;
+                                    int B;
+                                    int D;
+
+                                    void M(bool x, bool y)
+                                    {
+                                    }
+
+                                    void Run()
+                                    {
+                                        M(A < {|RH3105:this|}.B, D > 7);
+                                    }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     int A;
+                                     int B;
+                                     int D;
+
+                                     void M(bool x, bool y)
+                                     {
+                                     }
+
+                                     void Run()
+                                     {
+                                         M(A < B, D > 7);
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies a <c>this</c> qualifier behind a <c>&lt;</c> in an argument is removed where the next argument compares
+    /// with <c>&lt;</c>, so the code the fix writes still reads as comparisons
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3105-005")]
+    public async Task QualifiedOperandAfterLessThanBeforeALessThanArgumentIsFixed()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    int A;
+                                    int B;
+                                    int D;
+
+                                    void M(bool x, bool y)
+                                    {
+                                    }
+
+                                    void Run()
+                                    {
+                                        M(A < {|RH3105:this|}.B, D < (7));
+                                    }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     int A;
+                                     int B;
+                                     int D;
+
+                                     void M(bool x, bool y)
+                                     {
+                                     }
+
+                                     void Run()
+                                     {
+                                         M(A < B, D < (7));
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies a <c>this</c> qualifier of an addition behind a <c>&lt;</c> in an argument is removed where the next
+    /// argument compares with <c>&gt;</c>, so the code the fix writes still reads as comparisons
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3105-005")]
+    public async Task QualifiedOperandOfAnAdditionAfterLessThanBeforeAGreaterThanArgumentIsFixed()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    int A;
+                                    int B;
+                                    int D;
+
+                                    void M(bool x, bool y)
+                                    {
+                                    }
+
+                                    void Run()
+                                    {
+                                        M(A < {|RH3105:this|}.B + 1, D > (7));
+                                    }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     int A;
+                                     int B;
+                                     int D;
+
+                                     void M(bool x, bool y)
+                                     {
+                                     }
+
+                                     void Run()
+                                     {
+                                         M(A < B + 1, D > (7));
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testCode, fixedCode);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

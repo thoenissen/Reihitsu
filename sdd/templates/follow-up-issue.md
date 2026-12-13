@@ -24,7 +24,7 @@ This format is not a public issue template and does not go under `.github/ISSUE_
 
 ## Spec bug
 
-The fields correspond to those of the public bug-report forms: *Requirement* takes the place of the description, *Input* is the minimal reproducible example (the formatter form's input code), *Today's output* is the actual behavior, and *Required output* is the expected behavior.
+The fields correspond to those of the public bug-report forms: *Requirement* takes the place of the description, *Input* is the minimal reproducible example (the formatter form's input code), *Today's output* is the actual behavior, and *Required output* is the expected behavior. The `csharp` blocks below are for code; when the requirement covers a surface that is not code — a CLI option, exit code, or message, or a Playground control or display state — *Input*, *Today's output*, and *Required output* take the shape [*Surfaces that are not code*](../asking-the-maintainer.md#surfaces-that-are-not-code) gives instead.
 
 ````markdown
 Lane: bug-fix
@@ -67,7 +67,7 @@ Principle: <label or requirement ID — where it is stated; remove the line when
 
 ## Clarification
 
-A clarification writes down what the code already does; it needs no change doc (`sdd/README.md`, *When a change doc is required*). When the current behavior looks wrong, it is not a clarification but an open question for the maintainer.
+A clarification writes down what the code already does; it needs no change doc (`sdd/README.md`, *When a change doc is required*). When the current behavior looks wrong, it is not a clarification but an open question for the maintainer. The `csharp` blocks below are for code; for a surface that is not code, the behavior's input and output take the shape [*Surfaces that are not code*](../asking-the-maintainer.md#surfaces-that-are-not-code) gives instead.
 
 ````markdown
 Lane: tests

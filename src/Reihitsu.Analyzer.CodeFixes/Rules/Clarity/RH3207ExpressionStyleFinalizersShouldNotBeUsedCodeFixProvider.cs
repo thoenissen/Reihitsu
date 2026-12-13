@@ -22,7 +22,7 @@ public class RH3207ExpressionStyleFinalizersShouldNotBeUsedCodeFixProvider : Exp
     /// Constructor
     /// </summary>
     public RH3207ExpressionStyleFinalizersShouldNotBeUsedCodeFixProvider()
-        : base(RH3207ExpressionStyleFinalizersShouldNotBeUsedAnalyzer.DiagnosticId, CodeFixResources.RH3207Title)
+        : base(RH3207ExpressionStyleFinalizersShouldNotBeUsedAnalyzer.DiagnosticId, CodeFixResources.RH3207Title, new RH3207ExpressionStyleFinalizersShouldNotBeUsedAnalyzer())
     {
     }
 

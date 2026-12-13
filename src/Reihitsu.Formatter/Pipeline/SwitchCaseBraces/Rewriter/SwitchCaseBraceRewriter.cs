@@ -6,6 +6,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 using Reihitsu.Core;
 using Reihitsu.Formatter.Data;
+using Reihitsu.Formatter.Pipeline.Core.Rewriter;
 using Reihitsu.Formatter.Pipeline.Core.Utilities;
 
 namespace Reihitsu.Formatter.Pipeline.SwitchCaseBraces.Rewriter;
@@ -13,7 +14,7 @@ namespace Reihitsu.Formatter.Pipeline.SwitchCaseBraces.Rewriter;
 /// <summary>
 /// Rewrites switch statements to add or remove braces from case sections
 /// </summary>
-internal sealed class SwitchCaseBraceRewriter : CSharpSyntaxRewriter
+internal sealed class SwitchCaseBraceRewriter : KeptPartSkippingRewriter
 {
     #region Fields
 

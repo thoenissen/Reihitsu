@@ -2,6 +2,7 @@
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
+using Reihitsu.Formatter.Pipeline.Core.Rewriter;
 using Reihitsu.Formatter.Pipeline.StructuralTransforms.Enumerations;
 using Reihitsu.Formatter.Pipeline.StructuralTransforms.Utilities;
 
@@ -10,7 +11,7 @@ namespace Reihitsu.Formatter.Pipeline.StructuralTransforms.Rewriter;
 /// <summary>
 /// Converts expression-bodied finalizers to block body with an <see cref="ExpressionStatementSyntax"/>
 /// </summary>
-internal sealed class ExpressionBodiedFinalizerTransform : CSharpSyntaxRewriter
+internal sealed class ExpressionBodiedFinalizerTransform : KeptPartSkippingRewriter
 {
     #region Fields
 

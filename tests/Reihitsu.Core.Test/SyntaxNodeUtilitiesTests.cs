@@ -1,6 +1,8 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
 
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Text;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -303,6 +305,121 @@ public class SyntaxNodeUtilitiesTests
                                                                                               [Serializable, /* note */ Obsolete]
                                                                                               internal class TestClass;
                                                                                               """)));
+    }
+
+    /// <summary>
+    /// Verifies that the syntax-error predicate does not report a node without any diagnostic
+    /// </summary>
+    [TestMethod]
+    public void InteriorContainsSyntaxErrorReturnsFalseForCleanNode()
+    {
+        Assert.IsFalse(SyntaxNodeUtilities.InteriorContainsSyntaxError(GetAttributeList("""
+                                                                                        [Serializable, Obsolete]
+                                                                                        internal class TestClass;
+                                                                                        """)));
+    }
+
+    /// <summary>
+    /// Verifies that the syntax-error predicate reports a token the parser inserted as missing inside the node
+    /// </summary>
+    [TestMethod]
+    public void InteriorContainsSyntaxErrorReportsMissingToken()
+    {
+        var attributeList = GetAttributeList("""
+                                             [Serializable, Obsolete internal class TestClass;
+                                             """);
+
+        Assert.IsTrue(attributeList.CloseBracketToken.IsMissing, "The list's closing bracket must be missing.");
+        Assert.IsTrue(SyntaxNodeUtilities.InteriorContainsSyntaxError(attributeList));
+    }
+
+    /// <summary>
+    /// Verifies that the syntax-error predicate reports a token the parser skipped inside the node
+    /// </summary>
+    [TestMethod]
+    public void InteriorContainsSyntaxErrorReportsSkippedTokenInside()
+    {
+        Assert.IsTrue(SyntaxNodeUtilities.InteriorContainsSyntaxError(GetAttributeList("""
+                                                                                       [Serializable, Obsolete ) ]
+                                                                                       internal class TestClass;
+                                                                                       """)));
+    }
+
+    /// <summary>
+    /// Verifies that the syntax-error predicate reports an error on a node nested inside the node, here in an
+    /// attribute's argument list
+    /// </summary>
+    [TestMethod]
+    public void InteriorContainsSyntaxErrorReportsErrorInNestedNode()
+    {
+        Assert.IsTrue(SyntaxNodeUtilities.InteriorContainsSyntaxError(GetAttributeList("""
+                                                                                       [Obsolete(1 +), Serializable]
+                                                                                       internal class TestClass;
+                                                                                       """)));
+    }
+
+    /// <summary>
+    /// Verifies that the syntax-error predicate ignores an error in the trivia behind the node's last token, here a token
+    /// the parser skipped behind the list's closing bracket
+    /// </summary>
+    [TestMethod]
+    public void InteriorContainsSyntaxErrorIgnoresErrorInTrailingTrivia()
+    {
+        var attributeList = GetAttributeList("""
+                                             internal class TestClass
+                                             {
+                                                 [method: Obsolete, Serializable] )
+                                                 void Method()
+                                                 {
+                                                 }
+                                             }
+                                             """);
+
+        Assert.Contains(trivia => trivia.IsKind(SyntaxKind.SkippedTokensTrivia), attributeList.CloseBracketToken.TrailingTrivia, "The token must be skipped behind the list's closing bracket.");
+        Assert.Contains(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error, attributeList.GetDiagnostics(), "The skipped token must be reported as an error on the list's trivia.");
+        Assert.IsFalse(SyntaxNodeUtilities.InteriorContainsSyntaxError(attributeList));
+    }
+
+    /// <summary>
+    /// Verifies that the syntax-error predicate ignores an error in the trivia in front of the node's first token, here a
+    /// merge-conflict marker above a field declaration
+    /// </summary>
+    [TestMethod]
+    public void InteriorContainsSyntaxErrorIgnoresErrorInLeadingTrivia()
+    {
+        var field = CoreSyntaxTestHelper.ParseCompilationUnit("""
+                                                              internal class TestClass
+                                                              {
+                                                              <<<<<<< HEAD
+                                                                  private int _first;
+                                                              =======
+                                                              >>>>>>> other
+                                                                  private int _second;
+                                                              }
+                                                              """)
+                                        .DescendantNodes()
+                                        .OfType<FieldDeclarationSyntax>()
+                                        .Last();
+
+        Assert.Contains(trivia => trivia.IsKind(SyntaxKind.ConflictMarkerTrivia), field.GetLeadingTrivia(), "The merge-conflict marker must lie in the field's leading trivia.");
+        Assert.Contains(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error, field.GetDiagnostics(), "The merge-conflict marker must be reported as an error on the field's trivia.");
+        Assert.IsFalse(SyntaxNodeUtilities.InteriorContainsSyntaxError(field));
+    }
+
+    /// <summary>
+    /// Verifies that the syntax-error predicate ignores a parser warning inside the node, here the warning CS8848 on a
+    /// <see langword="switch"/> expression behind an <see langword="is"/> pattern in an attribute's argument list
+    /// </summary>
+    [TestMethod]
+    public void InteriorContainsSyntaxErrorIgnoresWarningInside()
+    {
+        var attributeList = GetAttributeList("""
+                                             [Obsolete(1 is int switch { _ => "" }), Serializable]
+                                             internal class TestClass;
+                                             """);
+
+        Assert.Contains(diagnostic => diagnostic.Id == "CS8848" && diagnostic.Severity == DiagnosticSeverity.Warning, attributeList.GetDiagnostics(), "The list must hold the parser warning.");
+        Assert.IsFalse(SyntaxNodeUtilities.InteriorContainsSyntaxError(attributeList));
     }
 
     /// <summary>

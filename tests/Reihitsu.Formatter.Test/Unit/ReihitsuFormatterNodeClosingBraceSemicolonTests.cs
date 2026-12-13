@@ -21,7 +21,7 @@ public class ReihitsuFormatterNodeClosingBraceSemicolonTests : FormatterTestsBas
 
     /// <summary>
     /// Verifies that a nested class given as target loses the semicolon on a line of its own behind its closing brace, through
-    /// <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync"/> and through <see cref="ReihitsuFormatter.FormatNode"/>
+    /// <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken)"/> and through <see cref="ReihitsuFormatter.FormatNode"/>
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
     [TestMethod]
@@ -81,6 +81,104 @@ public class ReihitsuFormatterNodeClosingBraceSemicolonTests : FormatterTestsBas
         await AssertFormatsNode(input, "O", "    class O\n    {\n        class I\n        {\n            int _x;\n        }\n\n        // c\n    }");
     }
 
+    /// <summary>
+    /// Verifies that a semicolon another build reads differently behind the closing brace of a nested class stays, in the
+    /// column of that brace, where the target is the enclosing class, so a token of the target follows the semicolon, through
+    /// both node-level entry points
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-STRUCT-031")]
+    [Requirement("FMT-INDENT-040")]
+    public async Task SemicolonAnotherBuildReadsDifferentlyBehindANestedClassInsideTheTargetStays()
+    {
+        const string input = "class O\n{\n    class A\n    {\n        int _x;\n    }\n#if X\n    class D\n#endif\n            ;\n}";
+        const string expectedDocument = "class O\n{\n    class A\n    {\n        int _x;\n    }\n#if X\n    class D\n#endif\n    ;\n}";
+
+        await AssertFormatsTarget(input, "O", expectedDocument);
+        await AssertFormatsNode(input, "O", expectedDocument);
+    }
+
+    /// <summary>
+    /// Verifies that a semicolon kept by a conditional directive inside a nested class stays, in the column of that class's
+    /// closing brace, where the target is the enclosing class, through both node-level entry points
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-STRUCT-031")]
+    public async Task SemicolonKeptByADirectiveInsideANestedClassInsideTheTargetStays()
+    {
+        const string input = "class O\n{\n    class A\n    {\n#if !X\n        int _x;\n#endif\n    }\n            ;\n}";
+        const string expectedDocument = "class O\n{\n    class A\n    {\n#if !X\n        int _x;\n#endif\n    }\n    ;\n}";
+
+        await AssertFormatsTarget(input, "O", expectedDocument);
+        await AssertFormatsNode(input, "O", expectedDocument);
+    }
+
+    /// <summary>
+    /// Verifies that a nested class given as target to
+    /// <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken)"/>
+    /// keeps its own semicolon, the target's last token, where a conditional directive stands inside it and only a line break
+    /// lies between the closing brace and the semicolon
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-STRUCT-031")]
+    public async Task NestedClassTargetWithADirectiveInsideKeepsItsOwnSemicolon()
+    {
+        const string input = "class O\n{\n    class A\n    {\n#if !X\n        int _x;\n#endif\n    }\n    ;\n}";
+
+        await AssertFormatsTarget(input, "A", input);
+    }
+
+    /// <summary>
+    /// Verifies the example of FMT-STRUCT-018 for an empty class given as target to
+    /// <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken)"/>, parsed without a symbol <c>X</c>: the
+    /// disabled text behind its closing brace lies outside the target and keeps the braces
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-STRUCT-018")]
+    [Requirement("FMT-PIPE-024")]
+    public async Task EmptyClassTargetKeepsItsBracesWhereDisabledTextBehindItLiesOutsideTheTarget()
+    {
+        const string input = "class C<T> where T : class\n{\n}\n#if X\n;\n#endif";
+
+        await AssertFormatsTarget(input, "C", "class C<T>\n    where T : class\n{\n}\n#if X\n;\n#endif");
+    }
+
+    /// <summary>
+    /// Verifies the counter-example of FMT-STRUCT-018: <see cref="ReihitsuFormatter.FormatNode"/> on the same empty class,
+    /// attached to the same document, reads nothing behind the node, so the disabled text behind its closing brace does not
+    /// keep the braces and the class is converted as at the end of a file
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-STRUCT-018")]
+    [Requirement("FMT-PIPE-024")]
+    public async Task FormatNodeConvertsAnEmptyClassWhereDisabledTextBehindItLiesOutsideTheNode()
+    {
+        const string input = "class C<T> where T : class\n{\n}\n#if X\n;\n#endif";
+
+        await AssertFormatsNode(input, "C", "class C<T>\n    where T : class;");
+    }
+
+    /// <summary>
+    /// Verifies that a nested empty class keeps its braces where disabled text behind its closing brace lies inside the target,
+    /// the enclosing class, through both node-level entry points
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-STRUCT-018")]
+    public async Task NestedEmptyClassFollowedByDisabledTextInsideTheTargetKeepsItsBraces()
+    {
+        const string input = "class O\n{\n    class I { }\n#if X\n    ;\n#endif\n}";
+        const string expectedDocument = "class O\n{\n    class I\n    {\n    }\n#if X\n    ;\n#endif\n}";
+
+        await AssertFormatsTarget(input, "O", expectedDocument);
+        await AssertFormatsNode(input, "O", expectedDocument);
+    }
+
     #endregion // Tests
 
     #region Methods
@@ -111,7 +209,7 @@ public class ReihitsuFormatterNodeClosingBraceSemicolonTests : FormatterTestsBas
 
     /// <summary>
     /// Formats the class with the given name under LF and CRLF line endings through
-    /// <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync"/>, asserting the document's text after one pass and that a
+    /// <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken)"/>, asserting the document's text after one pass and that a
     /// second pass leaves it unchanged
     /// </summary>
     /// <param name="inputWithLf">Input with LF line endings</param>
@@ -154,7 +252,7 @@ public class ReihitsuFormatterNodeClosingBraceSemicolonTests : FormatterTestsBas
     }
 
     /// <summary>
-    /// Formats the class with the given name in the given text through <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync"/>
+    /// Formats the class with the given name in the given text through <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken)"/>
     /// </summary>
     /// <param name="text">Document text</param>
     /// <param name="className">Name of the target class</param>

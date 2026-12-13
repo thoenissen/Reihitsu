@@ -244,6 +244,41 @@ internal static class ReihitsuFormatterHelpers
         return ComputeDocumentColumn(token) - (token.SpanStart - position);
     }
 
+    /// <summary>
+    /// Computes the else-if-line fact of a node-level formatting root (FMT-PIPE-024): whether the root is the <c>if</c>
+    /// statement of an <c>else</c> clause whose <c>else</c> keyword stands on the line on which the root's first token
+    /// stands. A comment between the two keywords that spans lines puts the <c>if</c> on a later line, so the fact does not
+    /// hold for it (FMT-PIPE-036)
+    /// </summary>
+    /// <param name="root">The formatting root, in its document</param>
+    /// <returns><see langword="true"/> if the root is the <c>if</c> of an <c>else if</c> on its <c>else</c>'s line; otherwise, <see langword="false"/></returns>
+    internal static bool ComputeElseIfLine(SyntaxNode root)
+    {
+        if (root is not IfStatementSyntax { Parent: ElseClauseSyntax elseClause } ifStatement)
+        {
+            return false;
+        }
+
+        var lines = ifStatement.SyntaxTree.GetText().Lines;
+
+        return lines.GetLineFromPosition(elseClause.ElseKeyword.SpanStart).LineNumber == lines.GetLineFromPosition(ifStatement.GetFirstToken().SpanStart).LineNumber;
+    }
+
+    /// <summary>
+    /// Computes whether disabled text lies, in the document, in front of the token behind a node-level formatting root's last
+    /// token: in that token's leading trivia, the end of the file included. An empty type at the end of the root reads it
+    /// where its next token lies outside the root (FMT-STRUCT-018)
+    /// </summary>
+    /// <param name="root">The formatting root, in its document</param>
+    /// <returns><see langword="true"/> if disabled text lies in front of the token behind the root; otherwise, <see langword="false"/></returns>
+    internal static bool ComputeFollowedByDisabledText(SyntaxNode root)
+    {
+        return root.GetLastToken(includeZeroWidth: true)
+                   .GetNextToken(includeZeroWidth: true)
+                   .LeadingTrivia
+                   .Any(static trivia => trivia.IsKind(SyntaxKind.DisabledTextTrivia));
+    }
+
     #endregion // Methods
 
     #region Private methods

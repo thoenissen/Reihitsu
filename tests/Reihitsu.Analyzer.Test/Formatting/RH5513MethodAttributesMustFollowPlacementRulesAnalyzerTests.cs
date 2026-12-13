@@ -920,12 +920,17 @@ public class RH5513MethodAttributesMustFollowPlacementRulesAnalyzerTests : Batch
     }
 
     /// <summary>
-    /// Verifies that an attribute list behind a field, separated from it by a comment on their line, stays behind the
-    /// comment, and only the method moves to the next line, under LF and CRLF
+    /// Verifies that an attribute list behind a field, separated from it by a comment on their line, starts the next line at
+    /// the depth of the class body, and the comment stays behind the field, under LF and CRLF
     /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task FixKeepsACommentBetweenAFieldAndTheAttributeListAndDoesNotSeparateThem()
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-ATTR-026")]
+    [Requirement("SHARED-FIX-007")]
+    public async Task FixSeparatesTheAttributeListFromAFieldInFrontAcrossACommentThatStaysBehindTheField(string endOfLine)
     {
         const string testCode = """
                                 using System;
@@ -942,15 +947,58 @@ public class RH5513MethodAttributesMustFollowPlacementRulesAnalyzerTests : Batch
 
                                  class C
                                  {
-                                     int _a; /* c */ [Obsolete]
+                                     int _a; /* c */
+                                     [Obsolete]
                                      void M()
                                      {
                                      }
                                  }
                                  """;
 
-        await Verify(testCode, fixedCode);
-        await Verify(NormalizeToCarriageReturnLineFeed(testCode), NormalizeToCarriageReturnLineFeed(fixedCode));
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the member behind the method, on a line indented with a tab or with spaces off the depth, starts its
+    /// line with spaces at the depth of the class body, as the method and its list do, under LF and CRLF
+    /// </summary>
+    /// <param name="indentation">Whitespace at the start of the line of the list</param>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\t", "\n")]
+    [DataRow("\t", "\r\n")]
+    [DataRow("        ", "\n")]
+    [DataRow("        ", "\r\n")]
+    [Requirement("SHARED-ATTR-026")]
+    public async Task FixIndentsTheMemberBehindTheMethodAtTheDepthOnALineIndentedOffTheDepth(string indentation, string endOfLine)
+    {
+        var testCode = $"using System;\n\nclass C\n{{\n{indentation}{{|RH5513:[Obsolete]|}} void M() {{ }} int _y;\n}}";
+        var fixedCode = $"using System;\n\nclass C\n{{\n{indentation}[Obsolete]\n    void M() {{ }}\n    int _y;\n}}";
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the attribute list and the method behind a field, on a line indented with a tab or with spaces off the
+    /// depth, start their lines with spaces at the depth of the class body, and the field keeps its whitespace, under LF and
+    /// CRLF
+    /// </summary>
+    /// <param name="indentation">Whitespace at the start of the line of the field</param>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\t", "\n")]
+    [DataRow("\t", "\r\n")]
+    [DataRow("        ", "\n")]
+    [DataRow("        ", "\r\n")]
+    [Requirement("SHARED-ATTR-026")]
+    public async Task FixIndentsTheListBehindAFieldAtTheDepthOnALineIndentedOffTheDepth(string indentation, string endOfLine)
+    {
+        var testCode = $"using System;\n\nclass C\n{{\n{indentation}int _x; {{|RH5513:[Obsolete]|}} void M() {{ }}\n}}";
+        var fixedCode = $"using System;\n\nclass C\n{{\n{indentation}int _x;\n    [Obsolete]\n    void M() {{ }}\n}}";
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }
 
     /// <summary>
@@ -1135,6 +1183,376 @@ public class RH5513MethodAttributesMustFollowPlacementRulesAnalyzerTests : Batch
                                 """;
 
         await Verify(testCode, test => test.SolutionTransforms.Add(CreateLanguageVersionTransform(LanguageVersion.CSharp11)));
+    }
+
+    /// <summary>
+    /// Verifies that the diagnostic is reported and no code fix is offered when the block that encloses the local
+    /// function is missing its closing brace
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5513-005")]
+    [Requirement("SHARED-ATTR-012")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task NoFixIsOfferedWhenTheEnclosingBlockIsMissingItsClosingBrace(string endOfLine)
+    {
+        const string testCode = """
+                                using System;
+
+                                internal class C
+                                {
+                                    internal void M()
+                                    {
+                                        [Obsolete] void L()
+                                        {
+                                        }
+
+                                    internal void N()
+                                    {
+                                    }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOfferedWhileAnEnclosingBraceIsMissing<BlockSyntax>(ConvertEndOfLine(testCode, endOfLine), scope => scope.CloseBraceToken);
+    }
+
+    /// <summary>
+    /// Verifies that the diagnostic is reported and no code fix is offered when the switch statement that encloses the
+    /// local function is missing its opening brace
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5513-005")]
+    [Requirement("SHARED-ATTR-012")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task NoFixIsOfferedWhenTheEnclosingSwitchStatementIsMissingItsOpeningBrace(string endOfLine)
+    {
+        const string testCode = """
+                                using System;
+
+                                internal class C
+                                {
+                                    internal void M(int value)
+                                    {
+                                        switch (value)
+                                            case 1:
+                                                [Obsolete] void L()
+                                                {
+                                                }
+
+                                                break;
+                                        }
+                                    }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOfferedWhileAnEnclosingBraceIsMissing<SwitchStatementSyntax>(ConvertEndOfLine(testCode, endOfLine), scope => scope.OpenBraceToken);
+    }
+
+    /// <summary>
+    /// Verifies that the diagnostic is reported and no code fix is offered when the top-level switch statement that
+    /// encloses the local function is missing its closing brace
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5513-005")]
+    [Requirement("SHARED-ATTR-012")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task NoFixIsOfferedWhenTheEnclosingSwitchStatementIsMissingItsClosingBrace(string endOfLine)
+    {
+        const string testCode = """
+                                using System;
+
+                                var value = 1;
+
+                                switch (value)
+                                {
+                                    case 1:
+                                        [Obsolete] void L()
+                                        {
+                                        }
+
+                                        break;
+                                """;
+
+        await VerifyNoCodeFixIsOfferedWhileAnEnclosingBraceIsMissing<SwitchStatementSyntax>(ConvertEndOfLine(testCode, endOfLine), scope => scope.CloseBraceToken);
+    }
+
+    /// <summary>
+    /// Verifies that the diagnostic is reported and no code fix is offered when the object initializer that encloses
+    /// the local function is missing its closing brace
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5513-005")]
+    [Requirement("SHARED-ATTR-012")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task NoFixIsOfferedWhenTheEnclosingObjectInitializerIsMissingItsClosingBrace(string endOfLine)
+    {
+        const string testCode = """
+                                using System;
+
+                                internal class C
+                                {
+                                    private readonly Config _config = new Config
+                                    {
+                                        Handler = () =>
+                                        {
+                                            [Obsolete] void L()
+                                            {
+                                            }
+                                        };
+
+                                    internal void N()
+                                    {
+                                    }
+                                }
+
+                                internal sealed class Config
+                                {
+                                    public Action Handler { get; set; }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOfferedWhileAnEnclosingBraceIsMissing<InitializerExpressionSyntax>(ConvertEndOfLine(testCode, endOfLine), scope => scope.CloseBraceToken);
+    }
+
+    /// <summary>
+    /// Verifies that the diagnostic is reported and no code fix is offered when the collection initializer that
+    /// encloses the local function is missing its closing brace
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5513-005")]
+    [Requirement("SHARED-ATTR-012")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task NoFixIsOfferedWhenTheEnclosingCollectionInitializerIsMissingItsClosingBrace(string endOfLine)
+    {
+        const string testCode = """
+                                using System;
+                                using System.Collections.Generic;
+
+                                internal class C
+                                {
+                                    private readonly List<Action> _actions = new List<Action>
+                                    {
+                                        () =>
+                                        {
+                                            [Obsolete] void L()
+                                            {
+                                            }
+                                        };
+
+                                    internal void N()
+                                    {
+                                    }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOfferedWhileAnEnclosingBraceIsMissing<InitializerExpressionSyntax>(ConvertEndOfLine(testCode, endOfLine), scope => scope.CloseBraceToken);
+    }
+
+    /// <summary>
+    /// Verifies that the diagnostic is reported and no code fix is offered when the array initializer that encloses
+    /// the local function is missing its closing brace
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5513-005")]
+    [Requirement("SHARED-ATTR-012")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task NoFixIsOfferedWhenTheEnclosingArrayInitializerIsMissingItsClosingBrace(string endOfLine)
+    {
+        const string testCode = """
+                                using System;
+
+                                internal class C
+                                {
+                                    private readonly Action[] _actions =
+                                    {
+                                        () =>
+                                        {
+                                            [Obsolete] void L()
+                                            {
+                                            }
+                                        };
+
+                                    internal void N()
+                                    {
+                                    }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOfferedWhileAnEnclosingBraceIsMissing<InitializerExpressionSyntax>(ConvertEndOfLine(testCode, endOfLine), scope => scope.CloseBraceToken);
+    }
+
+    /// <summary>
+    /// Verifies that the diagnostic is reported and no code fix is offered when the <c>with</c> initializer that
+    /// encloses the local function is missing its closing brace
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5513-005")]
+    [Requirement("SHARED-ATTR-012")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task NoFixIsOfferedWhenTheEnclosingWithInitializerIsMissingItsClosingBrace(string endOfLine)
+    {
+        const string testCode = """
+                                using System;
+
+                                internal class C
+                                {
+                                    private static readonly Config Base = new Config(null);
+
+                                    private readonly Config _config = Base with
+                                    {
+                                        Handler = () =>
+                                        {
+                                            [Obsolete] void L()
+                                            {
+                                            }
+                                        };
+
+                                    internal void N()
+                                    {
+                                    }
+                                }
+
+                                internal sealed record Config(Action Handler);
+                                """;
+
+        await VerifyNoCodeFixIsOfferedWhileAnEnclosingBraceIsMissing<InitializerExpressionSyntax>(ConvertEndOfLine(testCode, endOfLine), scope => scope.CloseBraceToken);
+    }
+
+    /// <summary>
+    /// Verifies that the diagnostic is reported and no code fix is offered when the anonymous object that encloses the
+    /// local function is missing its closing brace
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5513-005")]
+    [Requirement("SHARED-ATTR-012")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task NoFixIsOfferedWhenTheEnclosingAnonymousObjectIsMissingItsClosingBrace(string endOfLine)
+    {
+        const string testCode = """
+                                using System;
+
+                                internal class C
+                                {
+                                    private readonly object _config = new
+                                    {
+                                        Handler = (Action)(() =>
+                                        {
+                                            [Obsolete] void L()
+                                            {
+                                            }
+                                        })
+                                    ;
+
+                                    internal void N()
+                                    {
+                                    }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOfferedWhileAnEnclosingBraceIsMissing<AnonymousObjectCreationExpressionSyntax>(ConvertEndOfLine(testCode, endOfLine), scope => scope.CloseBraceToken);
+    }
+
+    /// <summary>
+    /// Verifies that the code fix is offered for a method of an extension block and indents the method at the extension
+    /// block's nesting depth: the extension block's braces count as one scope level
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5513-004")]
+    [Requirement("SHARED-ATTR-008")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task FixIndentsAMethodOfAnExtensionBlockAtTheBlocksDepth(string endOfLine)
+    {
+        const string testCode = """
+                                using System;
+
+                                internal static class StringExtensions
+                                {
+                                    extension(string value)
+                                    {
+                                        {|RH5513:[Obsolete]|} public int Twice() => value.Length * 2;
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 using System;
+
+                                 internal static class StringExtensions
+                                 {
+                                     extension(string value)
+                                     {
+                                         [Obsolete]
+                                         public int Twice() => value.Length * 2;
+                                     }
+                                 }
+                                 """;
+
+        await Verify(ConvertEndOfLine(testCode, endOfLine), ConvertEndOfLine(fixedCode, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that Fix All of the lists of two methods on one line gives the result of the single fixes one after another, in
+    /// one iteration, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-ATTR-026")]
+    [Requirement("SHARED-FIX-002")]
+    public async Task FixAllOfTheListsOfTwoMethodsOnOneLineEqualsTheSingleFixesInOneIteration(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    {|RH5513:[A]|} void M() { } {|RH5513:[A]|} void N() { }
+                                }
+
+                                class AAttribute : System.Attribute
+                                {
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     [A]
+                                     void M() { }
+                                     [A]
+                                     void N() { }
+                                 }
+
+                                 class AAttribute : System.Attribute
+                                 {
+                                 }
+                                 """;
+
+        await VerifyFixAllInOneIterationWithEndOfLine(testData, fixedData, endOfLine);
     }
 
     #endregion // Tests

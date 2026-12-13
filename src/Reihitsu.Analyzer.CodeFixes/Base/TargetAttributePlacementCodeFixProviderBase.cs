@@ -8,6 +8,7 @@ using Microsoft.CodeAnalysis.CodeActions;
 using Microsoft.CodeAnalysis.CodeFixes;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.CodeAnalysis.Diagnostics;
 
 using Reihitsu.Analyzer.CodeFixes.Core;
 using Reihitsu.Core;
@@ -27,6 +28,11 @@ public abstract class TargetAttributePlacementCodeFixProviderBase : ReihitsuCode
     /// Diagnostic ID handled by this provider
     /// </summary>
     protected abstract string DiagnosticId { get; }
+
+    /// <summary>
+    /// Analyzer that reports the diagnostics the code fix corrects
+    /// </summary>
+    protected abstract DiagnosticAnalyzer Analyzer { get; }
 
     /// <summary>
     /// Target handled by this provider
@@ -69,9 +75,9 @@ public abstract class TargetAttributePlacementCodeFixProviderBase : ReihitsuCode
     }
 
     /// <summary>
-    /// Applies the placement fix. A member whose list is placed on a line of its own and that shares its last line with a
-    /// member behind it is then separated from that member, so that both stand on lines of their own (SHARED-FIX-007, shared
-    /// line)
+    /// Applies the placement fix. A member whose list is placed on a line of its own and that shares its line with another
+    /// member of its list, in front of it or behind it, is then separated from that member on each side, and each line the
+    /// fix starts there gets the indentation of the declaration (SHARED-ATTR-026, SHARED-FIX-007)
     /// </summary>
     /// <param name="document">Document</param>
     /// <param name="attributeList">Attribute list</param>
@@ -92,7 +98,7 @@ public abstract class TargetAttributePlacementCodeFixProviderBase : ReihitsuCode
         var placedRoot = await placedDocument.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
 
         return placedRoot?.GetAnnotatedTokens(listAnnotation).FirstOrDefault().Parent?.Parent is MemberDeclarationSyntax placedMember
-                   ? await BlankLineCodeFixUtilities.FormatMemberOnLinesOfItsOwnAsync(placedDocument, placedMember, static (separatedDocument, _, _) => Task.FromResult(separatedDocument), cancellationToken).ConfigureAwait(false)
+                   ? await BlankLineCodeFixUtilities.SeparateMemberAsync(placedDocument, placedMember, GetDeclarationIndentation(attributeList), cancellationToken).ConfigureAwait(false)
                    : placedDocument;
     }
 
@@ -122,36 +128,11 @@ public abstract class TargetAttributePlacementCodeFixProviderBase : ReihitsuCode
         var closeBracket = attributeList.CloseBracketToken;
         var updatedCloseBracket = closeBracket.WithTrailingTrivia(CreateCloseBracketTrailingTrivia(root, attributeList, placementMode))
                                               .WithAdditionalAnnotations(listAnnotation);
-
         var updatedTokenAfter = tokenAfter.WithLeadingTrivia(SyntaxFactory.TriviaList());
-        var openBracket = attributeList.OpenBracketToken;
-        var previousToken = openBracket.GetPreviousToken();
-
-        // A list that starts a member behind another member on the same line gets a line of its own as well, in the
-        // column of the declaration below it (SHARED-FIX-007, shared line)
-        SyntaxToken[] tokens = placementMode == TargetAttributePlacementMode.SeparateLine
-                               && attributeList.Parent is MemberDeclarationSyntax member
-                               && BlankLineCodeFixUtilities.SharesLineWithSiblingMember(member, previousToken, openBracket)
-                                   ? [closeBracket, tokenAfter, openBracket, previousToken]
-                                   : [closeBracket, tokenAfter];
-
-        var updatedRoot = root.ReplaceTokens(tokens,
-                                             (original, rewritten) =>
-                                             {
-                                                 if (original == closeBracket)
-                                                 {
-                                                     return updatedCloseBracket;
-                                                 }
-
-                                                 if (original == tokenAfter)
-                                                 {
-                                                     return updatedTokenAfter;
-                                                 }
-
-                                                 return original == openBracket
-                                                            ? rewritten.WithLeadingTrivia(updatedCloseBracket.TrailingTrivia.Skip(1))
-                                                            : rewritten.WithTrailingTrivia(updatedCloseBracket.TrailingTrivia[0]);
-                                             });
+        var updatedRoot = root.ReplaceTokens([closeBracket, tokenAfter],
+                                             (original, _) => original == closeBracket
+                                                                  ? updatedCloseBracket
+                                                                  : updatedTokenAfter);
 
         return document.WithSyntaxRoot(updatedRoot);
     }
@@ -173,43 +154,52 @@ public abstract class TargetAttributePlacementCodeFixProviderBase : ReihitsuCode
 
         var endOfLine = ReihitsuFormatterHelpers.DetectEndOfLine(root);
         var trailingTrivia = SyntaxFactory.TriviaList(SyntaxFactory.EndOfLine(endOfLine));
+        var indentation = GetDeclarationIndentation(attributeList);
 
-        // The indentation of the inserted line is normally the declaration's nesting depth, which is
-        // canonical: it self-corrects a stray extra space or tab on the attribute list's own line instead of
-        // propagating it. That canonical value does not exist when an object initializer or anonymous object
-        // sits between the declaration and its nearest brace scope, because neither is a level -
-        // SyntaxIndentationUtilities' nesting-depth model has no way to turn "one more initializer" into the
-        // anchor-derived column the formatter's own alignment contributors would place it at. In
-        // that situation there is nothing to compute from, so the declaration's own first token - the
-        // earliest attribute list already on it, or this list itself when it is the first one - is read
-        // directly from the current source text instead, which also keeps a Fix All pass over several
-        // attribute lists sharing one line correct, since every split member still aligns to the same first
-        // token regardless of which list is being split
-        var indentColumn = SyntaxIndentationUtilities.HasAnchorScopeAncestor(attributeList)
-                               ? SyntaxTokenPositionUtilities.GetColumn(attributeList.Parent.GetFirstToken())
-                               : SyntaxIndentationUtilities.ComputeBaseIndentLevel(attributeList) * SyntaxIndentationUtilities.IndentSize;
-
-        if (indentColumn > 0)
+        if (indentation.Length > 0)
         {
-            trailingTrivia = trailingTrivia.Add(SyntaxFactory.Whitespace(new string(' ', indentColumn)));
+            trailingTrivia = trailingTrivia.Add(SyntaxFactory.Whitespace(indentation));
         }
 
         return trailingTrivia;
     }
 
     /// <summary>
-    /// Determines whether an enclosing scope owns a brace the parser could not find. Such a scope silently drops
-    /// out of <see cref="SyntaxIndentationUtilities.ComputeBaseIndentLevel"/>'s count instead of raising an error,
-    /// which would understate the level-fallback indentation on exactly the transient, mid-edit documents where an
-    /// IDE offers "Fix all in document" most often. This is unrelated to whether the level fallback is actually
-    /// taken for a given attribute list, so the guard stays unconditional rather than trying to predict it. Its
-    /// node-kind set is a private mirror of <see cref="SyntaxIndentationUtilities"/>'s internal
-    /// <c>IsIndentingAncestor</c> brace kinds and must be kept in parity with it - this repository has already
-    /// let such a mirror drift out of sync once, so this guard checks parity explicitly rather than assuming it.
-    /// Outside every initializer and anonymous object, the guard is also true when the line of the innermost enclosing
-    /// opening brace is not indented four spaces per enclosing scope, a tab counted as four spaces: the nesting depth
-    /// matches the formatter's column only where that brace sits at its own depth (SHARED-ATTR-021). A type declared
-    /// with a semicolon has no braces, so it is skipped as no scope
+    /// Gets the indentation of the declaration that carries the attribute list (SHARED-ATTR-008), which every line the
+    /// separate-line fix starts gets (SHARED-ATTR-026)
+    /// </summary>
+    /// <param name="attributeList">Attribute list</param>
+    /// <returns>The indentation, in spaces</returns>
+    private static string GetDeclarationIndentation(AttributeListSyntax attributeList)
+    {
+        // The indentation is normally the declaration's nesting depth, which is canonical: it self-corrects a stray
+        // extra space or tab on the attribute list's own line instead of propagating it. That canonical value does not
+        // exist when an object initializer or anonymous object sits between the declaration and its nearest brace
+        // scope, because neither is a level - SyntaxIndentationUtilities' nesting-depth model has no way to turn "one
+        // more initializer" into the anchor-derived column the formatter's own alignment contributors would place it
+        // at. In that situation there is nothing to compute from, so the declaration's own first token - the earliest
+        // attribute list already on it, or this list itself when it is the first one - is read directly from the
+        // current source text instead, which also keeps a Fix All pass over several attribute lists sharing one line
+        // correct, since every split member still aligns to the same first token regardless of which list is being split
+        var indentColumn = SyntaxIndentationUtilities.HasAnchorScopeAncestor(attributeList)
+                               ? SyntaxTokenPositionUtilities.GetColumn(attributeList.Parent.GetFirstToken())
+                               : SyntaxIndentationUtilities.ComputeBaseIndentLevel(attributeList) * SyntaxIndentationUtilities.IndentSize;
+
+        return new string(' ', indentColumn);
+    }
+
+    /// <summary>
+    /// Determines whether a brace scope whose braces enclose the attribute list owns a brace the parser could not find
+    /// (SHARED-ATTR-012). Such a scope silently drops out of <see cref="SyntaxIndentationUtilities.ComputeBaseIndentLevel"/>'s
+    /// count instead of raising an error, which would understate the level-fallback indentation on exactly the transient,
+    /// mid-edit documents where an IDE offers "Fix all in document" most often. This is unrelated to whether the level
+    /// fallback is actually taken for a given attribute list, so the guard stays unconditional rather than trying to
+    /// predict it. The scopes and their braces come from <see cref="SyntaxIndentationUtilities.TryGetEnclosingBraces"/>,
+    /// the list the count itself uses, so a missing brace of the list's own declaration, whose braces follow the list,
+    /// and a type declared with a semicolon, which has no braces, withhold nothing. Outside every initializer and anonymous
+    /// object, the guard is also true when the line of the innermost enclosing opening brace is not indented four spaces
+    /// per enclosing scope, a tab counted as four spaces: the nesting depth matches the formatter's column only where that
+    /// brace sits at its own depth (SHARED-ATTR-021)
     /// </summary>
     /// <param name="attributeList">Attribute list</param>
     /// <returns><see langword="true"/> when an enclosing scope has a missing brace or its innermost brace is off its column</returns>
@@ -219,26 +209,22 @@ public abstract class TargetAttributePlacementCodeFixProviderBase : ReihitsuCode
 
         for (var ancestor = attributeList.Parent; ancestor != null; ancestor = ancestor.Parent)
         {
-            var braces = GetScopeBraces(ancestor);
-
-            // A type declared with a semicolon has no braces and encloses nothing
-            if (braces is { Open.RawKind: (int)SyntaxKind.None })
+            if (SyntaxIndentationUtilities.TryGetEnclosingBraces(ancestor, attributeList.SpanStart, out var openBrace, out var closeBrace) == false)
             {
                 continue;
             }
 
-            if (braces is { Open.IsMissing: true } or { Close.IsMissing: true })
+            if (openBrace.IsMissing
+                || closeBrace.IsMissing)
             {
                 return true;
             }
 
-            if (checksColumn
-                && braces is { } found
-                && found.Open.SpanStart < attributeList.SpanStart)
+            if (checksColumn)
             {
                 checksColumn = false;
 
-                if (IsOffItsDepthColumn(found.Open, ancestor))
+                if (IsOffItsDepthColumn(openBrace, ancestor))
                 {
                     return true;
                 }
@@ -246,28 +232,6 @@ public abstract class TargetAttributePlacementCodeFixProviderBase : ReihitsuCode
         }
 
         return false;
-    }
-
-    /// <summary>
-    /// Gets the braces of a scope that <see cref="HasUnusableEnclosingScope"/> counts. Its node-kind set mirrors
-    /// <see cref="SyntaxIndentationUtilities"/>'s internal <c>IsIndentingAncestor</c> brace kinds
-    /// </summary>
-    /// <param name="ancestor">Enclosing node</param>
-    /// <returns>The braces of the scope, or <see langword="null"/> when the node is no such scope</returns>
-    private static (SyntaxToken Open, SyntaxToken Close)? GetScopeBraces(SyntaxNode ancestor)
-    {
-        return ancestor switch
-               {
-                   BlockSyntax block => (Open: block.OpenBraceToken, Close: block.CloseBraceToken),
-                   TypeDeclarationSyntax typeDeclaration => (typeDeclaration.OpenBraceToken, typeDeclaration.CloseBraceToken),
-                   NamespaceDeclarationSyntax namespaceDeclaration => (namespaceDeclaration.OpenBraceToken, namespaceDeclaration.CloseBraceToken),
-                   EnumDeclarationSyntax enumDeclaration => (enumDeclaration.OpenBraceToken, enumDeclaration.CloseBraceToken),
-                   SwitchStatementSyntax switchStatement => (switchStatement.OpenBraceToken, switchStatement.CloseBraceToken),
-                   AccessorListSyntax accessorList => (accessorList.OpenBraceToken, accessorList.CloseBraceToken),
-                   InitializerExpressionSyntax initializer => (initializer.OpenBraceToken, initializer.CloseBraceToken),
-                   AnonymousObjectCreationExpressionSyntax anonymousObject => (anonymousObject.OpenBraceToken, anonymousObject.CloseBraceToken),
-                   _ => default((SyntaxToken Open, SyntaxToken Close)?)
-               };
     }
 
     /// <summary>
@@ -345,7 +309,8 @@ public abstract class TargetAttributePlacementCodeFixProviderBase : ReihitsuCode
     /// <inheritdoc/>
     public sealed override FixAllProvider GetFixAllProvider()
     {
-        return WellKnownFixAllProviders.BatchFixer;
+        // Two members on one line are separated by the fixes of both, so the fixes run one after another (SHARED-FIX-002)
+        return DocumentOrderFixAllProvider.Create(Analyzer);
     }
 
     #endregion // CodeFixProvider

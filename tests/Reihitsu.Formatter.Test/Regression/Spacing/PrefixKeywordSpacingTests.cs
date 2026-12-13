@@ -1243,7 +1243,9 @@ public class PrefixKeywordSpacingTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that a comment the keyword carries keeps its place, and the operand follows it after one space; the keyword is
-    /// <c>var</c> in front of a parenthesized designation, because a comment behind <c>await</c> is refused as unsupported
+    /// the <c>ref</c> of an argument, because a comment behind <c>await</c> is refused as unsupported, and so is one behind the
+    /// <c>var</c> in front of a parenthesized designation, which stands between a declaration's type and its name
+    /// (FMT-UNSUP-017)
     /// </summary>
     [TestMethod]
     [Requirement("FMT-SPACE-024")]
@@ -1254,18 +1256,26 @@ public class PrefixKeywordSpacingTests : FormatterTestsBase
         const string input = """
                              class C
                              {
-                                 void M((int, int) t)
+                                 void M(int x)
                                  {
-                                     var/* a */(u, w) = t;
+                                     Use(ref/* a */(x));
+                                 }
+
+                                 void Use(ref int v)
+                                 {
                                  }
                              }
                              """;
         const string expected = """
                                 class C
                                 {
-                                    void M((int, int) t)
+                                    void M(int x)
                                     {
-                                        var/* a */ (u, w) = t;
+                                        Use(ref/* a */ (x));
+                                    }
+
+                                    void Use(ref int v)
+                                    {
                                     }
                                 }
                                 """;

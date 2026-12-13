@@ -332,7 +332,7 @@ No diagnostic, rule page, or CLI behavior changes. RH5601-002 changes only in it
 
 ### The maintainer's answers
 
-The maintainer accepted the recommended option of each output question of the run (`sdd/work/raw-string-tab-alignment/01-spec-author.md`):
+The maintainer accepted the recommended option of each of the run's four output questions, all from the spec author's draft:
 
 1. **A** — the stripped indentation of a tab-indented literal is written as spaces, a tab behind it kept (changes 1, 2, 4, 6, 8); not B, leaving tab-indented raw strings a non-goal.
 2. **A** — a literal already aligned in characters behind tabs is rewritten too (change 3); not B, rewriting only literals that move.

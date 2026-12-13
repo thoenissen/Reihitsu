@@ -39,10 +39,10 @@ internal sealed class ParenthesizedPatternContributor : ILayoutContributor
             return;
         }
 
-        var anchorColumn = PatternAnchor.GetColumn(parenthesizedPattern, model);
+        var anchorColumn = PatternAnchor.GetColumn(parenthesizedPattern, model, out var anchorToken);
 
-        LayoutComputer.SetIfFirstOnLine(openParen, anchorColumn, ParenthesizedPatternSource, model);
-        LayoutComputer.SetIfFirstOnLine(closeParen, anchorColumn, ParenthesizedPatternSource, model);
+        LayoutComputer.SetIfFirstOnLine(openParen, anchorColumn, ParenthesizedPatternSource, model, anchorToken);
+        LayoutComputer.SetIfFirstOnLine(closeParen, anchorColumn, ParenthesizedPatternSource, model, anchorToken);
 
         // The pattern inside the parentheses, whatever kind of pattern it is, stands one level right of the opening
         // parenthesis (FMT-INDENT-026); the opening brace of a multi-line property pattern there is the recursive pattern
@@ -58,7 +58,8 @@ internal sealed class ParenthesizedPatternContributor : ILayoutContributor
         LayoutComputer.SetIfFirstOnLine(contentFirstToken,
                                         LayoutComputer.GetAdjustedColumn(openParen, model) + FormattingContext.IndentSize,
                                         ParenthesizedPatternSource,
-                                        model);
+                                        model,
+                                        openParen);
     }
 
     #endregion // ILayoutContributor

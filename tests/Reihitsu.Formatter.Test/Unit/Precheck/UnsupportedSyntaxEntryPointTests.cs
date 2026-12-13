@@ -254,7 +254,7 @@ public class UnsupportedSyntaxEntryPointTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the specification example: <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync"/> with the method <c>N</c> as
+    /// Verifies the specification example: <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken)"/> with the method <c>N</c> as
     /// target formats <c>N</c>
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
@@ -292,7 +292,7 @@ public class UnsupportedSyntaxEntryPointTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the specification example: <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync"/> with the method <c>M</c> as
+    /// Verifies the specification example: <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken)"/> with the method <c>M</c> as
     /// target returns the document unchanged and reports the comment's span in the document's syntax tree
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>

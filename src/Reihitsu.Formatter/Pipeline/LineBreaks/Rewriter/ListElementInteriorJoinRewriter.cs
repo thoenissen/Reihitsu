@@ -40,7 +40,7 @@ namespace Reihitsu.Formatter.Pipeline.LineBreaks.Rewriter;
 /// behind a relational pattern's or a prefix operator, next to a name's separator, in front of a postfix <c>++</c> or <c>--</c>
 /// and of an array rank specifier, and between the type of a declaration expression or a declaration pattern and its
 /// designation, which <see cref="ContinuationJoinRewriter"/> joins (FMT-BREAK-041, FMT-BREAK-048 to FMT-BREAK-054,
-/// FMT-BREAK-056) -, multi-line literals, attribute-list placement, and every line inside a
+/// FMT-BREAK-056, FMT-BREAK-057) -, multi-line literals, attribute-list placement, and every line inside a
 /// construct that lays out its own lines (<see cref="SyntaxIndentationUtilities.IsOwningConstruct"/>) - brace scopes,
 /// initializers, anonymous objects, switch expressions, patterns, collection expression interiors, accessor lists,
 /// interpolation holes, and the clauses after a query's first <c>from</c>. When a new rewriter takes ownership of a gap inside a list element, that gap has to be excluded here as
@@ -171,11 +171,14 @@ internal sealed class ListElementInteriorJoinRewriter : CSharpSyntaxRewriter
         }
 
         // The gaps JoinedGapUtilities states have their own owners: ContinuationJoinRewriter joins those of FMT-BREAK-041,
-        // FMT-BREAK-048 to FMT-BREAK-054, and FMT-BREAK-056, inside a list element as anywhere else, among them the gaps behind a
+        // FMT-BREAK-048 to FMT-BREAK-054, FMT-BREAK-056, and FMT-BREAK-057, inside a list element as anywhere else, among them the gaps behind a
         // lambda's modifier, in front of a lambda's =>, and behind it, behind a relational pattern's or a prefix operator, next
         // to a name's separator, in front of a postfix increment or decrement and of an array rank specifier, and between the
         // type of a declaration expression and its designation; the type and the name of a parameter or a tuple element are no
-        // such gap and are joined here;
+        // such gap and are joined here; LineBreakListRewriter collapses the opening parenthesis of every parameter-list owner
+        // onto the line of the owner's token in front of it (FMT-BREAK-011, FMT-BREAK-045), among them an anonymous method's
+        // delegate keyword and a parenthesized lambda's explicit return type, and only the opening gap of a parenthesized lambda
+        // without a return type has no other owner, unless a modifier stands in front of it, and is joined here;
         // the pattern behind is or not that FMT-BREAK-022 starts on its own line keeps it; the gaps of a pattern combinator
         // are FMT-BREAK-017's, and those around the = of an anonymous-object member or a let clause FMT-BREAK-016's. Only the
         // gap behind a parameter's modifier is joined here
@@ -188,17 +191,6 @@ internal sealed class ListElementInteriorJoinRewriter : CSharpSyntaxRewriter
         // included, whatever value stands there (FMT-BREAK-016); the gap in front of a parameter's default = is joined here
         if (previousToken.IsKind(SyntaxKind.EqualsToken)
             && previousToken.Parent is EqualsValueClauseSyntax)
-        {
-            return true;
-        }
-
-        // LineBreakListRewriter collapses the opening parenthesis of every parameter-list owner onto the line of the token
-        // in front of it: the owners RH5105 covers, among them an anonymous method's delegate keyword, and a parenthesized
-        // lambda's explicit return type. Only the opening gap of a parenthesized lambda without a return type has no other
-        // owner, unless a modifier stands in front of it (above), and is joined here
-        if (token.IsKind(SyntaxKind.OpenParenToken)
-            && token.Parent is ParameterListSyntax parameterList
-            && parameterList.Parent is not ParenthesizedLambdaExpressionSyntax { ReturnType: null })
         {
             return true;
         }

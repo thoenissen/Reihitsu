@@ -10,6 +10,7 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Text;
 
 using Reihitsu.Analyzer.CodeFixes.Base;
+using Reihitsu.Analyzer.CodeFixes.Core;
 using Reihitsu.Analyzer.Rules.Clarity;
 using Reihitsu.Core;
 
@@ -26,7 +27,9 @@ public class RH3201CommentsMustContainTextCodeFixProvider : ReihitsuCodeFixProvi
 
     /// <summary>
     /// Applying the code fix. A comment that stands alone on its lines, also one that spans several lines, is removed
-    /// together with those lines, so no empty line stays behind (SHARED-FIX-007)
+    /// together with those lines, so no empty line stays behind (SHARED-FIX-007). A comment at the start of a line with
+    /// code or another comment behind it is removed together with the spaces and tabs behind it, and the indentation in
+    /// front of it stays (RH3201-008)
     /// </summary>
     /// <param name="document">Document</param>
     /// <param name="commentTrivia">Comment trivia</param>
@@ -37,6 +40,7 @@ public class RH3201CommentsMustContainTextCodeFixProvider : ReihitsuCodeFixProvi
         var text = await document.GetTextAsync(cancellationToken).ConfigureAwait(false);
         var line = text.Lines.GetLineFromPosition(commentTrivia.FullSpan.Start);
         var lastLine = text.Lines.GetLineFromPosition(commentTrivia.FullSpan.End);
+        var whitespaceRunStart = FormattingTextAnalysisUtilities.GetLeadingWhitespaceRunStart(text, commentTrivia.FullSpan.Start, line.Start);
         TextSpan removalSpan;
 
         if (string.IsNullOrWhiteSpace(text.ToString(TextSpan.FromBounds(line.Start, commentTrivia.FullSpan.Start)))
@@ -44,34 +48,41 @@ public class RH3201CommentsMustContainTextCodeFixProvider : ReihitsuCodeFixProvi
         {
             removalSpan = TextSpan.FromBounds(line.Start, lastLine.EndIncludingLineBreak);
         }
+        else if (whitespaceRunStart == line.Start)
+        {
+            // Only the comment and the spaces and tabs behind it go, so what follows it starts where the comment started
+            removalSpan = TextSpan.FromBounds(commentTrivia.FullSpan.Start, SkipSpacesAndTabs(text, commentTrivia.FullSpan.End, lastLine.End));
+        }
         else
         {
-            var removalStart = commentTrivia.FullSpan.Start;
-
-            while (removalStart > line.Start)
-            {
-                var previousCharacter = text[removalStart - 1];
-
-                if (previousCharacter is not (' ' or '\t'))
-                {
-                    break;
-                }
-
-                removalStart--;
-            }
-
             // Where code precedes the comment and the next token follows it directly, the whitespace in front of the
             // comment is what keeps the two tokens apart once the comment is gone, so the comment is removed alone
-            if (removalStart > line.Start
-                && IsFollowedDirectlyByCode(text, commentTrivia.FullSpan.End))
-            {
-                removalStart = commentTrivia.FullSpan.Start;
-            }
+            var removalStart = IsFollowedDirectlyByCode(text, commentTrivia.FullSpan.End)
+                                   ? commentTrivia.FullSpan.Start
+                                   : whitespaceRunStart;
 
             removalSpan = TextSpan.FromBounds(removalStart, commentTrivia.FullSpan.End);
         }
 
         return document.WithText(text.Replace(removalSpan, string.Empty));
+    }
+
+    /// <summary>
+    /// Skips the spaces and tabs that follow a position
+    /// </summary>
+    /// <param name="text">Text</param>
+    /// <param name="position">Position to start at</param>
+    /// <param name="end">Position the skipping stops at, at the latest</param>
+    /// <returns>The first position behind the spaces and tabs, or <paramref name="end"/></returns>
+    private static int SkipSpacesAndTabs(SourceText text, int position, int end)
+    {
+        while (position < end
+               && text[position] is (' ' or '\t'))
+        {
+            position++;
+        }
+
+        return position;
     }
 
     /// <summary>
@@ -169,7 +180,7 @@ public class RH3201CommentsMustContainTextCodeFixProvider : ReihitsuCodeFixProvi
     /// <inheritdoc/>
     public sealed override FixAllProvider GetFixAllProvider()
     {
-        return WellKnownFixAllProviders.BatchFixer;
+        return DocumentOrderFixAllProvider.Create(new RH3201CommentsMustContainTextAnalyzer());
     }
 
     #endregion // CodeFixProvider

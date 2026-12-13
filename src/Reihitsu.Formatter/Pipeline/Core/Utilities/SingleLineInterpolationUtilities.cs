@@ -29,17 +29,20 @@ internal static class SingleLineInterpolationUtilities
     /// <summary>
     /// Runs the rewriters in order. Before C# 11, every outermost interpolation of a non-verbatim interpolated string is
     /// put back as it stood in the input after each rewriter, so no rewriter writes a line break into it and no later
-    /// rewriter sees one there
+    /// rewriter sees one there. When parts keep their code (FMT-PIPE-035), they are kept after each rewriter as well
+    /// (<see cref="KeptParts.KeepAfterLineBreakRewriter"/>), so each rewriter decides on the parts as kept
     /// </summary>
     /// <param name="root">The root node</param>
     /// <param name="languageVersion">The language version the source targets</param>
     /// <param name="rewriters">The rewriters of the phase, in order</param>
     /// <param name="cancellationToken">Cancellation token</param>
+    /// <param name="keptParts">The parts that keep their code behind each rewriter, or <see langword="null"/> for none</param>
     /// <returns>The rewritten root</returns>
     public static SyntaxNode RunKeepingSingleLineInterpolations(SyntaxNode root,
                                                                 LanguageVersion languageVersion,
                                                                 IEnumerable<CSharpSyntaxRewriter> rewriters,
-                                                                CancellationToken cancellationToken)
+                                                                CancellationToken cancellationToken,
+                                                                KeptParts keptParts = null)
     {
         var current = Annotate(root, languageVersion);
         var originals = current.GetAnnotatedNodes(AnnotationKind)
@@ -47,11 +50,18 @@ internal static class SingleLineInterpolationUtilities
 
         foreach (var rewriter in rewriters)
         {
+            var input = current;
+
             current = rewriter.Visit(current);
 
             if (originals.Count > 0)
             {
                 current = current.ReplaceNodes(current.GetAnnotatedNodes(AnnotationKind), (rewritten, _) => originals[GetAnnotation(rewritten)]);
+            }
+
+            if (keptParts != null)
+            {
+                current = keptParts.KeepAfterLineBreakRewriter(input, current);
             }
 
             cancellationToken.ThrowIfCancellationRequested();

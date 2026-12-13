@@ -92,7 +92,7 @@ internal sealed class CommentIndentationContributor : ILayoutContributor
             if (commentLine != tokenLine
                 && TokenGapAnalysis.StartsLineAtLeadingTriviaIndex(token, triviaIndex, previousToken.Exists, previousToken.TrailingTrivia))
             {
-                model.Set(commentLine, new TokenLayout(alignColumn, "CommentAlignment"));
+                model.Set(commentLine, new TokenLayout(alignColumn, "CommentAlignment", token));
             }
         }
     }
@@ -108,7 +108,7 @@ internal sealed class CommentIndentationContributor : ILayoutContributor
     private static bool ClosesContentOneLevelDeeper(SyntaxToken closeBrace)
     {
         return closeBrace.Parent is not InterpolationSyntax interpolation
-               || RawStringLineUtilities.IsMultiLineRawStringLiteral(interpolation.Parent);
+               || RawStringLiteralUtilities.IsMultiLineRawStringLiteral(interpolation.Parent);
     }
 
     #endregion // Methods

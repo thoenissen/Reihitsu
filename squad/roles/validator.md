@@ -18,7 +18,7 @@ scripts/test.sh --no-build
 
 When the diff adds lines to a C# file of a test project (`git diff --numstat origin/main...HEAD`: a non-zero first column on such a path), also run the line-count rows of the self-hosting scan, with the command [`scripts/README.md`](../../scripts/README.md#the-line-count-rows) gives, after the default run; they are the one exception to running only the default set.
 
-[`scripts/README.md`](../../scripts/README.md#the-default-test-run) states which test projects the default run covers; you add none to it. `--no-build` is valid only because the Release build just above covered this exact tree. Send the full output to a file outside the repository and report its path; put only the failing assertions in the handover.
+[`scripts/README.md`](../../scripts/README.md#the-default-test-run) states which test projects the default run covers; you add none to it. `--no-build` is valid only because the Release build just above covered this exact tree. When the default run can outlast one foreground shell call, run it in the background and wait for it to finish; never split it. Send the full output to a file outside the repository and report its path; put only the failing assertions in the handover.
 
 ## Must not
 

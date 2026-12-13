@@ -1302,6 +1302,64 @@ public class ReihitsuFormatterUsingDirectivesTests : FormatterTestsBase
     }
 
     /// <summary>
+    /// Verifies the code-fix example of FMT-USING-003: the attribute list that shares a line with the input's last directive stays
+    /// behind the block's new last directive, because organizing the block keeps the block's ending and starts no line behind it
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-USING-003")]
+    public async Task AttributeListSharingTheLastDirectivesLineStaysBehindTheBlock()
+    {
+        const string input = """
+                             using System.Text;
+                             using System;[assembly: CLSCompliant(true)]
+                             class C
+                             {
+                                 int x;
+                             }
+                             """;
+        const string expected = """
+                                using System;
+                                using System.Text;[assembly: CLSCompliant(true)]
+                                class C
+                                {
+                                    int x;
+                                }
+                                """;
+
+        await AssertOrganizes(input, expected, root => root);
+    }
+
+    /// <summary>
+    /// Verifies that organizing a block whose first directive shares a line with an extern alias directive keeps that gap as
+    /// written: only the gap between two using directives is the block's (FMT-USING-003)
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-USING-003")]
+    public async Task UsingDirectiveSharingTheExternAliasesLineStaysThere()
+    {
+        const string input = """
+                             extern alias X;using System.Text;
+                             using System;
+                             class C
+                             {
+                                 int x;
+                             }
+                             """;
+        const string expected = """
+                                extern alias X;using System;
+                                using System.Text;
+                                class C
+                                {
+                                    int x;
+                                }
+                                """;
+
+        await AssertOrganizes(input, expected, root => root);
+    }
+
+    /// <summary>
     /// Selects the only namespace with a body in the document's root
     /// </summary>
     /// <param name="root">The document's root</param>

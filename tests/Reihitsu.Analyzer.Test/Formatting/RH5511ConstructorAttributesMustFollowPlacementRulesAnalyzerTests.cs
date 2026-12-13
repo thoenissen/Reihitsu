@@ -1,6 +1,7 @@
 ﻿using System.Linq;
 using System.Threading.Tasks;
 
+using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
@@ -280,6 +281,343 @@ public class RH5511ConstructorAttributesMustFollowPlacementRulesAnalyzerTests : 
         await Verify(testData,
                      fixedData,
                      Diagnostics(RH5511ConstructorAttributesMustFollowPlacementRulesAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
+    /// Verifies the specification example: on lines indented off the depth, the fix starts every line it writes between the
+    /// constructor and a member on its line at the depth of the class body, in front of the list and behind the
+    /// declaration, and the lines it does not start keep their whitespace, one fix at a time and with Fix All, under LF
+    /// and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-ATTR-026")]
+    public async Task VerifySpecificationExampleOfMembersOnALineIndentedOffTheDepth(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                        int _x; {|RH5511:[A]|} C() { }
+                                }
+
+                                class D
+                                {
+                                        {|RH5511:[A]|} D() { } int _y;
+                                }
+
+                                class AAttribute : System.Attribute
+                                {
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                         int _x;
+                                     [A]
+                                     C() { }
+                                 }
+
+                                 class D
+                                 {
+                                         [A]
+                                     D() { }
+                                     int _y;
+                                 }
+
+                                 class AAttribute : System.Attribute
+                                 {
+                                 }
+                                 """;
+
+        await VerifyEachCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: on tab-indented lines, the fix starts every line it writes between the
+    /// constructor and a member on its line with spaces at the depth of the class body, in front of the list and behind the
+    /// declaration, and the lines it does not start keep their tab, one fix at a time and with Fix All, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-ATTR-026")]
+    public async Task VerifySpecificationExampleOfMembersOnATabIndentedLine(string endOfLine)
+    {
+        var testData = ExpandWhitespaceMarkers("""
+                                               class C
+                                               {
+                                               →int _x; {|RH5511:[A]|} C() { }
+                                               }
+
+                                               class D
+                                               {
+                                               →{|RH5511:[A]|} D() { } int _y;
+                                               }
+
+                                               class AAttribute : System.Attribute
+                                               {
+                                               }
+                                               """);
+        var fixedData = ExpandWhitespaceMarkers("""
+                                                class C
+                                                {
+                                                →int _x;
+                                                    [A]
+                                                    C() { }
+                                                }
+
+                                                class D
+                                                {
+                                                →[A]
+                                                    D() { }
+                                                    int _y;
+                                                }
+
+                                                class AAttribute : System.Attribute
+                                                {
+                                                }
+                                                """);
+
+        await VerifyEachCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: on the line of a type written on one line, which begins with the type's header,
+    /// the fix separates the constructor from the member in front of the list and from the member behind the declaration
+    /// all the same, at the depth of the class body, one fix at a time and with Fix All, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-ATTR-026")]
+    public async Task VerifySpecificationExampleOfMembersOfATypeWrittenOnOneLine(string endOfLine)
+    {
+        const string testData = """
+                                namespace N
+                                {
+                                    class C { int _x; {|RH5511:[A]|} C() { } }
+
+                                    class D { {|RH5511:[A]|} D() { } int _y; }
+
+                                    class AAttribute : System.Attribute
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 namespace N
+                                 {
+                                     class C { int _x;
+                                         [A]
+                                         C() { } }
+
+                                     class D { [A]
+                                         D() { }
+                                         int _y; }
+
+                                     class AAttribute : System.Attribute
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifyEachCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: an ordinary comment in the gap on each side of the constructor stays behind the
+    /// token in front of it, and the list and the member behind the declaration start the next line at the depth of the
+    /// class body, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-ATTR-026")]
+    [Requirement("SHARED-FIX-007")]
+    public async Task VerifySpecificationExampleOfACommentInTheGapOnEachSide(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int _x; /* c */ {|RH5511:[A]|} C() { } /* d */ int _y;
+                                }
+
+                                class AAttribute : System.Attribute
+                                {
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     int _x; /* c */
+                                     [A]
+                                     C() { } /* d */
+                                     int _y;
+                                 }
+
+                                 class AAttribute : System.Attribute
+                                 {
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: a documentation comment in the gap on each side of the constructor belongs to the
+    /// token behind it and starts the next line with it, at the depth of the class body, where the document is parsed with
+    /// documentation comments, under LF and CRLF
+    /// </summary>
+    /// <param name="documentationMode">Documentation mode of the syntax tree</param>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow(DocumentationMode.Parse, "\n")]
+    [DataRow(DocumentationMode.Parse, "\r\n")]
+    [DataRow(DocumentationMode.Diagnose, "\n")]
+    [DataRow(DocumentationMode.Diagnose, "\r\n")]
+    [Requirement("SHARED-ATTR-026")]
+    [Requirement("SHARED-FIX-007")]
+    public async Task VerifySpecificationExampleOfADocumentationCommentInTheGapOnEachSide(DocumentationMode documentationMode, string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int _x; /** c */ {|RH5511:[A]|} C() { } /** d */ int _y;
+                                }
+
+                                class AAttribute : System.Attribute
+                                {
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     int _x;
+                                     /** c */ [A]
+                                     C() { }
+                                     /** d */ int _y;
+                                 }
+
+                                 class AAttribute : System.Attribute
+                                 {
+                                 }
+                                 """;
+
+        await Verify(ConvertEndOfLine(testData, endOfLine), ConvertEndOfLine(fixedData, endOfLine), test => test.SolutionTransforms.Add((solution, projectId) => ApplyDocumentationModeToTestProject(solution, projectId, documentationMode)));
+    }
+
+    /// <summary>
+    /// Verifies that a documentation comment in the gap on each side of the constructor stays behind the token in front of
+    /// it, as an ordinary comment does, where the document is parsed without documentation comments, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-ATTR-026")]
+    [Requirement("SHARED-FIX-007")]
+    public async Task VerifyDocumentationCommentsInTheGapStayBehindTheTokenInFrontWithoutDocumentationParsing(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int _x; /** c */ {|RH5511:[A]|} C() { } /** d */ int _y;
+                                }
+
+                                class AAttribute : System.Attribute
+                                {
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     int _x; /** c */
+                                     [A]
+                                     C() { } /** d */
+                                     int _y;
+                                 }
+
+                                 class AAttribute : System.Attribute
+                                 {
+                                 }
+                                 """;
+
+        await Verify(ConvertEndOfLine(testData, endOfLine), ConvertEndOfLine(fixedData, endOfLine), test => test.SolutionTransforms.Add(ApplyDocumentationModeNoneToTestProject));
+    }
+
+    /// <summary>
+    /// Verifies that on a line that begins with the continuation of a sibling's wrapped initializer, the fix separates the
+    /// constructor from the member in front of the list and from the member behind the declaration, at the depth of the
+    /// class body, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-ATTR-026")]
+    public async Task VerifyCodeFixSeparatesBothSidesOnALineThatBeginsWithTheContinuationOfASiblingsInitializer(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    private int _x = F(
+                                        1); {|RH5511:[A]|} C() { } int _y;
+
+                                    private static int F(int value) => value;
+                                }
+
+                                class AAttribute : System.Attribute
+                                {
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     private int _x = F(
+                                         1);
+                                     [A]
+                                     C() { }
+                                     int _y;
+
+                                     private static int F(int value) => value;
+                                 }
+
+                                 class AAttribute : System.Attribute
+                                 {
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the member behind the declaration, on a tab-indented line on which nothing stands in front of the list,
+    /// starts its line with spaces at the depth of the class body, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-ATTR-026")]
+    public async Task VerifyCodeFixIndentsTheMemberBehindTheDeclarationWithSpacesOnATabIndentedLine(string endOfLine)
+    {
+        const string testData = "internal class Example\n{\n\t{|RH5511:[First]|} internal Example() { } private int _pad;\n}\nsealed class FirstAttribute : System.Attribute\n{\n}\n";
+        const string fixedData = "internal class Example\n{\n\t[First]\n    internal Example() { }\n    private int _pad;\n}\nsealed class FirstAttribute : System.Attribute\n{\n}\n";
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
     /// <summary>
@@ -619,6 +957,88 @@ public class RH5511ConstructorAttributesMustFollowPlacementRulesAnalyzerTests : 
         await Verify(testData,
                      fixedData,
                      Diagnostics(RH5511ConstructorAttributesMustFollowPlacementRulesAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
+    /// Verifies that Fix All of the lists of two constructors on one line gives the result of the single fixes one after another, in
+    /// one iteration, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-ATTR-026")]
+    [Requirement("SHARED-FIX-002")]
+    public async Task FixAllOfTheListsOfTwoConstructorsOnOneLineEqualsTheSingleFixesInOneIteration(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    {|RH5511:[A]|} C() { } {|RH5511:[A]|} C(int x) { }
+                                }
+
+                                class AAttribute : System.Attribute
+                                {
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     [A]
+                                     C() { }
+                                     [A]
+                                     C(int x) { }
+                                 }
+
+                                 class AAttribute : System.Attribute
+                                 {
+                                 }
+                                 """;
+
+        await VerifyFixAllInOneIterationWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that Fix All of the lists of two constructors on one line with a comment in the gap between them gives the
+    /// result of the single fixes one after another, in one iteration, and the comment stays behind the first constructor,
+    /// under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-ATTR-026")]
+    [Requirement("SHARED-FIX-002")]
+    [Requirement("SHARED-FIX-007")]
+    public async Task FixAllOfTheListsOfTwoConstructorsOnOneLineAcrossACommentEqualsTheSingleFixesInOneIteration(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    {|RH5511:[A]|} C() { } /* c */ {|RH5511:[A]|} C(int x) { }
+                                }
+
+                                class AAttribute : System.Attribute
+                                {
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     [A]
+                                     C() { } /* c */
+                                     [A]
+                                     C(int x) { }
+                                 }
+
+                                 class AAttribute : System.Attribute
+                                 {
+                                 }
+                                 """;
+
+        await VerifyFixAllInOneIterationWithEndOfLine(testData, fixedData, endOfLine);
     }
 
     #endregion // Tests

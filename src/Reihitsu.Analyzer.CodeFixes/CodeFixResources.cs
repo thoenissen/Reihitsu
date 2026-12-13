@@ -209,19 +209,9 @@ internal static class CodeFixResources
     internal static string RH4115Title => GetString(nameof(RH4115Title));
 
     /// <summary>
-    /// Localized string for RH4116Title
-    /// </summary>
-    internal static string RH4116Title => GetString(nameof(RH4116Title));
-
-    /// <summary>
     /// Localized string for RH4117Title
     /// </summary>
     internal static string RH4117Title => GetString(nameof(RH4117Title));
-
-    /// <summary>
-    /// Localized string for RH4118Title
-    /// </summary>
-    internal static string RH4118Title => GetString(nameof(RH4118Title));
 
     /// <summary>
     /// Localized string for RH4010Title

@@ -6,9 +6,11 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CodeActions;
 using Microsoft.CodeAnalysis.CodeFixes;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.CodeAnalysis.Diagnostics;
 
 using Reihitsu.Analyzer.Base;
 using Reihitsu.Analyzer.CodeFixes.Core;
+using Reihitsu.Core;
 
 namespace Reihitsu.Analyzer.CodeFixes.Base;
 
@@ -18,6 +20,11 @@ namespace Reihitsu.Analyzer.CodeFixes.Base;
 public abstract class StatementShouldBePrecededByABlankLineCodeFixProviderBase : ReihitsuCodeFixProviderBase
 {
     #region Fields
+
+    /// <summary>
+    /// Analyzer that reports the diagnostics the code fix corrects
+    /// </summary>
+    private readonly DiagnosticAnalyzer _analyzer;
 
     /// <summary>
     /// Diagnostic ID
@@ -38,8 +45,10 @@ public abstract class StatementShouldBePrecededByABlankLineCodeFixProviderBase :
     /// </summary>
     /// <param name="diagnosticId">Diagnostic ID</param>
     /// <param name="title">Title</param>
-    private protected StatementShouldBePrecededByABlankLineCodeFixProviderBase(string diagnosticId, string title)
+    /// <param name="analyzer">Analyzer that reports the diagnostics the code fix corrects</param>
+    private protected StatementShouldBePrecededByABlankLineCodeFixProviderBase(string diagnosticId, string title, DiagnosticAnalyzer analyzer)
     {
+        _analyzer = analyzer;
         _diagnosticId = diagnosticId;
         _title = title;
     }
@@ -51,7 +60,11 @@ public abstract class StatementShouldBePrecededByABlankLineCodeFixProviderBase :
     /// <summary>
     /// Applying code fix by inserting a blank line before the statement. The blank line goes in front of the statement's
     /// first token - for an <c>await using</c> or <c>await foreach</c> statement, in front of <c>await</c> - wherever the
-    /// rule puts its diagnostic, which is the token whose gap the analyzer measures (SHARED-STMT-004)
+    /// rule puts its diagnostic, which is the token whose gap the analyzer measures (SHARED-STMT-004). When a preprocessor
+    /// directive opens the gap - it is the first trivia in that token's leading trivia that is neither whitespace nor a line
+    /// break - the blank line goes behind the last directive in that leading trivia, above the comments below it; otherwise
+    /// it goes at the start of the gap, above a comment that opens it (SHARED-STMT-006). A statement that shares its line
+    /// with the code in front of it is moved to a line of its own, indented as SHARED-STMT-007 states
     /// </summary>
     /// <param name="document">Document</param>
     /// <param name="token">Token at the diagnostic location</param>
@@ -68,9 +81,10 @@ public abstract class StatementShouldBePrecededByABlankLineCodeFixProviderBase :
             return document;
         }
 
-        return BlankLineCodeFixUtilities.TryInsertBlankLineBefore(syntaxRoot, statement.GetFirstToken(), behindLeadingDirectives: false, out var updatedRoot)
-                   ? document.WithSyntaxRoot(updatedRoot)
-                   : document;
+        var firstToken = statement.GetFirstToken();
+        var behindLeadingDirectives = SyntaxTriviaUtilities.IsFollowedByDirective(firstToken.LeadingTrivia);
+
+        return document.WithSyntaxRoot(BlankLineCodeFixUtilities.InsertBlankLineBefore(syntaxRoot, firstToken, behindLeadingDirectives));
     }
 
     #endregion // Methods
@@ -83,7 +97,9 @@ public abstract class StatementShouldBePrecededByABlankLineCodeFixProviderBase :
     /// <inheritdoc/>
     public sealed override FixAllProvider GetFixAllProvider()
     {
-        return WellKnownFixAllProviders.BatchFixer;
+        // A moved statement is indented from the line on which its list opens, which an earlier fix can move, so the fixes
+        // run one after another (SHARED-FIX-002, SHARED-STMT-007)
+        return DocumentOrderFixAllProvider.Create(_analyzer);
     }
 
     #endregion // CodeFixProvider
@@ -102,8 +118,7 @@ public abstract class StatementShouldBePrecededByABlankLineCodeFixProviderBase :
                 var token = root.FindToken(diagnostic.Location.SourceSpan.Start);
                 var statement = token.Parent?.FirstAncestorOrSelf<StatementSyntax>();
 
-                if (statement == null
-                    || BlankLineCodeFixUtilities.CanInsertBlankLineBefore(root, statement.GetFirstToken()) == false)
+                if (statement == null)
                 {
                     continue;
                 }

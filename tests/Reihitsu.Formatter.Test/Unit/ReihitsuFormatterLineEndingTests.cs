@@ -323,6 +323,40 @@ public class ReihitsuFormatterLineEndingTests
     }
 
     /// <summary>
+    /// Verifies that Unicode line terminators, each counted as <c>\n</c>, outnumber a single <c>\r\n</c>, so every line
+    /// break of the output is <c>\n</c>
+    /// </summary>
+    /// <param name="terminator">The Unicode line terminator of three line breaks of the input</param>
+    [TestMethod]
+    [Requirement("FMT-PIPE-007")]
+    [DataRow("\u0085")]
+    [DataRow("\u2028")]
+    [DataRow("\u2029")]
+    public void UnicodeTerminatorsThatOutnumberCarriageReturnLineFeedGiveLineFeed(string terminator)
+    {
+        const string input = "class C¶{¶void M(){}¶int x;\r\n}";
+
+        AssertFormatted(input.Replace(ForeignLineBreakPlaceholder, terminator), "class C\n{\n    void M()\n    {\n    }\n    int x;\n}");
+    }
+
+    /// <summary>
+    /// Verifies that Unicode line terminators, each counted as <c>\n</c>, that tie with <c>\r\n</c> give <c>\r\n</c> for
+    /// every line break of the output
+    /// </summary>
+    /// <param name="terminator">The Unicode line terminator of two line breaks of the input</param>
+    [TestMethod]
+    [Requirement("FMT-PIPE-007")]
+    [DataRow("\u0085")]
+    [DataRow("\u2028")]
+    [DataRow("\u2029")]
+    public void UnicodeTerminatorsThatTieWithCarriageReturnLineFeedGiveCarriageReturnLineFeed(string terminator)
+    {
+        const string input = "class C¶{¶void M(){}\r\nint x;\r\n}";
+
+        AssertFormatted(input.Replace(ForeignLineBreakPlaceholder, terminator), "class C\r\n{\r\n    void M()\r\n    {\r\n    }\r\n    int x;\r\n}");
+    }
+
+    /// <summary>
     /// Makes line terminators visible, so an assertion message shows which one differs
     /// </summary>
     /// <param name="text">The text</param>

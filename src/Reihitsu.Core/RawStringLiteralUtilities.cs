@@ -1,6 +1,7 @@
 ﻿using System;
 
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Text;
 
@@ -113,6 +114,77 @@ public static class RawStringLiteralUtilities
     }
 
     /// <summary>
+    /// Determines whether the node is a multi-line raw string literal: plain, UTF-8, or interpolated
+    /// </summary>
+    /// <param name="node">The node to inspect</param>
+    /// <returns><see langword="true"/> if the node is a multi-line raw string literal</returns>
+    public static bool IsMultiLineRawStringLiteral(SyntaxNode node)
+    {
+        return node switch
+               {
+                   LiteralExpressionSyntax literal => literal.Token.IsKind(SyntaxKind.MultiLineRawStringLiteralToken)
+                                                      || literal.Token.IsKind(SyntaxKind.Utf8MultiLineRawStringLiteralToken),
+                   InterpolatedStringExpressionSyntax interpolated => interpolated.StringStartToken.IsKind(SyntaxKind.InterpolatedMultiLineRawStringStartToken),
+                   _ => false
+               };
+    }
+
+    /// <summary>
+    /// Determines whether a node is a raw string literal whose lines can span lines: a multi-line plain or UTF-8 one, or
+    /// an interpolated one of either form, whose holes can span lines also where its text stands on one line
+    /// </summary>
+    /// <param name="node">The node to inspect</param>
+    /// <returns><see langword="true"/> if the node is such a raw string literal</returns>
+    public static bool IsRawStringLiteralThatCanSpanLines(SyntaxNode node)
+    {
+        return IsMultiLineRawStringLiteral(node)
+               || (node is InterpolatedStringExpressionSyntax interpolated
+                   && interpolated.StringStartToken.IsKind(SyntaxKind.InterpolatedSingleLineRawStringStartToken));
+    }
+
+    /// <summary>
+    /// Determines whether a line that starts at the given position starts inside the text of a literal other than a
+    /// raw string, or inside a <c>/* */</c> or <c>/** */</c> comment, that began on an earlier line. Moving the start
+    /// of such a line would change the literal's value or the comment's text, so it keeps its column wherever the code
+    /// around it moves: inside a raw string literal the formatter moves (FMT-PIPE-035), and in the code the RH7004 and
+    /// RH3004 fixes move (SHARED-FIX-007, <i>Moved code</i>). The following lines of a <c>///</c> comment start with a
+    /// marker that is laid out like the first one, so they move
+    /// </summary>
+    /// <param name="root">The syntax root</param>
+    /// <param name="lineStart">The position at which the line starts</param>
+    /// <returns><see langword="true"/> if the line starts inside such text</returns>
+    public static bool StartsInsideNestedText(SyntaxNode root, int lineStart)
+    {
+        var trivia = SyntaxTriviaUtilities.FindTrivia(root, lineStart);
+
+        if (trivia.Span.Start < lineStart
+            && trivia.Span.End > lineStart
+            && (trivia.IsKind(SyntaxKind.MultiLineCommentTrivia)
+                || trivia.IsKind(SyntaxKind.MultiLineDocumentationCommentTrivia)))
+        {
+            return true;
+        }
+
+        var token = root.FindToken(lineStart);
+
+        if (token.SpanStart > lineStart)
+        {
+            return false;
+        }
+
+        if (token.SpanStart < lineStart)
+        {
+            return IsNonRawStringText(token);
+        }
+
+        var previousToken = SyntaxTokenNavigationUtilities.GetPreviousToken(token);
+
+        return token.LeadingTrivia.Count == 0
+               && previousToken.Span.End == lineStart
+               && IsNonRawStringText(previousToken);
+    }
+
+    /// <summary>
     /// Gets the indentation a line of a multi-line raw string literal has after it shifts by a number of columns, the one
     /// rule by which both the RH5202 code fix and the formatter move such a line. A shift to the right inserts that many
     /// spaces in front of the line. A shift to the left removes that many characters from the start of the line's leading
@@ -135,6 +207,26 @@ public static class RawStringLiteralUtilities
         return spacesLength > 0
                    ? new string(' ', spacesLength) + shiftedIndentation.Substring(spacesLength)
                    : shiftedIndentation;
+    }
+
+    /// <summary>
+    /// Determines whether the token holds the text of a string literal other than a raw string: a regular or verbatim
+    /// string, or the text of an interpolated string that is not raw
+    /// </summary>
+    /// <param name="token">The token to inspect</param>
+    /// <returns><see langword="true"/> if the token holds such text</returns>
+    private static bool IsNonRawStringText(SyntaxToken token)
+    {
+        if (token.IsKind(SyntaxKind.StringLiteralToken)
+            || token.IsKind(SyntaxKind.Utf8StringLiteralToken))
+        {
+            return true;
+        }
+
+        return token.IsKind(SyntaxKind.InterpolatedStringTextToken)
+               && token.Parent?.Parent is InterpolatedStringExpressionSyntax interpolated
+               && interpolated.StringStartToken.IsKind(SyntaxKind.InterpolatedMultiLineRawStringStartToken) == false
+               && interpolated.StringStartToken.IsKind(SyntaxKind.InterpolatedSingleLineRawStringStartToken) == false;
     }
 
     #endregion // Methods
