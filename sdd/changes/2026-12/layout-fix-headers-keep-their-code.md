@@ -4,21 +4,21 @@
 |---|---|
 | Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | RH5110-003 (changed), RH5110-005 (retired), RH5110-006 (wording follows RH5110-003), RH5403-003 (changed), RH5404-003 (changed), RH5417-003 (changed), FMT-STRUCT-018 and FMT-STRUCT-031 (wording: the RH5110 fix no longer formats a type's body or its semicolon; their behavior does not change), FMT-PIPE-035 (examples: the parts the RH5403 and RH5404 fixes pass; a sentence that points to FMT-PIPE-038; the requirement does not change otherwise), FMT-PIPE-038 (added: the layout-only mode can keep every line break inside a part) |
+| Affected requirements | RH5110-003 (changed), RH5110-005 (retired), RH5110-006 (wording follows RH5110-003), RH5403-003 (changed), RH5404-003 (changed), RH5417-003 (changed), FMT-STRUCT-018 and FMT-STRUCT-031 (wording: the RH5110 fix no longer formats a type's body or its semicolon; their behavior does not change), FMT-PIPE-035 (examples: the parts the RH5403 and RH5404 fixes pass; a sentence that points to FMT-PIPE-038; the sentence on a tab in a part names the RH5110 fix beside SHARED-FIX-013; the requirement does not change otherwise), FMT-PIPE-038 (added: the layout-only mode can keep every line break inside a part) |
 | Depends on | [Layout fixes keep the code of the parts inside the construct they lay out](layout-fix-parts-keep-their-code.md) |
 
 ## What
 
-- **RH5110 changes only the constraint clauses.** The fix puts each `where` clause of the declaration on a line of its own, in the column the formatter gives it, and lays out the constraints inside each clause as the formatter does (RH5110-003). Every other token of the declaration keeps its code. The code in front of the first clause keeps its spacing and its lines: attribute lists, modifiers, name, type parameters, parameters, and base list, an attribute list that holds several attributes included. The code behind the last clause keeps its code and its lines as well: a body, an expression body, or a semicolon. Both keep every line break, also one that formatting would join, such as a wrapped parameter list (FMT-PIPE-038). The gap in front of that code is laid out as the formatter lays it out: an expression body or a semicolon on the line the last clause ends on stays behind the clause and moves with it to the clause's new line, and a body on a later line starts where the formatter puts it — a blank line in front of its opening brace is removed and the brace stands in the declaration's column, as on `main` — and moves as one piece with that brace. So the fix no longer turns an expression body into a block body, lays out the members or statements of the body, removes a semicolon behind the closing brace, or turns an empty type into a semicolon declaration.
+- **RH5110 changes only the constraint clauses.** The fix puts each `where` clause of the declaration on a line of its own, in the column the formatter gives it, and lays out the constraints inside each clause as the formatter does (RH5110-003). Every other token of the declaration keeps its code. The code in front of the first clause keeps its spacing and its lines: attribute lists, modifiers, name, type parameters, parameters, and base list, an attribute list that holds several attributes included. The code behind the last clause keeps its code and its lines as well: a body, an expression body, or a semicolon. Both keep every line break, also one that formatting would join, such as a wrapped parameter list (FMT-PIPE-038). The gap in front of that code is laid out as the formatter lays it out: an expression body or a semicolon on the line the last clause ends on stays behind the clause and moves with it to the clause's new line, and a body on a later line starts where the formatter puts it — a blank line in front of its opening brace is removed and the brace stands in the declaration's column, as on `main` — and moves as one piece with that brace. So the fix no longer turns an expression body into a block body, lays out the members or statements of the body, removes a semicolon behind the closing brace, or turns an empty type into a semicolon declaration. One exception stays as on `main`: code in front of or behind the clauses that spans lines, and one of whose later lines would start left of the declaration's line once the code is placed, is laid out as formatting the declaration lays it out, so such an expression body still becomes a block body (FMT-PIPE-035, *A part that cannot keep its lines*).
 - **RH5110 is withheld where the body's opening brace stands on the last clause's line.** The formatter starts a line with that brace, so it cannot stay behind a clause the fix moves; the clause is reported, and no code fix is offered.
 - **RH5110 stays withheld where the formatter refuses the declaration**, wherever in it the refused shape stands, as on `main`: in a clause, in a gap the fix lays out, or in the code it keeps, such as a comment inside a variable declaration in the body (FMT-UNSUP-004).
 - **RH5110-005 is retired.** It withheld the fix where a comment, a directive, or disabled text stood between a type's closing brace and its semicolon, because formatting the type removed that semicolon. The fix no longer touches the semicolon, so it is offered there and leaves the gap as written.
 - **RH5403 keeps the statement's header and the code between its blocks.** The construct's own tokens are now only the braces of its own blocks. The header in front of the first block becomes a part and keeps its code (SHARED-FIX-013), such as `if (Q( a+1 ))` or `while ( a>0 )`, a lambda or an anonymous method in it included. So does the code between two blocks, such as `else` or `else if (Q( a+1 ))`, and the code behind the last block, such as the `while ( a>0 );` of a `do` statement. Only the gaps next to the braces are laid out, as before.
 - **RH5404 keeps the declaration's header.** The code in front of the opening brace becomes a part and keeps its code: attribute lists, modifiers, keyword, name, type parameters, parameters, base list, and constraint clauses. An empty type still becomes a semicolon declaration behind its header as written.
 - **A header keeps its tokens, not only its spacing.** Where formatting rewrites code in a header — splits an attribute list that holds several attributes (FMT-STRUCT-028), puts braces around an `if` or `else` body that is not a block (FMT-STRUCT-001), or removes a trailing comma in an initializer —, the RH5110, RH5403, RH5404, and RH5417 fixes keep that code as written, because it is not the code the diagnostic is about. A parameter list that spans lines in an RH5417 signature keeps its lines.
-- **RH5417 keeps the member's signature and the accessors' code.** The construct's own tokens are now only the braces of the member's own bodies and of its accessor list. The signature in front of the first brace becomes a part, a constructor initializer and a lambda in it included. So does the code of each accessor in front of its body, or the whole accessor where it has no block body. Each accessor still starts a line of its own.
+- **RH5417 keeps the member's signature and the accessors' code.** The construct's own tokens are now only the braces of the member's own bodies and of its accessor list. The signature in front of the first brace becomes a part, a constructor initializer and a lambda in it included. So does the code of each accessor in front of its body, or the whole accessor where it has no block body, and the initializer behind a property's accessor list. Each accessor still starts a line of its own.
 - **A line break that formatting would join inside an RH5403, RH5404, or RH5417 header is still joined**, as inside every part of these fixes (FMT-PIPE-035). A wrap behind a base list's colon is joined, and so is a wrap between `where` and its type parameter. The RH5110 fix is the exception: the code around its clauses keeps every line break (FMT-PIPE-038), as the first bullet states. A line break the formatter moves across one token stays: behind the colon of a constructor initializer that ends the parameter list's line, the line break stays in place, where on `main` it moved in front of the colon.
-- **New withholding for a rare class.** A header that spans lines is a part that spans lines. Where one of its lines has a tab in front of it, the RH5403, RH5404, and RH5417 fixes are withheld (SHARED-FIX-013, *Withholding*). This is the shared rule applied to the new parts.
+- **New withholding for a rare class.** A header that spans lines is a part that spans lines. Where one of its lines has a tab in front of it, the RH5403, RH5404, and RH5417 fixes are withheld (SHARED-FIX-013, *Withholding*). This is the shared rule applied to the new parts. The RH5110 fix applies the same rule to the code in front of its first clause and to the code behind its last clause, a body included, where either spans lines.
 
 What stays:
 
@@ -38,7 +38,7 @@ The diagnostics of RH5403, RH5404, and RH5417 are about the lines of a body's br
 
 ## Visible output changes
 
-Every change is a code-fix result. The "before" outputs were measured on `main` (93d1ebe for sections 1 to 11, 035a71b for sections 12 to 14 and for the second input of section 1) with `scripts/apply-fix.sh`, under LF and CRLF alike. The "after" outputs are derived from the requirements, because the change is not built yet. Each was checked to compile and not to be reported again by its rule. Under each section, *Tests* names the existing tests whose expectation the section changes; a test not named keeps its expectation, apart from a retag.
+Every change is a code-fix result. The "before" outputs were measured on `main` (93d1ebe for sections 1 to 11, 035a71b for sections 12 to 15, for the second input of section 1, for the second and third inputs of section 2, and for the RH5110 input of section 11) with `scripts/apply-fix.sh`, under LF and CRLF alike. The "after" outputs are derived from the requirements, because the change is not built yet. Each was checked to compile and not to be reported again by its rule. Under each section, *Tests* names the existing tests whose expectation the section changes; a test not named keeps its expectation, apart from a retag.
 
 ### 1. RH5110 · the code in front of the clause and the body
 
@@ -232,6 +232,76 @@ class D
     }
 }
 ```
+
+An expression body that spans lines moves with the clause as one piece, while its later lines stay right of the declaration's line:
+
+```csharp
+// input
+class C
+{
+    int M<T>() where T : class => Foo(1,
+                                      2);
+
+    int Foo(int a, int b) => a;
+}
+```
+
+```csharp
+// before
+class C
+{
+    int M<T>()
+        where T : class
+    {
+        return Foo(1,
+                   2);
+    }
+
+    int Foo(int a, int b) => a;
+}
+```
+
+```csharp
+// after
+class C
+{
+    int M<T>()
+        where T : class => Foo(1,
+                               2);
+
+    int Foo(int a, int b) => a;
+}
+```
+
+Where a later line of such a body would start left of the declaration's line once the body moves, the body is laid out as formatting the declaration lays it out, as on `main`, and the output does not change (RH5110-003, *Code that cannot keep its lines*; FMT-PIPE-035, *A part that cannot keep its lines*). Here `2);` would land in column 1, left of column 4:
+
+```csharp
+// input
+class C
+{
+    int M<T>() where T : class => Foo(1,
+        2);
+
+    int Foo(int a, int b) => a;
+}
+```
+
+```csharp
+// before and after
+class C
+{
+    int M<T>()
+        where T : class
+    {
+        return Foo(1,
+                   2);
+    }
+
+    int Foo(int a, int b) => a;
+}
+```
+
+The same holds for code in front of the clause with a later line written left of the declaration's line, such as `void P<T>(int a,` with `int b)` in column 0: that code is laid out as on `main` (`int b)` under `int a`), and the body keeps its code.
 
 Tests: none.
 
@@ -734,7 +804,7 @@ The line break behind the colon is one the formatter moves in front of the colon
 
 Tests (`RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzerTests`): `VerifyFixJoinsAWrappedInitializerColonAndAWrappedWhere` now keeps `C(string s) :` with `this(1)` on the line below it, and still joins `where T : class`; `VerifyFixKeepsTheInitializerBelowAColonWithACommentBehindIt` now keeps `C(string s) : // c` with `this(1)` on the line below it, where `main` writes `: // c` on a line of its own. `VerifyFixJoinsTheInitializerBehindAColonOnItsOwnLine` keeps its expectation.
 
-### 11. RH5403, RH5404, RH5417 · a header that spans lines with a tab in front of one of its lines — withheld
+### 11. RH5403, RH5404, RH5417, RH5110 · a header that spans lines, or RH5110's body, with a tab in front of one of its lines — withheld
 
 ```csharp
 // input; the whitespace in front of IDisposable is one tab
@@ -755,6 +825,35 @@ class A : IDisposable
 ```
 
 After: the type is reported, and no code fix is offered (SHARED-FIX-013, *Withholding*). Without the tab, the result is the one `main` gives: the wrap behind the colon is joined.
+
+The RH5110 fix is withheld in the same way where the code in front of its first clause or the code behind its last clause spans lines and has a tab in front of a line that moves (RH5110-003):
+
+```csharp
+// input; the whitespace in front of U> and of T _x; is one tab
+class C<T,
+	U> where T : class
+{
+}
+
+class D<T> where T : class
+{
+	T _x;
+}
+```
+
+```csharp
+// before
+class C<T, U>
+    where T : class;
+
+class D<T>
+    where T : class
+{
+    T _x;
+}
+```
+
+After: both clauses are reported, and no code fix is offered. A tab in front of a line that keeps its column, such as a `#pragma` line in the body, leaves the fix offered, and the line keeps its tab.
 
 Tests: none.
 
@@ -998,11 +1097,61 @@ class C
 
 Tests: none.
 
+### 15. RH5417 · the initializer behind a property's accessor list
+
+```csharp
+// input
+class C
+{
+    public int P { get { return field; } set { field = value; } }  =  5;
+}
+```
+
+```csharp
+// before
+class C
+{
+    public int P
+    {
+        get
+        {
+            return field;
+        }
+        set
+        {
+            field = value;
+        }
+    } = 5;
+}
+```
+
+```csharp
+// after
+class C
+{
+    public int P
+    {
+        get
+        {
+            return field;
+        }
+        set
+        {
+            field = value;
+        }
+    } =  5;
+}
+```
+
+The initializer keeps its code; the gap in front of it, behind the accessor list's closing brace, is laid out as before.
+
+Tests: none.
+
 ## Decisions
 
 ### Cases decided by the answered pattern P9
 
-The lead decided the cases of sections 1, 2, 4 to 10, and 12 to 14 by the maintainer's answered pattern P9: "a code fix changes only the code its diagnostic is about; the layout of code around it stays" (maintainer, 2026-10-19, recorded on thoenissen/Reihitsu#1140). Its reason gives exactly one output for each of them: only the clauses, the braces, the statements, and the accessors' lines change, and the rest keeps its code. These cases are rare shapes: none of them occurs in the corpus (`src/`, thoenissen/Scruffy), and none damages code on `main`. The pull request lists them under its review notes.
+The lead decided the cases of sections 1, 2, 4 to 10, and 12 to 15 by the maintainer's answered pattern P9: "a code fix changes only the code its diagnostic is about; the layout of code around it stays" (maintainer, 2026-10-19, recorded on thoenissen/Reihitsu#1140). Its reason gives exactly one output for each of them: only the clauses, the braces, the statements, and the accessors' lines change, and the rest keeps its code. These cases are rare shapes: none of them occurs in the corpus (`src/`, thoenissen/Scruffy), and none damages code on `main`. The pull request lists them under its review notes.
 
 - **An expression body or a semicolon behind the last constraint clause on its line** stays behind the clause (section 2). The alternatives were to keep an expression body as an expression body but lay it out, which no rule states, and to keep `main`'s result, which turns the body into a block.
 - **A lambda or an anonymous method in a header** keeps its code with the header (section 6). RH5417 still reports its body, and no longer gets it laid out as a side effect of the RH5403 fix; the RH5417 fix offers nothing for a lambda's body, so formatting the document or an edit by hand removes that diagnostic, which is a supported end state (`sdd/policy.md`, *Code-fix coverage*).
@@ -1033,7 +1182,11 @@ RH5110-003 keeps the code in front of the first clause and the code behind the l
 
 ### A rare class: a header that spans lines with a tab in it
 
-A header becomes a part, so SHARED-FIX-013's withholding for a part that spans lines with a tab in front of one of its lines applies to it (section 11). RH5601 reports such a tab, so the input is rare. Withholding is the shared rule's cheap check. Measuring the tab only for a header would be a special case for one kind of part.
+A header becomes a part, so SHARED-FIX-013's withholding for a part that spans lines with a tab in front of one of its lines applies to it (section 11). The code around RH5110's clauses is laid out in the same mode, so the RH5110 fix applies the same check to it, its body included; without it, the formatter would count the tab as one column and write it as a space or lay the line out (section 11). RH5601 reports such a tab, so the input is rare. Withholding is the shared rule's cheap check. Measuring the tab only for a header would be a special case for one kind of part.
+
+### Code around RH5110's clauses that cannot keep its lines is laid out as on `main`
+
+Decided by the lead as a rare shape: no constraint clause stands on its declaration's line in the corpus, and nothing is damaged. Where the code in front of the first clause or behind the last one spans lines and a later line of it would start left of the declaration's line, that code is laid out as formatting lays it out, the fallback every part of the layout-only mode has (FMT-PIPE-035, *A part that cannot keep its lines*), so a wrapped expression body that moves with the clause still becomes a block body, as on `main` (section 2). The alternative, keeping such a body as an expression body with its later line moved left of the declaration, would put code left of the declaration it belongs to, which formatting the document moves again.
 
 ### RH5403-003 no longer names `catch` and `finally` blocks
 
