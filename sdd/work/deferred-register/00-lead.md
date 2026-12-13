@@ -58,9 +58,9 @@ _None yet._
 - [x] Test implementer (01, fcd653a): 11 tooling rows red as expected; architecture project needs `DeferredRegister` helper
 - [x] Implementer (02, 55b7f64/785242d): tests pass; change doc Accepted via status follow-up
 - [x] Cleaner (03, 99095ba): clean, 0 warnings
-- [ ] Spec checker
+- [x] Spec checker (04, 51331c2): consistent, no findings
 - [ ] Auditor
 - [ ] Validator
 - [ ] Issue manager, note, publish
 
-Next step: spec checker.
+Next step: auditor.
