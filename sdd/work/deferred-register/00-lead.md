@@ -57,10 +57,10 @@ _None yet._
 - [x] Claim (b2309f6 base), draft PR #2312, prepare.sh
 - [x] Test implementer (01, fcd653a): 11 tooling rows red as expected; architecture project needs `DeferredRegister` helper
 - [x] Implementer (02, 55b7f64/785242d): tests pass; change doc Accepted via status follow-up
-- [ ] Cleaner
+- [x] Cleaner (03, 99095ba): clean, 0 warnings
 - [ ] Spec checker
 - [ ] Auditor
 - [ ] Validator
 - [ ] Issue manager, note, publish
 
-Next step: cleaner (C# changed), then spec checker.
+Next step: spec checker.
