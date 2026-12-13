@@ -146,7 +146,7 @@ These are decided; do not reopen them.
 ### Placement (follow-up rule)
 
 - A new issue joins the active milestone only when that milestone's own features need it to be implemented well — a defect or gap in what it ships — or when it is small and will not trigger further follow-ups. Everything else goes to the roadmap milestone of its theme.
-- A rare case is not an issue and takes no milestone: a follow-up that fails the filter in `sdd/policy.md`, *Follow-up filter*, and a cleanup go to the deferred register, `squad/deferred/`, which its README governs. The milestone `Backlog` takes no new rare case.
+- A rare case is not an issue and takes no milestone: a follow-up that fails the filter in `sdd/policy.md`, *Follow-up filter*, and a cleanup that `squad/findings.md`, *Architecture findings*, sends there go to the deferred register, `squad/deferred/`, which its README governs. The milestone `Backlog` takes no new rare case.
 - A rule that ships with a default limit is tried on this repository's own code before the release.
 - Before a release, the read-only release check (`finish`); only its findings may still enter the release.
 
