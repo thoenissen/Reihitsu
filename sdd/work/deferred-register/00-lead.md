@@ -53,7 +53,7 @@ _None yet._
 
 | Candidate | Source |
 |---|---|
-| `sdd/work/kept-part-leading-comments/` is tracked on `main` (left by the merged #2277); it should be deleted. Process follow-up, exempt from the filter. | Lead, at the claim |
+| `sdd/work/kept-part-leading-comments/` is tracked on `main` (left by the merged #2277); it should be deleted. Process follow-up, exempt from the filter. `issue` (process, exempt from the filter). | Lead, at the claim |
 
 ## Worklist
 
@@ -63,7 +63,7 @@ _None yet._
 - [x] Cleaner (03, 99095ba): clean, 0 warnings
 - [x] Spec checker (04, 51331c2): consistent, no findings
 - [x] Auditor (05, 8343e7c): pass, text cleanup; audited SHA c1e0b57; 4 text findings routed to implementer
-- [ ] Validator
+- [x] Validator (07, 70df486): pass, full default set + line-count rows
 - [ ] Issue manager, note, publish
 
-Text repair done (06, ed536f4/36f7f76), proof PASS vs c1e0b57. Next step: validator.
+Text repair done (06, ed536f4/36f7f76), proof PASS vs c1e0b57. LANE CHECK: confirmed — claimed tooling, diff needs tooling. Next step: issue manager, then note + delete sdd/work, trigger, PR.
