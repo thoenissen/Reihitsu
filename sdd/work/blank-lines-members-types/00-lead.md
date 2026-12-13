@@ -79,4 +79,6 @@ class D;
 ## Worklist / next step
 
 - Done: claim, intake check, spec author (01, spec written; change doc Draft; output questions Q1–Q6 for the batch before the test implementer).
-- Next: skeptic (fresh), then ask Q1–Q6 plus skeptic questions as one batch.
+- Running: skeptic (02).
+- PAUSED by the maintainer (2026-12-13): after the skeptic's handover, push and start no further role until the maintainer says to resume.
+- Next on resume: ask Q1–Q6 plus the skeptic's output questions as one batch, before the test implementer.
