@@ -82,4 +82,5 @@ Principle P9 (maintainer decision, recorded in the issue body): a code fix chang
 - Done: cleaner 12 (2a9db95): comment fixed, text-only proof PASS.
 - Done: auditor 13 (c11f148) on audited head 372f745: findings F1–F4 → repair round 1 (decisions 23–26).
 - PR Review notes to include: decision 12 and the RH5417 constructor-initializer lambda on one line now stays reported without a fix (13 hint).
-- Next (round 1): spec author 14 → test implementer 15 → implementer 16 → cleaner 17 → spec checker 18 → auditor 19 (repair only) → validator 20.
+- Done: spec author 14 (eeebd57): fallback bullet also covers a header line written left of the declaration line (accepted, part of decision 24).
+- Next (round 1): test implementer 15 → implementer 16 → cleaner 17 → spec checker 18 → auditor 19 (repair only) → validator 20.
