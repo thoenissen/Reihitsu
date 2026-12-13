@@ -1,0 +1,47 @@
+using System.Collections.Generic;
+
+class C
+{
+    public(int, int) G;
+    static(int A,int B)M() => default;
+
+    int N(int x) => x;
+
+    void M(int a, bool b, int[] arr, object o, string s, string text, int from, int to, List<int> items)
+    {
+        var e = arr [0];
+        var t = typeof (C);
+        var l = new List<int> ();
+        var g = global :: System.String.Empty;
+        var n = new int[] {1, 2};
+        var y = new byte[]{1,2};
+        var z = new[]{1,2};
+        M (a, b, arr, o, s, text, from, to, items);
+        var p = o is string{Length:1};
+        var w = N(a)switch{ 1 => 2, _ => 3 };
+        var r1 = s[ .. 1];
+        var r2 = text[from .. to];
+        List<int> sp = [.. items];
+        static(int, int) K() => default;
+        switch (a)
+        {
+            case 2 when!b:
+                return;
+            case 3 when-a > 0:
+                return;
+        }
+
+        try
+        {
+        }
+        catch (System.Exception) when(b)
+        {
+        }
+
+        var q = a switch
+                {
+                    int when(b) => 10,
+                    _ => 0,
+                };
+    }
+}
