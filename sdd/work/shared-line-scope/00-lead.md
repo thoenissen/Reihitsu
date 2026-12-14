@@ -39,6 +39,10 @@ None (no comments on either issue).
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | spec author (01) | Shape question 1 (01-spec-author.md): which fixes the shared-line rule of SHARED-FIX-007 applies to | Option **A**: only fixes that lay out the whole member separate (the complete list of `BlankLineCodeFixUtilities.FormatMemberOnLinesOfItsOwnAsync` callers in 01); spacing fixes (RH6023, RH6024), renames/token rewrites (RH4106), and RH5111 on a field declarator or an enum member, and every other fix not on the list, keep the shared line | Role's recommendation; follows the recorded round-9 item 10 decision (thoenissen/Reihitsu#1363 Q2, tracked in thoenissen/Reihitsu#1394) and SHARED-FIX-006 | Rare shape: no corpus hit (src/, Scruffy), no damage (01); A also changes no output on main | — |
+| 2 | spec author (01) | thoenissen/Reihitsu#1443: closing brace of the list that holds the changed member, sharing the edited line | The brace goes to its own line exactly where a member behind it would, under every SHARED-FIX-007 (*Shared line*) condition, only for the fixes decision 1 puts under the rule; applies to the `}` of a type, a namespace, or an extension block; not where the chain starts on a line that does not begin with a member; comment in the gap as *A comment in the gap* | Recorded round-9 item 11 decision (thoenissen/Reihitsu#1363 Q3, option a, recorded on thoenissen/Reihitsu#1393); spec author's reading of its pattern | Rare shape: no corpus hit, no damage (01); also the pattern of item 11 | — |
+| 3 | spec author (01) | Rare shapes: several `}` in a row behind the member; `} int _x; }` behind a nested type; the brace's column | As recommended in 01: each `}` to its own line as formatting the document gives; move only the nested type's own `}` case as 01 recommends; column = whitespace at the start of the line where the list's opening brace stands | Role's recommendation | Rare shapes: no corpus hit, no damage | — |
+| 4 | spec author (01) | One change doc or two | One change doc for both issues (shared cause); #1773's part is a clarification, the change doc lists #1443's visible change | Shared cause (several-issues.md) | Internal | — |
 
 ## Follow-up candidates
 
@@ -46,4 +50,6 @@ None (no comments on either issue).
 
 ## Worklist / next step
 
-- Next: spawn the spec author.
+- Spec author 01: shape question; decided as rows 1-3 (no maintainer stop: all rare shapes).
+- Next: fresh spec author for the full draft (02), then skeptic.
+- PR Review notes must list rows 1-3 as Before/After (rare-shape decisions).
