@@ -68,5 +68,6 @@ None (no comments on either issue).
 - Spec checker 10 (dbe62c5): one finding (check 8): SHARED-EMPTY-006 example lacks a tagged test → repair round 1 (same requirement), owner test implementer.
 - Repair round 1 done: 11 tag (4a92499), 12 cleaner clean (3f0266b), 13 spec checker consistent (2ec0336). main not moved; Release build green.
 - Auditor 14 (c6f0aa9) on ede52ff: #1773 pass; #1443 finding #1 → row 11 (architecture refusal, no repair round used).
-- Next: spec author 15 + test implementer 16 (parallel), implementer 17, cleaner 18, spec checker 19, auditor 20 (refusal only), validator.
+- Spec author 15 (72bb318), test implementer 16 (b5fb2c4): 12 refusal tests fail on head (24 cases), 2 moving pass.
+- Next: implementer 17, cleaner 18, spec checker 19, auditor 20 (refusal only), validator.
 - PR Review notes must list rows 1-3 as Before/After (rare-shape decisions).
