@@ -69,5 +69,6 @@ None (no comments on either issue).
 - Repair round 1 done: 11 tag (4a92499), 12 cleaner clean (3f0266b), 13 spec checker consistent (2ec0336). main not moved; Release build green.
 - Auditor 14 (c6f0aa9) on ede52ff: #1773 pass; #1443 finding #1 → row 11 (architecture refusal, no repair round used).
 - Spec author 15 (72bb318), test implementer 16 (b5fb2c4): 12 refusal tests fail on head (24 cases), 2 moving pass.
-- Next: implementer 17, cleaner 18, spec checker 19, auditor 20 (refusal only), validator.
+- Implementer 17 (92f82694): refusal done; analyzer 16609/16609.
+- Next: cleaner 18, spec checker 19, auditor 20 (refusal only), validator.
 - PR Review notes must list rows 1-3 as Before/After (rare-shape decisions).
