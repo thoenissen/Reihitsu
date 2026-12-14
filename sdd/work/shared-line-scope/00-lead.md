@@ -43,13 +43,19 @@ None (no comments on either issue).
 | 2 | spec author (01) | thoenissen/Reihitsu#1443: closing brace of the list that holds the changed member, sharing the edited line | The brace goes to its own line exactly where a member behind it would, under every SHARED-FIX-007 (*Shared line*) condition, only for the fixes decision 1 puts under the rule; applies to the `}` of a type, a namespace, or an extension block; not where the chain starts on a line that does not begin with a member; comment in the gap as *A comment in the gap* | Recorded round-9 item 11 decision (thoenissen/Reihitsu#1363 Q3, option a, recorded on thoenissen/Reihitsu#1393); spec author's reading of its pattern | Rare shape: no corpus hit, no damage (01); also the pattern of item 11 | — |
 | 3 | spec author (01) | Rare shapes: several `}` in a row behind the member; `} int _x; }` behind a nested type; the brace's column | As recommended in 01: each `}` to its own line as formatting the document gives; move only the nested type's own `}` case as 01 recommends; column = whitespace at the start of the line where the list's opening brace stands | Role's recommendation | Rare shapes: no corpus hit, no damage | — |
 | 4 | spec author (01) | One change doc or two | One change doc for both issues (shared cause); #1773's part is a clarification, the change doc lists #1443's visible change | Shared cause (several-issues.md) | Internal | — |
+| 5 | skeptic (03) | *A fix that lays out the member* does not decide RH5105/RH5106/RH5107/RH5109/RH7105 by its cause | Make the list of fixes that separate normative and complete in SHARED-FIX-007; keep the cause in the `Why` only | Skeptic recommendation; a cause that misclassifies fixes would contradict row 1 and main | No output changes (main already keeps the line for those fixes) | — |
+| 6 | skeptic (03) | Q1: column of the moved closing brace (revisits row 3's column part) | Option **A**: the whitespace at the start of the line where the brace's owner (type, extension block, namespace) starts | Matches RH5404's fix and `format.sh` for a wrapped K&R header; no RH5204 report; what thoroughly matches the issue ("at the type's column") | Rare shape: no corpus hit, no damage (03) | — |
+| 7 | skeptic (03) | Q2: brace on a line the fix does not edit (RH5110 `where` case inside a namespace) | Keep the draft (brace moves as a member on that line would); show the case in the change doc and PR `Review notes` | Skeptic recommendation; consistent with today's member separation on the same line | Rare shape: no corpus hit, no damage (03) | — |
+| 8 | skeptic (03) | Multi-line-comment gap; change doc examples | State that the brace stays across a gap whose only line break is inside a multi-line comment (today's output); add RH5113 and RH5110 examples to the change doc; correct column wording in `Why` and change doc | Skeptic recommendations | Today's output / rare shapes | — |
+| 9 | skeptic (03) | #1773 Done-when: a test per affected fix | One test per mechanism on the keep side, not one per fix, under LF and CRLF | Coverage-first; same mechanism per group | Internal (tests) | — |
 
 ## Follow-up candidates
 
-(none yet)
+- 03-skeptic: this run states round-9 item 10 (SHARED-FIX-007 applies only to fixes that lay out the member), tracked in thoenissen/Reihitsu#1394; extend #1394 with a note that item 10 is delivered and only item 12 remains. PR links `Refs #1394`. Marked `issue` (extend existing; the maintainer asked for #1394's items).
 
 ## Worklist / next step
 
 - Spec author 01: shape question; decided as rows 1-3 (no maintainer stop: all rare shapes).
-- Next: fresh spec author for the full draft (02), then skeptic.
+- Spec author 02: draft written (d534681). Skeptic 03 (b7f3ef7): rows 5-9.
+- Next: fresh spec author amendment (04) for rows 5-8; then accept change doc, test implementer.
 - PR Review notes must list rows 1-3 as Before/After (rare-shape decisions).
