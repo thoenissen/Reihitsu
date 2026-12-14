@@ -2159,14 +2159,15 @@ public class RH5412EmptyClassesShouldUseSemicolonDeclarationsAnalyzerTests : Bat
     }
 
     /// <summary>
-    /// Verifies that the containing namespace's closing brace behind the semicolon on the closing brace's line, behind a block
-    /// comment that does not end its line, keeps the fix: the removal does not put the brace at the start of a line, and the
-    /// brace, which still shares the converted declaration's line, gets a line of its own in the column of the namespace's
-    /// line while the comment stays behind the new semicolon, under LF and CRLF
+    /// Verifies the specification example of the containing namespace's closing brace behind the semicolon on the closing
+    /// brace's line, behind a block comment that does not end its line: the fix is kept because the removal does not put the
+    /// brace at the start of a line, and the brace, which still shares the converted declaration's line, gets a line of its
+    /// own in the column of the namespace's line while the comment stays behind the new semicolon, under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">Line break of the source and the expected result</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [Requirement("SHARED-EMPTY-006")]
     [Requirement("SHARED-EMPTY-009")]
     [Requirement("SHARED-FIX-007")]
     [DataRow("\n", DisplayName = "LF")]
