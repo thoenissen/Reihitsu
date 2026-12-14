@@ -198,19 +198,14 @@ internal static class BlankLineCodeFixUtilities
 
         while (true)
         {
-            var lineStartToken = GetLineStartToken(root, line);
-
-            if (StartsLineBehindComments(sourceText, lineStartToken)
-                && lineStartToken.Parent?.AncestorsAndSelf()
-                                        .OfType<MemberDeclarationSyntax>()
-                                        .TakeWhile(obj => obj.GetFirstToken() == lineStartToken)
-                                        .Any(obj => obj.Parent == member.Parent) == true)
+            if (BeginsWithMemberOf(sourceText, root, line, member.Parent))
             {
                 indentation = GetLineIndentation(sourceText, line);
 
                 return true;
             }
 
+            var lineStartToken = GetLineStartToken(root, line);
             var enclosingMember = lineStartToken.Parent?.FirstAncestorOrSelf<MemberDeclarationSyntax>(obj => obj.Parent == member.Parent);
 
             if (enclosingMember == null
@@ -288,7 +283,8 @@ internal static class BlankLineCodeFixUtilities
         var nextToken = lastToken.GetNextToken();
         var breaksBefore = separates && SharesLineWithSiblingMember(member, previousToken, firstToken);
         var breaksAfter = separates && SharesLineWithSiblingMember(member, lastToken, nextToken);
-        var closingBraces = separatesClosingBraces ? GetClosingBracesToSeparate(member) : [];
+        var sourceText = root.GetText();
+        var closingBraces = separatesClosingBraces ? GetClosingBracesToSeparate(sourceText, root, member) : [];
         var endsLine = breaksAfter || closingBraces.Count > 0;
 
         var newMember = member.ReplaceTokens([firstToken, lastToken],
@@ -302,7 +298,6 @@ internal static class BlankLineCodeFixUtilities
                                                  return original == lastToken && endsLine ? rewritten.WithTrailingTrivia(CreateLineEndTrailingTrivia(rewritten, endOfLine)) : rewritten;
                                              });
         var memberAnnotation = new SyntaxAnnotation();
-        var sourceText = root.GetText();
         var outerTokens = new Dictionary<SyntaxToken, SyntaxToken>();
 
         if (breaksBefore)
@@ -341,13 +336,18 @@ internal static class BlankLineCodeFixUtilities
     /// the closing brace of the list): the token behind the member's last token, when it is the closing brace of the type,
     /// the extension block, or the namespace whose list holds the member and the gap to it stands on one line of the text,
     /// and then, outward, each token behind a brace so taken that is the closing brace of the declaration around that
-    /// brace's owner across a gap on one line of the text, whatever comments that gap holds. Any other token behind a brace,
-    /// such as a semicolon or a member of the list around, and a gap that does not stand on one line of the text, also one
-    /// whose only line break lies inside a multi-line comment, end the run
+    /// brace's owner across a gap on one line of the text, whatever comments that gap holds. A brace is taken only where the
+    /// line on which its owner starts, as it stands, begins with a member of the list that holds the owner
+    /// (<see cref="BeginsWithMemberOf"/>), because only there does that line's whitespace give the owner's column. Any other
+    /// token behind a brace, such as a semicolon or a member of the list around, a gap that does not stand on one line of
+    /// the text, also one whose only line break lies inside a multi-line comment, and a brace whose owner starts on a line
+    /// that begins with other code end the run; the braces taken before stay taken
     /// </summary>
+    /// <param name="sourceText">Text of the document that contains <paramref name="member"/></param>
+    /// <param name="root">Syntax root that contains <paramref name="member"/></param>
     /// <param name="member">Member</param>
     /// <returns>The closing braces, innermost first</returns>
-    private static List<SyntaxToken> GetClosingBracesToSeparate(MemberDeclarationSyntax member)
+    private static List<SyntaxToken> GetClosingBracesToSeparate(SourceText sourceText, SyntaxNode root, MemberDeclarationSyntax member)
     {
         var closingBraces = new List<SyntaxToken>();
         var owner = member.Parent;
@@ -359,7 +359,8 @@ internal static class BlankLineCodeFixUtilities
 
             if (nextToken.IsKind(SyntaxKind.CloseBraceToken) == false
                 || nextToken.Parent != owner
-                || TokenGapUtilities.HasLineBreakBetween(token, nextToken))
+                || TokenGapUtilities.HasLineBreakBetween(token, nextToken)
+                || BeginsWithMemberOf(sourceText, root, sourceText.Lines.GetLineFromPosition(owner.SpanStart), owner.Parent) == false)
             {
                 break;
             }
@@ -493,6 +494,27 @@ internal static class BlankLineCodeFixUtilities
         }
 
         return trivia;
+    }
+
+    /// <summary>
+    /// Determines whether a line begins with a member of a list (SHARED-FIX-007, <i>The line begins with a member</i>): the
+    /// line's first token starts the line behind nothing but whitespace and comments whose text starts on that line
+    /// (<see cref="StartsLineBehindComments"/>), and it is the first token of a member whose parent is the given list
+    /// </summary>
+    /// <param name="sourceText">Source text</param>
+    /// <param name="root">Syntax root</param>
+    /// <param name="line">Line</param>
+    /// <param name="list">Declaration or compilation unit whose members are checked</param>
+    /// <returns><see langword="true"/> if the line begins with a member of <paramref name="list"/></returns>
+    private static bool BeginsWithMemberOf(SourceText sourceText, SyntaxNode root, TextLine line, SyntaxNode list)
+    {
+        var lineStartToken = GetLineStartToken(root, line);
+
+        return StartsLineBehindComments(sourceText, lineStartToken)
+               && lineStartToken.Parent?.AncestorsAndSelf()
+                                       .OfType<MemberDeclarationSyntax>()
+                                       .TakeWhile(obj => obj.GetFirstToken() == lineStartToken)
+                                       .Any(obj => obj.Parent == list) == true;
     }
 
     /// <summary>
