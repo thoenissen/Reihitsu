@@ -3180,6 +3180,33 @@ public class RH5412EmptyClassesShouldUseSemicolonDeclarationsAnalyzerTests : Bat
         await VerifyNoCodeFixIsOffered(testData);
     }
 
+    /// <summary>
+    /// Verifies that the closing brace of the namespace behind the class declaration converted to a semicolon declaration gets
+    /// a line of its own, in the column of the line on which the namespace starts, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-007")]
+    public async Task FixGivesTheClosingBraceOfTheNamespaceBehindTheConvertedClassALineOfItsOwn(string endOfLine)
+    {
+        const string testCode = """
+                                namespace N
+                                {
+                                    class {|RH5412:D|} { } }
+                                """;
+        const string fixedCode = """
+                                 namespace N
+                                 {
+                                     class D;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
     #endregion // Tests
 
     #region Methods

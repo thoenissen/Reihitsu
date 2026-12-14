@@ -1532,6 +1532,33 @@ public class RH5105OpeningParenthesisMustBeOnDeclarationLineAnalyzerTests : Batc
         await VerifyFixAllInOneIterationWithEndOfLine(testData, fixedData, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies that the fix, which changes only the line breaks of a parameter list, keeps the member in front of the method
+    /// and the closing brace of the type behind it on the method's line, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-007")]
+    public async Task FixKeepsTheMemberInFrontAndTheClosingBraceBehindOnTheMethodsLine(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    int _a; void M
+                                        {|RH5105:(|}int x) { } }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     int _a; void M(int x) { } }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase
