@@ -672,6 +672,485 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineClosingBraceTest
     }
 
     /// <summary>
+    /// Verifies that the closing brace of a type that starts on a line beginning with the continuation of a sibling's
+    /// wrapped initializer, not with a member, stays behind the fixed member, and so do the braces outward from it,
+    /// under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-007")]
+    public async Task FixKeepsTheClosingBraceOfATypeThatStartsBehindTheContinuationOfASiblingsInitializer(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    int _a = 1 +
+                                        2; class D
+                                    {
+                                        void N() {|RH5417:{|} } } }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     int _a = 1 +
+                                         2; class D
+                                     {
+                                         void N()
+                                         {
+                                         } } }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the closing brace of a type stays behind the fixed member where a member in front of the type
+    /// stands on the type's line but does not start it, because the line begins with the continuation of a sibling's
+    /// wrapped initializer, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-007")]
+    public async Task FixKeepsTheClosingBraceOfATypeThatStartsBehindAMemberThatDoesNotStartItsLine(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    int _a = 1 +
+                                        2; int _b; class D
+                                    {
+                                        void N() {|RH5417:{|} } } }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     int _a = 1 +
+                                         2; int _b; class D
+                                     {
+                                         void N()
+                                         {
+                                         } } }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the closing brace of a type that starts on a line beginning with a statement of a sibling's body
+    /// stays behind the fixed member, and so do the braces outward from it, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-007")]
+    public async Task FixKeepsTheClosingBraceOfATypeThatStartsBehindAStatementOfASiblingsBody(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void K()
+                                    {
+                                        System.Console.WriteLine(); } class D
+                                    {
+                                        void N() {|RH5417:{|} } } }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void K()
+                                     {
+                                         System.Console.WriteLine(); } class D
+                                     {
+                                         void N()
+                                         {
+                                         } } }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the closing brace of a type that starts on a line beginning with the closing brace of a sibling's
+    /// body, a token that is no member's first token, stays behind the fixed member, also where that brace stands in
+    /// the member column, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-007")]
+    public async Task FixKeepsTheClosingBraceOfATypeThatStartsBehindTheClosingBraceOfASiblingsBody(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void K()
+                                    {
+                                    } class D
+                                    {
+                                        void N() {|RH5417:{|} } } }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void K()
+                                     {
+                                     } class D
+                                     {
+                                         void N()
+                                         {
+                                         } } }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the closing brace of a type that starts on a line beginning with a member of a nested sibling
+    /// type, which is no member of the type's own list, stays behind the fixed member, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-007")]
+    public async Task FixKeepsTheClosingBraceOfATypeThatStartsBehindAMemberNestedInASibling(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    class B
+                                    {
+                                        int _b; } class D
+                                    {
+                                        void N() {|RH5417:{|} } } }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     class B
+                                     {
+                                         int _b; } class D
+                                     {
+                                         void N()
+                                         {
+                                         } } }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the closing brace of a type that starts on the later line of a sibling's verbatim string stays
+    /// behind the fixed member, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-007")]
+    public async Task FixKeepsTheClosingBraceOfATypeThatStartsBehindTheLastLineOfAVerbatimString(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    string _s = @"a
+                                b"; class D
+                                    {
+                                        void N() {|RH5417:{|} } } }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     string _s = @"a
+                                 b"; class D
+                                     {
+                                         void N()
+                                         {
+                                         } } }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the closing brace of a type that starts on a line beginning with the tail of a multi-line comment
+    /// stays behind the fixed member, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-007")]
+    public async Task FixKeepsTheClosingBraceOfATypeThatStartsBehindTheTailOfAMultiLineComment(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    int _x; /* a
+                                b */ class D
+                                    {
+                                        void N() {|RH5417:{|} } } }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     int _x; /* a
+                                 b */ class D
+                                     {
+                                         void N()
+                                         {
+                                         } } }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the closing brace of a type that starts on a line beginning with the tail of a multi-line comment
+    /// stays behind the fixed member also where that tail stands in the column of the members, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-007")]
+    public async Task FixKeepsTheClosingBraceOfATypeThatStartsBehindTheTailOfAMultiLineCommentInTheMemberColumn(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    int _x; /* a
+                                    b */ class D
+                                    {
+                                        void N() {|RH5417:{|} } } }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     int _x; /* a
+                                     b */ class D
+                                     {
+                                         void N()
+                                         {
+                                         } } }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the closing brace of a type that starts on the line of the header and opening brace of the type
+    /// around it stays behind the fixed member, and so does the brace of the type around it, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-007")]
+    public async Task FixKeepsTheClosingBraceOfATypeThatStartsBehindTheOneLineHeaderOfTheTypeAroundIt(string endOfLine)
+    {
+        const string testCode = """
+                                class C { class D
+                                    {
+                                        void N() {|RH5417:{|} } } }
+                                """;
+        const string fixedCode = """
+                                 class C { class D
+                                     {
+                                         void N()
+                                         {
+                                         } } }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the closing brace of a type that starts on the line of the header and opening brace of the
+    /// namespace around it stays behind the fixed member, and so does the namespace's brace, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-007")]
+    public async Task FixKeepsTheClosingBraceOfATypeThatStartsBehindTheOneLineHeaderOfTheNamespaceAroundIt(string endOfLine)
+    {
+        const string testCode = """
+                                namespace N { class D
+                                    {
+                                        void M() {|RH5417:{|} } } }
+                                """;
+        const string fixedCode = """
+                                 namespace N { class D
+                                     {
+                                         void M()
+                                         {
+                                         } } }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that, outward from the fixed member, a closing brace whose owner starts its line moves, and the first
+    /// brace whose owner starts on a line beginning with other code than a member stays behind it, with every brace
+    /// outward from it, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-007")]
+    public async Task FixMovesTheClosingBraceOfANestedTypeAndKeepsTheBracesOutwardFromABraceWhoseOwnerStartsBehindOtherCode(string endOfLine)
+    {
+        const string testCode = """
+                                class B
+                                {
+                                    int _a = 1 +
+                                        2; class C
+                                    {
+                                        class D
+                                        {
+                                            void N() {|RH5417:{|} } } } }
+                                """;
+        const string fixedCode = """
+                                 class B
+                                 {
+                                     int _a = 1 +
+                                         2; class C
+                                     {
+                                         class D
+                                         {
+                                             void N()
+                                             {
+                                             }
+                                         } } }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the closing brace of a type that starts its line behind a comment whose text starts on that line
+    /// gets a line of its own, in the column of that line, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-007")]
+    public async Task FixGivesTheClosingBraceOfATypeBehindACommentThatStartsItsLineALineOfItsOwn(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    /* c */ class D
+                                    {
+                                        void N() {|RH5417:{|} } } }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     /* c */ class D
+                                     {
+                                         void N()
+                                         {
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the closing brace of a type that starts behind a member of its list that starts the line gets a
+    /// line of its own, in the column of that line, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-007")]
+    public async Task FixGivesTheClosingBraceOfATypeBehindAMemberThatStartsItsLineALineOfItsOwn(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    int _x; class D
+                                    {
+                                        void N() {|RH5417:{|} } } }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     int _x; class D
+                                     {
+                                         void N()
+                                         {
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the SHARED-FIX-007 example of a namespace and a type written on one line around a nested type: the nested
+    /// type starts its line, so its brace moves; the line of the type around it begins with the namespace's header, so that
+    /// type's brace and the namespace's brace stay behind the moved brace, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-007")]
+    public async Task FixMovesTheClosingBraceOfANestedTypeAndKeepsTheBracesBehindItWhereTheNextOwnerStartsBehindANamespaceHeader(string endOfLine)
+    {
+        const string testCode = """
+                                namespace N { class C
+                                {
+                                    class D
+                                    {
+                                        void M() {|RH5417:{|} } } } }
+                                """;
+        const string fixedCode = """
+                                 namespace N { class C
+                                 {
+                                     class D
+                                     {
+                                         void M()
+                                         {
+                                         }
+                                     } } }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
     /// Verifies that Fix All over two members on one line in front of the type's closing brace gives, in one iteration, the
     /// result of the single fixes in document order: each member and the brace on a line of its own, under LF and CRLF
     /// </summary>
