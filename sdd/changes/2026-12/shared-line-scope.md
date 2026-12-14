@@ -11,7 +11,7 @@
 SHARED-FIX-007 (*Shared line*) gives a member that a fix changes a line of its own where it shares its line with another member of the same list. Two things change in that rule:
 
 - **Which fixes it applies to** (thoenissen/Reihitsu#1773). The rule said it applies to "every fix that formats the changed member, or code inside it". It now lists the fixes it applies to, and that list is complete: the fixes of RH2001, RH3202, RH3203, RH3205 to RH3207, RH3209, RH3210, RH5110, RH5113, RH5401, RH5404, RH5408, and RH5412 to RH5419, and the RH5111 fix where it changes a property declaration. These are the fixes that lay out the member. Under every other fix, the members on the changed member's lines and the closing brace behind it stay — the spacing fixes, such as RH6023 and RH6024, a rename, such as RH4106, the RH5111 fix on a field declarator or an enum member, the parameter-list fixes of RH5105, RH5106, RH5107, and RH5109, and the RH7105 fix, which reorders modifiers, among them. This is what the code does on `main`; the requirement text now says so.
-- **The closing brace of the list** (thoenissen/Reihitsu#1443). For those fixes, the closing brace of the type, the extension block, or the namespace that stands directly behind the changed member on its line after the fix now gets a line of its own, exactly where a member behind the changed member would: across a gap on one line of the text, only where the line where the changed member's chain starts begins with a member, and with the line break placed in the gap as *A comment in the gap* states. A closing brace directly behind a moved brace, of the list around it, moves too, and so on outward. Each brace starts with the whitespace of the line on which the declaration that owns it — the type, the extension block, or the namespace — starts. The brace moves also where the fix does not edit the line it stands on, as a member behind the changed member does. A brace that stands behind a multi-line comment, with the only line break inside the comment, does not share the changed member's line and stays. What stands behind the last moved brace on its line stays there.
+- **The closing brace of the list** (thoenissen/Reihitsu#1443). For those fixes, the closing brace of the type, the extension block, or the namespace that stands directly behind the changed member on its line after the fix now gets a line of its own, exactly where a member behind the changed member would: across a gap on one line of the text, only where the line where the changed member's chain starts begins with a member, and with the line break placed in the gap as *A comment in the gap* states. A closing brace directly behind a moved brace, of the list around it, moves too, and so on outward. Each brace starts with the whitespace of the line on which the declaration that owns it — the type, the extension block, or the namespace — starts, and it moves only where that line begins with a member of the list that holds that declaration: the declaration itself, or a member in front of it in the same list, starts the line. Where that line begins with other code, the brace stays where it is, and the braces behind it stay with it. The brace moves also where the fix does not edit the line it stands on, as a member behind the changed member does. A brace that stands behind a multi-line comment, with the only line break inside the comment, does not share the changed member's line and stays. What stands behind the last moved brace on its line stays there.
 
 The attribute-placement fixes (SHARED-ATTR-026) and the RH7101 fix (RH7101-004) state their own shared-line handling and are unchanged: they separate members, not the closing brace. No analyzer diagnostic changes, the formatter does not change, and no rule page changes: the brace case is a shape people seldom write, and the rule pages do not describe the shared-line handling.
 
@@ -395,7 +395,32 @@ namespace N
 }
 ```
 
-Unchanged: a closing brace behind another member than the changed one (RH5417 on `void M() { } int _x; }` still gives `int _x; }` on the line below `M`), a type written on one line (`class C { void M() { } }`), a brace behind a multi-line comment whose only line break lies inside the comment (RH5417 on `void M() { } /* a⏎    b */ }` still gives `    } /* a⏎    b */ }`), a fix that lays out no member (RH6024 on `int _c = 3+4; }` gives `int _c = 3 + 4; }`), a containing closing brace that the RH5412 fix's semicolon removal would put at the start of a line behind a `//` comment of the gap (`} // note⏎    ; }` is still reported without a fix, SHARED-EMPTY-009), and the attribute-placement fixes (RH5511 on `int _x; [Obsolete] C() { } }` gives `[Obsolete]⏎    C() { } }`).
+Unchanged: a closing brace whose owner starts its line behind other code than a member of the list that holds the owner — RH5417 on a type `D` that starts behind the continuation of a sibling's wrapped initializer:
+
+```csharp
+class C
+{
+    int _a = 1 +
+        2; class D
+    {
+        void N() { } } }
+```
+
+```csharp
+// before and after
+class C
+{
+    int _a = 1 +
+        2; class D
+    {
+        void N()
+        {
+        } } }
+```
+
+The same holds where `D` starts behind a statement or the closing brace of a sibling's body, the later line of a sibling's verbatim string, the tail of a multi-line comment, or the one-line header of the type or namespace around it (`class C { class D`). Where an inner brace moves and the owner of the next brace outward starts behind such code, the inner brace moves and the outer braces stay behind it: `namespace N { class C⏎{⏎    class D⏎    {⏎        void M() { } } } }` gives `    }` on its own line behind `M`'s closing brace, followed by ` } }` on that line.
+
+Also unchanged: a closing brace behind another member than the changed one (RH5417 on `void M() { } int _x; }` still gives `int _x; }` on the line below `M`), a type written on one line (`class C { void M() { } }`), a brace behind a multi-line comment whose only line break lies inside the comment (RH5417 on `void M() { } /* a⏎    b */ }` still gives `    } /* a⏎    b */ }`), a fix that lays out no member (RH6024 on `int _c = 3+4; }` gives `int _c = 3 + 4; }`), a containing closing brace that the RH5412 fix's semicolon removal would put at the start of a line behind a `//` comment of the gap (`} // note⏎    ; }` is still reported without a fix, SHARED-EMPTY-009), and the attribute-placement fixes (RH5511 on `int _x; [Obsolete] C() { } }` gives `[Obsolete]⏎    C() { } }`).
 
 ## Decisions
 
@@ -428,9 +453,15 @@ Decided by the lead as rare shapes (no corpus hit, no damage):
 
 - Several closing braces in a row behind the member each get a line of their own, as formatting the document gives them.
 - Behind the moved closing brace of a nested type, a member of the list around and that list's closing brace stay behind the moved brace on its line: they belong to another list than the changed member.
-- Each moved brace starts with the whitespace at the start of the line on which the declaration that owns it starts, as written: the type's column, as the issue asks. In Allman layout and in K&R layout with a head on one line this is also the column of the opening brace's line; where the head spans lines and the opening brace stands on a later one, it is not (the example with `System.IDisposable {` under *Visible output changes*).
+- Each moved brace starts with the whitespace at the start of the line on which the declaration that owns it starts, as written: the type's column, as the issue asks. In Allman layout and in K&R layout with a head on one line this is also the column of the opening brace's line; where the head spans lines and the opening brace stands on a later one, it is not (the example with `System.IDisposable {` under *Visible output changes*). Where the owner starts behind other code on its line, the brace does not move (*A brace moves only where its owner's line begins with a member*, below).
 - The brace moves also on a line the fix does not edit, such as the namespace's brace behind a type the RH5110 fix changes, as a member on that line moves today.
 - A brace behind a multi-line comment whose only line break lies inside the comment stays, as on `main`.
+
+### A brace moves only where its owner's line begins with a member
+
+A moved brace takes the whitespace of the line on which its owner starts. That whitespace is the owner's column only where the line begins with a member of the list that holds the owner — the owner itself, or a member in front of it in the same list, as *The line begins with a member* states for the changed member. Where the owner starts behind other code on its line — the continuation of a sibling's wrapped initializer or expression body, a statement or the closing brace of a sibling's body, the later line of a sibling's multi-line string literal, the tail of a multi-line comment, or the one-line header of the declaration around the owner — the whitespace is that code's column, and a brace written there is one formatting the document moves again and RH5204 reports. The fix then leaves that brace, and the braces behind it, where they stand, as on `main`; a brace in front of it that the rule moved keeps its line. The owner's line is checked as it stands, not followed back through a chain as the changed member's line is. Decided by the lead after the audit, as a refusal of the class by its cause: the shape is rare (a type that starts behind other code on its line, and the `} }` shape, with no corpus hit), no user code is damaged, every result compiles, and the refusal is the same cheap check the member rule already makes. Before and after are both `main`'s output; the example is under *Unchanged*.
+
+A line such as `    } class D`, where a sibling's closing brace starts the line in the member column, is refused as well, although the column of its whitespace would have been right: the condition is the one of *The line begins with a member*, and a line that begins with a sibling's closing brace does not begin with a member.
 
 ### The empty-type fixes follow the rule for the brace
 
@@ -447,5 +478,7 @@ Examples under *Visible output changes*.
 - **The brace starts in the column of the line on which its list's opening brace stands** — rejected: for a type whose head spans lines and whose opening brace stands on a later line, that is a continuation's column, which RH5204 reports, and it differs from where formatting the document and the RH5404 fix put the brace.
 - **The brace moves only where the fix edits the line it stands on** — rejected: the member rule separates a member on such a line today, and a second condition for the brace would split one rule in two.
 - **The brace starts in the column of the line where the changed member's chain starts** — rejected: that is a member's column, one level deeper than the brace's own list, where the formatter puts the brace.
+- **The owner's line is followed back through a chain, as the changed member's line is, and the brace takes the column of the line where that chain starts** — rejected: it would give a second way to find the column of a declaration for a rare shape, and the lead decided not to restructure the column rule; refusing keeps `main`'s output.
+- **The brace takes the whitespace of its owner's line wherever that line stands** — rejected after the audit: where the owner starts behind other code, that whitespace is the other code's column, and the brace written there is reported by RH5204 and moved again by formatting the document.
 - **The empty-type fixes keep the containing brace behind the converted declaration** — rejected: it would need a guard that only these fixes take, a special case of the one rule, and it leaves the shape formatting the result changes again.
 - **A member of the list around behind a nested type's moved brace is separated too** — rejected: it belongs to another list than the changed member, and the rule separates only the changed member's own list.
